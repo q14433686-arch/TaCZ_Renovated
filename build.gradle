@@ -387,9 +387,43 @@ tasks.register("carryOnTransformTest", JavaExec) {
         languageVersion = JavaLanguageVersion.of(21)
     }
 }
+// The real workbench allocation algorithm is tested against an exhaustive small-graph
+// reference without pulling Minecraft or a test framework into the release artifact.
+def materialAllocationTestClasses = layout.buildDirectory.dir("classes/materialAllocationTest")
+tasks.register("compileMaterialAllocationTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/crafting/MaterialAllocation.java",
+            "tests/material-allocation/MaterialAllocationTest.java")
+    classpath = files()
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = materialAllocationTestClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.register("materialAllocationTest", JavaExec) {
+    dependsOn "compileMaterialAllocationTest"
+    classpath = files(materialAllocationTestClasses)
+    mainClass = "com.tacz.guns.crafting.MaterialAllocationTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+def sisterRenderTestClasses = layout.buildDirectory.dir("classes/sisterRenderTest")
+tasks.register("compileSisterRenderTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/util/RenderDistance.java",
+            "src/main/java/com/tacz/guns/client/renderer/item/FirstPersonRenderMath.java")
+    source fileTree(dir: "tests/sister-render/src", include: "**/*.java")
+    classpath = files()
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterRenderTestClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.register("sisterRenderPolicyTest", JavaExec) {
+    dependsOn "compileSisterRenderTest"
+    classpath = files(sisterRenderTestClasses)
+    mainClass = "com.tacz.guns.client.renderer.item.SisterRenderPolicyTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
 tasks.named("check") {
     dependsOn "meshRenderPassTest", "targetProfileTest", "targetBlockEntitiesTest",
-            "workbenchRecipeValidationTest", "carryOnPickupTest", "carryOnTransformTest"
+            "workbenchRecipeValidationTest", "carryOnPickupTest", "carryOnTransformTest",
+            "materialAllocationTest", "sisterRenderPolicyTest"
 }
 
 // IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.

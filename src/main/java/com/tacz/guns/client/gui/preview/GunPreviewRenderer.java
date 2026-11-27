@@ -3,6 +3,7 @@ package com.tacz.guns.client.gui.preview;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.tacz.guns.util.RenderDistance;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -75,22 +76,23 @@ public class GunPreviewRenderer extends PictureInPictureRenderer<GunPreviewRende
 
     @Override
     protected void renderToTexture(GunPreviewRenderState state, PoseStack poseStack) {
-        Minecraft mc = Minecraft.getInstance();
-        mc.gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_3D);
-        // 把原点从「预览框中心」移到上游的模型原点。
-        // 此刻 1 单位 = state.scale() 个 GUI 像素（prepare 里 scale(guiScale * scale)），
-        // 且 y 轴方向仍与 GUI 一致（向下为正），所以直接按 GUI 像素除以 scale 即可。
-        // 必须在下面的翻转之前做，否则 y 的符号会反。
-        poseStack.translate(state.offsetX() / state.scale(), state.offsetY() / state.scale(), 0.0F);
-        poseStack.scale(1.0F, -1.0F, -1.0F);
-        poseStack.mulPose(Axis.XP.rotationDegrees(state.pitch()));
-        poseStack.mulPose(Axis.YP.rotationDegrees(state.yaw()));
-        // 与 vanilla 26.1.2 的 OversizedItemRenderer#renderToTexture 同一套提交路径：
-        // FeatureRenderDispatcher 的 SubmitNodeStorage 就是本帧 GUI 阶段的 SubmitNodeCollector。
-        state.item().submit(poseStack,
-                mc.gameRenderer.getFeatureRenderDispatcher().getSubmitNodeStorage(),
-                15728880, OverlayTexture.NO_OVERLAY, 0);
-        mc.gameRenderer.getFeatureRenderDispatcher().renderAllFeatures();
+        RenderDistance.beginScreenItemDraw();
+        try {
+            Minecraft mc = Minecraft.getInstance();
+            mc.gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_3D);
+            // PIP rendering happens after Screen#render, so retain the GUI scope through
+            // both item submission and the deferred feature draw, including on failure.
+            poseStack.translate(state.offsetX() / state.scale(), state.offsetY() / state.scale(), 0.0F);
+            poseStack.scale(1.0F, -1.0F, -1.0F);
+            poseStack.mulPose(Axis.XP.rotationDegrees(state.pitch()));
+            poseStack.mulPose(Axis.YP.rotationDegrees(state.yaw()));
+            state.item().submit(poseStack,
+                    mc.gameRenderer.getFeatureRenderDispatcher().getSubmitNodeStorage(),
+                    15728880, OverlayTexture.NO_OVERLAY, 0);
+            mc.gameRenderer.getFeatureRenderDispatcher().renderAllFeatures();
+        } finally {
+            RenderDistance.endScreenItemDraw();
+        }
     }
 
     /**

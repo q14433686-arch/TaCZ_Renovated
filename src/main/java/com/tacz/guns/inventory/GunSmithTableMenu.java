@@ -5,13 +5,13 @@ import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.config.sync.SyncConfig;
 import com.tacz.guns.crafting.GunSmithTableIngredient;
 import com.tacz.guns.crafting.GunSmithTableRecipe;
+import com.tacz.guns.crafting.MaterialAllocation;
 import com.tacz.guns.network.NetworkHandler;
 import com.tacz.guns.network.message.ServerMessageCraft;
 import com.tacz.guns.resource.CommonAssetsManager;
 import com.tacz.guns.resource.filter.RecipeFilter;
 import com.tacz.guns.resource.index.CommonBlockIndex;
 import com.tacz.guns.resource.pojo.data.recipe.TableRecipe;
-import it.unimi.dsi.fastutil.ints.Int2IntArrayMap;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
@@ -126,60 +126,41 @@ public class GunSmithTableMenu extends AbstractContainerMenu {
         if (level instanceof ServerLevel serverLevel) {
             recipe.resolveIngredients(serverLevel.registryAccess());
         }
-        net.neoforged.neoforge.items.IItemHandler handler = new net.neoforged.neoforge.items.wrapper.InvWrapper(player.getInventory());
-        if (true) {
-            // 是创造模式，就不扣材料
-            if (!player.isCreative()) {
-                Int2IntArrayMap recordCount = new Int2IntArrayMap();
-                List<GunSmithTableIngredient> ingredients = recipe.getInputs();
-
-                for (GunSmithTableIngredient ingredient : ingredients) {
-                    int count = 0;
-                    // 第 14 轮：材料延迟解析。若解析不出来（tag 缺失等），
-                    // 必须<b>拒绝合成</b>而不是跳过该材料 —— 否则玩家能白嫖成品。
-                    net.minecraft.world.item.crafting.Ingredient resolved = ingredient.getIngredient();
-                    if (resolved == null) {
-                        return;
-                    }
-                    for (int slotIndex = 0; slotIndex < handler.getSlots(); slotIndex++) {
-                        ItemStack stack = handler.getStackInSlot(slotIndex);
-                        int stackCount = stack.getCount();
-                        if (!stack.isEmpty() && resolved.test(stack)) {
-                            count = count + stackCount;
-                            // 记录扣除的 slot 和数量
-                            if (count <= ingredient.getCount()) {
-                                // 如果数量不足，全扣
-                                recordCount.put(slotIndex, stackCount);
-                            } else {
-                                //  数量够了，只扣需要的数量
-                                int remaining = count - ingredient.getCount();
-                                recordCount.put(slotIndex, stackCount - remaining);
-                                break;
-                            }
-                        }
-                    }
-                    // 数量不够，不执行后续逻辑，合成失败
-                    if (count < ingredient.getCount()) {
-                        return;
-                    }
-                }
-
-                // 开始扣材料
-                for (int slotIndex : recordCount.keySet()) {
-                    handler.extractItem(slotIndex, recordCount.get(slotIndex), false);
-                }
+        if (!player.isCreative()) {
+            // Plan all costs together: a slot matching two ingredients must not pay twice,
+            // and a broad ingredient may need to move aside for a later, narrower one.
+            var handler = new net.neoforged.neoforge.items.wrapper.InvWrapper(player.getInventory());
+            List<GunSmithTableIngredient> ingredients = recipe.getInputs();
+            int[] demand = new int[ingredients.size()];
+            var resolved = new net.minecraft.world.item.crafting.Ingredient[ingredients.size()];
+            for (int i = 0; i < ingredients.size(); i++) {
+                demand[i] = ingredients.get(i).getCount();
+                resolved[i] = ingredients.get(i).getIngredient();
+                // A missing tag or otherwise unresolved ingredient is never a free cost.
+                if (resolved[i] == null) return;
             }
-
-            // 给玩家对应的物品
-            if (!level.isClientSide()) {
-                ItemEntity itemEntity = new ItemEntity(level, player.getX(), player.getY() + 0.5, player.getZ(), recipe.getOutput().copy());
-                itemEntity.setPickUpDelay(0);
-                level.addFreshEntity(itemEntity);
+            int[] stock = new int[handler.getSlots()];
+            for (int slot = 0; slot < stock.length; slot++) {
+                stock[slot] = handler.getStackInSlot(slot).getCount();
             }
-            // 更新，否则客户端显示不正确
-            player.inventoryMenu.broadcastFullState();
-            if (player instanceof ServerPlayer serverPlayer)
-                NetworkHandler.sendToClientPlayer(new ServerMessageCraft(this.containerId), serverPlayer);
+            int[] plan = MaterialAllocation.plan(demand, stock,
+                    (ingredient, slot) -> resolved[ingredient].test(handler.getStackInSlot(slot)));
+            if (plan == null) return;
+            // Validate every extraction before mutating the server-owned player inventory.
+            for (int slot = 0; slot < plan.length; slot++) {
+                if (plan[slot] > 0 && handler.extractItem(slot, plan[slot], true).getCount() != plan[slot]) return;
+            }
+            for (int slot = 0; slot < plan.length; slot++) {
+                if (plan[slot] > 0) handler.extractItem(slot, plan[slot], false);
+            }
         }
+
+        // The server is authoritative for both the deduction and resulting item.
+        ItemEntity itemEntity = new ItemEntity(level, player.getX(), player.getY() + 0.5, player.getZ(), recipe.getOutput().copy());
+        itemEntity.setPickUpDelay(0);
+        level.addFreshEntity(itemEntity);
+        player.inventoryMenu.broadcastFullState();
+        if (player instanceof ServerPlayer serverPlayer)
+            NetworkHandler.sendToClientPlayer(new ServerMessageCraft(this.containerId), serverPlayer);
     }
 }
