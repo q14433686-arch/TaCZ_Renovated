@@ -492,11 +492,27 @@ tasks.register("gunPackWireTest", JavaExec) {
     mainClass = "com.tacz.guns.network.message.GunPackWireTest"
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 }
+// Production animation/geometry with the real Minecraft and JOML compile dependencies.
+def sisterAnimationTestClasses = layout.buildDirectory.dir("classes/sisterAnimationTest")
+tasks.register("compileSisterAnimationTest", JavaCompile) {
+    dependsOn "compileJava"
+    source fileTree(dir: "tests/sister-animation/src", include: "**/*.java")
+    classpath = sourceSets.main.output + sourceSets.main.compileClasspath
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterAnimationTestClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.register("sisterAnimationTest", JavaExec) {
+    dependsOn "compileSisterAnimationTest"
+    classpath = files(sisterAnimationTestClasses) + sourceSets.main.output + sourceSets.main.compileClasspath
+    mainClass = "com.tacz.guns.client.model.listener.constraint.SisterAnimationTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
 tasks.named("check") {
     dependsOn "meshRenderPassTest", "targetProfileTest", "targetBlockEntitiesTest",
             "workbenchRecipeValidationTest", "carryOnPickupTest", "carryOnTransformTest",
             "materialAllocationTest", "sisterRenderPolicyTest", "gunPackVersionPredicateTest", "gunPackLayersTest",
-            "gunPackSyncTest", "gunPackWireTest"
+            "gunPackSyncTest", "gunPackWireTest", "sisterAnimationTest"
 }
 
 // IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.

@@ -54,7 +54,7 @@ final class ReticleMarkFilter {
         boolean foundVertex = false;
 
         for (var polygon : cube.getPolygons()) {
-            if (polygon == null || isDegenerateEmptyFace(polygon)) {
+            if (polygon == null || !polygon.isPresent() || isDegenerateEmptyFace(polygon)) {
                 continue;
             }
             for (var vertex : polygon.vertices) {

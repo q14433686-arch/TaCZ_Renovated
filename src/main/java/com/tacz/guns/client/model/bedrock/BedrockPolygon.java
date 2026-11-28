@@ -6,9 +6,24 @@ import org.joml.Vector3f;
 public class BedrockPolygon {
     public final BedrockVertex[] vertices;
     public final Vector3f normal;
+    private final boolean present;
+
+    // Keep the historical six non-null polygon slots, but mark missing faces
+    // explicitly instead of inferring absence from a real face's UV extent.
+    BedrockPolygon(Direction missingDirection) {
+        BedrockVertex zero = new BedrockVertex(0, 0, 0, 0, 0);
+        this.vertices = new BedrockVertex[]{zero, zero, zero, zero};
+        this.normal = missingDirection.step();
+        this.present = false;
+    }
+
+    public boolean isPresent() {
+        return present;
+    }
 
     public BedrockPolygon(BedrockVertex[] vertices, float u1, float v1, float u2, float v2, float texWidth, float texHeight, boolean mirror, Direction direction) {
         this.vertices = vertices;
+        this.present = true;
         float f = 0.0F / texWidth;
         float f1 = 0.0F / texHeight;
         vertices[0] = vertices[0].remap(u2 / texWidth - f, v1 / texHeight + f1);
