@@ -420,10 +420,47 @@ tasks.register("sisterRenderPolicyTest", JavaExec) {
     mainClass = "com.tacz.guns.client.renderer.item.SisterRenderPolicyTest"
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 }
+// Production gun-pack loader/aggregation and version/filter logic, with filesystem-backed
+// Minecraft/NeoForge test doubles. ZIP mounts are real JDK mounts; game reload is not tested.
+def resourceLayersTestClasses = layout.buildDirectory.dir("classes/resourceLayersTest")
+tasks.register("compileResourceLayersTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/resource/DelegatingPackResources.java",
+            "src/main/java/com/tacz/guns/resource/GunPackLoader.java",
+            "src/main/java/com/tacz/guns/resource/PackMeta.java",
+            "src/main/java/com/tacz/guns/resource/VersionChecker.java",
+            "src/main/java/com/tacz/guns/resource/GunPackOverlayResolver.java",
+            "src/main/java/com/tacz/guns/resource/GunPackVersionPredicate.java",
+            "src/main/java/com/tacz/guns/resource/LegacyGunPackPaths.java",
+            "src/main/java/com/tacz/guns/resource/LegacyGunPackRecipeMigrator.java",
+            "src/main/java/com/tacz/guns/resource/GunPackLangCompat.java",
+            "src/main/java/com/tacz/guns/resource/filter/IFilter.java",
+            "src/main/java/com/tacz/guns/resource/filter/LiteralFilter.java",
+            "src/main/java/com/tacz/guns/resource/filter/RegexFilter.java",
+            "src/main/java/com/tacz/guns/resource/filter/RecipeFilter.java",
+            "src/main/java/com/tacz/guns/util/AttachmentTagLayers.java",
+            "src/main/java/com/tacz/guns/crafting/RecipeCompat.java")
+    source fileTree(dir: "tests/resource-layers", include: "**/*.java")
+    classpath = sourceSets.main.compileClasspath
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = resourceLayersTestClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.register("gunPackVersionPredicateTest", JavaExec) {
+    dependsOn "compileResourceLayersTest"
+    classpath = files(resourceLayersTestClasses) + sourceSets.main.compileClasspath
+    mainClass = "com.tacz.guns.resource.GunPackVersionPredicateTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.register("gunPackLayersTest", JavaExec) {
+    dependsOn "compileResourceLayersTest"
+    classpath = files(resourceLayersTestClasses) + sourceSets.main.compileClasspath
+    mainClass = "com.tacz.guns.resource.GunPackLayersTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
 tasks.named("check") {
     dependsOn "meshRenderPassTest", "targetProfileTest", "targetBlockEntitiesTest",
             "workbenchRecipeValidationTest", "carryOnPickupTest", "carryOnTransformTest",
-            "materialAllocationTest", "sisterRenderPolicyTest"
+            "materialAllocationTest", "sisterRenderPolicyTest", "gunPackVersionPredicateTest", "gunPackLayersTest"
 }
 
 // IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.
