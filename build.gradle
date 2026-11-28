@@ -508,11 +508,31 @@ tasks.register("sisterAnimationTest", JavaExec) {
     mainClass = "com.tacz.guns.client.model.listener.constraint.SisterAnimationTest"
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 }
+// Production ammo config and collision-selection code against isolated game/loader stubs.
+def sisterAmmoTestClasses = layout.buildDirectory.dir("classes/sisterAmmoTest")
+tasks.register("compileSisterAmmoTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/config/common/AmmoConfig.java",
+            "src/main/java/com/tacz/guns/config/util/AmmoBlockConfigRead.java",
+            "src/main/java/com/tacz/guns/event/ammo/DestroyGlassBlock.java",
+            "src/main/java/com/tacz/guns/util/EntityUtil.java",
+            "tests/resource-layers/stubs/net/minecraft/resources/Identifier.java")
+    source fileTree(dir: "tests/sister-ammo", include: "**/*.java")
+    classpath = sourceSets.main.compileClasspath
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterAmmoTestClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.register("sisterAmmoTest", JavaExec) {
+    dependsOn "compileSisterAmmoTest"
+    classpath = files(sisterAmmoTestClasses) + sourceSets.main.compileClasspath
+    mainClass = "com.tacz.guns.util.SisterAmmoTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
 tasks.named("check") {
     dependsOn "meshRenderPassTest", "targetProfileTest", "targetBlockEntitiesTest",
             "workbenchRecipeValidationTest", "carryOnPickupTest", "carryOnTransformTest",
             "materialAllocationTest", "sisterRenderPolicyTest", "gunPackVersionPredicateTest", "gunPackLayersTest",
-            "gunPackSyncTest", "gunPackWireTest", "sisterAnimationTest"
+            "gunPackSyncTest", "gunPackWireTest", "sisterAnimationTest", "sisterAmmoTest"
 }
 
 // IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.
