@@ -30,8 +30,14 @@ public class LocalPlayerAim {
         }
         Identifier gunId = iGun.getGunId(mainHandItem);
         TimelessAPI.getClientGunIndex(gunId).ifPresent(gunIndex -> {
+            if (isAim && shouldBlockAim(gunIndex.getGunData())) {
+                if (data.clientIsAiming) {
+                    ClientPacketDistributor.sendToServer(new ClientMessagePlayerAim(false));
+                }
+                data.clientIsAiming = false;
+                return;
+            }
             data.clientIsAiming = isAim;
-            // 发送切换开火模式的数据包，通知服务器
             ClientPacketDistributor.sendToServer(new ClientMessagePlayerAim(isAim));
         });
     }
@@ -58,12 +64,21 @@ public class LocalPlayerAim {
         }
         Identifier gunId = iGun.getGunId(mainHandItem);
         TimelessAPI.getCommonGunIndex(gunId).ifPresentOrElse(index -> {
+            if (shouldBlockAim(index.getGunData())) {
+                data.clientIsAiming = false;
+            }
             float alphaProgress = this.getAlphaProgress(index.getGunData());
             this.aimProgressCalculate(alphaProgress);
         }, () -> {
             data.clientAimingProgress = 0;
             LocalPlayerDataHolder.oldAimingProgress = 0;
         });
+    }
+
+    private boolean shouldBlockAim(GunData gun) {
+        IGunOperator operator = IGunOperator.fromLivingEntity(player);
+        return gun.blocksAim(data.clientReloadStarting || operator.getSynReloadState().getStateType().isReloading(),
+                data.clientBoltStarting || operator.getSynIsBolting());
     }
 
     private void aimProgressCalculate(float alphaProgress) {

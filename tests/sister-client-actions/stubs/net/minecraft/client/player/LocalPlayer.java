@@ -14,4 +14,5 @@ public class LocalPlayer implements IClientPlayerGunOperator {
     public boolean isDeadOrDying() { return dead; }
     @Override public LocalPlayerDataHolder getDataHolder() { return data; }
     @Override public void bolt() { }
+    @Override public void aim(boolean value) { new com.tacz.guns.client.gameplay.LocalPlayerAim(data, this).aim(value); }
 }

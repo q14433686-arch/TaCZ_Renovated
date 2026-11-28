@@ -12,4 +12,6 @@ public class SoundPlayManager {
     public static void playShootSound(LocalPlayer player, GunDisplayInstance display, GunData data) { soundThread = Thread.currentThread(); fires++; }
     public static void playSilenceSound(LocalPlayer player, GunDisplayInstance display, GunData data) { fires++; }
     public static void playDryFireSound(LocalPlayer player, GunDisplayInstance display) { dry++; }
+    public static void playReloadSound(LocalPlayer player, GunDisplayInstance display, boolean empty) { }
+    public static void playBoltSound(LocalPlayer player, GunDisplayInstance display) { }
 }

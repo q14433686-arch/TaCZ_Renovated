@@ -558,6 +558,9 @@ tasks.register("compileSisterClientActionsTest", JavaCompile) {
             "src/main/java/com/tacz/guns/client/gameplay/ClientAmmoCount.java",
             "src/main/java/com/tacz/guns/client/gameplay/LocalPlayerDataHolder.java",
             "src/main/java/com/tacz/guns/client/gameplay/LocalPlayerDraw.java",
+            "src/main/java/com/tacz/guns/client/gameplay/LocalPlayerAim.java",
+            "src/main/java/com/tacz/guns/client/gameplay/LocalPlayerBolt.java",
+            "src/main/java/com/tacz/guns/client/gameplay/LocalPlayerReload.java",
             "src/main/java/com/tacz/guns/client/gameplay/LocalPlayerShoot.java",
             "src/main/java/com/tacz/guns/client/event/ClientGunTimeLifecycle.java",
             "src/main/java/com/tacz/guns/client/model/papi/PapiManager.java",
@@ -585,6 +588,12 @@ tasks.register("sisterClientDelayedTaskTest", JavaExec) {
     dependsOn "compileSisterClientActionsTest"
     classpath = files(sisterClientActionsClasses)
     mainClass = "com.tacz.guns.client.gameplay.ClientDelayedTaskTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.register("sisterClientAimGateTest", JavaExec) {
+    dependsOn "compileSisterClientActionsTest"
+    classpath = files(sisterClientActionsClasses)
+    mainClass = "com.tacz.guns.client.gameplay.ClientAimGateTest"
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 }
 
@@ -685,12 +694,32 @@ tasks.register("sisterAmmoComponentTest", JavaExec) {
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 }
 
+// Exercise the real GunData and Gson/Guava supplied by the main runtime dependencies.
+def sisterAimDataClasses = layout.buildDirectory.dir("classes/sisterAimDataTest")
+tasks.register("compileSisterAimDataTest", JavaCompile) {
+    dependsOn "compileJava"
+    source fileTree(dir: "tests/sister-aim-data/src", include: "**/*.java")
+    classpath = sourceSets.main.output + sourceSets.main.compileClasspath
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterAimDataClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.register("sisterAimDataTest", JavaExec) {
+    dependsOn "compileSisterAimDataTest"
+    classpath = files(sisterAimDataClasses) + sourceSets.main.output + sourceSets.main.compileClasspath
+    mainClass = "com.tacz.guns.resource.pojo.data.gun.GunAimDataTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+
 def sisterServerTimeClasses = layout.buildDirectory.dir("classes/sisterServerTimeTest")
 tasks.register("compileSisterServerTimeTest", JavaCompile) {
     source files("src/main/java/com/tacz/guns/api/entity/ShootResult.java",
             "src/main/java/com/tacz/guns/api/entity/ReloadState.java",
             "src/main/java/com/tacz/guns/entity/shooter/ShooterDataHolder.java",
             "src/main/java/com/tacz/guns/entity/shooter/LivingEntityShoot.java",
+            "src/main/java/com/tacz/guns/entity/shooter/LivingEntityAim.java",
+            "src/main/java/com/tacz/guns/entity/shooter/LivingEntityBolt.java",
+            "src/main/java/com/tacz/guns/entity/shooter/LivingEntityReload.java",
             "src/main/java/com/tacz/guns/network/message/ClientMessageSyncBaseTimestamp.java")
     source fileTree(dir: "tests/sister-server-time", include: "**/*.java")
     classpath = files()
@@ -702,6 +731,12 @@ tasks.register("sisterServerTimeTest", JavaExec) {
     dependsOn "compileSisterServerTimeTest"
     classpath = files(sisterServerTimeClasses)
     mainClass = "com.tacz.guns.entity.shooter.ServerTimestampRebaseTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.register("sisterServerAimGateTest", JavaExec) {
+    dependsOn "compileSisterServerTimeTest"
+    classpath = files(sisterServerTimeClasses)
+    mainClass = "com.tacz.guns.entity.shooter.ServerAimGateTest"
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 }
 
@@ -730,6 +765,7 @@ tasks.named("check") {
             "materialAllocationTest", "sisterRenderPolicyTest", "gunPackVersionPredicateTest", "gunPackLayersTest",
             "gunPackSyncTest", "gunPackWireTest", "sisterAnimationTest", "sisterAmmoTest",
             "sisterTimeTest", "sisterClientActionTasksTest", "sisterClientGameplayTest", "sisterClientDelayedTaskTest",
+            "sisterClientAimGateTest", "sisterAimDataTest", "sisterServerAimGateTest",
             "sisterClientAnimationPauseTest", "sisterClientMotionTest", "sisterClientPayloadTest", "sisterAmmoComponentTest",
             "sisterKeptItemTest", "sisterServerTimeTest", "sisterSessionTransformTest"
 }

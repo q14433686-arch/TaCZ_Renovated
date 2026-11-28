@@ -7,7 +7,6 @@ import com.tacz.guns.api.entity.ReloadState;
 import com.tacz.guns.api.entity.ShootResult;
 import com.tacz.guns.api.item.IAmmo;
 import com.tacz.guns.api.item.IAmmoBox;
-import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.ammo.AmmoSourceRegistry;
 import com.tacz.guns.api.DefaultAssets;
 import com.tacz.guns.api.item.gun.FireMode;
@@ -59,7 +58,7 @@ public final class ClientGameplayTimingTest {
         @Override public AttachmentCacheProperty getCacheProperty() { return null; }
     }
 
-    private static final class Gun implements IGun {
+    private static final class Gun extends com.tacz.guns.api.item.gun.AbstractGunItem {
         FireMode mode = FireMode.SEMI;
         boolean inventory, dummy, chamber, overheated;
         int magazine = 10, dummyCount;
@@ -76,6 +75,7 @@ public final class ClientGameplayTimingTest {
         }
         @Override public int getCurrentAmmoCount(ItemStack stack) { return magazine; }
         @Override public boolean isOverheatLocked(ItemStack stack) { return overheated; }
+        @Override public boolean canReload(LocalPlayer player, ItemStack stack) { return true; }
     }
 
     private static final class Ammo implements IAmmo {
@@ -280,10 +280,13 @@ public final class ClientGameplayTimingTest {
         check(c.shoot.shoot() == ShootResult.SUCCESS, "gun switch shot scheduled");
         c.timer.wakeOnWorker();
         c.player.inventory.slots[0] = new ItemStack(new Object());
+        c.data.clientReloadStarting = true;
+        c.data.clientBoltStarting = true;
         c.draw.draw(c.held);
         c.drain();
-        check(c.shots().isEmpty() && SoundPlayManager.fires == 0 && c.timer.liveCount() == 0,
-                "drawing a non-gun invalidates already queued shot");
+        check(!c.data.clientReloadStarting && !c.data.clientBoltStarting && c.shots().isEmpty()
+                        && SoundPlayManager.fires == 0 && c.timer.liveCount() == 0,
+                "drawing a non-gun clears action predictions and invalidates an already queued shot");
 
         Case rejected = new Case();
         rejected.timer.reject = true;

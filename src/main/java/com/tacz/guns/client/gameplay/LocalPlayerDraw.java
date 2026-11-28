@@ -153,6 +153,8 @@ public class LocalPlayerDraw {
     private void resetData() {
         // This must happen even when the new item is not a gun or has no display.
         data.cancelPendingActions();
+        data.clientReloadStarting = false;
+        data.clientBoltStarting = false;
         // 锁上状态锁
         data.lockState(operator -> operator.getSynDrawCoolDown() > 0);
         // 重置客户端的 shoot 时间戳

@@ -89,6 +89,8 @@ public class LivingEntityReload {
         if (!gunItem.startReload(data, currentGunItem, shooter)) {
             data.reloadStateType = ReloadState.StateType.NOT_RELOADING;
             data.reloadTimestamp = -1;
+        } else if (gunIndex.getGunData().isForceAimExitOnReload()) {
+            data.isAiming = false;
         }
     }
 

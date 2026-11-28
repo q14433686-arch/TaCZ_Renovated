@@ -3,4 +3,5 @@ import com.tacz.guns.entity.shooter.ShooterDataHolder; import net.minecraft.worl
 public interface IGunOperator {
  static IGunOperator fromLivingEntity(LivingEntity entity) { return entity.operator; }
  ShooterDataHolder getDataHolder(); boolean needCheckAmmo();
+ default ReloadState getSynReloadState() { return new ReloadState(); }
 }

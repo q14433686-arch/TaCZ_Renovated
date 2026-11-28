@@ -106,6 +106,9 @@ public class LocalPlayerDataHolder {
      * 用于标记 bolt 是否已经执行完成，防止因为客户端、服务端异步产生的数据不同步而造成的重复 bolt
      */
     public boolean isBolting = false;
+    /** Locally accepted actions awaiting either synced state or the existing lock timeout. */
+    public boolean clientReloadStarting = false;
+    public boolean clientBoltStarting = false;
     /**
      * 瞄准的进度，范围 0 ~ 1
      */
@@ -167,6 +170,10 @@ public class LocalPlayerDataHolder {
             return;
         }
         lockedCondition = null;
+        // A server may reject the predicted action; don't let an unacknowledged bolt
+        // keep the new aim gate closed forever. isBolting still prevents auto-bolt spam.
+        clientReloadStarting = false;
+        clientBoltStarting = false;
         if (reloadState.getStateType().isReloading()) {
             return;
         }
@@ -205,8 +212,10 @@ public class LocalPlayerDataHolder {
         clientIsAiming = false;
         clientAimingProgress = 0;
         oldAimingProgress = 0;
-        // 重置拉栓状态
+        // 重置拉栓和尚未确认的操作
         isBolting = false;
+        clientReloadStarting = false;
+        clientBoltStarting = false;
         // 打开状态锁
         clientStateLock = false;
     }
