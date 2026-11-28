@@ -24,6 +24,7 @@ import com.tacz.guns.network.message.ServerMessageSound;
 import com.tacz.guns.network.message.ServerMessageSwapItem;
 import com.tacz.guns.network.message.ServerMessageSyncBaseTimestamp;
 import com.tacz.guns.network.message.ServerMessageSyncGunPack;
+import com.tacz.guns.network.message.ServerMessageSyncGunPackPart;
 import com.tacz.guns.network.message.ServerMessageUpdateEntityData;
 import com.tacz.guns.resource.modifier.AttachmentPropertyManager;
 import com.tacz.guns.network.message.event.ServerMessageGunDraw;
@@ -35,7 +36,11 @@ import com.tacz.guns.network.message.event.ServerMessageGunMelee;
 import com.tacz.guns.network.message.event.ServerMessageGunReload;
 import com.tacz.guns.network.message.event.ServerMessageGunShoot;
 import com.tacz.guns.resource.network.CommonNetworkCache;
+import com.tacz.guns.resource.network.GunPackSync;
+import com.tacz.guns.resource.network.GunPackSyncCodec;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.Connection;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.entity.LivingEntity;
@@ -44,6 +49,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.common.NeoForge;
 
+import java.io.IOException;
 import java.util.List;
 
 public final class ClientPacketHandlers {
@@ -175,7 +181,41 @@ public final class ClientPacketHandlers {
         message.getEntries().forEach(entry -> syncedData.set(entity, entry.getKey(), entry.getValue()));
     }
 
-    public static void onSyncGunPack(ServerMessageSyncGunPack message) {
+    private static final GunPackSync.Receiver GUN_PACK_RECEIVER = new GunPackSync.Receiver();
+    private static Connection gunPackConnection;
+
+    private static boolean isCurrentConnection(Connection connection) {
+        var current = Minecraft.getInstance().getConnection();
+        return current != null && current.getConnection() == connection && connection.isConnected();
+    }
+
+    public static void clearPendingGunPackSync() {
+        GUN_PACK_RECEIVER.clear();
+        gunPackConnection = null;
+    }
+
+    public static void onSyncGunPackPart(ServerMessageSyncGunPackPart message, Connection connection) {
+        if (!isCurrentConnection(connection)) return;
+        if (gunPackConnection != connection) {
+            clearPendingGunPackSync();
+            gunPackConnection = connection;
+        }
+        try {
+            byte[] complete = GUN_PACK_RECEIVER.accept(message.part());
+            if (complete == null) return;
+            // Finish decoding and installation on the packet's main-thread queue before
+            // the subsequent vanilla / NeoForge recipe packets reach JEI or REI.
+            onSyncGunPack(new ServerMessageSyncGunPack(GunPackSyncCodec.decode(complete)), connection);
+        } catch (IOException | RuntimeException e) {
+            clearPendingGunPackSync();
+            com.tacz.guns.GunMod.LOGGER.error("Failed to synchronize gun-pack data", e);
+            connection.disconnect(Component.literal("Failed to synchronize gun-pack data"));
+        }
+    }
+
+    public static void onSyncGunPack(ServerMessageSyncGunPack message, Connection connection) {
+        if (!isCurrentConnection(connection)) return;
+        clearPendingGunPackSync();
         CommonNetworkCache.INSTANCE.fromNetwork(message.getCache());
         ClientIndexManager.reload();
 

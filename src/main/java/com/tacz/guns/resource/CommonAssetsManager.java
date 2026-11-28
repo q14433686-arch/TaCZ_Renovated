@@ -11,8 +11,7 @@ import com.tacz.guns.crafting.GunSmithTableIngredient;
 import com.tacz.guns.crafting.GunSmithTableRecipe;
 import com.tacz.guns.crafting.result.GunSmithTableResult;
 import com.tacz.guns.init.ModRecipe;
-import com.tacz.guns.network.NetworkHandler;
-import com.tacz.guns.network.message.ServerMessageSyncGunPack;
+import com.tacz.guns.network.message.GunPackSyncSnapshot;
 import com.tacz.guns.resource.filter.RecipeFilter;
 import com.tacz.guns.resource.index.CommonAmmoIndex;
 import com.tacz.guns.resource.index.CommonAttachmentIndex;
@@ -48,6 +47,7 @@ import com.tacz.guns.resource.serialize.IgniteSerializer;
 import com.tacz.guns.resource.serialize.PairSerializer;
 import com.tacz.guns.resource.serialize.Vec3Serializer;
 import com.tacz.guns.util.AllowAttachmentTagMatcher;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -67,6 +67,7 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.Nullable;
 import org.luaj.vm2.LuaTable;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -357,8 +358,25 @@ public class CommonAssetsManager implements ICommonResourceProvider {
         //
         // REI already reacts to the vanilla recipe-update packet which follows this event. Do not
         // race that reload with REI's internal reloadPlugins hook from the gun-pack packet handler.
-        ServerMessageSyncGunPack message = new ServerMessageSyncGunPack(getInstance().getNetworkCache());
-        event.getRelevantPlayers().forEach(player -> NetworkHandler.sendToClientPlayer(message, player));
+        var players = event.getRelevantPlayers().toList();
+        if (!players.isEmpty()) {
+            final GunPackSyncSnapshot snapshot;
+            try {
+                snapshot = GunPackSyncSnapshot.prepare(getInstance().getNetworkCache());
+            } catch (IOException | RuntimeException e) {
+                GunMod.LOGGER.error("Cannot prepare gun-pack data for client synchronization", e);
+                players.forEach(player -> player.connection.disconnect(Component.literal("Cannot synchronize gun-pack data; check the server log.")));
+                return;
+            }
+            for (var player : players) {
+                try {
+                    snapshot.send(player);
+                } catch (RuntimeException e) {
+                    GunMod.LOGGER.error("Cannot send gun-pack data to {}", player, e);
+                    player.connection.disconnect(Component.literal("Cannot send gun-pack data"));
+                }
+            }
+        }
         event.sendRecipes(ModRecipe.GUN_SMITH_TABLE_CRAFTING.get());
     }
 

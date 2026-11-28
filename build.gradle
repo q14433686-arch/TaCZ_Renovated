@@ -457,10 +457,46 @@ tasks.register("gunPackLayersTest", JavaExec) {
     mainClass = "com.tacz.guns.resource.GunPackLayersTest"
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 }
+// Pure gzip/snapshot tests plus a separate test of the real Minecraft/Netty wire codecs.
+def gunPackSyncTestClasses = layout.buildDirectory.dir("classes/gunPackSyncTest")
+tasks.register("compileGunPackSyncTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/resource/network/DataType.java",
+            "src/main/java/com/tacz/guns/resource/network/GunPackSync.java",
+            "src/main/java/com/tacz/guns/resource/network/GunPackSyncCodec.java",
+            "src/main/java/com/tacz/guns/resource/network/GunPackSyncSchema.java",
+            "tests/resource-layers/stubs/net/minecraft/resources/Identifier.java")
+    source fileTree(dir: "tests/gunpack-sync", include: "**/*.java")
+    classpath = sourceSets.main.compileClasspath
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = gunPackSyncTestClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.register("gunPackSyncTest", JavaExec) {
+    dependsOn "compileGunPackSyncTest"
+    classpath = files(gunPackSyncTestClasses) + sourceSets.main.compileClasspath
+    mainClass = "com.tacz.guns.resource.network.GunPackSyncTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+def gunPackWireTestClasses = layout.buildDirectory.dir("classes/gunPackWireTest")
+tasks.register("compileGunPackWireTest", JavaCompile) {
+    dependsOn "compileJava"
+    source fileTree(dir: "tests/gunpack-wire/src", include: "**/*.java")
+    classpath = sourceSets.main.output + sourceSets.main.compileClasspath
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = gunPackWireTestClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.register("gunPackWireTest", JavaExec) {
+    dependsOn "compileGunPackWireTest"
+    classpath = files(gunPackWireTestClasses) + sourceSets.main.output + sourceSets.main.compileClasspath
+    mainClass = "com.tacz.guns.network.message.GunPackWireTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
 tasks.named("check") {
     dependsOn "meshRenderPassTest", "targetProfileTest", "targetBlockEntitiesTest",
             "workbenchRecipeValidationTest", "carryOnPickupTest", "carryOnTransformTest",
-            "materialAllocationTest", "sisterRenderPolicyTest", "gunPackVersionPredicateTest", "gunPackLayersTest"
+            "materialAllocationTest", "sisterRenderPolicyTest", "gunPackVersionPredicateTest", "gunPackLayersTest",
+            "gunPackSyncTest", "gunPackWireTest"
 }
 
 // IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.
