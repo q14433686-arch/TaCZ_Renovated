@@ -21,6 +21,11 @@ public final class CommonNetworkCacheEvent {
         if (event.getConnection() != null && !event.getConnection().isMemoryConnection()) {
             CommonAssetsManager.clearInstance();
         }
+        clearClientCaches();
+    }
+
+    /** Also used before play-to-configuration, which has no LoggingOut event. */
+    public static void clearClientCaches() {
         ClientPacketHandlers.clearPendingGunPackSync();
         CommonNetworkCache.INSTANCE.clear();
         ClientIndexManager.clear();

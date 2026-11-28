@@ -2,7 +2,9 @@ package com.tacz.guns.client.model.papi;
 
 import com.google.common.collect.Maps;
 import net.minecraft.locale.Language;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.function.Function;
@@ -40,10 +42,19 @@ public final class PapiManager {
      * （同一 MC 世代，见姊妹线提交 {@code c9b8ba1} 的取证记录）。</p>
      */
     public static String getTextShow(String textKey, ItemStack stack) {
+        return getTextShow(textKey, stack, null);
+    }
+
+    /** A first-person renderer may identify the local owner; the default public API cannot. */
+    public static String getTextShow(String textKey, ItemStack stack, @Nullable LocalPlayer localOwner) {
         String text = Language.getInstance().getOrDefault(textKey);
         for (var entry : PAPI.entrySet()) {
             String placeholder = entry.getKey();
-            String data = entry.getValue().apply(stack);
+            Function<ItemStack, String> provider = entry.getValue();
+            // Do not override an addon which registered its own ammo_count provider.
+            String data = provider.getClass() == AmmoCountPapi.class
+                    ? ((AmmoCountPapi) provider).applyForLocalView(stack, localOwner)
+                    : provider.apply(stack);
             text = text.replace(placeholder, data);
         }
         return text;

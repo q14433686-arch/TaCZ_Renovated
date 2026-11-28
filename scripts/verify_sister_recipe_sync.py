@@ -48,6 +48,7 @@ class RecipeSyncChecks(unittest.TestCase):
         sender = (JAVA / 'network/message/GunPackSyncSnapshot.java').read_text()
         server = (JAVA / 'resource/CommonAssetsManager.java').read_text()
         client = (JAVA / 'client/network/ClientPacketHandlers.java').read_text()
+        session = (JAVA / 'client/network/ClientPacketSession.java').read_text()
         logout = (JAVA / 'client/event/CommonNetworkCacheEvent.java').read_text()
         self.assertIn('registrar.optional().playToClient(ServerMessageSyncGunPackPart.TYPE', registrar)
         self.assertIn('"server_sync_gun_pack"', legacy)
@@ -56,10 +57,24 @@ class RecipeSyncChecks(unittest.TestCase):
         self.assertIn('ServerMessageSyncGunPack.STREAM_CODEC.encode(buffer, message)', sender)
         self.assertLess(server.index('GunPackSyncSnapshot.prepare('), server.index('snapshot.send(player)'))
         self.assertLess(server.index('snapshot.send(player)'), server.index('event.sendRecipes('))
-        self.assertIn('current.getConnection() == connection && connection.isConnected()', client)
+        # A play-listener identity is stricter than the old connection check: a
+        # socket can be reused for another play session after reconfiguration.
+        for name in ('ServerMessageSyncGunPack', 'ServerMessageSyncGunPackPart', 'ServerMessageSyncBaseTimestamp'):
+            payload = (JAVA / f'network/message/{name}.java').read_text()
+            with self.subTest(payload=name):
+                capture = 'ICommonPacketListener listener = context.listener()'
+                self.assertIn(capture, payload)
+                self.assertLess(payload.index(capture), payload.index('context.enqueueWork('))
+                self.assertIn('ICommonPacketListener.class}, message, listener)', payload)
+        self.assertIn('ClientPacketSession.accepts(client.getConnection(), listener,', client)
+        self.assertIn('currentPlayListener == payloadListener', session)
+        self.assertIn('connected && !worldEnding', session)
+        self.assertIn('connection != null && connection.isConnected()', client)
+        self.assertIn('ClientGunTimeLifecycle.isWorldEnding(client)', client)
+        self.assertIn('gunPackListener != listener', client)
         self.assertLess(client.index('GUN_PACK_RECEIVER.accept('), client.index('GunPackSyncCodec.decode(complete)'))
         self.assertIn('ClientPacketHandlers.clearPendingGunPackSync()', logout)
-        self.assertIn('connection.disconnect(', client)
+        self.assertIn('listener.disconnect(', client)
 
     def test_rejected_server_recipes_are_not_synced_and_old_server_data_is_checked(self):
         server = (JAVA / 'resource/manager/TableRecipeManager.java').read_text()

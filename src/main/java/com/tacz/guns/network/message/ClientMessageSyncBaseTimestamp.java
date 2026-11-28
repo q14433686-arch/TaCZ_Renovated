@@ -9,8 +9,6 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
-import org.apache.logging.log4j.Marker;
-import org.apache.logging.log4j.MarkerManager;
 import org.jetbrains.annotations.NotNull;
 
 public class ClientMessageSyncBaseTimestamp implements CustomPacketPayload {
@@ -27,14 +25,14 @@ public class ClientMessageSyncBaseTimestamp implements CustomPacketPayload {
         return TYPE;
     }
 
-    private static final Marker MARKER = MarkerManager.getMarker("SYNC_BASE_TIMESTAMP");
-
     public static void handle(ClientMessageSyncBaseTimestamp message, IPayloadContext context) {
         long timestamp = System.currentTimeMillis();
         context.enqueueWork(() -> {
             ServerPlayer entity = (ServerPlayer) context.player();
             ShooterDataHolder dataHolder = IGunOperator.fromLivingEntity(entity).getDataHolder();
-            dataHolder.baseTimestamp = timestamp;
+            // Rebase existing relative shot offsets together with the wire clock. This
+            // preserves cooldowns and Lua wall time even during a mid-session resync.
+            dataHolder.rebaseTimestamp(timestamp);
             GunMod.LOGGER.debug("Update server base timestamp: {}", dataHolder.baseTimestamp);
         });
     }

@@ -25,6 +25,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientPauseChangeEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
@@ -49,8 +50,20 @@ public final class ClientGameEvents {
     @SubscribeEvent
     public static void onClientTickPre(ClientTickEvent.Pre event) {
         Minecraft mc = Minecraft.getInstance();
-        InventoryEvent.onPlayerChangeSelect(mc, false);
+        ClientGunTimeLifecycle.reconcile(mc);
+        // Disconnect/clearClientLevel can run nested ticks while the old player still exists.
+        if (ClientGunTimeLifecycle.isWorldEnding(mc)) {
+            return;
+        }
         RefreshClonePlayerDataEvent.onClientTick(mc);
+        if (mc.player != null && mc.player.isDeadOrDying()) {
+            ClientGunTimeLifecycle.cancelPlayerActions(mc.player);
+        }
+        // NeoForge client tick events also fire while a single-player world is paused.
+        if (mc.level != null && mc.isPaused()) {
+            return;
+        }
+        InventoryEvent.onPlayerChangeSelect(mc, false);
         TickAnimationEvent.tickAnimation(mc);
         AimKey.onAimHoldingPreInput(mc);
         ShootKey.autoShoot(mc, false);
@@ -59,6 +72,9 @@ public final class ClientGameEvents {
     @SubscribeEvent
     public static void onClientTickPost(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
+        if (ClientGunTimeLifecycle.isWorldEnding(mc) || mc.level != null && mc.isPaused()) {
+            return;
+        }
         InventoryEvent.onPlayerChangeSelect(mc, true);
         TickAnimationEvent.tickAnimation(mc);
         AimKey.onAimHoldingPreInput(mc);
@@ -69,9 +85,15 @@ public final class ClientGameEvents {
 
     @SubscribeEvent
     public static void onRenderFramePre(RenderFrameEvent.Pre event) {
-        RefitTransform.tickInterpolation(event);
-        TickAnimationEvent.tickAnimation(event);
-        RenderCrosshairEvent.onRenderTick(event);
+        Minecraft mc = Minecraft.getInstance();
+        ClientGunTimeLifecycle.reconcile(mc);
+        if (!ClientGunTimeLifecycle.isWorldEnding(mc)) {
+            RefitTransform.tickInterpolation(event);
+            if (mc.level == null || !mc.isPaused()) {
+                TickAnimationEvent.tickAnimation(event);
+            }
+            RenderCrosshairEvent.onRenderTick(event);
+        }
         // TacZ Mesh Loader：光影开关翻转检测 + 配置层 shadersActive 缓存（Fabric 版挂在
         // RenderTickEvent START 上，本线等价挂在 NeoForge RenderFrameEvent.Pre）。
         cn.sh1rocu.tacz.compat.meshloader.render.ShaderStateTracker.onClientFrameStart();
@@ -171,7 +193,18 @@ public final class ClientGameEvents {
     }
 
     @SubscribeEvent
+    public static void onPauseChanged(ClientPauseChangeEvent.Post event) {
+        ClientGunTimeLifecycle.onPauseChanged(event);
+    }
+
+    @SubscribeEvent
+    public static void onPlayerClone(ClientPlayerNetworkEvent.Clone event) {
+        ClientGunTimeLifecycle.onClone(event);
+    }
+
+    @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        ClientGunTimeLifecycle.onLoggingOut(event);
         InventoryEvent.onPlayerLoggedOut(event);
         CommonNetworkCacheEvent.onClientPlayerLoggingOut(event);
     }

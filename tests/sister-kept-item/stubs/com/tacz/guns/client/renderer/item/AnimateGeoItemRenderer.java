@@ -1,0 +1,3 @@
+package com.tacz.guns.client.renderer.item;
+import net.minecraft.world.item.*; import net.minecraft.client.player.LocalPlayer; import net.minecraft.client.renderer.SubmitNodeCollector; import com.mojang.blaze3d.vertex.PoseStack;
+public class AnimateGeoItemRenderer<A,B> { public Object getModel(ItemStack stack){return new Object();} public boolean needReInit(ItemStack stack){return false;} public void tryInit(ItemStack stack,LocalPlayer player,float tick){} public void renderFirstPerson(LocalPlayer player,ItemStack stack,ItemDisplayContext ctx,PoseStack pose,SubmitNodeCollector collector,int light,float tick){} }

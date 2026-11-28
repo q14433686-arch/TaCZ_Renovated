@@ -20,6 +20,58 @@ public class ShooterDataHolder {
      */
     public long shootTimestamp = -1L;
     public long lastShootTimestamp = -1L;
+    // After a clock re-sync or script adjustment a genuine shot's relative timestamp
+    // can be negative, including -1. Flags distinguish it from the legacy reset sentinel.
+    private boolean shotRecorded;
+    private boolean previousShotRecorded;
+
+    /** A script can adjust a valid offset below zero, even to the old -1 sentinel. */
+    public boolean hasRecordedShot() {
+        // Preserve compatibility with code that directly assigns a nonnegative public field.
+        return shotRecorded || shootTimestamp >= 0;
+    }
+
+    /** Record a successful shot in the current wire-clock domain. */
+    public void recordShot(long timestamp) {
+        previousShotRecorded = hasRecordedShot();
+        lastShootTimestamp = shootTimestamp;
+        shootTimestamp = timestamp;
+        shotRecorded = true;
+    }
+
+    /**
+     * Change the wire-clock base without moving accepted shots in wall-clock time.
+     * Public offsets remain relative to the public base, including after repeated syncs.
+     * A reset sentinel is not a shot and must not be rebased.
+     */
+    public void rebaseTimestamp(long newBase) {
+        long delta = baseTimestamp - newBase;
+        if (hasRecordedShot()) {
+            shootTimestamp += delta;
+            shotRecorded = true;
+        }
+        if (previousShotRecorded || lastShootTimestamp >= 0) {
+            lastShootTimestamp += delta;
+            previousShotRecorded = true;
+        }
+        baseTimestamp = newBase;
+    }
+
+    /** Elapsed time from the last shot to a timestamp in the current wire clock. */
+    public long elapsedSinceShot(long timestamp) {
+        return timestamp - shootTimestamp;
+    }
+
+    /** Last accepted shot's server-clock timestamp; call only when {@link #hasRecordedShot()}. */
+    public long getShootTimestampMillis() {
+        return baseTimestamp + shootTimestamp;
+    }
+
+    /** Preserve the existing no-previous-shot sentinel semantics of the script API. */
+    public long getLastShootTimestampMillis() {
+        return baseTimestamp + lastShootTimestamp;
+    }
+
     /**
      * 近战时间戳，按下刺刀按键时更新，单位 ms
      * 用于计算射击的冷却时间
@@ -110,6 +162,7 @@ public class ShooterDataHolder {
     public void initialData() {
         // 重置各个状态
         shootTimestamp = -1;
+        shotRecorded = false;
         meleeTimestamp = -1;
         meleePrepTickCount = -1;
         isAiming = false;

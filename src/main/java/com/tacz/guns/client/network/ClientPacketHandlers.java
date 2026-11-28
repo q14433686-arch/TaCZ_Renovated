@@ -11,6 +11,7 @@ import com.tacz.guns.api.event.common.GunFireSelectEvent;
 import com.tacz.guns.api.event.common.GunMeleeEvent;
 import com.tacz.guns.api.event.common.GunReloadEvent;
 import com.tacz.guns.api.event.common.GunShootEvent;
+import com.tacz.guns.client.event.ClientGunTimeLifecycle;
 import com.tacz.guns.client.gameplay.LocalPlayerDataHolder;
 import com.tacz.guns.client.gui.GunRefitScreen;
 import com.tacz.guns.client.gui.GunSmithTableScreen;
@@ -48,6 +49,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.extensions.ICommonPacketListener;
 
 import java.io.IOException;
 import java.util.List;
@@ -182,39 +184,70 @@ public final class ClientPacketHandlers {
     }
 
     private static final GunPackSync.Receiver GUN_PACK_RECEIVER = new GunPackSync.Receiver();
-    private static Connection gunPackConnection;
+    private static ICommonPacketListener gunPackListener;
 
-    private static boolean isCurrentConnection(Connection connection) {
-        var current = Minecraft.getInstance().getConnection();
-        return current != null && current.getConnection() == connection && connection.isConnected();
+    private static boolean isCurrentPlayListener(ICommonPacketListener listener) {
+        Minecraft client = Minecraft.getInstance();
+        // Minecraft.getConnection() becomes the new play listener during handleLogin,
+        // before its following pack/timestamp packets, even before the next client tick.
+        // Reconfiguration reuses the Connection but constructs a different listener.
+        Connection connection = listener == null ? null : listener.getConnection();
+        return ClientPacketSession.accepts(client.getConnection(), listener,
+                connection != null && connection.isConnected(), ClientGunTimeLifecycle.isWorldEnding(client));
     }
 
     public static void clearPendingGunPackSync() {
         GUN_PACK_RECEIVER.clear();
-        gunPackConnection = null;
+        gunPackListener = null;
     }
 
+    /**
+     * Compatibility entry point for direct callers compiled against the old connection-only
+     * signature. A socket can be reused after reconfiguration, so it cannot prove which play
+     * listener originated a queued packet. New packet handlers must capture and pass the listener.
+     * Call on the client thread and only for data known to belong to the current play session.
+     */
+    @Deprecated
     public static void onSyncGunPackPart(ServerMessageSyncGunPackPart message, Connection connection) {
-        if (!isCurrentConnection(connection)) return;
-        if (gunPackConnection != connection) {
+        var current = Minecraft.getInstance().getConnection();
+        if (current != null && current.getConnection() == connection) {
+            onSyncGunPackPart(message, (ICommonPacketListener) current);
+        }
+    }
+
+    public static void onSyncGunPackPart(ServerMessageSyncGunPackPart message, ICommonPacketListener listener) {
+        if (!isCurrentPlayListener(listener)) return;
+        if (gunPackListener != listener) {
             clearPendingGunPackSync();
-            gunPackConnection = connection;
+            gunPackListener = listener;
         }
         try {
             byte[] complete = GUN_PACK_RECEIVER.accept(message.part());
             if (complete == null) return;
             // Finish decoding and installation on the packet's main-thread queue before
             // the subsequent vanilla / NeoForge recipe packets reach JEI or REI.
-            onSyncGunPack(new ServerMessageSyncGunPack(GunPackSyncCodec.decode(complete)), connection);
+            onSyncGunPack(new ServerMessageSyncGunPack(GunPackSyncCodec.decode(complete)), listener);
         } catch (IOException | RuntimeException e) {
             clearPendingGunPackSync();
             com.tacz.guns.GunMod.LOGGER.error("Failed to synchronize gun-pack data", e);
-            connection.disconnect(Component.literal("Failed to synchronize gun-pack data"));
+            listener.disconnect(Component.literal("Failed to synchronize gun-pack data"));
         }
     }
 
+    /**
+     * Compatibility signature for synchronous current-session callers; it cannot distinguish
+     * old and new listeners that reuse a socket. Packet handlers must use the listener overload.
+     */
+    @Deprecated
     public static void onSyncGunPack(ServerMessageSyncGunPack message, Connection connection) {
-        if (!isCurrentConnection(connection)) return;
+        var current = Minecraft.getInstance().getConnection();
+        if (current != null && current.getConnection() == connection) {
+            onSyncGunPack(message, (ICommonPacketListener) current);
+        }
+    }
+
+    public static void onSyncGunPack(ServerMessageSyncGunPack message, ICommonPacketListener listener) {
+        if (!isCurrentPlayListener(listener)) return;
         clearPendingGunPackSync();
         CommonNetworkCache.INSTANCE.fromNetwork(message.getCache());
         ClientIndexManager.reload();
@@ -252,7 +285,19 @@ public final class ClientPacketHandlers {
         }
     }
 
+    /**
+     * Compatibility signature for direct current-session calls on the client thread.
+     * Context-free callers cannot authenticate queued work across a session change;
+     * packet handlers must capture the originating listener and use the overload below.
+     */
+    @Deprecated
     public static void onSyncBaseTimestamp(ServerMessageSyncBaseTimestamp message) {
+        onSyncBaseTimestamp(message, Minecraft.getInstance().getConnection());
+    }
+
+    /** A play-listener identity guards even when reconfiguration reuses the socket. */
+    public static void onSyncBaseTimestamp(ServerMessageSyncBaseTimestamp message, ICommonPacketListener listener) {
+        if (!isCurrentPlayListener(listener)) return;
         LocalPlayerDataHolder.clientBaseTimestamp = System.currentTimeMillis();
         // Notify the server to update its baseTimestamp too, preventing unbounded
         // timestamp drift between client and server that makes every shoot fail the

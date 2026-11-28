@@ -2,12 +2,12 @@ package com.tacz.guns.network.message;
 
 import com.tacz.guns.GunMod;
 import com.tacz.guns.resource.network.DataType;
-import net.minecraft.network.Connection;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
+import net.neoforged.neoforge.common.extensions.ICommonPacketListener;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
 
@@ -37,9 +37,9 @@ public class ServerMessageSyncGunPack implements CustomPacketPayload {
     }
 
     public static void handle(ServerMessageSyncGunPack message, IPayloadContext context) {
-        Connection connection = context.connection();
+        ICommonPacketListener listener = context.listener();
         context.enqueueWork(() -> com.tacz.guns.network.ClientPacketBridge.invoke("onSyncGunPack",
-                new Class[]{ServerMessageSyncGunPack.class, Connection.class}, message, connection));
+                new Class[]{ServerMessageSyncGunPack.class, ICommonPacketListener.class}, message, listener));
     }
 
 

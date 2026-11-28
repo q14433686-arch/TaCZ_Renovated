@@ -1,30 +1,81 @@
 package com.tacz.guns.client.gameplay;
 
+import com.tacz.guns.util.time.ClientGunTime;
 import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.entity.ReloadState;
 import com.tacz.guns.util.TaczThreads;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.item.ItemStack;
+import com.tacz.guns.api.item.IGun;
 
 import javax.annotation.Nullable;
-import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.function.Predicate;
 
 public class LocalPlayerDataHolder {
     /**
      * 枪械操作的定时任务池（拔枪音效延时、连发节拍）。
      *
-     * <p><b>必须是 daemon 池</b>：这里面跑的是 {@code scheduleAtFixedRate} 的连发任务，
+     * <p><b>必须是 daemon 池</b>：这里面只跑定时唤醒，枪械状态的读写由客户端线程完成，
      * 而且全仓没有任何 {@code shutdown()} 调用。原先用的是无参重载，
      * 也就是 {@code Executors.defaultThreadFactory()} —— 它<b>无条件</b>
      * {@code setDaemon(false)}，于是这两个线程会一直卡住 JVM 退出，
      * 15 秒后 {@code ClientShutdownWatchdog} 发一份崩溃报告。
      * 详见 {@link com.tacz.guns.util.TaczThreads}。
      */
-    public static final ScheduledExecutorService SCHEDULED_EXECUTOR_SERVICE =
-            Executors.newScheduledThreadPool(2, TaczThreads.daemonFactory("tacz-gun-scheduler"));
+    public static final ScheduledExecutorService SCHEDULED_EXECUTOR_SERVICE = createScheduler();
+
+    private static ScheduledExecutorService createScheduler() {
+        ScheduledThreadPoolExecutor executor = new ScheduledThreadPoolExecutor(2, TaczThreads.daemonFactory("tacz-gun-scheduler"));
+        // A cancelled long put-away delay must not retain its old player until the delay expires.
+        executor.setRemoveOnCancelPolicy(true);
+        return executor;
+    }
+    /** Wall-clock sync point for the existing client/server shoot protocol. */
     public static long clientBaseTimestamp = -1L;
+    final ClientActionTasks shots = new ClientActionTasks();
+    final ClientActionTasks draws = new ClientActionTasks();
+    private ItemStack cachedAmmoSnapshot = ItemStack.EMPTY;
+    private long cachedAmmoAt = -1;
+    private int cachedAmmo;
+    private int cachedInventoryVersion;
+    private boolean cachedNeedAmmoCheck;
+
+    int getCachedAmmoCount(ItemStack stack, IGun gun) {
+        long now = ClientGunTime.nowMillis();
+        int version = player.getInventory().getTimesChanged();
+        boolean needsAmmo = IGunOperator.fromLivingEntity(player).needCheckAmmo();
+        // Some inventory mutations do not call setChanged; the TTL bounds those cases.
+        // Snapshot components detect in-place changes while allowing first-person sight
+        // copies of the same gun to share the cached count without rescanning every frame.
+        if (!ItemStack.matches(stack, cachedAmmoSnapshot)
+                || version != cachedInventoryVersion || needsAmmo != cachedNeedAmmoCheck
+                || cachedAmmoAt < 0 || now < cachedAmmoAt || now - cachedAmmoAt >= 50) {
+            cachedAmmo = ClientAmmoCount.get(player, stack, gun);
+            cachedAmmoSnapshot = stack.copy();
+            cachedInventoryVersion = version;
+            cachedNeedAmmoCheck = needsAmmo;
+            cachedAmmoAt = now;
+        }
+        return cachedAmmo;
+    }
+
+    /** Cancel timers and invalidate any of their wakes already queued on the client thread. */
+    public void cancelPendingActions() {
+        shots.cancelAll();
+        draws.cancelAll();
+        drawFuture = null;
+        cachedAmmoSnapshot = ItemStack.EMPTY;
+        cachedAmmoAt = -1;
+        isShootRecorded = true;
+    }
+
+    public boolean hasPendingShoot() {
+        return shots.pending();
+    }
+
     /**
      * 上一个 tick 的瞄准进度，用于插值，范围 0 ~ 1
      */
@@ -37,6 +88,7 @@ public class LocalPlayerDataHolder {
      * 玩家对象
      */
     private final LocalPlayer player;
+    final ScheduledExecutorService scheduler;
     /**
      * 与射击有关的几个变量
      */
@@ -84,7 +136,12 @@ public class LocalPlayerDataHolder {
     public long lockTimestamp = -1;
 
     public LocalPlayerDataHolder(LocalPlayer player) {
+        this(player, SCHEDULED_EXECUTOR_SERVICE);
+    }
+
+    LocalPlayerDataHolder(LocalPlayer player, ScheduledExecutorService scheduler) {
         this.player = player;
+        this.scheduler = java.util.Objects.requireNonNull(scheduler);
     }
 
     /**
@@ -92,7 +149,7 @@ public class LocalPlayerDataHolder {
      */
     public void lockState(@Nullable Predicate<IGunOperator> lockedCondition) {
         clientStateLock = true;
-        lockTimestamp = System.currentTimeMillis();
+        lockTimestamp = ClientGunTime.nowMillis();
         this.lockedCondition = lockedCondition;
     }
 
@@ -105,7 +162,7 @@ public class LocalPlayerDataHolder {
         // 如果还没完成上锁，则不能释放状态锁
         // 上锁允许的最大响应时间，毫秒
         long maxLockTime = 250;
-        long lockTime = System.currentTimeMillis() - lockTimestamp;
+        long lockTime = ClientGunTime.nowMillis() - lockTimestamp;
         if (lockTime < maxLockTime && lockedCondition != null && !lockedCondition.test(gunOperator)) {
             return;
         }
@@ -134,9 +191,14 @@ public class LocalPlayerDataHolder {
      * 重生后各种参数的重置
      */
     public void reset() {
+        cancelPendingActions();
+        lockedCondition = null;
+        lockTimestamp = -1;
         // 重置客户端的 shoot 时间戳
-        isShootRecorded = true;
         clientShootTimestamp = -1;
+        clientLastShootTimestamp = -1;
+        clientDrawTimestamp = -1;
+        clientAimingTimestamp = -1;
         chargeProgress = 0f;
         isCharging = false;
         // 重置客户端瞄准状态

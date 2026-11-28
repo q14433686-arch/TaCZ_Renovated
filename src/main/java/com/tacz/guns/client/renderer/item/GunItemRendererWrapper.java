@@ -81,6 +81,17 @@ public class GunItemRendererWrapper extends AnimateGeoItemRenderer<BedrockGunMod
         dst.set(handCameraRotation);
     }
 
+    public static void clearSessionState() {
+        if (lastModel != null) {
+            lastModel.cleanCameraAnimationTransform();
+            lastModel = null;
+        }
+        muzzleRenderOffset.zero();
+        handBasePose.identity();
+        handCameraRotation.identity();
+        IS_MAIN_HAND_SUBMIT = false;
+    }
+
     /**
      * 「当前这次 THIRD_PERSON_*_HAND 提交对应的是<b>主手</b>」。
      *
@@ -110,6 +121,7 @@ public class GunItemRendererWrapper extends AnimateGeoItemRenderer<BedrockGunMod
     @Override
     public void updateContext(GunAnimationStateContext context, ItemStack stack, Player player, float partialTick) {
         context.setPartialTicks(partialTick);
+        context.setLocalInventoryOwner(player == Minecraft.getInstance().player);
         context.setCurrentGunItem(stack);
     }
 

@@ -3,11 +3,11 @@ package com.tacz.guns.network.message;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.network.ClientPacketBridge;
 import com.tacz.guns.resource.network.GunPackSync;
-import net.minecraft.network.Connection;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
+import net.neoforged.neoforge.common.extensions.ICommonPacketListener;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** A new optional NeoForge-only channel; the established legacy payload is unchanged. */
@@ -29,8 +29,8 @@ public record ServerMessageSyncGunPackPart(GunPackSync.Part part) implements Cus
     @Override public Type<ServerMessageSyncGunPackPart> type() { return TYPE; }
 
     public static void handle(ServerMessageSyncGunPackPart message, IPayloadContext context) {
-        Connection connection = context.connection();
+        ICommonPacketListener listener = context.listener();
         context.enqueueWork(() -> ClientPacketBridge.invoke("onSyncGunPackPart",
-                new Class[]{ServerMessageSyncGunPackPart.class, Connection.class}, message, connection));
+                new Class[]{ServerMessageSyncGunPackPart.class, ICommonPacketListener.class}, message, listener));
     }
 }
