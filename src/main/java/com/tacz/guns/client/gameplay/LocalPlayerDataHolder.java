@@ -38,6 +38,7 @@ public class LocalPlayerDataHolder {
     final ClientActionTasks shots = new ClientActionTasks();
     final ClientActionTasks draws = new ClientActionTasks();
     private ItemStack cachedAmmoSnapshot = ItemStack.EMPTY;
+    private ItemStack cachedAmmoLiveStack = ItemStack.EMPTY;
     private long cachedAmmoAt = -1;
     private int cachedAmmo;
     private int cachedInventoryVersion;
@@ -48,12 +49,14 @@ public class LocalPlayerDataHolder {
         int version = player.getInventory().getTimesChanged();
         boolean needsAmmo = IGunOperator.fromLivingEntity(player).needCheckAmmo();
         // Some inventory mutations do not call setChanged; the TTL bounds those cases.
-        // Snapshot components detect in-place changes while allowing first-person sight
-        // copies of the same gun to share the cached count without rescanning every frame.
-        if (!ItemStack.matches(stack, cachedAmmoSnapshot)
+        // The live identity detects switching to an equivalent different held stack, while
+        // the snapshot also detects component changes made in place. Renderer copies are
+        // canonicalized to the actual held stack by ClientAmmoCount.getCached.
+        if (stack != cachedAmmoLiveStack || !ItemStack.matches(stack, cachedAmmoSnapshot)
                 || version != cachedInventoryVersion || needsAmmo != cachedNeedAmmoCheck
                 || cachedAmmoAt < 0 || now < cachedAmmoAt || now - cachedAmmoAt >= 50) {
             cachedAmmo = ClientAmmoCount.get(player, stack, gun);
+            cachedAmmoLiveStack = stack;
             cachedAmmoSnapshot = stack.copy();
             cachedInventoryVersion = version;
             cachedNeedAmmoCheck = needsAmmo;
@@ -68,6 +71,7 @@ public class LocalPlayerDataHolder {
         draws.cancelAll();
         drawFuture = null;
         cachedAmmoSnapshot = ItemStack.EMPTY;
+        cachedAmmoLiveStack = ItemStack.EMPTY;
         cachedAmmoAt = -1;
         isShootRecorded = true;
     }

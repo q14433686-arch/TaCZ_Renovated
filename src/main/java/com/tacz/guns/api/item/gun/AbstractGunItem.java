@@ -192,6 +192,22 @@ public abstract class AbstractGunItem extends Item implements IGun, IAnimationIt
                 setCurrentAmmoCount(gunItem, 0);
                 return;
             }
+            // An addon source may represent non-item ammunition. Never turn a refused
+            // refund into vanilla items; unaccepted rounds stay in the gun even if a
+            // smaller magazine has just been fitted. Infinite reloads did not consume
+            // that source, so discard their virtual rounds instead of creating a refund.
+            var customSource = AmmoSourceRegistry.findCustomAmmoSourceForRefund(player, gunItem);
+            if (customSource.isPresent()) {
+                // Public callers can also run on the client; only the server may settle
+                // an addon's source or change its loaded rounds.
+                if (player.level().isClientSide()) {
+                    return;
+                }
+                int returned = index.getGunData().getReloadData().isInfinite() ? ammoCount
+                        : AmmoSourceRegistry.returnAmmoToSource(customSource.get(), player, gunItem, ammoCount);
+                setCurrentAmmoCount(gunItem, ammoCount - returned);
+                return;
+            }
             TimelessAPI.getCommonAmmoIndex(ammoId).ifPresent(ammoIndex -> {
                 int stackSize = ammoIndex.getStackSize();
                 int tmpAmmoCount = ammoCount;

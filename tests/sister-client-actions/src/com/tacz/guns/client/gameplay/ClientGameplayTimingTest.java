@@ -8,6 +8,7 @@ import com.tacz.guns.api.entity.ShootResult;
 import com.tacz.guns.api.item.IAmmo;
 import com.tacz.guns.api.item.IAmmoBox;
 import com.tacz.guns.api.item.ammo.AmmoSourceRegistry;
+import com.tacz.guns.api.item.ammo.AmmoSource;
 import com.tacz.guns.api.DefaultAssets;
 import com.tacz.guns.api.item.gun.FireMode;
 import com.tacz.guns.client.event.ClientGunTimeLifecycle;
@@ -214,6 +215,64 @@ public final class ClientGameplayTimingTest {
         check(noHandshake.shoot.shoot() == ShootResult.SUCCESS, "later handshake permits retry");
         noHandshake.wake();
         check(noHandshake.shots().size() == 1, "retry after handshake sent");
+    }
+
+    private static void customAmmoPrediction() throws Exception {
+        Case c = new Case();
+        c.gun.inventory = true;
+        c.gun.mode = FireMode.BURST;
+        c.gun.magazine = 0;
+        c.ammo(1, 9, 0); // An owning source must mask these unrelated vanilla rounds.
+        final class ExternalSource implements AmmoSource {
+            boolean available = true;
+            java.util.OptionalInt exact = java.util.OptionalInt.empty();
+            @Override public boolean hasAmmo(net.minecraft.world.entity.LivingEntity owner, ItemStack stack) {
+                return available;
+            }
+            @Override public int consumeAmmo(net.minecraft.world.entity.LivingEntity owner, ItemStack stack, int requested) {
+                throw new AssertionError("client prediction must not consume addon ammunition");
+            }
+            @Override public java.util.OptionalInt getAvailableAmmoCount(net.minecraft.world.entity.LivingEntity owner,
+                                                                         ItemStack stack) {
+                return exact;
+            }
+        }
+        ExternalSource source = new ExternalSource();
+        AmmoSourceRegistry.register((owner, stack) -> owner == c.player && stack == c.held ? source : null);
+        check(ClientAmmoCount.magazine(c.player, c.held.copy(), c.gun) == 1,
+                "a render copy resolves custom source with the actual held stack");
+        ItemStack equivalentOtherStack = c.held.copy();
+        c.player.inventory.slots[0] = equivalentOtherStack; // no inventory version bump
+        check(ClientAmmoCount.magazine(c.player, equivalentOtherStack.copy(), c.gun) == 9,
+                "switching to an equal but distinct held stack invalidates the source cache");
+        c.player.inventory.slots[0] = c.held;
+        check(ClientAmmoCount.magazine(c.player, c.held.copy(), c.gun) == 1,
+                "switching back immediately restores the original custom source");
+        check(ClientAmmoCount.get(c.player, c.held, c.gun) == 1
+                        && ClientAmmoCount.getForPrediction(c.player, c.held, c.gun, 3) == 3,
+                "unknown custom count displays availability but predicts a whole burst");
+        check(c.shoot.shoot() == ShootResult.SUCCESS, "custom direct-feed burst starts");
+        c.wake(); c.advance(50); c.wake(); c.advance(50); c.wake();
+        check(c.shots().size() == 1 && SoundPlayManager.fires == 3 && c.timer.liveCount() == 0,
+                "unknown count does not suppress the server's remaining burst effects");
+        source.exact = java.util.OptionalInt.of(2);
+        check(ClientAmmoCount.get(c.player, c.held, c.gun) == 2
+                        && ClientAmmoCount.getForPrediction(c.player, c.held, c.gun, 3) == 2,
+                "opt-in exact count caps prediction without reading inventory");
+        source.exact = java.util.OptionalInt.of(Integer.MAX_VALUE);
+        check(ClientAmmoCount.get(c.player, c.held, c.gun) == ClientAmmoCount.MAX_DISPLAY_COUNT,
+                "exact custom count respects display cap");
+        source.exact = java.util.OptionalInt.of(-4);
+        check(ClientAmmoCount.get(c.player, c.held, c.gun) == 0, "negative custom count is clamped");
+        source.exact = java.util.OptionalInt.empty(); source.available = false;
+        check(ClientAmmoCount.get(c.player, c.held, c.gun) == 0
+                        && ClientAmmoCount.getForPrediction(c.player, c.held, c.gun, 3) == 0,
+                "empty custom source does not fall back to unrelated inventory");
+        c.gun.dummy = true; c.gun.dummyCount = 4;
+        check(ClientAmmoCount.get(c.player, c.held, c.gun) == 4, "dummy ammunition retains priority");
+        c.operator.needAmmo = false;
+        check(ClientAmmoCount.get(c.player, c.held, c.gun) == ClientAmmoCount.MAX_DISPLAY_COUNT,
+                "creative bypass retains priority");
     }
 
     private static void pauseAndStall() throws Exception {
@@ -619,6 +678,7 @@ public final class ClientGameplayTimingTest {
         ammoSourceSemantics();
         localPresentation();
         sessionBoundary();
+        customAmmoPrediction();
         System.out.println("Production client shooting, drawing, pause, lifecycle and ammo tests passed against stubs");
     }
 }

@@ -11,7 +11,18 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.wrapper.InvWrapper;
 import net.neoforged.neoforge.items.wrapper.EmptyItemHandler;
 
+import java.util.Objects;
+import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+/** Selection of optional addon sources, with the normal player inventory as fallback. */
 public final class AmmoSourceRegistry {
+    private static final CopyOnWriteArrayList<AmmoSourceProvider> PROVIDERS = new CopyOnWriteArrayList<>();
+    private static final ThreadLocal<RefundScope> REFUND_SCOPE = new ThreadLocal<>();
+
+    private record RefundScope(LivingEntity shooter, ItemStack gun, Optional<AmmoSource> source, RefundScope previous) { }
+
     private static final AmmoSource ENTITY_INVENTORY = new AmmoSource() {
         @Override
         public boolean hasAmmo(LivingEntity shooter, ItemStack gunItem) {
@@ -50,8 +61,76 @@ public final class AmmoSourceRegistry {
         return EmptyItemHandler.INSTANCE;
     }
 
+    /**
+     * Register once during common initialization. Providers are process-lifetime callbacks;
+     * they must not retain players or worlds. Registration is thread-safe and resolution
+     * observes a stable snapshot in registration order.
+     */
+    public static void register(AmmoSourceProvider provider) {
+        PROVIDERS.add(Objects.requireNonNull(provider, "provider"));
+    }
+
+    /** First registered provider accepting this entity/gun, without the inventory fallback. */
+    public static Optional<AmmoSource> findCustomAmmoSource(LivingEntity shooter, ItemStack gunItem) {
+        for (AmmoSourceProvider provider : PROVIDERS) {
+            AmmoSource source = provider.findAmmoSource(shooter, gunItem);
+            if (source != null) {
+                return Optional.of(source);
+            }
+        }
+        return Optional.empty();
+    }
+
     public static AmmoSource getAmmoSource(LivingEntity shooter, ItemStack gunItem) {
-        return ENTITY_INVENTORY;
+        return findCustomAmmoSource(shooter, gunItem).orElse(ENTITY_INVENTORY);
+    }
+
+    /**
+     * Run a synchronous gun mutation while retaining its original refund destination.
+     * An attachment change can itself change which provider accepts the gun; ammunition
+     * already loaded must not silently switch to the new destination. Nested scopes and
+     * exceptions restore the previous selection. Other source queries remain live.
+     */
+    public static void withRefundSourceSnapshot(LivingEntity shooter, ItemStack gunItem, Runnable mutation) {
+        Objects.requireNonNull(mutation, "mutation");
+        Optional<AmmoSource> source = findCustomAmmoSource(shooter, gunItem);
+        RefundScope previous = REFUND_SCOPE.get();
+        REFUND_SCOPE.set(new RefundScope(shooter, gunItem, source, previous));
+        try {
+            mutation.run();
+        } finally {
+            if (previous == null) {
+                REFUND_SCOPE.remove();
+            } else {
+                REFUND_SCOPE.set(previous);
+            }
+        }
+    }
+
+    /** Selected custom refund destination, or empty for the ordinary inventory. */
+    public static Optional<AmmoSource> findCustomAmmoSourceForRefund(LivingEntity shooter, ItemStack gunItem) {
+        for (RefundScope scope = REFUND_SCOPE.get(); scope != null; scope = scope.previous()) {
+            if (scope.shooter() == shooter && scope.gun() == gunItem) {
+                return scope.source();
+            }
+        }
+        return findCustomAmmoSource(shooter, gunItem);
+    }
+
+    /** Clamp a custom source's response; the source itself is responsible for atomic mutation. */
+    public static int returnAmmoToSource(AmmoSource source, LivingEntity shooter, ItemStack gunItem, int offered) {
+        Objects.requireNonNull(source, "source");
+        if (offered <= 0) {
+            return 0;
+        }
+        return Math.max(0, Math.min(offered, source.returnAmmo(shooter, gunItem, offered)));
+    }
+
+    /** Empty means normal inventory; a present zero must never fall back to vanilla items. */
+    public static OptionalInt returnToCustomSource(LivingEntity shooter, ItemStack gunItem, int offered) {
+        Optional<AmmoSource> source = findCustomAmmoSourceForRefund(shooter, gunItem);
+        return source.isEmpty() ? OptionalInt.empty()
+                : OptionalInt.of(returnAmmoToSource(source.get(), shooter, gunItem, offered));
     }
 
     public static boolean hasAmmo(LivingEntity shooter, ItemStack gunItem) {

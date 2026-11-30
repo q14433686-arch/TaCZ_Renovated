@@ -3,6 +3,7 @@ package com.tacz.guns.network.message;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.api.item.IAttachment;
 import com.tacz.guns.api.item.IGun;
+import com.tacz.guns.api.item.ammo.AmmoSourceRegistry;
 import com.tacz.guns.api.item.attachment.AttachmentType;
 import com.tacz.guns.network.NetworkHandler;
 import com.tacz.guns.resource.modifier.AttachmentPropertyManager;
@@ -66,17 +67,24 @@ public class ClientMessageRefitGun implements CustomPacketPayload {
             // The server derives the slot type from the actual item; never trust the client
             // supplied enum when deciding which attachment slot to replace.
             AttachmentType realType = attachment.getType(attachmentItem);
-            ItemStack oldAttachment = gun.getAttachment(gunItem, realType);
-            gun.installAttachment(gunItem, attachmentItem);
-            AttachmentPropertyManager.postChangeEvent(player, gunItem);
-            inventory.setItem(message.attachmentSlotIndex, oldAttachment);
+            Runnable refit = () -> {
+                ItemStack oldAttachment = gun.getAttachment(gunItem, realType);
+                gun.installAttachment(gunItem, attachmentItem);
+                AttachmentPropertyManager.postChangeEvent(player, gunItem);
+                inventory.setItem(message.attachmentSlotIndex, oldAttachment);
+                if (realType == AttachmentType.EXTENDED_MAG) {
+                    gun.dropAllAmmo(player, gunItem);
+                }
+                player.inventoryMenu.broadcastChanges();
+                NetworkHandler.sendToClientPlayer(ServerMessageRefreshRefitScreen.INSTANCE, player);
+                GunMod.LOGGER.debug("WP③ C2S refit gunSlot={} attachmentSlot={} type={}",
+                        message.gunSlotIndex, message.attachmentSlotIndex, realType);
+            };
             if (realType == AttachmentType.EXTENDED_MAG) {
-                gun.dropAllAmmo(player, gunItem);
+                AmmoSourceRegistry.withRefundSourceSnapshot(player, gunItem, refit);
+            } else {
+                refit.run();
             }
-            player.inventoryMenu.broadcastChanges();
-            NetworkHandler.sendToClientPlayer(ServerMessageRefreshRefitScreen.INSTANCE, player);
-            GunMod.LOGGER.debug("WP③ C2S refit gunSlot={} attachmentSlot={} type={}",
-                    message.gunSlotIndex, message.attachmentSlotIndex, realType);
         });
     }
 

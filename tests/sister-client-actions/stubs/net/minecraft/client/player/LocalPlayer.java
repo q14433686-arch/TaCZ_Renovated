@@ -4,8 +4,7 @@ import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.client.gameplay.LocalPlayerDataHolder;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-public class LocalPlayer implements IClientPlayerGunOperator {
-    public final Inventory inventory = new Inventory();
+public class LocalPlayer extends net.minecraft.world.entity.player.Player implements IClientPlayerGunOperator {
     public IGunOperator operator;
     public LocalPlayerDataHolder data;
     public boolean dead;

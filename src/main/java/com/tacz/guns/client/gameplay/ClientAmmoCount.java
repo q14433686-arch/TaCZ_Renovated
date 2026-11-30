@@ -5,6 +5,7 @@ import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.item.IAmmo;
 import com.tacz.guns.api.item.IAmmoBox;
 import com.tacz.guns.api.item.IGun;
+import com.tacz.guns.api.item.ammo.AmmoSourceRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Inventory;
@@ -18,7 +19,10 @@ public final class ClientAmmoCount {
     }
 
     public static int getCached(LocalPlayer player, ItemStack stack, IGun gun) {
-        return IClientPlayerGunOperator.fromLocalPlayer(player).getDataHolder().getCachedAmmoCount(stack, gun);
+        // Providers may identify the actual held stack. A first-person renderer can pass
+        // an equivalent copy; never let that copy select an unrelated fallback inventory.
+        ItemStack sourceStack = isLocalHeld(player, stack) ? player.getMainHandItem() : stack;
+        return IClientPlayerGunOperator.fromLocalPlayer(player).getDataHolder().getCachedAmmoCount(sourceStack, gun);
     }
 
     /**
@@ -36,16 +40,37 @@ public final class ClientAmmoCount {
                 ? getCached(player, stack, gun) : gun.getCurrentAmmoCount(stack);
     }
 
-    /** Uncached count for action prediction, so HUD rendering can never decide whether a shot fires. */
+    /** Uncached display count. Unknown custom counts show availability as zero or one. */
     public static int get(LocalPlayer player, ItemStack gunStack, IGun gun) {
+        return count(player, gunStack, gun, 1);
+    }
+
+    /**
+     * Uncached burst prediction. A custom source reporting only availability cannot be
+     * treated as exactly one round: optimistically animate up to the burst size while the
+     * server remains authoritative. Providers can opt in to an exact count.
+     */
+    public static int getForPrediction(LocalPlayer player, ItemStack gunStack, IGun gun, int burstSize) {
+        int limit = Math.max(0, burstSize);
+        return Math.min(limit, count(player, gunStack, gun, limit));
+    }
+
+    private static int count(LocalPlayer player, ItemStack gunStack, IGun gun, int unknownWhenAvailable) {
         if (!IGunOperator.fromLivingEntity(player).needCheckAmmo()) {
             return MAX_DISPLAY_COUNT;
         }
         if (gun.useDummyAmmo(gunStack)) {
             return Math.max(0, Math.min(gun.getDummyAmmoAmount(gunStack), MAX_DISPLAY_COUNT));
         }
-        // The NeoForge AmmoSourceRegistry in this branch currently delegates to this
-        // inventory. If it gains external sources, their count contract must be added here.
+        var custom = AmmoSourceRegistry.findCustomAmmoSource(player, gunStack);
+        if (custom.isPresent()) {
+            var source = custom.get();
+            var exact = source.getAvailableAmmoCount(player, gunStack);
+            if (exact.isPresent()) {
+                return Math.max(0, Math.min(exact.getAsInt(), MAX_DISPLAY_COUNT));
+            }
+            return source.hasAmmo(player, gunStack) ? Math.min(unknownWhenAvailable, MAX_DISPLAY_COUNT) : 0;
+        }
         int count = 0;
         Inventory inventory = player.getInventory();
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {

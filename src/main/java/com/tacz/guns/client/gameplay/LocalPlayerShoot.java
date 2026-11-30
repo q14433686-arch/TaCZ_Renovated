@@ -284,7 +284,8 @@ public class LocalPlayerShoot {
         int burstSize = fireMode == FireMode.BURST ? Math.max(1, gunData.getBurstData().getCount()) : 1;
         // Inventory-fed guns must not depend on the HUD mutating their ItemStack first.
         int magazine = iGun.useInventoryAmmo(mainHandItem)
-                ? ClientAmmoCount.get(player, mainHandItem, iGun) : iGun.getCurrentAmmoCount(mainHandItem);
+                ? ClientAmmoCount.getForPrediction(player, mainHandItem, iGun, burstSize)
+                : iGun.getCurrentAmmoCount(mainHandItem);
         int maxCount = consumeAmmo
                 ? (int) Math.min(burstSize, (long) Math.max(0, magazine) + (hasAmmoInBarrel ? 1 : 0))
                 : burstSize;

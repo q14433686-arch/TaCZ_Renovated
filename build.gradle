@@ -550,6 +550,7 @@ def sisterClientActionsClasses = layout.buildDirectory.dir("classes/sisterClient
 tasks.register("compileSisterClientActionsTest", JavaCompile) {
     source files("src/main/java/com/tacz/guns/api/entity/ShootResult.java",
             "src/main/java/com/tacz/guns/api/item/ammo/AmmoSource.java",
+            "src/main/java/com/tacz/guns/api/item/ammo/AmmoSourceProvider.java",
             "src/main/java/com/tacz/guns/api/item/ammo/AmmoSourceRegistry.java",
             "src/main/java/com/tacz/guns/util/TaczThreads.java",
             "src/main/java/com/tacz/guns/util/DelayedTask.java",
@@ -679,8 +680,10 @@ tasks.register("compileSisterAmmoComponentTest", JavaCompile) {
     source files("src/main/java/com/tacz/guns/api/item/IAmmoBox.java",
             "src/main/java/com/tacz/guns/api/item/nbt/AmmoBoxItemDataAccessor.java",
             "src/main/java/com/tacz/guns/api/item/ammo/AmmoSource.java",
+            "src/main/java/com/tacz/guns/api/item/ammo/AmmoSourceProvider.java",
             "src/main/java/com/tacz/guns/api/item/ammo/AmmoSourceRegistry.java",
-            "src/main/java/com/tacz/guns/util/ItemNbtUtils.java")
+            "src/main/java/com/tacz/guns/util/ItemNbtUtils.java",
+            "tests/sister-client-actions/stubs/javax/annotation/Nullable.java")
     source fileTree(dir: "tests/sister-ammo-components", include: "**/*.java")
     classpath = files()
     options.compilerArgs.add("-proc:none")
@@ -691,6 +694,49 @@ tasks.register("sisterAmmoComponentTest", JavaExec) {
     dependsOn "compileSisterAmmoComponentTest"
     classpath = files(sisterAmmoComponentClasses)
     mainClass = "com.tacz.guns.api.item.nbt.AmmoBoxComponentTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.register("sisterAmmoProviderTest", JavaExec) {
+    dependsOn "compileSisterAmmoComponentTest"
+    classpath = files(sisterAmmoComponentClasses)
+    mainClass = "com.tacz.guns.api.item.ammo.AmmoProviderTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+// Compile the fixture against frozen old interfaces, then put production classes first at runtime.
+def sisterAmmoLegacyClasses = layout.buildDirectory.dir("classes/sisterAmmoLegacyFixture")
+tasks.register("compileSisterAmmoLegacyFixture", JavaCompile) {
+    source fileTree(dir: "tests/sister-ammo-legacy", include: "**/*.java")
+    classpath = files()
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterAmmoLegacyClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.register("sisterAmmoLegacyBinaryTest", JavaExec) {
+    dependsOn "compileSisterAmmoComponentTest", "compileSisterAmmoLegacyFixture"
+    classpath = files(sisterAmmoComponentClasses, sisterAmmoLegacyClasses)
+    mainClass = "com.tacz.guns.api.item.ammo.AmmoLegacyBinaryTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+// Exercise the actual refit payload handlers and AbstractGunItem refund with loader/game doubles.
+def sisterAmmoRefitClasses = layout.buildDirectory.dir("classes/sisterAmmoRefitTest")
+tasks.register("compileSisterAmmoRefitTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/api/item/ammo/AmmoSource.java",
+            "src/main/java/com/tacz/guns/api/item/ammo/AmmoSourceProvider.java",
+            "src/main/java/com/tacz/guns/api/item/ammo/AmmoSourceRegistry.java",
+            "src/main/java/com/tacz/guns/api/item/gun/AbstractGunItem.java",
+            "src/main/java/com/tacz/guns/network/message/ClientMessageRefitGun.java",
+            "src/main/java/com/tacz/guns/network/message/ClientMessageUnloadAttachment.java")
+    source fileTree(dir: "tests/sister-ammo-refit", include: "**/*.java")
+    classpath = files()
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterAmmoRefitClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.register("sisterAmmoRefitTest", JavaExec) {
+    dependsOn "compileSisterAmmoRefitTest"
+    classpath = files(sisterAmmoRefitClasses)
+    mainClass = "com.tacz.guns.network.message.AmmoRefitSettlementTest"
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 }
 
@@ -715,6 +761,9 @@ def sisterServerTimeClasses = layout.buildDirectory.dir("classes/sisterServerTim
 tasks.register("compileSisterServerTimeTest", JavaCompile) {
     source files("src/main/java/com/tacz/guns/api/entity/ShootResult.java",
             "src/main/java/com/tacz/guns/api/entity/ReloadState.java",
+            "src/main/java/com/tacz/guns/api/item/ammo/AmmoSource.java",
+            "src/main/java/com/tacz/guns/api/item/ammo/AmmoSourceProvider.java",
+            "src/main/java/com/tacz/guns/api/item/ammo/AmmoSourceRegistry.java",
             "src/main/java/com/tacz/guns/entity/shooter/ShooterDataHolder.java",
             "src/main/java/com/tacz/guns/entity/shooter/LivingEntityShoot.java",
             "src/main/java/com/tacz/guns/entity/shooter/LivingEntityAim.java",
@@ -731,6 +780,12 @@ tasks.register("sisterServerTimeTest", JavaExec) {
     dependsOn "compileSisterServerTimeTest"
     classpath = files(sisterServerTimeClasses)
     mainClass = "com.tacz.guns.entity.shooter.ServerTimestampRebaseTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.register("sisterServerAmmoChamberTest", JavaExec) {
+    dependsOn "compileSisterServerTimeTest"
+    classpath = files(sisterServerTimeClasses)
+    mainClass = "com.tacz.guns.entity.shooter.ServerAmmoChamberTest"
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 }
 tasks.register("sisterServerAimGateTest", JavaExec) {
@@ -767,6 +822,7 @@ tasks.named("check") {
             "sisterTimeTest", "sisterClientActionTasksTest", "sisterClientGameplayTest", "sisterClientDelayedTaskTest",
             "sisterClientAimGateTest", "sisterAimDataTest", "sisterServerAimGateTest",
             "sisterClientAnimationPauseTest", "sisterClientMotionTest", "sisterClientPayloadTest", "sisterAmmoComponentTest",
+            "sisterAmmoProviderTest", "sisterAmmoLegacyBinaryTest", "sisterAmmoRefitTest", "sisterServerAmmoChamberTest",
             "sisterKeptItemTest", "sisterServerTimeTest", "sisterSessionTransformTest"
 }
 
