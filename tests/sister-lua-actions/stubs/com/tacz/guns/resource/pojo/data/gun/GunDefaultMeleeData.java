@@ -1,0 +1,1 @@
+package com.tacz.guns.resource.pojo.data.gun; public class GunDefaultMeleeData { public float getDistance(){return 0;} public float getRangeAngle(){return 0;} public float getKnockback(){return 0;} public float getDamage(){return 0;} }

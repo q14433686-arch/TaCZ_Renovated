@@ -1,0 +1,1 @@
+package com.tacz.guns.resource.pojo.data.attachment; import java.util.List; public class MeleeData { public float getDistance(){return 0;} public float getRangeAngle(){return 0;} public float getKnockback(){return 0;} public float getDamage(){return 0;} public List<EffectData> getEffects(){return List.of();} }

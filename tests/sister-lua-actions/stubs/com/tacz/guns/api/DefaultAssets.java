@@ -1,0 +1,1 @@
+package com.tacz.guns.api; import net.minecraft.resources.Identifier; public class DefaultAssets { public static final Identifier EMPTY_ATTACHMENT_ID=Identifier.parse("tacz:empty"); public static boolean isEmptyAttachmentId(Identifier id){return EMPTY_ATTACHMENT_ID.equals(id);} }

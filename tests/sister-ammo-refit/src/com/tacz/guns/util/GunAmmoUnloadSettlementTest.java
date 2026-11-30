@@ -192,6 +192,13 @@ public final class GunAmmoUnloadSettlementTest {
                 "dummy chamber refund obeys the explicit amount");
         dummy.item.reserve = -1;
         check(dummy.unload(true, -1) == 0 && dummy.item.magazine == 2, "corrupt negative dummy reserve is rejected");
+        check(dummy.item.findAndExtractDummyAmmo(dummy.gun, 2) == 0 && dummy.item.reserve == -1,
+                "extracting from corrupt negative reserve cannot add virtual rounds");
+        dummy.item.reserve = 3;
+        check(dummy.item.findAndExtractDummyAmmo(dummy.gun, -2) == 0 && dummy.item.reserve == 3,
+                "negative extraction cannot create virtual rounds");
+        check(dummy.item.findAndExtractDummyAmmo(dummy.gun, 5) == 3 && dummy.item.reserve == 0,
+                "positive extraction is capped by the available virtual reserve");
 
         Player creativePlayer = new Player(); creativePlayer.creative = true;
         Fixture creative = new Fixture(creativePlayer, 5, true);

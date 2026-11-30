@@ -1,0 +1,1 @@
+package com.tacz.guns.util; import java.util.function.BooleanSupplier; public class CycleTaskHelper { public static void addCycleTask(BooleanSupplier s,long period,int cycles){} public static void addCycleTask(BooleanSupplier s,long delay,long period,int cycles){} }

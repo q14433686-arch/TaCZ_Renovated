@@ -439,14 +439,7 @@ public class ModernKineticGunItem extends AbstractGunItem implements GunItemData
         boolean infinite = data.getReloadData().isInfinite();
         needConsumeAmmo = needConsumeAmmo && !infinite;
         switch (data.getReloadData().getType()) {
-            case MAGAZINE -> {
-                if (needConsumeAmmo) {
-                    int consumedAmount = api.consumeAmmoFromPlayer(needAmmoCount);
-                    api.putAmmoInMagazine(consumedAmount);
-                } else {
-                    api.putAmmoInMagazine(needAmmoCount);
-                }
-            }
+            case MAGAZINE -> api.loadMagazineFromReserve(needAmmoCount);
             case FUEL -> {
                 if (needConsumeAmmo) {
                     int consumedAmount = api.consumeAmmoFromPlayer(1);
@@ -465,13 +458,8 @@ public class ModernKineticGunItem extends AbstractGunItem implements GunItemData
                 }
             }
             default -> {
-                // 未知类型，按 MAGAZINE 逻辑兜底
-                if (needConsumeAmmo) {
-                    int consumedAmount = api.consumeAmmoFromPlayer(needAmmoCount);
-                    api.putAmmoInMagazine(consumedAmount);
-                } else {
-                    api.putAmmoInMagazine(needAmmoCount);
-                }
+                // 手动及未知类型按物理弹匣结算，勿预支超出容量的弹药。
+                api.loadMagazineFromReserve(needAmmoCount);
             }
         }
         // 如果不是战术换弹，需要将弹匣中的一枚子弹放到枪膛中

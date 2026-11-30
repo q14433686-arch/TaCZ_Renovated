@@ -268,9 +268,13 @@ public abstract class AbstractGunItem extends Item implements IGun, IAnimationIt
      * @return 找到的弹药(物品)数量
      */
     public int findAndExtractDummyAmmo(ItemStack gunItem, int needAmmoCount) {
-        int dummyAmmoCount = getDummyAmmoAmount(gunItem);
-        int extractCount = Math.min(dummyAmmoCount, needAmmoCount);
-        addDummyAmmoAmount(gunItem, -extractCount);
+        if (needAmmoCount <= 0) {
+            return 0;
+        }
+        int extractCount = Math.min(Math.max(0, getDummyAmmoAmount(gunItem)), needAmmoCount);
+        if (extractCount > 0) {
+            addDummyAmmoAmount(gunItem, -extractCount);
+        }
         return extractCount;
     }
 

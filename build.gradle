@@ -900,6 +900,51 @@ tasks.register("sisterSessionTransformTest", JavaExec) {
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 }
 
+// Real LuaJ, production gun/item script dispatch and built-in data, with isolated game/source doubles.
+def sisterLuaAmmoClasses = layout.buildDirectory.dir("classes/sisterLuaAmmoTest")
+tasks.register("compileSisterLuaAmmoTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/item/ModernKineticGunItem.java",
+            "src/main/java/com/tacz/guns/item/ModernKineticGunScriptAPI.java",
+            "src/main/java/com/tacz/guns/api/entity/ReloadState.java",
+            "src/main/java/com/tacz/guns/api/item/gun/FireMode.java",
+            "src/main/java/com/tacz/guns/resource/pojo/data/gun/Bolt.java",
+            "src/main/java/com/tacz/guns/resource/pojo/data/gun/FeedType.java")
+    source fileTree(dir: "tests/sister-lua-actions", include: "**/*.java")
+    classpath = sourceSets.main.compileClasspath
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterLuaAmmoClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.register("sisterLuaAmmoTest", JavaExec) {
+    dependsOn "compileSisterLuaAmmoTest"
+    classpath = files(sisterLuaAmmoClasses) + sourceSets.main.compileClasspath
+    mainClass = "com.tacz.guns.item.ScriptAmmoReloadTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    workingDir = project.projectDir
+}
+
+// Transform the real LocalPlayer Mixin against a mock inherited common unload operator.
+// MixinExtras' WrapOperation annotation is a fixture here; this does not test its transformer.
+def sisterUnloadMixinClasses = layout.buildDirectory.dir("classes/sisterUnloadMixinTest")
+tasks.register("compileSisterUnloadMixinTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/mixin/client/LocalPlayerMixin.java",
+            "src/main/java/com/tacz/guns/api/client/gameplay/IClientPlayerGunOperator.java",
+            "tests/carryon-transform/src/testservice/TestService.java",
+            "tests/carryon-transform/src/testservice/Properties.java")
+    source fileTree(dir: "tests/sister-unload-mixin/src", include: "**/*.java")
+    classpath = sourceSets.main.compileClasspath
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterUnloadMixinClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.register("sisterUnloadMixinTest", JavaExec) {
+    dependsOn "compileSisterUnloadMixinTest"
+    classpath = files(sisterUnloadMixinClasses, "tests/sister-unload-mixin/resources",
+            "tests/carryon-transform/resources") + sourceSets.main.compileClasspath
+    mainClass = "testservice.UnloadMixinTransformTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+
 tasks.named("check") {
     dependsOn "meshRenderPassTest", "targetProfileTest", "targetBlockEntitiesTest",
             "workbenchRecipeValidationTest", "carryOnPickupTest", "carryOnTransformTest",
@@ -909,7 +954,7 @@ tasks.named("check") {
             "sisterClientAimGateTest", "sisterClientUnloadTest", "sisterUnloadSoundTest", "sisterAimDataTest", "sisterServerAimGateTest", "sisterUnloadResourceTest",
             "sisterClientAnimationPauseTest", "sisterClientMotionTest", "sisterClientPayloadTest", "sisterAmmoComponentTest",
             "sisterAmmoProviderTest", "sisterAmmoLegacyBinaryTest", "sisterAmmoRefitTest", "sisterAmmoUnloadSettlementTest", "sisterAmmoUnloadPayloadTest", "sisterServerAmmoChamberTest", "sisterServerUnloadGateTest",
-            "sisterKeptItemTest", "sisterServerTimeTest", "sisterSessionTransformTest"
+            "sisterKeptItemTest", "sisterServerTimeTest", "sisterSessionTransformTest", "sisterUnloadMixinTest", "sisterLuaAmmoTest"
 }
 
 // IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.
