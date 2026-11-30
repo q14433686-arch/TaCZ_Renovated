@@ -20,6 +20,7 @@ import com.tacz.guns.client.sound.SoundPlayManager;
 import com.tacz.guns.network.message.ClientMessageSyncBaseTimestamp;
 import com.tacz.guns.network.message.ServerMessageCraft;
 import com.tacz.guns.network.message.ServerMessageLevelUp;
+import com.tacz.guns.network.message.ServerMessageGunUnload;
 import com.tacz.guns.network.message.ServerMessageRefreshRefitScreen;
 import com.tacz.guns.network.message.ServerMessageSound;
 import com.tacz.guns.network.message.ServerMessageSwapItem;
@@ -141,6 +142,16 @@ public final class ClientPacketHandlers {
 
     public static void onSound(ServerMessageSound message) {
         SoundPlayManager.playMessageSound(message);
+    }
+
+    public static void onGunUnload(ServerMessageGunUnload message, ICommonPacketListener listener) {
+        if (!isCurrentPlayListener(listener)) {
+            return;
+        }
+        var player = Minecraft.getInstance().player;
+        if (player != null) {
+            SoundPlayManager.playUnloadSound(player, message.gunId, message.gunDisplayId);
+        }
     }
 
     public static void onCraft(ServerMessageCraft message) {

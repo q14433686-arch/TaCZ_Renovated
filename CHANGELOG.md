@@ -16,7 +16,8 @@
 - 客户端枪械动作及动画改用暂停感知时钟，射击与收枪的延时工作回到客户端线程；清理旧会话任务并按 play listener 隔离数据。射击网络包仍使用原墙钟协议，服务端重新同步时保留已有冷却和射击时间。
 - HUD 背包直读弹数改为只读；有限弹箱改为组件副本写回，拒绝未知 handler 的不安全覆盖，创造箱不消耗。支持的 handler、旧公共网络 hook 的限制、隔离测试与待实机事项见[时钟及会话记录](docs/records/SISTER_120_CLIENT_TIME_SESSION_12111_20261027.md)。
 - 枪械数据可分别指定换弹、拉栓时退出瞄准；客户端预测及服务端动作状态共同约束瞄准，未配置的旧枪包保持原行为。取消/拒绝、旧客户端与实机边界见[动作记录](docs/records/SISTER_120_AIM_ACTIONS_12111_20261027.md)及其 [CI 回执](docs/records/SISTER_120_AIM_ACTIONS_CI_12111_20261027.md)。
-- 开放自定义弹药源的 NeoForge 注册；客户端未知数量显示可用性并按连发上限预测，服务端以实际扣弹为准。扩容弹匣变更保留原来源，拒绝的退弹留在枪内；旧接口、来源变化和未实机边界见[弹源记录](docs/records/SISTER_120_AMMO_PROVIDER_12111_20261027.md)。快捷卸弹动作尚未接入。
+- 开放自定义弹药源的 NeoForge 注册；客户端未知数量显示可用性并按连发上限预测，服务端以实际扣弹为准。扩容弹匣变更保留原来源，拒绝的退弹留在枪内；旧接口、来源变化和未实机边界见[弹源记录](docs/records/SISTER_120_AMMO_PROVIDER_12111_20261027.md)及 [CI 回执](docs/records/SISTER_120_AMMO_PROVIDER_CI_12111_20261027.md)。
+- 接入快捷卸弹的独立键／Alt+换弹、服务端结算、脚本入口和可选频道；不支持的旧服务器不会收到新请求。退弹拒绝时保留枪内弹药，服务端成功确认后才播放声音。资源同步、addon 合同、同槽同 ID 枪替换的身份限制和未实机边界见[卸弹记录](docs/records/SISTER_120_QUICK_UNLOAD_12111_20261027.md)。
 - 分配器、渲染策略、资源加载、网络分片、动画模型和弹药规则回归已加入 `check`；网络批与动画批构建回执见对应 [CI 记录](docs/records/SISTER_120_GUNPACK_SYNC_CI_12111_20261027.md)及[动画回执](docs/records/SISTER_120_ANIMATION_GEOMETRY_CI_12111_20261027.md)。默认枪包、扩展网络 schema、转换、方块、变体、HUD、粒子及热像等尚未完成，**不能称全量等价**；版本未变。
 
 跟进姊妹 Fabric 1.21.11 [PR #120](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/pull/120)，

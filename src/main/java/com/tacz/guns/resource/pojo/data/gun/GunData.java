@@ -139,6 +139,14 @@ public class GunData {
     @SerializedName("script_param")
     private Map<String, Object> scriptParam = null;
 
+    /** A scripted gun may explicitly opt into the ordinary quick-unload settlement. */
+    @SerializedName("allow_ammo_unload")
+    private boolean allowAmmoUnload;
+
+    public boolean isAllowAmmoUnload() {
+        return allowAmmoUnload;
+    }
+
     @SerializedName("charging")
     private EnumMap<FireMode, ChargeData> chargeData = null;
 

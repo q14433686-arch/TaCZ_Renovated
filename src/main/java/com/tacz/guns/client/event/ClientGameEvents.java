@@ -135,6 +135,7 @@ public final class ClientGameEvents {
         FireSelectKey.onFireSelectMousePress(event);
         InteractKey.onInteractMousePress(event);
         MeleeKey.onMeleeMousePress(event);
+        ReloadKey.onMousePress(event);
         ZoomKey.onZoomMousePress(event);
     }
 

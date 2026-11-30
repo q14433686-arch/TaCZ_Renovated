@@ -1,1 +1,5 @@
-package com.tacz.guns.entity.shooter; public class LivingEntityDrawGun { public long getDrawCoolDown() { return 0; } }
+package com.tacz.guns.entity.shooter;
+public class LivingEntityDrawGun {
+ public long cooldown;
+ public long getDrawCoolDown() { return cooldown; }
+}

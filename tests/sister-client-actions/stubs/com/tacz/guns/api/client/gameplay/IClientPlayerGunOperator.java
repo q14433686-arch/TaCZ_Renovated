@@ -6,4 +6,7 @@ public interface IClientPlayerGunOperator {
     LocalPlayerDataHolder getDataHolder();
     void bolt();
     void aim(boolean value);
+    default void unloadAmmo() { }
+    default void reload() { }
+    default long getClientShootCoolDown() { return 0; }
 }

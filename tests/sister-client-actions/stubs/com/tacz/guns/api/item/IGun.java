@@ -5,6 +5,7 @@ import net.minecraft.world.item.ItemStack;
 import com.tacz.guns.api.item.gun.FireMode;
 public interface IGun {
     static IGun getIGunOrNull(ItemStack stack) { return stack.getItem() instanceof IGun gun ? gun : null; }
+    static boolean mainHandHoldGun(LocalPlayer player) { return player.getMainHandItem().getItem() instanceof IGun; }
     Identifier getGunId(ItemStack stack);
     Identifier getGunDisplayId(ItemStack stack);
     FireMode getFireMode(ItemStack stack);

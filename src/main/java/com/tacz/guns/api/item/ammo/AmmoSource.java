@@ -46,9 +46,10 @@ public interface AmmoSource {
     /**
      * Accept up to {@code offered} rounds back into this source on the server game thread.
      * Change the source atomically, but do not mutate {@code gunItem}: the caller settles
-     * the loaded rounds after this method returns. The default refuses every round, so an
-     * old addon cannot accidentally create items in an unrelated vanilla inventory.
-     * Return the number actually accepted.
+     * the loaded rounds after this method returns. If the operation throws, it must leave
+     * the source unchanged; callers cannot infer a partial acceptance from an exception.
+     * The default refuses every round, so an old addon cannot accidentally create items
+     * in an unrelated vanilla inventory. Return the number actually accepted.
      */
     default int returnAmmo(LivingEntity shooter, ItemStack gunItem, int offered) {
         return 0;

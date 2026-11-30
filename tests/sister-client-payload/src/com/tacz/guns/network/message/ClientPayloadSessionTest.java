@@ -3,6 +3,7 @@ package com.tacz.guns.network.message;
 import com.tacz.guns.client.gameplay.LocalPlayerDataHolder;
 import com.tacz.guns.client.network.ClientPacketHandlers;
 import com.tacz.guns.client.resource.ClientIndexManager;
+import com.tacz.guns.client.sound.SoundPlayManager;
 import com.tacz.guns.resource.network.CommonNetworkCache;
 import com.tacz.guns.resource.network.DataType;
 import com.tacz.guns.resource.network.GunPackSync;
@@ -57,6 +58,10 @@ public final class ClientPayloadSessionTest {
     private static void syncTime(Context ctx) {
         ServerMessageSyncBaseTimestamp.handle(ServerMessageSyncBaseTimestamp.INSTANCE, ctx);
     }
+    private static void unloadSound(Context ctx) {
+        ServerMessageGunUnload.handle(new ServerMessageGunUnload(
+                Identifier.fromNamespaceAndPath("fixture", "gun"), Identifier.fromNamespaceAndPath("fixture", "display")), ctx);
+    }
     @SuppressWarnings("deprecation")
     public static void main(String[] args) throws Exception {
         byte[] entropy = new byte[400_000];
@@ -78,15 +83,15 @@ public final class ClientPayloadSessionTest {
         check(ClientIndexManager.reloads == 0, "partial old transfer is not installed");
 
         mc.ending = true; // nested runTick, old player/connection still installed
-        legacy(old, snapshot("stale")); syncTime(old); part(old, oldParts.get(1)); old.drain();
+        legacy(old, snapshot("stale")); syncTime(old); part(old, oldParts.get(1)); unloadSound(old); old.drain();
         check(ClientIndexManager.reloads == 0 && ClientPacketDistributor.SENT.isEmpty()
-                        && LocalPlayerDataHolder.clientBaseTimestamp == -1,
-                "old callbacks are rejected during teardown");
+                        && LocalPlayerDataHolder.clientBaseTimestamp == -1 && SoundPlayManager.unloads == 0,
+                "old callbacks and unload confirmation are rejected during teardown");
         // Deliberately leave the old receiver pending here: even if lifecycle cleanup
         // were missed, the next listener must not inherit its partially assembled data.
         CommonNetworkCache.INSTANCE.clear();
         mc.player = null; mc.level = null;
-        legacy(old, snapshot("late")); syncTime(old); part(old, oldParts.get(1));
+        legacy(old, snapshot("late")); syncTime(old); part(old, oldParts.get(1)); unloadSound(old);
         // A play-to-configuration transition keeps the same underlying socket, but its
         // next login installs a different listener and player before the next tick.
         mc.player = new LocalPlayer(newPlay); mc.level = new Level(); mc.ending = false;
@@ -98,8 +103,11 @@ public final class ClientPayloadSessionTest {
         check(socket.isConnected() && ClientIndexManager.reloads == 1
                         && CommonNetworkCache.INSTANCE.cache.equals(newData),
                 "new multipart transfer completes; old queued packets cannot replace it on reused socket");
-        check(ClientPacketDistributor.SENT.isEmpty() && LocalPlayerDataHolder.clientBaseTimestamp == -1,
-                "old base-time packet never changes the new session");
+        check(ClientPacketDistributor.SENT.isEmpty() && LocalPlayerDataHolder.clientBaseTimestamp == -1
+                        && SoundPlayManager.unloads == 0,
+                "old base-time and unload packets never affect the new session");
+        unloadSound(fresh); fresh.drain();
+        check(SoundPlayManager.unloads == 1, "current listener plays confirmed unload sound exactly once");
         var updated = snapshot("live");
         legacy(fresh, updated); syncTime(fresh); fresh.drain();
         check(ClientIndexManager.reloads == 2 && CommonNetworkCache.INSTANCE.cache.equals(updated)

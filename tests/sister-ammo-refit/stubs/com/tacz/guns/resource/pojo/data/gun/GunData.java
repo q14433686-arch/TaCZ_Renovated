@@ -2,8 +2,8 @@ package com.tacz.guns.resource.pojo.data.gun;
 import com.tacz.guns.api.item.attachment.AttachmentType; import com.tacz.guns.api.item.gun.FireMode;
 import net.minecraft.resources.Identifier; import java.util.List;
 public class GunData {
- public final Reload reload=new Reload(); public int max=3;
- public Reload getReloadData(){return reload;} public Identifier getAmmoId(){return Identifier.parse("fixture:ammo");}
+ public final Reload reload=new Reload(); public int max=3; public Bolt bolt=Bolt.CLOSED_BOLT;
+ public Reload getReloadData(){return reload;} public Bolt getBolt(){return bolt;} public Identifier getAmmoId(){return Identifier.parse("fixture:ammo");}
  public List<AttachmentType> getAllowAttachments(){return List.of(AttachmentType.EXTENDED_MAG);}
  public List<FireMode> getFireModeSet(){return List.of(FireMode.SEMI);} public int getAmmoAmount(){return max;}
  public boolean hasHeatData(){return false;} public int getRoundsPerMinute(FireMode mode){return 300;}

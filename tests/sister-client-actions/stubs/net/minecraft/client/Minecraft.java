@@ -15,5 +15,5 @@ public class Minecraft implements Executor {
     public Object getConnection() { return connection; }
     public boolean isPaused() { return paused; }
     @Override public void execute(Runnable runnable) { queued.add(runnable); }
-    public static class GameMode { public void ensureHasSentCarriedItem() { } }
+    public static class GameMode { public int ensures; public void ensureHasSentCarriedItem() { ensures++; } }
 }

@@ -562,6 +562,8 @@ tasks.register("compileSisterClientActionsTest", JavaCompile) {
             "src/main/java/com/tacz/guns/client/gameplay/LocalPlayerAim.java",
             "src/main/java/com/tacz/guns/client/gameplay/LocalPlayerBolt.java",
             "src/main/java/com/tacz/guns/client/gameplay/LocalPlayerReload.java",
+            "src/main/java/com/tacz/guns/client/gameplay/LocalPlayerUnload.java",
+            "src/main/java/com/tacz/guns/client/input/ReloadKey.java",
             "src/main/java/com/tacz/guns/client/gameplay/LocalPlayerShoot.java",
             "src/main/java/com/tacz/guns/client/event/ClientGunTimeLifecycle.java",
             "src/main/java/com/tacz/guns/client/model/papi/PapiManager.java",
@@ -595,6 +597,12 @@ tasks.register("sisterClientAimGateTest", JavaExec) {
     dependsOn "compileSisterClientActionsTest"
     classpath = files(sisterClientActionsClasses)
     mainClass = "com.tacz.guns.client.gameplay.ClientAimGateTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.register("sisterClientUnloadTest", JavaExec) {
+    dependsOn "compileSisterClientActionsTest"
+    classpath = files(sisterClientActionsClasses)
+    mainClass = "com.tacz.guns.client.gameplay.ClientUnloadTest"
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 }
 
@@ -634,10 +642,28 @@ tasks.register("sisterClientMotionTest", JavaExec) {
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 }
 
+// Exercise the production sound selection, fallback and resource checks without an audio device.
+def sisterUnloadSoundClasses = layout.buildDirectory.dir("classes/sisterUnloadSoundTest")
+tasks.register("compileSisterUnloadSoundTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java")
+    source fileTree(dir: "tests/sister-unload-sound", include: "**/*.java")
+    classpath = files()
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterUnloadSoundClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.register("sisterUnloadSoundTest", JavaExec) {
+    dependsOn "compileSisterUnloadSoundTest"
+    classpath = files(sisterUnloadSoundClasses)
+    mainClass = "com.tacz.guns.client.sound.UnloadSoundTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+
 def sisterClientPayloadClasses = layout.buildDirectory.dir("classes/sisterClientPayloadTest")
 tasks.register("compileSisterClientPayloadTest", JavaCompile) {
     source files("src/main/java/com/tacz/guns/network/ClientPacketBridge.java",
             "src/main/java/com/tacz/guns/network/message/ServerMessageSyncBaseTimestamp.java",
+            "src/main/java/com/tacz/guns/network/message/ServerMessageGunUnload.java",
             "src/main/java/com/tacz/guns/network/message/ServerMessageSyncGunPack.java",
             "src/main/java/com/tacz/guns/network/message/ServerMessageSyncGunPackPart.java",
             "src/main/java/com/tacz/guns/resource/network/GunPackSync.java",
@@ -725,6 +751,9 @@ tasks.register("compileSisterAmmoRefitTest", JavaCompile) {
             "src/main/java/com/tacz/guns/api/item/ammo/AmmoSourceProvider.java",
             "src/main/java/com/tacz/guns/api/item/ammo/AmmoSourceRegistry.java",
             "src/main/java/com/tacz/guns/api/item/gun/AbstractGunItem.java",
+            "src/main/java/com/tacz/guns/util/GunAmmoUnloadHelper.java",
+            "src/main/java/com/tacz/guns/network/message/ClientMessagePlayerUnloadGun.java",
+            "src/main/java/com/tacz/guns/network/message/ServerMessageGunUnload.java",
             "src/main/java/com/tacz/guns/network/message/ClientMessageRefitGun.java",
             "src/main/java/com/tacz/guns/network/message/ClientMessageUnloadAttachment.java")
     source fileTree(dir: "tests/sister-ammo-refit", include: "**/*.java")
@@ -737,6 +766,56 @@ tasks.register("sisterAmmoRefitTest", JavaExec) {
     dependsOn "compileSisterAmmoRefitTest"
     classpath = files(sisterAmmoRefitClasses)
     mainClass = "com.tacz.guns.network.message.AmmoRefitSettlementTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.register("sisterAmmoUnloadSettlementTest", JavaExec) {
+    dependsOn "compileSisterAmmoRefitTest"
+    classpath = files(sisterAmmoRefitClasses)
+    mainClass = "com.tacz.guns.util.GunAmmoUnloadSettlementTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.register("sisterAmmoUnloadPayloadTest", JavaExec) {
+    dependsOn "compileSisterAmmoRefitTest"
+    classpath = files(sisterAmmoRefitClasses)
+    mainClass = "com.tacz.guns.network.message.GunUnloadPayloadTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+// Exercise the real server index manager and client cache with Gson, LuaJ, and resource doubles.
+def sisterUnloadResourceClasses = layout.buildDirectory.dir("classes/sisterUnloadResourceTest")
+tasks.register("compileSisterUnloadResourceTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/resource/ICommonResourceProvider.java",
+            "src/main/java/com/tacz/guns/resource/index/CommonGunIndex.java",
+            "src/main/java/com/tacz/guns/resource/pojo/GunIndexPOJO.java",
+            "src/main/java/com/tacz/guns/resource/pojo/data/gun/Bolt.java",
+            "src/main/java/com/tacz/guns/resource/pojo/data/gun/FeedType.java",
+            "src/main/java/com/tacz/guns/resource/serialize/CommonGunIndexSerializer.java",
+            "src/main/java/com/tacz/guns/resource/manager/INetworkCacheReloadListener.java",
+            "src/main/java/com/tacz/guns/resource/manager/JsonDataManager.java",
+            "src/main/java/com/tacz/guns/resource/manager/CommonDataManager.java",
+            "src/main/java/com/tacz/guns/resource/manager/GunIndexManager.java",
+            "src/main/java/com/tacz/guns/resource/network/CommonNetworkCache.java",
+            "tests/sister-client-actions/stubs/javax/annotation/Nullable.java")
+    source fileTree(dir: "tests/sister-unload-resource", include: "**/*.java")
+    source fileTree(dir: "tests/workbench-regression/stubs", includes: [
+            "com/google/common/collect/*.java", "com/tacz/guns/GunMod.java",
+            "com/tacz/guns/api/modifier/JsonProperty.java", "com/tacz/guns/resource/filter/RecipeFilter.java",
+            "com/tacz/guns/resource/index/CommonAmmoIndex.java", "com/tacz/guns/resource/index/CommonAttachmentIndex.java",
+            "com/tacz/guns/resource/index/CommonBlockIndex.java", "com/tacz/guns/resource/modifier/AttachmentPropertyManager.java",
+            "com/tacz/guns/resource/network/DataType.java", "com/tacz/guns/resource/pojo/data/attachment/AttachmentData.java",
+            "com/tacz/guns/resource/pojo/data/block/BlockData.java", "com/tacz/guns/util/AllowAttachmentTagMatcher.java",
+            "com/tacz/guns/util/ResourceScanner.java", "net/minecraft/resources/*.java",
+            "net/minecraft/server/packs/resources/*.java", "net/minecraft/util/profiling/*.java",
+            "org/jetbrains/annotations/*.java", "org/slf4j/*.java"])
+    classpath = sourceSets.main.compileClasspath
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterUnloadResourceClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.register("sisterUnloadResourceTest", JavaExec) {
+    dependsOn "compileSisterUnloadResourceTest"
+    classpath = files(sisterUnloadResourceClasses) + sourceSets.main.compileClasspath
+    mainClass = "com.tacz.guns.resource.manager.UnloadCapabilitySyncTest"
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 }
 
@@ -769,6 +848,7 @@ tasks.register("compileSisterServerTimeTest", JavaCompile) {
             "src/main/java/com/tacz/guns/entity/shooter/LivingEntityAim.java",
             "src/main/java/com/tacz/guns/entity/shooter/LivingEntityBolt.java",
             "src/main/java/com/tacz/guns/entity/shooter/LivingEntityReload.java",
+            "src/main/java/com/tacz/guns/entity/shooter/LivingEntityUnload.java",
             "src/main/java/com/tacz/guns/network/message/ClientMessageSyncBaseTimestamp.java")
     source fileTree(dir: "tests/sister-server-time", include: "**/*.java")
     classpath = files()
@@ -786,6 +866,12 @@ tasks.register("sisterServerAmmoChamberTest", JavaExec) {
     dependsOn "compileSisterServerTimeTest"
     classpath = files(sisterServerTimeClasses)
     mainClass = "com.tacz.guns.entity.shooter.ServerAmmoChamberTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.register("sisterServerUnloadGateTest", JavaExec) {
+    dependsOn "compileSisterServerTimeTest"
+    classpath = files(sisterServerTimeClasses)
+    mainClass = "com.tacz.guns.entity.shooter.ServerUnloadGateTest"
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 }
 tasks.register("sisterServerAimGateTest", JavaExec) {
@@ -820,9 +906,9 @@ tasks.named("check") {
             "materialAllocationTest", "sisterRenderPolicyTest", "gunPackVersionPredicateTest", "gunPackLayersTest",
             "gunPackSyncTest", "gunPackWireTest", "sisterAnimationTest", "sisterAmmoTest",
             "sisterTimeTest", "sisterClientActionTasksTest", "sisterClientGameplayTest", "sisterClientDelayedTaskTest",
-            "sisterClientAimGateTest", "sisterAimDataTest", "sisterServerAimGateTest",
+            "sisterClientAimGateTest", "sisterClientUnloadTest", "sisterUnloadSoundTest", "sisterAimDataTest", "sisterServerAimGateTest", "sisterUnloadResourceTest",
             "sisterClientAnimationPauseTest", "sisterClientMotionTest", "sisterClientPayloadTest", "sisterAmmoComponentTest",
-            "sisterAmmoProviderTest", "sisterAmmoLegacyBinaryTest", "sisterAmmoRefitTest", "sisterServerAmmoChamberTest",
+            "sisterAmmoProviderTest", "sisterAmmoLegacyBinaryTest", "sisterAmmoRefitTest", "sisterAmmoUnloadSettlementTest", "sisterAmmoUnloadPayloadTest", "sisterServerAmmoChamberTest", "sisterServerUnloadGateTest",
             "sisterKeptItemTest", "sisterServerTimeTest", "sisterSessionTransformTest"
 }
 

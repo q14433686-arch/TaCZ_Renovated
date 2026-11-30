@@ -15,6 +15,11 @@ public final class GunAimDataTest {
         GunData legacy = gson.fromJson("{}", GunData.class);
         check(!legacy.isForceAimExitOnReload() && !legacy.isForceAimExitOnBolt()
                 && !legacy.blocksAim(true, true), "absent flags default to the legacy behavior");
+        check(!legacy.isAllowAmmoUnload(), "scripted guns do not opt into quick unload by default");
+        GunData optedIn = gson.fromJson("{\"allow_ammo_unload\":true}", GunData.class);
+        check(optedIn.isAllowAmmoUnload()
+                        && JsonParser.parseString(gson.toJson(optedIn)).getAsJsonObject().get("allow_ammo_unload").getAsBoolean(),
+                "the explicit quick-unload opt-in survives the real Gson sync round trip");
         for (boolean reloadFlag : new boolean[]{false, true}) {
             for (boolean boltFlag : new boolean[]{false, true}) {
                 String json = "{\"force_aim_exit_on_reload\":" + reloadFlag

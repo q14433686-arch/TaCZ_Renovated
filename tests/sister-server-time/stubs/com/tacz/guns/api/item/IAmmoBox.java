@@ -7,4 +7,6 @@ public interface IAmmoBox {
     int getAmmoCount(ItemStack box);
     void setAmmoCount(ItemStack box, int count);
     void setAmmoId(ItemStack box, net.minecraft.resources.Identifier id);
+    net.minecraft.resources.Identifier getAmmoId(ItemStack box);
+    int getAmmoLevel(ItemStack box);
 }

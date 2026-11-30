@@ -6,6 +6,9 @@ public interface IGun {
  Identifier getGunId(ItemStack stack); default Identifier getGunDisplayId(ItemStack stack){return getGunId(stack);}
  int getCurrentAmmoCount(ItemStack stack); void setCurrentAmmoCount(ItemStack stack,int count);
  boolean useDummyAmmo(ItemStack stack); int getDummyAmmoAmount(ItemStack stack); void addDummyAmmoAmount(ItemStack stack,int count);
+ default void setDummyAmmoAmount(ItemStack stack,int count) { } default boolean hasMaxDummyAmmo(ItemStack stack) { return false; }
+ default int getMaxDummyAmmoAmount(ItemStack stack) { return Integer.MAX_VALUE; }
+ default boolean hasBulletInBarrel(ItemStack stack) { return false; } default void setBulletInBarrel(ItemStack stack,boolean bullet) { }
  void dropAllAmmo(Player player,ItemStack stack); boolean allowAttachment(ItemStack gun,ItemStack attachment);
  boolean allowAttachmentType(ItemStack gun,AttachmentType type); boolean useInventoryAmmo(ItemStack gun);
  boolean hasInventoryAmmo(LivingEntity shooter,ItemStack gun,boolean check);

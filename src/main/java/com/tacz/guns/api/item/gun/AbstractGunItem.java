@@ -78,6 +78,18 @@ public abstract class AbstractGunItem extends Item implements IGun, IAnimationIt
      */
     public abstract void interruptReload(ShooterDataHolder dataHolder, ItemStack gunItem, LivingEntity shooter);
 
+    /** Handle an explicit unload action. Scripted guns may override this entry point. */
+    public void unloadAmmo(ShooterDataHolder dataHolder, ItemStack gunItem, LivingEntity shooter) {
+        unloadAmmo(gunItem, shooter, true, -1);
+    }
+
+    /** Server-side settlement only; this overload does not invoke the gun's Lua callback. */
+    public int unloadAmmo(ItemStack gunItem, LivingEntity shooter, boolean chamber, int amount) {
+        return TimelessAPI.getCommonGunIndex(getGunId(gunItem))
+                .map(index -> com.tacz.guns.util.GunAmmoUnloadHelper.unloadAmmo(shooter, gunItem, this, index, chamber, amount))
+                .orElse(0);
+    }
+
     /**
      * 切换开火模式时调用
      */

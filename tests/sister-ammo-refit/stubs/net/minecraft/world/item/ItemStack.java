@@ -1,11 +1,19 @@
 package net.minecraft.world.item;
+import net.minecraft.resources.Identifier;
 public class ItemStack {
  public static final ItemStack EMPTY=new ItemStack(null,0);
  private final Object item; private int count;
+ public int ammoCount, ammoLevel; public Identifier ammoId; public boolean creativeBox, allCreativeBox, borrowed;
  public ItemStack(Object item) { this(item,1); }
  public ItemStack(Object item,int count) { this.item=item; this.count=count; }
- public Object getItem() { return item; } public int getCount() { return item==null?0:count; }
+ public Object getItem() { return item; } public int getCount() { return item==null?0:Math.max(0,count); }
+ public void setCount(int count) { if (borrowed) throw new AssertionError("mutated handler-owned stack"); this.count=count; }
  public boolean isEmpty() { return item==null || count<=0; }
- public ItemStack copy() { return new ItemStack(item,count); }
- public static boolean matches(ItemStack a,ItemStack b) { return a.item==b.item && a.count==b.count; }
+ public int getMaxStackSize() { return 64; }
+ public ItemStack copy() { ItemStack copy=new ItemStack(item,count); copy.ammoCount=ammoCount; copy.ammoLevel=ammoLevel;
+  copy.ammoId=ammoId; copy.creativeBox=creativeBox; copy.allCreativeBox=allCreativeBox; return copy; }
+ public ItemStack copyWithCount(int count) { ItemStack copy=copy(); copy.setCount(count); return copy; }
+ public static boolean matches(ItemStack a,ItemStack b) { return a.item==b.item && a.count==b.count
+  && a.ammoCount==b.ammoCount && a.ammoLevel==b.ammoLevel && java.util.Objects.equals(a.ammoId,b.ammoId)
+  && a.creativeBox==b.creativeBox && a.allCreativeBox==b.allCreativeBox; }
 }

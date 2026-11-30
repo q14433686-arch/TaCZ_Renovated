@@ -21,6 +21,7 @@ import com.tacz.guns.resource.manager.AttachmentDataManager;
 import com.tacz.guns.resource.manager.AttachmentsTagManager;
 import com.tacz.guns.resource.manager.CommonDataManager;
 import com.tacz.guns.resource.manager.INetworkCacheReloadListener;
+import com.tacz.guns.resource.manager.GunIndexManager;
 import com.tacz.guns.resource.manager.LootInjectionManager;
 import com.tacz.guns.resource.manager.RecipeFilterManager;
 import com.tacz.guns.resource.manager.ScriptManager;
@@ -151,7 +152,7 @@ public class CommonAssetsManager implements ICommonResourceProvider {
         register.accept(scriptManager);
 
         ammoIndex = registerNetwork(new CommonDataManager<>(DataType.AMMO_INDEX, CommonAmmoIndex.class, GSON, "index/ammo", "AmmoIndexLoader"), register);
-        gunIndex = registerNetwork(new CommonDataManager<>(DataType.GUN_INDEX, CommonGunIndex.class, GSON, "index/guns", "GunIndexLoader"), register);
+        gunIndex = registerNetwork(new GunIndexManager(), register);
         attachmentIndex = registerNetwork(new CommonDataManager<>(DataType.ATTACHMENT_INDEX, CommonAttachmentIndex.class, GSON, "index/attachments", "AttachmentIndexLoader"), register);
         blockIndex = registerNetwork(new CommonDataManager<>(DataType.BLOCK_INDEX, CommonBlockIndex.class, GSON, "index/blocks", "BlockIndexLoader"), register);
         tableRecipe = registerNetwork(new TableRecipeManager(), register);

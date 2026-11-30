@@ -15,6 +15,7 @@ import com.tacz.guns.resource.index.CommonAttachmentIndex;
 import com.tacz.guns.resource.index.CommonBlockIndex;
 import com.tacz.guns.resource.index.CommonGunIndex;
 import com.tacz.guns.resource.modifier.AttachmentPropertyManager;
+import com.tacz.guns.resource.pojo.GunIndexPOJO;
 import com.tacz.guns.resource.pojo.data.attachment.AttachmentData;
 import com.tacz.guns.resource.pojo.data.block.BlockData;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
@@ -214,7 +215,10 @@ public enum CommonNetworkCache implements ICommonResourceProvider {
             try {
                 switch (type) {
                     case GUN_DATA -> gunData.put(entry.getKey(), parse(entry.getValue(), GunData.class));
-                    case GUN_INDEX -> gunIndex.put(entry.getKey(), parse(entry.getValue(), CommonGunIndex.class));
+                    // Decode against this cache even in singleplayer, where the integrated
+                    // server's CommonAssetsManager also exists in the same JVM.
+                    case GUN_INDEX -> gunIndex.put(entry.getKey(), CommonGunIndex.getInstance(
+                            parse(entry.getValue(), GunIndexPOJO.class), this));
                     case AMMO_INDEX -> ammoIndex.put(entry.getKey(), parse(entry.getValue(), CommonAmmoIndex.class));
                     case ATTACHMENT_DATA -> attachmentData.put(entry.getKey(), parseAttachmentData(entry.getValue()));
                     case ATTACHMENT_INDEX ->

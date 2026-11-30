@@ -113,6 +113,8 @@ public class LocalPlayerDataHolder {
     /** Locally accepted actions awaiting either synced state or the existing lock timeout. */
     public boolean clientReloadStarting = false;
     public boolean clientBoltStarting = false;
+    /** Prevent the automatic reload tick from immediately undoing an intentional unload. */
+    public boolean autoReloadSuppressed = false;
     /**
      * 瞄准的进度，范围 0 ~ 1
      */
@@ -149,6 +151,17 @@ public class LocalPlayerDataHolder {
     LocalPlayerDataHolder(LocalPlayer player, ScheduledExecutorService scheduler) {
         this.player = player;
         this.scheduler = java.util.Objects.requireNonNull(scheduler);
+    }
+
+    private static final Predicate<IGunOperator> TIMED_LOCK = operator -> false;
+
+    /** A short lock for instant actions which have no synchronized action state. */
+    public void lockState() {
+        lockState(TIMED_LOCK);
+    }
+
+    public boolean isTimedStateLocked() {
+        return clientStateLock && lockedCondition == TIMED_LOCK;
     }
 
     /**
@@ -220,6 +233,7 @@ public class LocalPlayerDataHolder {
         isBolting = false;
         clientReloadStarting = false;
         clientBoltStarting = false;
+        autoReloadSuppressed = false;
         // 打开状态锁
         clientStateLock = false;
     }

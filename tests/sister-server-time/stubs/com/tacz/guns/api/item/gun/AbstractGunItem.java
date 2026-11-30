@@ -9,4 +9,5 @@ public abstract class AbstractGunItem implements IGun {
  public com.tacz.guns.api.entity.ReloadState tickReload(ShooterDataHolder data, ItemStack item, LivingEntity shooter) { return new com.tacz.guns.api.entity.ReloadState(); }
  public boolean startBolt(ShooterDataHolder data, ItemStack item, LivingEntity shooter) { return true; }
  public boolean tickBolt(ShooterDataHolder data, ItemStack item, LivingEntity shooter) { return false; }
+ public void unloadAmmo(ShooterDataHolder data, ItemStack item, LivingEntity shooter) { }
 }

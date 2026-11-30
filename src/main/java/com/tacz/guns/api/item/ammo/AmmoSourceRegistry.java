@@ -3,6 +3,7 @@ package com.tacz.guns.api.item.ammo;
 import com.tacz.guns.api.DefaultAssets;
 import com.tacz.guns.api.item.IAmmo;
 import com.tacz.guns.api.item.IAmmoBox;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -227,6 +228,52 @@ public final class AmmoSourceRegistry {
             }
         }
         return requestedAmount - remaining;
+    }
+
+    /**
+     * Offer rounds to one already-typed, finite ammo box. Returns only the rounds
+     * actually installed. Like extraction, this never mutates a handler-owned stack;
+     * unsupported or rejected slots are left unchanged. Callers should settle the
+     * corresponding gun immediately after each successful slot replacement.
+     *
+     * <p>{@code ammoStackSize} and {@code boxStackLimit} are the validated ammo-index
+     * stack size and configured box multiplier. Saturation prevents corrupt levels or
+     * large configuration values from overflowing the integer component.</p>
+     */
+    public static int returnAmmoToBox(IItemHandler handler, int slot, Identifier ammoId,
+                                      int ammoStackSize, int boxStackLimit, int offered) {
+        if (offered <= 0 || ammoId == null || ammoStackSize <= 0 || boxStackLimit <= 0
+                || slot < 0 || slot >= handler.getSlots()) {
+            return 0;
+        }
+        ItemStack borrowed = handler.getStackInSlot(slot);
+        // Malformed stacks of several boxes cannot safely represent a single component count.
+        if (borrowed.isEmpty() || borrowed.getCount() != 1 || !(borrowed.getItem() instanceof IAmmoBox box)) {
+            return 0;
+        }
+        ItemStack expected = borrowed.copy();
+        if (box.isCreative(expected) || box.isAllTypeCreative(expected) || !ammoId.equals(box.getAmmoId(expected))) {
+            return 0;
+        }
+        int stored = box.getAmmoCount(expected);
+        long multiplier = 1L + box.getAmmoLevel(expected);
+        if (stored < 0 || multiplier <= 0 || !canReplaceBox(handler, slot, expected)) {
+            return 0;
+        }
+        long base = Math.min(Integer.MAX_VALUE, (long) ammoStackSize * boxStackLimit);
+        long capacity = Math.min(Integer.MAX_VALUE, base * multiplier);
+        int accepted = (int) Math.min(offered, Math.max(0L, capacity - stored));
+        if (accepted == 0) {
+            return 0;
+        }
+        ItemStack replacement = expected.copy();
+        box.setAmmoCount(replacement, stored + accepted);
+        // An addon box may clamp or refuse writes; do not credit a change it did not make.
+        if (replacement.getCount() != 1 || box.isCreative(replacement) || box.isAllTypeCreative(replacement)
+                || !ammoId.equals(box.getAmmoId(replacement)) || box.getAmmoCount(replacement) != stored + accepted) {
+            return 0;
+        }
+        return replaceBox(handler, slot, expected, replacement) ? accepted : 0;
     }
 
     private static boolean canReplaceBox(IItemHandler handler, int slot, ItemStack expected) {

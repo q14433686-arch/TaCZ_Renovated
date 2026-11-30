@@ -9,6 +9,8 @@ public interface IGunOperator {
     boolean getSynIsBolting();
     long getSynMeleeCoolDown();
     float getSynSprintTime();
+    default boolean getSynIsAiming() { return false; }
+    default float getSynAimingProgress() { return 0; }
     boolean consumesAmmoOrNot();
     boolean needCheckAmmo();
     AttachmentCacheProperty getCacheProperty();

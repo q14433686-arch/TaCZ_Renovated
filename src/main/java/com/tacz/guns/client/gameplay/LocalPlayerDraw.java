@@ -153,6 +153,7 @@ public class LocalPlayerDraw {
     private void resetData() {
         // This must happen even when the new item is not a gun or has no display.
         data.cancelPendingActions();
+        data.autoReloadSuppressed = false;
         data.clientReloadStarting = false;
         data.clientBoltStarting = false;
         // 锁上状态锁
