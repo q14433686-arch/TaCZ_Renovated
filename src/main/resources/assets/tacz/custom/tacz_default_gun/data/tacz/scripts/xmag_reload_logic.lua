@@ -52,7 +52,7 @@ local function finishReload(api, is_tactical)
     -- Settlement clamps to free capacity and charges only the supplied reserve.
     api:loadMagazineFromReserve(api:getNeededAmmoAmount())
     -- Open-bolt guns do not have a chambered round to fill.
-    if not is_tactical and api:getBoltByInt() ~= 3 then
+    if not is_tactical and not api:hasAmmoInBarrel() and api:getBoltByInt() ~= 3 then
         local i = api:removeAmmoFromMagazine(1);
         if i ~= 0 then
             api:setAmmoInBarrel(true)

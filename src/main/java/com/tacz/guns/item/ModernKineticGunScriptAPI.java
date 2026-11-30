@@ -673,17 +673,18 @@ public class ModernKineticGunScriptAPI {
      * @return 成功移除的数量
      */
     public int removeAmmoFromMagazine(int amount) {
-        if (amount < 0) {
+        if (amount <= 0) {
             return 0;
         }
         int currentAmmoCount = abstractGunItem.getCurrentAmmoCount(itemStack);
-        if (currentAmmoCount < amount) {
-            abstractGunItem.setCurrentAmmoCount(itemStack, 0);
-            return currentAmmoCount;
-        } else {
-            abstractGunItem.setCurrentAmmoCount(itemStack, currentAmmoCount - amount);
-            return amount;
+        // A corrupt negative count must not be returned to Lua as a successful removal:
+        // several bolt scripts treat any nonzero result as a round for the chamber.
+        if (currentAmmoCount <= 0) {
+            return 0;
         }
+        int removed = Math.min(currentAmmoCount, amount);
+        abstractGunItem.setCurrentAmmoCount(itemStack, currentAmmoCount - removed);
+        return removed;
     }
 
     /**

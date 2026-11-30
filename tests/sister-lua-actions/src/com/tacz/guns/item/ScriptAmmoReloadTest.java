@@ -1,5 +1,6 @@
 package com.tacz.guns.item;
 
+import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -11,7 +12,12 @@ import com.tacz.guns.api.item.gun.FireMode;
 import com.tacz.guns.entity.shooter.ShooterDataHolder;
 import com.tacz.guns.resource.index.CommonGunIndex;
 import com.tacz.guns.resource.pojo.data.gun.Bolt;
+import com.tacz.guns.resource.pojo.data.gun.GunHeatData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.luaj.vm2.Globals;
 import org.luaj.vm2.LuaTable;
@@ -105,6 +111,13 @@ public final class ScriptAmmoReloadTest {
         f.gun.magazine = -1;
         check(f.api.putAmmoInMagazine(1) == 1 && f.api.loadMagazineFromReserve(1) == 0 && f.gun.magazine == -1,
                 "invalid negative stored rounds are not silently repaired or funded");
+        check(f.api.removeAmmoFromMagazine(1) == 0 && f.gun.magazine == -1,
+                "negative stored rounds cannot become a successful Lua chamber feed");
+        f.gun.magazine = 3;
+        check(f.api.removeAmmoFromMagazine(-1) == 0 && f.api.removeAmmoFromMagazine(0) == 0
+                && f.gun.magazine == 3, "nonpositive removal does not mutate the magazine");
+        check(f.api.removeAmmoFromMagazine(Integer.MAX_VALUE) == 3 && f.gun.magazine == 0,
+                "removal is bounded by stored rounds without overflow");
 
         f.gun.magazine = 0;
         f.gun.inventory = true;
@@ -314,8 +327,133 @@ public final class ScriptAmmoReloadTest {
                 "infinite open-bolt default reload fills the magazine without debiting the source");
     }
 
+    private static void staleEmptyReloadDoesNotDiscardChamber() throws Exception {
+        for (boolean scripted : new boolean[]{false, true}) {
+            Fixture f = new Fixture();
+            f.index.data.max = 4;
+            f.index.data.bolt = Bolt.CLOSED_BOLT;
+            f.gun.magazine = 1;
+            f.gun.chamber = true;
+            if (scripted) {
+                var data = JsonParser.parseString(Files.readString(PACK.resolve("data/guns/ak47_data.json"))).getAsJsonObject();
+                f.index.param = toLua(data.get("script_param")).checktable();
+                f.index.script = load(globals(), "xmag_reload_logic").checktable();
+            }
+            f.holder.reloadStateType = StateType.EMPTY_RELOAD_FEEDING;
+            f.holder.reloadTimestamp = System.currentTimeMillis() - 100000;
+            f.gun.tickReload(f.holder, f.stack, f.shooter);
+            check(f.gun.chamber && f.gun.magazine == 1 && AmmoSourceRegistry.available == 0,
+                    "stale empty reload must not discard a magazine round when chamber is already occupied: " + scripted);
+        }
+    }
+
+    private static void defaultAndScriptedBolt() throws Exception {
+        Fixture f = new Fixture();
+        f.index.data.bolt = Bolt.MANUAL_ACTION;
+        f.index.data.boltTime = 10;
+        f.index.data.boltFeedTime = 5;
+        f.gun.magazine = 2;
+        f.holder.isBolting = true;
+        f.holder.boltTimestamp = System.currentTimeMillis() + 10000;
+        check(f.gun.startBolt(f.holder, f.stack, f.shooter) && f.gun.tickBolt(f.holder, f.stack, f.shooter)
+                && f.gun.magazine == 2 && !f.gun.chamber, "default bolt waits for feed point");
+        f.holder.boltTimestamp = System.currentTimeMillis() - 6000;
+        check(f.gun.tickBolt(f.holder, f.stack, f.shooter) && f.gun.magazine == 1 && f.gun.chamber,
+                "default bolt moves one magazine round at feed point");
+        check(f.gun.tickBolt(f.holder, f.stack, f.shooter) && f.gun.magazine == 1,
+                "a chambered round prevents repeated feed");
+        f.holder.boltTimestamp = System.currentTimeMillis() - 20000;
+        check(!f.gun.tickBolt(f.holder, f.stack, f.shooter), "default bolt finishes at action time");
+
+        for (int budget : new int[]{0, 1}) {
+            Fixture direct = new Fixture();
+            direct.index.data.bolt = Bolt.MANUAL_ACTION;
+            direct.gun.inventory = true;
+            direct.holder.isBolting = true;
+            direct.holder.boltTimestamp = System.currentTimeMillis() - 1000;
+            AmmoSourceRegistry.available = budget;
+            direct.gun.tickBolt(direct.holder, direct.stack, direct.shooter);
+            check(direct.gun.chamber == (budget == 1) && AmmoSourceRegistry.available == 0
+                    && AmmoSourceRegistry.debited == budget, "inventory-direct bolt requires actual supply: " + budget);
+        }
+
+        for (String name : List.of("m870", "spas_12", "kar98")) {
+            for (int rounds : new int[]{-1, 0, 2}) {
+                Fixture script = new Fixture();
+                JsonObject data = JsonParser.parseString(Files.readString(PACK.resolve("data/guns/" + name + "_data.json"))).getAsJsonObject();
+                String scriptId = data.get("script").getAsString().split(":", 2)[1];
+                script.index.param = toLua(data.get("script_param")).checktable();
+                script.index.script = load(globals(), scriptId).checktable();
+                script.index.data.bolt = Bolt.MANUAL_ACTION;
+                script.gun.magazine = rounds;
+                script.holder.isBolting = true;
+                script.holder.boltTimestamp = System.currentTimeMillis() + 10000;
+                check(script.gun.startBolt(script.holder, script.stack, script.shooter)
+                        && script.gun.tickBolt(script.holder, script.stack, script.shooter)
+                        && script.gun.magazine == rounds && !script.gun.chamber, name + " waits for feed");
+                script.holder.boltTimestamp = System.currentTimeMillis() - 10000;
+                check(!script.gun.tickBolt(script.holder, script.stack, script.shooter), name + " finishes bolt");
+                check(script.gun.chamber == (rounds > 0)
+                        && script.gun.magazine == (rounds > 0 ? rounds - 1 : rounds),
+                        name + " moves at most one existing round, including invalid negative count " + rounds);
+                script.gun.tickBolt(script.holder, script.stack, script.shooter);
+                check(script.gun.magazine == (rounds > 0 ? rounds - 1 : rounds), name + " repeated feed is inert");
+            }
+        }
+    }
+
+    private static void inventoryCooling() throws Exception {
+        Gson gson = new Gson();
+        check(gson.fromJson("{}", GunHeatData.class).getInventoryCoolingPerTick() == 0,
+                "legacy heat data disables inventory cooling");
+        JsonObject minigun = JsonParser.parseString(Files.readString(PACK.resolve("data/guns/minigun_data.json"))).getAsJsonObject();
+        GunHeatData minigunHeat = gson.fromJson(minigun.get("heat"), GunHeatData.class);
+        check(minigunHeat.getInventoryCoolingPerTick() == 3.25f,
+                "shipped minigun cooling value is read by the production heat model");
+
+        Fixture f = new Fixture();
+        f.index.data.heat = minigunHeat;
+        f.gun.heat = 10;
+        f.gun.overheatLocked = true;
+        ServerLevel level = new ServerLevel();
+        Player player = new Player();
+        player.hand = f.stack;
+        f.gun.inventoryTick(f.stack, level, player, EquipmentSlot.MAINHAND);
+        f.gun.inventoryTick(f.stack, level, new Entity(), null);
+        check(f.gun.heat == 10 && f.gun.overheatLocked, "main-hand and non-player owners do not background-cool");
+        player.hand = new ItemStack(new Object());
+        f.gun.inventoryTick(f.stack, level, player, null);
+        check(f.gun.heat == 6.75f && f.gun.overheatLocked, "inventory cooling ignores the held-gun delay");
+        f.gun.inventoryTick(f.stack, level, player, EquipmentSlot.OFFHAND);
+        check(f.gun.heat == 3.5f && f.gun.overheatLocked, "non-main-hand equipment cools when ticked");
+        f.gun.inventoryTick(f.stack, level, player, null);
+        check(f.gun.heat == 0.25f && f.gun.overheatLocked, "locked until heat reaches zero");
+        f.gun.inventoryTick(f.stack, level, player, null);
+        check(f.gun.heat == 0 && !f.gun.overheatLocked, "cooling clamps and clears overheat at zero");
+        f.gun.overheatLocked = true;
+        f.gun.inventoryTick(f.stack, level, player, null);
+        check(!f.gun.overheatLocked, "a zero-heat lock clears on a valid cooling tick");
+
+        for (String value : List.of("0", "-1", "\"NaN\"", "\"Infinity\"")) {
+            f.index.data.heat = gson.fromJson("{\"inventory_cooling_per_tick\":" + value + "}", GunHeatData.class);
+            f.gun.heat = 5;
+            f.gun.overheatLocked = true;
+            f.gun.inventoryTick(f.stack, level, player, null);
+            check(f.gun.heat == 5 && f.gun.overheatLocked, "non-positive or non-finite cooling is inert: " + value);
+        }
+        f.index.data.heat = null;
+        f.gun.inventoryTick(f.stack, level, player, null);
+        check(f.gun.heat == 5 && f.gun.overheatLocked, "missing heat data is inert");
+        TimelessAPI.index = null;
+        f.gun.inventoryTick(f.stack, level, player, null);
+        check(f.gun.heat == 5 && f.gun.overheatLocked, "missing gun index is inert");
+    }
+
     public static void main(String[] args) throws Exception {
+        inventoryCooling();
         transferBoundaries();
+        staleEmptyReloadDoesNotDiscardChamber();
+        defaultAndScriptedBolt();
         luaUnloadArgumentBridge();
         unloadDispatch();
         defaultReloadFallback();

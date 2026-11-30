@@ -908,7 +908,8 @@ tasks.register("compileSisterLuaAmmoTest", JavaCompile) {
             "src/main/java/com/tacz/guns/api/entity/ReloadState.java",
             "src/main/java/com/tacz/guns/api/item/gun/FireMode.java",
             "src/main/java/com/tacz/guns/resource/pojo/data/gun/Bolt.java",
-            "src/main/java/com/tacz/guns/resource/pojo/data/gun/FeedType.java")
+            "src/main/java/com/tacz/guns/resource/pojo/data/gun/FeedType.java",
+            "src/main/java/com/tacz/guns/resource/pojo/data/gun/GunHeatData.java")
     source fileTree(dir: "tests/sister-lua-actions", include: "**/*.java")
     classpath = sourceSets.main.compileClasspath
     options.compilerArgs.add("-proc:none")
