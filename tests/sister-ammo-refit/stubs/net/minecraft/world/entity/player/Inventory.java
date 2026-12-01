@@ -7,6 +7,7 @@ public class Inventory {
  public int ammoCapacity=Integer.MAX_VALUE, ammoInserted, selected;
  public Inventory(){Arrays.fill(slots,ItemStack.EMPTY);}
  public int getSelectedSlot(){return selected;}
+ public int getFreeSlot(){for(int i=0;i<slots.length;i++)if(slots[i].isEmpty())return i;return -1;}
  public int getContainerSize(){return slots.length;} public ItemStack getItem(int slot){return slots[slot];}
  public void setItem(int slot,ItemStack stack){slots[slot]=stack;} public void setChanged(){changes++;}
  public boolean add(ItemStack stack){

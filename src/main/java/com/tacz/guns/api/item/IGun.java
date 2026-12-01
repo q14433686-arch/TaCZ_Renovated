@@ -330,12 +330,19 @@ public interface IGun {
     Identifier getAttachmentId(ItemStack gun, AttachmentType type);
 
     /**
-     * 安装配件
+     * 安装配件。
+     *
+     * <p>服务端改装处理器传入一个独立的单件副本，并要求成功后
+     * {@link #getAttachment(ItemStack, AttachmentType)} 原样返回该件的数量和组件；
+     * 自动改写配件数据的旧 addon 在此路径可能被拒绝。实现应只修改传入的枪栈，
+     * 不修改玩家库存或外部状态，并在异常时保持原子性。处理器只能回滚枪栈组件，
+     * 不能回滚 addon 的外部副作用。</p>
      */
     void installAttachment(@Nonnull ItemStack gun, @Nonnull ItemStack attachment);
 
     /**
-     * 卸载配件
+     * 卸载配件。服务端改装处理器仅在同类型槽读回为空后返还原配件；
+     * 实现同样应只修改传入的枪栈，且不对库存或外部状态产生副作用。
      */
     void unloadAttachment(@Nonnull ItemStack gun, AttachmentType type);
 

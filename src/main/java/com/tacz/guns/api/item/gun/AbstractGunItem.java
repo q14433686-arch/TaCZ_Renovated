@@ -1,13 +1,11 @@
 package com.tacz.guns.api.item.gun;
 
 import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.entity.ReloadState;
 import com.tacz.guns.api.item.*;
 import com.tacz.guns.api.item.ammo.AmmoSourceRegistry;
 import com.tacz.guns.api.item.attachment.AttachmentType;
-import com.tacz.guns.api.item.builder.AmmoItemBuilder;
 import com.tacz.guns.api.item.builder.GunItemBuilder;
 import com.tacz.guns.client.resource.index.ClientGunIndex;
 import com.tacz.guns.entity.shooter.ShooterDataHolder;
@@ -17,6 +15,7 @@ import com.tacz.guns.resource.pojo.data.gun.FeedType;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
 import com.tacz.guns.util.AllowAttachmentTagMatcher;
 import com.tacz.guns.util.AttachmentDataUtils;
+import com.tacz.guns.util.GunAmmoUnloadHelper;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.core.NonNullList;
@@ -171,8 +170,8 @@ public abstract class AbstractGunItem extends Item implements IGun, IAnimationIt
      */
     @Override
     public void dropAllAmmo(Player player, ItemStack gunItem) {
-        // 背包直读时不调用退弹
-        if (useInventoryAmmo(gunItem)) {
+        // Public callers can run on either side; never settle or mutate ammo on the client.
+        if (player.level().isClientSide() || useInventoryAmmo(gunItem)) {
             return;
         }
         int ammoCount = getCurrentAmmoCount(gunItem);
@@ -181,57 +180,48 @@ public abstract class AbstractGunItem extends Item implements IGun, IAnimationIt
         }
         Identifier gunId = getGunId(gunItem);
         TimelessAPI.getCommonGunIndex(gunId).ifPresent(index -> {
-            // 如果使用的是虚拟备弹，返还至虚拟备弹
+            var reload = index.getGunData().getReloadData();
+            // Keep the legacy dummy-before-creative priority, but only debit what the
+            // reserve actually accepts. Full reserves must not destroy loaded rounds.
             if (useDummyAmmo(gunItem)) {
-                setCurrentAmmoCount(gunItem, 0);
-                // 燃料罐类型的换弹不返还
-                if (index.getGunData().getReloadData().getType().equals(FeedType.FUEL)) {
+                if (reload.getType() == FeedType.FUEL || reload.isInfinite()) {
+                    setCurrentAmmoCount(gunItem, 0);
                     return;
                 }
-                addDummyAmmoAmount(gunItem, ammoCount);
+                int reserve = getDummyAmmoAmount(gunItem);
+                long limit = hasMaxDummyAmmo(gunItem) ? getMaxDummyAmmoAmount(gunItem) : Integer.MAX_VALUE;
+                if (reserve < 0 || limit < 0) return;
+                int offered = (int) Math.min(ammoCount, Math.max(0L, limit - reserve));
+                if (offered > 0) {
+                    addDummyAmmoAmount(gunItem, offered);
+                    int accepted = (int) Math.max(0L, Math.min((long) offered,
+                            (long) getDummyAmmoAmount(gunItem) - reserve));
+                    setCurrentAmmoCount(gunItem, ammoCount - accepted);
+                }
                 return;
             }
 
-            Identifier ammoId = index.getGunData().getAmmoId();
-            // 创造模式类型的换弹，只填满子弹总数，不进行任何卸载弹药逻辑
+            // Creative refits keep their existing behavior of filling the new capacity.
             if (player.isCreative()) {
-                int maxAmmCount = AttachmentDataUtils.getAmmoCountWithAttachment(gunItem, index.getGunData());
-                setCurrentAmmoCount(gunItem, maxAmmCount);
+                int maxAmmoCount = AttachmentDataUtils.getAmmoCountWithAttachment(gunItem, index.getGunData());
+                setCurrentAmmoCount(gunItem, maxAmmoCount);
                 return;
             }
-            // 燃料罐类型的只清空不返还
-            if (index.getGunData().getReloadData().getType().equals(FeedType.FUEL)) {
+            // Free reloads and fuel must not become physical ammunition or addon credits.
+            if (reload.getType() == FeedType.FUEL || reload.isInfinite()) {
                 setCurrentAmmoCount(gunItem, 0);
                 return;
             }
-            // An addon source may represent non-item ammunition. Never turn a refused
-            // refund into vanilla items; unaccepted rounds stay in the gun even if a
-            // smaller magazine has just been fitted. Infinite reloads did not consume
-            // that source, so discard their virtual rounds instead of creating a refund.
+            // A selected addon source owns the refund even if it refuses some or all.
             var customSource = AmmoSourceRegistry.findCustomAmmoSourceForRefund(player, gunItem);
             if (customSource.isPresent()) {
-                // Public callers can also run on the client; only the server may settle
-                // an addon's source or change its loaded rounds.
-                if (player.level().isClientSide()) {
-                    return;
-                }
-                int returned = index.getGunData().getReloadData().isInfinite() ? ammoCount
-                        : AmmoSourceRegistry.returnAmmoToSource(customSource.get(), player, gunItem, ammoCount);
+                int returned = AmmoSourceRegistry.returnAmmoToSource(customSource.get(), player, gunItem, ammoCount);
                 setCurrentAmmoCount(gunItem, ammoCount - returned);
                 return;
             }
-            TimelessAPI.getCommonAmmoIndex(ammoId).ifPresent(ammoIndex -> {
-                int stackSize = ammoIndex.getStackSize();
-                int tmpAmmoCount = ammoCount;
-                int roundCount = tmpAmmoCount / (stackSize + 1);
-                for (int i = 0; i <= roundCount; i++) {
-                    int count = Math.min(tmpAmmoCount, stackSize);
-                    ItemStack ammoItem = AmmoItemBuilder.create().setId(ammoId).setCount(count).build();
-                    ItemHandlerHelper.giveItemToPlayer(player, ammoItem);
-                    tmpAmmoCount -= stackSize;
-                }
-                setCurrentAmmoCount(gunItem, 0);
-            });
+            // The shared settlement accounts for partial inventory insertion and only
+            // debits a dropped stack after the server level actually accepts its entity.
+            GunAmmoUnloadHelper.unloadAmmo(player, gunItem, this, index, false, -1);
         });
     }
 

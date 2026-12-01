@@ -89,8 +89,10 @@ public final class GunPackSyncTest {
 
     private static void schemaCompatibility() {
         Identifier gun = Identifier.parse("fixture:rifle");
+        // Gson's parser intentionally accepts this non-strict syntax; the v1 check is a
+        // schema compatibility gate, not a strict RFC JSON validator.
         yes(GunPackSyncSchema.supportsV1(Map.of(DataType.GUN_DATA,
-                Map.of(gun, "{builtin_attachments:{scope:'fixture:scope'}}"))), "old builtin format");
+                Map.of(gun, "{builtin_attachments:{scope:'fixture:scope'}}"))), "old builtin format with lenient syntax");
         yes(GunPackSyncSchema.supportsV1(Map.of(DataType.GUN_DATA, Map.of(gun, "{}"))), "no builtins");
         yes(!GunPackSyncSchema.supportsV1(Map.of(DataType.GUN_DATA,
                 Map.of(gun, "{builtin_attachments:{scope:['fixture:scope']}}"))), "array-form requires new schema");

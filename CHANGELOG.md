@@ -20,7 +20,8 @@
 - 接入快捷卸弹的独立键／Alt+换弹、服务端结算、脚本入口和可选频道；不支持的旧服务器不会收到新请求。退弹拒绝时保留枪内弹药，服务端成功确认后才播放声音。资源同步、addon 合同、同槽同 ID 枪替换的身份限制和未实机边界见[卸弹记录](docs/records/SISTER_120_QUICK_UNLOAD_12111_20261027.md)及其 [CI 回执](docs/records/SISTER_120_QUICK_UNLOAD_CI_12111_20261027.md)。
 - 内置旧枪包的脚本枪在换弹按实际供应量结算后显式启用快捷卸弹；补虚拟备弹负数、超容量与开膛处理。已对生产枪类和真实 LuaJ 配游戏桩验证，第三方脚本、游戏内动作和完整 1.2 默认包仍未验收，细节见[脚本装填记录](docs/records/SISTER_120_SCRIPT_RELOAD_12111_20261027.md)和 [CI 回执](docs/records/SISTER_120_SCRIPT_RELOAD_CI_12111_20261027.md)。
 - 加入可配置的非主手库存散热（旧内置 minigun 使用供体参数），并防止损坏弹数或过期空仓状态造成拉栓/换弹结算错误；配桩与真实 LuaJ 测试、API 证据和未实机边界见[库存散热与拉栓记录](docs/records/SISTER_120_BOLT_HEAT_12111_20261027.md)及 [CI 回执](docs/records/SISTER_120_BOLT_HEAT_CI_12111_20261027.md)。
-- 为内置配件加入 1.2 数据表示并保留旧显示映射；v1 枪包同步收发两侧明确拒绝扩展数据，避免静默安装不完整结果。安装、变体、槽适配器和新协议尚未实现，详见[数据模型记录](docs/records/SISTER_120_BUILTIN_DATA_12111_20261027.md)。
+- 为内置配件加入 1.2 数据表示并保留旧显示映射；v1 枪包同步收发两侧明确拒绝扩展数据，避免静默安装不完整结果。默认安装、变体、槽适配器和新协议尚未实现，详见[数据模型记录](docs/records/SISTER_120_BUILTIN_DATA_12111_20261027.md)及 [CI 回执和 JSON 严格性更正](docs/records/SISTER_120_BUILTIN_DATA_CI_12111_20261027.md)。
+- 改装先验证并结算单件配件，拒绝堆叠枪及无返还空间的实体操作；虚拟标记件移除不生成实体。扩容弹匣退弹按实际接收结算，修正跨栈丢弹、无限装填返还及 dummy 上限问题。旧 addon setter 的约束、服务端满背包行为变化和未实机边界见[改装结算记录](docs/records/SISTER_120_REFIT_SETTLEMENT_12111_20261027.md)。
 - 分配器、渲染策略、资源加载、网络分片、动画模型和弹药规则回归已加入 `check`；网络批与动画批构建回执见对应 [CI 记录](docs/records/SISTER_120_GUNPACK_SYNC_CI_12111_20261027.md)及[动画回执](docs/records/SISTER_120_ANIMATION_GEOMETRY_CI_12111_20261027.md)。默认枪包、扩展网络 schema、转换、方块、变体、HUD、粒子及热像等尚未完成，**不能称全量等价**；版本未变。
 
 跟进姊妹 Fabric 1.21.11 [PR #120](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/pull/120)，

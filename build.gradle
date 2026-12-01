@@ -753,8 +753,10 @@ tasks.register("compileSisterAmmoRefitTest", JavaCompile) {
             "src/main/java/com/tacz/guns/api/item/ammo/AmmoSourceRegistry.java",
             "src/main/java/com/tacz/guns/api/item/gun/AbstractGunItem.java",
             "src/main/java/com/tacz/guns/util/GunAmmoUnloadHelper.java",
+            "src/main/java/com/tacz/guns/util/VirtualOemAttachment.java",
             "src/main/java/com/tacz/guns/network/message/ClientMessagePlayerUnloadGun.java",
             "src/main/java/com/tacz/guns/network/message/ServerMessageGunUnload.java",
+            "src/main/java/com/tacz/guns/network/message/RefitTransaction.java",
             "src/main/java/com/tacz/guns/network/message/ClientMessageRefitGun.java",
             "src/main/java/com/tacz/guns/network/message/ClientMessageUnloadAttachment.java")
     source fileTree(dir: "tests/sister-ammo-refit", include: "**/*.java")
