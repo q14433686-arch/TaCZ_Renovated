@@ -47,7 +47,13 @@ public final class ClientPayloadSessionTest {
         if (!value) throw new AssertionError(message);
     }
     private static Map<DataType, Map<Identifier, String>> snapshot(String value) {
-        return Map.of(DataType.GUN_DATA, Map.of(Identifier.fromNamespaceAndPath("fixture", "gun"), value));
+        // Values are valid v1 gun JSON; the long Base64 fixture remains incompressible.
+        return Map.of(DataType.GUN_DATA, Map.of(Identifier.fromNamespaceAndPath("fixture", "gun"),
+                "{\"fixture\":\"" + value + "\"}"));
+    }
+    private static Map<DataType, Map<Identifier, String>> unsupportedSnapshot() {
+        return Map.of(DataType.GUN_DATA, Map.of(Identifier.fromNamespaceAndPath("fixture", "gun"),
+                "{\"builtin_attachments\":{\"scope\":[\"fixture:scope\"]}}"));
     }
     private static void part(Context ctx, GunPackSync.Part part) {
         ServerMessageSyncGunPackPart.handle(new ServerMessageSyncGunPackPart(part), ctx);
@@ -154,6 +160,45 @@ public final class ClientPayloadSessionTest {
         check(recoverySocket.isConnected() && ClientIndexManager.reloads == 5
                         && CommonNetworkCache.INSTANCE.cache.equals(newData),
                 "receiver clears failure state for the next session");
-        System.out.println("Production payload, sync receiver and reconfiguration-session tests passed against stubs");
+        Connection staleSocket = new Connection();
+        Context staleUnsupported = new Context(new ClientPacketListener(staleSocket));
+        legacy(staleUnsupported, unsupportedSnapshot());
+        staleUnsupported.drain();
+        check(staleSocket.isConnected() && recoverySocket.isConnected() && ClientIndexManager.reloads == 5
+                        && CommonNetworkCache.INSTANCE.cache.equals(newData),
+                "a stale listener cannot disconnect either session or install unsupported data");
+
+        Connection unsupportedLegacySocket = new Connection();
+        ClientPacketListener unsupportedLegacyPlay = new ClientPacketListener(unsupportedLegacySocket);
+        mc.player = new LocalPlayer(unsupportedLegacyPlay);
+        Context unsupportedLegacy = new Context(unsupportedLegacyPlay);
+        legacy(unsupportedLegacy, unsupportedSnapshot());
+        unsupportedLegacy.drain();
+        check(!unsupportedLegacySocket.isConnected() && ClientIndexManager.reloads == 5
+                        && CommonNetworkCache.INSTANCE.cache.equals(newData),
+                "legacy v1 payload refuses unsupported OEM data before touching the existing cache");
+
+        Connection unsupportedChunkSocket = new Connection();
+        ClientPacketListener unsupportedChunkPlay = new ClientPacketListener(unsupportedChunkSocket);
+        mc.player = new LocalPlayer(unsupportedChunkPlay);
+        Context unsupportedChunk = new Context(unsupportedChunkPlay);
+        for (var piece : GunPackSync.compressAndSplit(GunPackSyncCodec.encode(unsupportedSnapshot()))) part(unsupportedChunk, piece);
+        unsupportedChunk.drain();
+        check(!unsupportedChunkSocket.isConnected() && ClientIndexManager.reloads == 5
+                        && CommonNetworkCache.INSTANCE.cache.equals(newData),
+                "chunked v1 payload also refuses unsupported OEM data without installing it");
+
+        Connection compatibleSocket = new Connection();
+        ClientPacketListener compatiblePlay = new ClientPacketListener(compatibleSocket);
+        mc.player = new LocalPlayer(compatiblePlay);
+        Context compatible = new Context(compatiblePlay);
+        var compatibleData = Map.of(DataType.GUN_DATA, Map.of(Identifier.fromNamespaceAndPath("fixture", "gun"),
+                "{\"builtin_attachments\":{\"scope\":\"fixture:scope\"}}"));
+        legacy(compatible, compatibleData);
+        compatible.drain();
+        check(compatibleSocket.isConnected() && ClientIndexManager.reloads == 6
+                        && CommonNetworkCache.INSTANCE.cache.equals(compatibleData),
+                "a fresh connection still accepts the legacy string representation");
+        System.out.println("Production payload, sync receiver, schema rejection and reconfiguration-session tests passed against stubs");
     }
 }

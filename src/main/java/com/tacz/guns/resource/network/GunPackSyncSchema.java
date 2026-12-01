@@ -23,7 +23,7 @@ public final class GunPackSyncSchema {
             if (!V1_TYPES.contains(type.getKey()) && !type.getValue().isEmpty()) return false;
         }
         for (String json : cache.getOrDefault(DataType.GUN_DATA, Map.of()).values()) {
-            if (!json.contains("builtin_attachments")) continue;
+            // Parse the key instead of searching raw text: JSON permits escaped characters in names.
             try {
                 var root = JsonParser.parseString(json);
                 if (!root.isJsonObject()) return false;

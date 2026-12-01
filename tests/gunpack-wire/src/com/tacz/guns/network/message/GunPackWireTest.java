@@ -33,7 +33,8 @@ public final class GunPackWireTest {
             }
             equal(small, GunPackSyncCodec.decode(decoded), "new packet codecs and inner snapshot");
 
-            var longEntry = GunPackSyncSnapshot.prepare(Map.of(DataType.GUN_DATA, Map.of(id, "x".repeat(32768))));
+            String longJson = "{\"fixture\":\"" + "x".repeat(32768) + "\"}";
+            var longEntry = GunPackSyncSnapshot.prepare(Map.of(DataType.GUN_DATA, Map.of(id, longJson)));
             yes(longEntry.legacy() == null, "legacy 32767-character bound");
             receiver.clear();
             for (var message : longEntry.parts()) {
@@ -41,10 +42,10 @@ public final class GunPackWireTest {
                 ServerMessageSyncGunPackPart.STREAM_CODEC.encode(buffer, message);
                 decoded = receiver.accept(ServerMessageSyncGunPackPart.STREAM_CODEC.decode(buffer).part());
             }
-            equal("x".repeat(32768), GunPackSyncCodec.decode(decoded).get(DataType.GUN_DATA).get(id), "new long JSON");
+            equal(longJson, GunPackSyncCodec.decode(decoded).get(DataType.GUN_DATA).get(id), "new long JSON");
 
             Map<Identifier, String> many = new LinkedHashMap<>();
-            for (int i = 0; i < 55; i++) many.put(Identifier.parse("fixture:item_" + i), "x".repeat(20_000));
+            for (int i = 0; i < 55; i++) many.put(Identifier.parse("fixture:item_" + i), "{\"fixture\":\"" + "x".repeat(20_000) + "\"}");
             var large = GunPackSyncSnapshot.prepare(Map.of(DataType.GUN_DATA, many));
             yes(large.legacy() == null, "legacy packet-size bound");
             try {

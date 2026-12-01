@@ -668,17 +668,18 @@ tasks.register("compileSisterClientPayloadTest", JavaCompile) {
             "src/main/java/com/tacz/guns/network/message/ServerMessageSyncGunPackPart.java",
             "src/main/java/com/tacz/guns/resource/network/GunPackSync.java",
             "src/main/java/com/tacz/guns/resource/network/GunPackSyncCodec.java",
+            "src/main/java/com/tacz/guns/resource/network/GunPackSyncSchema.java",
             "src/main/java/com/tacz/guns/client/network/ClientPacketSession.java",
             "src/main/java/com/tacz/guns/client/network/ClientPacketHandlers.java")
     source fileTree(dir: "tests/sister-client-payload", include: "**/*.java")
-    classpath = files()
+    classpath = sourceSets.main.compileClasspath
     options.compilerArgs.add("-proc:none")
     destinationDirectory = sisterClientPayloadClasses
     javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
 }
 tasks.register("sisterClientPayloadTest", JavaExec) {
     dependsOn "compileSisterClientPayloadTest"
-    classpath = files(sisterClientPayloadClasses)
+    classpath = files(sisterClientPayloadClasses) + sourceSets.main.compileClasspath
     mainClass = "com.tacz.guns.network.message.ClientPayloadSessionTest"
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 }
@@ -835,6 +836,28 @@ tasks.register("sisterAimDataTest", JavaExec) {
     mainClass = "com.tacz.guns.resource.pojo.data.gun.GunAimDataTest"
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 }
+tasks.register("sisterBuiltInAttachmentDataTest", JavaExec) {
+    dependsOn "compileSisterAimDataTest"
+    classpath = files(sisterAimDataClasses) + sourceSets.main.output + sourceSets.main.compileClasspath
+    mainClass = "com.tacz.guns.resource.pojo.data.gun.BuiltInAttachmentDataTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    workingDir = project.projectDir
+}
+// Compile an addon against the frozen old GunData signature; resolve it against production at runtime.
+def sisterBuiltInLegacyClasses = layout.buildDirectory.dir("classes/sisterBuiltInLegacyFixture")
+tasks.register("compileSisterBuiltInLegacyFixture", JavaCompile) {
+    source fileTree(dir: "tests/sister-builtin-legacy", include: "**/*.java")
+    classpath = files()
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterBuiltInLegacyClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.register("sisterBuiltInLegacyBinaryTest", JavaExec) {
+    dependsOn "compileJava", "compileSisterBuiltInLegacyFixture"
+    classpath = sourceSets.main.output + sourceSets.main.compileClasspath + files(sisterBuiltInLegacyClasses)
+    mainClass = "fixture.LegacyBuiltInAddon"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
 
 def sisterServerTimeClasses = layout.buildDirectory.dir("classes/sisterServerTimeTest")
 tasks.register("compileSisterServerTimeTest", JavaCompile) {
@@ -952,7 +975,7 @@ tasks.named("check") {
             "materialAllocationTest", "sisterRenderPolicyTest", "gunPackVersionPredicateTest", "gunPackLayersTest",
             "gunPackSyncTest", "gunPackWireTest", "sisterAnimationTest", "sisterAmmoTest",
             "sisterTimeTest", "sisterClientActionTasksTest", "sisterClientGameplayTest", "sisterClientDelayedTaskTest",
-            "sisterClientAimGateTest", "sisterClientUnloadTest", "sisterUnloadSoundTest", "sisterAimDataTest", "sisterServerAimGateTest", "sisterUnloadResourceTest",
+            "sisterClientAimGateTest", "sisterClientUnloadTest", "sisterUnloadSoundTest", "sisterAimDataTest", "sisterBuiltInAttachmentDataTest", "sisterBuiltInLegacyBinaryTest", "sisterServerAimGateTest", "sisterUnloadResourceTest",
             "sisterClientAnimationPauseTest", "sisterClientMotionTest", "sisterClientPayloadTest", "sisterAmmoComponentTest",
             "sisterAmmoProviderTest", "sisterAmmoLegacyBinaryTest", "sisterAmmoRefitTest", "sisterAmmoUnloadSettlementTest", "sisterAmmoUnloadPayloadTest", "sisterServerAmmoChamberTest", "sisterServerUnloadGateTest",
             "sisterKeptItemTest", "sisterServerTimeTest", "sisterSessionTransformTest", "sisterUnloadMixinTest", "sisterLuaAmmoTest"

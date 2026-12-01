@@ -98,6 +98,15 @@ public final class GunPackSyncTest {
                 Map.of(gun, "{builtin_attachments:{scope:{id:'fixture:scope'}}}"))), "object-form requires new schema");
         yes(!GunPackSyncSchema.supportsV1(Map.of(DataType.GUN_DATA,
                 Map.of(gun, "{builtin_attachments:[1]}"))), "non-map builtin data is not v1");
+        String escapedKey = "builtin" + "\\u005f" + "attachments";
+        yes(GunPackSyncSchema.supportsV1(Map.of(DataType.GUN_DATA,
+                Map.of(gun, "{\"" + escapedKey + "\":{scope:'fixture:scope'}}"))),
+                "escaped key with a legacy value remains v1");
+        yes(!GunPackSyncSchema.supportsV1(Map.of(DataType.GUN_DATA,
+                Map.of(gun, "{\"" + escapedKey + "\":{scope:['fixture:scope']}}"))),
+                "escaped builtin key cannot bypass the v1 schema gate");
+        yes(!GunPackSyncSchema.supportsV1(Map.of(DataType.GUN_DATA, Map.of(gun, "[]"))),
+                "non-object gun data is not a valid v1 gun definition");
     }
 
     private static void snapshotRejectsMalformedInput() throws Exception {

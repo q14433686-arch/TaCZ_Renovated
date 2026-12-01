@@ -40,6 +40,7 @@ import com.tacz.guns.network.message.event.ServerMessageGunShoot;
 import com.tacz.guns.resource.network.CommonNetworkCache;
 import com.tacz.guns.resource.network.GunPackSync;
 import com.tacz.guns.resource.network.GunPackSyncCodec;
+import com.tacz.guns.resource.network.GunPackSyncSchema;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
@@ -260,6 +261,13 @@ public final class ClientPacketHandlers {
     public static void onSyncGunPack(ServerMessageSyncGunPack message, ICommonPacketListener listener) {
         if (!isCurrentPlayListener(listener)) return;
         clearPendingGunPackSync();
+        // Both established and chunked v1 channels have the old attachment semantics.
+        // A different server must not bypass the sender-side gate and silently install
+        // 1.2 OEM data before the corresponding consumers and protocol are negotiated.
+        if (!GunPackSyncSchema.supportsV1(message.getCache())) {
+            listener.disconnect(Component.literal("This server sent an unsupported gun-pack attachment schema."));
+            return;
+        }
         CommonNetworkCache.INSTANCE.fromNetwork(message.getCache());
         ClientIndexManager.reload();
 
