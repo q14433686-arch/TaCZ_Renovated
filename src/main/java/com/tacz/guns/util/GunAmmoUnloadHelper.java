@@ -105,7 +105,7 @@ public final class GunAmmoUnloadHelper {
                 // 替换仍由 AmmoSourceRegistry 的受体契约把关。
                 var inventory = VanillaContainerWrapper.of(player.getInventory());
                 for (int slot = 0; slot < inventory.size() && settlement.total < offered; slot++) {
-                    int accepted = AmmoSourceRegistry.returnAmmoToBox(inventory, slot, ammoId,
+                    int accepted = AmmoSourceRegistry.returnAmmoToBox(inventory, player, slot, ammoId,
                             definition.getStackSize(), SyncConfig.AMMO_BOX_STACK_SIZE.get(), offered - settlement.total);
                     settlement.accept(accepted);
                 }

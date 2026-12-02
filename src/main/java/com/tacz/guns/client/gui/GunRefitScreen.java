@@ -251,7 +251,7 @@ public class GunRefitScreen extends Screen {
                 || !RefitAttachmentOptions.canSend(inventory, slot, gunId, type)) {
             // A full inventory only blocks replacing a physical part; explain that case only.
             if (id != null && RefitAttachmentOptions.blockedByFullInventory(inventory, slot, type)) {
-                player.displayClientMessage(Component.translatable("gui.tacz.gun_refit.unload.no_space"), false);
+                player.sendSystemMessage(Component.translatable("gui.tacz.gun_refit.unload.no_space"));
             }
             return;
         }

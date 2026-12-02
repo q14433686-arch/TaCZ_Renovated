@@ -174,7 +174,7 @@ public class GunSmithTableMenu extends AbstractContainerMenu {
                             ? 0
                             : handler.extract(slot, resource, plan[slot], transaction);
                     if (extracted != plan[slot]) {
-                        transaction.abort();
+                        // 不 commit 即回滚（try-with-resources 关闭未提交的事务）。
                         return;
                     }
                 }

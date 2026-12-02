@@ -61,13 +61,13 @@ public final class ClientMessagePlayerUnloadGun implements CustomPacketPayload {
                 return;
             }
             if (!index.canUnloadAmmo() || gun.useInventoryAmmo(stack)) {
-                player.displayClientMessage(Component.translatable("message.tacz.unload.unsupported"), true);
+                player.sendSystemMessage(Component.translatable("message.tacz.unload.unsupported"), true);
                 return;
             }
             Bolt bolt = index.getGunData().getBolt();
             long before = loaded(gun, stack, bolt);
             if (before == 0) {
-                player.displayClientMessage(Component.translatable("message.tacz.unload.no_ammo"), true);
+                player.sendSystemMessage(Component.translatable("message.tacz.unload.no_ammo"), true);
                 return;
             }
             Identifier displayId = gun.getGunDisplayId(stack);
@@ -89,6 +89,6 @@ public final class ClientMessagePlayerUnloadGun implements CustomPacketPayload {
     }
 
     private static void cannot(ServerPlayer player) {
-        player.displayClientMessage(Component.translatable("message.tacz.unload.cannot"), true);
+        player.sendSystemMessage(Component.translatable("message.tacz.unload.cannot"), true);
     }
 }

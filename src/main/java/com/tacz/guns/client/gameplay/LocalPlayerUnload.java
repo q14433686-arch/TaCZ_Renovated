@@ -83,7 +83,7 @@ public class LocalPlayerUnload {
     }
 
     private void show(String message) {
-        player.displayClientMessage(Component.translatable(message), true);
+        player.sendSystemMessage(Component.translatable(message));
     }
 
     private boolean isSyncBlocked(IGunOperator operator) {

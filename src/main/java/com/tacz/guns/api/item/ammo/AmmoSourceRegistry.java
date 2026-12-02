@@ -15,6 +15,7 @@ import net.neoforged.neoforge.transfer.item.ItemUtil;
 import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
+import javax.annotation.Nullable;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -22,6 +23,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 /** Selection of optional addon sources, with the normal player inventory as fallback. */
 public final class AmmoSourceRegistry {
+    /** Inventory#getContainerSize() of the vanilla player inventory (36 main + 4 armour + 1 offhand). */
+    private static final int PLAYER_INVENTORY_SLOTS = 41;
     private static final CopyOnWriteArrayList<AmmoSourceProvider> PROVIDERS = new CopyOnWriteArrayList<>();
     private static final ThreadLocal<RefundScope> REFUND_SCOPE = new ThreadLocal<>();
 
@@ -30,12 +33,12 @@ public final class AmmoSourceRegistry {
     private static final AmmoSource ENTITY_INVENTORY = new AmmoSource() {
         @Override
         public boolean hasAmmo(LivingEntity shooter, ItemStack gunItem) {
-            return AmmoSourceRegistry.hasAmmo(handler(shooter), gunItem);
+            return AmmoSourceRegistry.hasAmmo(handler(shooter), owner(shooter), gunItem);
         }
 
         @Override
         public int consumeAmmo(LivingEntity shooter, ItemStack gunItem, int requestedAmount) {
-            return AmmoSourceRegistry.consumeAmmo(handler(shooter), gunItem, requestedAmount);
+            return AmmoSourceRegistry.consumeAmmo(handler(shooter), owner(shooter), gunItem, requestedAmount);
         }
     };
 
@@ -59,6 +62,11 @@ public final class AmmoSourceRegistry {
         boolean canReplaceAmmoBox(int slot, ItemStack expected);
 
         boolean replaceAmmoBox(int slot, ItemStack expected, ItemStack replacement);
+    }
+
+    /** The player a handler is known to belong to, or null when the caller cannot say. */
+    private static Player owner(LivingEntity shooter) {
+        return shooter instanceof Player player ? player : null;
     }
 
     private static ResourceHandler<ItemResource> handler(LivingEntity shooter) {
@@ -156,8 +164,16 @@ public final class AmmoSourceRegistry {
      * Checks usable sources without mutating them. Finite ammo boxes need the standard
      * player-inventory wrapper or an {@link AmmoBoxSlotHandler}; other handlers can still
      * supply extractable loose ammo or creative boxes.
+     *
+     * <p>26.2 的 {@code VanillaContainerWrapper} 无法反查它包装的容器，所以「原版玩家背包」
+     * 这条隐式路径必须由调用方把 owner 一起传进来；ownerless 重载只认
+     * {@link AmmoBoxSlotHandler}。</p>
      */
     public static boolean hasAmmo(ResourceHandler<ItemResource> itemHandler, ItemStack gunItem) {
+        return hasAmmo(itemHandler, null, gunItem);
+    }
+
+    public static boolean hasAmmo(ResourceHandler<ItemResource> itemHandler, @Nullable Player owner, ItemStack gunItem) {
         for (int i = 0; i < itemHandler.size(); i++) {
             ItemStack ammoStack = ItemUtil.getStack(itemHandler, i);
             if (ammoStack.isEmpty()) {
@@ -172,7 +188,7 @@ public final class AmmoSourceRegistry {
             }
             if (ammoStack.getItem() instanceof IAmmoBox ammoBox && ammoBox.isAmmoBoxOfGun(gunItem, ammoStack)
                     && (ammoBox.isCreative(ammoStack) || ammoBox.isAllTypeCreative(ammoStack)
-                    || ammoBox.getAmmoCount(ammoStack) > 0 && canReplaceBox(itemHandler, i, ammoStack))) {
+                    || ammoBox.getAmmoCount(ammoStack) > 0 && canReplaceBox(itemHandler, owner, i, ammoStack))) {
                 return true;
             }
         }
@@ -189,6 +205,10 @@ public final class AmmoSourceRegistry {
      * new stack has been built from a detached copy.</p>
      */
     public static int consumeAmmo(ResourceHandler<ItemResource> itemHandler, ItemStack gunItem, int requestedAmount) {
+        return consumeAmmo(itemHandler, null, gunItem, requestedAmount);
+    }
+
+    public static int consumeAmmo(ResourceHandler<ItemResource> itemHandler, @Nullable Player owner, ItemStack gunItem, int requestedAmount) {
         if (requestedAmount <= 0) {
             return 0;
         }
@@ -218,7 +238,7 @@ public final class AmmoSourceRegistry {
                     }
                     ItemStack expected = ammoStack.copy();
                     // 有限弹药盒必须走受支持的整格替换；通用「抽出→改→放回」在拒绝时会丢盒。
-                    if (!canReplaceBox(itemHandler, i, expected)) {
+                    if (!canReplaceBox(itemHandler, owner, i, expected)) {
                         continue;
                     }
                     int stackCount = itemHandler.getAmountAsInt(i);
@@ -232,15 +252,14 @@ public final class AmmoSourceRegistry {
                     if (remainCount <= 0) {
                         ammoBox.setAmmoId(replacement, DefaultAssets.EMPTY_AMMO_ID);
                     }
-                    if (!replaceBox(itemHandler, i, expected, replacement)) {
+                    if (!replaceBox(itemHandler, owner, i, expected, replacement)) {
                         continue;
                     }
                     remaining -= extractCount;
                 }
             }
-            if (remaining > 0 && remaining == requestedAmount) {
-                // 一发都没扣到：无事可提交。
-                transaction.abort();
+            if (remaining == requestedAmount) {
+                // 一发都没扣到：不提交，关闭即回滚。
                 return 0;
             }
             transaction.commit();
@@ -260,6 +279,11 @@ public final class AmmoSourceRegistry {
      */
     public static int returnAmmoToBox(ResourceHandler<ItemResource> handler, int slot, Identifier ammoId,
                                       int ammoStackSize, int boxStackLimit, int offered) {
+        return returnAmmoToBox(handler, null, slot, ammoId, ammoStackSize, boxStackLimit, offered);
+    }
+
+    public static int returnAmmoToBox(ResourceHandler<ItemResource> handler, @Nullable Player owner, int slot,
+                                      Identifier ammoId, int ammoStackSize, int boxStackLimit, int offered) {
         if (offered <= 0 || ammoId == null || ammoStackSize <= 0 || boxStackLimit <= 0
                 || slot < 0 || slot >= handler.size()) {
             return 0;
@@ -275,7 +299,7 @@ public final class AmmoSourceRegistry {
         }
         int stored = box.getAmmoCount(expected);
         long multiplier = 1L + box.getAmmoLevel(expected);
-        if (stored < 0 || multiplier <= 0 || !canReplaceBox(handler, slot, expected)) {
+        if (stored < 0 || multiplier <= 0 || !canReplaceBox(handler, owner, slot, expected)) {
             return 0;
         }
         long base = Math.min(Integer.MAX_VALUE, (long) ammoStackSize * boxStackLimit);
@@ -291,23 +315,25 @@ public final class AmmoSourceRegistry {
                 || !ammoId.equals(box.getAmmoId(replacement)) || box.getAmmoCount(replacement) != stored + accepted) {
             return 0;
         }
-        return replaceBox(handler, slot, expected, replacement) ? accepted : 0;
+        return replaceBox(handler, owner, slot, expected, replacement) ? accepted : 0;
     }
 
-    private static boolean canReplaceBox(ResourceHandler<ItemResource> handler, int slot, ItemStack expected) {
+    private static boolean canReplaceBox(ResourceHandler<ItemResource> handler, Player owner, int slot, ItemStack expected) {
         if (handler instanceof AmmoBoxSlotHandler boxes) {
             return boxes.canReplaceAmmoBox(slot, expected.copy());
         }
-        Inventory inventory = vanillaPlayerInventory(handler);
-        return inventory != null && ItemStack.matches(inventory.getItem(slot), expected);
+        Inventory inventory = vanillaPlayerInventory(handler, owner);
+        return inventory != null && slot < inventory.getContainerSize()
+                && ItemStack.matches(inventory.getItem(slot), expected);
     }
 
-    private static boolean replaceBox(ResourceHandler<ItemResource> handler, int slot, ItemStack expected, ItemStack replacement) {
+    private static boolean replaceBox(ResourceHandler<ItemResource> handler, Player owner, int slot, ItemStack expected, ItemStack replacement) {
         if (handler instanceof AmmoBoxSlotHandler boxes) {
             return boxes.replaceAmmoBox(slot, expected.copy(), replacement);
         }
-        Inventory inventory = vanillaPlayerInventory(handler);
-        if (inventory == null || !ItemStack.matches(inventory.getItem(slot), expected)) {
+        Inventory inventory = vanillaPlayerInventory(handler, owner);
+        if (inventory == null || slot >= inventory.getContainerSize()
+                || !ItemStack.matches(inventory.getItem(slot), expected)) {
             return false;
         }
         inventory.setItem(slot, replacement);
@@ -316,14 +342,31 @@ public final class AmmoSourceRegistry {
         return true;
     }
 
-    /** Only the known vanilla player-inventory wrapper has a safe implicit replacement. */
-    private static Inventory vanillaPlayerInventory(ResourceHandler<ItemResource> handler) {
-        if (handler instanceof VanillaContainerWrapper wrapper) {
-            var container = wrapper.getContainer();
-            if (container instanceof Inventory inventory) {
-                return inventory;
+    /**
+     * 只有<b>已知的</b>原版玩家背包包装才允许隐式整格替换。
+     *
+     * <p>26.2 的 {@link VanillaContainerWrapper} 没有公开 {@code getContainer()}
+     * （1.21.11 的 {@code InvWrapper#getInv} 也没有等价物），所以这里不给任意
+     * handler 猜一个可写路径，而是显式识别「包装的就是玩家背包」这一种情况：
+     * 逐个槽位比对 {@link ItemUtil} 读出的栈与背包里的栈，全部相等才认。</p>
+     *
+     * <p>其它 handler 想支持弹药盒整格替换，必须实现 {@link AmmoBoxSlotHandler}
+     * ——这正是 1.2 定下的受体契约，不允许靠 {@code setStackInSlot} 之类的
+     * 通用 setter 蒙混过关。</p>
+     */
+    private static Inventory vanillaPlayerInventory(ResourceHandler<ItemResource> handler, @Nullable Player player) {
+        if (player == null || handler.size() != PLAYER_INVENTORY_SLOTS) {
+            return null;
+        }
+        Inventory inventory = player.getInventory();
+        if (inventory.getContainerSize() != PLAYER_INVENTORY_SLOTS) {
+            return null;
+        }
+        for (int slot = 0; slot < PLAYER_INVENTORY_SLOTS; slot++) {
+            if (!ItemStack.matches(ItemUtil.getStack(handler, slot), inventory.getItem(slot))) {
+                return null;
             }
         }
-        return null;
+        return inventory;
     }
 }

@@ -33,7 +33,7 @@ public final class RenderDistance {
      * by camera distance, otherwise high-poly models get drawn in full into item icons.</p>
      */
     public static boolean isGuiRender() {
-        return screenItemDrawDepth > 0 || ScreenRenderTracker.isRenderingScreen();
+        return screenItemDrawDepth > 0 || ScreenRenderTracker.isExtractingScreen();
     }
 
     public static boolean inRenderHighPolyModelDistance(PoseStack poseStack) {
