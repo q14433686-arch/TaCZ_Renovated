@@ -145,7 +145,24 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Full build
-        run: ./gradlew build --console=plain --stacktrace --no-daemon
+        # `tee` + `set -o pipefail`：日志同时进文件与 Actions 页面，失败时下面那步把尾部
+        # 贴成 annotation —— 本仓读不到 run log（API 返回 EOF），annotation 是唯一通道。
+        run: |
+          set -o pipefail
+          mkdir -p build-reports
+          ./gradlew build --console=plain --stacktrace --no-daemon 2>&1 | tee build-reports/build.log
+
+      - name: Surface Gradle failure
+        if: failure()
+        run: |
+          LOG=build-reports/build.log
+          [ -f "$LOG" ] || exit 0
+          # annotation 单条上限 64KB，只取尾部 40 行并转义 %/换行。
+          tail -n 40 "$LOG" | while IFS= read -r line; do
+            line="${line//'%'/'%25'}"
+            line="${line//$'\r'/'%0D'}"
+            echo "::error::${line}"
+          done
 
       - name: Upload jars
         uses: actions/upload-artifact@v4
