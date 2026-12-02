@@ -705,6 +705,7 @@ tasks.register("compileSisterClientPayloadTest", JavaCompile) {
             "src/main/java/com/tacz/guns/network/message/ServerMessageGunUnload.java",
             "src/main/java/com/tacz/guns/network/message/ServerMessageSyncGunPack.java",
             "src/main/java/com/tacz/guns/network/message/ServerMessageSyncGunPackPart.java",
+            "src/main/java/com/tacz/guns/network/message/ServerMessageSyncGunPackPartV2.java",
             "src/main/java/com/tacz/guns/resource/network/GunPackSync.java",
             "src/main/java/com/tacz/guns/resource/network/GunPackSyncCodec.java",
             "src/main/java/com/tacz/guns/resource/network/GunPackSyncSchema.java",
