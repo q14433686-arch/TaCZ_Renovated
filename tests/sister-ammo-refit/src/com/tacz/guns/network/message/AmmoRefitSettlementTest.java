@@ -23,7 +23,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.ArrayDeque;
@@ -145,7 +144,7 @@ public final class AmmoRefitSettlementTest {
             AttachmentItemBuilder.PART_SORTS.clear();
             AttachmentItemBuilder.substitute = null;
             AttachmentItemBuilder.count = 1;
-            ItemHandlerHelper.given = 0;
+            net.minecraft.world.entity.player.Inventory.handedToPlayer = 0;
             NetworkHandler.sent = 0;
             AttachmentPropertyManager.changes = 0;
             AttachmentPropertyManager.fail = false;
@@ -485,7 +484,7 @@ public final class AmmoRefitSettlementTest {
         ItemStack originalAttachment = changed.gunStack.mounted;
         changed.refit(replacement);
         check(old.accepted == 3 && old.refundCalls == 1 && replacement.refundCalls == 0
-                        && changed.gun.magazine == 5 && ItemHandlerHelper.given == 0,
+                        && changed.gun.magazine == 5 && net.minecraft.world.entity.player.Inventory.handedToPlayer == 0,
                 "refit refunds the original source only; unaccepted rounds remain loaded");
         check(ItemStack.matches(changed.player.inventory.getItem(1), originalAttachment) && changed.player.inventoryMenu.broadcasts == 1
                         && AttachmentPropertyManager.changes == 1 && NetworkHandler.sent == 1,
@@ -500,7 +499,7 @@ public final class AmmoRefitSettlementTest {
         Fixture refused = new Fixture(legacy);
         ItemStack removed = refused.gunStack.mounted;
         refused.unload();
-        check(refused.gun.magazine == 8 && ItemHandlerHelper.given == 0 && refused.gunStack.mounted.isEmpty()
+        check(refused.gun.magazine == 8 && net.minecraft.world.entity.player.Inventory.handedToPlayer == 0 && refused.gunStack.mounted.isEmpty()
                         && ItemStack.matches(refused.player.inventory.getItem(1), removed) && refused.player.inventoryMenu.broadcasts == 1,
                 "a legacy source refusing the refund cannot materialize vanilla ammo after attachment removal");
 
@@ -537,7 +536,7 @@ public final class AmmoRefitSettlementTest {
         Fixture infinite = new Fixture(unlimitedSource);
         TimelessAPI.INDEX.data.reload.infinite = true;
         infinite.refit(null);
-        check(infinite.gun.magazine == 0 && unlimitedSource.refundCalls == 0 && ItemHandlerHelper.given == 0,
+        check(infinite.gun.magazine == 0 && unlimitedSource.refundCalls == 0 && net.minecraft.world.entity.player.Inventory.handedToPlayer == 0,
                 "infinite reload does not create a custom-source refund");
 
         Source failedSource = new Source();
@@ -545,7 +544,7 @@ public final class AmmoRefitSettlementTest {
         failedRemoval.gun.rejectRemoval = true;
         failedRemoval.unload();
         check(!failedRemoval.gunStack.mounted.isEmpty() && failedRemoval.gun.magazine == 8
-                        && failedSource.refundCalls == 0 && ItemHandlerHelper.given == 0
+                        && failedSource.refundCalls == 0 && net.minecraft.world.entity.player.Inventory.handedToPlayer == 0
                         && AttachmentPropertyManager.changes == 0 && failedRemoval.player.inventoryMenu.broadcasts == 0,
                 "failed removal cannot refund or duplicate the attachment");
 
@@ -707,7 +706,7 @@ public final class AmmoRefitSettlementTest {
         Fixture creative = new Fixture(creativeSource);
         creative.player.creative = true;
         creative.refit(null);
-        check(creative.gun.magazine == 3 && creativeSource.refundCalls == 0 && ItemHandlerHelper.given == 0,
+        check(creative.gun.magazine == 3 && creativeSource.refundCalls == 0 && net.minecraft.world.entity.player.Inventory.handedToPlayer == 0,
                 "creative magazine resize still fills to the new capacity");
 
         Source dummySource = new Source();
@@ -745,20 +744,20 @@ public final class AmmoRefitSettlementTest {
         Fixture directFeed = new Fixture(dummySource);
         TimelessAPI.INDEX.data.reload.type = FeedType.INVENTORY;
         directFeed.refit(null);
-        check(directFeed.gun.magazine == 8 && dummySource.refundCalls == 0 && ItemHandlerHelper.given == 0,
+        check(directFeed.gun.magazine == 8 && dummySource.refundCalls == 0 && net.minecraft.world.entity.player.Inventory.handedToPlayer == 0,
                 "direct-feed guns preserve the prior no-unload rule");
 
         Fixture absent = new Fixture(dummySource);
         TimelessAPI.gunAvailable = false;
         absent.refit(null);
-        check(absent.gun.magazine == 8 && dummySource.refundCalls == 0 && ItemHandlerHelper.given == 0,
+        check(absent.gun.magazine == 8 && dummySource.refundCalls == 0 && net.minecraft.world.entity.player.Inventory.handedToPlayer == 0,
                 "missing gun data does not discard or materialize rounds");
 
         Source clientSource = new Source();
         Fixture client = new Fixture(clientSource);
         client.player.world.client = true;
         client.gun.dropAllAmmo(client.player, client.gunStack);
-        check(client.gun.magazine == 8 && clientSource.refundCalls == 0 && ItemHandlerHelper.given == 0,
+        check(client.gun.magazine == 8 && clientSource.refundCalls == 0 && net.minecraft.world.entity.player.Inventory.handedToPlayer == 0,
                 "a public client-side call does not settle custom storage");
         TimelessAPI.listEnabled = true;
         GunItemBuilder.defaultRequests = 0;

@@ -498,12 +498,21 @@ public final class ClientGameplayTimingTest {
                 "custom PAPI registration still wins");
     }
 
+    /**
+     * 26.2 的受体契约是 {@code AmmoBoxSlotHandler extends ResourceHandler<ItemResource>}：
+     * {@code size/getResource/getAmountAsInt/extract} 取代了 1.21.11 的
+     * {@code getSlots/getStackInSlot/extractItem}。散弹的可扣量以一次
+     * {@code extract(..., 1, ...)} 探测为准，所以这里按实际扣减返回。
+     */
     private static final class Slots implements AmmoSourceRegistry.AmmoBoxSlotHandler {
         final ItemStack[] items;
         boolean allowQuery = true, allowCommit = true;
         Slots(ItemStack... items) { this.items = items; }
-        @Override public int getSlots() { return items.length; }
-        @Override public ItemStack getStackInSlot(int slot) { return items[slot]; }
+        @Override public int size() { return items.length; }
+        @Override public net.neoforged.neoforge.transfer.item.ItemResource getResource(int slot) {
+            return net.neoforged.neoforge.transfer.item.ItemResource.of(items[slot]);
+        }
+        @Override public int getAmountAsInt(int slot) { return items[slot].getCount(); }
         @Override public boolean canReplaceAmmoBox(int slot, ItemStack expected) {
             return allowQuery && ItemStack.matches(items[slot], expected);
         }
@@ -512,11 +521,22 @@ public final class ClientGameplayTimingTest {
             items[slot] = replacement;
             return true;
         }
-        @Override public ItemStack extractItem(int slot, int amount, boolean simulate) {
+        @Override public int extract(int slot, net.neoforged.neoforge.transfer.item.ItemResource resource,
+                                     int amount, net.neoforged.neoforge.transfer.transaction.TransactionContext transaction) {
             ItemStack item = items[slot];
-            int extracted = Math.min(amount, item.count);
-            if (!simulate) item.count -= extracted;
-            return new ItemStack(item.item, extracted);
+            // 只认「与当前槽资源一致、且真抽得出来」的请求 —— 与 VanillaContainerWrapper 同语义。
+            if (amount <= 0 || item.isEmpty() || !net.neoforged.neoforge.transfer.item.ItemResource.of(item).equals(resource)) {
+                return 0;
+            }
+            // 替身直接在槽位上扣数（与原 stub 的可观察行为一致，测试按 loose.count 断言）；
+            // 生产侧只依赖返回值，不依赖这里的对象身份。
+            int extracted = Math.min(amount, item.getCount());
+            item.count -= extracted;
+            return extracted;
+        }
+        @Override public int insert(int slot, net.neoforged.neoforge.transfer.item.ItemResource resource,
+                                    int amount, net.neoforged.neoforge.transfer.transaction.TransactionContext transaction) {
+            return 0;
         }
     }
 
@@ -529,7 +549,7 @@ public final class ClientGameplayTimingTest {
         @Override public boolean isCreative(ItemStack box) { return false; }
         @Override public int getAmmoCount(ItemStack box) { return box.components; }
         @Override public void setAmmoCount(ItemStack box, int count) {
-            check(box != forbidden, "IItemHandler's returned stack must not be modified");
+            check(box != forbidden, "ItemUtil#getStack's returned stack must not be modified");
             box.components = count;
             writes++;
         }
@@ -539,22 +559,44 @@ public final class ClientGameplayTimingTest {
         }
     }
 
-    private static final class ReadOnlySlots implements net.neoforged.neoforge.items.IItemHandler {
+    /** 可读、不可写的资源处理器：取不出东西，也没有弹药盒整格替换契约。 */
+    private static final class ReadOnlySlots implements net.neoforged.neoforge.transfer.ResourceHandler<net.neoforged.neoforge.transfer.item.ItemResource> {
         final ItemStack item;
         ReadOnlySlots(ItemStack item) { this.item = item; }
-        @Override public int getSlots() { return 1; }
-        @Override public ItemStack getStackInSlot(int slot) { return item; }
-        @Override public ItemStack extractItem(int slot, int amount, boolean simulate) { return ItemStack.EMPTY; }
+        @Override public int size() { return 1; }
+        @Override public net.neoforged.neoforge.transfer.item.ItemResource getResource(int slot) {
+            return net.neoforged.neoforge.transfer.item.ItemResource.of(item);
+        }
+        @Override public int getAmountAsInt(int slot) { return item.getCount(); }
+        @Override public int extract(int slot, net.neoforged.neoforge.transfer.item.ItemResource resource,
+                                     int amount, net.neoforged.neoforge.transfer.transaction.TransactionContext transaction) {
+            return 0;
+        }
+        @Override public int insert(int slot, net.neoforged.neoforge.transfer.item.ItemResource resource,
+                                    int amount, net.neoforged.neoforge.transfer.transaction.TransactionContext transaction) {
+            return 0;
+        }
     }
 
-    private static final class RejectingModifiable implements net.neoforged.neoforge.items.IItemHandlerModifiable {
+    /**
+     * 只有 {@code insert}（= 1.21.11 的 setStackInSlot）却没有
+     * {@link AmmoSourceRegistry.AmmoBoxSlotHandler} 契约的处理器：绝不能靠它替换弹药盒。
+     */
+    private static final class RejectingModifiable implements net.neoforged.neoforge.transfer.ResourceHandler<net.neoforged.neoforge.transfer.item.ItemResource> {
         final ItemStack stack;
         int setCalls;
         RejectingModifiable(ItemStack stack) { this.stack = stack; }
-        @Override public int getSlots() { return 1; }
-        @Override public ItemStack getStackInSlot(int slot) { return stack; }
-        @Override public ItemStack extractItem(int slot, int amount, boolean simulate) { return ItemStack.EMPTY; }
-        @Override public void setStackInSlot(int slot, ItemStack replacement) {
+        @Override public int size() { return 1; }
+        @Override public net.neoforged.neoforge.transfer.item.ItemResource getResource(int slot) {
+            return net.neoforged.neoforge.transfer.item.ItemResource.of(stack);
+        }
+        @Override public int getAmountAsInt(int slot) { return stack.getCount(); }
+        @Override public int extract(int slot, net.neoforged.neoforge.transfer.item.ItemResource resource,
+                                     int amount, net.neoforged.neoforge.transfer.transaction.TransactionContext transaction) {
+            return 0;
+        }
+        @Override public int insert(int slot, net.neoforged.neoforge.transfer.item.ItemResource resource,
+                                    int amount, net.neoforged.neoforge.transfer.transaction.TransactionContext transaction) {
             setCalls++;
             throw new UnsupportedOperationException("handler does not permit foreign slot overrides");
         }

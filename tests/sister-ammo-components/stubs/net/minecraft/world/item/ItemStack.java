@@ -9,5 +9,6 @@ public class ItemStack {
  public <T> void set(DataComponentType<T> type,T value){if(borrowed)throw new AssertionError("modified a handler-owned stack");data=(CustomData)value;}
  public <T> void remove(DataComponentType<T> type){if(borrowed)throw new AssertionError("modified a handler-owned stack");data=null;}
  public ItemStack copy(){ItemStack c=new ItemStack(item);c.count=count;c.data=data;return c;}
+ public ItemStack copyWithCount(int newCount){if(isEmpty())return EMPTY;ItemStack c=copy();c.count=newCount;return c;}
  public static boolean matches(ItemStack a,ItemStack b){return a.item==b.item && a.count==b.count && java.util.Objects.equals(a.data,b.data);}
 }

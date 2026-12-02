@@ -1,9 +1,9 @@
 package net.minecraft.world.entity.player;
 import net.minecraft.world.item.ItemStack;
-public class Inventory {
+public class Inventory implements net.minecraft.world.Container {
     public int selected;
     public int version;
-    public final ItemStack[] slots = new ItemStack[9];
+    public final ItemStack[] slots = new ItemStack[41];
     public Inventory() { java.util.Arrays.fill(slots, ItemStack.EMPTY); }
     public int getSelectedSlot() { return selected; }
     public int getContainerSize() { return slots.length; }

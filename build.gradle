@@ -561,6 +561,16 @@ tasks.register("compileSisterClientActionsTest", JavaCompile) {
             "src/main/java/com/tacz/guns/client/model/papi/AmmoCountPapi.java",
             "src/main/java/com/tacz/guns/client/network/ClientPacketSession.java")
     source fileTree(dir: "tests/sister-client-actions", include: "**/*.java")
+    // 26.2 的库存 API：生产代码 import net.neoforged.neoforge.transfer.{,item,transaction}，
+    // 这些桩必须进源集，否则 ResourceHandler 等符号全是 error type。
+    source files("tests/sister-client-actions/stubs/net/neoforged/neoforge/transfer/ResourceHandler.java",
+            "tests/sister-client-actions/stubs/net/neoforged/neoforge/transfer/EmptyResourceHandler.java",
+            "tests/sister-client-actions/stubs/net/neoforged/neoforge/transfer/item/ItemResource.java",
+            "tests/sister-client-actions/stubs/net/neoforged/neoforge/transfer/item/ItemUtil.java",
+            "tests/sister-client-actions/stubs/net/neoforged/neoforge/transfer/item/VanillaContainerWrapper.java",
+            "tests/sister-client-actions/stubs/net/neoforged/neoforge/transfer/transaction/Transaction.java",
+            "tests/sister-client-actions/stubs/net/neoforged/neoforge/transfer/transaction/TransactionContext.java",
+            "tests/sister-client-actions/stubs/net/minecraft/world/Container.java")
     classpath = files()
     options.compilerArgs.add("-proc:none")
     destinationDirectory = sisterClientActionsClasses
@@ -704,6 +714,16 @@ tasks.register("compileSisterAmmoComponentTest", JavaCompile) {
             "src/main/java/com/tacz/guns/util/ItemNbtUtils.java",
             "tests/sister-client-actions/stubs/javax/annotation/Nullable.java")
     source fileTree(dir: "tests/sister-ammo-components", include: "**/*.java")
+    // 26.2 的库存 API：生产代码 import net.neoforged.neoforge.transfer.{,item,transaction}，
+    // 这些桩必须进源集，否则 ResourceHandler 等符号全是 error type。
+    source files("tests/sister-ammo-components/stubs/net/neoforged/neoforge/transfer/ResourceHandler.java",
+            "tests/sister-ammo-components/stubs/net/neoforged/neoforge/transfer/EmptyResourceHandler.java",
+            "tests/sister-ammo-components/stubs/net/neoforged/neoforge/transfer/item/ItemResource.java",
+            "tests/sister-ammo-components/stubs/net/neoforged/neoforge/transfer/item/ItemUtil.java",
+            "tests/sister-ammo-components/stubs/net/neoforged/neoforge/transfer/item/VanillaContainerWrapper.java",
+            "tests/sister-ammo-components/stubs/net/neoforged/neoforge/transfer/transaction/Transaction.java",
+            "tests/sister-ammo-components/stubs/net/neoforged/neoforge/transfer/transaction/TransactionContext.java",
+            "tests/sister-ammo-components/stubs/net/minecraft/world/Container.java")
     classpath = files()
     options.compilerArgs.add("-proc:none")
     destinationDirectory = sisterAmmoComponentClasses
@@ -792,6 +812,16 @@ tasks.register("compileSisterAmmoRefitTest", JavaCompile) {
             "src/main/java/com/tacz/guns/network/message/ClientMessageInstallVirtualAttachment.java",
             "src/main/java/com/tacz/guns/network/message/ClientMessageUnloadAttachment.java")
     source fileTree(dir: "tests/sister-ammo-refit", include: "**/*.java")
+    // 26.2 的库存 API：生产代码 import net.neoforged.neoforge.transfer.{,item,transaction}，
+    // 这些桩必须进源集，否则 ResourceHandler 等符号全是 error type。
+    source files("tests/sister-ammo-refit/stubs/net/neoforged/neoforge/transfer/ResourceHandler.java",
+            "tests/sister-ammo-refit/stubs/net/neoforged/neoforge/transfer/EmptyResourceHandler.java",
+            "tests/sister-ammo-refit/stubs/net/neoforged/neoforge/transfer/item/ItemResource.java",
+            "tests/sister-ammo-refit/stubs/net/neoforged/neoforge/transfer/item/ItemUtil.java",
+            "tests/sister-ammo-refit/stubs/net/neoforged/neoforge/transfer/item/VanillaContainerWrapper.java",
+            "tests/sister-ammo-refit/stubs/net/neoforged/neoforge/transfer/transaction/Transaction.java",
+            "tests/sister-ammo-refit/stubs/net/neoforged/neoforge/transfer/transaction/TransactionContext.java",
+            "tests/sister-ammo-refit/stubs/net/minecraft/world/Container.java")
     classpath = files()
     options.compilerArgs.add("-proc:none")
     destinationDirectory = sisterAmmoRefitClasses
@@ -944,6 +974,16 @@ tasks.register("compileSisterServerTimeTest", JavaCompile) {
             "src/main/java/com/tacz/guns/entity/shooter/LivingEntityUnload.java",
             "src/main/java/com/tacz/guns/network/message/ClientMessageSyncBaseTimestamp.java")
     source fileTree(dir: "tests/sister-server-time", include: "**/*.java")
+    // 26.2 的库存 API：生产代码 import net.neoforged.neoforge.transfer.{,item,transaction}，
+    // 这些桩必须进源集，否则 ResourceHandler 等符号全是 error type。
+    source files("tests/sister-server-time/stubs/net/neoforged/neoforge/transfer/ResourceHandler.java",
+            "tests/sister-server-time/stubs/net/neoforged/neoforge/transfer/EmptyResourceHandler.java",
+            "tests/sister-server-time/stubs/net/neoforged/neoforge/transfer/item/ItemResource.java",
+            "tests/sister-server-time/stubs/net/neoforged/neoforge/transfer/item/ItemUtil.java",
+            "tests/sister-server-time/stubs/net/neoforged/neoforge/transfer/item/VanillaContainerWrapper.java",
+            "tests/sister-server-time/stubs/net/neoforged/neoforge/transfer/transaction/Transaction.java",
+            "tests/sister-server-time/stubs/net/neoforged/neoforge/transfer/transaction/TransactionContext.java",
+            "tests/sister-server-time/stubs/net/minecraft/world/Container.java")
     classpath = files()
     options.compilerArgs.add("-proc:none")
     destinationDirectory = sisterServerTimeClasses
