@@ -148,7 +148,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Full build
-        run: ./gradlew build --console=plain --stacktrace --no-daemon
+        run: |
+          set -o pipefail
+          ./gradlew build --console=plain --stacktrace --no-daemon 2>&1 | tee /tmp/full-build.log
 
       # 失败时把 Gradle 日志尾部贴成 annotation：本仓 CI 日志端点常不可读，
       # 没有这一步就只能看到 "Process completed with exit code 1"。
@@ -165,7 +167,11 @@ jobs:
               except OSError:
                   pass
           if not lines:
-              lines = ['no build reports were produced']
+              lines = ['== /tmp/full-build.log (tail)']
+              try:
+                  lines.extend(open('/tmp/full-build.log', encoding='utf-8', errors='replace').read().splitlines()[-200:])
+              except OSError:
+                  lines.append('no log file')
           for chunk in lines[:120]:
               print('::error::' + chunk[:900])
           EOF
