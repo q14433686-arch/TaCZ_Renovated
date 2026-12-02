@@ -18,7 +18,7 @@ import com.tacz.guns.util.ItemNbtUtils;
 import com.tacz.guns.util.VirtualOemAttachment;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.component.DataComponentInitializers;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -46,25 +46,30 @@ class OemItemComponentTest {
     private boolean ownsFixtureCache;
 
     /**
-     * 26.x 起，物品的默认数据组件不再随注册就绪，而是由
-     * {@code DataComponentInitializers} 在**服务端数据包重载**时绑到 Holder 上
-     * （NeoForge 在 {@code ReloadableServerResources#updateComponentsAndStaticRegistryTags}
-     * 里先 {@code apply()} 再发 {@code DefaultDataComponentsBoundEvent}）。
-     * 纯 JUnit 进程没有这一步，{@code new ItemStack(item)} 会直接抛
+     * 26.x 起，物品的默认数据组件不再随注册就绪，而是等**服务端数据包重载**时由
+     * {@code DataComponentInitializers} 绑到 Holder 上（NeoForge 在
+     * {@code ReloadableServerResources#updateComponentsAndStaticRegistryTags} 里先
+     * {@code apply()} 再发 {@code DefaultDataComponentsBoundEvent}）。纯 JUnit 进程
+     * 没有这一步，{@code new ItemStack(item)} 直接抛
      * {@code NullPointerException: Components not bound yet}。
-     * 这里按原版同一入口补一次绑定，让下面的用例断言真实组件路径而不是绕开它。
+     * <p>
+     * 这里不能直接跑 {@code DATA_COMPONENT_INITIALIZERS.build(...)}：原版 initializer 会去
+     * 取数据包注册表里的 tag 和元素（例如 {@code minecraft:damage_type/is_fire}），而裸
+     * JUnit 里根本没有这些注册表（{@code Missing tag ...}）。这个用例也不依赖任何默认组件
+     * ——OEM 虚拟配件走的是 tacz 自己的 {@code custom_data} 组件，构建器会显式写入。所以
+     * 按 Fabric 单元测试的同一做法，给物品绑上空默认组件，让 {@code ItemStack} 能正常构造，
+     * 组件 codec / 嵌套 codec / 属性写回仍然全部走真实路径。
      */
     @BeforeAll
     static void bindDefaultItemComponents() {
-        var holder = ModItems.MODERN_KINETIC_GUN.get().builtInRegistryHolder();
-        if (!holder.areComponentsBound()) {
-            // 与 ReloadableServerResources 同一条原版路径：先把 initializers 烘成
-            // PendingComponents，再逐个 apply 到 Holder 上。
-            var registries = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
-            BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(registries)
-                    .forEach(DataComponentInitializers.PendingComponents::apply);
+        for (var item : BuiltInRegistries.ITEM) {
+            var holder = item.builtInRegistryHolder();
+            if (!holder.areComponentsBound()) {
+                holder.bindComponents(DataComponentMap.EMPTY);
+            }
         }
-        assertTrue(holder.areComponentsBound(), "registered gun item must have its default components bound");
+        assertTrue(ModItems.MODERN_KINETIC_GUN.get().builtInRegistryHolder().areComponentsBound(),
+                "registered gun item must be constructible as an ItemStack");
     }
 
     @BeforeEach
