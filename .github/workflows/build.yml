@@ -157,12 +157,32 @@ jobs:
         run: |
           LOG=build-reports/build.log
           [ -f "$LOG" ] || exit 0
-          # annotation 单条上限 64KB，只取尾部 40 行并转义 %/换行。
-          tail -n 40 "$LOG" | while IFS= read -r line; do
-            line="${line//'%'/'%25'}"
-            line="${line//$'\r'/'%0D'}"
-            echo "::error::${line}"
-          done
+          # GitHub 每个 step 只保留 **10 条** error annotation（多出来的被静默丢弃），
+          # 逐行 echo 只会剩下最前面 10 帧栈 —— 所以这里把整段尾部塞进**一条** annotation：
+          # 单条上限 64KB，200 行足够覆盖 "What went wrong" + 第一个 Caused by。
+          # 顺序：先打失败摘要（grep），再打尾部，摘要因此排在前面不被截断。
+          MSG=$(
+            { echo "===== grep: FAILURE / What went wrong / FAILED / error: =====";
+              grep -nE '^(FAILURE:|BUILD FAILED|> Task .* FAILED|\* What went wrong:|error:|e: )|Caused by:' "$LOG" | tail -n 60;
+              echo;
+              echo "===== tail -n 200 =====";
+              tail -n 200 "$LOG";
+            } | sed -e 's/%/%25/g' -e 's/\r/%0D/g' | tr '\n' '\001'
+          )
+          # 换行用 %0A 转义、把换行符(用 \001 暂存)换回来；再按字节截到 60KB 以内
+          MSG="${MSG//$'\001'/%0A}"
+          MSG="${MSG: -60000}"
+          echo "::error::${MSG}"
+
+      - name: Upload build log
+        # 本仓读不到 run log（logs API 返回 EOF），把 Gradle 日志当 artifact 上传可取回。
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log-26.2-${{ github.sha }}
+          path: build-reports/build.log
+          retention-days: 14
+          if-no-files-found: warn
 
       - name: Upload jars
         uses: actions/upload-artifact@v4
