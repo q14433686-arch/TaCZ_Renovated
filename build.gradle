@@ -915,6 +915,13 @@ tasks.register("compileSisterUnloadResourceTest", JavaCompile) {
             "com/tacz/guns/resource/index/CommonBlockIndex.java", "com/tacz/guns/resource/modifier/AttachmentPropertyManager.java",
             "com/tacz/guns/resource/network/DataType.java", "com/tacz/guns/resource/pojo/data/attachment/AttachmentData.java",
             "com/tacz/guns/resource/pojo/data/block/BlockData.java", "com/tacz/guns/util/AllowAttachmentTagMatcher.java",
+            "com/tacz/guns/api/item/attachment/AttachmentType.java",
+            "com/tacz/guns/resource/index/CommonAttachmentVariantIndex.java",
+            "com/tacz/guns/resource/index/CommonSlotAdapterIndex.java",
+            "com/tacz/guns/resource/pojo/AttachmentVariantIndexPOJO.java",
+            "com/tacz/guns/resource/pojo/SlotAdapterIndexPOJO.java",
+            "com/tacz/guns/resource/pojo/data/attachment/VariantData.java",
+            "com/tacz/guns/resource/pojo/data/attachment/SlotAdapterData.java",
             "com/tacz/guns/util/ResourceScanner.java", "net/minecraft/resources/*.java",
             "net/minecraft/server/packs/resources/*.java", "net/minecraft/util/profiling/*.java",
             "org/jetbrains/annotations/*.java", "org/slf4j/*.java"])
