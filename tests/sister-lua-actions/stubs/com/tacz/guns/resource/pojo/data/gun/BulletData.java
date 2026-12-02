@@ -1,0 +1,1 @@
+package com.tacz.guns.resource.pojo.data.gun; public class BulletData { public int getBulletAmount(){return 1;} public boolean hasTracerAmmo(){return false;} public int getTracerCountInterval(){return 1;} }

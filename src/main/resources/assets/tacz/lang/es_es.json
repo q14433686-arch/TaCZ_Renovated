@@ -38,6 +38,10 @@
   "message.tacz.converter.pack.failed": "Error al convertir %s, compruebe el registro para más detalles, omitiendo...",
   "message.tacz.converter.pack.folder": "El formato de la carpeta del paquete %s no se pudo convertir, si necesitas convertirlo por favor mételo en un ZIP primero, omitido...",
   "message.tacz.converter.finish": "¡Conversión finalizada! Tiempo Total: %d ms. Exitosas: %d. Omitidas: %d. Falladas: %d. ¡Por favor, §c§lREINICIA EL JUEGO§r para que haga efecto!",
+  "key.tacz.unload.desc": "Unload Ammo",
+  "message.tacz.unload.cannot": "Cannot unload right now",
+  "message.tacz.unload.unsupported": "This weapon does not support quick ammo unloading",
+  "message.tacz.unload.no_ammo": "No ammo to unload",
   "key.tacz.reload.desc": "Recargar",
   "key.tacz.inspect.desc": "Inspeccionar",
   "key.tacz.interact.desc": "Interactuar con arma",
@@ -294,5 +298,8 @@
   "config.tacz.client.render.enable_tooltip_id.desc": "Mostrar el ID del arma/ munición/Accesorio en la descripción del ítem cuando descripción avanzada(F3+H) esté activado.",
   "tooltip.tacz.attachment.laser.color": "Laser Color: %s",
   "config.tacz.client.render.laser_fadeout": "Laser Fadeout Effect",
-  "config.tacz.client.render.laser_fadeout.desc": "Whether or not apply fadeout effect on the laser beam. Close this may improve laser performance under some shaders."
+  "config.tacz.client.render.laser_fadeout.desc": "Whether or not apply fadeout effect on the laser beam. Close this may improve laser performance under some shaders.",
+  "gui.tacz.refit.variant_default": "Standard",
+  "gui.tacz.refit.adapter_none": "No Adapter",
+  "gui.tacz.refit.adapter_requires_unload": "Unload the current attachment before changing this Adapter."
 }

@@ -10,31 +10,39 @@ import com.tacz.guns.api.vmlib.LuaLibrary;
 import com.tacz.guns.crafting.GunSmithTableIngredient;
 import com.tacz.guns.crafting.result.GunSmithTableResult;
 import com.tacz.guns.init.ModRecipe;
-import com.tacz.guns.network.NetworkHandler;
-import com.tacz.guns.network.message.ServerMessageSyncGunPack;
+import com.tacz.guns.network.message.GunPackSyncSnapshot;
 import com.tacz.guns.resource.filter.RecipeFilter;
 import com.tacz.guns.resource.index.CommonAmmoIndex;
 import com.tacz.guns.resource.index.CommonAttachmentIndex;
+import com.tacz.guns.resource.index.CommonAttachmentVariantIndex;
 import com.tacz.guns.resource.index.CommonBlockIndex;
+import com.tacz.guns.resource.index.CommonSlotAdapterIndex;
 import com.tacz.guns.resource.index.CommonGunIndex;
 import com.tacz.guns.resource.manager.AttachmentDataManager;
 import com.tacz.guns.resource.manager.AttachmentsTagManager;
 import com.tacz.guns.resource.manager.CommonDataManager;
 import com.tacz.guns.resource.manager.INetworkCacheReloadListener;
+import com.tacz.guns.resource.manager.GunIndexManager;
 import com.tacz.guns.resource.manager.LootInjectionManager;
 import com.tacz.guns.resource.manager.RecipeFilterManager;
 import com.tacz.guns.resource.manager.ScriptManager;
 import com.tacz.guns.resource.manager.TableRecipeManager;
 import com.tacz.guns.resource.network.CommonNetworkCache;
 import com.tacz.guns.resource.network.DataType;
+import com.tacz.guns.resource.pojo.AttachmentVariantIndexPOJO;
+import com.tacz.guns.resource.pojo.SlotAdapterIndexPOJO;
 import com.tacz.guns.resource.pojo.data.attachment.AttachmentData;
+import com.tacz.guns.resource.pojo.data.attachment.SlotAdapterData;
+import com.tacz.guns.resource.pojo.data.attachment.VariantData;
 import com.tacz.guns.resource.pojo.data.block.BlockData;
 import com.tacz.guns.resource.pojo.data.block.TabConfig;
+import com.tacz.guns.resource.pojo.data.gun.BuiltInAttachment;
 import com.tacz.guns.resource.pojo.data.gun.ExtraDamage;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
 import com.tacz.guns.resource.pojo.data.gun.Ignite;
 import com.tacz.guns.resource.pojo.data.loot.LootTableInjection;
 import com.tacz.guns.resource.pojo.data.recipe.TableRecipe;
+import com.tacz.guns.resource.serialize.BuiltInAttachmentSerializer;
 import com.tacz.guns.resource.serialize.CommonAmmoIndexSerializer;
 import com.tacz.guns.resource.serialize.CommonAttachmentIndexSerializer;
 import com.tacz.guns.resource.serialize.CommonBlockIndexSerializer;
@@ -47,6 +55,7 @@ import com.tacz.guns.resource.serialize.IgniteSerializer;
 import com.tacz.guns.resource.serialize.PairSerializer;
 import com.tacz.guns.resource.serialize.Vec3Serializer;
 import com.tacz.guns.util.AllowAttachmentTagMatcher;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -65,6 +74,7 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.Nullable;
 import org.luaj.vm2.LuaTable;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -83,6 +93,7 @@ public class CommonAssetsManager implements ICommonResourceProvider {
     public static final Gson GSON = new GsonBuilder()
             .setStrictness(Strictness.LENIENT)
             .registerTypeAdapter(Identifier.class, new IdentifierSerializer())
+            .registerTypeAdapter(BuiltInAttachment.class, new BuiltInAttachmentSerializer())
             .registerTypeAdapter(Pair.class, new PairSerializer())
             .registerTypeAdapter(GunSmithTableIngredient.class, new GunSmithTableIngredientSerializer())
             .registerTypeAdapter(GunSmithTableResult.class, new GunSmithTableResultSerializer())
@@ -101,6 +112,10 @@ public class CommonAssetsManager implements ICommonResourceProvider {
     private CommonDataManager<GunData> gunData;
     private CommonDataManager<AttachmentData> attachmentData;
     private CommonDataManager<BlockData> blockData;
+    private CommonDataManager<VariantData> attachmentVariantData;
+    private CommonDataManager<CommonAttachmentVariantIndex> attachmentVariantIndex;
+    private CommonDataManager<SlotAdapterData> slotAdapterData;
+    private CommonDataManager<CommonSlotAdapterIndex> slotAdapterIndex;
     private CommonDataManager<CommonAmmoIndex> ammoIndex;
     private CommonDataManager<CommonGunIndex> gunIndex;
     private CommonDataManager<CommonAttachmentIndex> attachmentIndex;
@@ -145,12 +160,35 @@ public class CommonAssetsManager implements ICommonResourceProvider {
         lootInjectionManager = new LootInjectionManager();
         register.accept(lootInjectionManager);
         blockData = registerNetwork(new CommonDataManager<>(DataType.BLOCK_DATA, BlockData.class, GSON, "data/blocks", "BlockDataLoader"), register);
+        // Extended 1.2 resources. The v1 gate never syncs them; only the negotiated v2 channel does.
+        attachmentVariantData = registerNetwork(new CommonDataManager<>(DataType.ATTACHMENT_VARIANT_DATA,
+                VariantData.class, GSON, "data/attachment_variants", "AttachmentVariantDataLoader"), register);
+        slotAdapterData = registerNetwork(new CommonDataManager<>(DataType.SLOT_ADAPTER_DATA,
+                SlotAdapterData.class, GSON, "data/slot_adapters", "SlotAdapterDataLoader"), register);
         register.accept(scriptManager);
 
         ammoIndex = registerNetwork(new CommonDataManager<>(DataType.AMMO_INDEX, CommonAmmoIndex.class, GSON, "index/ammo", "AmmoIndexLoader"), register);
-        gunIndex = registerNetwork(new CommonDataManager<>(DataType.GUN_INDEX, CommonGunIndex.class, GSON, "index/guns", "GunIndexLoader"), register);
+        gunIndex = registerNetwork(new GunIndexManager(), register);
         attachmentIndex = registerNetwork(new CommonDataManager<>(DataType.ATTACHMENT_INDEX, CommonAttachmentIndex.class, GSON, "index/attachments", "AttachmentIndexLoader"), register);
         blockIndex = registerNetwork(new CommonDataManager<>(DataType.BLOCK_INDEX, CommonBlockIndex.class, GSON, "index/blocks", "BlockIndexLoader"), register);
+        attachmentVariantIndex = registerNetwork(new CommonDataManager<CommonAttachmentVariantIndex>(
+                DataType.ATTACHMENT_VARIANT_INDEX, CommonAttachmentVariantIndex.class, GSON,
+                "index/attachment_variants", "AttachmentVariantIndexLoader") {
+            @Override
+            protected CommonAttachmentVariantIndex parseJson(com.google.gson.JsonElement element) {
+                return CommonAttachmentVariantIndex.getInstance(
+                        GSON.fromJson(element, AttachmentVariantIndexPOJO.class), CommonAssetsManager.this);
+            }
+        }, register);
+        slotAdapterIndex = registerNetwork(new CommonDataManager<CommonSlotAdapterIndex>(
+                DataType.SLOT_ADAPTER_INDEX, CommonSlotAdapterIndex.class, GSON,
+                "index/slot_adapters", "SlotAdapterIndexLoader") {
+            @Override
+            protected CommonSlotAdapterIndex parseJson(com.google.gson.JsonElement element) {
+                return CommonSlotAdapterIndex.getInstance(
+                        GSON.fromJson(element, SlotAdapterIndexPOJO.class), CommonAssetsManager.this);
+            }
+        }, register);
         tableRecipe = registerNetwork(new TableRecipeManager(), register);
 
         register.accept((sharedState, backgroundExecutor, barrier, gameExecutor) ->
@@ -257,6 +295,36 @@ public class CommonAssetsManager implements ICommonResourceProvider {
     }
 
     @Override
+    public @Nullable VariantData getAttachmentVariantData(Identifier id) {
+        return attachmentVariantData == null ? null : attachmentVariantData.getData(id);
+    }
+
+    @Override
+    public @Nullable CommonAttachmentVariantIndex getAttachmentVariantIndex(Identifier id) {
+        return attachmentVariantIndex == null ? null : attachmentVariantIndex.getData(id);
+    }
+
+    @Override
+    public Set<Map.Entry<Identifier, CommonAttachmentVariantIndex>> getAllAttachmentVariants() {
+        return attachmentVariantIndex == null ? Set.of() : attachmentVariantIndex.getAllData().entrySet();
+    }
+
+    @Override
+    public @Nullable SlotAdapterData getSlotAdapterData(Identifier id) {
+        return slotAdapterData == null ? null : slotAdapterData.getData(id);
+    }
+
+    @Override
+    public @Nullable CommonSlotAdapterIndex getSlotAdapterIndex(Identifier id) {
+        return slotAdapterIndex == null ? null : slotAdapterIndex.getData(id);
+    }
+
+    @Override
+    public Set<Map.Entry<Identifier, CommonSlotAdapterIndex>> getAllSlotAdapters() {
+        return slotAdapterIndex == null ? Set.of() : slotAdapterIndex.getAllData().entrySet();
+    }
+
+    @Override
     public TableRecipe getTableRecipe(Identifier recipeId) {
         return tableRecipe == null ? null : tableRecipe.getData(recipeId);
     }
@@ -354,8 +422,25 @@ public class CommonAssetsManager implements ICommonResourceProvider {
         //
         // REI already reacts to the vanilla recipe-update packet which follows this event. Do not
         // race that reload with REI's internal reloadPlugins hook from the gun-pack packet handler.
-        ServerMessageSyncGunPack message = new ServerMessageSyncGunPack(getInstance().getNetworkCache());
-        event.getRelevantPlayers().forEach(player -> NetworkHandler.sendToClientPlayer(message, player));
+        var players = event.getRelevantPlayers().toList();
+        if (!players.isEmpty()) {
+            final GunPackSyncSnapshot snapshot;
+            try {
+                snapshot = GunPackSyncSnapshot.prepare(getInstance().getNetworkCache());
+            } catch (IOException | RuntimeException e) {
+                GunMod.LOGGER.error("Cannot prepare gun-pack data for client synchronization", e);
+                players.forEach(player -> player.connection.disconnect(Component.literal("Cannot synchronize gun-pack data; check the server log.")));
+                return;
+            }
+            for (var player : players) {
+                try {
+                    snapshot.send(player);
+                } catch (RuntimeException e) {
+                    GunMod.LOGGER.error("Cannot send gun-pack data to {}", player, e);
+                    player.connection.disconnect(Component.literal("Cannot send gun-pack data"));
+                }
+            }
+        }
         event.sendRecipes(ModRecipe.GUN_SMITH_TABLE_CRAFTING.get());
     }
 

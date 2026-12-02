@@ -82,6 +82,10 @@ public interface IGunOperator {
      */
     void reload();
 
+    /** Optional server-side quick unload; old third-party operators remain binary compatible. */
+    default void unloadAmmo() {
+    }
+
     /**
      * 服务端取消换弹逻辑
      */

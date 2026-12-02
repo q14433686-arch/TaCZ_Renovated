@@ -1,0 +1,1 @@
+package com.tacz.guns.resource.pojo.data.attachment; import net.minecraft.resources.Identifier; public class EffectData { public Identifier getEffectId(){return Identifier.parse("fixture:x");} public int getTime(){return 0;} public int getAmplifier(){return 0;} public boolean isHideParticles(){return false;} }

@@ -2,7 +2,9 @@ package com.tacz.guns.client.model.papi;
 
 import com.google.common.collect.Maps;
 import net.minecraft.locale.Language;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.function.Function;
@@ -52,12 +54,24 @@ public final class PapiManager {
      * 本仓 {@code LanguageMixin} 挂的就是它）。</p>
      */
     public static String getTextShow(String textKey, ItemStack stack) {
-        // 纯查表：查不到就原样返回键本身。绝不能换成 I18n.get() —— 那是【格式化】
-        // 接口，会多走一步 String.format（因果链见上面 javadoc）。
+        return getTextShow(textKey, stack, null);
+    }
+
+    /**
+     * 第一人称渲染器能拿到本地玩家，据此解析「谁能看见这份数据」；公开的两参重载做不到。
+     *
+     * <p>纯查表：查不到就原样返回键本身。绝不能换成 {@code I18n.get()} —— 那是【格式化】
+     * 接口，会多走一步 {@code String.format}（因果链见上面 javadoc）。</p>
+     */
+    public static String getTextShow(String textKey, ItemStack stack, @Nullable LocalPlayer localOwner) {
         String text = Language.getInstance().getOrDefault(textKey);
         for (var entry : PAPI.entrySet()) {
             String placeholder = entry.getKey();
-            String data = entry.getValue().apply(stack);
+            Function<ItemStack, String> provider = entry.getValue();
+            // Do not override an addon which registered its own ammo_count provider.
+            String data = provider.getClass() == AmmoCountPapi.class
+                    ? ((AmmoCountPapi) provider).applyForLocalView(stack, localOwner)
+                    : provider.apply(stack);
             text = text.replace(placeholder, data);
         }
         return text;

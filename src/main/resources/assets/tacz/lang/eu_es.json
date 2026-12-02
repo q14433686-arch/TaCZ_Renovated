@@ -38,6 +38,10 @@
   "message.tacz.converter.pack.failed": "Ezin izan zen % s bihurtu, kontsultatu erregistroa xehetasun gehiago lortzeko, saltatu...",
   "message.tacz.converter.pack.folder": "% s karpeta formatuko paketea ezin da bihurtu, bihurtu behar badu, zip bat egin, ez...",
   "message.tacz.converter.finish": "Konbertsio bukatua! Denbora guztira: %d ms. Correcto: %d. Ez-egina: %d. Fallido: %d. Mesedez, §c§ZARTU BERRIRO JOKORA§r eragina izan dezan!",
+  "key.tacz.unload.desc": "Unload Ammo",
+  "message.tacz.unload.cannot": "Cannot unload right now",
+  "message.tacz.unload.unsupported": "This weapon does not support quick ammo unloading",
+  "message.tacz.unload.no_ammo": "No ammo to unload",
   "key.tacz.reload.desc": "Birkargatu",
   "key.tacz.inspect.desc": "Aztertu",
   "key.tacz.interact.desc": "Errabili armarekin",
@@ -294,5 +298,8 @@
   "config.tacz.client.render.enable_tooltip_id.desc": "Erakutzi armak/munizioa/osagarria item id tooltip Aurreratua activatuta dagoenean(F3+H).",
   "tooltip.tacz.attachment.laser.color": "Laser Color: %s",
   "config.tacz.client.render.laser_fadeout": "Laser Fadeout Effect",
-  "config.tacz.client.render.laser_fadeout.desc": "Whether or not apply fadeout effect on the laser beam. Close this may improve laser performance under some shaders."
+  "config.tacz.client.render.laser_fadeout.desc": "Whether or not apply fadeout effect on the laser beam. Close this may improve laser performance under some shaders.",
+  "gui.tacz.refit.variant_default": "Standard",
+  "gui.tacz.refit.adapter_none": "No Adapter",
+  "gui.tacz.refit.adapter_requires_unload": "Unload the current attachment before changing this Adapter."
 }

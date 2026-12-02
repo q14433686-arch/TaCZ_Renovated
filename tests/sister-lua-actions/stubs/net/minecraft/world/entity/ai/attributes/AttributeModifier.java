@@ -1,0 +1,1 @@
+package net.minecraft.world.entity.ai.attributes; import net.minecraft.resources.Identifier; public class AttributeModifier { public enum Operation { ADD_VALUE } public AttributeModifier(Identifier id,double n,Operation o){} }

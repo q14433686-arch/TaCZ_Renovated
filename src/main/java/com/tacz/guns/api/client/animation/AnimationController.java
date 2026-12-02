@@ -1,6 +1,7 @@
 package com.tacz.guns.api.client.animation;
 
 import com.google.common.collect.Maps;
+import com.tacz.guns.util.time.ClientGunTime;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -165,10 +166,14 @@ public class AnimationController {
             } else {
                 runner.getTransitionTo().update(blend);
             }
-            if (!runner.isTransitioning()) {
+            if (ClientGunTime.shouldTick() && !runner.isTransitioning()) {
                 currentRunners.set(track, runner.getTransitionTo());
                 runner = runner.getTransitionTo();
             }
+        }
+        // Rendering a paused frame may write the current pose, but must not advance the queue.
+        if (!ClientGunTime.shouldTick()) {
+            return;
         }
         // 如果动画结束，检查队列是否有下一个动画，有则播放
         if ((runner.isHolding() || runner.isStopped()) && !runner.isTransitioning()) {

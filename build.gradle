@@ -129,6 +129,16 @@ neoForge {
             sourceSet(sourceSets.main)
         }
     }
+
+    // Must come after mods{} registers "${mod_id}": `mods."..."` is a container lookup,
+    // so referencing it earlier fails during evaluation with
+    // "Could not get unknown property 'tacz' for ModModel container".
+    // Runs the small component round-trip suite with the real NeoForge bootstrap and the
+    // registered TaCZ items, rather than the isolated fixture classes further below.
+    unitTest {
+        enable()
+        testedMod = mods."${mod_id}"
+    }
 }
 
 // Sets up a dependency configuration called 'localRuntime'.
@@ -172,6 +182,9 @@ def commonsMath3ForJarJar = jarJarLocalLib('commons-math3-3.6.1.jar', 'org.apach
 def luajForJarJar = jarJarLocalLib('luaj-jse-3.0.1.jar', 'org.luaj.vm2')
 
 dependencies {
+    testImplementation "org.junit.jupiter:junit-jupiter:5.11.4"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.11.4"
+
     implementation files("libs/commons-math3-3.6.1.jar")
     implementation files("libs/luaj-jse-3.0.1.jar")
     jarJar files(commonsMath3ForJarJar)
@@ -269,7 +282,6 @@ tasks.withType(JavaCompile).configureEach {
 
 // Exercise the actual target/statue logic against lightweight test stubs. These are
 // unit tests, not Minecraft codec, profile-service or in-game integration tests.
-// 26.2 侧改用 Java 25（本工程 toolchain），1.21.11 侧是 21。
 def sisterEntityTestClasses = layout.buildDirectory.dir("classes/sisterEntityTest")
 tasks.register("compileSisterEntityTest", JavaCompile) {
     source files(
@@ -302,7 +314,6 @@ tasks.register("targetBlockEntitiesTest", JavaExec) {
 // Exercise the real recipe loaders/network cache and Carry On handler logic with
 // lightweight game/loader stubs; Gson comes from Minecraft's normal compile classpath.
 // These tests do not launch Minecraft or transform Carry On's bytecode.
-// 26.2 侧随本工程 toolchain 用 Java 25（1.21.11 侧是 21）。
 def workbenchRegressionClasses = layout.buildDirectory.dir("classes/workbenchRegression")
 tasks.register("compileWorkbenchRegression", JavaCompile) {
     source files(
@@ -367,10 +378,755 @@ tasks.register("carryOnTransformTest", JavaExec) {
         languageVersion = JavaLanguageVersion.of(25)
     }
 }
+// The real workbench allocation algorithm is tested against an exhaustive small-graph
+// reference without pulling Minecraft or a test framework into the release artifact.
+def materialAllocationTestClasses = layout.buildDirectory.dir("classes/materialAllocationTest")
+tasks.register("compileMaterialAllocationTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/crafting/MaterialAllocation.java",
+            "tests/material-allocation/MaterialAllocationTest.java")
+    classpath = files()
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = materialAllocationTestClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("materialAllocationTest", JavaExec) {
+    dependsOn "compileMaterialAllocationTest"
+    classpath = files(materialAllocationTestClasses)
+    mainClass = "com.tacz.guns.crafting.MaterialAllocationTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+def sisterRenderTestClasses = layout.buildDirectory.dir("classes/sisterRenderTest")
+tasks.register("compileSisterRenderTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/util/RenderDistance.java",
+            "src/main/java/com/tacz/guns/client/renderer/item/FirstPersonRenderMath.java")
+    source fileTree(dir: "tests/sister-render/src", include: "**/*.java")
+    classpath = files()
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterRenderTestClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterRenderPolicyTest", JavaExec) {
+    dependsOn "compileSisterRenderTest"
+    classpath = files(sisterRenderTestClasses)
+    mainClass = "com.tacz.guns.client.renderer.item.SisterRenderPolicyTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+// Production gun-pack loader/aggregation and version/filter logic, with filesystem-backed
+// Minecraft/NeoForge test doubles. ZIP mounts are real JDK mounts; game reload is not tested.
+def resourceLayersTestClasses = layout.buildDirectory.dir("classes/resourceLayersTest")
+tasks.register("compileResourceLayersTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/resource/DelegatingPackResources.java",
+            "src/main/java/com/tacz/guns/resource/GunPackLoader.java",
+            "src/main/java/com/tacz/guns/resource/PackMeta.java",
+            "src/main/java/com/tacz/guns/resource/VersionChecker.java",
+            "src/main/java/com/tacz/guns/resource/GunPackOverlayResolver.java",
+            "src/main/java/com/tacz/guns/resource/GunPackVersionPredicate.java",
+            "src/main/java/com/tacz/guns/resource/LegacyGunPackPaths.java",
+            "src/main/java/com/tacz/guns/resource/LegacyGunPackRecipeMigrator.java",
+            "src/main/java/com/tacz/guns/resource/GunPackLangCompat.java",
+            "src/main/java/com/tacz/guns/resource/filter/IFilter.java",
+            "src/main/java/com/tacz/guns/resource/filter/LiteralFilter.java",
+            "src/main/java/com/tacz/guns/resource/filter/RegexFilter.java",
+            "src/main/java/com/tacz/guns/resource/filter/RecipeFilter.java",
+            "src/main/java/com/tacz/guns/util/AttachmentTagLayers.java",
+            "src/main/java/com/tacz/guns/crafting/RecipeCompat.java")
+    source fileTree(dir: "tests/resource-layers", include: "**/*.java")
+    classpath = sourceSets.main.compileClasspath
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = resourceLayersTestClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("gunPackVersionPredicateTest", JavaExec) {
+    dependsOn "compileResourceLayersTest"
+    classpath = files(resourceLayersTestClasses) + sourceSets.main.compileClasspath
+    mainClass = "com.tacz.guns.resource.GunPackVersionPredicateTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("gunPackLayersTest", JavaExec) {
+    dependsOn "compileResourceLayersTest"
+    classpath = files(resourceLayersTestClasses) + sourceSets.main.compileClasspath
+    mainClass = "com.tacz.guns.resource.GunPackLayersTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+// Pure gzip/snapshot tests plus a separate test of the real Minecraft/Netty wire codecs.
+def gunPackSyncTestClasses = layout.buildDirectory.dir("classes/gunPackSyncTest")
+tasks.register("compileGunPackSyncTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/resource/network/DataType.java",
+            "src/main/java/com/tacz/guns/resource/network/GunPackSync.java",
+            "src/main/java/com/tacz/guns/resource/network/GunPackSyncCodec.java",
+            "src/main/java/com/tacz/guns/resource/network/GunPackSyncSchema.java",
+            "tests/resource-layers/stubs/net/minecraft/resources/Identifier.java")
+    source fileTree(dir: "tests/gunpack-sync", include: "**/*.java")
+    classpath = sourceSets.main.compileClasspath
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = gunPackSyncTestClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("gunPackSyncTest", JavaExec) {
+    dependsOn "compileGunPackSyncTest"
+    classpath = files(gunPackSyncTestClasses) + sourceSets.main.compileClasspath
+    mainClass = "com.tacz.guns.resource.network.GunPackSyncTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+def gunPackWireTestClasses = layout.buildDirectory.dir("classes/gunPackWireTest")
+tasks.register("compileGunPackWireTest", JavaCompile) {
+    dependsOn "compileJava"
+    source fileTree(dir: "tests/gunpack-wire/src", include: "**/*.java")
+    classpath = sourceSets.main.output + sourceSets.main.compileClasspath
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = gunPackWireTestClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("gunPackWireTest", JavaExec) {
+    dependsOn "compileGunPackWireTest"
+    classpath = files(gunPackWireTestClasses) + sourceSets.main.output + sourceSets.main.compileClasspath
+    mainClass = "com.tacz.guns.network.message.GunPackWireTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+// Production animation/geometry with the real Minecraft and JOML compile dependencies.
+def sisterAnimationTestClasses = layout.buildDirectory.dir("classes/sisterAnimationTest")
+tasks.register("compileSisterAnimationTest", JavaCompile) {
+    dependsOn "compileJava"
+    source fileTree(dir: "tests/sister-animation/src", include: "**/*.java")
+    classpath = sourceSets.main.output + sourceSets.main.compileClasspath
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterAnimationTestClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterAnimationTest", JavaExec) {
+    dependsOn "compileSisterAnimationTest"
+    classpath = files(sisterAnimationTestClasses) + sourceSets.main.output + sourceSets.main.compileClasspath
+    mainClass = "com.tacz.guns.client.model.listener.constraint.SisterAnimationTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+// Production ammo config and collision-selection code against isolated game/loader stubs.
+def sisterAmmoTestClasses = layout.buildDirectory.dir("classes/sisterAmmoTest")
+tasks.register("compileSisterAmmoTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/config/common/AmmoConfig.java",
+            "src/main/java/com/tacz/guns/config/util/AmmoBlockConfigRead.java",
+            "src/main/java/com/tacz/guns/event/ammo/DestroyGlassBlock.java",
+            "src/main/java/com/tacz/guns/util/EntityUtil.java",
+            "tests/resource-layers/stubs/net/minecraft/resources/Identifier.java")
+    source fileTree(dir: "tests/sister-ammo", include: "**/*.java")
+    classpath = sourceSets.main.compileClasspath
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterAmmoTestClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterAmmoTest", JavaExec) {
+    dependsOn "compileSisterAmmoTest"
+    classpath = files(sisterAmmoTestClasses) + sourceSets.main.compileClasspath
+    mainClass = "com.tacz.guns.util.SisterAmmoTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+// Pause/session port: deterministic production-code harnesses against isolated game doubles.
+// None of these launches a client or server. In particular the Mixin test transforms a mock target.
+def sisterTimeClasses = layout.buildDirectory.dir("classes/sisterTimeTest")
+tasks.register("compileSisterTimeTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/util/time/ClientGunTime.java")
+    source fileTree(dir: "tests/sister-time/src", include: "**/*.java")
+    classpath = files()
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterTimeClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterTimeTest", JavaExec) {
+    dependsOn "compileSisterTimeTest"
+    classpath = files(sisterTimeClasses)
+    mainClass = "com.tacz.guns.util.time.ClientGunTimeTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+
+def sisterClientActionsClasses = layout.buildDirectory.dir("classes/sisterClientActionsTest")
+tasks.register("compileSisterClientActionsTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/api/entity/ShootResult.java",
+            "src/main/java/com/tacz/guns/api/item/ammo/AmmoSource.java",
+            "src/main/java/com/tacz/guns/api/item/ammo/AmmoSourceProvider.java",
+            "src/main/java/com/tacz/guns/api/item/ammo/AmmoSourceRegistry.java",
+            "src/main/java/com/tacz/guns/util/TaczThreads.java",
+            "src/main/java/com/tacz/guns/util/DelayedTask.java",
+            "src/main/java/com/tacz/guns/client/event/RefreshClonePlayerDataEvent.java",
+            "src/main/java/com/tacz/guns/client/gameplay/ClientActionTasks.java",
+            "src/main/java/com/tacz/guns/client/gameplay/ClientAmmoCount.java",
+            "src/main/java/com/tacz/guns/client/gameplay/LocalPlayerDataHolder.java",
+            "src/main/java/com/tacz/guns/client/gameplay/LocalPlayerDraw.java",
+            "src/main/java/com/tacz/guns/client/gameplay/LocalPlayerAim.java",
+            "src/main/java/com/tacz/guns/client/gameplay/LocalPlayerBolt.java",
+            "src/main/java/com/tacz/guns/client/gameplay/LocalPlayerReload.java",
+            "src/main/java/com/tacz/guns/client/gameplay/LocalPlayerUnload.java",
+            "src/main/java/com/tacz/guns/client/input/ReloadKey.java",
+            "src/main/java/com/tacz/guns/client/gameplay/LocalPlayerShoot.java",
+            "src/main/java/com/tacz/guns/client/event/ClientGunTimeLifecycle.java",
+            "src/main/java/com/tacz/guns/client/model/papi/PapiManager.java",
+            "src/main/java/com/tacz/guns/client/model/papi/AmmoCountPapi.java",
+            "src/main/java/com/tacz/guns/client/network/ClientPacketSession.java")
+    source fileTree(dir: "tests/sister-client-actions", include: "**/*.java")
+    // 26.2 的库存 API：生产代码 import net.neoforged.neoforge.transfer.{,item,transaction}，
+    // 这些桩必须进源集，否则 ResourceHandler 等符号全是 error type。
+    source files("tests/sister-client-actions/stubs/net/neoforged/neoforge/transfer/ResourceHandler.java",
+            "tests/sister-client-actions/stubs/net/neoforged/neoforge/transfer/EmptyResourceHandler.java",
+            "tests/sister-client-actions/stubs/net/neoforged/neoforge/transfer/item/ItemResource.java",
+            "tests/sister-client-actions/stubs/net/neoforged/neoforge/transfer/item/ItemUtil.java",
+            "tests/sister-client-actions/stubs/net/neoforged/neoforge/transfer/item/VanillaContainerWrapper.java",
+            "tests/sister-client-actions/stubs/net/neoforged/neoforge/transfer/transaction/Transaction.java",
+            "tests/sister-client-actions/stubs/net/neoforged/neoforge/transfer/transaction/TransactionContext.java",
+            "tests/sister-client-actions/stubs/net/minecraft/world/Container.java")
+    classpath = files()
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterClientActionsClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterClientActionTasksTest", JavaExec) {
+    dependsOn "compileSisterClientActionsTest"
+    classpath = files(sisterClientActionsClasses)
+    mainClass = "com.tacz.guns.client.gameplay.ClientActionTasksTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterClientGameplayTest", JavaExec) {
+    dependsOn "compileSisterClientActionsTest"
+    classpath = files(sisterClientActionsClasses)
+    mainClass = "com.tacz.guns.client.gameplay.ClientGameplayTimingTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterClientDelayedTaskTest", JavaExec) {
+    dependsOn "compileSisterClientActionsTest"
+    classpath = files(sisterClientActionsClasses)
+    mainClass = "com.tacz.guns.client.gameplay.ClientDelayedTaskTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterClientAimGateTest", JavaExec) {
+    dependsOn "compileSisterClientActionsTest"
+    classpath = files(sisterClientActionsClasses)
+    mainClass = "com.tacz.guns.client.gameplay.ClientAimGateTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterClientUnloadTest", JavaExec) {
+    dependsOn "compileSisterClientActionsTest"
+    classpath = files(sisterClientActionsClasses)
+    mainClass = "com.tacz.guns.client.gameplay.ClientUnloadTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+
+def sisterClientAnimationClasses = layout.buildDirectory.dir("classes/sisterClientAnimationTest")
+tasks.register("compileSisterClientAnimationTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/api/client/animation/AnimationChannelContent.java",
+            "src/main/java/com/tacz/guns/api/client/animation/AnimationController.java",
+            "src/main/java/com/tacz/guns/api/client/animation/AnimationListener.java",
+            "src/main/java/com/tacz/guns/api/client/animation/AnimationListenerSupplier.java",
+            "src/main/java/com/tacz/guns/api/client/animation/AnimationPlan.java",
+            "src/main/java/com/tacz/guns/api/client/animation/ObjectAnimation.java",
+            "src/main/java/com/tacz/guns/api/client/animation/ObjectAnimationChannel.java",
+            "src/main/java/com/tacz/guns/api/client/animation/ObjectAnimationRunner.java",
+            "src/main/java/com/tacz/guns/api/client/animation/interpolator/Interpolator.java",
+            "src/main/java/com/tacz/guns/api/client/animation/statemachine/AnimationState.java",
+            "src/main/java/com/tacz/guns/api/client/animation/statemachine/AnimationStateMachine.java",
+            "src/main/java/com/tacz/guns/util/TaczThreads.java",
+            "src/main/java/com/tacz/guns/util/math/PerlinNoise.java",
+            "src/main/java/com/tacz/guns/util/math/SecondOrderDynamics.java",
+            "tests/sister-client-actions/stubs/com/tacz/guns/util/time/ClientGunTime.java")
+    source fileTree(dir: "tests/sister-client-animation", include: "**/*.java")
+    classpath = files()
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterClientAnimationClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterClientAnimationPauseTest", JavaExec) {
+    dependsOn "compileSisterClientAnimationTest"
+    classpath = files(sisterClientAnimationClasses)
+    mainClass = "com.tacz.guns.api.client.animation.ClientAnimationPauseTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterClientMotionTest", JavaExec) {
+    dependsOn "compileSisterClientAnimationTest"
+    classpath = files(sisterClientAnimationClasses)
+    mainClass = "com.tacz.guns.util.math.ClientMotionTimingTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+
+// Exercise the production sound selection, fallback and resource checks without an audio device.
+def sisterUnloadSoundClasses = layout.buildDirectory.dir("classes/sisterUnloadSoundTest")
+tasks.register("compileSisterUnloadSoundTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java")
+    source fileTree(dir: "tests/sister-unload-sound", include: "**/*.java")
+    classpath = files()
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterUnloadSoundClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterUnloadSoundTest", JavaExec) {
+    dependsOn "compileSisterUnloadSoundTest"
+    classpath = files(sisterUnloadSoundClasses)
+    mainClass = "com.tacz.guns.client.sound.UnloadSoundTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+
+def sisterClientPayloadClasses = layout.buildDirectory.dir("classes/sisterClientPayloadTest")
+tasks.register("compileSisterClientPayloadTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/network/ClientPacketBridge.java",
+            "src/main/java/com/tacz/guns/network/message/ServerMessageSyncBaseTimestamp.java",
+            "src/main/java/com/tacz/guns/network/message/ServerMessageGunUnload.java",
+            "src/main/java/com/tacz/guns/network/message/ServerMessageSyncGunPack.java",
+            "src/main/java/com/tacz/guns/network/message/ServerMessageSyncGunPackPart.java",
+            "src/main/java/com/tacz/guns/network/message/ServerMessageSyncGunPackPartV2.java",
+            "src/main/java/com/tacz/guns/resource/network/GunPackSync.java",
+            "src/main/java/com/tacz/guns/resource/network/GunPackSyncCodec.java",
+            "src/main/java/com/tacz/guns/resource/network/GunPackSyncSchema.java",
+            "src/main/java/com/tacz/guns/client/network/ClientPacketSession.java",
+            "src/main/java/com/tacz/guns/client/network/ClientPacketHandlers.java")
+    source fileTree(dir: "tests/sister-client-payload", include: "**/*.java")
+    classpath = sourceSets.main.compileClasspath
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterClientPayloadClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterClientPayloadTest", JavaExec) {
+    dependsOn "compileSisterClientPayloadTest"
+    classpath = files(sisterClientPayloadClasses) + sourceSets.main.compileClasspath
+    mainClass = "com.tacz.guns.network.message.ClientPayloadSessionTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+
+def sisterKeptItemClasses = layout.buildDirectory.dir("classes/sisterKeptItemTest")
+tasks.register("compileSisterKeptItemTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/api/client/other/KeepingItemRenderer.java",
+            "src/main/java/com/tacz/guns/mixin/client/ItemInHandRendererMixin.java",
+            "tests/sister-client-actions/stubs/com/tacz/guns/util/time/ClientGunTime.java")
+    source fileTree(dir: "tests/sister-kept-item", include: "**/*.java")
+    classpath = files()
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterKeptItemClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterKeptItemTest", JavaExec) {
+    dependsOn "compileSisterKeptItemTest"
+    classpath = files(sisterKeptItemClasses)
+    mainClass = "com.tacz.guns.mixin.client.KeptItemStateTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+
+def sisterAmmoComponentClasses = layout.buildDirectory.dir("classes/sisterAmmoComponentTest")
+tasks.register("compileSisterAmmoComponentTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/api/item/IAmmoBox.java",
+            "src/main/java/com/tacz/guns/api/item/nbt/AmmoBoxItemDataAccessor.java",
+            "src/main/java/com/tacz/guns/api/item/ammo/AmmoSource.java",
+            "src/main/java/com/tacz/guns/api/item/ammo/AmmoSourceProvider.java",
+            "src/main/java/com/tacz/guns/api/item/ammo/AmmoSourceRegistry.java",
+            "src/main/java/com/tacz/guns/util/ItemNbtUtils.java",
+            "tests/sister-client-actions/stubs/javax/annotation/Nullable.java")
+    source fileTree(dir: "tests/sister-ammo-components", include: "**/*.java")
+    // 26.2 的库存 API：生产代码 import net.neoforged.neoforge.transfer.{,item,transaction}，
+    // 这些桩必须进源集，否则 ResourceHandler 等符号全是 error type。
+    source files("tests/sister-ammo-components/stubs/net/neoforged/neoforge/transfer/ResourceHandler.java",
+            "tests/sister-ammo-components/stubs/net/neoforged/neoforge/transfer/EmptyResourceHandler.java",
+            "tests/sister-ammo-components/stubs/net/neoforged/neoforge/transfer/item/ItemResource.java",
+            "tests/sister-ammo-components/stubs/net/neoforged/neoforge/transfer/item/ItemUtil.java",
+            "tests/sister-ammo-components/stubs/net/neoforged/neoforge/transfer/item/VanillaContainerWrapper.java",
+            "tests/sister-ammo-components/stubs/net/neoforged/neoforge/transfer/transaction/Transaction.java",
+            "tests/sister-ammo-components/stubs/net/neoforged/neoforge/transfer/transaction/TransactionContext.java",
+            "tests/sister-ammo-components/stubs/net/minecraft/world/Container.java")
+    classpath = files()
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterAmmoComponentClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterAmmoComponentTest", JavaExec) {
+    dependsOn "compileSisterAmmoComponentTest"
+    classpath = files(sisterAmmoComponentClasses)
+    mainClass = "com.tacz.guns.api.item.nbt.AmmoBoxComponentTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterAmmoProviderTest", JavaExec) {
+    dependsOn "compileSisterAmmoComponentTest"
+    classpath = files(sisterAmmoComponentClasses)
+    mainClass = "com.tacz.guns.api.item.ammo.AmmoProviderTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+// Compile the fixture against frozen old interfaces, then put production classes first at runtime.
+def sisterAmmoLegacyClasses = layout.buildDirectory.dir("classes/sisterAmmoLegacyFixture")
+tasks.register("compileSisterAmmoLegacyFixture", JavaCompile) {
+    source fileTree(dir: "tests/sister-ammo-legacy", include: "**/*.java")
+    classpath = files()
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterAmmoLegacyClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterAmmoLegacyBinaryTest", JavaExec) {
+    dependsOn "compileSisterAmmoComponentTest", "compileSisterAmmoLegacyFixture"
+    classpath = files(sisterAmmoComponentClasses, sisterAmmoLegacyClasses)
+    mainClass = "com.tacz.guns.api.item.ammo.AmmoLegacyBinaryTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+
+// Exercise production default/virtual builders using detached component and registry doubles.
+def sisterOemBuilderClasses = layout.buildDirectory.dir("classes/sisterOemBuilderTest")
+tasks.register("compileSisterOemBuilderTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/api/item/builder/GunItemBuilder.java",
+            "src/main/java/com/tacz/guns/api/item/builder/AttachmentItemBuilder.java",
+            "src/main/java/com/tacz/guns/crafting/result/RawGunTableResult.java",
+            "src/main/java/com/tacz/guns/resource/pojo/data/gun/BuiltInAttachment.java",
+            "src/main/java/com/tacz/guns/util/DefaultGunAttachments.java",
+            "src/main/java/com/tacz/guns/util/VirtualOemAttachment.java")
+    source fileTree(dir: "tests/sister-oem-builder", include: "**/*.java")
+    classpath = files()
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterOemBuilderClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterOemBuilderTest", JavaExec) {
+    dependsOn "compileSisterOemBuilderTest"
+    classpath = files(sisterOemBuilderClasses)
+    mainClass = "com.tacz.guns.api.item.builder.OemBuilderTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+def sisterOemBuilderLegacyClasses = layout.buildDirectory.dir("classes/sisterOemBuilderLegacyFixture")
+tasks.register("compileSisterOemBuilderLegacyFixture", JavaCompile) {
+    dependsOn "compileSisterOemBuilderTest"
+    source fileTree(dir: "tests/sister-oem-builder-legacy", include: "**/*.java")
+    classpath = files(sisterOemBuilderClasses)
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterOemBuilderLegacyClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterOemBuilderLegacyTest", JavaExec) {
+    dependsOn "compileSisterOemBuilderLegacyFixture"
+    // The old API shim is deliberately second; only the fixture loads from that directory.
+    classpath = files(sisterOemBuilderClasses, sisterOemBuilderLegacyClasses)
+    mainClass = "fixture.LegacyBuilderAddon"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+
+// Exercise the actual refit payload handlers and AbstractGunItem refund with loader/game doubles.
+def sisterAmmoRefitClasses = layout.buildDirectory.dir("classes/sisterAmmoRefitTest")
+tasks.register("compileSisterAmmoRefitTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/api/item/ammo/AmmoSource.java",
+            "src/main/java/com/tacz/guns/api/item/ammo/AmmoSourceProvider.java",
+            "src/main/java/com/tacz/guns/api/item/ammo/AmmoSourceRegistry.java",
+            "src/main/java/com/tacz/guns/api/item/gun/AbstractGunItem.java",
+            "src/main/java/com/tacz/guns/util/GunAmmoUnloadHelper.java",
+            "src/main/java/com/tacz/guns/util/VirtualOemAttachment.java",
+            "src/main/java/com/tacz/guns/client/gui/components/refit/RefitAttachmentOptions.java",
+            "src/main/java/com/tacz/guns/network/message/ClientMessagePlayerUnloadGun.java",
+            "src/main/java/com/tacz/guns/network/message/ServerMessageGunUnload.java",
+            "src/main/java/com/tacz/guns/network/message/RefitTransaction.java",
+            "src/main/java/com/tacz/guns/network/message/ClientMessageRefitGun.java",
+            "src/main/java/com/tacz/guns/network/message/ClientMessageInstallVirtualAttachment.java",
+            "src/main/java/com/tacz/guns/network/message/ClientMessageUnloadAttachment.java")
+    source fileTree(dir: "tests/sister-ammo-refit", include: "**/*.java")
+    // 26.2 的库存 API：生产代码 import net.neoforged.neoforge.transfer.{,item,transaction}，
+    // 这些桩必须进源集，否则 ResourceHandler 等符号全是 error type。
+    source files("tests/sister-ammo-refit/stubs/net/neoforged/neoforge/transfer/ResourceHandler.java",
+            "tests/sister-ammo-refit/stubs/net/neoforged/neoforge/transfer/EmptyResourceHandler.java",
+            "tests/sister-ammo-refit/stubs/net/neoforged/neoforge/transfer/item/ItemResource.java",
+            "tests/sister-ammo-refit/stubs/net/neoforged/neoforge/transfer/item/ItemUtil.java",
+            "tests/sister-ammo-refit/stubs/net/neoforged/neoforge/transfer/item/VanillaContainerWrapper.java",
+            "tests/sister-ammo-refit/stubs/net/neoforged/neoforge/transfer/transaction/Transaction.java",
+            "tests/sister-ammo-refit/stubs/net/neoforged/neoforge/transfer/transaction/TransactionContext.java",
+            "tests/sister-ammo-refit/stubs/net/minecraft/world/Container.java")
+    classpath = files()
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterAmmoRefitClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterAmmoRefitTest", JavaExec) {
+    dependsOn "compileSisterAmmoRefitTest"
+    classpath = files(sisterAmmoRefitClasses)
+    mainClass = "com.tacz.guns.network.message.AmmoRefitSettlementTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterAmmoUnloadSettlementTest", JavaExec) {
+    dependsOn "compileSisterAmmoRefitTest"
+    classpath = files(sisterAmmoRefitClasses)
+    mainClass = "com.tacz.guns.util.GunAmmoUnloadSettlementTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterAmmoUnloadPayloadTest", JavaExec) {
+    dependsOn "compileSisterAmmoRefitTest"
+    classpath = files(sisterAmmoRefitClasses)
+    mainClass = "com.tacz.guns.network.message.GunUnloadPayloadTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+
+// Production variant/slot-adapter indexes and helpers against in-memory resource doubles.
+// This is the server-side rule surface for the 1.2 refit options; model loading and rendering
+// are not exercised here.
+def sisterRefitOptionClasses = layout.buildDirectory.dir("classes/sisterRefitOptionsTest")
+tasks.register("compileSisterRefitOptionsTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/resource/ICommonResourceProvider.java",
+            "src/main/java/com/tacz/guns/resource/index/CommonAttachmentVariantIndex.java",
+            "src/main/java/com/tacz/guns/resource/index/CommonSlotAdapterIndex.java",
+            "src/main/java/com/tacz/guns/resource/pojo/AttachmentVariantIndexPOJO.java",
+            "src/main/java/com/tacz/guns/resource/pojo/SlotAdapterIndexPOJO.java",
+            "src/main/java/com/tacz/guns/resource/pojo/data/attachment/VariantData.java",
+            "src/main/java/com/tacz/guns/resource/pojo/data/attachment/SlotAdapterData.java",
+            "src/main/java/com/tacz/guns/util/SlotAdapterHelper.java",
+            "src/main/java/com/tacz/guns/util/VariantHelper.java",
+            "src/main/java/com/tacz/guns/util/AllowAttachmentTagMatcher.java",
+            "src/main/java/com/tacz/guns/resource/network/DataType.java")
+    source fileTree(dir: "tests/sister-refit-options", include: "**/*.java")
+    classpath = files()
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterRefitOptionClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterRefitOptionTest", JavaExec) {
+    dependsOn "compileSisterRefitOptionsTest"
+    classpath = files(sisterRefitOptionClasses)
+    mainClass = "com.tacz.guns.resource.index.RefitOptionIndexTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+
+// Exercise the real server index manager and client cache with Gson, LuaJ, and resource doubles.
+def sisterUnloadResourceClasses = layout.buildDirectory.dir("classes/sisterUnloadResourceTest")
+tasks.register("compileSisterUnloadResourceTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/resource/ICommonResourceProvider.java",
+            "src/main/java/com/tacz/guns/resource/index/CommonGunIndex.java",
+            "src/main/java/com/tacz/guns/resource/pojo/GunIndexPOJO.java",
+            "src/main/java/com/tacz/guns/resource/pojo/data/gun/Bolt.java",
+            "src/main/java/com/tacz/guns/resource/pojo/data/gun/FeedType.java",
+            "src/main/java/com/tacz/guns/resource/serialize/CommonGunIndexSerializer.java",
+            "src/main/java/com/tacz/guns/resource/manager/INetworkCacheReloadListener.java",
+            "src/main/java/com/tacz/guns/resource/manager/JsonDataManager.java",
+            "src/main/java/com/tacz/guns/resource/manager/CommonDataManager.java",
+            "src/main/java/com/tacz/guns/resource/manager/GunIndexManager.java",
+            "src/main/java/com/tacz/guns/resource/network/CommonNetworkCache.java",
+            "tests/sister-client-actions/stubs/javax/annotation/Nullable.java")
+    source fileTree(dir: "tests/sister-unload-resource", include: "**/*.java")
+    source fileTree(dir: "tests/workbench-regression/stubs", includes: [
+            "com/google/common/collect/*.java", "com/tacz/guns/GunMod.java",
+            "com/tacz/guns/api/modifier/JsonProperty.java", "com/tacz/guns/resource/filter/RecipeFilter.java",
+            "com/tacz/guns/resource/index/CommonAmmoIndex.java", "com/tacz/guns/resource/index/CommonAttachmentIndex.java",
+            "com/tacz/guns/resource/index/CommonBlockIndex.java", "com/tacz/guns/resource/modifier/AttachmentPropertyManager.java",
+            "com/tacz/guns/resource/network/DataType.java", "com/tacz/guns/resource/pojo/data/attachment/AttachmentData.java",
+            "com/tacz/guns/resource/pojo/data/block/BlockData.java", "com/tacz/guns/util/AllowAttachmentTagMatcher.java",
+            "com/tacz/guns/api/item/attachment/AttachmentType.java",
+            "com/tacz/guns/resource/index/CommonAttachmentVariantIndex.java",
+            "com/tacz/guns/resource/index/CommonSlotAdapterIndex.java",
+            "com/tacz/guns/resource/pojo/AttachmentVariantIndexPOJO.java",
+            "com/tacz/guns/resource/pojo/SlotAdapterIndexPOJO.java",
+            "com/tacz/guns/resource/pojo/data/attachment/VariantData.java",
+            "com/tacz/guns/resource/pojo/data/attachment/SlotAdapterData.java",
+            "com/tacz/guns/util/ResourceScanner.java", "net/minecraft/resources/*.java",
+            "net/minecraft/server/packs/resources/*.java", "net/minecraft/util/profiling/*.java",
+            "org/jetbrains/annotations/*.java", "org/slf4j/*.java"])
+    classpath = sourceSets.main.compileClasspath
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterUnloadResourceClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterUnloadResourceTest", JavaExec) {
+    dependsOn "compileSisterUnloadResourceTest"
+    classpath = files(sisterUnloadResourceClasses) + sourceSets.main.compileClasspath
+    mainClass = "com.tacz.guns.resource.manager.UnloadCapabilitySyncTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+
+// Exercise the real GunData and Gson/Guava supplied by the main runtime dependencies.
+def sisterAimDataClasses = layout.buildDirectory.dir("classes/sisterAimDataTest")
+tasks.register("compileSisterAimDataTest", JavaCompile) {
+    dependsOn "compileJava"
+    source fileTree(dir: "tests/sister-aim-data/src", include: "**/*.java")
+    classpath = sourceSets.main.output + sourceSets.main.compileClasspath
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterAimDataClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterAimDataTest", JavaExec) {
+    dependsOn "compileSisterAimDataTest"
+    classpath = files(sisterAimDataClasses) + sourceSets.main.output + sourceSets.main.compileClasspath
+    mainClass = "com.tacz.guns.resource.pojo.data.gun.GunAimDataTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterBuiltInAttachmentDataTest", JavaExec) {
+    dependsOn "compileSisterAimDataTest"
+    classpath = files(sisterAimDataClasses) + sourceSets.main.output + sourceSets.main.compileClasspath
+    mainClass = "com.tacz.guns.resource.pojo.data.gun.BuiltInAttachmentDataTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+    workingDir = project.projectDir
+}
+// Compile an addon against the frozen old GunData signature; resolve it against production at runtime.
+def sisterBuiltInLegacyClasses = layout.buildDirectory.dir("classes/sisterBuiltInLegacyFixture")
+tasks.register("compileSisterBuiltInLegacyFixture", JavaCompile) {
+    source fileTree(dir: "tests/sister-builtin-legacy", include: "**/*.java")
+    classpath = files()
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterBuiltInLegacyClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterBuiltInLegacyBinaryTest", JavaExec) {
+    dependsOn "compileJava", "compileSisterBuiltInLegacyFixture"
+    classpath = sourceSets.main.output + sourceSets.main.compileClasspath + files(sisterBuiltInLegacyClasses)
+    mainClass = "fixture.LegacyBuiltInAddon"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+
+def sisterServerTimeClasses = layout.buildDirectory.dir("classes/sisterServerTimeTest")
+tasks.register("compileSisterServerTimeTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/api/entity/ShootResult.java",
+            "src/main/java/com/tacz/guns/api/entity/ReloadState.java",
+            "src/main/java/com/tacz/guns/api/item/ammo/AmmoSource.java",
+            "src/main/java/com/tacz/guns/api/item/ammo/AmmoSourceProvider.java",
+            "src/main/java/com/tacz/guns/api/item/ammo/AmmoSourceRegistry.java",
+            "src/main/java/com/tacz/guns/entity/shooter/ShooterDataHolder.java",
+            "src/main/java/com/tacz/guns/entity/shooter/LivingEntityShoot.java",
+            "src/main/java/com/tacz/guns/entity/shooter/LivingEntityAim.java",
+            "src/main/java/com/tacz/guns/entity/shooter/LivingEntityBolt.java",
+            "src/main/java/com/tacz/guns/entity/shooter/LivingEntityReload.java",
+            "src/main/java/com/tacz/guns/entity/shooter/LivingEntityUnload.java",
+            "src/main/java/com/tacz/guns/network/message/ClientMessageSyncBaseTimestamp.java")
+    source fileTree(dir: "tests/sister-server-time", include: "**/*.java")
+    // 26.2 的库存 API：生产代码 import net.neoforged.neoforge.transfer.{,item,transaction}，
+    // 这些桩必须进源集，否则 ResourceHandler 等符号全是 error type。
+    source files("tests/sister-server-time/stubs/net/neoforged/neoforge/transfer/ResourceHandler.java",
+            "tests/sister-server-time/stubs/net/neoforged/neoforge/transfer/EmptyResourceHandler.java",
+            "tests/sister-server-time/stubs/net/neoforged/neoforge/transfer/item/ItemResource.java",
+            "tests/sister-server-time/stubs/net/neoforged/neoforge/transfer/item/ItemUtil.java",
+            "tests/sister-server-time/stubs/net/neoforged/neoforge/transfer/item/VanillaContainerWrapper.java",
+            "tests/sister-server-time/stubs/net/neoforged/neoforge/transfer/transaction/Transaction.java",
+            "tests/sister-server-time/stubs/net/neoforged/neoforge/transfer/transaction/TransactionContext.java",
+            "tests/sister-server-time/stubs/net/minecraft/world/Container.java")
+    classpath = files()
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterServerTimeClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterServerTimeTest", JavaExec) {
+    dependsOn "compileSisterServerTimeTest"
+    classpath = files(sisterServerTimeClasses)
+    mainClass = "com.tacz.guns.entity.shooter.ServerTimestampRebaseTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterServerAmmoChamberTest", JavaExec) {
+    dependsOn "compileSisterServerTimeTest"
+    classpath = files(sisterServerTimeClasses)
+    mainClass = "com.tacz.guns.entity.shooter.ServerAmmoChamberTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterServerUnloadGateTest", JavaExec) {
+    dependsOn "compileSisterServerTimeTest"
+    classpath = files(sisterServerTimeClasses)
+    mainClass = "com.tacz.guns.entity.shooter.ServerUnloadGateTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterServerAimGateTest", JavaExec) {
+    dependsOn "compileSisterServerTimeTest"
+    classpath = files(sisterServerTimeClasses)
+    mainClass = "com.tacz.guns.entity.shooter.ServerAimGateTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+
+def sisterSessionTransformClasses = layout.buildDirectory.dir("classes/sisterSessionTransformTest")
+tasks.register("compileSisterSessionTransformTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/mixin/client/MinecraftGunSessionMixin.java",
+            "tests/carryon-transform/src/testservice/TestService.java",
+            "tests/carryon-transform/src/testservice/Properties.java")
+    source fileTree(dir: "tests/sister-session-transform/src", include: "**/*.java")
+    classpath = sourceSets.main.compileClasspath
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterSessionTransformClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterSessionTransformTest", JavaExec) {
+    dependsOn "compileSisterSessionTransformTest"
+    classpath = files(sisterSessionTransformClasses, "tests/sister-session-transform/resources",
+            "tests/carryon-transform/resources") + sourceSets.main.compileClasspath
+    mainClass = "testservice.SessionTransformTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+
+// Real LuaJ, production gun/item script dispatch and built-in data, with isolated game/source doubles.
+def sisterLuaAmmoClasses = layout.buildDirectory.dir("classes/sisterLuaAmmoTest")
+tasks.register("compileSisterLuaAmmoTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/item/ModernKineticGunItem.java",
+            "src/main/java/com/tacz/guns/item/ModernKineticGunScriptAPI.java",
+            "src/main/java/com/tacz/guns/api/entity/ReloadState.java",
+            "src/main/java/com/tacz/guns/api/item/gun/FireMode.java",
+            "src/main/java/com/tacz/guns/resource/pojo/data/gun/Bolt.java",
+            "src/main/java/com/tacz/guns/resource/pojo/data/gun/FeedType.java",
+            "src/main/java/com/tacz/guns/resource/pojo/data/gun/GunHeatData.java")
+    source fileTree(dir: "tests/sister-lua-actions", include: "**/*.java")
+    classpath = sourceSets.main.compileClasspath
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterLuaAmmoClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterLuaAmmoTest", JavaExec) {
+    dependsOn "compileSisterLuaAmmoTest"
+    classpath = files(sisterLuaAmmoClasses) + sourceSets.main.compileClasspath
+    mainClass = "com.tacz.guns.item.ScriptAmmoReloadTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+    workingDir = project.projectDir
+}
+
+// Transform the real LocalPlayer Mixin against a mock inherited common unload operator.
+// MixinExtras' WrapOperation annotation is a fixture here; this does not test its transformer.
+def sisterUnloadMixinClasses = layout.buildDirectory.dir("classes/sisterUnloadMixinTest")
+tasks.register("compileSisterUnloadMixinTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/mixin/client/LocalPlayerMixin.java",
+            "src/main/java/com/tacz/guns/api/client/gameplay/IClientPlayerGunOperator.java",
+            "tests/carryon-transform/src/testservice/TestService.java",
+            "tests/carryon-transform/src/testservice/Properties.java")
+    source fileTree(dir: "tests/sister-unload-mixin/src", include: "**/*.java")
+    classpath = sourceSets.main.compileClasspath
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterUnloadMixinClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterUnloadMixinTest", JavaExec) {
+    dependsOn "compileSisterUnloadMixinTest"
+    classpath = files(sisterUnloadMixinClasses, "tests/sister-unload-mixin/resources",
+            "tests/carryon-transform/resources") + sourceSets.main.compileClasspath
+    mainClass = "testservice.UnloadMixinTransformTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+
+// NeoForge/JUnit engine: the OEM component round-trip runs against the real bootstrap.
+tasks.named("test", Test) {
+    useJUnitPlatform()
+    maxHeapSize = "1G"
+    // 失败必须带完整调用栈：默认 SHORT 只留「NullPointerException at 测试类:行号」，
+    // 而测试类那一行往往只是被调的构建器入口，真正抛点的帧全被吃掉，CI 上只能靠猜。
+    testLogging {
+        events "failed", "skipped"
+        exceptionFormat "full"
+        showCauses true
+    }
+}
+
+// A green build must not silently mean the engine discovered no tests.
+def oemComponentReport = layout.buildDirectory.file("test-results/test/TEST-com.tacz.guns.integration.OemItemComponentTest.xml")
+tasks.register("verifyOemComponentTestResults") {
+    dependsOn "test"
+    doLast {
+        def report = oemComponentReport.get().asFile
+        if (!report.isFile()) throw new GradleException("NeoForge OEM component test report is missing")
+        def suite = javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(report).documentElement
+        def cases = suite.getElementsByTagName("testcase")
+        def names = (0..<cases.length).collect { cases.item(it).getAttribute("name") }
+        def required = ["virtualMarkerSurvivesActualNestedItemCodecsAndTagEdits",
+                        "realCreativeAndRecipeBuildersUseDefaultsButPhysicalRecipeWins",
+                        "virtualRefitRequestUsesTheRealNetworkCodec"]
+        if (suite.getAttribute("tests").toInteger() < required.size()
+                || ["skipped", "failures", "errors"].any { suite.getAttribute(it).toInteger() != 0 }
+                || required.any { name -> !names.any { it.startsWith(name) } }) {
+            throw new GradleException("NeoForge OEM component tests did not all execute successfully: ${names}")
+        }
+        logger.lifecycle("Verified NeoForge OEM component tests: ${names}")
+    }
+}
+
 tasks.named("check") {
     dependsOn "targetProfileTest", "targetBlockEntitiesTest",
-            "workbenchRecipeValidationTest", "carryOnPickupTest", "carryOnTransformTest"
+            "workbenchRecipeValidationTest", "carryOnPickupTest", "carryOnTransformTest",
+            "materialAllocationTest", "sisterRenderPolicyTest", "gunPackVersionPredicateTest", "gunPackLayersTest",
+            "gunPackSyncTest", "gunPackWireTest", "sisterAnimationTest", "sisterAmmoTest",
+            "sisterTimeTest", "sisterClientActionTasksTest", "sisterClientGameplayTest", "sisterClientDelayedTaskTest",
+            "sisterClientAimGateTest", "sisterClientUnloadTest", "sisterUnloadSoundTest", "sisterAimDataTest", "sisterBuiltInAttachmentDataTest", "sisterBuiltInLegacyBinaryTest", "sisterServerAimGateTest", "sisterUnloadResourceTest",
+            "sisterClientAnimationPauseTest", "sisterClientMotionTest", "sisterClientPayloadTest", "sisterAmmoComponentTest",
+            "sisterAmmoProviderTest", "sisterAmmoLegacyBinaryTest", "sisterOemBuilderTest", "sisterOemBuilderLegacyTest", "verifyOemComponentTestResults", "sisterAmmoRefitTest", "sisterAmmoUnloadSettlementTest", "sisterAmmoUnloadPayloadTest", "sisterServerAmmoChamberTest", "sisterServerUnloadGateTest",
+            "sisterKeptItemTest", "sisterServerTimeTest", "sisterSessionTransformTest", "sisterUnloadMixinTest", "sisterLuaAmmoTest",
+            "sisterRefitOptionTest"
 }
+
 // IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.
 idea {
     module {

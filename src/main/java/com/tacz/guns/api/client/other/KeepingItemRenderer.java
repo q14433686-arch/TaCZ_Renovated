@@ -20,6 +20,10 @@ public interface KeepingItemRenderer {
      */
     ItemStack getCurrentItem();
 
+    /** Drop a session's put-away viewmodel when the client leaves its world. */
+    default void clearKeptItem() {
+    }
+
     /**
      * ItemInHandRenderer 通过 Mixin 的方式实现了此接口。
      *

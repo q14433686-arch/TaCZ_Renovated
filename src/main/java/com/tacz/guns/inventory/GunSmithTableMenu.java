@@ -5,13 +5,13 @@ import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.config.sync.SyncConfig;
 import com.tacz.guns.crafting.GunSmithTableIngredient;
 import com.tacz.guns.crafting.GunSmithTableRecipe;
+import com.tacz.guns.crafting.MaterialAllocation;
 import com.tacz.guns.network.NetworkHandler;
 import com.tacz.guns.network.message.ServerMessageCraft;
 import com.tacz.guns.resource.CommonAssetsManager;
 import com.tacz.guns.resource.filter.RecipeFilter;
 import com.tacz.guns.resource.index.CommonBlockIndex;
 import com.tacz.guns.resource.pojo.data.recipe.TableRecipe;
-import it.unimi.dsi.fastutil.ints.Int2IntArrayMap;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
@@ -131,71 +131,63 @@ public class GunSmithTableMenu extends AbstractContainerMenu {
         if (level instanceof ServerLevel serverLevel) {
             recipe.resolveIngredients(serverLevel.registryAccess());
         }
-        ResourceHandler<ItemResource> handler = VanillaContainerWrapper.of(player.getInventory());
-        if (true) {
-            // 是创造模式，就不扣材料
-            if (!player.isCreative()) {
-                Int2IntArrayMap recordCount = new Int2IntArrayMap();
-                List<GunSmithTableIngredient> ingredients = recipe.getInputs();
-
-                for (GunSmithTableIngredient ingredient : ingredients) {
-                    int count = 0;
-                    // 第 14 轮：材料延迟解析。若解析不出来（tag 缺失等），
-                    // 必须<b>拒绝合成</b>而不是跳过该材料 —— 否则玩家能白嫖成品。
-                    net.minecraft.world.item.crafting.Ingredient resolved = ingredient.getIngredient();
-                    if (resolved == null) {
-                        return;
+        if (!player.isCreative()) {
+            // 1.2：把所有材料**一起**做分配再动手扣。旧实现按材料逐条扫描背包，
+            // 同一格若同时匹配两条材料会被重复计入（一次白扣两次），宽匹配的材料
+            // 也可能把本该留给后面窄匹配材料的格子吃光。MaterialAllocation 用
+            // 流式重分配解决这两件事：每件物品最多付一次，宽匹配可让位。
+            ResourceHandler<ItemResource> handler = VanillaContainerWrapper.of(player.getInventory());
+            List<GunSmithTableIngredient> ingredients = recipe.getInputs();
+            int[] demand = new int[ingredients.size()];
+            net.minecraft.world.item.crafting.Ingredient[] resolved =
+                    new net.minecraft.world.item.crafting.Ingredient[ingredients.size()];
+            for (int i = 0; i < ingredients.size(); i++) {
+                demand[i] = ingredients.get(i).getCount();
+                resolved[i] = ingredients.get(i).getIngredient();
+                // 第 14 轮：材料延迟解析。解析不出来（tag 缺失等）绝不算「零成本」，
+                // 必须整条拒绝 —— 否则玩家能白嫖成品。
+                if (resolved[i] == null) {
+                    return;
+                }
+            }
+            int[] stock = new int[handler.size()];
+            for (int slot = 0; slot < stock.length; slot++) {
+                stock[slot] = ItemUtil.getStack(handler, slot).getCount();
+            }
+            int[] plan = MaterialAllocation.plan(demand, stock,
+                    (ingredient, slot) -> {
+                        ItemStack stack = ItemUtil.getStack(handler, slot);
+                        return !stack.isEmpty() && resolved[ingredient].test(stack);
+                    });
+            if (plan == null) {
+                return;
+            }
+            // 统一在一个 transfer transaction 中提交：任一 slot 无法完整扣除即整体回滚，
+            // 不会出现「材料扣了一半、成品没出」。
+            try (Transaction transaction = Transaction.openRoot()) {
+                for (int slot = 0; slot < plan.length; slot++) {
+                    if (plan[slot] <= 0) {
+                        continue;
                     }
-                    for (int slotIndex = 0; slotIndex < handler.size(); slotIndex++) {
-                        ItemStack stack = ItemUtil.getStack(handler, slotIndex);
-                        int stackCount = stack.getCount();
-                        if (!stack.isEmpty() && resolved.test(stack)) {
-                            count = count + stackCount;
-                            // 记录扣除的 slot 和数量
-                            if (count <= ingredient.getCount()) {
-                                // 如果数量不足，全扣
-                                recordCount.put(slotIndex, stackCount);
-                            } else {
-                                //  数量够了，只扣需要的数量
-                                int remaining = count - ingredient.getCount();
-                                recordCount.put(slotIndex, stackCount - remaining);
-                                break;
-                            }
-                        }
-                    }
-                    // 数量不够，不执行后续逻辑，合成失败
-                    if (count < ingredient.getCount()) {
+                    ItemResource resource = handler.getResource(slot);
+                    int extracted = resource.isEmpty()
+                            ? 0
+                            : handler.extract(slot, resource, plan[slot], transaction);
+                    if (extracted != plan[slot]) {
+                        // 不 commit 即回滚（try-with-resources 关闭未提交的事务）。
                         return;
                     }
                 }
-
-                // 开始扣材料。统一在一个 transfer transaction 中提交，任一 slot
-                // 无法完整扣除时回滚，避免只扣掉一部分材料。
-                try (Transaction transaction = Transaction.openRoot()) {
-                    for (int slotIndex : recordCount.keySet()) {
-                        ItemResource resource = handler.getResource(slotIndex);
-                        int requested = recordCount.get(slotIndex);
-                        int extracted = resource.isEmpty()
-                                ? 0
-                                : handler.extract(slotIndex, resource, requested, transaction);
-                        if (extracted != requested) {
-                            return;
-                        }
-                    }
-                    transaction.commit();
-                }
+                transaction.commit();
             }
-
-            // 给玩家对应的物品
-            if (!level.isClientSide()) {
-                ItemEntity itemEntity = new ItemEntity(level, player.getX(), player.getY() + 0.5, player.getZ(), recipe.getOutput().copy());
-                itemEntity.setPickUpDelay(0);
-                level.addFreshEntity(itemEntity);
-            }
-            // 更新，否则客户端显示不正确
-            player.inventoryMenu.broadcastFullState();
-            if (player instanceof ServerPlayer serverPlayer)
-                NetworkHandler.sendToClientPlayer(new ServerMessageCraft(this.containerId), serverPlayer);
         }
+
+        // The server is authoritative for both the deduction and resulting item.
+        ItemEntity itemEntity = new ItemEntity(level, player.getX(), player.getY() + 0.5, player.getZ(), recipe.getOutput().copy());
+        itemEntity.setPickUpDelay(0);
+        level.addFreshEntity(itemEntity);
+        player.inventoryMenu.broadcastFullState();
+        if (player instanceof ServerPlayer serverPlayer)
+            NetworkHandler.sendToClientPlayer(new ServerMessageCraft(this.containerId), serverPlayer);
     }
 }

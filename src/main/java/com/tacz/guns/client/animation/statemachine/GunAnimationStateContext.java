@@ -1,5 +1,6 @@
 package com.tacz.guns.client.animation.statemachine;
 
+import com.tacz.guns.util.time.ClientGunTime;
 import com.tacz.guns.api.entity.IMoveDistTracker;
 import com.tacz.guns.api.DefaultAssets;
 import com.tacz.guns.api.TimelessAPI;
@@ -11,6 +12,7 @@ import com.tacz.guns.api.item.ammo.AmmoSourceRegistry;
 import com.tacz.guns.api.item.attachment.AttachmentType;
 import com.tacz.guns.api.item.gun.FireMode;
 import com.tacz.guns.api.util.LuaNbtAccessor;
+import com.tacz.guns.client.gameplay.ClientAmmoCount;
 import com.tacz.guns.client.model.BedrockGunModel;
 import com.tacz.guns.client.model.functional.ShellRender;
 import com.tacz.guns.client.resource.GunDisplayInstance;
@@ -35,6 +37,8 @@ import java.util.function.Function;
 @SuppressWarnings("unused")
 public class GunAnimationStateContext extends ItemAnimationStateContext {
     private ItemStack currentGunItem;
+    // Only local viewmodel contexts may inspect the local inventory; remote stacks have no owner here.
+    private boolean localInventoryOwner;
     private IGun iGun;
     private GunDisplayInstance display;
     private GunData gunData;
@@ -116,7 +120,7 @@ public class GunAnimationStateContext extends ItemAnimationStateContext {
     }
 
     /**
-     * 返回上次射击的 timestamp(系统时间)，单位为毫秒。此值在切枪时会重置为 -1。
+     * 返回上次射击的客户端动画时钟 timestamp，单位为毫秒。此值在切枪时会重置为 -1。
      *
      * @return 上次射击的 timestamp，在切枪时会重置为 -1。
      */
@@ -125,12 +129,12 @@ public class GunAnimationStateContext extends ItemAnimationStateContext {
     }
 
     /**
-     * 获取当前系统时间，单位毫秒。
+     * 获取当前客户端动画时间，单位毫秒；暂停时冻结，不可用于网络时间校验。
      *
-     * @return 当前系统时间
+     * @return 与上次射击 timestamp 同域的当前时间
      */
     public long getCurrentTimestamp() {
-        return System.currentTimeMillis();
+        return ClientGunTime.nowMillis();
     }
 
     /**
@@ -149,10 +153,20 @@ public class GunAnimationStateContext extends ItemAnimationStateContext {
     /**
      * 获取弹匣中的备弹数。
      *
-     * @return 返回弹匣中的备弹数，不计算已在枪管中的弹药。
+     * @return 弹匣或本地背包直读弹数，不计算已在枪管中的弹药。
      */
     public int getAmmoCount() {
-        return processGunData((iGun, gunIndex) -> iGun.getCurrentAmmoCount(currentGunItem)).orElse(0);
+        return processGunData((iGun, gunIndex) -> {
+            LocalPlayer player = Minecraft.getInstance().player;
+            return localInventoryOwner && player != null
+                    ? ClientAmmoCount.magazine(player, currentGunItem, iGun)
+                    : iGun.getCurrentAmmoCount(currentGunItem);
+        }).orElse(0);
+    }
+
+    /** Renderer-only ownership hint; never infer another player's inventory from a matching gun. */
+    public void setLocalInventoryOwner(boolean localInventoryOwner) {
+        this.localInventoryOwner = localInventoryOwner;
     }
 
     /**

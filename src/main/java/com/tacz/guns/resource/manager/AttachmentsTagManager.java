@@ -2,7 +2,6 @@ package com.tacz.guns.resource.manager;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
@@ -54,7 +53,7 @@ public class AttachmentsTagManager extends SimplePreparableReloadListener<Map<Id
         for (Map.Entry<Identifier, List<JsonElement>> entry : pObject.entrySet()) {
             Identifier id = entry.getKey();
 
-            List<String> temp = new ArrayList<>();
+            Set<String> temp = new LinkedHashSet<>();
             for (JsonElement element : entry.getValue()) {
                 try {
                     List<String> data = parseJson(element);
@@ -72,9 +71,9 @@ public class AttachmentsTagManager extends SimplePreparableReloadListener<Map<Id
 
             if (id.getPath().startsWith("allow_attachments/") && id.getPath().length() > 18) {
                 Identifier gunId = id.withPath(id.getPath().substring(18));
-                allow_attachments.computeIfAbsent(gunId, (v) -> Sets.newHashSet()).addAll(temp);
+                allow_attachments.computeIfAbsent(gunId, (v) -> new LinkedHashSet<>()).addAll(temp);
             } else {
-                tags.computeIfAbsent(id, (v) -> Sets.newHashSet()).addAll(temp);
+                tags.computeIfAbsent(id, (v) -> new LinkedHashSet<>()).addAll(temp);
             }
 
             builder.put(entry.getKey(), gson.toJson(temp));

@@ -5,13 +5,9 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
-import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.common.extensions.ICommonPacketListener;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
-import org.apache.logging.log4j.Marker;
-import org.apache.logging.log4j.MarkerManager;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.Objects;
 
 public class ServerMessageSyncBaseTimestamp implements CustomPacketPayload {
     public static final ServerMessageSyncBaseTimestamp INSTANCE = new ServerMessageSyncBaseTimestamp();
@@ -27,10 +23,10 @@ public class ServerMessageSyncBaseTimestamp implements CustomPacketPayload {
         return TYPE;
     }
 
-    private static final Marker MARKER = MarkerManager.getMarker("SYNC_BASE_TIMESTAMP");
-
     public static void handle(ServerMessageSyncBaseTimestamp message, IPayloadContext context) {
-        context.enqueueWork(() -> com.tacz.guns.network.ClientPacketBridge.invoke("onSyncBaseTimestamp", new Class[]{com.tacz.guns.network.message.ServerMessageSyncBaseTimestamp.class}, message));
+        ICommonPacketListener listener = context.listener();
+        context.enqueueWork(() -> com.tacz.guns.network.ClientPacketBridge.invoke("onSyncBaseTimestamp",
+                new Class[]{ServerMessageSyncBaseTimestamp.class, ICommonPacketListener.class}, message, listener));
     }
 
 }

@@ -28,7 +28,7 @@ name: build
 # ---------------------------------------------------------------------------
 
 permissions:
-  contents: read
+  contents: write
 
 on:
   push:
@@ -145,7 +145,70 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Full build
-        run: ./gradlew build --console=plain --stacktrace --no-daemon
+        # `tee` + `set -o pipefail`：日志同时进文件与 Actions 页面，失败时下面那步把尾部
+        # 贴成 annotation —— 本仓读不到 run log（API 返回 EOF），annotation 是唯一通道。
+        run: |
+          set -o pipefail
+          mkdir -p build-reports
+          ./gradlew build --console=plain --stacktrace --no-daemon 2>&1 | tee build-reports/build.log
+
+      - name: Surface Gradle failure
+        if: failure()
+        run: |
+          LOG=build-reports/build.log
+          [ -f "$LOG" ] || exit 0
+          # GitHub 每个 step 只保留 **10 条** error annotation（多出来的被静默丢弃），
+          # 逐行 echo 只会剩下最前面 10 帧栈 —— 所以这里把整段尾部塞进**一条** annotation：
+          # 单条上限 64KB，200 行足够覆盖 "What went wrong" + 第一个 Caused by。
+          # 顺序：先打失败摘要（grep），再打尾部，摘要因此排在前面不被截断。
+          MSG=$(
+            { echo "===== grep: FAILURE / What went wrong / FAILED / error: =====";
+              grep -nE '^(FAILURE:|BUILD FAILED|> Task .* FAILED|\* What went wrong:|error:|e: )|Caused by:' "$LOG" | tail -n 60;
+              echo;
+              echo "===== tail -n 200 =====";
+              tail -n 200 "$LOG";
+            } | sed -e 's/%/%25/g' -e 's/\r/%0D/g' | tr '\n' '\001'
+          )
+          # 换行用 %0A 转义、把换行符(用 \001 暂存)换回来；再按字节截到 60KB 以内
+          MSG="${MSG//$'\001'/%0A}"
+          MSG="${MSG: -60000}"
+          echo "::error::${MSG}"
+
+      - name: Upload build log
+        # artifact 也下载不动（沙箱到 *.blob.core.windows.net 返回 EOF），留着给浏览器侧的
+        # 人用；真正的回读通道是下面那步 ci-log 回推。
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log-26.2-${{ github.sha }}
+          path: build-reports/build.log
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Push build log back via contents API
+        # 与 compile-check.yml 同一通道：git 里的 build-reports/build.log 是本仓唯一可回读的
+        # 构建输出（logs API / artifact 下载都 EOF）。只在 arena/** 的 push 上回推，
+        # 长期分支不被污染；paths-ignore build-reports/** 保证回推 commit 不再触发本流程。
+        if: always() && github.event_name == 'push' && startsWith(github.ref_name, 'arena/') && hashFiles('build-reports/build.log') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          LOG=build-reports/build.log
+          LINES=$(wc -l < "$LOG")
+          if [ "$LINES" -gt 1000 ]; then
+            { head -n 200 "$LOG"; echo "...[truncated ${LINES} lines total]..."; tail -n 800 "$LOG"; } > /tmp/log-trimmed
+            mv /tmp/log-trimmed "$LOG"
+          fi
+          echo "" >> "$LOG"
+          echo "== job status: ${{ job.status }} ==" >> "$LOG"
+          BRANCH="${{ github.ref_name }}"
+          SHA=$(gh api "repos/${{ github.repository }}/contents/$LOG?ref=$BRANCH" --jq .sha 2>/dev/null || true)
+          ARGS=(-X PUT "repos/${{ github.repository }}/contents/$LOG"
+                -f message="ci-log: build result (${{ job.status }}) for ${{ github.sha }}"
+                -f branch="$BRANCH"
+                -f content="$(base64 -w0 "$LOG")")
+          if [ -n "$SHA" ]; then ARGS+=(-f sha="$SHA"); fi
+          gh api "${ARGS[@]}" --jq .commit.sha
 
       - name: Upload jars
         uses: actions/upload-artifact@v4

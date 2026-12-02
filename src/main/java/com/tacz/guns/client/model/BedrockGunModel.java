@@ -9,6 +9,7 @@ import com.tacz.guns.api.client.animation.ObjectAnimationChannel;
 import com.tacz.guns.api.item.IAttachment;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.attachment.AttachmentType;
+import com.tacz.guns.client.gameplay.ClientAmmoCount;
 import com.tacz.guns.client.model.bedrock.BedrockPart;
 import com.tacz.guns.client.model.bedrock.ModelRendererWrapper;
 import com.tacz.guns.client.model.functional.*;
@@ -17,6 +18,8 @@ import com.tacz.guns.client.render.scope.ScopeBodyRenderTypes;
 import com.tacz.guns.client.resource.pojo.display.gun.TextShow;
 import com.tacz.guns.client.resource.pojo.model.BedrockModelPOJO;
 import com.tacz.guns.client.resource.pojo.model.BedrockVersion;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
@@ -59,6 +62,7 @@ public class BedrockGunModel extends BedrockAnimatedModel {
 
     private boolean renderHand = true;
     private boolean renderMount;
+    private boolean localViewmodel;
     private ItemStack currentGunItem;
     private int currentExtendMagLevel = 0;
 
@@ -77,9 +81,9 @@ public class BedrockGunModel extends BedrockAnimatedModel {
         // 枪管内的子弹，用于闭膛待机枪械
         this.setFunctionalRenderer(BULLET_IN_BARREL, bedrockPart -> ammoHiddenRender(bedrockPart, iGun -> iGun.hasBulletInBarrel(currentGunItem)));
         // 弹匣内子弹
-        this.setFunctionalRenderer(BULLET_IN_MAG, bedrockPart -> ammoHiddenRender(bedrockPart, iGun -> iGun.getCurrentAmmoCount(currentGunItem) > 0));
+        this.setFunctionalRenderer(BULLET_IN_MAG, bedrockPart -> ammoHiddenRender(bedrockPart, iGun -> currentMagazine(iGun) > 0));
         // 机枪弹链
-        this.setFunctionalRenderer(BULLET_CHAIN, bedrockPart -> ammoHiddenRender(bedrockPart, iGun -> iGun.getCurrentAmmoCount(currentGunItem) > 0));
+        this.setFunctionalRenderer(BULLET_CHAIN, bedrockPart -> ammoHiddenRender(bedrockPart, iGun -> currentMagazine(iGun) > 0));
         // 有通用瞄具时显示，用于放瞄具的导轨（如 AKM 的导轨）
         this.setFunctionalRenderer(MOUNT, bedrockPart -> scopeHiddenRender(bedrockPart, scopeItem -> scopeItem != null && !scopeItem.isEmpty() && renderMount));
         // 无瞄具时可见，通常用于 M4 上
@@ -311,6 +315,7 @@ public class BedrockGunModel extends BedrockAnimatedModel {
         if (!prepareRenderState(gunItem)) {
             return;
         }
+        localViewmodel = transformType != null && transformType.firstPerson();
         if (laserBeamPaths != null) {
             BeamRenderer.renderLaserBeam(gunItem, poseStack, transformType, laserBeamPaths, collector);
         }
@@ -336,6 +341,14 @@ public class BedrockGunModel extends BedrockAnimatedModel {
         super.submit(poseStack, transformType, collector, bodyType, light, overlay);
     }
 
+
+    private int currentMagazine(IGun gun) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        // Third-person/world models do not identify their owner; never use the viewer's inventory there.
+        return localViewmodel && player != null
+                ? ClientAmmoCount.magazine(player, currentGunItem, gun)
+                : gun.getCurrentAmmoCount(currentGunItem);
+    }
 
     @Nullable
     private IFunctionalRenderer ammoHiddenRender(BedrockPart bedrockPart, Predicate<IGun> predicate) {

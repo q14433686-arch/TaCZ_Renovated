@@ -12,6 +12,7 @@ public final class GunSoundPreload {
             SoundManager.SILENCE_SOUND,
             SoundManager.SILENCE_3P_SOUND,
             SoundManager.DRY_FIRE_SOUND,
+            SoundManager.UNLOAD_SOUND,
             SoundManager.RELOAD_EMPTY_SOUND,
             SoundManager.RELOAD_TACTICAL_SOUND,
             SoundManager.INSPECT_EMPTY_SOUND,

@@ -1,0 +1,1 @@
+package net.minecraft.world.phys; public class Vec3 { public Vec3(double x,double y,double z){} public Vec3 xRot(float a){return this;} public Vec3 yRot(float a){return this;} public Vec3 normalize(){return this;} public Vec3 scale(double a){return this;} public Vec3 subtract(Vec3 v){return this;} public double length(){return 0;} public double dot(Vec3 v){return 0;} }

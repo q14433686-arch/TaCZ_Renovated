@@ -1,12 +1,13 @@
 # 移植状态
 
 目标版本：Minecraft **26.2** + NeoForge **26.2.0.64**（release）。
-当前源码版本：**1.1.8+neoforge.26.2.R3-hotfix4**（未发布）。
-状态：**R3-hotfix 已发布（2026-09-09）；R3 / R2 / R1 / R1-hotfix 亦已发布。** 本页按工作包
+当前源码版本：**1.2.0+neoforge.26.2.R1**（未发布）。
+状态：**R3-hotfix4 已发布（2026-10-27）；R3-hotfix / R3 / R2 / R1 / R1-hotfix 亦已发布。**
+1.2.0 R1 目前**只有 CI 编译/门禁结论，没有任何实机、专服、联机或 GPU 验证**。本页按工作包
 记录历史矩阵；发布封口的验证状态以 CHANGELOG / docs/records 为准，本文未把
 未跑项标为 PASS。
 
-> 最后更新：2026-10-27。本文只记录诚实状态；README 不作为逐包进度日志。
+> 最后更新：2026-10-27（1.2.0 全量移植）。本文只记录诚实状态；README 不作为逐包进度日志。
 
 ## 26.2 工作包
 
@@ -19,6 +20,7 @@
 | WP-262-4 可选兼容 | 26.2 坐标重钉、Carry On 2.11、FPM/NEA dormant bridge、Punchy 让出 mixin、矩阵文档 | `COMPATIBILITY.md` 全部游戏内项目 |
 | WP-262-LR | 26.1.2 R1 的 109 Java LR 层、资源、四处接线；粒子/药效/mixin/item-model 对齐 26.2 | LR 单机、专服、多人、内容包专项 |
 | WP-262-5 发布准备 | README/CHANGELOG/LICENSES/状态文档 | **发布 jar 与源码包被上述构建/实测闸门阻塞** |
+| WP-262-6 1.2.0 移植 | 供体 1.2.0 全量语义（枪包覆盖层/分片同步、弹药源与卸弹、变体与适配器、OEM、计时、默认包）+ 30 组离线夹具 | 1.2.0 R1 的 clean build、L0–L4、GL/Iris/联机、默认包实机 |
 
 基础证据：`docs/investigations/WP262_0_EVIDENCE.md` 至 `docs/investigations/WP262_5_EVIDENCE.md`。LR 前滚证据：
 `docs/records/LR_R1_SYNC_26_2_20260822.md`。
@@ -34,7 +36,15 @@
 
 ## 版本基线
 
-- **26.2 R3-hotfix4（当前工作树，未发布）**：R3-hotfix3 + 方块与标靶修复（工作台掉落交回
+- **26.2 1.2.0 R1（当前工作树，未发布，2026-10-27）**：全量移植姊妹 Fabric 26.2 线的
+  1.2.0（供体 `1b4af9f`→`67c05f32`，成品 `1.2.0+fabric.26.2.R1`）。Mod 自身版本由
+  `1.1.8` 升到 `1.2.0`；枪包 `dependencies.tacz` 自此按 1.2.0 比较，并按 MC 版本分层。
+  实际改动量（相对 R3-hotfix4）：Java 161 文件 +7,385/−1,112、resources 140 文件
+  +2,683/−172、默认枪包 3,322→4,184 文件、测试夹具 30 组。**NeoForge 26.2 的库存层
+  与 GUI 层做了再适配**（`ResourceHandler`/`VanillaContainerWrapper`/`Transaction`、
+  `GuiGraphicsExtractor`），不是照搬供体的 1.21.11 写法。逐项对照、保留/不搬清单与未测
+  矩阵见 `docs/records/SISTER_120_PORT_262_20261027.md`。
+- **26.2 R3-hotfix4（2026-10-27 发布）**：R3-hotfix3 + 方块与标靶修复（工作台掉落交回
   战利品表并修正 B 型创造模式判据、雕像持枪改由 `preRemoveSideEffects` 掉落、标靶主人改用
   `ResolvableProfile` + 异步 `PlayerSkinRenderCache`），同步自本仓库 1.21.11 线 `c3dd078`；
   编译门待 CI 回写、实机未验，见 `docs/records/SISTER_SYNC_262_20261027.md`。

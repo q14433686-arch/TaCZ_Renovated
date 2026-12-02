@@ -1,0 +1,3 @@
+# 1.2 ammo behavior regression harness
+
+The production common configuration, block list resolver, direct-hit destruction handler and entity hit-selection code are compiled with small game/NeoForge stubs. Tests cover config migration, block IDs registered after config loading, live tag changes, hardness/switch/no-drop rules, ignored teammate ordering and piercing candidate selection, selectable pig versus an unregistered type, and Ender Dragon parts. The stubs do not exercise real registries, collision geometry, server config events, explosions or Minecraft networking. A real client/dedicated-server GameTest is still necessary.

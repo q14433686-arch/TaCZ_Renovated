@@ -1,5 +1,7 @@
 package com.tacz.guns.mixin.client;
 
+import cn.sh1rocu.tacz.compat.meshloader.render.PolyMeshGpuRenderer;
+import com.tacz.guns.util.time.ClientGunTime;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -34,6 +36,10 @@ public class ItemInHandRendererMixin implements KeepingItemRenderer {
     private ItemStack mainHandItem;
     @Unique
     private ItemStack tacz$KeepItem;
+    // The keep marker can expire before vanilla replaces mainHandItem. Retain the
+    // installed reference separately so teardown can clear that last stale frame.
+    @Unique
+    private ItemStack tacz$InstalledKeepItem;
     @Unique
     private long tacz$KeepTimeMs;
     @Unique
@@ -193,7 +199,7 @@ public class ItemInHandRendererMixin implements KeepingItemRenderer {
         // 「接管不会用一个静止视模顶掉正在播放的动画」由调用点保证：
         // LocalPlayerDraw#doPutAway 只在 AnimateGeoItemRenderer#hasInitializedStateMachine
         // 成立（旧枪确实一直在被渲染、INPUT_PUT_AWAY 确实已触发）时才调 keep。
-        long now = System.currentTimeMillis();
+        long now = ClientGunTime.nowMillis();
         boolean sameKeptItem = tacz$KeepItem != null
                 && ItemStack.isSameItemSameComponents(tacz$KeepItem, itemStack);
         if (sameKeptItem && now + timeMs <= tacz$KeepTimestamp + tacz$KeepTimeMs) {
@@ -202,16 +208,33 @@ public class ItemInHandRendererMixin implements KeepingItemRenderer {
         this.tacz$KeepTimeMs = timeMs;
         this.tacz$KeepTimestamp = now;
         this.tacz$KeepItem = itemStack;
+        this.tacz$InstalledKeepItem = itemStack;
         this.mainHandItem = itemStack;
     }
 
     @Override
+    public void clearKeptItem() {
+        // The keep window may already have expired while vanilla still references the
+        // stack we installed. Do not clear a different item that vanilla installed later.
+        if (tacz$InstalledKeepItem != null && mainHandItem == tacz$InstalledKeepItem) {
+            mainHandItem = ItemStack.EMPTY;
+        }
+        tacz$KeepItem = null;
+        tacz$InstalledKeepItem = null;
+        tacz$KeepTimeMs = 0;
+        tacz$KeepTimestamp = 0;
+    }
+
+    @Override
     public ItemStack getCurrentItem() {
+        if (tacz$InstalledKeepItem != null && mainHandItem != tacz$InstalledKeepItem) {
+            tacz$InstalledKeepItem = null;
+        }
         if (Minecraft.getInstance().player == null) {
             return mainHandItem;
         }
         if (tacz$KeepItem != null) {
-            long time = System.currentTimeMillis() - tacz$KeepTimestamp;
+            long time = ClientGunTime.nowMillis() - tacz$KeepTimestamp;
             if (time < tacz$KeepTimeMs) {
                 return tacz$KeepItem;
             } else {

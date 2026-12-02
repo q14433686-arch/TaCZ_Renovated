@@ -1,0 +1,1 @@
+package net.minecraft.util; public class Mth { public static float clamp(float v,float a,float b){return Math.max(a,Math.min(v,b));} public static float lerp(float t,float a,float b){return a+t*(b-a);} }

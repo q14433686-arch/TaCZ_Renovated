@@ -1,19 +1,16 @@
 package com.tacz.guns.resource;
 
-import com.google.gson.JsonIOException;
-import com.google.gson.JsonSyntaxException;
+import com.google.gson.JsonParseException;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.api.resource.ResourceManager;
 import com.tacz.guns.config.PreLoadConfig;
 import com.tacz.guns.util.GetJarResources;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.packs.FilePackResources;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackSelectionConfig;
 import net.minecraft.server.packs.PackType;
-import net.minecraft.server.packs.PathPackResources;
 import net.minecraft.server.packs.metadata.pack.PackFormat;
 import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 import net.minecraft.server.packs.repository.Pack;
@@ -26,135 +23,182 @@ import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforgespi.language.IModInfo;
 import net.neoforged.neoforgespi.locating.IModFile;
-import org.apache.maven.artifact.versioning.ArtifactVersion;
-import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
-import org.apache.maven.artifact.versioning.InvalidVersionSpecificationException;
-import org.apache.maven.artifact.versioning.VersionRange;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Marker;
 import org.slf4j.MarkerFactory;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
-import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
-/**
- * 26.1.2 pack APIs from Fabric semantics; loader paths/version from NeoForge 26.1.
- * Evidence: PathPackResources.PathResourcesSupplier(Path)#openPrimary(PackLocationInfo) ①
- * FilePackResources.FileResourcesSupplier ①
- * PackMetadataSection(Component, InclusiveRange&lt;PackFormat&gt;) ①
- * WorldVersion#packVersion(PackType) ①
- * Pack.readMetaAndCreate(PackLocationInfo, ResourcesSupplier, PackType, PackSelectionConfig) ①
- * FMLPaths.GAMEDIR ② loader-11.0.15
- */
+/** Discovers external gun packs separately for the client and server repositories. */
 public enum GunPackLoader implements RepositorySource {
     INSTANCE;
     private static final Marker MARKER = MarkerFactory.getMarker("GunPackFinder");
     private boolean firstLoad = true;
+    private volatile List<String> serverWarnings = List.of();
+    private volatile List<String> clientWarnings = List.of();
 
     @Override
-    public void loadPacks(Consumer<Pack> pOnLoad) {
-        // This path is taken when a repository calls loadPacks on us as a
-        // RepositorySource.  We cannot know the PackType here, so we default
-        // to SERVER_DATA (what the RecipeManager needs).  The per-type entry
-        // point loadPacksForType is preferred and is used by the
-        // AddPackFindersEvent handler in CommonRegistry.
-        loadPacksForType(pOnLoad, PackType.SERVER_DATA);
+    public void loadPacks(Consumer<Pack> output) {
+        // The actual NeoForge registration captures its PackType in CommonRegistry.
+        loadPacksForType(output, PackType.SERVER_DATA);
     }
 
-    /**
-     * Entry point that knows which PackType the caller needs.
-     * Used by the AddPackFindersEvent handler which captures
-     * event.getPackType() in a closure instead of relying on a
-     * mutable singleton field that can be overwritten by a later
-     * event firing for the other PackType.
-     */
-    public void loadPacksForType(Consumer<Pack> pOnLoad, PackType packType) {
-        Pack extensionsPack = discoverExtensions(packType);
-        if (extensionsPack != null) {
-            pOnLoad.accept(extensionsPack);
-        }
+    public void loadPacksForType(Consumer<Pack> output, PackType type) {
+        Pack pack = discoverExtensions(type);
+        if (pack != null) output.accept(pack);
     }
 
-    private Pack discoverExtensions(PackType packType) {
-        GunMod.LOGGER.info(MARKER, "discoverExtensions called with packType={}, firstLoad={}", packType, firstLoad);
-        Path resourcePacksPath = FMLPaths.GAMEDIR.get().resolve("tacz");
-        File folder = resourcePacksPath.toFile();
-        if (!folder.isDirectory()) {
-            try {
-                Files.createDirectories(folder.toPath());
-            } catch (Exception e) {
-                GunMod.LOGGER.warn(MARKER, "Failed to init tacz resource directory...", e);
-                return null;
+    public List<String> getPacksNeedingConversion(PackType type) {
+        return type == PackType.SERVER_DATA ? serverWarnings : clientWarnings;
+    }
+
+    static boolean needsConversion(@Nullable String required, String minecraft, List<String> overlays) {
+        return required != null && !GunPackVersionPredicate.matches(required, minecraft) && overlays.isEmpty();
+    }
+
+    private synchronized void prepareDirectory(Path root) throws IOException {
+        Files.createDirectories(root);
+        if (firstLoad && !PreLoadConfig.override.get()) {
+            for (ResourceManager.ExtraEntry entry : ResourceManager.EXTRA_ENTRIES) {
+                GetJarResources.copyModDirectory(entry.modMainClass(), entry.srcPath(), root, entry.extraDirName());
             }
         }
+        firstLoad = false;
+    }
 
-        if (firstLoad) {
-            if (!PreLoadConfig.override.get()) {
-                for (ResourceManager.ExtraEntry entry : ResourceManager.EXTRA_ENTRIES) {
-                    GetJarResources.copyModDirectory(entry.modMainClass(), entry.srcPath(), resourcePacksPath, entry.extraDirName());
-                }
-            }
-            firstLoad = false;
-        }
-
-        GunMod.LOGGER.info(MARKER, "Start scanning for gun packs in {}", resourcePacksPath);
-        List<GunPack> gunPacks = scanExtensions(resourcePacksPath);
-        GunMod.LOGGER.info(MARKER, "Found {} possible gunpack(s) and added them to resource set.", gunPacks.size());
-        List<PackResources> extensionPacks = new ArrayList<>();
-
-        for (GunPack gunPack : gunPacks) {
-            PackResources packResources;
-            if (Files.isDirectory(gunPack.path)) {
-                packResources = new PathPackResources.PathResourcesSupplier(gunPack.path)
-                        .openPrimary(new PackLocationInfo(gunPack.name, Component.literal(gunPack.name), PackSource.BUILT_IN, Optional.empty()));
-            } else {
-                packResources = new FilePackResources.FileResourcesSupplier(gunPack.path)
-                        .openPrimary(new PackLocationInfo(gunPack.name, Component.literal(gunPack.name), PackSource.BUILT_IN, Optional.empty()));
-            }
-            extensionPacks.add(packResources);
-        }
-
-        PackFormat format = SharedConstants.getCurrentVersion().packVersion(packType);
-        PackLocationInfo location = new PackLocationInfo("tacz_resources", Component.literal("TACZ Resources"), PackSource.BUILT_IN, Optional.empty());
-        PackMetadataSection meta = new PackMetadataSection(
-                Component.translatable("tacz.resources.modresources"),
-                new InclusiveRange<>(format));
-        DelegatingPackResources pack = new DelegatingPackResources("tacz_resources", false, meta, extensionPacks) {
-            public IoSupplier<InputStream> getRootResource(String... paths) {
-                if (paths.length == 1 && paths[0].equals("pack.png")) {
-                    Path logoPath = getModIcon("tacz");
-                    if (logoPath != null) {
-                        return IoSupplier.create(logoPath);
+    private Pack discoverExtensions(PackType type) {
+        Path root = FMLPaths.GAMEDIR.get().resolve("tacz");
+        List<GunPack> packs = new ArrayList<>();
+        List<String> warnings = new ArrayList<>();
+        String minecraft = SharedConstants.getCurrentVersion().name();
+        try {
+            prepareDirectory(root);
+            try (var paths = Files.list(root)) {
+                // A stable order is important when two independent packs define the same ID.
+                for (Path path : paths.sorted().toList()) {
+                    if (!Files.isDirectory(path) && !path.toString().endsWith(".zip")) continue;
+                    try {
+                        PackMeta meta = readMeta(path);
+                        if (meta == null || meta.getName() == null || meta.getName().isBlank()) {
+                            throw new IllegalArgumentException("Missing namespace");
+                        }
+                        if (!dependenciesMatch(meta.getDependencies(), true)) {
+                            GunMod.LOGGER.warn(MARKER, "Skipping gun pack {}: mod dependency mismatch", path.getFileName());
+                            continue;
+                        }
+                        String requiredMc = meta.getDependencies() == null ? null : meta.getDependencies().get("minecraft");
+                        List<String> overlays = GunPackOverlayResolver.resolve(meta, minecraft);
+                        if (requiredMc != null && !GunPackVersionPredicate.matches(requiredMc, minecraft)) {
+                            GunMod.LOGGER.warn(MARKER, "Gun pack {} declares Minecraft {} (running {}); trying its base and matching overlays",
+                                    path.getFileName(), requiredMc, minecraft);
+                        }
+                        if (needsConversion(requiredMc, minecraft, overlays)) warnings.add(path.getFileName().toString());
+                        packs.add(new GunPack(path, meta.getName(), overlays));
+                    } catch (IOException | JsonParseException | IllegalArgumentException e) {
+                        GunMod.LOGGER.warn(MARKER, "Skipping invalid gun pack {}: {}", path, e.toString());
                     }
                 }
-                return null;
             }
-        };
-        Pack.ResourcesSupplier resourcesSupplier = new Pack.ResourcesSupplier() {
-            @Override
-            public PackResources openPrimary(PackLocationInfo locationInfo) {
-                return pack;
+        } catch (IOException e) {
+            GunMod.LOGGER.error(MARKER, "Failed to scan gun packs at {}", root, e);
+            return null;
+        }
+        if (type == PackType.SERVER_DATA) serverWarnings = List.copyOf(warnings);
+        else clientWarnings = List.copyOf(warnings);
+        GunMod.LOGGER.info(MARKER, "Found {} possible gun pack(s) in {}", packs.size(), root);
+        PackFormat format = SharedConstants.getCurrentVersion().packVersion(type);
+        PackLocationInfo location = new PackLocationInfo("tacz_resources", Component.literal("TACZ Resources"), PackSource.BUILT_IN, Optional.empty());
+        PackMetadataSection meta = new PackMetadataSection(Component.translatable("tacz.resources.modresources"), new InclusiveRange<>(format));
+        return Pack.readMetaAndCreate(location, supplier(meta, packs), type, new PackSelectionConfig(true, Pack.Position.BOTTOM, false));
+    }
+
+    /** Metadata probes must not close the independent ZIP mounts used by full resources. */
+    static Pack.ResourcesSupplier supplier(PackMetadataSection meta, List<GunPack> packs) {
+        List<GunPack> snapshot = List.copyOf(packs);
+        return new Pack.ResourcesSupplier() {
+            private DelegatingPackResources resources(PackLocationInfo info, List<List<PackResources>> layers) {
+                return new DelegatingPackResources(info.id(), meta, layers) {
+                    @Override public IoSupplier<InputStream> getRootResource(String... paths) {
+                        if (paths.length == 1 && "pack.png".equals(paths[0])) {
+                            Path icon = getModIcon(GunMod.MOD_ID);
+                            if (icon != null) return IoSupplier.create(icon);
+                        }
+                        return null;
+                    }
+                };
             }
 
-            @Override
-            public PackResources openFull(PackLocationInfo locationInfo, Pack.Metadata metadata) {
-                return openPrimary(locationInfo);
+            @Override public PackResources openPrimary(PackLocationInfo info) {
+                return resources(info, List.of());
+            }
+
+            @Override public PackResources openFull(PackLocationInfo info, Pack.Metadata metadata) {
+                List<List<PackResources>> layers = new ArrayList<>();
+                try {
+                    for (GunPack pack : snapshot) {
+                        try {
+                            layers.add(GunPackOverlayResolver.open(pack.path(), pack.name(), pack.overlays()));
+                        } catch (IOException | RuntimeException e) {
+                            GunMod.LOGGER.warn(MARKER, "Skipping unreadable gun pack {}: {}", pack.path(), e.toString());
+                        }
+                    }
+                    return resources(info, layers);
+                } catch (RuntimeException | Error e) {
+                    layers.forEach(pack -> pack.forEach(PackResources::close));
+                    throw e;
+                }
             }
         };
-        return Pack.readMetaAndCreate(location, resourcesSupplier, packType, new PackSelectionConfig(true, Pack.Position.BOTTOM, false));
+    }
+
+    static PackMeta readMeta(Path path) throws IOException {
+        if (Files.isDirectory(path)) {
+            try (var reader = Files.newBufferedReader(path.resolve("gunpack.meta.json"), StandardCharsets.UTF_8)) {
+                return CommonAssetsManager.GSON.fromJson(reader, PackMeta.class);
+            }
+        }
+        try (var zip = new ZipFile(path.toFile())) {
+            var entry = zip.getEntry("gunpack.meta.json");
+            if (entry == null) throw new IOException("No gunpack.meta.json at archive root");
+            try (var reader = new InputStreamReader(zip.getInputStream(entry), StandardCharsets.UTF_8)) {
+                return CommonAssetsManager.GSON.fromJson(reader, PackMeta.class);
+            }
+        }
+    }
+
+    /** The new metadata's Minecraft constraint is advisory; mod dependencies remain mandatory. */
+    static boolean dependenciesMatch(@Nullable Map<String, String> dependencies, boolean advisoryMinecraft) {
+        if (dependencies == null) return true;
+        for (var dependency : dependencies.entrySet()) {
+            if (advisoryMinecraft && "minecraft".equals(dependency.getKey())) continue;
+            if (!modVersionMatch(dependency.getKey(), dependency.getValue())) return false;
+        }
+        return true;
+    }
+
+    static boolean modVersionMatch(String modId, String range) {
+        String actual;
+        if ("minecraft".equals(modId)) {
+            actual = SharedConstants.getCurrentVersion().name();
+        } else if ("lrtactical".equals(modId)) {
+            // Preserve this branch's existing version for its bundled integration, not TaCZ's version.
+            actual = "0.3.0";
+        } else {
+            actual = ModList.get().getModContainerById(modId)
+                    .map(mod -> mod.getModInfo().getVersion().toString()).orElse(null);
+        }
+        return actual != null && GunPackVersionPredicate.matches(range, actual);
     }
 
     public static @Nullable Path getModIcon(String modId) {
@@ -164,127 +208,16 @@ public enum GunPackLoader implements RepositorySource {
             IModFile file = mod.getOwningFile().getFile();
             if (file != null) {
                 Path logoPath = file.getFilePath().resolve("icon.png");
-                if (Files.exists(logoPath)) {
-                    return logoPath;
-                }
+                if (Files.exists(logoPath)) return logoPath;
             }
         }
         return null;
     }
 
-    private static GunPack fromDirPath(Path path) throws IOException {
-        Path packInfoFilePath = path.resolve("gunpack.meta.json");
-        try (InputStream stream = Files.newInputStream(packInfoFilePath)) {
-            PackMeta info = CommonAssetsManager.GSON.fromJson(new InputStreamReader(stream, StandardCharsets.UTF_8), PackMeta.class);
-            if (info == null) {
-                GunMod.LOGGER.warn(MARKER, "Failed to read info json: {}", packInfoFilePath.getFileName());
-                return null;
-            }
-            if (info.getDependencies() != null && !modVersionAllMatch(info)) {
-                GunMod.LOGGER.warn(MARKER, "Mod version mismatch: {}", packInfoFilePath.getFileName());
-                return null;
-            }
-            return new GunPack(path, info.getName());
-        } catch (IOException | JsonSyntaxException | JsonIOException | InvalidVersionSpecificationException exception) {
-            GunMod.LOGGER.warn(MARKER, "Failed to read info json: {}", packInfoFilePath.getFileName());
-            GunMod.LOGGER.warn(exception.getMessage());
+    public record GunPack(Path path, String name, List<String> overlays) {
+        public GunPack {
+            overlays = List.copyOf(overlays);
         }
-        return null;
-    }
-
-    private static GunPack fromZipPath(Path path) {
-        try (ZipFile zipFile = new ZipFile(path.toFile())) {
-            ZipEntry extDescriptorEntry = zipFile.getEntry("gunpack.meta.json");
-            if (extDescriptorEntry == null) {
-                GunMod.LOGGER.error(MARKER, "Failed to load extension from ZIP {}. Error: {}", path.getFileName(), "No gunpack.meta.json found");
-                return null;
-            }
-            try (InputStream stream = zipFile.getInputStream(extDescriptorEntry)) {
-                PackMeta info = CommonAssetsManager.GSON.fromJson(new InputStreamReader(stream, StandardCharsets.UTF_8), PackMeta.class);
-                if (info == null) {
-                    GunMod.LOGGER.warn(MARKER, "Failed to read info json: {}", path.getFileName());
-                    return null;
-                }
-                if (info.getDependencies() != null && !modVersionAllMatch(info)) {
-                    GunMod.LOGGER.warn(MARKER, "Mod version mismatch: {}", path.getFileName());
-                    return null;
-                }
-                return new GunPack(path, info.getName());
-            } catch (IOException | JsonSyntaxException | JsonIOException | InvalidVersionSpecificationException e) {
-                GunMod.LOGGER.error(MARKER, "Failed to load extension from ZIP {}. Error: {}", path.getFileName(), e);
-                return null;
-            }
-        } catch (IOException e) {
-            GunMod.LOGGER.error(MARKER, "Failed to load extension from ZIP {}. Error: {}", path.getFileName(), e);
-            return null;
-        }
-    }
-
-    private static List<GunPack> scanExtensions(Path extensionsPath) {
-        List<GunPack> gunPacks = new ArrayList<>();
-        try (DirectoryStream<Path> stream = Files.newDirectoryStream(extensionsPath)) {
-            for (Path entry : stream) {
-                GunPack gunPack = null;
-                if (Files.isDirectory(entry)) {
-                    gunPack = fromDirPath(entry);
-                } else if (entry.toString().endsWith(".zip")) {
-                    gunPack = fromZipPath(entry);
-                }
-                if (gunPack != null) {
-                    GunMod.LOGGER.info(MARKER, "- {}, Main namespace: {}", gunPack.path.getFileName(), gunPack.name);
-                    gunPacks.add(gunPack);
-                }
-            }
-        } catch (IOException e) {
-            GunMod.LOGGER.error(MARKER, "Failed to scan extensions from {}. Error: {}", extensionsPath, e);
-        }
-        return gunPacks;
-    }
-
-    private static boolean modVersionAllMatch(PackMeta info) throws InvalidVersionSpecificationException {
-        HashMap<String, String> dependencies = info.getDependencies();
-        for (String modId : dependencies.keySet()) {
-            if (!modVersionMatch(modId, dependencies.get(modId))) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    /**
-     * Charter 7.4: gun packs check {@code >=1.1.8}. Mod version uses {@code +} build metadata.
-     * Strip {@code +...} before Maven compare so {@code 1.1.8+neoforge...} still satisfies {@code >=1.1.8}.
-     */
-    static boolean modVersionMatch(String modId, String version) throws InvalidVersionSpecificationException {
-        VersionRange versionRange = parseGunPackRange(version);
-        if ("lrtactical".equals(modId)) {
-            return versionRange.containsVersion(new DefaultArtifactVersion("0.3.0"));
-        }
-        return ModList.get().getModContainerById(modId).map(mod -> {
-            ArtifactVersion modVersion = stripBuildMetadata(mod.getModInfo().getVersion());
-            return versionRange.containsVersion(modVersion);
-        }).orElse(false);
-    }
-
-    static VersionRange parseGunPackRange(String spec) throws InvalidVersionSpecificationException {
-        String trimmed = spec.trim();
-        if (trimmed.startsWith(">=")) {
-            trimmed = "[" + trimmed.substring(2).trim() + ",)";
-        } else if (trimmed.startsWith(">")) {
-            trimmed = "(" + trimmed.substring(1).trim() + ",)";
-        }
-        return VersionRange.createFromVersionSpec(trimmed);
-    }
-
-    static ArtifactVersion stripBuildMetadata(ArtifactVersion version) {
-        String raw = version.toString();
-        int plus = raw.indexOf('+');
-        if (plus >= 0) {
-            return new DefaultArtifactVersion(raw.substring(0, plus));
-        }
-        return version;
-    }
-
-    public record GunPack(Path path, String name) {
+        public GunPack(Path path, String name) { this(path, name, List.of()); }
     }
 }

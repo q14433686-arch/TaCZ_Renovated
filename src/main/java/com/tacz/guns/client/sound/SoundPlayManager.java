@@ -140,6 +140,13 @@ public class SoundPlayManager {
         }
     }
 
+    public static void playUnloadSound(LivingEntity entity, Identifier gunId, Identifier displayId) {
+        Identifier sound = TimelessAPI.getGunDisplay(displayId, gunId)
+                .map(display -> display.getSounds(SoundManager.UNLOAD_SOUND))
+                .orElse(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "attachments/attachment_general_uninstall"));
+        playClientSound(entity, sound, 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+    }
+
     public static void playInspectSound(LivingEntity entity, GunDisplayInstance display, boolean noAmmo) {
         if (noAmmo) {
             tmpSoundInstance = playClientSound(entity, display.getSounds(SoundManager.INSPECT_EMPTY_SOUND), 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
