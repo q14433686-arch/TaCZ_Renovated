@@ -58,8 +58,12 @@ local function finishReload(api, is_tactical)
         api:putAmmoInMagazine(needAmmoCount)
     end
     if not is_tactical then
-        -- 开膛待击枪械不需要向枪膛内上弹，跳过
-        if api:getBoltByInt() ~= 3 then
+        -- 开膛待击枪械不需要向枪膛内上弹；枪膛里已经有弹时也不能再从弹匣里
+        -- 扣一枚（stale 空仓换弹的收尾会重复走到这里，扣了就白丢一发）。
+        -- 与本线 Java 默认路径 defaultReloadFinishing 的
+        -- `!isTactical && !api.hasAmmoInBarrel() && (MANUAL_ACTION || CLOSED_BOLT)`
+        -- 以及姊妹 746d 线的脚本判定保持一致。
+        if not api:hasAmmoInBarrel() and api:getBoltByInt() ~= 3 then
             local i = api:removeAmmoFromMagazine(1);
             if i ~= 0 then
                 api:setAmmoInBarrel(true)
