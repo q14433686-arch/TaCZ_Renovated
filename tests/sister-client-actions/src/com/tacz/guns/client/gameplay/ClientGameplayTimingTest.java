@@ -528,10 +528,12 @@ public final class ClientGameplayTimingTest {
             if (amount <= 0 || item.isEmpty() || !net.neoforged.neoforge.transfer.item.ItemResource.of(item).equals(resource)) {
                 return 0;
             }
-            // 替身直接在槽位上扣数（与原 stub 的可观察行为一致，测试按 loose.count 断言）；
-            // 生产侧只依赖返回值，不依赖这里的对象身份。
+            // 真实语义：变更只在 transaction 提交时生效。hasAmmo 的探测事务从不提交，
+            // 所以「查出有散弹」这件事本身绝不能扣掉散弹。
             int extracted = Math.min(amount, item.getCount());
-            item.count -= extracted;
+            ItemStack remainder = extracted >= item.getCount()
+                    ? ItemStack.EMPTY : item.copyWithCount(item.getCount() - extracted);
+            transaction.stage(() -> items[slot] = remainder);
             return extracted;
         }
         @Override public int insert(int slot, net.neoforged.neoforge.transfer.item.ItemResource resource,

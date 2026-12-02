@@ -8,8 +8,10 @@ public class LocalPlayer extends net.minecraft.world.entity.player.Player implem
     public IGunOperator operator;
     public LocalPlayerDataHolder data;
     public boolean dead; public int unloadCalls, reloadCalls; public long shootCooldown;
-    public final java.util.List<String> messages = new java.util.ArrayList<>();
-    public void displayClientMessage(net.minecraft.network.chat.Component message, boolean overlay) { messages.add(message.key()); }
+    // 26.2：消息走继承自 Player 的 sendSystemMessage；这里不能再自己声明一份
+    // messages（同名域会把父类的 record 藏起来，断言 parent.messages 就永远为空）。
+    @Override public void sendSystemMessage(net.minecraft.network.chat.Component message) { super.sendSystemMessage(message); }
+    @Override public void sendSystemMessage(net.minecraft.network.chat.Component message, boolean overlay) { super.sendSystemMessage(message, overlay); }
     @Override public void unloadAmmo() { unloadCalls++; new com.tacz.guns.client.gameplay.LocalPlayerUnload(data, this).unloadAmmo(); }
     @Override public void reload() { if (!data.isTimedStateLocked()) { reloadCalls++; data.autoReloadSuppressed=false; } }
     @Override public long getClientShootCoolDown() { return shootCooldown; }
