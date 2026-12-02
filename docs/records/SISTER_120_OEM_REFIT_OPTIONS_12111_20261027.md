@@ -22,4 +22,5 @@
 
 - Java 21 + ECJ 以 `tests/sister-ammo-refit` 的桩编译生产 `RefitAttachmentOptions`、两个改装/卸弹处理器、虚拟安装处理器与 `VirtualOemAttachment`，并运行 `sisterAmmoRefitTest`、`sisterAmmoUnloadSettlementTest`、`sisterAmmoUnloadPayloadTest`；新增断言覆盖旧通道下的实体列表、虚拟项排序/去重、隐藏与回退显示项、已装与已持有 ID、`show_icon=false`、复制隔离下的改写、错误 ID 替换、上锁枪、满背包与虚拟旧件、页码夹取。这些是**游戏/客户端桩**，不是真实 UI 渲染。
 - `OemItemComponentTest` 增加真实 `RegistryFriendlyByteBuf` + `ClientMessageInstallVirtualAttachment.STREAM_CODEC` 的编解码往返和字节耗尽断言，并由 `check` 的 `verifyOemComponentTestResults` 强制该用例出现且未跳过；这验证真实 payload codec，但不验证 NeoForge 通道协商、连接握手或服务端处理。
+- 该批完整 build、compile-check、consistency 均成功（见 [CI 回执](SISTER_120_OEM_REFIT_OPTIONS_CI_12111_20261027.md)），但 CI 仍只是静态/桩/受控组件验证。
 - 未覆盖：真实客户端渲染与点击、语言文件以外的资源、NeoForge 事件、真实世界存档、第三方 addon、真实联机与旧版本客户端互操作。`RefitAttachmentOptions` 仍只读取已加载的本线缓存，不保证 v1 未同步的扩展数据存在；扩展 OEM 数据依旧无法经 v1 联机传输。完整默认枪包、变体、槽适配器与新同步协议仍未移植，不能称全量兼容或实机验收。
