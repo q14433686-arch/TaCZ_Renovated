@@ -3,7 +3,8 @@ import com.mojang.serialization.Codec; import net.minecraft.core.component.DataC
 public class ItemStack {
  public static final ItemStack EMPTY=new ItemStack(null); public static final Codec<ItemStack> OPTIONAL_CODEC=new Codec<>();
  private final Object item; private int count=1; private CustomData data; public boolean borrowed;
- public ItemStack(Object item){this.item=item;} public Object getItem(){return item;} public int getCount(){return item==null?0:count;}
+ public ItemStack(Object item){this(item,1);} public ItemStack(Object item,int count){this.item=item;this.count=count;}
+ public Object getItem(){return item;} public int getCount(){return item==null?0:count;}
  public boolean isEmpty(){return item==null || count<=0;}
  @SuppressWarnings("unchecked") public <T> T get(DataComponentType<T> type){return (T)data;}
  public <T> void set(DataComponentType<T> type,T value){if(borrowed)throw new AssertionError("modified a handler-owned stack");data=(CustomData)value;}
