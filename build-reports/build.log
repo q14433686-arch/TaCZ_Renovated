@@ -26,28 +26,21 @@ Creating Minecraft artifacts without recompilation.
 Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.56s
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.49s
 [1m*** Started working on [4mdownloadJson[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
   ↓ https://piston-meta.mojang.com/v1/packages/3107c93afb7c2440bb451bb9e029330de2a548ee/26.2.json
- [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.22s
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.15s
 [1m*** Started working on [4mdownloadClient[0m[0m
 [1m*** Started working on [4mdownloadServer[0m[0m
-  ↓ https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar
   ↓ https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar
+  ↓ https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.54s
 
 > Task :processResources
 > Task :compileMaterialAllocationTest
-> Task :compileSisterAmmoLegacyFixture
-
-> Task :materialAllocationTest
-Material allocation: 5000 exhaustive-reference cases passed
-
 > Task :compileSisterAmmoComponentTest
-> Task :compileSisterBuiltInLegacyFixture
-
-> Task :createMinecraftArtifacts
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.93s
+> Task :compileSisterAmmoLegacyFixture
 
 > Task :sisterAmmoLegacyBinaryTest
 Previously compiled ammo-source API fixture passed against production interfaces
@@ -55,9 +48,13 @@ Previously compiled ammo-source API fixture passed against production interfaces
 > Task :sisterAmmoComponentTest
 Production ammo-box accessor and component-copy tests passed against game stubs
 
+> Task :materialAllocationTest
+Material allocation: 5000 exhaustive-reference cases passed
+
 > Task :sisterAmmoProviderTest
 Production custom ammo provider selection and refund tests passed against stubs
 
+> Task :compileSisterBuiltInLegacyFixture
 > Task :compileSisterClientAnimationTest
 
 > Task :sisterClientAnimationPauseTest
@@ -66,24 +63,25 @@ Production animation pause, transition, queue and epoch tests passed against stu
 > Task :sisterClientMotionTest
 Production motion pause and reset tests passed with deterministic stepping
 
-> Task :compileSisterAmmoRefitTest
+> Task :createMinecraftArtifacts
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.80s
+[1m*** Started working on [4mpreProcessJar[0m[0m
+ ↳ Running external tool net.neoforged.installertools:installertools:4.0.16:fatjar
+
 > Task :compileSisterKeptItemTest
 
-> Task :sisterAmmoRefitTest
-Production physical/virtual refit packets, choice model, gun and ammo-source settlement tests passed against stubs
+> Task :sisterKeptItemTest
+Production kept-hand methods passed against game and Mixin stubs
 
+> Task :compileSisterAmmoRefitTest
 > Task :compileSisterClientActionsTest
+> Task :compileSisterOemBuilderTest
 
 > Task :sisterAmmoUnloadPayloadTest
 Production unload C2S payload validation and confirmation passed against server doubles
 
-> Task :createMinecraftArtifacts
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 2.23s
-[1m*** Started working on [4mpreProcessJar[0m[0m
- ↳ Running external tool net.neoforged.installertools:installertools:4.0.16:fatjar
-
-> Task :sisterAmmoUnloadSettlementTest
-Production quick-unload settlement and ammo-box tests passed against game stubs
+> Task :sisterAmmoRefitTest
+Production physical/virtual refit packets, choice model, gun and ammo-source settlement tests passed against stubs
 
 > Task :sisterClientActionTasksTest
 ClientActionTasks deterministic queue and cancellation tests passed
@@ -91,53 +89,51 @@ ClientActionTasks deterministic queue and cancellation tests passed
 > Task :sisterClientAimGateTest
 Production client aim, reload and bolt gates passed against stubs
 
+> Task :sisterAmmoUnloadSettlementTest
+Production quick-unload settlement and ammo-box tests passed against game stubs
+
 > Task :sisterClientDelayedTaskTest
 Production delayed-task, pause, clone and nested-tick tests passed against stubs
 
-> Task :sisterKeptItemTest
-Production kept-hand methods passed against game and Mixin stubs
-
 > Task :sisterClientUnloadTest
 Production client unload, timed lock, auto-reload and key routing passed against stubs
+
+> Task :sisterOemBuilderTest
+Production OEM default builders and marker tests passed against component stubs
+
+> Task :compileSisterOemBuilderLegacyFixture
 
 > Task :sisterClientGameplayTest
 Production client shooting, drawing, pause, lifecycle and ammo tests passed against stubs
 
 > Task :compileSisterRenderTest
-> Task :compileSisterOemBuilderTest
-
-> Task :sisterRenderPolicyTest
-First-person FOV and screen-owned LOD scope passed
-
-> Task :compileSisterOemBuilderLegacyFixture
-> Task :compileSisterRefitOptionsTest
-
-> Task :sisterOemBuilderTest
-Production OEM default builders and marker tests passed against component stubs
 
 > Task :sisterOemBuilderLegacyTest
 Frozen legacy builder addon linked against the production builder
 
-> Task :sisterRefitOptionTest
-Refit option index and helper tests passed (63 checks)
+> Task :sisterRenderPolicyTest
+First-person FOV and screen-owned LOD scope passed
 
 > Task :compileSisterTimeTest
 
 > Task :sisterTimeTest
 ClientGunTime deterministic clock tests passed
 
+> Task :compileSisterRefitOptionsTest
 > Task :compileSisterUnloadSoundTest
 > Task :compileSisterServerTimeTest
-> Task :compileSisterEntityTest
+
+> Task :sisterRefitOptionTest
+Refit option index and helper tests passed (63 checks)
 
 > Task :sisterServerAimGateTest
 Production server aim, reload and bolt gates passed against stubs
 
-> Task :sisterUnloadSoundTest
-Production unload sound selection and fallback passed with client audio doubles
-
 > Task :sisterServerAmmoChamberTest
 Production server closed-bolt ammo settlement passed against stubs
+
+> Task :sisterUnloadSoundTest
+Production unload sound selection and fallback passed with client audio doubles
 
 > Task :sisterServerUnloadGateTest
 Production server quick-unload state and identity gates passed against stubs
@@ -145,27 +141,28 @@ Production server quick-unload state and identity gates passed against stubs
 > Task :sisterServerTimeTest
 Production server shooting and timestamp-resync tests passed against stubs
 
+> Task :processTestResources NO-SOURCE
+> Task :compileSisterEntityTest
+
 > Task :targetProfileTest
 TargetOwnerProfilesTest: passed (stubbed profile API)
-
-> Task :processTestResources NO-SOURCE
 
 > Task :targetBlockEntitiesTest
 TargetBlockEntitiesTest: passed (stubbed world and codecs)
 
 > Task :createMinecraftArtifacts
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 5.42s
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 5.10s
 [1m*** Started working on [4mbinaryPatch[0m[0m
   [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 4.18s
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 4.09s
 [1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
- [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.49s
+ [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.53s
 [1m*** Started working on [4mapplyDevTransforms[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.90s
-Total runtime: 18.99s
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.88s
+Total runtime: 18.00s
 
 
 > Task :downloadAssets
@@ -225,21 +222,11 @@ Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
 5000/5059 downloads
 Downloaded 5059 files with a total size of 462 MiB
 
-> Task :compileWorkbenchRegression
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/GunSmithTableRecipe.java:21: error: GunSmithTableRecipe is not abstract and does not override abstract method assemble(SingleRecipeInput,Provider) in Recipe
-public class GunSmithTableRecipe implements Recipe<SingleRecipeInput> {
-       ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/GunSmithTableRecipe.java:43: error: method does not override or implement a method from a supertype
-    @Override
-    ^
-2 errors
-
-> Task :compileWorkbenchRegression FAILED
-
 > Task :compileCarryOnTransformTest
 Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/tests/carryon-transform/src/testservice/TestService.java uses or overrides a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 
+> Task :compileWorkbenchRegression
 > Task :compileResourceLayersTest
 
 > Task :compileJava
@@ -247,29 +234,87 @@ Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_7-1796231043782.json
+
+> Task :carryOnPickupTest
+Carry On pickup handler regression passed (no mixin transformer/game)
+
+> Task :classes
+
+> Task :gunPackLayersTest
+Gun-pack layer, filter, recipe and language tests passed
+
+> Task :carryOnTransformTest
+Mixin transformer mock pickup test passed (no NeoForge or Carry On runtime)
+
+> Task :gunPackVersionPredicateTest
+Gun-pack version predicates passed
+
+> Task :compileGunPackSyncTest
+
+> Task :gunPackSyncTest
+Gun-pack sync framing and snapshot tests passed
+
+> Task :compileSisterAmmoTest
+
+> Task :sisterAmmoTest
+Sister ammo block and entity regression tests passed
+
+> Task :compileSisterAimDataTest
+> Task :compileGunPackWireTest
+> Task :compileSisterAnimationTest
+
+> Task :sisterAimDataTest
+Production GunData aim flags passed real Gson round trips and truth tables
+
+> Task :sisterAnimationTest
+Sister animation and face geometry regression tests passed
+
+> Task :gunPackWireTest
+[17:13:47] [main/INFO]: Prepared gun-pack sync: 88 bytes -> 92 bytes in 1 v2 part(s); v1_parts=1 legacy_v1=true
+[17:13:47] [main/INFO]: Prepared gun-pack sync: 32821 bytes -> 120 bytes in 1 v2 part(s); v1_parts=1 legacy_v1=false
+[17:13:47] [main/INFO]: Prepared gun-pack sync: 1102045 bytes -> 1523 bytes in 1 v2 part(s); v1_parts=1 legacy_v1=false
+[17:13:47] [main/INFO]: Prepared gun-pack sync: 86 bytes -> 91 bytes in 1 v2 part(s); v1_parts=0 legacy_v1=false
+[17:13:47] [main/INFO]: Prepared gun-pack sync: 326 bytes -> 194 bytes in 1 v2 part(s); v1_parts=0 legacy_v1=false
+Exception in thread "main" io.netty.util.IllegalReferenceCountException: refCnt: 0
+	at io.netty.buffer.AbstractByteBuf.ensureAccessible(AbstractByteBuf.java:1480)
+	at io.netty.buffer.AbstractByteBuf.checkNewCapacity(AbstractByteBuf.java:1458)
+	at io.netty.buffer.UnpooledHeapByteBuf.capacity(UnpooledHeapByteBuf.java:119)
+	at io.netty.buffer.AbstractByteBuf.ensureWritable0(AbstractByteBuf.java:305)
+	at io.netty.buffer.AbstractByteBuf.writeLong(AbstractByteBuf.java:1046)
+	at net.minecraft.network.FriendlyByteBuf.writeLong(FriendlyByteBuf.java:1338)
+	at net.minecraft.network.FriendlyByteBuf.writeLong(FriendlyByteBuf.java:73)
+	at net.minecraft.network.FriendlyByteBuf.writeUUID(FriendlyByteBuf.java:497)
+	at net.minecraft.network.FriendlyByteBuf.writeUUID(FriendlyByteBuf.java:492)
+	at com.tacz.guns.network.message.ServerMessageSyncGunPackPartV2.write(ServerMessageSyncGunPackPartV2.java:30)
+	at net.minecraft.network.codec.StreamCodec$2.encode(StreamCodec.java:44)
+	at com.tacz.guns.network.message.GunPackWireTest.main(GunPackWireTest.java:76)
+
+> Task :gunPackWireTest FAILED
+
+> Task :sisterBuiltInAttachmentDataTest
+Production GunData OEM forms, shipped legacy data and writable display view passed real Gson
+
+> Task :jar
+
+> Task :sisterBuiltInLegacyBinaryTest
+Old compiled built-in-display addon linked to the production GunData API
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_7-1796231549735.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/problems/problems-report.html
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':compileWorkbenchRegression'.
-> Compilation failed; see the compiler output below.
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/GunSmithTableRecipe.java:21: error: GunSmithTableRecipe is not abstract and does not override abstract method assemble(SingleRecipeInput,Provider) in Recipe
-  public class GunSmithTableRecipe implements Recipe<SingleRecipeInput> {
-         ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/GunSmithTableRecipe.java:43: error: method does not override or implement a method from a supertype
-      @Override
-      ^
-  2 errors
+Execution failed for task ':gunPackWireTest'.
+> Process 'command '/usr/lib/jvm/temurin-25-jdk-amd64/bin/java'' finished with non-zero exit value 1
 
 * Try:
-> Check your code and dependencies to fix the compilation error(s)
+> Run with --info or --debug option to get more log output.
 > Run with --scan to generate a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
 
 * Exception is:
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileWorkbenchRegression'.
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':gunPackWireTest'.
 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:135)
 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:133)
@@ -303,48 +348,13 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compile
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
-Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/GunSmithTableRecipe.java:21: error: GunSmithTableRecipe is not abstract and does not override abstract method assemble(SingleRecipeInput,Provider) in Recipe
-public class GunSmithTableRecipe implements Recipe<SingleRecipeInput> {
-       ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/GunSmithTableRecipe.java:43: error: method does not override or implement a method from a supertype
-    @Override
-    ^
-2 errors
-	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:89)
-	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:50)
-	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
-	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:52)
-	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:38)
-	at org.gradle.api.internal.tasks.compile.AnnotationProcessorDiscoveringCompiler.execute(AnnotationProcessorDiscoveringCompiler.java:52)
-	at org.gradle.api.internal.tasks.compile.AnnotationProcessorDiscoveringCompiler.execute(AnnotationProcessorDiscoveringCompiler.java:38)
-	at org.gradle.api.internal.tasks.compile.ModuleApplicationNameWritingCompiler.execute(ModuleApplicationNameWritingCompiler.java:46)
-	at org.gradle.api.internal.tasks.compile.ModuleApplicationNameWritingCompiler.execute(ModuleApplicationNameWritingCompiler.java:36)
-	at org.gradle.jvm.toolchain.internal.DefaultToolchainJavaCompiler.execute(DefaultToolchainJavaCompiler.java:57)
-	at org.gradle.api.tasks.compile.JavaCompile.lambda$createToolchainCompiler$3(JavaCompile.java:206)
-	at org.gradle.api.internal.tasks.compile.CleaningJavaCompiler.execute(CleaningJavaCompiler.java:53)
-	at org.gradle.api.internal.tasks.compile.incremental.IncrementalCompilerFactory.lambda$createRebuildAllCompiler$0(IncrementalCompilerFactory.java:55)
-	at org.gradle.api.internal.tasks.compile.incremental.SelectiveCompiler.execute(SelectiveCompiler.java:70)
-	at org.gradle.api.internal.tasks.compile.incremental.SelectiveCompiler.execute(SelectiveCompiler.java:44)
-	at org.gradle.api.internal.tasks.compile.incremental.IncrementalResultStoringCompiler.execute(IncrementalResultStoringCompiler.java:66)
-	at org.gradle.api.internal.tasks.compile.incremental.IncrementalResultStoringCompiler.execute(IncrementalResultStoringCompiler.java:52)
-	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler$1.call(CompileJavaBuildOperationReportingCompiler.java:64)
-	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler$1.call(CompileJavaBuildOperationReportingCompiler.java:48)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
-	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler.execute(CompileJavaBuildOperationReportingCompiler.java:48)
-	at org.gradle.api.tasks.compile.JavaCompile.performCompilation(JavaCompile.java:224)
-	at org.gradle.api.tasks.compile.JavaCompile.performIncrementalCompilation(JavaCompile.java:165)
-	at org.gradle.api.tasks.compile.JavaCompile.compile(JavaCompile.java:150)
+Caused by: org.gradle.process.ProcessExecutionException: Process 'command '/usr/lib/jvm/temurin-25-jdk-amd64/bin/java'' finished with non-zero exit value 1
+	at org.gradle.process.internal.DefaultExecHandle$ExecResultImpl.assertNormalExitValue(DefaultExecHandle.java:450)
+	at org.gradle.process.internal.DefaultJavaExecAction.execute(DefaultJavaExecAction.java:58)
+	at org.gradle.api.tasks.JavaExec.exec(JavaExec.java:166)
 	at org.gradle.internal.reflect.JavaMethod.invoke(JavaMethod.java:125)
-	at org.gradle.api.internal.project.taskfactory.IncrementalTaskAction.doExecute(IncrementalTaskAction.java:45)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.doExecute(StandardTaskAction.java:58)
 	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:51)
-	at org.gradle.api.internal.project.taskfactory.IncrementalTaskAction.execute(IncrementalTaskAction.java:26)
 	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:29)
 	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:252)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:29)
@@ -385,13 +395,8 @@ public class GunSmithTableRecipe implements Recipe<SingleRecipeInput> {
 	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:39)
 	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:28)
 	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:189)
-	at org.gradle.internal.execution.steps.BuildCacheStep.executeAndStoreInCache(BuildCacheStep.java:145)
-	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$executeWithCache$4(BuildCacheStep.java:101)
-	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$executeWithCache$5(BuildCacheStep.java:101)
-	at org.gradle.internal.Try$Success.map(Try.java:170)
-	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithCache(BuildCacheStep.java:85)
-	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$0(BuildCacheStep.java:74)
-	at org.gradle.internal.Either$Left.fold(Either.java:116)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$1(BuildCacheStep.java:75)
+	at org.gradle.internal.Either$Right.fold(Either.java:176)
 	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:62)
 	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:73)
 	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:48)
@@ -414,7 +419,7 @@ public class GunSmithTableRecipe implements Recipe<SingleRecipeInput> {
 	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:76)
 	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:45)
 	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.executeWithNonEmptySources(AbstractSkipEmptyWorkStep.java:136)
-	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:66)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:61)
 	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:38)
 	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
 	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:36)
@@ -445,8 +450,8 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 1m 18s
-54 actionable tasks: 54 executed
+BUILD FAILED in 1m 31s
+71 actionable tasks: 71 executed
 Configuration cache entry stored.
 
 == job status: failure ==
