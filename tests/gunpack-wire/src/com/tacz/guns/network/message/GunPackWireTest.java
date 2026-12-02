@@ -19,6 +19,8 @@ public final class GunPackWireTest {
         yes(snapshot.legacyV1() != null, "small cache supports legacy");
         var buffer = new FriendlyByteBuf(Unpooled.buffer());
         try {
+            // 全部用例共用这一个 buffer，release 只能发生在最后（见文件末尾的 finally）；
+            // 以前内层 finally 先释放，下面 extended 那段再 clear() 就撞上 refCnt: 0。
             // The legacy channel uses NBT-encoded DataType names, not Fabric ordinals.
             ServerMessageSyncGunPack.STREAM_CODEC.encode(buffer, snapshot.legacyV1());
             equal(small, ServerMessageSyncGunPack.STREAM_CODEC.decode(buffer).getCache(), "legacy wire round trip");
@@ -55,8 +57,9 @@ public final class GunPackWireTest {
             yes(modern.legacyV1() == null, "array-form builtins have no legacy payload");
             yes(modern.v1Rejection() != null, "array-form builtins reject a v1 peer with a reason");
             yes(!modern.v2Parts().isEmpty(), "array-form builtins still reach a v2 peer");
-        } finally {
+        } catch (RuntimeException | Error e) {
             buffer.release();
+            throw e;
         }
         // Extended data must travel only on the v2 channel, round-tripped by its own codec.
         var extended = Map.of(
@@ -82,6 +85,7 @@ public final class GunPackWireTest {
         yes(snapshot.v1Rejection() == null, "plain cache keeps the v1 gate open");
         yes(!snapshot.v1Parts().isEmpty(), "plain cache has v1 chunks");
 
+        buffer.release();
         System.out.println("NeoForge gun-pack payload wire codec tests passed");
     }
     private static void yes(boolean value, String message) { if (!value) throw new AssertionError(message); }
