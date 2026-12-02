@@ -1,5 +1,6 @@
 package com.tacz.guns.client.gui;
 
+import com.tacz.guns.util.time.ClientGunTime;
 import com.tacz.guns.mixin.client.ScreenAccessor;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
@@ -28,7 +29,6 @@ import com.tacz.guns.inventory.GunSmithTableMenu;
 import com.tacz.guns.network.message.ClientMessageCraft;
 import com.tacz.guns.resource.filter.RecipeFilter;
 import com.tacz.guns.resource.pojo.data.block.TabConfig;
-import com.tacz.guns.util.RenderDistance;
 import it.unimi.dsi.fastutil.Pair;
 import it.unimi.dsi.fastutil.ints.Int2IntArrayMap;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
@@ -371,7 +371,8 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
      * 手动绘制那一行也一并按上游补回，两者不再冲突。</p>
      */
     private void addCraftButton() {
-        this.addRenderableWidget(new TaczImageButton(leftPos + 289, topPos + 162, 48, 18, 138, 164, 18, TEXTURE, b -> {
+        boolean hasRecipe = this.selectedRecipe != null;
+        TaczImageButton craftButton = this.addRenderableWidget(new TaczImageButton(leftPos + 289, topPos + 162, 48, 18, 138, 164, hasRecipe ? 18 : 0, TEXTURE, b -> {
             if (this.selectedRecipe != null && playerIngredientCount != null) {
                 List<GunSmithTableIngredient> inputs = selectedRecipe.getInputs();
                 int size = inputs.size();
@@ -389,6 +390,7 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
                 ClientPacketDistributor.sendToServer(new ClientMessageCraft(this.selectedRecipe.getId(), this.menu.containerId));
             }
         }));
+        craftButton.active = hasRecipe;
     }
 
     /** 枪包主页链接。【本轮还原】改回上游贴图按钮（UV 149,211，18×18）。 */
@@ -565,18 +567,57 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
         // 面板上的「制造」二字一直都由这一行负责。
         // 现在 addCraftButton() 已恢复为贴图按钮（TaczImageButton），
         // 不再有第二处绘制，把这一行补回来才是上游的样子。
-        drawModCenteredString(graphics, font, Component.translatable("gui.tacz.gun_smith_table.craft"), leftPos + 312, topPos + 167, 0xFFFFFFFF);
+        drawModCenteredString(graphics, font, Component.translatable("gui.tacz.gun_smith_table.craft"), leftPos + 312, topPos + 167,
+                this.selectedRecipe != null ? 0xFFFFFFFF : 0xFF888888);
         if (!this.filterEnabled && this.selectedRecipe != null) {
             this.renderLeftModel(graphics, this.selectedRecipe);
             this.renderPackInfo(graphics, this.selectedRecipe);
             graphics.text(font, Component.translatable("gui.tacz.gun_smith_table.count", this.selectedRecipe.getResult().getResult().getCount()), leftPos + 254, topPos + 140, 0xFF555555, false);
         }
+        long ingredientRotation = ClientGunTime.nowMillis() / 1_000;
         if (selectedRecipeList != null && !selectedRecipeList.isEmpty()) {
-            renderIngredient(graphics);
+            renderIngredient(graphics, ingredientRotation);
         }
 
         ((ScreenAccessor) this).tacz$getRenderables().stream().filter(w -> w instanceof ResultButton)
                 .forEach(w -> ((ResultButton) w).renderTooltips(stack -> graphics.setTooltipForNextFrame(font, stack, mouseX, mouseY)));
+        if (selectedRecipeList != null && !selectedRecipeList.isEmpty()) {
+            renderIngredientTooltip(graphics, mouseX, mouseY, ingredientRotation);
+        }
+    }
+
+    /** Hover uses the exact same grid and candidate rotation as the ingredient icon. */
+    private void renderIngredientTooltip(GuiGraphicsExtractor gui, int mouseX, int mouseY, long rotation) {
+        if (selectedRecipe == null || minecraft == null || minecraft.level == null) return;
+        List<GunSmithTableIngredient> inputs = selectedRecipe.getInputs();
+        for (int row = 0; row < 6; row++) {
+            for (int column = 0; column < 2; column++) {
+                int index = row * 2 + column;
+                if (index >= inputs.size()) return;
+                int x = leftPos + 254 + 45 * column;
+                int y = topPos + 62 + 17 * row;
+                if (mouseX < x || mouseX >= x + 16 || mouseY < y || mouseY >= y + 16) continue;
+                ItemStack item = ingredientDisplay(inputs.get(index), rotation);
+                if (item.isEmpty()) return;
+                List<Component> tooltip = new ArrayList<>(getTooltipFromContainerItem(item));
+                for (net.minecraft.world.item.CreativeModeTab tab : net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB) {
+                    if (tab.contains(item)) {
+                        tooltip.add(Math.min(1, tooltip.size()), tab.getDisplayName().copy().withStyle(net.minecraft.ChatFormatting.BLUE));
+                        break;
+                    }
+                }
+                gui.setTooltipForNextFrame(font, tooltip, java.util.Optional.empty(), mouseX, mouseY);
+                return;
+            }
+        }
+    }
+
+    private ItemStack ingredientDisplay(GunSmithTableIngredient input, long rotation) {
+        if (minecraft == null || minecraft.level == null) return ItemStack.EMPTY;
+        Ingredient ingredient = input.getIngredient();
+        if (ingredient == null) return ItemStack.EMPTY;
+        ItemStack[] items = ingredient.display().resolveForStacks(SlotDisplayContext.fromLevel(minecraft.level)).toArray(ItemStack[]::new);
+        return items.length == 0 ? ItemStack.EMPTY : items[(int) Math.floorMod(rotation, items.length)];
     }
 
     private void renderPackInfo(GuiGraphicsExtractor gui, GunSmithTableRecipe recipe) {
@@ -652,7 +693,7 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
         }
     }
 
-    private void renderIngredient(GuiGraphicsExtractor gui) {
+    private void renderIngredient(GuiGraphicsExtractor gui, long rotation) {
         if (this.selectedRecipe == null) {
             return;
         }
@@ -668,14 +709,10 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
 
                 GunSmithTableIngredient smithTableIngredient = inputs.get(index);
                 // 第 14 轮：材料改为延迟解析，可能尚未（或无法）解析出来，必须判空。
-                Ingredient ingredient = smithTableIngredient.getIngredient();
-
-                ItemStack[] items = ingredient == null
-                        ? new ItemStack[0]
-                        : ingredient.display().resolveForStacks(SlotDisplayContext.fromLevel(Minecraft.getInstance().level)).toArray(ItemStack[]::new);
-                int itemIndex = ((int) (System.currentTimeMillis() / 1_000)) % Math.max(1, items.length);
-                ItemStack item = items.length > 0 ? items[itemIndex] : ItemStack.EMPTY;
-
+                // 1.2：图标轮换与 tooltip 共用同一个 ingredientDisplay(rotation)，两处
+                // 不会再各算一次随机下标（旧实现两处都取 real time，(int) 截断后
+                // 在负时间/秒切边上会出现图标与悬停物不一致）。
+                ItemStack item = ingredientDisplay(smithTableIngredient, rotation);
                 gui.fakeItem(item, offsetX, offsetY);
 
                 Matrix3x2fStack poseStack = gui.pose();
@@ -732,8 +769,6 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
      * {@code FIXED} 上下文 + 固定 seed 0。</p>
      */
     private void renderLeftModel(GuiGraphicsExtractor graphics, GunSmithTableRecipe recipe) {
-        // 先标记一下，渲染高模（与上游同序：LOD 判定依赖它）
-        RenderDistance.markGuiRenderTimestamp();
         if (recipe == null) {
             return;
         }
@@ -754,7 +789,7 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
         int width = 128;
         int height = 99;
 
-        float yaw = (System.currentTimeMillis() % (long) rotationPeriodMs) * (360f / rotationPeriodMs);
+        float yaw = (ClientGunTime.nowMillis() % (long) rotationPeriodMs) * (360f / rotationPeriodMs);
 
         ItemStackRenderState renderState = new ItemStackRenderState();
         resolver.updateForTopItem(renderState, result, ItemDisplayContext.FIXED, mc.level, mc.player, 0);

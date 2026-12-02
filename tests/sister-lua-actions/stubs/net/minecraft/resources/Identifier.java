@@ -1,0 +1,1 @@
+package net.minecraft.resources; public record Identifier(String value) { public static Identifier parse(String s){return new Identifier(s);} public static Identifier fromNamespaceAndPath(String n,String p){return parse(n+":"+p);} @Override public String toString(){return value;} }

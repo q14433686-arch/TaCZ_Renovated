@@ -1,0 +1,1 @@
+package com.tacz.guns.sound; import net.minecraft.world.entity.LivingEntity; import net.minecraft.resources.Identifier; public class SoundManager { public static final String SILENCE_3P_SOUND="s",SHOOT_3P_SOUND="s"; public static void sendSoundToNearby(LivingEntity e,int d,Identifier i,Identifier j,String s,float a,float b){} }

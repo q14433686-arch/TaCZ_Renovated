@@ -1,10 +1,8 @@
 package com.tacz.guns.resource;
 
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableMap;
-import com.google.gson.JsonElement;
-import com.tacz.guns.GunMod;
 import com.tacz.guns.crafting.RecipeCompat;
+import com.tacz.guns.resource.filter.RecipeFilter;
+import com.tacz.guns.util.AttachmentTagLayers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.AbstractPackResources;
@@ -17,43 +15,47 @@ import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.resources.IoSupplier;
 import org.jetbrains.annotations.Nullable;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
+/** An aggregate of packs, each containing highest-priority overlay first and base last. */
 public class DelegatingPackResources extends AbstractPackResources {
     private final PackMetadataSection packMeta;
+    private final List<List<PackResources>> layersByPack;
     private final List<PackResources> delegates;
     private final Map<String, List<PackResources>> namespacesAssets;
     private final Map<String, List<PackResources>> namespacesData;
 
     public DelegatingPackResources(String packId, boolean isBuiltin, PackMetadataSection packMeta, List<? extends PackResources> packs) {
-        super(new PackLocationInfo(packId, Component.literal(packId), PackSource.DEFAULT, Optional.empty()));
-        this.packMeta = packMeta;
-        this.delegates = ImmutableList.copyOf(packs);
-        this.namespacesAssets = this.buildNamespaceMap(PackType.CLIENT_RESOURCES, delegates);
-        this.namespacesData = this.buildNamespaceMap(PackType.SERVER_DATA, delegates);
+        this(packId, packMeta, packs.stream().map(p -> List.<PackResources>of(p)).toList());
     }
 
-    private Map<String, List<PackResources>> buildNamespaceMap(PackType type, List<PackResources> packList) {
+    public DelegatingPackResources(String packId, PackMetadataSection packMeta, List<List<PackResources>> layers) {
+        super(new PackLocationInfo(packId, Component.literal(packId), PackSource.DEFAULT, Optional.empty()));
+        this.packMeta = packMeta;
+        this.layersByPack = layers.stream().map(List::copyOf).toList();
+        this.delegates = layersByPack.stream().flatMap(List::stream).toList();
+        this.namespacesAssets = buildNamespaceMap(PackType.CLIENT_RESOURCES);
+        this.namespacesData = buildNamespaceMap(PackType.SERVER_DATA);
+    }
+
+    private Map<String, List<PackResources>> buildNamespaceMap(PackType type) {
         Map<String, List<PackResources>> map = new HashMap<>();
-        for (PackResources pack : packList) {
+        for (PackResources pack : delegates) {
             for (String namespace : pack.getNamespaces(type)) {
                 map.computeIfAbsent(namespace, k -> new ArrayList<>()).add(pack);
             }
         }
-        map.replaceAll((k, list) -> ImmutableList.copyOf(list));
-        return ImmutableMap.copyOf(map);
+        map.replaceAll((k, list) -> List.copyOf(list));
+        return Map.copyOf(map);
     }
 
     @SuppressWarnings("unchecked")
@@ -63,48 +65,34 @@ public class DelegatingPackResources extends AbstractPackResources {
         return deserializer.name().equals("pack") ? (T) this.packMeta : null;
     }
 
+    /** List once per ID, with the same winning layer as getResource. */
     @Override
-    public void listResources(PackType type, String resourceNamespace, String paths, ResourceOutput resourceOutput) {
-        for (PackResources delegate : this.delegates) {
-            delegate.listResources(type, resourceNamespace, paths, resourceOutput);
+    public void listResources(PackType type, String namespace, String paths, ResourceOutput output) {
+        Map<Identifier, IoSupplier<InputStream>> ids = new LinkedHashMap<>();
+        String legacyRecipePath = type == PackType.SERVER_DATA
+                ? (paths.isEmpty() ? "recipes" : RecipeCompat.toLegacyRecipesDirectory(paths)) : null;
+        List<String> legacyDataPaths = type == PackType.SERVER_DATA ? LegacyGunPackPaths.legacyDirectories(paths) : List.of();
+        for (PackResources delegate : candidates(type, namespace)) {
+            delegate.listResources(type, namespace, paths, ids::putIfAbsent);
+            for (String legacyDataPath : legacyDataPaths) {
+                delegate.listResources(type, namespace, legacyDataPath, (id, supplier) -> {
+                    String modern = LegacyGunPackPaths.modern(id.getPath());
+                    if (modern != null) ids.putIfAbsent(id.withPath(modern), supplier);
+                });
+            }
+            if (legacyRecipePath != null) {
+                delegate.listResources(type, namespace, legacyRecipePath, (id, supplier) -> {
+                    Identifier modern = RecipeCompat.remapRecipesToRecipe(id);
+                    // TACZ workbench recipes remain on their original plural path.
+                    if (modern != null && LegacyGunPackRecipeMigrator.migrateLegacyVanillaRecipe(modern, supplier) != null) {
+                        ids.putIfAbsent(modern, supplier);
+                    }
+                });
+            }
         }
-        // 26.1.2 RecipeManager no longer scans JSON itself: it copies the minecraft:recipe
-        // datapack registry, whose FileToIdConverter only lists data/<ns>/recipe/.
-        // Old gun packs still ship vanilla crafting JSONs under recipes/ (plural).
-        // Expose those files at the singular path with codec-era JSON so survival
-        // crafting and JEI/REI see them. Gun-smith-table recipes are left on recipes/
-        // for TableRecipeManager.
-        if (type == PackType.SERVER_DATA) {
-            listLegacyVanillaRecipes(resourceNamespace, paths, resourceOutput);
-        }
-    }
-
-    private void listLegacyVanillaRecipes(String resourceNamespace, String paths, ResourceOutput resourceOutput) {
-        String legacyPath = RecipeCompat.toLegacyRecipesDirectory(paths);
-        if (legacyPath == null) {
-            return;
-        }
-        int[] remapped = {0};
-        for (PackResources delegate : this.delegates) {
-            delegate.listResources(PackType.SERVER_DATA, resourceNamespace, legacyPath, (id, supplier) -> {
-                Identifier remappedId = RecipeCompat.remapRecipesToRecipe(id);
-                if (remappedId == null) {
-                    return;
-                }
-                if (getDelegateResource(PackType.SERVER_DATA, remappedId) != null) {
-                    return;
-                }
-                IoSupplier<InputStream> converted = convertLegacyVanillaRecipe(supplier);
-                if (converted == null) {
-                    return;
-                }
-                resourceOutput.accept(remappedId, converted);
-                remapped[0]++;
-            });
-        }
-        if (remapped[0] > 0) {
-            GunMod.LOGGER.info("[TACZ] Remapped {} legacy recipes/ file(s) to recipe/ for namespace '{}'",
-                    remapped[0], resourceNamespace);
+        for (Identifier id : ids.keySet()) {
+            IoSupplier<InputStream> winner = getResource(type, id);
+            if (winner != null) output.accept(id, winner);
         }
     }
 
@@ -115,79 +103,75 @@ public class DelegatingPackResources extends AbstractPackResources {
 
     @Override
     public void close() {
-        for (PackResources pack : delegates) {
-            pack.close();
-        }
+        delegates.forEach(PackResources::close);
     }
 
     @Nullable
     @Override
-    public IoSupplier<InputStream> getRootResource(String... paths) {
-        // Root resources do not make sense here
-        return null;
-    }
+    public IoSupplier<InputStream> getRootResource(String... paths) { return null; }
 
     @Nullable
     @Override
     public IoSupplier<InputStream> getResource(PackType type, Identifier location) {
-        IoSupplier<InputStream> existing = getDelegateResource(type, location);
-        if (existing != null) {
-            return existing;
+        if (isRecipeFilter(type, location)) {
+            List<IoSupplier<InputStream>> parts = new ArrayList<>();
+            for (var layers : layersByPack) {
+                for (var layer : layers) {
+                    var part = layer.getResource(type, location);
+                    if (part != null) { parts.add(part); break; }
+                }
+            }
+            if (parts.isEmpty()) return null;
+            return parts.size() == 1 ? parts.getFirst() : () -> RecipeFilter.mergeLayers(location, parts);
         }
-        if (type != PackType.SERVER_DATA) {
-            return null;
+        if (isAttachmentTag(type, location)) {
+            List<IoSupplier<InputStream>> parts = candidates(type, location.getNamespace()).stream()
+                    .map(layer -> layer.getResource(type, location)).filter(java.util.Objects::nonNull).toList();
+            return parts.isEmpty() ? null : () -> AttachmentTagLayers.merge(location.toString(), parts);
         }
-        Identifier legacy = RecipeCompat.toLegacyRecipesLocation(location);
-        if (legacy == null) {
-            return null;
-        }
-        IoSupplier<InputStream> legacySupplier = getDelegateResource(type, legacy);
-        if (legacySupplier == null) {
-            return null;
-        }
-        return convertLegacyVanillaRecipe(legacySupplier);
-    }
 
-    @Nullable
-    public Collection<PackResources> getChildren() {
-        return delegates;
-    }
-
-    @Nullable
-    private IoSupplier<InputStream> getDelegateResource(PackType type, Identifier location) {
-        for (PackResources pack : getCandidatePacks(type, location)) {
-            IoSupplier<InputStream> ioSupplier = pack.getResource(type, location);
-            if (ioSupplier != null) {
-                return ioSupplier;
+        Identifier legacyRecipe = type == PackType.SERVER_DATA ? RecipeCompat.toLegacyRecipesLocation(location) : null;
+        String legacyData = type == PackType.SERVER_DATA ? LegacyGunPackPaths.legacy(location.getPath()) : null;
+        for (PackResources pack : candidates(type, location.getNamespace())) {
+            IoSupplier<InputStream> current = pack.getResource(type, location);
+            if (current != null) {
+                if (type == PackType.CLIENT_RESOURCES && GunPackLangCompat.isLangFile(location)) {
+                    return GunPackLangCompat.wrap(GunPackLangCompat.describe(pack), location, current);
+                }
+                if (type == PackType.SERVER_DATA && location.getPath().startsWith("recipe/")) {
+                    return LegacyGunPackRecipeMigrator.migrate(location, current);
+                }
+                return current;
+            }
+            if (legacyData != null) {
+                IoSupplier<InputStream> legacy = pack.getResource(type, location.withPath(legacyData));
+                if (legacy != null) return legacy;
+            }
+            if (legacyRecipe != null) {
+                IoSupplier<InputStream> legacy = pack.getResource(type, legacyRecipe);
+                if (legacy != null) {
+                    IoSupplier<InputStream> converted = LegacyGunPackRecipeMigrator.migrateLegacyVanillaRecipe(location, legacy);
+                    if (converted != null) return converted;
+                }
             }
         }
         return null;
     }
 
-    private List<PackResources> getCandidatePacks(PackType type, Identifier location) {
+    @Nullable
+    public Collection<PackResources> getChildren() { return delegates; }
+
+    private List<PackResources> candidates(PackType type, String namespace) {
         Map<String, List<PackResources>> map = type == PackType.CLIENT_RESOURCES ? namespacesAssets : namespacesData;
-        List<PackResources> packsWithNamespace = map.get(location.getNamespace());
-        return packsWithNamespace == null ? Collections.emptyList() : packsWithNamespace;
+        return map.getOrDefault(namespace, List.of());
     }
 
-    /**
-     * Parse a legacy {@code recipes/} JSON, keep only vanilla shaped/shapeless crafting,
-     * and rewrite it to the 26.x codec form. Returns {@code null} for gun-smith-table
-     * recipes (those stay on the plural path).
-     */
-    @Nullable
-    private static IoSupplier<InputStream> convertLegacyVanillaRecipe(IoSupplier<InputStream> original) {
-        JsonElement converted;
-        try (InputStream in = original.get();
-             InputStreamReader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
-            converted = RecipeCompat.convertLegacyVanillaRecipe(RecipeCompat.parseLenient(reader));
-        } catch (Exception e) {
-            return null;
-        }
-        if (converted == null) {
-            return null;
-        }
-        byte[] bytes = converted.toString().getBytes(StandardCharsets.UTF_8);
-        return () -> new ByteArrayInputStream(bytes);
+    private static boolean isRecipeFilter(PackType type, Identifier id) {
+        return type == PackType.SERVER_DATA && id.getPath().startsWith("recipe_filters/") && id.getPath().endsWith(".json");
     }
+
+    private static boolean isAttachmentTag(PackType type, Identifier id) {
+        return type == PackType.SERVER_DATA && id.getPath().startsWith("tacz_tags/attachments/") && id.getPath().endsWith(".json");
+    }
+
 }

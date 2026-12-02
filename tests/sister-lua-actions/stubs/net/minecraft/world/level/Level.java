@@ -1,0 +1,1 @@
+package net.minecraft.world.level; public class Level { public boolean client; public boolean isClientSide(){return client;} public boolean addFreshEntity(Object e){return true;} public <T> java.util.List<T> getEntitiesOfClass(Class<T> c, Object box){return java.util.List.of();} }

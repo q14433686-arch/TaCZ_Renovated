@@ -6,6 +6,7 @@ import com.tacz.guns.client.resource.pojo.display.IDisplay;
 import com.tacz.guns.client.resource.pojo.display.LaserConfig;
 import com.tacz.guns.client.resource.pojo.display.gun.TextShow;
 import net.minecraft.resources.Identifier;
+import org.joml.Vector3f;
 
 import javax.annotation.Nullable;
 import java.util.Map;
@@ -63,6 +64,15 @@ public class AttachmentDisplay implements IDisplay {
 
     @SerializedName("sounds")
     private Map<String, Identifier> sounds = Maps.newHashMap();
+
+    /** How a variant replaces the base attachment: {@code replace} (default) or {@code overlay}. */
+    @SerializedName("mode")
+    private String variantMode = "replace";
+
+    /** Optional mount-space offset for refit option previews; null means "use the slot". */
+    @SerializedName("mount_offset")
+    @Nullable
+    private Vector3f mountOffset;
 
     public Identifier getSlotTextureLocation() {
         return slotTextureLocation;
@@ -132,6 +142,17 @@ public class AttachmentDisplay implements IDisplay {
     @Nullable
     public LaserConfig getLaserConfig() {
         return laserConfig;
+    }
+
+    /** Never null: a missing or blank mode means the donor default {@code replace}. */
+    public String getVariantMode() {
+        return variantMode == null || variantMode.isBlank() ? "replace" : variantMode;
+    }
+
+    /** A non-finite offset is treated as absent so it cannot push a preview to infinity. */
+    @Nullable
+    public Vector3f getMountOffset() {
+        return mountOffset != null && mountOffset.isFinite() ? mountOffset : null;
     }
 
     @Override

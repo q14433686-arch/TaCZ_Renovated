@@ -38,6 +38,10 @@
   "message.tacz.converter.pack.failed": "%s을(를) 변환하지 못했습니다. 자세한 내용은 로그를 확인하세요. 건너뛰는 중...",
   "message.tacz.converter.pack.folder": "폴더 형식 팩 %s을(를) 변환할 수 없습니다. 변환이 필요한 경우 먼저 압축하십시오. 건너뛰는 중...",
   "message.tacz.converter.finish": "변환 완료! 걸린 시간: %dms. 성공: %d. 건너뜀: %d. 실패: %d. §r적용하려면 §c§l게임을 다시 시작하세요!",
+  "key.tacz.unload.desc": "탄약 분리",
+  "message.tacz.unload.cannot": "지금은 장전 해제할 수 없습니다",
+  "message.tacz.unload.unsupported": "이 무기는 빠른 장전 해제를 지원하지 않습니다",
+  "message.tacz.unload.no_ammo": "장전 해제할 탄약이 없습니다",
   "key.tacz.reload.desc": "재장전",
   "key.tacz.inspect.desc": "총 둘러보기",
   "key.tacz.interact.desc": "총 든 채로 상호작용",
@@ -294,5 +298,8 @@
   "config.tacz.client.render.enable_tooltip_id.desc": "고급 툴팁(F3+H)이 켜져 있을 때 아이템 툴팁에 총/탄약/부속품 ID를 표시합니다.",
   "tooltip.tacz.attachment.laser.color": "레이저 색: %s",
   "config.tacz.client.render.laser_fadeout": "레이저 페이드 아웃 효과",
-  "config.tacz.client.render.laser_fadeout.desc": "레이저에 페이드아웃(서서히 사라지기) 효과를 적용할지 여부입니다. 비활성화 시 일부 셰이더에서 레이저의 성능이 향상될 수 있습니다."
+  "config.tacz.client.render.laser_fadeout.desc": "레이저에 페이드아웃(서서히 사라지기) 효과를 적용할지 여부입니다. 비활성화 시 일부 셰이더에서 레이저의 성능이 향상될 수 있습니다.",
+  "gui.tacz.refit.variant_default": "Standard",
+  "gui.tacz.refit.adapter_none": "No Adapter",
+  "gui.tacz.refit.adapter_requires_unload": "Unload the current attachment before changing this Adapter."
 }

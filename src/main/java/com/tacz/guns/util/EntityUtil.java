@@ -1,10 +1,12 @@
 package com.tacz.guns.util;
 
+import com.tacz.guns.config.common.AmmoConfig;
 import com.tacz.guns.config.util.HeadShotAABBConfigRead;
 import com.tacz.guns.entity.EntityKineticBullet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragonPart;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -78,7 +80,15 @@ public class EntityUtil {
 
     @Nullable
     protected static EntityKineticBullet.EntityResult getHitResult(Projectile bulletEntity, Entity entity, Vec3 startVec, Vec3 endVec) {
-        AABB boundingBox = HitboxHelper.getFixedBoundingBox(entity, bulletEntity.getOwner());
+        if (isBulletDamageIgnored(entity)) return null;
+        // Filter before selecting the closest hit, so an ignored teammate does not
+        // hide an enemy behind them or consume this bullet's penetration count.
+        Entity owner = bulletEntity.getOwner();
+        if (AmmoConfig.IGNORE_TEAM_FRIENDLY_FIRE.get() && owner != null) {
+            var team = owner.getTeam();
+            if (team != null && team.isAlliedTo(entity.getTeam()) && !team.isAllowFriendlyFire()) return null;
+        }
+        AABB boundingBox = HitboxHelper.getFixedBoundingBox(entity, owner);
         // 计算射线与实体 boundingBox 的交点
         Vec3 hitPos = boundingBox.clip(startVec, endVec).orElse(null);
         // 爆头判定
@@ -101,5 +111,15 @@ public class EntityUtil {
             headshot = true;
         }
         return new EntityKineticBullet.EntityResult(entity, hitPos, headshot);
+    }
+
+    public static boolean isBulletDamageIgnored(@Nullable Entity entity) {
+        if (entity == null || !AmmoConfig.ENABLE_BULLET_DAMAGE_IGNORE_LIST.get()) return false;
+        Entity core = entity instanceof EnderDragonPart part ? part.parentMob : entity;
+        // Unlike DefaultedRegistry#getKey, getResourceKey does not turn an unknown
+        // type into minecraft:pig, so the actual pig remains selectable as well.
+        return BuiltInRegistries.ENTITY_TYPE.getResourceKey(core.getType())
+                .map(key -> AmmoConfig.BULLET_DAMAGE_IGNORE_LIST.get().contains(key.identifier().toString()))
+                .orElse(false);
     }
 }

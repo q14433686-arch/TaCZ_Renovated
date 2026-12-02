@@ -263,16 +263,18 @@ public class TaczPolyMeshGunModel extends BedrockGunModel {
      * 这个 transformType 是不是「世界 GPU 表」可以收的语境。
      *
      * <ul>
-     *   <li>{@code GUI} 一律不收 —— 热栏/背包图标在 HUD 提取阶段跑，
-     *       <b>没有 Screen</b>，{@code ScreenRenderTracker} 拦不住它，
-     *       只能按语境挡；GUI 的 pose 是正交投影，进世界表必画错；</li>
-     *   <li>{@code FIXED}/{@code HEAD} 是双面语境（世界展示框/雕像 vs 枪匠桌
-     *       GUI 预览）：Screen 内的预览已被 {@code ScreenRenderTracker} 拦，
-     *       这里再按 {@code RenderDistance.isGuiRender()}（枪匠桌标记的 100ms
-     *       时间戳）补一道 —— 代价只是「枪匠桌开着的瞬间世界雕像回退 collector」，
-     *       比反过来（GUI 预览泄漏进世界表）便宜得多；</li>
-     *   <li>第一人称语境永远轮不到这里 —— 手部 pass 里
-     *       {@code shouldSubmitGpuWorld} 的 isInHandPass 闸门直接拒收。</li>
+     *   <li>{@code GUI} / {@code GUI_LEFTHAND} / {@code GUI_RIGHTHAND} / {@code FIXED_GUI}*
+     *       一律不收 —— 热栏/背包图标在 HUD 提取阶段跑，<b>没有 Screen</b>，
+     *       {@code ScreenRenderTracker} 拦不住它，只能按语境挡；它们的 pose 是
+     *       正交投影，进世界表必画错；</li>
+     *   <li>{@code FIRST_PERSON} 系列永远轮不到这里（手部 pass 的 submit 由
+     *       {@code shouldSubmitGpuWorld} 的 inHandPass 闸门拒收），显式排除是防「第三人称
+     *       视角下手里那把枪」被两个语境各登记一次；</li>
+     *   <li>{@code FIXED} / {@code HEAD} 是双面语境（世界展示框/雕像 vs 枪匠桌 GUI 预览）：
+     *       Screen 内的预览由 {@code ScreenRenderTracker} 拦截，延迟的枪匠桌 PIP
+     *       则由 {@code com.tacz.guns.util.RenderDistance.isGuiRender()} 的精确绘制作用域拦截。
+     *       打开菜单期间的世界物品不受 GUI 作用域影响（1.2 之前这里是 500ms 时间戳窗口，
+     *       一开菜单整场景的高模枪都会跌回 collector）。</li>
      * </ul>
      */
     private static boolean isWorldGpuContext(ItemDisplayContext transformType) {

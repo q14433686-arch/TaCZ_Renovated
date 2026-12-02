@@ -38,6 +38,10 @@
   "message.tacz.converter.pack.failed": "Chuyển đổi thất bại %s, kiểm tra bản ghi để có thông tin chi tiết, bỏ qua...",
   "message.tacz.converter.pack.folder": "Định dạng thư mục %s không thể chuyển đổi, nếu cần, xin vui lòng đóng tệp .zip, bỏ qua...",
   "message.tacz.converter.finish": "Chuyển đổi hoàn tất! Tổng thời gian: %d ms. Thành công: %d. Bỏ qua: %d. Thất bại: %d. Vui lòng §c§lKHỞI ĐỘNG LẠI GAME§r để có hiệu lực!",
+  "key.tacz.unload.desc": "Unload Ammo",
+  "message.tacz.unload.cannot": "Cannot unload right now",
+  "message.tacz.unload.unsupported": "This weapon does not support quick ammo unloading",
+  "message.tacz.unload.no_ammo": "No ammo to unload",
   "key.tacz.reload.desc": "Nạp đạn",
   "key.tacz.inspect.desc": "Ngắm súng",
   "key.tacz.interact.desc": "Tương Tác với Súng",
@@ -294,5 +298,8 @@
   "config.tacz.client.render.enable_tooltip_id.desc": "Hiển thị ID của súng/đạn/phụ kiện trong tooltip khi tổ hợp F3+H được bật.",
   "tooltip.tacz.attachment.laser.color": "Màu Laser: %s",
   "config.tacz.client.render.laser_fadeout": "Hiệu ứng làm mờ Laser",
-  "config.tacz.client.render.laser_fadeout.desc": "Áp dụng hiệu ứng mờ đi cho tia laser hay không. Tắt lựa chọn này có thể tăng hiệu suất laser với một số shader."
+  "config.tacz.client.render.laser_fadeout.desc": "Áp dụng hiệu ứng mờ đi cho tia laser hay không. Tắt lựa chọn này có thể tăng hiệu suất laser với một số shader.",
+  "gui.tacz.refit.variant_default": "Standard",
+  "gui.tacz.refit.adapter_none": "No Adapter",
+  "gui.tacz.refit.adapter_requires_unload": "Unload the current attachment before changing this Adapter."
 }

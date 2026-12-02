@@ -41,6 +41,8 @@ public class SoundManager {
      * 没有子弹时，空击的声音
      */
     public static String DRY_FIRE_SOUND = "dry_fire";
+    /** Gun-pack quick-unload sound, played only after authoritative confirmation. */
+    public static final String UNLOAD_SOUND = "unload";
     /**
      * 空仓换弹声音
      */

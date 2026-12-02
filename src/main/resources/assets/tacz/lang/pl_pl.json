@@ -38,6 +38,10 @@
   "message.tacz.converter.pack.failed": "Konwersja nieudana %s, sprawdź dziennik, by uzyskać więcej szczegółów, pomiń...",
   "message.tacz.converter.pack.folder": "Folder formatu paczki %s nie mógł zostać skonwertowany, jeśli potrzebujesz go skonwertować, zmień format folderu na .zip, pominięto...",
   "message.tacz.converter.finish": "Konwertowanie zakończone! Całkowity czas: %d ms. Sukces: %d. Pominięto: %d. Nie udane: %d. Proszę §c§lODPAL GRĘ PONOWNIE§r aby osiągnąć efekt!",
+  "key.tacz.unload.desc": "Unload Ammo",
+  "message.tacz.unload.cannot": "Cannot unload right now",
+  "message.tacz.unload.unsupported": "This weapon does not support quick ammo unloading",
+  "message.tacz.unload.no_ammo": "No ammo to unload",
   "key.tacz.reload.desc": "Przeładuj",
   "key.tacz.inspect.desc": "Zbadaj",
   "key.tacz.interact.desc": "Interakcja z Bronią",
@@ -294,5 +298,8 @@
   "config.tacz.client.render.enable_tooltip_id.desc": "Wyświetl id broni/amunici/wyposażenia w informacjach kiedy zaawansowane informacje(F3+H) są włączone.",
   "tooltip.tacz.attachment.laser.color": "Kolor lasera: %s",
   "config.tacz.client.render.laser_fadeout": "Efekt zanikania lasera",
-  "config.tacz.client.render.laser_fadeout.desc": "Czy wyświetlać efekt zanikania wiązki lasera. Zamknięcie tego może poprawić wydajność ze shaderami."
+  "config.tacz.client.render.laser_fadeout.desc": "Czy wyświetlać efekt zanikania wiązki lasera. Zamknięcie tego może poprawić wydajność ze shaderami.",
+  "gui.tacz.refit.variant_default": "Standard",
+  "gui.tacz.refit.adapter_none": "No Adapter",
+  "gui.tacz.refit.adapter_requires_unload": "Unload the current attachment before changing this Adapter."
 }

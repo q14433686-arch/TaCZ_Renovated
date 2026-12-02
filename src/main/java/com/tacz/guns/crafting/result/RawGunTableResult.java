@@ -84,6 +84,7 @@ public class RawGunTableResult {
             ItemStack itemStack = GunItemBuilder.create()
                     .setCount(count)
                     .setId(id)
+                    .withDefaultAttachments()
                     .setAmmoCount(ammoCount)
                     .setAmmoInBarrel(false)
                     .putAllAttachment(attachments)

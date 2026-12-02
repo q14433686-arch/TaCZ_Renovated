@@ -1,5 +1,6 @@
 package com.tacz.guns.api.client.animation.statemachine;
 
+import com.tacz.guns.util.time.ClientGunTime;
 import com.tacz.guns.api.client.animation.AnimationController;
 
 import javax.annotation.Nonnull;
@@ -51,9 +52,10 @@ public class AnimationStateMachine<T extends AnimationStateContext> {
      * @see AnimationController#update()
      */
     public void update() {
-        if (context != null && currentStates != null) {
+        if (ClientGunTime.shouldTick() && context != null && currentStates != null) {
             currentStates.forEach(state -> state.update(context));
         }
+        // Still write the frozen animation pose for this render frame.
         animationController.update();
     }
 
@@ -65,6 +67,9 @@ public class AnimationStateMachine<T extends AnimationStateContext> {
      * @see AnimationController#updateSoundOnly()
      */
     public void visualUpdate() {
+        if (!ClientGunTime.shouldTick()) {
+            return;
+        }
         if (context != null && currentStates != null) {
             currentStates.forEach(state -> state.update(context));
         }
@@ -158,7 +163,7 @@ public class AnimationStateMachine<T extends AnimationStateContext> {
      * 用于在切换至同一个物品时，建议延迟重新初始化状态机，以便让动画播放完毕。
      */
     public void setExitingTime(long keepTime) {
-        this.exitingTime = System.currentTimeMillis() + keepTime;
+        this.exitingTime = ClientGunTime.nowMillis() + keepTime;
     }
 
     /**

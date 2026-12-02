@@ -3,35 +3,32 @@ package com.tacz.guns.event.ammo;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.api.event.server.AmmoHitBlockEvent;
 import com.tacz.guns.config.common.AmmoConfig;
+import com.tacz.guns.config.util.AmmoBlockConfigRead;
 import com.tacz.guns.entity.EntityKineticBullet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.HalfTransparentBlock;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.IronBarsBlock;
-import net.minecraft.world.level.block.StainedGlassPaneBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
- * 子弹命中时破坏玻璃类方块（发布点：{@code EntityKineticBullet#onHitBlock}，
- * 游戏总线 {@code NeoForge.EVENT_BUS.post}）。
+ * 子弹直接命中时按 1.2 的可配置 ID/标签 + 硬度规则破坏方块。
+ *
+ * <p>发布点：{@code EntityKineticBullet#onHitBlock} → 游戏总线
+ * {@code NeoForge.EVENT_BUS.post(new AmmoHitBlockEvent(...))}。</p>
  */
 @EventBusSubscriber(modid = GunMod.MOD_ID)
 public class DestroyGlassBlock {
     @SubscribeEvent
     public static void onAmmoHitBlock(AmmoHitBlockEvent event) {
+        if (!AmmoConfig.DESTROY_GLASS.get()) return;
         Level level = event.getLevel();
         BlockState state = event.getState();
         BlockPos pos = event.getHitResult().getBlockPos();
-        EntityKineticBullet ammo = event.getAmmo();
-        Block stateBlock = state.getBlock();
-        NoteBlockInstrument instrument = state.instrument();
-        if (AmmoConfig.DESTROY_GLASS.get() && (stateBlock instanceof HalfTransparentBlock ||
-                stateBlock instanceof StainedGlassPaneBlock ||
-                (stateBlock instanceof IronBarsBlock && instrument.equals(NoteBlockInstrument.HAT)))) {
+        float hardness = state.getDestroySpeed(level, pos);
+        if (hardness >= 0 && hardness <= AmmoConfig.DESTROY_BLOCK_HARDNESS_THRESHOLD.get()
+                && AmmoBlockConfigRead.canDestroy(state)) {
+            EntityKineticBullet ammo = event.getAmmo();
             level.destroyBlock(pos, false, ammo.getOwner());
         }
     }

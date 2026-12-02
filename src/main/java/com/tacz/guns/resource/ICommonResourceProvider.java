@@ -3,9 +3,13 @@ package com.tacz.guns.resource;
 import com.tacz.guns.resource.filter.RecipeFilter;
 import com.tacz.guns.resource.index.CommonAmmoIndex;
 import com.tacz.guns.resource.index.CommonAttachmentIndex;
+import com.tacz.guns.resource.index.CommonAttachmentVariantIndex;
 import com.tacz.guns.resource.index.CommonBlockIndex;
 import com.tacz.guns.resource.index.CommonGunIndex;
+import com.tacz.guns.resource.index.CommonSlotAdapterIndex;
 import com.tacz.guns.resource.pojo.data.attachment.AttachmentData;
+import com.tacz.guns.resource.pojo.data.attachment.SlotAdapterData;
+import com.tacz.guns.resource.pojo.data.attachment.VariantData;
 import com.tacz.guns.resource.pojo.data.block.BlockData;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
 import com.tacz.guns.resource.pojo.data.recipe.TableRecipe;
@@ -32,6 +36,35 @@ public interface ICommonResourceProvider {
     @Nullable CommonAttachmentIndex getAttachmentIndex(Identifier attachmentId);
 
     @Nullable CommonBlockIndex getBlockIndex(Identifier blockId);
+
+    /** Optional 1.2 resources: absent providers keep the pre-1.2 behaviour (empty defaults). */
+    @Nullable
+    default VariantData getAttachmentVariantData(Identifier id) {
+        return null;
+    }
+
+    @Nullable
+    default CommonAttachmentVariantIndex getAttachmentVariantIndex(Identifier id) {
+        return null;
+    }
+
+    default Set<Map.Entry<Identifier, CommonAttachmentVariantIndex>> getAllAttachmentVariants() {
+        return Set.of();
+    }
+
+    @Nullable
+    default SlotAdapterData getSlotAdapterData(Identifier id) {
+        return null;
+    }
+
+    @Nullable
+    default CommonSlotAdapterIndex getSlotAdapterIndex(Identifier id) {
+        return null;
+    }
+
+    default Set<Map.Entry<Identifier, CommonSlotAdapterIndex>> getAllSlotAdapters() {
+        return Set.of();
+    }
 
     @Nullable
     public LuaTable getScript(Identifier scriptId);

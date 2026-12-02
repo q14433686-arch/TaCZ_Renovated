@@ -1,7 +1,79 @@
 # 更新日志
 
-版本号格式：`1.1.8+neoforge.<mc>.<标签>`。`+` 后是 SemVer build metadata，不参与
+版本号格式：`<mod>+neoforge.<mc>.<标签>`。`+` 后是 SemVer build metadata，不参与
 `>=1.1.8` 排序；禁止改用 `-neoforge...` pre-release。
+
+## 1.2.0+neoforge.26.2.R1 — 2026-10-27（未发布）
+
+**全量移植姊妹 Fabric 26.2 线的 1.2.0 行为**（供体区间 `1b4af9f`→`67c05f32`，成品
+`1.2.0+fabric.26.2.R1`）。Mod 自身版本随供体从 `1.1.8` 升到 `1.2.0`；`+` build metadata
+仍是 `neoforge.26.2.R1`，未创建 release、未上传 JAR。
+
+> **验收口径**：本轮只有 GitHub Actions 的编译/门禁结论，**没有**实机、专服、联机或
+> GPU 验证。逐项对照与未测清单见 [1.2.0 移植记录](docs/records/SISTER_120_PORT_262_20261027.md)。
+
+### 主版本语义变更（升级前必读）
+
+- **`dependencies.tacz` 从本轮起按 1.2.0 比较** —— 与供体 1.2.0 同口径。声明
+  `>=1.1.8` 的枪包照常匹配（build metadata 不参与排序），但把上限锁在 1.1.x 的枪包会
+  被判为不匹配。同时新增「按 Minecraft 版本的枪包覆盖层」：同一枪包可以分别为不同
+  MC 版本提供资源，裸版本谓词被当作**精确要求**（旧行为是 Maven 宽松区间）。
+
+### 枪包加载 / 同步 / 版本门禁
+
+- 版本化资源覆盖层 + 确定性优先级 + 跨包过滤器；附件标签改为分层合并（顺序确定，
+  循环引用不再栈溢出）。旧配方迁移（`LegacyGunPackRecipeMigrator`）与常见原版结果转换、
+  损坏语言资源的内存内恢复、缺失 display 的限次警告、错误战利品注入跳过单文件。
+- 可选 gzip 分片同步（旧协议保留）；连接切换时清理接收器、按 play listener 身份隔离；
+  1.2 扩展附件 schema 只能在协商出的 v2 通道传输，**解析失败即断开而不是装一半**
+  （不会向旧格式静默降级）。
+
+### 玩法 / 库存 / 脚本
+
+- **自定义弹药源**：`AmmoSourceRegistry` 开放注册；客户端未知数量时只报可用性并按连发
+  上限预测，服务端以实际扣弹为准；扩容弹匣变更保留原来源，被拒绝的退弹留在枪内。
+- **快捷卸弹**：独立键 / Alt+换弹、服务端结算、脚本入口与可选频道；旧服务器收不到新请求，
+  退弹被拒时保留枪内弹药，服务端确认后才放声音。
+- **装弹/拉栓退出瞄准**规则、**暂停感知客户端计时**与会话清理、**库存冷却**、
+  拉栓/换弹结算的损坏弹数防护。
+- **工作台材料按全体需求规划扣除**（`MaterialAllocation`）：同一格匹配两条材料不再重复
+  扣除，宽匹配可让位给窄匹配；缺材料项仍整条拒绝、显式 `materials: []` 仍合法。
+- 1.2 附件变体与**槽适配器**（`slot_adapters` / `attachment_variants` 索引与选择数据；
+  选中的适配器独占决定该槽，不与 allow 列表取并集；适配器被移除后自动回落）。
+- OEM 数据模型、显式虚拟默认件、改装界面的虚拟配件选项（独立的可选 C2S 通道）；
+  v1 枪包同步在收发两侧显式拒绝扩展数据。
+
+### 渲染 / 界面 / 可选模组
+
+- 镜内 PIP / 目镜掩码链路、meshloader 与准星过滤按供体刷新（准星标线/遮光板判据、
+  镜内文字与手臂的掩码作用域）。
+- GUI 高模作用域从「500ms 时间戳窗口」改为**精确绘制作用域**（`RenderDistance`
+  的 `beginScreenItemDraw`/`endScreenItemDraw` + `ScreenRenderTracker`）：旧口径在打开
+  菜单时会把整场景的高模枪打回 collector。
+- 工作台材料悬停提示与图标轮换共用同一个候选下标；材料数量文字 alpha 修正保留。
+
+### 默认枪包
+
+- `assets/tacz/custom/tacz_default_gun` 从 **3,322 → 4,184** 个文件（新增 862、更新 733）：
+  5 个增高座（slot adapter）与 2 个适配器标签、36 个 allow 列表引用、1 个 DeltaPoint
+  附件变体、配套模型/贴图/显示与 `index`/`data` 侧 JSON，以及 1.2 的脚本、动画、音效、
+  进度与配方刷新。**本线独有的 8 个文件保留**（rpk 三个音效、两个 `_n` 贴图、三个
+  OEM 枪托配方）；`glock_17.animation.json` 的 26.2 本线改动保留，不被供体覆盖。
+
+### 构建与测试
+
+- 移植供体的 30 个离线测试夹具（`tests/sister-*`、`tests/resource-layers`、
+  `tests/gunpack-sync|wire`、`tests/material-allocation`）并全部接入 `check`；
+  新增 NeoForge/JUnit 的 `OemItemComponentTest` 与 `verifyOemComponentTestResults`
+  门禁（防「零发现也绿」）。26.2 侧统一按本工程 toolchain 用 **Java 25**（供体是 21）。
+- **NeoForge 26.2 API 再适配（不是照搬）**：
+  - 库存层从 `net.neoforged.neoforge.items.IItemHandler`/`InvWrapper` 改回本线的
+    `ResourceHandler<ItemResource>`/`VanillaContainerWrapper` + `Transaction`；
+    `AmmoBoxSlotHandler` 改为继承 `ResourceHandler`，弹药盒整格替换的受体契约与
+    「拒绝时原样保留」语义逐条保留；工作台扣料的「先验证再扣 / 整批事务回滚」保留。
+  - `GuiGraphics`→`GuiGraphicsExtractor`、`renderItem`→`item`、`Minecraft#screen`→
+    `gui.screen()`、`ClientGunTime` 计时口径等本线既有 26.2 写法全部保留。
+  - 未引入供体 1.21.11 独有的 mixin（`ShaderStateTracker` 等）与 `mesh-render-pass` 夹具。
 
 ## 1.1.8+neoforge.26.2.R3-hotfix4 — 2026-10-27（未发布）
 

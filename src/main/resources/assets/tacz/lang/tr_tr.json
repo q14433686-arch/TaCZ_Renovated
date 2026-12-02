@@ -38,6 +38,10 @@
   "message.tacz.converter.pack.failed": "%s dönüştürülemedi, daha fazla detay için logları kontrol edin. Pas geçiliyor...",
   "message.tacz.converter.pack.folder": "Klasör format paketi %s dönüştürülemiyor, eğer dönüştürmek istiyorsanız lütfen önce zipleyin. Pas geçiliyor...",
   "message.tacz.converter.finish": "Dönüştürme tamamlandı! Toplam süre: %d ms. Başarılı: %d. Pas geçildi: %d. Başarısız: %d. Değişimlerin etkili olması için lütfen §c§lOYUNU YENİDEN BAŞLATIN§r!",
+  "key.tacz.unload.desc": "Unload Ammo",
+  "message.tacz.unload.cannot": "Cannot unload right now",
+  "message.tacz.unload.unsupported": "This weapon does not support quick ammo unloading",
+  "message.tacz.unload.no_ammo": "No ammo to unload",
   "key.tacz.reload.desc": "Yeniden Doldur",
   "key.tacz.inspect.desc": "İncele",
   "key.tacz.interact.desc": "Silah eldeyken etkileşime gir",
@@ -294,5 +298,8 @@
   "config.tacz.client.render.enable_tooltip_id.desc": "Gelişmiş ipucu (F3+H) aktif iken silah/mühimmat/eklenti id'leri eşya ipucunda gösterilir.",
   "tooltip.tacz.attachment.laser.color": "Lazer Rengi: %s",
   "config.tacz.client.render.laser_fadeout": "Lazer Solma Efekti",
-  "config.tacz.client.render.laser_fadeout.desc": "Lazer ışınına solma efekti uygulanıp uygulanmayacağını belirler. Bunu kapatmak, bazı gölgelendiricilerde lazer performansını artırabilir."
+  "config.tacz.client.render.laser_fadeout.desc": "Lazer ışınına solma efekti uygulanıp uygulanmayacağını belirler. Bunu kapatmak, bazı gölgelendiricilerde lazer performansını artırabilir.",
+  "gui.tacz.refit.variant_default": "Standard",
+  "gui.tacz.refit.adapter_none": "No Adapter",
+  "gui.tacz.refit.adapter_requires_unload": "Unload the current attachment before changing this Adapter."
 }

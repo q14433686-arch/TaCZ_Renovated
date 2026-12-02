@@ -23,6 +23,7 @@
     "client.LevelRendererAccessor",
     "client.LevelRendererWorldPassMixin",
     "client.LocalPlayerMixin",
+    "client.MinecraftGunSessionMixin",
     "client.MinecraftUseRestartMixin",
     "client.MouseHandlerMixin",
     "client.PlayerModelMixin",

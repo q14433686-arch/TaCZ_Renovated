@@ -1,0 +1,1 @@
+package net.minecraft.world.entity.ai.attributes; public class AttributeInstance { public double getBaseValue(){return 0;} public void setBaseValue(double n){} public void addTransientModifier(AttributeModifier m){} public double getValue(){return 0;} public void removeModifier(AttributeModifier m){} }
