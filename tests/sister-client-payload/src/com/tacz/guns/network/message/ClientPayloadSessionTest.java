@@ -13,7 +13,7 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.Connection;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.level.Level;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.common.extensions.ICommonPacketListener;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -82,7 +82,7 @@ public final class ClientPayloadSessionTest {
         Connection socket = new Connection();
         ClientPacketListener oldPlay = new ClientPacketListener(socket);
         ClientPacketListener newPlay = new ClientPacketListener(socket);
-        mc.level = new Level(); mc.player = new LocalPlayer(oldPlay);
+        mc.level = new ClientLevel(); mc.player = new LocalPlayer(oldPlay);
         Context old = new Context(oldPlay);
         Context fresh = new Context(newPlay);
         part(old, oldParts.getFirst()); old.drain();
@@ -100,7 +100,7 @@ public final class ClientPayloadSessionTest {
         legacy(old, snapshot("late")); syncTime(old); part(old, oldParts.get(1)); unloadSound(old);
         // A play-to-configuration transition keeps the same underlying socket, but its
         // next login installs a different listener and player before the next tick.
-        mc.player = new LocalPlayer(newPlay); mc.level = new Level(); mc.ending = false;
+        mc.player = new LocalPlayer(newPlay); mc.level = new ClientLevel(); mc.ending = false;
         part(fresh, newParts.getFirst()); fresh.drain();
         old.listener = newPlay; // prove the payload listener was captured when received
         old.drain();

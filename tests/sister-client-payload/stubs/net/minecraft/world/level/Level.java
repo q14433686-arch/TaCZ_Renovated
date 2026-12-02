@@ -2,5 +2,5 @@ package net.minecraft.world.level;
 import net.minecraft.world.entity.Entity;
 public class Level {
  public Entity getEntity(int id) { return null; }
- public Object registryAccess() { return new Object(); }
+ public net.minecraft.core.HolderLookup.Provider registryAccess() { return new net.minecraft.core.HolderLookup.Provider(); }
 }
