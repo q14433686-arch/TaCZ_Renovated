@@ -10,6 +10,6 @@ public class Player extends LivingEntity {
     public boolean isSprinting() { return sprinting; }
     /** 26.2：本地玩家的系统消息走 sendSystemMessage(Component)（单参，无 actionbar 重载）。 */
     public final java.util.List<String> messages = new java.util.ArrayList<>();
-    public void sendSystemMessage(net.minecraft.network.chat.Component message) { messages.add(message.value()); }
-    public void sendSystemMessage(net.minecraft.network.chat.Component message, boolean overlay) { messages.add(message.value()); }
+    public void sendSystemMessage(net.minecraft.network.chat.Component message) { messages.add(message.key()); }
+    public void sendSystemMessage(net.minecraft.network.chat.Component message, boolean overlay) { messages.add(message.key()); }
 }
