@@ -121,13 +121,6 @@ neoForge {
         }
     }
 
-    // Run the small component round-trip suite with the real NeoForge bootstrap and the
-    // registered TaCZ items, rather than the isolated fixture classes below.
-    unitTest {
-        enable()
-        testedMod = mods."${mod_id}"
-    }
-
     mods {
         // define mod <-> source bindings
         // these are used to tell the game which sources are for which mod
@@ -135,6 +128,16 @@ neoForge {
         "${mod_id}" {
             sourceSet(sourceSets.main)
         }
+    }
+
+    // Must come after mods{} registers "${mod_id}": `mods."..."` is a container lookup,
+    // so referencing it earlier fails during evaluation with
+    // "Could not get unknown property 'tacz' for ModModel container".
+    // Runs the small component round-trip suite with the real NeoForge bootstrap and the
+    // registered TaCZ items, rather than the isolated fixture classes further below.
+    unitTest {
+        enable()
+        testedMod = mods."${mod_id}"
     }
 }
 
