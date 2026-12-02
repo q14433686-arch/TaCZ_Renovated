@@ -9,13 +9,17 @@ import com.tacz.guns.api.item.IAttachment;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.client.resource.index.ClientAmmoIndex;
 import com.tacz.guns.client.resource.index.ClientAttachmentIndex;
+import com.tacz.guns.client.resource.index.ClientAttachmentVariantIndex;
+import com.tacz.guns.client.resource.index.ClientSlotAdapterIndex;
 import com.tacz.guns.client.resource.index.ClientBlockIndex;
 import com.tacz.guns.client.resource.index.ClientGunIndex;
 import com.tacz.guns.resource.modifier.AttachmentPropertyManager;
 import com.tacz.guns.resource.pojo.AmmoIndexPOJO;
+import com.tacz.guns.resource.pojo.AttachmentVariantIndexPOJO;
 import com.tacz.guns.resource.pojo.AttachmentIndexPOJO;
 import com.tacz.guns.resource.pojo.BlockIndexPOJO;
 import com.tacz.guns.resource.pojo.GunIndexPOJO;
+import com.tacz.guns.resource.pojo.SlotAdapterIndexPOJO;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.Identifier;
@@ -33,6 +37,9 @@ public class ClientIndexManager {
     public static final Map<Identifier, ClientAmmoIndex> AMMO_INDEX = Maps.newHashMap();
     public static final Map<Identifier, ClientAttachmentIndex> ATTACHMENT_INDEX = Maps.newHashMap();
     public static final Map<Identifier, ClientBlockIndex> BLOCK_INDEX = Maps.newHashMap();
+    /** Extended 1.2 options; empty unless a negotiated v2 sync populated the common indexes. */
+    public static final Map<Identifier, ClientAttachmentVariantIndex> ATTACHMENT_VARIANT_INDEX = Maps.newHashMap();
+    public static final Map<Identifier, ClientSlotAdapterIndex> SLOT_ADAPTER_INDEX = Maps.newHashMap();
 
     public static void clear() {
         GUN_DISPLAY.clear();
@@ -40,6 +47,8 @@ public class ClientIndexManager {
         AMMO_INDEX.clear();
         ATTACHMENT_INDEX.clear();
         BLOCK_INDEX.clear();
+        ATTACHMENT_VARIANT_INDEX.clear();
+        SLOT_ADAPTER_INDEX.clear();
         WARNED_MISSING_GUN_DISPLAYS.clear();
     }
 
@@ -50,8 +59,10 @@ public class ClientIndexManager {
         loadAmmoIndex();
         loadAttachmentIndex();
         loadBlockIndex();
-        GunMod.LOGGER.info("WP④ client gun pack loaded: displays={} guns={} ammo={} attachments={} blocks={} recipes={}",
+        loadRefitOptionIndexes();
+        GunMod.LOGGER.info("WP④ client gun pack loaded: displays={} guns={} ammo={} attachments={} blocks={} variants={} adapters={} recipes={}",
                 GUN_DISPLAY.size(), GUN_INDEX.size(), AMMO_INDEX.size(), ATTACHMENT_INDEX.size(), BLOCK_INDEX.size(),
+                ATTACHMENT_VARIANT_INDEX.size(), SLOT_ADAPTER_INDEX.size(),
                 com.tacz.guns.resource.CommonAssetsManager.get().getAllTableRecipes().size());
         warmUpInventoryModels();
 
@@ -138,6 +149,32 @@ public class ClientIndexManager {
         });
     }
 
+    /**
+     * Builds the client-side variant/adapter options. Both are strictly optional: a v1 server
+     * simply yields empty maps, and one malformed option is logged and skipped rather than
+     * aborting the whole reload.
+     */
+    public static void loadRefitOptionIndexes() {
+        TimelessAPI.getAllCommonAttachmentVariantIndex().forEach(index -> {
+            Identifier id = index.getKey();
+            AttachmentVariantIndexPOJO pojo = index.getValue().getPojo();
+            try {
+                ATTACHMENT_VARIANT_INDEX.put(id, new ClientAttachmentVariantIndex(pojo));
+            } catch (IllegalArgumentException exception) {
+                GunMod.LOGGER.warn("{} attachment variant index file read fail!", id, exception);
+            }
+        });
+        TimelessAPI.getAllCommonSlotAdapterIndex().forEach(index -> {
+            Identifier id = index.getKey();
+            SlotAdapterIndexPOJO pojo = index.getValue().getPojo();
+            try {
+                SLOT_ADAPTER_INDEX.put(id, new ClientSlotAdapterIndex(pojo));
+            } catch (IllegalArgumentException exception) {
+                GunMod.LOGGER.warn("{} slot adapter index file read fail!", id, exception);
+            }
+        });
+    }
+
     public static Set<Map.Entry<Identifier, ClientGunIndex>> getAllGuns() {
         return GUN_INDEX.entrySet();
     }
@@ -217,6 +254,8 @@ public class ClientIndexManager {
         IAttachment attachment = IAttachment.getIAttachmentOrNull(stack);
         if (attachment != null) {
             TimelessAPI.getClientAttachmentIndex(attachment.getAttachmentId(stack)).ifPresent(ClientAttachmentIndex::warmUp);
+            // The selected variant replaces the base model, so it must be ready before first use.
+            TimelessAPI.getClientAttachmentVariantIndex(stack).ifPresent(ClientAttachmentVariantIndex::warmUp);
             return;
         }
         IAmmo ammo = IAmmo.getIAmmoOrNull(stack);

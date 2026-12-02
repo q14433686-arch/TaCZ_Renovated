@@ -16,8 +16,13 @@ import com.tacz.guns.client.sound.SoundPlayManager;
 import com.tacz.guns.network.message.ClientMessageLaserColor;
 import com.tacz.guns.network.message.ClientMessageInstallVirtualAttachment;
 import com.tacz.guns.network.message.ClientMessageRefitGun;
+import com.tacz.guns.network.message.ClientMessageSelectRefitOption;
 import com.tacz.guns.network.message.ClientMessageUnloadAttachment;
 import com.tacz.guns.sound.SoundManager;
+import com.tacz.guns.resource.index.CommonAttachmentVariantIndex;
+import com.tacz.guns.resource.index.CommonSlotAdapterIndex;
+import com.tacz.guns.util.SlotAdapterHelper;
+import com.tacz.guns.util.VariantHelper;
 import com.tacz.guns.util.VirtualOemAttachment;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.common.extensions.ICommonPacketListener;
@@ -32,7 +37,10 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 public class GunRefitScreen extends Screen {
     public static final Identifier SLOT_TEXTURE = Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "textures/gui/refit_slot.png");
@@ -43,6 +51,9 @@ public class GunRefitScreen extends Screen {
     public static final int ICON_UV_SIZE = 32;
     public static final int SLOT_SIZE = 18;
     private static final int INVENTORY_ATTACHMENT_SLOT_COUNT = 8;
+    private static final int REFIT_OPTION_BUTTON_WIDTH = 78;
+    private static final int REFIT_OPTION_BUTTON_HEIGHT = 12;
+    private static final int REFIT_OPTION_BUTTON_SPACING = 1;
     private static boolean HIDE_GUN_PROPERTY_DIAGRAMS = true;
 
     private int currentPage = 0;
@@ -173,6 +184,13 @@ public class GunRefitScreen extends Screen {
         return false;
     }
 
+    /** Variants and slot adapters need the negotiated option channel; old servers never see it. */
+    private boolean canSelectRefitOption() {
+        Object connection = this.minecraft.getConnection();
+        return connection instanceof ICommonPacketListener listener
+                && listener.hasChannel(ClientMessageSelectRefitOption.TYPE);
+    }
+
     private boolean canRequestVirtual() {
         Object connection = this.minecraft.getConnection();
         return connection instanceof ICommonPacketListener listener
@@ -244,6 +262,119 @@ public class GunRefitScreen extends Screen {
         ClientPacketDistributor.sendToServer(new ClientMessageInstallVirtualAttachment(slot, gunId, type, id));
     }
 
+    /**
+     * Variant chooser for the mounted attachment.
+     *
+     * <p>Only variants whose index still applies to this attachment are listed, and the
+     * "standard" entry clears the selection. The current choice is marked with a prefix rather
+     * than a separate widget, so the list stays a single column.</p>
+     */
+    private void addVariantButtons(AttachmentType type, ItemStack attachmentItem, Inventory inventory, int x, int y) {
+        IAttachment attachment = IAttachment.getIAttachmentOrNull(attachmentItem);
+        if (attachment == null) {
+            return;
+        }
+        Identifier attachmentId = attachment.getAttachmentId(attachmentItem);
+        if (attachmentId == null) {
+            return;
+        }
+        List<Map.Entry<Identifier, CommonAttachmentVariantIndex>> variants =
+                TimelessAPI.getAllCommonAttachmentVariantIndex().stream()
+                        .filter(entry -> entry.getValue().appliesTo(attachmentId))
+                        .sorted(Comparator.comparingInt(entry -> entry.getValue().getSort()))
+                        .toList();
+        if (variants.isEmpty()) {
+            return;
+        }
+        Identifier current = VariantHelper.getVariant(attachmentItem);
+        Component standardLabel = current == null
+                ? Component.literal("> ").append(Component.translatable("gui.tacz.refit.variant_default"))
+                : Component.translatable("gui.tacz.refit.variant_default");
+        this.addRenderableWidget(new FlatColorButton(x, y, REFIT_OPTION_BUTTON_WIDTH, REFIT_OPTION_BUTTON_HEIGHT,
+                standardLabel, b -> sendRefitOption(inventory, type, ClientMessageSelectRefitOption.Kind.VARIANT, null)));
+        int currentY = y + REFIT_OPTION_BUTTON_HEIGHT + REFIT_OPTION_BUTTON_SPACING;
+        for (Map.Entry<Identifier, CommonAttachmentVariantIndex> entry : variants) {
+            Identifier variantId = entry.getKey();
+            Component name = Component.translatable(Objects.requireNonNullElse(
+                    entry.getValue().getPojo().getName(), variantId.toString()));
+            Component label = variantId.equals(current) ? Component.literal("> ").append(name) : name;
+            this.addRenderableWidget(new FlatColorButton(x, currentY, REFIT_OPTION_BUTTON_WIDTH,
+                    REFIT_OPTION_BUTTON_HEIGHT, label,
+                    b -> sendRefitOption(inventory, type, ClientMessageSelectRefitOption.Kind.VARIANT, variantId)));
+            currentY += REFIT_OPTION_BUTTON_HEIGHT + REFIT_OPTION_BUTTON_SPACING;
+        }
+    }
+
+    /**
+     * Slot-adapter chooser. An adapter that does not admit the currently mounted part, and the
+     * "no adapter" entry while that part is only allowed by an adapter, are shown disabled with
+     * an explanation instead of being hidden: the player needs to know to unload first.
+     */
+    private void addSlotAdapterButtons(AttachmentType type, ItemStack attachmentItem, Inventory inventory, int x, int y) {
+        ItemStack gunItem = inventory.getItem(inventory.getSelectedSlot());
+        List<Map.Entry<Identifier, CommonSlotAdapterIndex>> adapters =
+                SlotAdapterHelper.getAvailableSlotAdapters(gunItem, type);
+        if (adapters.isEmpty()) {
+            return;
+        }
+        Identifier attachmentId = null;
+        if (!attachmentItem.isEmpty()) {
+            IAttachment attachment = IAttachment.getIAttachmentOrNull(attachmentItem);
+            if (attachment == null || attachment.getType(attachmentItem) != type) {
+                return;
+            }
+            attachmentId = attachment.getAttachmentId(attachmentItem);
+        }
+
+        Identifier current = SlotAdapterHelper.getSelectedAvailableSlotAdapter(gunItem, type);
+        int currentY = y;
+        boolean noneSelected = current == null;
+        Component noneLabel = noneSelected
+                ? Component.literal("> ").append(Component.translatable("gui.tacz.refit.adapter_none"))
+                : Component.translatable("gui.tacz.refit.adapter_none");
+        FlatColorButton noneButton = new FlatColorButton(x, currentY, REFIT_OPTION_BUTTON_WIDTH,
+                REFIT_OPTION_BUTTON_HEIGHT, noneLabel,
+                b -> sendRefitOption(inventory, type, ClientMessageSelectRefitOption.Kind.ADAPTER, null));
+        if (attachmentId != null && !SlotAdapterHelper.allowsDirectAttachment(gunItem, attachmentId)) {
+            // Clearing now would leave a mounted part the gun no longer permits.
+            noneButton.active = false;
+            noneButton.setTooltips("gui.tacz.refit.adapter_requires_unload");
+        }
+        this.addRenderableWidget(noneButton);
+        currentY += REFIT_OPTION_BUTTON_HEIGHT + REFIT_OPTION_BUTTON_SPACING;
+
+        for (Map.Entry<Identifier, CommonSlotAdapterIndex> entry : adapters) {
+            Identifier adapterId = entry.getKey();
+            Component name = Component.translatable(Objects.requireNonNullElse(
+                    entry.getValue().getPojo().getName(), adapterId.toString()));
+            Component label = adapterId.equals(current) ? Component.literal("> ").append(name) : name;
+            FlatColorButton adapterButton = new FlatColorButton(x, currentY, REFIT_OPTION_BUTTON_WIDTH,
+                    REFIT_OPTION_BUTTON_HEIGHT, label,
+                    b -> sendRefitOption(inventory, type, ClientMessageSelectRefitOption.Kind.ADAPTER, adapterId));
+            if (attachmentId != null && !entry.getValue().allowsAttachment(attachmentId)) {
+                adapterButton.active = false;
+                adapterButton.setTooltips("gui.tacz.refit.adapter_requires_unload");
+            }
+            this.addRenderableWidget(adapterButton);
+            currentY += REFIT_OPTION_BUTTON_HEIGHT + REFIT_OPTION_BUTTON_SPACING;
+        }
+    }
+
+    /** Sends the selection after re-checking that the screen still owns this player's request. */
+    private void sendRefitOption(Inventory inventory, AttachmentType type,
+                                 ClientMessageSelectRefitOption.Kind kind, Identifier selection) {
+        LocalPlayer player = this.minecraft.player;
+        if (player == null || this.minecraft.player != player || !player.isAlive() || player.isSpectator()
+                || !canSelectRefitOption() || RefitTransform.getCurrentTransformType() != type) {
+            return;
+        }
+        // The server validates the whole request again; this only keeps the held slot in sync.
+        if (this.minecraft.gameMode != null) this.minecraft.gameMode.ensureHasSentCarriedItem();
+        currentPage = 0;
+        ClientPacketDistributor.sendToServer(new ClientMessageSelectRefitOption(
+                inventory.getSelectedSlot(), type, kind, selection));
+    }
+
     private void addAttachmentTypeButtons() {
         LocalPlayer player = this.minecraft.player;
         if (player == null) {
@@ -295,6 +426,15 @@ public class GunRefitScreen extends Screen {
             });
             if (RefitTransform.getCurrentTransformType() == type) {
                 button.setSelected(true);
+                if (canSelectRefitOption()) {
+                    // Variants sit left of the adapter column when both are present.
+                    int optionX = width - 32 - REFIT_OPTION_BUTTON_WIDTH;
+                    boolean hasAdapters = !SlotAdapterHelper
+                            .getAvailableSlotAdapters(player.getMainHandItem(), type).isEmpty();
+                    addVariantButtons(type, button.getAttachmentItem(), inventory,
+                            hasAdapters ? optionX - REFIT_OPTION_BUTTON_WIDTH - 2 : optionX, 50);
+                    addSlotAdapterButtons(type, button.getAttachmentItem(), inventory, optionX, 50);
+                }
                 // 添加拆卸配件按钮
                 RefitUnloadButton unloadButton = new RefitUnloadButton(startX + 5, startY + SLOT_SIZE + 2, b -> {
                     ItemStack attachmentItem = button.getAttachmentItem();

@@ -1,0 +1,9 @@
+{
+  "name": "tacz.attachment.sight_deltapoint_rifle.name",
+  "display": "tacz:deltapoint_rifle_display",
+  "data": "tacz:deltapoint_rifle_data",
+  "targets": [
+    "tacz:sight_deltapoint_rifle"
+  ],
+  "sort": 10
+}

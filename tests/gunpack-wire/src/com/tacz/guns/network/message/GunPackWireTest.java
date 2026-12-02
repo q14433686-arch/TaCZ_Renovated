@@ -17,15 +17,15 @@ public final class GunPackWireTest {
         Identifier id = Identifier.parse("fixture:gun");
         var small = Map.of(DataType.GUN_DATA, Map.of(id, "{\"builtin_attachments\":{\"scope\":\"fixture:scope\"}}"));
         var snapshot = GunPackSyncSnapshot.prepare(small);
-        yes(snapshot.legacy() != null, "small cache supports legacy");
+        yes(snapshot.legacyV1() != null, "small cache supports legacy");
         var buffer = new FriendlyByteBuf(Unpooled.buffer());
         try {
             // The legacy channel uses NBT-encoded DataType names, not Fabric ordinals.
-            ServerMessageSyncGunPack.STREAM_CODEC.encode(buffer, snapshot.legacy());
+            ServerMessageSyncGunPack.STREAM_CODEC.encode(buffer, snapshot.legacyV1());
             equal(small, ServerMessageSyncGunPack.STREAM_CODEC.decode(buffer).getCache(), "legacy wire round trip");
             var receiver = new GunPackSync.Receiver();
             byte[] decoded = null;
-            for (var message : snapshot.parts()) {
+            for (var message : snapshot.v2Parts()) {
                 buffer.clear();
                 ServerMessageSyncGunPackPart.STREAM_CODEC.encode(buffer, message);
                 var part = ServerMessageSyncGunPackPart.STREAM_CODEC.decode(buffer).part();
@@ -35,9 +35,9 @@ public final class GunPackWireTest {
 
             String longJson = "{\"fixture\":\"" + "x".repeat(32768) + "\"}";
             var longEntry = GunPackSyncSnapshot.prepare(Map.of(DataType.GUN_DATA, Map.of(id, longJson)));
-            yes(longEntry.legacy() == null, "legacy 32767-character bound");
+            yes(longEntry.legacyV1() == null, "legacy 32767-character bound");
             receiver.clear();
-            for (var message : longEntry.parts()) {
+            for (var message : longEntry.v2Parts()) {
                 buffer.clear();
                 ServerMessageSyncGunPackPart.STREAM_CODEC.encode(buffer, message);
                 decoded = receiver.accept(ServerMessageSyncGunPackPart.STREAM_CODEC.decode(buffer).part());
@@ -47,7 +47,7 @@ public final class GunPackWireTest {
             Map<Identifier, String> many = new LinkedHashMap<>();
             for (int i = 0; i < 55; i++) many.put(Identifier.parse("fixture:item_" + i), "{\"fixture\":\"" + "x".repeat(20_000) + "\"}");
             var large = GunPackSyncSnapshot.prepare(Map.of(DataType.GUN_DATA, many));
-            yes(large.legacy() == null, "legacy packet-size bound");
+            yes(large.legacyV1() == null, "legacy packet-size bound");
             try {
                 GunPackSyncSnapshot.prepare(Map.of(DataType.GUN_DATA,
                         Map.of(id, "{builtin_attachments:{scope:['fixture:scope']}}")));
@@ -56,6 +56,30 @@ public final class GunPackWireTest {
         } finally {
             buffer.release();
         }
+        // Extended data must travel only on the v2 channel, round-tripped by its own codec.
+        var extended = Map.of(
+                DataType.GUN_DATA, Map.of(id, "{\"builtin_attachments\":{\"scope\":\"fixture:scope\"}}"),
+                DataType.ATTACHMENT_VARIANT_INDEX, Map.of(Identifier.parse("fixture:variant"),
+                        "{\"display\":\"fixture:variant_display\",\"data\":\"fixture:variant_data\"}"),
+                DataType.SLOT_ADAPTER_INDEX, Map.of(Identifier.parse("fixture:adapter"),
+                        "{\"display\":\"fixture:adapter_display\",\"data\":\"fixture:adapter_data\"}"));
+        var extendedSnapshot = GunPackSyncSnapshot.prepare(extended);
+        yes(extendedSnapshot.legacyV1() == null, "extended cache has no legacy payload");
+        yes(extendedSnapshot.v1Rejection() != null, "extended cache refuses the v1 gate");
+        yes(extendedSnapshot.v1Parts().isEmpty(), "extended cache has no v1 chunks");
+        var v2Receiver = new GunPackSync.Receiver();
+        byte[] v2Decoded = null;
+        for (var message : extendedSnapshot.v2Parts()) {
+            buffer.clear();
+            ServerMessageSyncGunPackPartV2.STREAM_CODEC.encode(buffer, message);
+            v2Decoded = v2Receiver.accept(ServerMessageSyncGunPackPartV2.STREAM_CODEC.decode(buffer).part());
+        }
+        equal(extended, GunPackSyncCodec.decode(v2Decoded), "v2 channel carries variants and adapters");
+
+        // A plain cache still offers v1 to old peers; it must not be marked as rejected.
+        yes(snapshot.v1Rejection() == null, "plain cache keeps the v1 gate open");
+        yes(!snapshot.v1Parts().isEmpty(), "plain cache has v1 chunks");
+
         System.out.println("NeoForge gun-pack payload wire codec tests passed");
     }
     private static void yes(boolean value, String message) { if (!value) throw new AssertionError(message); }

@@ -298,5 +298,8 @@
   "config.tacz.client.render.enable_tooltip_id.desc": "Zeige die Waffe/Munition/Aufsätze id im Item Tooltip, wenn der erweiterte Tooltip (F3+H) aktiviert ist.",
   "tooltip.tacz.attachment.laser.color": "Laser Farbe: %s",
   "config.tacz.client.render.laser_fadeout": "Laser ausblende Effekt",
-  "config.tacz.client.render.laser_fadeout.desc": "Ob oder nicht, wende denn ausblende Effekt auf den Laser an. Schließen dieses Menüs könnte die Shader Leistung bei manchen Shadern erhöhen."
+  "config.tacz.client.render.laser_fadeout.desc": "Ob oder nicht, wende denn ausblende Effekt auf den Laser an. Schließen dieses Menüs könnte die Shader Leistung bei manchen Shadern erhöhen.",
+  "gui.tacz.refit.variant_default": "Standard",
+  "gui.tacz.refit.adapter_none": "No Adapter",
+  "gui.tacz.refit.adapter_requires_unload": "Unload the current attachment before changing this Adapter."
 }

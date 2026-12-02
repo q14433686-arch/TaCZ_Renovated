@@ -298,5 +298,8 @@
   "config.tacz.client.render.enable_tooltip_id.desc": "Gelişmiş ipucu (F3+H) aktif iken silah/mühimmat/eklenti id'leri eşya ipucunda gösterilir.",
   "tooltip.tacz.attachment.laser.color": "Lazer Rengi: %s",
   "config.tacz.client.render.laser_fadeout": "Lazer Solma Efekti",
-  "config.tacz.client.render.laser_fadeout.desc": "Lazer ışınına solma efekti uygulanıp uygulanmayacağını belirler. Bunu kapatmak, bazı gölgelendiricilerde lazer performansını artırabilir."
+  "config.tacz.client.render.laser_fadeout.desc": "Lazer ışınına solma efekti uygulanıp uygulanmayacağını belirler. Bunu kapatmak, bazı gölgelendiricilerde lazer performansını artırabilir.",
+  "gui.tacz.refit.variant_default": "Standard",
+  "gui.tacz.refit.adapter_none": "No Adapter",
+  "gui.tacz.refit.adapter_requires_unload": "Unload the current attachment before changing this Adapter."
 }

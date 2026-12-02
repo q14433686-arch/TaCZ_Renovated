@@ -298,5 +298,8 @@
   "config.tacz.client.render.enable_tooltip_id.desc": "Afficher les ID des armes/munitions/attachements dans le tooltip quand le tooltip avancé est activé (F3+H).",
   "tooltip.tacz.attachment.laser.color": "Couleur du Laser: %s",
   "config.tacz.client.render.laser_fadeout": "Effet de Dissipation du Laser",
-  "config.tacz.client.render.laser_fadeout.desc": "Si il faut oui ou non utiliser l'effet de dissipation du laser. Désactiver ceci pourrait améliorer la performance des lasers avec certains shaders."
+  "config.tacz.client.render.laser_fadeout.desc": "Si il faut oui ou non utiliser l'effet de dissipation du laser. Désactiver ceci pourrait améliorer la performance des lasers avec certains shaders.",
+  "gui.tacz.refit.variant_default": "Standard",
+  "gui.tacz.refit.adapter_none": "No Adapter",
+  "gui.tacz.refit.adapter_requires_unload": "Unload the current attachment before changing this Adapter."
 }

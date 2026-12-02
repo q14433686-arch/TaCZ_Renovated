@@ -266,5 +266,11 @@
   "tacz.block.ammo_workbench.desc": "Feuerpulver-Glanz",
   "tacz.block.attachment_workbench.desc": "Lilie vergolden",
   "config.tacz.client.render.enable_tooltip_id": "Zeige Ids in Tooltip",
-  "config.tacz.client.render.enable_tooltip_id.desc": "Zeige die Waffe/Munition/Aufsätze id im Item Tooltip, wenn der erweiterte Tooltip aktiviert ist."
+  "config.tacz.client.render.enable_tooltip_id.desc": "Zeige die Waffe/Munition/Aufsätze id im Item Tooltip, wenn der erweiterte Tooltip aktiviert ist.",
+  "tacz.slot_adapter.riser_pistol_low.name": "Tiefe Pistolen Erhöhung",
+  "tacz.slot_adapter.riser_pistol_mid.name": "Mittlere Pistolen Erhöhung",
+  "tacz.slot_adapter.riser_pistol_high.name": "Hohe Pistolen Erhöhung",
+  "tacz.slot_adapter.riser_rail_mid.name": "Mittlere Schienen Erhöhung",
+  "tacz.slot_adapter.riser_rail_high.name": "Hohe Schienen Erhöhung",
+  "tacz.slot_adapter.riser_rail_unity.name": "Allgemeine Erhöhung"
 }

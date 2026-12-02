@@ -266,5 +266,11 @@
   "tacz.block.ammo_workbench.desc": "Gunpowder Glitter",
   "tacz.block.attachment_workbench.desc": "Gilding the lily",
   "config.tacz.client.render.enable_tooltip_id": "Afficher les IDs dans le tooltip",
-  "config.tacz.client.render.enable_tooltip_id.desc": "Afficher les ID des armes/munitions/attachements dans le tooltip lorsqu'il est activé (F3+H)."
+  "config.tacz.client.render.enable_tooltip_id.desc": "Afficher les ID des armes/munitions/attachements dans le tooltip lorsqu'il est activé (F3+H).",
+  "tacz.slot_adapter.riser_pistol_low.name": "Pistol Low Riser",
+  "tacz.slot_adapter.riser_pistol_mid.name": "Pistol Mid Riser",
+  "tacz.slot_adapter.riser_pistol_high.name": "Pistol High Riser",
+  "tacz.slot_adapter.riser_rail_mid.name": "Rail Mid Riser",
+  "tacz.slot_adapter.riser_rail_high.name": "Rail High Riser",
+  "tacz.slot_adapter.riser_rail_unity.name": "Unity Riser"
 }

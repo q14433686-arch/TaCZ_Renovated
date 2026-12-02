@@ -13,8 +13,8 @@ import com.tacz.guns.inventory.tooltip.GunTooltip;
 import com.tacz.guns.resource.index.CommonGunIndex;
 import com.tacz.guns.resource.pojo.data.gun.FeedType;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
-import com.tacz.guns.util.AllowAttachmentTagMatcher;
 import com.tacz.guns.util.AttachmentDataUtils;
+import com.tacz.guns.util.SlotAdapterHelper;
 import com.tacz.guns.util.GunAmmoUnloadHelper;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -276,9 +276,10 @@ public abstract class AbstractGunItem extends Item implements IGun, IAnimationIt
         IAttachment iAttachment = IAttachment.getIAttachmentOrNull(attachmentItem);
         IGun iGun = IGun.getIGunOrNull(gun);
         if (iGun != null && iAttachment != null) {
-            Identifier gunId = iGun.getGunId(gun);
-            Identifier attachmentId = iAttachment.getAttachmentId(attachmentItem);
-            return AllowAttachmentTagMatcher.match(gunId, attachmentId);
+            // Slot adapters can widen one slot of a gun; the adapter index still decides which
+            // attachment IDs it allows, and the selection is re-validated on every read.
+            return SlotAdapterHelper.allowsAttachment(gun,
+                    iAttachment.getType(attachmentItem), iAttachment.getAttachmentId(attachmentItem));
         }
         return false;
     }

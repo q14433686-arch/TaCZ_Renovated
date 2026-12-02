@@ -24,6 +24,7 @@
 - 改装先验证并结算单件配件，拒绝堆叠枪及无返还空间的实体操作；虚拟标记件移除不生成实体。扩容弹匣退弹按实际接收结算，修正跨栈丢弹、无限装填返还及 dummy 上限问题。旧 addon setter 的约束、服务端满背包行为变化和未实机边界见[改装结算记录](docs/records/SISTER_120_REFIT_SETTLEMENT_12111_20261027.md)及 [CI 回执](docs/records/SISTER_120_REFIT_SETTLEMENT_CI_12111_20261027.md)。
 - 创造枪械和枪匠台枪械结果按供体接入显式的虚拟默认配件；旧 builder 默认行为与实体配方优先级保留。配桩及旧 addon 链接回归通过，NeoForge 注册物品与真实组件嵌套 codec 也经 [CI 执行门禁](docs/records/SISTER_120_OEM_COMPONENT_GATE_CI_12111_20261027.md)验证；新选择 GUI、世界存档及联机尚未验收，扩展数据依然被 v1 同步拒绝。详见[默认配件记录](docs/records/SISTER_120_OEM_DEFAULTS_12111_20261027.md)及[首批 CI 回执](docs/records/SISTER_120_OEM_DEFAULTS_CI_12111_20261027.md)。
 - 改装界面按独立的可选 C2S 通道列出枪包声明的虚拟配件：隐藏默认与空槽回退显示不可选，已装或已持有同 ID 的项不重复免费提供，未协商通道时保持旧实体件列表。服务端重建并复核所选配件，旧实体件仍需空槽、虚拟件不物化，扩容弹匣按原来源退弹。服务端能力、真实 UI、联机与扩展枪包传输仍未验收，详见[虚拟选项记录](docs/records/SISTER_120_OEM_REFIT_OPTIONS_12111_20261027.md)。
+- 接入 1.2 附件变体与槽适配器：新增变体/适配器索引与选择数据，选中的适配器独占决定该槽（不与 allow 列表取并集），适配器被移除后自动回落，循环附件标签不再栈溢出；四类扩展数据只能在协商的 v2 通道传输，v1 与旧通道仍按原严格形状判定，扩展数据解析失败即断开而不是装一半。改装界面按可选 C2S 通道列出变体与适配器，不可用项禁用并说明需先卸下。默认枪包补齐 5 个增高座适配器、2 个适配器标签、36 个 allow 列表引用与 1 个 DeltaPoint 变体；变体的实际渲染（模型替换、遮罩、mount_offset 应用）与实机联机仍未验收，详见[变体与槽适配器记录](docs/records/SISTER_120_REFIT_OPTIONS_12111_20261027.md)。
 - 分配器、渲染策略、资源加载、网络分片、动画模型和弹药规则回归已加入 `check`；网络批与动画批构建回执见对应 [CI 记录](docs/records/SISTER_120_GUNPACK_SYNC_CI_12111_20261027.md)及[动画回执](docs/records/SISTER_120_ANIMATION_GEOMETRY_CI_12111_20261027.md)。默认枪包、扩展网络 schema、转换、方块、变体、HUD、粒子及热像等尚未完成，**不能称全量等价**；版本未变。
 
 跟进姊妹 Fabric 1.21.11 [PR #120](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/pull/120)，

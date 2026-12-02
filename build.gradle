@@ -863,6 +863,35 @@ tasks.register("sisterAmmoUnloadPayloadTest", JavaExec) {
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 }
 
+// Production variant/slot-adapter indexes and helpers against in-memory resource doubles.
+// This is the server-side rule surface for the 1.2 refit options; model loading and rendering
+// are not exercised here.
+def sisterRefitOptionClasses = layout.buildDirectory.dir("classes/sisterRefitOptionsTest")
+tasks.register("compileSisterRefitOptionsTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/resource/ICommonResourceProvider.java",
+            "src/main/java/com/tacz/guns/resource/index/CommonAttachmentVariantIndex.java",
+            "src/main/java/com/tacz/guns/resource/index/CommonSlotAdapterIndex.java",
+            "src/main/java/com/tacz/guns/resource/pojo/AttachmentVariantIndexPOJO.java",
+            "src/main/java/com/tacz/guns/resource/pojo/SlotAdapterIndexPOJO.java",
+            "src/main/java/com/tacz/guns/resource/pojo/data/attachment/VariantData.java",
+            "src/main/java/com/tacz/guns/resource/pojo/data/attachment/SlotAdapterData.java",
+            "src/main/java/com/tacz/guns/util/SlotAdapterHelper.java",
+            "src/main/java/com/tacz/guns/util/VariantHelper.java",
+            "src/main/java/com/tacz/guns/util/AllowAttachmentTagMatcher.java",
+            "src/main/java/com/tacz/guns/resource/network/DataType.java")
+    source fileTree(dir: "tests/sister-refit-options", include: "**/*.java")
+    classpath = files()
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterRefitOptionClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.register("sisterRefitOptionTest", JavaExec) {
+    dependsOn "compileSisterRefitOptionsTest"
+    classpath = files(sisterRefitOptionClasses)
+    mainClass = "com.tacz.guns.resource.index.RefitOptionIndexTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+
 // Exercise the real server index manager and client cache with Gson, LuaJ, and resource doubles.
 def sisterUnloadResourceClasses = layout.buildDirectory.dir("classes/sisterUnloadResourceTest")
 tasks.register("compileSisterUnloadResourceTest", JavaCompile) {
@@ -1059,7 +1088,8 @@ tasks.named("check") {
             "sisterClientAimGateTest", "sisterClientUnloadTest", "sisterUnloadSoundTest", "sisterAimDataTest", "sisterBuiltInAttachmentDataTest", "sisterBuiltInLegacyBinaryTest", "sisterServerAimGateTest", "sisterUnloadResourceTest",
             "sisterClientAnimationPauseTest", "sisterClientMotionTest", "sisterClientPayloadTest", "sisterAmmoComponentTest",
             "sisterAmmoProviderTest", "sisterAmmoLegacyBinaryTest", "sisterOemBuilderTest", "sisterOemBuilderLegacyTest", "verifyOemComponentTestResults", "sisterAmmoRefitTest", "sisterAmmoUnloadSettlementTest", "sisterAmmoUnloadPayloadTest", "sisterServerAmmoChamberTest", "sisterServerUnloadGateTest",
-            "sisterKeptItemTest", "sisterServerTimeTest", "sisterSessionTransformTest", "sisterUnloadMixinTest", "sisterLuaAmmoTest"
+            "sisterKeptItemTest", "sisterServerTimeTest", "sisterSessionTransformTest", "sisterUnloadMixinTest", "sisterLuaAmmoTest",
+            "sisterRefitOptionTest"
 }
 
 // IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.

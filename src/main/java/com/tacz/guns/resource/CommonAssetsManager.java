@@ -15,7 +15,9 @@ import com.tacz.guns.network.message.GunPackSyncSnapshot;
 import com.tacz.guns.resource.filter.RecipeFilter;
 import com.tacz.guns.resource.index.CommonAmmoIndex;
 import com.tacz.guns.resource.index.CommonAttachmentIndex;
+import com.tacz.guns.resource.index.CommonAttachmentVariantIndex;
 import com.tacz.guns.resource.index.CommonBlockIndex;
+import com.tacz.guns.resource.index.CommonSlotAdapterIndex;
 import com.tacz.guns.resource.index.CommonGunIndex;
 import com.tacz.guns.resource.manager.AttachmentDataManager;
 import com.tacz.guns.resource.manager.AttachmentsTagManager;
@@ -28,7 +30,11 @@ import com.tacz.guns.resource.manager.ScriptManager;
 import com.tacz.guns.resource.manager.TableRecipeManager;
 import com.tacz.guns.resource.network.CommonNetworkCache;
 import com.tacz.guns.resource.network.DataType;
+import com.tacz.guns.resource.pojo.AttachmentVariantIndexPOJO;
+import com.tacz.guns.resource.pojo.SlotAdapterIndexPOJO;
 import com.tacz.guns.resource.pojo.data.attachment.AttachmentData;
+import com.tacz.guns.resource.pojo.data.attachment.SlotAdapterData;
+import com.tacz.guns.resource.pojo.data.attachment.VariantData;
 import com.tacz.guns.resource.pojo.data.block.BlockData;
 import com.tacz.guns.resource.pojo.data.block.TabConfig;
 import com.tacz.guns.resource.pojo.data.gun.BuiltInAttachment;
@@ -108,6 +114,10 @@ public class CommonAssetsManager implements ICommonResourceProvider {
     private CommonDataManager<GunData> gunData;
     private CommonDataManager<AttachmentData> attachmentData;
     private CommonDataManager<BlockData> blockData;
+    private CommonDataManager<VariantData> attachmentVariantData;
+    private CommonDataManager<CommonAttachmentVariantIndex> attachmentVariantIndex;
+    private CommonDataManager<SlotAdapterData> slotAdapterData;
+    private CommonDataManager<CommonSlotAdapterIndex> slotAdapterIndex;
     private CommonDataManager<CommonAmmoIndex> ammoIndex;
     private CommonDataManager<CommonGunIndex> gunIndex;
     private CommonDataManager<CommonAttachmentIndex> attachmentIndex;
@@ -152,12 +162,35 @@ public class CommonAssetsManager implements ICommonResourceProvider {
         lootInjectionManager = new LootInjectionManager();
         register.accept(lootInjectionManager);
         blockData = registerNetwork(new CommonDataManager<>(DataType.BLOCK_DATA, BlockData.class, GSON, "data/blocks", "BlockDataLoader"), register);
+        // Extended 1.2 resources. The v1 gate never syncs them; only the negotiated v2 channel does.
+        attachmentVariantData = registerNetwork(new CommonDataManager<>(DataType.ATTACHMENT_VARIANT_DATA,
+                VariantData.class, GSON, "data/attachment_variants", "AttachmentVariantDataLoader"), register);
+        slotAdapterData = registerNetwork(new CommonDataManager<>(DataType.SLOT_ADAPTER_DATA,
+                SlotAdapterData.class, GSON, "data/slot_adapters", "SlotAdapterDataLoader"), register);
         register.accept(scriptManager);
 
         ammoIndex = registerNetwork(new CommonDataManager<>(DataType.AMMO_INDEX, CommonAmmoIndex.class, GSON, "index/ammo", "AmmoIndexLoader"), register);
         gunIndex = registerNetwork(new GunIndexManager(), register);
         attachmentIndex = registerNetwork(new CommonDataManager<>(DataType.ATTACHMENT_INDEX, CommonAttachmentIndex.class, GSON, "index/attachments", "AttachmentIndexLoader"), register);
         blockIndex = registerNetwork(new CommonDataManager<>(DataType.BLOCK_INDEX, CommonBlockIndex.class, GSON, "index/blocks", "BlockIndexLoader"), register);
+        attachmentVariantIndex = registerNetwork(new CommonDataManager<CommonAttachmentVariantIndex>(
+                DataType.ATTACHMENT_VARIANT_INDEX, CommonAttachmentVariantIndex.class, GSON,
+                "index/attachment_variants", "AttachmentVariantIndexLoader") {
+            @Override
+            protected CommonAttachmentVariantIndex parseJson(com.google.gson.JsonElement element) {
+                return CommonAttachmentVariantIndex.getInstance(
+                        GSON.fromJson(element, AttachmentVariantIndexPOJO.class), CommonAssetsManager.this);
+            }
+        }, register);
+        slotAdapterIndex = registerNetwork(new CommonDataManager<CommonSlotAdapterIndex>(
+                DataType.SLOT_ADAPTER_INDEX, CommonSlotAdapterIndex.class, GSON,
+                "index/slot_adapters", "SlotAdapterIndexLoader") {
+            @Override
+            protected CommonSlotAdapterIndex parseJson(com.google.gson.JsonElement element) {
+                return CommonSlotAdapterIndex.getInstance(
+                        GSON.fromJson(element, SlotAdapterIndexPOJO.class), CommonAssetsManager.this);
+            }
+        }, register);
         tableRecipe = registerNetwork(new TableRecipeManager(), register);
 
         register.accept((sharedState, backgroundExecutor, barrier, gameExecutor) ->
@@ -261,6 +294,36 @@ public class CommonAssetsManager implements ICommonResourceProvider {
     @Override
     public CommonBlockIndex getBlockIndex(Identifier blockId) {
         return blockIndex == null ? null : blockIndex.getData(blockId);
+    }
+
+    @Override
+    public @Nullable VariantData getAttachmentVariantData(Identifier id) {
+        return attachmentVariantData == null ? null : attachmentVariantData.getData(id);
+    }
+
+    @Override
+    public @Nullable CommonAttachmentVariantIndex getAttachmentVariantIndex(Identifier id) {
+        return attachmentVariantIndex == null ? null : attachmentVariantIndex.getData(id);
+    }
+
+    @Override
+    public Set<Map.Entry<Identifier, CommonAttachmentVariantIndex>> getAllAttachmentVariants() {
+        return attachmentVariantIndex == null ? Set.of() : attachmentVariantIndex.getAllData().entrySet();
+    }
+
+    @Override
+    public @Nullable SlotAdapterData getSlotAdapterData(Identifier id) {
+        return slotAdapterData == null ? null : slotAdapterData.getData(id);
+    }
+
+    @Override
+    public @Nullable CommonSlotAdapterIndex getSlotAdapterIndex(Identifier id) {
+        return slotAdapterIndex == null ? null : slotAdapterIndex.getData(id);
+    }
+
+    @Override
+    public Set<Map.Entry<Identifier, CommonSlotAdapterIndex>> getAllSlotAdapters() {
+        return slotAdapterIndex == null ? Set.of() : slotAdapterIndex.getAllData().entrySet();
     }
 
     @Override

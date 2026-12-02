@@ -59,6 +59,12 @@ public class NetworkHandler {
         registrar.playToClient(ServerMessageSyncGunPack.TYPE, ServerMessageSyncGunPack.STREAM_CODEC, ServerMessageSyncGunPack::handle);
         // Optional and separately named: older NeoForge clients keep the original payload.
         registrar.optional().playToClient(ServerMessageSyncGunPackPart.TYPE, ServerMessageSyncGunPackPart.STREAM_CODEC, ServerMessageSyncGunPackPart::handle);
+        // The extended 1.2 schema travels only on this distinct optional channel; a client that
+        // does not advertise it is still served through the v1 gate, never with truncated data.
+        registrar.optional().playToClient(ServerMessageSyncGunPackPartV2.TYPE, ServerMessageSyncGunPackPartV2.STREAM_CODEC, ServerMessageSyncGunPackPartV2::handle);
+        // Variant/adapter selection is likewise optional: a peer that does not advertise it
+        // simply never sees the refit option buttons, and the server ignores the channel.
+        registrar.optional().playToServer(ClientMessageSelectRefitOption.TYPE, ClientMessageSelectRefitOption.STREAM_CODEC, ClientMessageSelectRefitOption::handle);
         registrar.playToServer(ClientMessagePlayerMelee.TYPE, ClientMessagePlayerMelee.STREAM_CODEC, ClientMessagePlayerMelee::handle);
 
         registrar.playToClient(ServerMessageGunDraw.TYPE, ServerMessageGunDraw.STREAM_CODEC, ServerMessageGunDraw::handle);

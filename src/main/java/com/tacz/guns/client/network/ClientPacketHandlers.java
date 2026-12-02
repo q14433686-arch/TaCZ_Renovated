@@ -27,6 +27,7 @@ import com.tacz.guns.network.message.ServerMessageSwapItem;
 import com.tacz.guns.network.message.ServerMessageSyncBaseTimestamp;
 import com.tacz.guns.network.message.ServerMessageSyncGunPack;
 import com.tacz.guns.network.message.ServerMessageSyncGunPackPart;
+import com.tacz.guns.network.message.ServerMessageSyncGunPackPartV2;
 import com.tacz.guns.network.message.ServerMessageUpdateEntityData;
 import com.tacz.guns.resource.modifier.AttachmentPropertyManager;
 import com.tacz.guns.network.message.event.ServerMessageGunDraw;
@@ -38,6 +39,7 @@ import com.tacz.guns.network.message.event.ServerMessageGunMelee;
 import com.tacz.guns.network.message.event.ServerMessageGunReload;
 import com.tacz.guns.network.message.event.ServerMessageGunShoot;
 import com.tacz.guns.resource.network.CommonNetworkCache;
+import com.tacz.guns.resource.network.DataType;
 import com.tacz.guns.resource.network.GunPackSync;
 import com.tacz.guns.resource.network.GunPackSyncCodec;
 import com.tacz.guns.resource.network.GunPackSyncSchema;
@@ -55,6 +57,7 @@ import net.neoforged.neoforge.common.extensions.ICommonPacketListener;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 public final class ClientPacketHandlers {
     private ClientPacketHandlers() {
@@ -196,6 +199,8 @@ public final class ClientPacketHandlers {
     }
 
     private static final GunPackSync.Receiver GUN_PACK_RECEIVER = new GunPackSync.Receiver();
+    // A v2 transfer must never be stitched onto v1 bytes: the schemas differ.
+    private static final GunPackSync.Receiver GUN_PACK_RECEIVER_V2 = new GunPackSync.Receiver();
     private static ICommonPacketListener gunPackListener;
 
     private static boolean isCurrentPlayListener(ICommonPacketListener listener) {
@@ -210,6 +215,7 @@ public final class ClientPacketHandlers {
 
     public static void clearPendingGunPackSync() {
         GUN_PACK_RECEIVER.clear();
+        GUN_PACK_RECEIVER_V2.clear();
         gunPackListener = null;
     }
 
@@ -258,6 +264,32 @@ public final class ClientPacketHandlers {
         }
     }
 
+    /** v2: the negotiated channel that may also carry variants and slot adapters. */
+    @Deprecated
+    public static void onSyncGunPackPartV2(ServerMessageSyncGunPackPartV2 message, Connection connection) {
+        var current = Minecraft.getInstance().getConnection();
+        if (current != null && current.getConnection() == connection) {
+            onSyncGunPackPartV2(message, (ICommonPacketListener) current);
+        }
+    }
+
+    public static void onSyncGunPackPartV2(ServerMessageSyncGunPackPartV2 message, ICommonPacketListener listener) {
+        if (!isCurrentPlayListener(listener)) return;
+        if (gunPackListener != listener) {
+            clearPendingGunPackSync();
+            gunPackListener = listener;
+        }
+        try {
+            byte[] complete = GUN_PACK_RECEIVER_V2.accept(message.part());
+            if (complete == null) return;
+            installGunPack(GunPackSyncCodec.decode(complete), listener, true);
+        } catch (IOException | RuntimeException e) {
+            clearPendingGunPackSync();
+            com.tacz.guns.GunMod.LOGGER.error("Failed to synchronize extended gun-pack data", e);
+            listener.disconnect(Component.literal("Failed to synchronize gun-pack data"));
+        }
+    }
+
     public static void onSyncGunPack(ServerMessageSyncGunPack message, ICommonPacketListener listener) {
         if (!isCurrentPlayListener(listener)) return;
         clearPendingGunPackSync();
@@ -268,7 +300,22 @@ public final class ClientPacketHandlers {
             listener.disconnect(Component.literal("This server sent an unsupported gun-pack attachment schema."));
             return;
         }
-        CommonNetworkCache.INSTANCE.fromNetwork(message.getCache());
+        installGunPack(message.getCache(), listener, false);
+    }
+
+    /**
+     * Applies an already-gated cache. {@code extended} records which channel delivered it, so a
+     * v1 payload can never install variant/adapter resources even if one were smuggled in.
+     */
+    private static void installGunPack(Map<DataType, Map<Identifier, String>> cache,
+                                       ICommonPacketListener listener, boolean extended) {
+        if (extended) {
+            if (!GunPackSyncSchema.supportsV2(cache)) {
+                listener.disconnect(Component.literal("This server sent an unsupported extended gun-pack schema."));
+                return;
+            }
+        }
+        CommonNetworkCache.INSTANCE.fromNetwork(cache);
         ClientIndexManager.reload();
 
         // OnDatapackSyncEvent sends this cache before the vanilla recipe update and the

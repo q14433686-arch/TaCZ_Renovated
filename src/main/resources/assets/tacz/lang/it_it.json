@@ -298,5 +298,8 @@
   "config.tacz.client.render.enable_tooltip_id.desc": "Mostra l'id della pistola/munizione/accessorio nel suggerimento dell'elemento quando sono attivi i suggerimenti avanzati (F3+H).",
   "tooltip.tacz.attachment.laser.color": "Colore Del Laser: %s",
   "config.tacz.client.render.laser_fadeout": "Effetto Diminuzione Graduale Laser",
-  "config.tacz.client.render.laser_fadeout.desc": "Se applicare o meno l'effetto di diminuzione graduale sul fascio laser. Chiudere ciò può migliorare le prestazioni del laser sotto l'uso di alcune shaders."
+  "config.tacz.client.render.laser_fadeout.desc": "Se applicare o meno l'effetto di diminuzione graduale sul fascio laser. Chiudere ciò può migliorare le prestazioni del laser sotto l'uso di alcune shaders.",
+  "gui.tacz.refit.variant_default": "Standard",
+  "gui.tacz.refit.adapter_none": "No Adapter",
+  "gui.tacz.refit.adapter_requires_unload": "Unload the current attachment before changing this Adapter."
 }

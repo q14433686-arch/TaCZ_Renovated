@@ -266,5 +266,11 @@
   "tacz.block.ammo_workbench.desc": "Brillìo di polvere da sparo",
   "tacz.block.attachment_workbench.desc": "Abbellendo l’ovvio",
   "config.tacz.client.render.enable_tooltip_id": "Mostra gli ID nei suggerimenti",
-  "config.tacz.client.render.enable_tooltip_id.desc": "Mostra l'ID di armi/munizioni/modifiche nei suggerimenti quando i suggerimenti avanzati sono attivati."
+  "config.tacz.client.render.enable_tooltip_id.desc": "Mostra l'ID di armi/munizioni/modifiche nei suggerimenti quando i suggerimenti avanzati sono attivati.",
+  "tacz.slot_adapter.riser_pistol_low.name": "Pistol Low Riser",
+  "tacz.slot_adapter.riser_pistol_mid.name": "Pistol Mid Riser",
+  "tacz.slot_adapter.riser_pistol_high.name": "Pistol High Riser",
+  "tacz.slot_adapter.riser_rail_mid.name": "Rail Mid Riser",
+  "tacz.slot_adapter.riser_rail_high.name": "Rail High Riser",
+  "tacz.slot_adapter.riser_rail_unity.name": "Unity Riser"
 }

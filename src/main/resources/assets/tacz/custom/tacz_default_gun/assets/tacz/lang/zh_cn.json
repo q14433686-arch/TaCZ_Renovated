@@ -282,6 +282,11 @@
 
   "tacz.block.gun_smith_table.desc": "一切开始的地方",
   "tacz.block.ammo_workbench.desc": "子弹是笨蛋",
-  "tacz.block.attachment_workbench.desc": "锦上添花"
-
+  "tacz.block.attachment_workbench.desc": "锦上添花",
+  "tacz.slot_adapter.riser_pistol_low.name": "手枪 低 增高座",
+  "tacz.slot_adapter.riser_pistol_mid.name": "手枪 中 增高座",
+  "tacz.slot_adapter.riser_pistol_high.name": "手枪 高 增高座",
+  "tacz.slot_adapter.riser_rail_mid.name": "导轨 中 增高座",
+  "tacz.slot_adapter.riser_rail_high.name": "导轨 高 增高座",
+  "tacz.slot_adapter.riser_rail_unity.name": "Unity 增高座"
 }

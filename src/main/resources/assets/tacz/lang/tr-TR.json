@@ -157,5 +157,8 @@
   "config.tacz.common.other.target_sound_distance": "Hedef Ses Uzaklığı",
   "config.tacz.common.other.target_sound_distance.desc": "Hedef vurulduğu zaman geri dönen sesin maksimum uzaklığı, vagon tipi dahil",
   "death.attack.tacz.bullet": "%1$s, %2$s tarafından vurularak öldürüldü",
-  "death.attack.tacz.bullet.item": "%1$s, %2$s tarafından %3$s ile vurularak öldürüldü"
+  "death.attack.tacz.bullet.item": "%1$s, %2$s tarafından %3$s ile vurularak öldürüldü",
+  "gui.tacz.refit.variant_default": "Standard",
+  "gui.tacz.refit.adapter_none": "No Adapter",
+  "gui.tacz.refit.adapter_requires_unload": "Unload the current attachment before changing this Adapter."
 }

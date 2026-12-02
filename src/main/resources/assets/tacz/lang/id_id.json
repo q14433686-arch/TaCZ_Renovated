@@ -298,5 +298,8 @@
   "config.tacz.client.render.enable_tooltip_id.desc": "Tampilkan senjata/amunisi/aksesoris id di deskripsi item saat deskripsi lanjutan(F3+H) diaktifkan.",
   "tooltip.tacz.attachment.laser.color": "Warna Laser: %s",
   "config.tacz.client.render.laser_fadeout": "Efek Memudar Laser",
-  "config.tacz.client.render.laser_fadeout.desc": "Berlaku atau tidak fek memudar laser. Menutup ini dapat memperbaiki performa laser dalam beberapa shader."
+  "config.tacz.client.render.laser_fadeout.desc": "Berlaku atau tidak fek memudar laser. Menutup ini dapat memperbaiki performa laser dalam beberapa shader.",
+  "gui.tacz.refit.variant_default": "Standard",
+  "gui.tacz.refit.adapter_none": "No Adapter",
+  "gui.tacz.refit.adapter_requires_unload": "Unload the current attachment before changing this Adapter."
 }

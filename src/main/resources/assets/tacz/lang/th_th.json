@@ -298,5 +298,8 @@
   "config.tacz.client.render.enable_tooltip_id.desc": "แสดง ID ปืน/กระสุน/ของแต่งปืน ในคำแนะนำเครื่องมือขั้นสูง (F3+H) เมื่อคำแนะนำเครื่องมือขั้นสูงถูกเปิดใช้งาน",
   "tooltip.tacz.attachment.laser.color": "สีเลเซอร์: %s",
   "config.tacz.client.render.laser_fadeout": "เอฟเฟกต์การเลือนหายของเลเซอร์",
-  "config.tacz.client.render.laser_fadeout.desc": "จะใช้เอฟเฟกต์เฟดเอาต์กับลำแสงเลเซอร์หรือไม่? ปิดตัวเลือกนี้อาจช่วยปรับปรุงประสิทธิภาพของเลเซอร์ภายใต้เชดเดอร์บางตัว"
+  "config.tacz.client.render.laser_fadeout.desc": "จะใช้เอฟเฟกต์เฟดเอาต์กับลำแสงเลเซอร์หรือไม่? ปิดตัวเลือกนี้อาจช่วยปรับปรุงประสิทธิภาพของเลเซอร์ภายใต้เชดเดอร์บางตัว",
+  "gui.tacz.refit.variant_default": "Standard",
+  "gui.tacz.refit.adapter_none": "No Adapter",
+  "gui.tacz.refit.adapter_requires_unload": "Unload the current attachment before changing this Adapter."
 }
