@@ -34,8 +34,15 @@ import java.util.List;
 public final class ScriptAmmoReloadTest {
     private static final Path PACK = Path.of("src/main/resources/assets/tacz/custom/tacz_default_gun/data/tacz");
     private record GunCase(String gun, String script) { }
+    /**
+     * 有「换弹守恒」覆盖的脚本白名单。1.2 默认包新增的两把枪
+     * （m1866 的 {@code m1866_gun_logic}、m870/m1897 的 {@code m870_unload_gun_logic}）
+     * 都自带 start_reload 缓存 + tick_reload，形状与被测族一致，按门禁要求先补覆盖再放行 ——
+     * 下面的 reload() 会跑全套 budget/tactical/creative 组合并逐项断言守恒。
+     */
     private static final List<String> SCRIPTED_RELOADS = List.of("m870_gun_logic", "spas_12_gun_logic",
-            "m1014_gun_logic", "kar98_gun_logic", "hk_mk23_logic", "xmag_reload_logic");
+            "m1014_gun_logic", "kar98_gun_logic", "hk_mk23_logic", "xmag_reload_logic",
+            "m1866_gun_logic", "m870_unload_gun_logic");
 
     private static List<GunCase> defaultCases() throws Exception {
         try (var files = Files.list(PACK.resolve("data/guns"))) {
