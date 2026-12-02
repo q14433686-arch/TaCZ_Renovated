@@ -28,9 +28,9 @@ public final class SisterRenderPolicyTest {
         PoseStack near = new PoseStack(3, 0, 0), far = new PoseStack(6, 0, 0);
         check(RenderDistance.inRenderHighPolyModelDistance(near), "near world item uses high model");
         check(!RenderDistance.inRenderHighPolyModelDistance(far), "far world item uses LOD");
-        ScreenRenderTracker.active = true;
+        ScreenRenderTracker.setActive(true);
         check(RenderDistance.inRenderHighPolyModelDistance(far), "actual screen draw bypasses LOD");
-        ScreenRenderTracker.active = false;
+        ScreenRenderTracker.setActive(false);
         check(!RenderDistance.inRenderHighPolyModelDistance(far), "opening a screen does not latch a timestamp");
         RenderDistance.beginScreenItemDraw();
         RenderDistance.beginScreenItemDraw();
