@@ -18,11 +18,14 @@ import com.tacz.guns.util.ItemNbtUtils;
 import com.tacz.guns.util.VirtualOemAttachment;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.component.DataComponentInitializers;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -41,6 +44,28 @@ class OemItemComponentTest {
     private static final Identifier ALLOW_TAG = Identifier.parse("oemtest:allow_attachments/rifle");
     private final CommonNetworkCache cache = CommonNetworkCache.INSTANCE;
     private boolean ownsFixtureCache;
+
+    /**
+     * 26.x 起，物品的默认数据组件不再随注册就绪，而是由
+     * {@code DataComponentInitializers} 在**服务端数据包重载**时绑到 Holder 上
+     * （NeoForge 在 {@code ReloadableServerResources#updateComponentsAndStaticRegistryTags}
+     * 里先 {@code apply()} 再发 {@code DefaultDataComponentsBoundEvent}）。
+     * 纯 JUnit 进程没有这一步，{@code new ItemStack(item)} 会直接抛
+     * {@code NullPointerException: Components not bound yet}。
+     * 这里按原版同一入口补一次绑定，让下面的用例断言真实组件路径而不是绕开它。
+     */
+    @BeforeAll
+    static void bindDefaultItemComponents() {
+        var holder = ModItems.MODERN_KINETIC_GUN.get().builtInRegistryHolder();
+        if (!holder.areComponentsBound()) {
+            // 与 ReloadableServerResources 同一条原版路径：先把 initializers 烘成
+            // PendingComponents，再逐个 apply 到 Holder 上。
+            var registries = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
+            BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(registries)
+                    .forEach(DataComponentInitializers.PendingComponents::apply);
+        }
+        assertTrue(holder.areComponentsBound(), "registered gun item must have its default components bound");
+    }
 
     @BeforeEach
     void loadSyntheticIndex() {
