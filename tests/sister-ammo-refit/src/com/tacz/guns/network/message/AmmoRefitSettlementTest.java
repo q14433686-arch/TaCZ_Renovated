@@ -5,14 +5,17 @@ import com.tacz.guns.api.entity.ReloadState;
 import com.tacz.guns.api.item.IAttachment;
 import com.tacz.guns.api.item.GunTabType;
 import com.tacz.guns.api.item.builder.GunItemBuilder;
+import com.tacz.guns.api.item.builder.AttachmentItemBuilder;
 import com.tacz.guns.api.item.ammo.AmmoSource;
 import com.tacz.guns.api.item.ammo.AmmoSourceRegistry;
 import com.tacz.guns.api.item.attachment.AttachmentType;
 import com.tacz.guns.api.item.gun.AbstractGunItem;
+import com.tacz.guns.client.gui.components.refit.RefitAttachmentOptions;
 import com.tacz.guns.entity.shooter.ShooterDataHolder;
 import com.tacz.guns.network.NetworkHandler;
 import com.tacz.guns.resource.modifier.AttachmentPropertyManager;
 import com.tacz.guns.resource.pojo.data.gun.FeedType;
+import com.tacz.guns.resource.pojo.data.gun.BuiltInAttachment;
 import com.tacz.guns.util.VirtualOemAttachment;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,6 +27,7 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.ArrayDeque;
+import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
@@ -58,9 +62,12 @@ public final class AmmoRefitSettlementTest {
     private static final class Gun extends AbstractGunItem implements IAttachment {
         int magazine = 8, dummyReserve, reserveLimit = Integer.MAX_VALUE;
         boolean dummy, rejectRemoval, rejectInstall, mutateOld, locked, wrongInstall, throwInstall, throwRemoval, rejectDummy;
+        boolean stripMarker, wrongGunCount, denyCheck, mutateCheck, mutatePartCheck, throwCheck;
+        AttachmentType mountType = AttachmentType.EXTENDED_MAG, hybridType = AttachmentType.EXTENDED_MAG;
+        Runnable installHook = () -> { };
         Gun() { super(new Item.Properties()); }
         @Override public Identifier getGunId(ItemStack stack) { return Identifier.parse("fixture:gun"); }
-        @Override public AttachmentType getType(ItemStack stack) { return AttachmentType.EXTENDED_MAG; }
+        @Override public AttachmentType getType(ItemStack stack) { return hybridType; }
         @Override public Identifier getAttachmentId(ItemStack stack) { return Identifier.parse("fixture:hybrid"); }
         @Override public int getCurrentAmmoCount(ItemStack stack) { return magazine; }
         @Override public void setCurrentAmmoCount(ItemStack stack, int count) { magazine = count; }
@@ -72,13 +79,22 @@ public final class AmmoRefitSettlementTest {
         @Override public boolean hasMaxDummyAmmo(ItemStack stack) { return reserveLimit != Integer.MAX_VALUE; }
         @Override public int getMaxDummyAmmoAmount(ItemStack stack) { return reserveLimit; }
         @Override public boolean hasAttachmentLock(ItemStack stack) { return locked; }
+        @Override public boolean allowAttachment(ItemStack stack, ItemStack part) {
+            if (mutateCheck) stack.ammoCount = 42;
+            if (mutatePartCheck) { part.virtualOem = false; part.setCount(5); }
+            if (throwCheck) throw new IllegalStateException("predicate failed");
+            return !denyCheck && super.allowAttachment(stack, part);
+        }
         @Override public ItemStack getAttachment(ItemStack stack, AttachmentType type) {
-            return type == AttachmentType.EXTENDED_MAG && stack.mounted != null ? stack.mounted : ItemStack.EMPTY;
+            return type == mountType && stack.mounted != null ? stack.mounted : ItemStack.EMPTY;
         }
         @Override public void installAttachment(ItemStack stack, ItemStack replacement) {
             if (rejectInstall) return;
             if (mutateOld && stack.mounted != null && !stack.mounted.isEmpty()) stack.mounted.setCount(0);
+            if (stripMarker) replacement.virtualOem = false;
             stack.mounted = wrongInstall ? replacement.copyWithCount(2) : replacement;
+            if (wrongGunCount) stack.setCount(2);
+            installHook.run();
             if (throwInstall) throw new IllegalStateException("setter failed after a component write");
         }
         @Override public void unloadAttachment(ItemStack stack, AttachmentType type) {
@@ -122,6 +138,13 @@ public final class AmmoRefitSettlementTest {
             TimelessAPI.INDEX.data.reload.type = FeedType.MAGAZINE;
             TimelessAPI.INDEX.data.reload.infinite = false;
             TimelessAPI.INDEX.data.max = 3;
+            TimelessAPI.INDEX.data.options.clear();
+            TimelessAPI.INDEX.data.allowed.clear();
+            TimelessAPI.INDEX.data.allowed.add(AttachmentType.EXTENDED_MAG);
+            AttachmentItemBuilder.PART_TYPES.clear();
+            AttachmentItemBuilder.PART_SORTS.clear();
+            AttachmentItemBuilder.substitute = null;
+            AttachmentItemBuilder.count = 1;
             ItemHandlerHelper.given = 0;
             NetworkHandler.sent = 0;
             AttachmentPropertyManager.changes = 0;
@@ -140,6 +163,314 @@ public final class AmmoRefitSettlementTest {
             ClientMessageUnloadAttachment.handle(new ClientMessageUnloadAttachment(0, AttachmentType.EXTENDED_MAG), context);
             context.drain();
         }
+    }
+
+    private static final Identifier GUN_ID = Identifier.parse("fixture:gun");
+    private static final Identifier OEM_ID = Identifier.parse("fixture:virtual_mag");
+    private static final Identifier OTHER_ID = Identifier.parse("fixture:other");
+
+    private static Fixture virtualFixture(AmmoSource source, AttachmentType type) {
+        Fixture fixture = new Fixture(source);
+        fixture.gun.mountType = type;
+        if (!TimelessAPI.INDEX.data.allowed.contains(type)) TimelessAPI.INDEX.data.allowed.add(type);
+        TimelessAPI.INDEX.data.options.put(type, new BuiltInAttachment(List.of(OEM_ID), null, null, true));
+        AttachmentItemBuilder.PART_TYPES.put(OEM_ID, type);
+        return fixture;
+    }
+
+    private static void request(Fixture fixture, int slot, Identifier gun, AttachmentType type, Identifier part) {
+        ClientMessageInstallVirtualAttachment.handle(new ClientMessageInstallVirtualAttachment(slot, gun, type, part), fixture.context);
+        fixture.context.drain();
+    }
+
+    private static void refusedVirtual(Fixture fixture, ItemStack before, String reason) {
+        check(ItemStack.matches(fixture.player.inventory.getItem(0), before) && fixture.gun.magazine == 8
+                        && AttachmentPropertyManager.changes == 0 && fixture.player.inventoryMenu.broadcasts == 0
+                        && NetworkHandler.sent == 0 && fixture.player.dropped == 0, reason);
+    }
+
+    private static void virtualRequests() {
+        Source oldSource = new Source();
+        Fixture success = virtualFixture(oldSource, AttachmentType.EXTENDED_MAG);
+        ItemStack physicalOld = success.gunStack.mounted.copy();
+        ClientMessageInstallVirtualAttachment.handle(new ClientMessageInstallVirtualAttachment(
+                0, GUN_ID, AttachmentType.EXTENDED_MAG, OEM_ID), success.context);
+        check(success.context.pending.size() == 1 && ItemStack.matches(success.gunStack.mounted, physicalOld),
+                "virtual packet must enqueue without modifying the inventory");
+        success.context.drain();
+        ItemStack installed = success.gunStack.mounted;
+        check(installed.getCount() == 1 && VirtualOemAttachment.isMarked(installed)
+                        && OEM_ID.equals(IAttachment.getIAttachmentOrNull(installed).getAttachmentId(installed))
+                        && ItemStack.matches(success.player.inventory.getItem(1), physicalOld)
+                        && oldSource.accepted == 8 && success.gun.magazine == 0
+                        && AttachmentPropertyManager.changes == 1 && success.player.inventoryMenu.broadcasts == 1
+                        && NetworkHandler.sent == 1 && success.player.dropped == 0,
+                "selecting a declared option returns the old physical part and refunds the original source");
+
+        Fixture full = virtualFixture(null, AttachmentType.EXTENDED_MAG);
+        ItemStack fullBefore = full.gunStack.copy();
+        for (int i = 1; i < full.player.inventory.getContainerSize(); i++) full.player.inventory.setItem(i, new ItemStack(new Item()));
+        request(full, 0, GUN_ID, AttachmentType.EXTENDED_MAG, OEM_ID);
+        refusedVirtual(full, fullBefore, "full inventory refuses a physical return without mutation");
+
+        Source fullVirtualSource = new Source();
+        Fixture fullVirtual = virtualFixture(fullVirtualSource, AttachmentType.EXTENDED_MAG);
+        VirtualOemAttachment.mark(fullVirtual.gunStack.mounted);
+        for (int i = 1; i < fullVirtual.player.inventory.getContainerSize(); i++) fullVirtual.player.inventory.setItem(i, new ItemStack(new Item()));
+        request(fullVirtual, 0, GUN_ID, AttachmentType.EXTENDED_MAG, OEM_ID);
+        check(VirtualOemAttachment.isMarked(fullVirtual.gunStack.mounted) && fullVirtualSource.accepted == 8
+                        && fullVirtual.player.dropped == 0 && AttachmentPropertyManager.changes == 1,
+                "replacing a virtual part works with full inventory and never materializes it");
+
+        Fixture same = virtualFixture(null, AttachmentType.EXTENDED_MAG);
+        same.gunStack.mounted = AttachmentItemBuilder.create().setId(OEM_ID).build();
+        VirtualOemAttachment.mark(same.gunStack.mounted);
+        ItemStack sameBefore = same.gunStack.copy();
+        request(same, 0, GUN_ID, AttachmentType.EXTENDED_MAG, OEM_ID);
+        refusedVirtual(same, sameBefore, "reselecting the identical virtual part is a no-op");
+
+        Fixture physicalSameId = virtualFixture(null, AttachmentType.EXTENDED_MAG);
+        physicalSameId.gunStack.mounted = AttachmentItemBuilder.create().setId(OEM_ID).build();
+        ItemStack physicalSameOld = physicalSameId.gunStack.mounted.copy();
+        request(physicalSameId, 0, GUN_ID, AttachmentType.EXTENDED_MAG, OEM_ID);
+        check(ItemStack.matches(physicalSameId.player.inventory.getItem(1), physicalSameOld)
+                        && VirtualOemAttachment.isMarked(physicalSameId.gunStack.mounted),
+                "a physical part of the same ID remains owned when changing to a virtual option");
+
+        Fixture invalid = virtualFixture(null, AttachmentType.EXTENDED_MAG);
+        ItemStack invalidBefore = invalid.gunStack.copy();
+        request(invalid, 0, GUN_ID, AttachmentType.EXTENDED_MAG, OTHER_ID);
+        request(invalid, 0, OTHER_ID, AttachmentType.EXTENDED_MAG, OEM_ID);
+        request(invalid, -1, GUN_ID, AttachmentType.EXTENDED_MAG, OEM_ID);
+        request(invalid, 9, GUN_ID, AttachmentType.EXTENDED_MAG, OEM_ID);
+        request(invalid, 0, GUN_ID, AttachmentType.NONE, OEM_ID);
+        request(invalid, 0, GUN_ID, null, OEM_ID);
+        request(invalid, 0, null, AttachmentType.EXTENDED_MAG, OEM_ID);
+        request(invalid, 0, GUN_ID, AttachmentType.EXTENDED_MAG, null);
+        invalid.player.spectator = true;
+        request(invalid, 0, GUN_ID, AttachmentType.EXTENDED_MAG, OEM_ID);
+        invalid.player.spectator = false; invalid.player.alive = false;
+        request(invalid, 0, GUN_ID, AttachmentType.EXTENDED_MAG, OEM_ID);
+        invalid.player.alive = true; invalid.player.inventory.selected = 1;
+        request(invalid, 0, GUN_ID, AttachmentType.EXTENDED_MAG, OEM_ID);
+        invalid.player.inventory.selected = 0; invalid.gun.locked = true;
+        request(invalid, 0, GUN_ID, AttachmentType.EXTENDED_MAG, OEM_ID);
+        invalid.gun.locked = false; invalid.gun.denyCheck = true;
+        request(invalid, 0, GUN_ID, AttachmentType.EXTENDED_MAG, OEM_ID);
+        invalid.gun.denyCheck = false; TimelessAPI.INDEX.data.allowed.clear();
+        request(invalid, 0, GUN_ID, AttachmentType.EXTENDED_MAG, OEM_ID);
+        TimelessAPI.INDEX.data.allowed.add(AttachmentType.EXTENDED_MAG);
+        TimelessAPI.gunAvailable = false;
+        request(invalid, 0, GUN_ID, AttachmentType.EXTENDED_MAG, OEM_ID);
+        TimelessAPI.gunAvailable = true;
+        refusedVirtual(invalid, invalidBefore, "forged IDs, slots, states, rules and absent indexes are rejected");
+
+        Fixture hidden = virtualFixture(null, AttachmentType.EXTENDED_MAG);
+        ItemStack hiddenBefore = hidden.gunStack.copy();
+        TimelessAPI.INDEX.data.options.put(AttachmentType.EXTENDED_MAG,
+                new BuiltInAttachment(List.of(OEM_ID), OEM_ID, null, false));
+        request(hidden, 0, GUN_ID, AttachmentType.EXTENDED_MAG, OEM_ID);
+        TimelessAPI.INDEX.data.options.put(AttachmentType.EXTENDED_MAG,
+                new BuiltInAttachment(List.of(OEM_ID), null, OEM_ID, true));
+        request(hidden, 0, GUN_ID, AttachmentType.EXTENDED_MAG, OEM_ID);
+        refusedVirtual(hidden, hiddenBefore, "hidden defaults and legacy display fallback are not selectable");
+
+        Fixture wrongPart = virtualFixture(null, AttachmentType.EXTENDED_MAG);
+        ItemStack wrongPartBefore = wrongPart.gunStack.copy();
+        AttachmentItemBuilder.PART_TYPES.clear();
+        request(wrongPart, 0, GUN_ID, AttachmentType.EXTENDED_MAG, OEM_ID);
+        AttachmentItemBuilder.PART_TYPES.put(OEM_ID, AttachmentType.SCOPE);
+        request(wrongPart, 0, GUN_ID, AttachmentType.EXTENDED_MAG, OEM_ID);
+        AttachmentItemBuilder.PART_TYPES.put(OEM_ID, AttachmentType.EXTENDED_MAG);
+        AttachmentItemBuilder.PART_TYPES.put(OTHER_ID, AttachmentType.EXTENDED_MAG);
+        AttachmentItemBuilder.substitute = OTHER_ID;
+        request(wrongPart, 0, GUN_ID, AttachmentType.EXTENDED_MAG, OEM_ID);
+        AttachmentItemBuilder.substitute = null; AttachmentItemBuilder.count = 2;
+        request(wrongPart, 0, GUN_ID, AttachmentType.EXTENDED_MAG, OEM_ID);
+        refusedVirtual(wrongPart, wrongPartBefore, "missing/wrong part type, substituted ID and stacked factory output are rejected");
+
+        Fixture stacked = virtualFixture(null, AttachmentType.EXTENDED_MAG);
+        stacked.gunStack.setCount(2);
+        ItemStack stackedBefore = stacked.gunStack.copy();
+        request(stacked, 0, GUN_ID, AttachmentType.EXTENDED_MAG, OEM_ID);
+        refusedVirtual(stacked, stackedBefore, "a stack of guns cannot multiply one virtual selection");
+
+        Fixture predicates = virtualFixture(null, AttachmentType.EXTENDED_MAG);
+        ItemStack predicateBefore = predicates.gunStack.copy();
+        predicates.gun.mutateCheck = true;
+        request(predicates, 0, GUN_ID, AttachmentType.EXTENDED_MAG, OEM_ID);
+        predicates.gun.throwCheck = true;
+        request(predicates, 0, GUN_ID, AttachmentType.EXTENDED_MAG, OEM_ID);
+        refusedVirtual(predicates, predicateBefore, "mutating and throwing predicates never contaminate the live gun");
+        predicates.gun.mutateCheck = false; predicates.gun.throwCheck = false; predicates.gun.mutatePartCheck = true;
+        request(predicates, 0, GUN_ID, AttachmentType.EXTENDED_MAG, OEM_ID);
+        check(VirtualOemAttachment.isMarked(predicates.gunStack.mounted) && predicates.gunStack.mounted.getCount() == 1,
+                "an addon predicate can mutate only its copy of the selected part");
+
+        for (int mode = 0; mode < 5; mode++) {
+            Fixture rollback = virtualFixture(null, AttachmentType.EXTENDED_MAG);
+            ItemStack rollbackBefore = rollback.gunStack.copy();
+            rollback.gun.mutateOld = true;
+            switch (mode) {
+                case 0 -> rollback.gun.rejectInstall = true;
+                case 1 -> rollback.gun.wrongInstall = true;
+                case 2 -> rollback.gun.stripMarker = true;
+                case 3 -> rollback.gun.wrongGunCount = true;
+                case 4 -> rollback.gun.throwInstall = true;
+            }
+            request(rollback, 0, GUN_ID, AttachmentType.EXTENDED_MAG, OEM_ID);
+            refusedVirtual(rollback, rollbackBefore, "unverified or throwing setter rolls back without ownership or ammo settlement, mode " + mode);
+        }
+
+        Fixture reserved = virtualFixture(null, AttachmentType.EXTENDED_MAG);
+        ItemStack reservedBefore = reserved.gunStack.copy();
+        ItemStack blocker = new ItemStack(new Item());
+        reserved.gun.installHook = () -> reserved.player.inventory.setItem(1, blocker);
+        request(reserved, 0, GUN_ID, AttachmentType.EXTENDED_MAG, OEM_ID);
+        refusedVirtual(reserved, reservedBefore, "a return slot occupied by an addon causes rollback");
+        check(reserved.player.inventory.getItem(1) == blocker, "rollback never overwrites the addon's slot");
+
+        Fixture displaced = virtualFixture(null, AttachmentType.EXTENDED_MAG);
+        ItemStack replacement = new ItemStack(new Item());
+        displaced.gun.installHook = () -> displaced.player.inventory.setItem(0, replacement);
+        request(displaced, 0, GUN_ID, AttachmentType.EXTENDED_MAG, OEM_ID);
+        check(displaced.player.inventory.getItem(0) == replacement && displaced.player.inventory.getItem(1).isEmpty()
+                        && AttachmentPropertyManager.changes == 0 && displaced.gun.magazine == 8,
+                "best-effort rollback does not overwrite an independently replaced gun slot");
+
+        Source otherSource = new Source();
+        Fixture scope = virtualFixture(otherSource, AttachmentType.SCOPE);
+        scope.gunStack.mounted = new ItemStack(new Attachment(otherSource, AttachmentType.SCOPE));
+        request(scope, 0, GUN_ID, AttachmentType.SCOPE, OEM_ID);
+        check(VirtualOemAttachment.isMarked(scope.gunStack.mounted) && scope.gun.magazine == 8
+                        && otherSource.refundCalls == 0 && AttachmentPropertyManager.changes == 1,
+                "a non-magazine choice never invokes ammunition settlement");
+
+        Source eventSource = new Source();
+        Fixture event = virtualFixture(eventSource, AttachmentType.EXTENDED_MAG);
+        ItemStack eventOld = event.gunStack.mounted.copy();
+        AttachmentPropertyManager.fail = true;
+        ClientMessageInstallVirtualAttachment.handle(new ClientMessageInstallVirtualAttachment(
+                0, GUN_ID, AttachmentType.EXTENDED_MAG, OEM_ID), event.context);
+        try {
+            event.context.drain();
+            throw new AssertionError("fixture event should throw");
+        } catch (IllegalStateException expected) { }
+        check(VirtualOemAttachment.isMarked(event.gunStack.mounted)
+                        && ItemStack.matches(event.player.inventory.getItem(1), eventOld)
+                        && eventSource.accepted == 8 && event.gun.magazine == 0,
+                "physical ownership and original ammo settle before an addon event can throw");
+
+        Fixture providerMutation = virtualFixture(null, AttachmentType.EXTENDED_MAG);
+        ItemStack providerBefore = providerMutation.gunStack.copy();
+        ItemStack providerBlocker = new ItemStack(new Item());
+        AmmoSourceRegistry.register((entity, stack) -> {
+            if (entity != providerMutation.player) return null;
+            providerMutation.player.inventory.setItem(1, providerBlocker);
+            return new Source();
+        });
+        request(providerMutation, 0, GUN_ID, AttachmentType.EXTENDED_MAG, OEM_ID);
+        refusedVirtual(providerMutation, providerBefore, "refund-provider side effects are rechecked before installation");
+        check(providerMutation.player.inventory.getItem(1) == providerBlocker, "provider-owned inventory changes are not overwritten");
+    }
+
+    private static void virtualChoiceModel() {
+        Fixture choices = virtualFixture(null, AttachmentType.EXTENDED_MAG);
+        choices.gun.hybridType = AttachmentType.NONE;
+        Identifier second = Identifier.parse("fixture:second");
+        Identifier display = Identifier.parse("fixture:display");
+        Identifier missing = Identifier.parse("fixture:missing");
+        Identifier wrongType = Identifier.parse("fixture:wrong_type");
+        TimelessAPI.INDEX.data.options.put(AttachmentType.EXTENDED_MAG,
+                new BuiltInAttachment(List.of(OEM_ID, second, OEM_ID, display, missing, wrongType), null, display, true));
+        AttachmentItemBuilder.PART_TYPES.put(second, AttachmentType.EXTENDED_MAG);
+        AttachmentItemBuilder.PART_TYPES.put(display, AttachmentType.EXTENDED_MAG);
+        AttachmentItemBuilder.PART_TYPES.put(wrongType, AttachmentType.SCOPE);
+        AttachmentItemBuilder.PART_SORTS.put(OEM_ID, 10);
+        AttachmentItemBuilder.PART_SORTS.put(second, 1);
+        choices.player.inventory.setItem(1, AttachmentItemBuilder.create().setId(OEM_ID).build());
+        choices.player.inventory.setItem(2, new ItemStack(new Attachment(null)));
+
+        var oldPeer = RefitAttachmentOptions.collect(choices.player.inventory, choices.gunStack, AttachmentType.EXTENDED_MAG, false);
+        check(oldPeer.size() == 2 && oldPeer.stream().noneMatch(RefitAttachmentOptions.Entry::isVirtual)
+                        && oldPeer.get(0).slot() == 1 && oldPeer.get(1).slot() == 2,
+                "without the optional channel the old physical inventory list is retained");
+        var list = RefitAttachmentOptions.collect(choices.player.inventory, choices.gunStack, AttachmentType.EXTENDED_MAG, true);
+        // fixture:scope is already carried as a real stack: it stays available through the
+        // physical refit payload and is not duplicated as a free choice.
+        check(list.size() == 3 && second.equals(list.get(0).virtualId())
+                        && list.stream().noneMatch(e -> OEM_ID.equals(e.virtualId()))
+                        && VirtualOemAttachment.isMarked(list.get(0).stack())
+                        && list.get(1).slot() == 1 && list.get(2).slot() == 2,
+                "visible choices are sorted, deduplicated and distinguished from owned same-ID items");
+        choices.gunStack.mounted = AttachmentItemBuilder.create().setId(OEM_ID).build();
+        VirtualOemAttachment.mark(choices.gunStack.mounted);
+        check(RefitAttachmentOptions.collect(choices.player.inventory, choices.gunStack, AttachmentType.EXTENDED_MAG, true).size() == 3,
+                "an already installed virtual ID is not offered again, while physical stacks remain");
+        choices.gunStack.mounted = AttachmentItemBuilder.create().setId(display).build();
+        VirtualOemAttachment.mark(choices.gunStack.mounted);
+        check(RefitAttachmentOptions.collect(choices.player.inventory, choices.gunStack, AttachmentType.EXTENDED_MAG, true)
+                        .stream().noneMatch(e -> display.equals(e.virtualId())),
+                "the mounted fallback preview is not duplicated as a choice");
+        TimelessAPI.INDEX.data.options.put(AttachmentType.EXTENDED_MAG,
+                new BuiltInAttachment(List.of(OEM_ID), OEM_ID, null, false));
+        check(RefitAttachmentOptions.collect(choices.player.inventory, choices.gunStack, AttachmentType.EXTENDED_MAG, true).size() == 2,
+                "hidden defaults are omitted from the choice list");
+        TimelessAPI.INDEX.data.options.put(AttachmentType.EXTENDED_MAG,
+                new BuiltInAttachment(List.of(OEM_ID), null, OEM_ID, false));
+        check(!VirtualOemAttachment.shouldShowIcon(GUN_ID, OEM_ID, AttachmentType.EXTENDED_MAG),
+                "legacy display-only strings cannot be selected");
+        check(RefitAttachmentOptions.collect(choices.player.inventory, choices.gunStack, AttachmentType.NONE, true).isEmpty(),
+                "overview has no attachment entries");
+
+        Fixture gate = virtualFixture(null, AttachmentType.EXTENDED_MAG);
+        check(RefitAttachmentOptions.canSend(gate.player.inventory, 0, GUN_ID, AttachmentType.EXTENDED_MAG)
+                        && !RefitAttachmentOptions.blockedByFullInventory(gate.player.inventory, 0, AttachmentType.EXTENDED_MAG),
+                "an empty slot lets the client offer the request");
+        check(!RefitAttachmentOptions.canSend(gate.player.inventory, 1, GUN_ID, AttachmentType.EXTENDED_MAG)
+                        && !RefitAttachmentOptions.canSend(gate.player.inventory, 0, OTHER_ID, AttachmentType.EXTENDED_MAG)
+                        && !RefitAttachmentOptions.canSend(gate.player.inventory, 0, GUN_ID, AttachmentType.NONE),
+                "a stale slot, foreign gun ID or NONE type cannot send");
+        gate.gunStack.setCount(2);
+        check(!RefitAttachmentOptions.canSend(gate.player.inventory, 0, GUN_ID, AttachmentType.EXTENDED_MAG),
+                "stacked guns keep the existing single-item rule");
+        gate.gunStack.setCount(1);
+        Fixture gateFull = virtualFixture(null, AttachmentType.EXTENDED_MAG);
+        for (int i = 1; i < gateFull.player.inventory.getContainerSize(); i++) {
+            gateFull.player.inventory.setItem(i, new ItemStack(new Item()));
+        }
+        check(!RefitAttachmentOptions.canSend(gateFull.player.inventory, 0, GUN_ID, AttachmentType.EXTENDED_MAG)
+                        && RefitAttachmentOptions.blockedByFullInventory(gateFull.player.inventory, 0, AttachmentType.EXTENDED_MAG),
+                "a physical old part with no free slot blocks the client request locally");
+        gateFull.gunStack.mounted = AttachmentItemBuilder.create().setId(OEM_ID).build();
+        VirtualOemAttachment.mark(gateFull.gunStack.mounted);
+        check(RefitAttachmentOptions.canSend(gateFull.player.inventory, 0, GUN_ID, AttachmentType.EXTENDED_MAG)
+                        && !RefitAttachmentOptions.blockedByFullInventory(gateFull.player.inventory, 0, AttachmentType.EXTENDED_MAG),
+                "a virtual old part never requires an inventory slot");
+
+        Fixture changed = virtualFixture(null, AttachmentType.EXTENDED_MAG);
+        changed.gun.hybridType = AttachmentType.NONE;
+        changed.gun.mutateCheck = true;
+        ItemStack before = changed.gunStack.copy();
+        check(RefitAttachmentOptions.collect(changed.player.inventory, changed.gunStack, AttachmentType.EXTENDED_MAG, true).isEmpty()
+                        && ItemStack.matches(before, changed.gunStack),
+                "a mutating virtual-choice predicate cannot affect the live client gun");
+        changed.gun.mutateCheck = false; AttachmentItemBuilder.substitute = OTHER_ID;
+        AttachmentItemBuilder.PART_TYPES.put(OTHER_ID, AttachmentType.EXTENDED_MAG);
+        check(RefitAttachmentOptions.collect(changed.player.inventory, changed.gunStack, AttachmentType.EXTENDED_MAG, true).isEmpty(),
+                "a preview factory substituting a different ID is omitted");
+        AttachmentItemBuilder.substitute = null;
+        changed.gun.locked = true;
+        check(RefitAttachmentOptions.collect(changed.player.inventory, changed.gunStack, AttachmentType.EXTENDED_MAG, true).isEmpty(),
+                "a locked gun offers no virtual choices");
+
+        var twenty = java.util.Collections.nCopies(20, new RefitAttachmentOptions.Entry(1, ItemStack.EMPTY, null));
+        var last = RefitAttachmentOptions.page(twenty, 99, 8);
+        check(last.index() == 2 && last.last() == 2 && last.entries().size() == 4,
+                "pagination clamps after the underlying list shrinks");
+        var empty = RefitAttachmentOptions.page(List.of(), -5, 8);
+        check(empty.index() == 0 && empty.last() == 0 && empty.entries().isEmpty(),
+                "empty lists and negative page requests are safe");
     }
 
     public static void main(String[] args) {
@@ -434,6 +765,8 @@ public final class AmmoRefitSettlementTest {
         check(AbstractGunItem.fillItemCategory(GunTabType.RIFLE).size() == 1 && GunItemBuilder.defaultRequests == 1,
                 "the production creative-tab gun entry opts in to pack defaults");
         TimelessAPI.listEnabled = false;
-        System.out.println("Production refit packet, gun and ammo-source settlement tests passed against stubs");
+        virtualRequests();
+        virtualChoiceModel();
+        System.out.println("Production physical/virtual refit packets, choice model, gun and ammo-source settlement tests passed against stubs");
     }
 }

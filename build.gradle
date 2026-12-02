@@ -158,7 +158,8 @@ tasks.register("verifyOemComponentTestResults") {
         def cases = suite.getElementsByTagName("testcase")
         def names = (0..<cases.length).collect { cases.item(it).getAttribute("name") }
         def required = ["virtualMarkerSurvivesActualNestedItemCodecsAndTagEdits",
-                        "realCreativeAndRecipeBuildersUseDefaultsButPhysicalRecipeWins"]
+                        "realCreativeAndRecipeBuildersUseDefaultsButPhysicalRecipeWins",
+                        "virtualRefitRequestUsesTheRealNetworkCodec"]
         if (suite.getAttribute("tests").toInteger() < required.size()
                 || ["skipped", "failures", "errors"].any { suite.getAttribute(it).toInteger() != 0 }
                 || required.any { name -> !names.any { it.startsWith(name) } }) {
@@ -830,10 +831,12 @@ tasks.register("compileSisterAmmoRefitTest", JavaCompile) {
             "src/main/java/com/tacz/guns/api/item/gun/AbstractGunItem.java",
             "src/main/java/com/tacz/guns/util/GunAmmoUnloadHelper.java",
             "src/main/java/com/tacz/guns/util/VirtualOemAttachment.java",
+            "src/main/java/com/tacz/guns/client/gui/components/refit/RefitAttachmentOptions.java",
             "src/main/java/com/tacz/guns/network/message/ClientMessagePlayerUnloadGun.java",
             "src/main/java/com/tacz/guns/network/message/ServerMessageGunUnload.java",
             "src/main/java/com/tacz/guns/network/message/RefitTransaction.java",
             "src/main/java/com/tacz/guns/network/message/ClientMessageRefitGun.java",
+            "src/main/java/com/tacz/guns/network/message/ClientMessageInstallVirtualAttachment.java",
             "src/main/java/com/tacz/guns/network/message/ClientMessageUnloadAttachment.java")
     source fileTree(dir: "tests/sister-ammo-refit", include: "**/*.java")
     classpath = files()

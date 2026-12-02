@@ -14,11 +14,14 @@ import com.tacz.guns.client.resource.GunDisplayInstance;
 import com.tacz.guns.client.resource.index.ClientAttachmentIndex;
 import com.tacz.guns.client.sound.SoundPlayManager;
 import com.tacz.guns.network.message.ClientMessageLaserColor;
+import com.tacz.guns.network.message.ClientMessageInstallVirtualAttachment;
 import com.tacz.guns.network.message.ClientMessageRefitGun;
 import com.tacz.guns.network.message.ClientMessageUnloadAttachment;
 import com.tacz.guns.sound.SoundManager;
 import com.tacz.guns.util.VirtualOemAttachment;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.common.extensions.ICommonPacketListener;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -27,6 +30,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class GunRefitScreen extends Screen {
     public static final Identifier SLOT_TEXTURE = Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "textures/gui/refit_slot.png");
@@ -124,7 +130,12 @@ public class GunRefitScreen extends Screen {
             IStackTooltip tooltipWidget = (IStackTooltip) w;
             tooltipWidget.renderTooltip(stack -> {
                 if (!stack.isEmpty()) {
-                    graphics.setTooltipForNextFrame(font, Screen.getTooltipFromItem(Minecraft.getInstance(), stack), stack.getTooltipImage(), mouseX, mouseY);
+                    List<Component> lines = Screen.getTooltipFromItem(Minecraft.getInstance(), stack);
+                    if (tooltipWidget instanceof InventoryAttachmentSlot slot && slot.isVirtual()) {
+                        lines = new ArrayList<>(lines);
+                        lines.add(Component.translatable("gui.tacz.gun_refit.virtual_oem").withStyle(ChatFormatting.GOLD));
+                    }
+                    graphics.setTooltipForNextFrame(font, lines, stack.getTooltipImage(), mouseX, mouseY);
                 }
             });
         });
@@ -162,43 +173,42 @@ public class GunRefitScreen extends Screen {
         return false;
     }
 
+    private boolean canRequestVirtual() {
+        Object connection = this.minecraft.getConnection();
+        return connection instanceof ICommonPacketListener listener
+                && listener.hasChannel(ClientMessageInstallVirtualAttachment.TYPE);
+    }
+
     private void addInventoryAttachmentButtons() {
         LocalPlayer player = this.minecraft.player;
-        if (RefitTransform.getCurrentTransformType() == AttachmentType.NONE || player == null) {
-            return;
-        }
+        AttachmentType type = RefitTransform.getCurrentTransformType();
+        if (type == AttachmentType.NONE || player == null) return;
+        Inventory inventory = player.getInventory();
+        ItemStack gunItem = player.getMainHandItem();
+        IGun gun = IGun.getIGunOrNull(gunItem);
+        if (gun == null) return;
+        int gunSlot = inventory.getSelectedSlot();
+        Identifier gunId = gun.getGunId(gunItem);
+        var options = RefitAttachmentOptions.collect(inventory, gunItem, type, canRequestVirtual());
+        var page = RefitAttachmentOptions.page(options, currentPage, INVENTORY_ATTACHMENT_SLOT_COUNT);
+        currentPage = page.index();
         int startX = this.width - 30;
         int startY = 50;
-        int pageStart = currentPage * INVENTORY_ATTACHMENT_SLOT_COUNT;
-        int count = 0;
-        int currentY = startY;
-        Inventory inventory = player.getInventory();
-        for (int i = 0; i < inventory.getContainerSize(); i++) {
-            ItemStack inventoryItem = inventory.getItem(i);
-            IAttachment attachment = IAttachment.getIAttachmentOrNull(inventoryItem);
-            IGun iGun = IGun.getIGunOrNull(player.getMainHandItem());
-            if (attachment != null && iGun != null && attachment.getType(inventoryItem) == RefitTransform.getCurrentTransformType()) {
-                if (!iGun.allowAttachment(player.getMainHandItem(), inventoryItem)) {
-                    continue;
-                }
-                count++;
-                if (count <= pageStart) {
-                    continue;
-                }
-                if (count > pageStart + INVENTORY_ATTACHMENT_SLOT_COUNT) {
-                    continue;
-                }
-                InventoryAttachmentSlot button = new InventoryAttachmentSlot(startX, currentY, i, inventory, b -> {
+        for (int i = 0; i < page.entries().size(); i++) {
+            var entry = page.entries().get(i);
+            int y = startY + i * SLOT_SIZE;
+            if (entry.isVirtual()) {
+                this.addRenderableWidget(new InventoryAttachmentSlot(startX, y, entry.stack(), b ->
+                        requestVirtual(player, gunSlot, gunId, type, entry.virtualId(), entry.stack())));
+            } else {
+                this.addRenderableWidget(new InventoryAttachmentSlot(startX, y, entry.slot(), inventory, b -> {
                     int slotIndex = ((InventoryAttachmentSlot) b).getSlotIndex();
                     SoundPlayManager.playerRefitSound(inventory.getItem(slotIndex), player, SoundManager.INSTALL_SOUND);
-                    ClientMessageRefitGun message = new ClientMessageRefitGun(slotIndex, inventory.getSelectedSlot(), RefitTransform.getCurrentTransformType());
+                    ClientMessageRefitGun message = new ClientMessageRefitGun(slotIndex, inventory.getSelectedSlot(), type);
                     ClientPacketDistributor.sendToServer(message);
-                });
-                this.addRenderableWidget(button);
-                currentY = currentY + SLOT_SIZE;
+                }));
             }
         }
-        int totalPage = (count - 1) / INVENTORY_ATTACHMENT_SLOT_COUNT;
         RefitTurnPageButton turnPageButtonUp = new RefitTurnPageButton(startX, startY - 10, true, b -> {
             if (currentPage > 0) {
                 currentPage--;
@@ -206,17 +216,32 @@ public class GunRefitScreen extends Screen {
             }
         });
         RefitTurnPageButton turnPageButtonDown = new RefitTurnPageButton(startX, startY + SLOT_SIZE * INVENTORY_ATTACHMENT_SLOT_COUNT + 2, false, b -> {
-            if (currentPage < totalPage) {
+            if (currentPage < page.last()) {
                 currentPage++;
                 init();
             }
         });
-        if (currentPage < totalPage) {
-            this.addRenderableWidget(turnPageButtonDown);
+        if (currentPage < page.last()) this.addRenderableWidget(turnPageButtonDown);
+        if (currentPage > 0) this.addRenderableWidget(turnPageButtonUp);
+    }
+
+    private void requestVirtual(LocalPlayer player, int slot, Identifier gunId, AttachmentType type,
+                                Identifier id, ItemStack preview) {
+        Inventory inventory = player.getInventory();
+        if (this.minecraft.player != player || !player.isAlive() || player.isSpectator() || !canRequestVirtual()
+                || RefitTransform.getCurrentTransformType() != type || id == null
+                || !RefitAttachmentOptions.canSend(inventory, slot, gunId, type)) {
+            // A full inventory only blocks replacing a physical part; explain that case only.
+            if (id != null && RefitAttachmentOptions.blockedByFullInventory(inventory, slot, type)) {
+                player.displayClientMessage(Component.translatable("gui.tacz.gun_refit.unload.no_space"), false);
+            }
+            return;
         }
-        if (currentPage > 0) {
-            this.addRenderableWidget(turnPageButtonUp);
-        }
+        // The server may only trust its own selection; sending the held-slot packet first
+        // avoids a desynchronised request after a quick slot switch.
+        if (this.minecraft.gameMode != null) this.minecraft.gameMode.ensureHasSentCarriedItem();
+        SoundPlayManager.playerRefitSound(preview, player, SoundManager.INSTALL_SOUND);
+        ClientPacketDistributor.sendToServer(new ClientMessageInstallVirtualAttachment(slot, gunId, type, id));
     }
 
     private void addAttachmentTypeButtons() {

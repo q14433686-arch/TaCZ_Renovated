@@ -1,6 +1,6 @@
 # 姊妹 1.2：创建枪械时的虚拟默认配件
 
-语义参照固定供体 [`ec18ca4418a5b200502c5c2a6aa1a68988a35aa9`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/ec18ca4418a5b200502c5c2a6aa1a68988a35aa9)。本批在已有数据模型及[改装结算保护](SISTER_120_REFIT_SETTLEMENT_12111_20261027.md)上接入**受限的创建入口**，不开放虚拟选项网络请求、变体、槽适配器或新版枪包同步；v1 收发仍拒绝扩展 OEM 数据。由于同步仍受阻，不能据此宣称 1.2 枪包或联机可用。
+语义参照固定供体 [`ec18ca4418a5b200502c5c2a6aa1a68988a35aa9`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/ec18ca4418a5b200502c5c2a6aa1a68988a35aa9)。本批在已有数据模型及[改装结算保护](SISTER_120_REFIT_SETTLEMENT_12111_20261027.md)上接入**受限的创建入口**；本批本身不含虚拟选项网络请求、变体、槽适配器或新版枪包同步，v1 收发仍拒绝扩展 OEM 数据（后续可选请求见[虚拟选项记录](SISTER_120_OEM_REFIT_OPTIONS_12111_20261027.md)，它也不改变 v1 门禁）。由于同步仍受阻，不能据此宣称 1.2 枪包或联机可用。
 
 ## 选择及创建
 
@@ -15,4 +15,4 @@
 - Java 21 JRE + ECJ 编译生产 `GunItemBuilder`、`AttachmentItemBuilder`、`RawGunTableResult`、`BuiltInAttachment`、默认选择器和虚拟标记，配隔离 registry/物品组件桩验证旧 builder opt-out、默认、配方覆盖、不同槽/ID、缺失 index、已装配件、setter no-op/异常/改写/去标记和快照不污染。`sisterOemBuilderLegacyTest` 用冻结旧签名编译 addon 字节码，运行时优先加载生产 builder，检查旧调用链接和实体配件行为。
 - 生产 `AbstractGunItem.fillItemCategory` 使用 builder 桩跟踪 opt-in；生产两个改装处理器、弹源与退弹配桩回归继续通过。`sisterOemBuilderTest` / `sisterOemBuilderLegacyTest` 挂入 Gradle `check`，完整源码编译和 Gradle 测试待该批 CI。
 - 用真实 Gson 宽松解析对本线旧资源树叠加固定供体目录做静态检查：有枪 index 的默认配置共 19 个槽，相关配件 index/data、槽类型、允许槽及递归允许标签均找到匹配（0 项缺失或不匹配）。这只是两棵源目录的有限叠加，不代表完整 bundle、资源过滤与实际加载顺序的验收。
-- 本地 marker 的复制与往返是**组件桩**，并非真实 Minecraft `ItemStack` codec、NeoForge 注册表或运行中的创造栏/枪匠台测试；资源重载顺序、物品实际保存、联网 UI、第三方 addon、游戏内配件显示和效果仍未验收。固定供体完整默认枪包仍未导入，本批也不添加客户端选择虚拟候选项的 GUI 或消息。
+- 本地 marker 的复制与往返是**组件桩**；真实 Minecraft `ItemStack` codec、NeoForge 注册物品及创造/枪匠台创建已由[真实组件测试](SISTER_120_OEM_COMPONENT_TEST_12111_20261027.md)在 CI 执行，但它仍是合成索引而非资源重载或运行中的界面；资源重载顺序、物品实际保存、联网 UI、第三方 addon、游戏内配件显示和效果仍未验收。固定供体完整默认枪包仍未导入。客户端选择虚拟候选项的 GUI 与独立可选请求后来在[虚拟选项记录](SISTER_120_OEM_REFIT_OPTIONS_12111_20261027.md)中补齐，仍待真实 UI 与联机验收。

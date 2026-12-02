@@ -9,13 +9,17 @@ import com.tacz.guns.api.item.gun.AbstractGunItem;
 import com.tacz.guns.crafting.result.GunSmithTableResult;
 import com.tacz.guns.crafting.result.RawGunTableResult;
 import com.tacz.guns.init.ModItems;
+import com.tacz.guns.network.message.ClientMessageInstallVirtualAttachment;
 import com.tacz.guns.resource.CommonAssetsManager;
 import com.tacz.guns.resource.network.CommonNetworkCache;
 import com.tacz.guns.resource.network.DataType;
 import com.tacz.guns.resource.pojo.data.recipe.GunResult;
 import com.tacz.guns.util.ItemNbtUtils;
 import com.tacz.guns.util.VirtualOemAttachment;
+import io.netty.buffer.Unpooled;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import org.junit.jupiter.api.AfterEach;
@@ -114,6 +118,21 @@ class OemItemComponentTest {
         restoredGun.unloadAttachment(restored, AttachmentType.SCOPE);
         assertTrue(scope(restored).isEmpty());
         assertTrue(VirtualOemAttachment.isMarked(scope(created)), "mutating a decoded gun must not affect the original");
+    }
+
+    @Test
+    void virtualRefitRequestUsesTheRealNetworkCodec() {
+        assertFalse(VirtualOemAttachment.shouldShowIcon(GUN, SCOPE, AttachmentType.SCOPE),
+                "a hidden default is installable initially but not a selectable icon");
+        var request = new ClientMessageInstallVirtualAttachment(3, GUN, AttachmentType.SCOPE, SCOPE);
+        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
+        try {
+            ClientMessageInstallVirtualAttachment.STREAM_CODEC.encode(buffer, request);
+            assertEquals(request, ClientMessageInstallVirtualAttachment.STREAM_CODEC.decode(buffer));
+            assertEquals(0, buffer.readableBytes(), "the packet must consume precisely its own fields");
+        } finally {
+            buffer.release();
+        }
     }
 
     @Test

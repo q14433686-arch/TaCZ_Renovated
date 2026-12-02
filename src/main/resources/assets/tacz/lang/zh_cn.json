@@ -169,6 +169,7 @@
   "gui.tacz.gun_refit.property_diagrams.weight": "重量",
   "gui.tacz.gun_refit.property_diagrams.yaw": "水平后坐力",
   "gui.tacz.gun_refit.unload.no_space": "背包中没有可用空间供您卸载配件。",
+  "gui.tacz.gun_refit.virtual_oem": "内置选项——不消耗物品",
   "gui.tacz.gun_smith_table.authors": "§n作者§r：",
   "gui.tacz.gun_smith_table.craft": "制造",
   "gui.tacz.gun_smith_table.count": "数量：%d",

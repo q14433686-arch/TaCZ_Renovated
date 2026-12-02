@@ -20,6 +20,16 @@ public final class VirtualOemAttachment {
         }).orElse(false);
     }
 
+    /** Visible refit choices exclude hidden defaults and the legacy empty-slot display. */
+    public static boolean shouldShowIcon(Identifier gunId, Identifier attachmentId, AttachmentType type) {
+        if (gunId == null || attachmentId == null || type == null || type == AttachmentType.NONE) return false;
+        return TimelessAPI.getCommonGunIndex(gunId).map(index -> {
+            var option = index.getGunData().getBuiltInAttachmentOptions().get(type);
+            return option != null && option.isShowIcon() && option.getAttachments().contains(attachmentId)
+                    && !attachmentId.equals(option.getDisplayAttachment());
+        }).orElse(false);
+    }
+
     public static void mark(ItemStack stack) {
         if (!stack.isEmpty()) {
             ItemNbtUtils.updateTag(stack, tag -> tag.putBoolean(VIRTUAL_OEM_TAG, true));
