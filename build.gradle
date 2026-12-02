@@ -1083,7 +1083,13 @@ tasks.register("sisterUnloadMixinTest", JavaExec) {
 tasks.named("test", Test) {
     useJUnitPlatform()
     maxHeapSize = "1G"
-    testLogging { events "failed", "skipped" }
+    // 失败必须带完整调用栈：默认 SHORT 只留「NullPointerException at 测试类:行号」，
+    // 而测试类那一行往往只是被调的构建器入口，真正抛点的帧全被吃掉，CI 上只能靠猜。
+    testLogging {
+        events "failed", "skipped"
+        exceptionFormat "full"
+        showCauses true
+    }
 }
 
 // A green build must not silently mean the engine discovered no tests.
