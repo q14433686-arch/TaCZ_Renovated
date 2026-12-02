@@ -745,6 +745,44 @@ tasks.register("sisterAmmoLegacyBinaryTest", JavaExec) {
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 }
 
+// Exercise production default/virtual builders using detached component and registry doubles.
+def sisterOemBuilderClasses = layout.buildDirectory.dir("classes/sisterOemBuilderTest")
+tasks.register("compileSisterOemBuilderTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/api/item/builder/GunItemBuilder.java",
+            "src/main/java/com/tacz/guns/api/item/builder/AttachmentItemBuilder.java",
+            "src/main/java/com/tacz/guns/crafting/result/RawGunTableResult.java",
+            "src/main/java/com/tacz/guns/resource/pojo/data/gun/BuiltInAttachment.java",
+            "src/main/java/com/tacz/guns/util/DefaultGunAttachments.java",
+            "src/main/java/com/tacz/guns/util/VirtualOemAttachment.java")
+    source fileTree(dir: "tests/sister-oem-builder", include: "**/*.java")
+    classpath = files()
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterOemBuilderClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.register("sisterOemBuilderTest", JavaExec) {
+    dependsOn "compileSisterOemBuilderTest"
+    classpath = files(sisterOemBuilderClasses)
+    mainClass = "com.tacz.guns.api.item.builder.OemBuilderTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+def sisterOemBuilderLegacyClasses = layout.buildDirectory.dir("classes/sisterOemBuilderLegacyFixture")
+tasks.register("compileSisterOemBuilderLegacyFixture", JavaCompile) {
+    dependsOn "compileSisterOemBuilderTest"
+    source fileTree(dir: "tests/sister-oem-builder-legacy", include: "**/*.java")
+    classpath = files(sisterOemBuilderClasses)
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterOemBuilderLegacyClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.register("sisterOemBuilderLegacyTest", JavaExec) {
+    dependsOn "compileSisterOemBuilderLegacyFixture"
+    // The old API shim is deliberately second; only the fixture loads from that directory.
+    classpath = files(sisterOemBuilderClasses, sisterOemBuilderLegacyClasses)
+    mainClass = "fixture.LegacyBuilderAddon"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+
 // Exercise the actual refit payload handlers and AbstractGunItem refund with loader/game doubles.
 def sisterAmmoRefitClasses = layout.buildDirectory.dir("classes/sisterAmmoRefitTest")
 tasks.register("compileSisterAmmoRefitTest", JavaCompile) {
@@ -979,7 +1017,7 @@ tasks.named("check") {
             "sisterTimeTest", "sisterClientActionTasksTest", "sisterClientGameplayTest", "sisterClientDelayedTaskTest",
             "sisterClientAimGateTest", "sisterClientUnloadTest", "sisterUnloadSoundTest", "sisterAimDataTest", "sisterBuiltInAttachmentDataTest", "sisterBuiltInLegacyBinaryTest", "sisterServerAimGateTest", "sisterUnloadResourceTest",
             "sisterClientAnimationPauseTest", "sisterClientMotionTest", "sisterClientPayloadTest", "sisterAmmoComponentTest",
-            "sisterAmmoProviderTest", "sisterAmmoLegacyBinaryTest", "sisterAmmoRefitTest", "sisterAmmoUnloadSettlementTest", "sisterAmmoUnloadPayloadTest", "sisterServerAmmoChamberTest", "sisterServerUnloadGateTest",
+            "sisterAmmoProviderTest", "sisterAmmoLegacyBinaryTest", "sisterOemBuilderTest", "sisterOemBuilderLegacyTest", "sisterAmmoRefitTest", "sisterAmmoUnloadSettlementTest", "sisterAmmoUnloadPayloadTest", "sisterServerAmmoChamberTest", "sisterServerUnloadGateTest",
             "sisterKeptItemTest", "sisterServerTimeTest", "sisterSessionTransformTest", "sisterUnloadMixinTest", "sisterLuaAmmoTest"
 }
 

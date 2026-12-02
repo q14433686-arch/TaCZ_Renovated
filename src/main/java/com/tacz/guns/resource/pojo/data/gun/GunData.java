@@ -323,7 +323,7 @@ public class GunData {
         return legacyBuiltInAttachments;
     }
 
-    /** OEM choices are data only until the corresponding refit and sync consumers are negotiated. */
+    /** OEM choices can be used by opt-in creation; expanded data still requires a negotiated sync schema. */
     public Map<AttachmentType, BuiltInAttachment> getBuiltInAttachmentOptions() {
         if (builtInAttachments == null) builtInAttachments = Maps.newHashMap();
         return builtInAttachments;

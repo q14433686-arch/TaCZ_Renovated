@@ -3,6 +3,8 @@ package com.tacz.guns.network.message;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.entity.ReloadState;
 import com.tacz.guns.api.item.IAttachment;
+import com.tacz.guns.api.item.GunTabType;
+import com.tacz.guns.api.item.builder.GunItemBuilder;
 import com.tacz.guns.api.item.ammo.AmmoSource;
 import com.tacz.guns.api.item.ammo.AmmoSourceRegistry;
 import com.tacz.guns.api.item.attachment.AttachmentType;
@@ -427,6 +429,11 @@ public final class AmmoRefitSettlementTest {
         client.gun.dropAllAmmo(client.player, client.gunStack);
         check(client.gun.magazine == 8 && clientSource.refundCalls == 0 && ItemHandlerHelper.given == 0,
                 "a public client-side call does not settle custom storage");
+        TimelessAPI.listEnabled = true;
+        GunItemBuilder.defaultRequests = 0;
+        check(AbstractGunItem.fillItemCategory(GunTabType.RIFLE).size() == 1 && GunItemBuilder.defaultRequests == 1,
+                "the production creative-tab gun entry opts in to pack defaults");
+        TimelessAPI.listEnabled = false;
         System.out.println("Production refit packet, gun and ammo-source settlement tests passed against stubs");
     }
 }

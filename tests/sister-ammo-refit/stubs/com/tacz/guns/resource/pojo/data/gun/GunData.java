@@ -5,6 +5,7 @@ public class GunData {
  public final Reload reload=new Reload(); public int max=3; public Bolt bolt=Bolt.CLOSED_BOLT;
  public Reload getReloadData(){return reload;} public Bolt getBolt(){return bolt;} public Identifier getAmmoId(){return Identifier.parse("fixture:ammo");}
  public List<AttachmentType> getAllowAttachments(){return List.of(AttachmentType.EXTENDED_MAG);}
+ public java.util.Map<AttachmentType,BuiltInAttachment> getBuiltInAttachmentOptions(){return java.util.Map.of();}
  public List<FireMode> getFireModeSet(){return List.of(FireMode.SEMI);} public int getAmmoAmount(){return max;}
  public boolean hasHeatData(){return false;} public int getRoundsPerMinute(FireMode mode){return 300;}
  public boolean isCanCrawl(){return false;}
