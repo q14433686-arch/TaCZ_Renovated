@@ -7,7 +7,6 @@ import io.netty.buffer.Unpooled;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 
-import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -27,8 +26,8 @@ public final class GunPackWireTest {
             byte[] decoded = null;
             for (var message : snapshot.v2Parts()) {
                 buffer.clear();
-                ServerMessageSyncGunPackPart.STREAM_CODEC.encode(buffer, message);
-                var part = ServerMessageSyncGunPackPart.STREAM_CODEC.decode(buffer).part();
+                ServerMessageSyncGunPackPartV2.STREAM_CODEC.encode(buffer, message);
+                var part = ServerMessageSyncGunPackPartV2.STREAM_CODEC.decode(buffer).part();
                 decoded = receiver.accept(part);
             }
             equal(small, GunPackSyncCodec.decode(decoded), "new packet codecs and inner snapshot");
@@ -39,8 +38,8 @@ public final class GunPackWireTest {
             receiver.clear();
             for (var message : longEntry.v2Parts()) {
                 buffer.clear();
-                ServerMessageSyncGunPackPart.STREAM_CODEC.encode(buffer, message);
-                decoded = receiver.accept(ServerMessageSyncGunPackPart.STREAM_CODEC.decode(buffer).part());
+                ServerMessageSyncGunPackPartV2.STREAM_CODEC.encode(buffer, message);
+                decoded = receiver.accept(ServerMessageSyncGunPackPartV2.STREAM_CODEC.decode(buffer).part());
             }
             equal(longJson, GunPackSyncCodec.decode(decoded).get(DataType.GUN_DATA).get(id), "new long JSON");
 
@@ -48,11 +47,14 @@ public final class GunPackWireTest {
             for (int i = 0; i < 55; i++) many.put(Identifier.parse("fixture:item_" + i), "{\"fixture\":\"" + "x".repeat(20_000) + "\"}");
             var large = GunPackSyncSnapshot.prepare(Map.of(DataType.GUN_DATA, many));
             yes(large.legacyV1() == null, "legacy packet-size bound");
-            try {
-                GunPackSyncSnapshot.prepare(Map.of(DataType.GUN_DATA,
-                        Map.of(id, "{builtin_attachments:{scope:['fixture:scope']}}")));
-                throw new AssertionError("new schema should not be sent to v1 clients");
-            } catch (IOException expected) { }
+            // A cache only a v2 peer can read must still be preparable: the same snapshot serves
+            // both peers. What must not happen is a v1 fallback for it.
+            var modern = GunPackSyncSnapshot.prepare(Map.of(DataType.GUN_DATA,
+                    Map.of(id, "{builtin_attachments:{scope:['fixture:scope']}}")));
+            yes(modern.v1Parts().isEmpty(), "array-form builtins have no v1 chunks");
+            yes(modern.legacyV1() == null, "array-form builtins have no legacy payload");
+            yes(modern.v1Rejection() != null, "array-form builtins reject a v1 peer with a reason");
+            yes(!modern.v2Parts().isEmpty(), "array-form builtins still reach a v2 peer");
         } finally {
             buffer.release();
         }
