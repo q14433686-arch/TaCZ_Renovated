@@ -8,6 +8,7 @@ import com.tacz.guns.api.item.builder.GunItemBuilder;
 import com.tacz.guns.api.item.gun.AbstractGunItem;
 import com.tacz.guns.crafting.result.GunSmithTableResult;
 import com.tacz.guns.crafting.result.RawGunTableResult;
+import com.tacz.guns.init.ModItems;
 import com.tacz.guns.resource.CommonAssetsManager;
 import com.tacz.guns.resource.network.CommonNetworkCache;
 import com.tacz.guns.resource.network.DataType;
@@ -84,6 +85,8 @@ class OemItemComponentTest {
 
         ItemStack created = GunItemBuilder.create().setId(GUN).withDefaultAttachments().build();
         ItemStack initial = scope(created);
+        assertSame(ModItems.MODERN_KINETIC_GUN.get(), created.getItem(), "gun must be the registered mod item");
+        assertSame(ModItems.ATTACHMENT.get(), initial.getItem(), "part must be the registered mod item");
         assertEquals(1, initial.getCount());
         assertEquals(SCOPE, IAttachment.getIAttachmentOrNull(initial).getAttachmentId(initial));
         assertTrue(VirtualOemAttachment.isMarked(initial));
@@ -95,6 +98,8 @@ class OemItemComponentTest {
         assertTrue(ItemStack.matches(created, restored), "the gun and its nested stack must round-trip");
         assertTrue(VirtualOemAttachment.isMarked(scope(restored)), "the nested marker must survive decoding");
         assertTrue(ItemNbtUtils.loadItemStack(ItemNbtUtils.saveItemStack(ItemStack.EMPTY)).isEmpty());
+        VirtualOemAttachment.mark(ItemStack.EMPTY);
+        assertFalse(VirtualOemAttachment.isMarked(ItemStack.EMPTY));
 
         IGun restoredGun = gun(restored);
         CompoundTag attachmentTag = restoredGun.getAttachmentTag(restored, AttachmentType.SCOPE);
@@ -127,5 +132,8 @@ class OemItemComponentTest {
         assertEquals(PHYSICAL_SCOPE, IAttachment.getIAttachmentOrNull(installed).getAttachmentId(installed));
         assertFalse(VirtualOemAttachment.isMarked(installed));
         assertEquals(4, gun(recipe).getCurrentAmmoCount(recipe));
+        ItemStack decodedRecipe = ItemNbtUtils.loadItemStack(ItemNbtUtils.saveItemStack(recipe));
+        assertTrue(ItemStack.matches(recipe, decodedRecipe));
+        assertFalse(VirtualOemAttachment.isMarked(scope(decodedRecipe)));
     }
 }

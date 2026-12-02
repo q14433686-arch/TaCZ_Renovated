@@ -146,6 +146,28 @@ tasks.named("test", Test) {
     testLogging { events "failed", "skipped" }
 }
 
+// A green build must not silently mean that the NeoForge/JUnit engine discovered no tests.
+// Keep this on check (not on an individually filtered `test --tests` invocation).
+def oemComponentReport = layout.buildDirectory.file("test-results/test/TEST-com.tacz.guns.integration.OemItemComponentTest.xml")
+tasks.register("verifyOemComponentTestResults") {
+    dependsOn "test"
+    doLast {
+        def report = oemComponentReport.get().asFile
+        if (!report.isFile()) throw new GradleException("NeoForge OEM component test report is missing")
+        def suite = javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(report).documentElement
+        def cases = suite.getElementsByTagName("testcase")
+        def names = (0..<cases.length).collect { cases.item(it).getAttribute("name") }
+        def required = ["virtualMarkerSurvivesActualNestedItemCodecsAndTagEdits",
+                        "realCreativeAndRecipeBuildersUseDefaultsButPhysicalRecipeWins"]
+        if (suite.getAttribute("tests").toInteger() < required.size()
+                || ["skipped", "failures", "errors"].any { suite.getAttribute(it).toInteger() != 0 }
+                || required.any { name -> !names.any { it.startsWith(name) } }) {
+            throw new GradleException("NeoForge OEM component tests did not all execute successfully: ${names}")
+        }
+        logger.lifecycle("Verified NeoForge OEM component tests: ${names}")
+    }
+}
+
 // Sets up a dependency configuration called 'localRuntime'.
 // This configuration should be used instead of 'runtimeOnly' to declare
 // a dependency that will be present for runtime testing but that is
@@ -1033,7 +1055,7 @@ tasks.named("check") {
             "sisterTimeTest", "sisterClientActionTasksTest", "sisterClientGameplayTest", "sisterClientDelayedTaskTest",
             "sisterClientAimGateTest", "sisterClientUnloadTest", "sisterUnloadSoundTest", "sisterAimDataTest", "sisterBuiltInAttachmentDataTest", "sisterBuiltInLegacyBinaryTest", "sisterServerAimGateTest", "sisterUnloadResourceTest",
             "sisterClientAnimationPauseTest", "sisterClientMotionTest", "sisterClientPayloadTest", "sisterAmmoComponentTest",
-            "sisterAmmoProviderTest", "sisterAmmoLegacyBinaryTest", "sisterOemBuilderTest", "sisterOemBuilderLegacyTest", "sisterAmmoRefitTest", "sisterAmmoUnloadSettlementTest", "sisterAmmoUnloadPayloadTest", "sisterServerAmmoChamberTest", "sisterServerUnloadGateTest",
+            "sisterAmmoProviderTest", "sisterAmmoLegacyBinaryTest", "sisterOemBuilderTest", "sisterOemBuilderLegacyTest", "verifyOemComponentTestResults", "sisterAmmoRefitTest", "sisterAmmoUnloadSettlementTest", "sisterAmmoUnloadPayloadTest", "sisterServerAmmoChamberTest", "sisterServerUnloadGateTest",
             "sisterKeptItemTest", "sisterServerTimeTest", "sisterSessionTransformTest", "sisterUnloadMixinTest", "sisterLuaAmmoTest"
 }
 
