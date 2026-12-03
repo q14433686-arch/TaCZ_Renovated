@@ -16,7 +16,7 @@ import java.util.TreeSet;
 /** Deliberately separate passing contracts from the expected, unresolved failures. */
 public final class SuiteLauncher {
     // A reviewed manifest count prevents a silently removed @Test from producing a green run.
-    private static final long EXPECTED_CORE_TESTS = 94;
+    private static final long EXPECTED_CORE_TESTS = 102;
     private static final List<String> CORE = List.of(
             "com.tacz.guns.client.gameplay.ClientActionTasksTest",
             "com.tacz.guns.client.gameplay.ShotEnvelopeTest",
@@ -28,6 +28,7 @@ public final class SuiteLauncher {
             "com.tacz.guns.client.resource.DisplayBakeContractTest",
             "com.tacz.guns.item.MagazineCapacityTest",
             "com.tacz.guns.resource.GunPackVersionsTest",
+            "com.tacz.guns.resource.manager.AttachmentScriptManagerTest",
             "com.tacz.guns.util.CycleTaskTest",
             "com.tacz.guns.util.time.GunTimeTest",
             "com.tacz.guns.util.AmmoBoxReplacementTest",

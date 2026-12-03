@@ -44,6 +44,7 @@ import com.tacz.guns.resource.pojo.data.gun.GunData;
 import com.tacz.guns.resource.pojo.data.gun.Ignite;
 import com.tacz.guns.resource.pojo.data.loot.LootTableInjection;
 import com.tacz.guns.resource.pojo.data.recipe.TableRecipe;
+import com.tacz.guns.resource.serialize.BuiltInAttachmentSerializer;
 import com.tacz.guns.resource.serialize.CommonAmmoIndexSerializer;
 import com.tacz.guns.resource.serialize.CommonAttachmentIndexSerializer;
 import com.tacz.guns.resource.serialize.CommonBlockIndexSerializer;

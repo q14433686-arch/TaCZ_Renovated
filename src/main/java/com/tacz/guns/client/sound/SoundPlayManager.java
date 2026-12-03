@@ -86,7 +86,7 @@ public class SoundPlayManager {
         if (concurrencyLimit > 0) {
             limitConcurrentGunSound(minecraft, entity.getId(), name, concurrencyLimit);
         }
-        SoundEvent soundEvent = useTaczSound ? ModSounds.GUN : SoundEvent.createVariableRangeEvent(name);
+        SoundEvent soundEvent = useTaczSound ? ModSounds.GUN.get() : SoundEvent.createVariableRangeEvent(name);
         GunSoundInstance instance = trackEntity
                 ? new EntityTrackingGunSoundInstance(soundEvent, SoundSource.PLAYERS, volume, pitch, entity, distance, name, mono, useTaczSound)
                 : new GunSoundInstance(soundEvent, SoundSource.PLAYERS, volume, pitch, entity, distance, name, mono, relative, useTaczSound);

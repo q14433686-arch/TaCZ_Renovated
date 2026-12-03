@@ -23,8 +23,6 @@ public class AmmoQueryCategory implements DisplayCategory<AmmoQueryDisplay> {
     private static final Component TITLE = Component.translatable("jei.tacz.ammo_query.title");
     private static final int WIDTH = 162;
     private static final int COLUMNS = 9;
-    private final Renderer icon;
-
     private final Renderer icon = EntryStacks.of(ModCreativeTabs.AMMO_TAB.get().getIconItem());
 
     @Override

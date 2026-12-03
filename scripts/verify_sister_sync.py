@@ -25,6 +25,24 @@ def body(path, marker, end_marker):
 
 
 class SisterSyncWiring(unittest.TestCase):
+    def test_no_legacy_forge_imports_in_production_sources(self):
+        legacy = []
+        for path in JAVA.rglob("*.java"):
+            if re.search(r"(?m)^\s*import\s+net\.minecraftforge\.", path.read_text(encoding="utf-8")):
+                legacy.append(str(path.relative_to(ROOT)))
+        self.assertEqual([], legacy)
+
+    def test_26_3_capability_and_gui_access_wiring(self):
+        capability = code("src/main/java/com/tacz/guns/init/CapabilityRegistry.java")
+        self.assertIn("event.registerBlockEntity(Capabilities.Item.BLOCK", capability)
+        self.assertIn("AttachmentType.builder(() -> new CompoundTag())", capability)
+        ring = code("src/main/java/com/tacz/guns/client/renderer/crosshair/RingBand.java")
+        self.assertIn("gui.peekScissorStack()", ring)
+        self.assertIn("gui.submitGuiElementRenderState(", ring)
+        transforms = read("src/main/resources/META-INF/accesstransformer.cfg")
+        self.assertIn("public net.minecraft.world.item.CreativeModeTabs CACHED_PARAMETERS", transforms)
+        self.assertIn("public net.minecraft.client.particle.SingleQuadParticle setAlpha(F)V", transforms)
+
     def test_real_mae_uses_standard_compile_runtime_and_jarjar(self):
         build = code("build.gradle")
         self.assertIn('jarJar(implementation("com.maydaymemory:mae"))', build)

@@ -35,7 +35,7 @@ public class CapabilityRegistry {
      */
     public static final Supplier<AttachmentType<CompoundTag>> PERSISTENT_DATA = ATTACHMENT_TYPES.register(
             "persistent_data",
-            () -> AttachmentType.builder(CompoundTag::new)
+            () -> AttachmentType.builder(() -> new CompoundTag())
                     .serialize(new IAttachmentSerializer<CompoundTag>() {
                         @Override
                         public CompoundTag read(IAttachmentHolder holder, ValueInput input) {
@@ -54,11 +54,11 @@ public class CapabilityRegistry {
     /**
      * 弹药库方块实体的物品 Transfer API 能力（姊妹线 Fabric {@code SidedStorageBlockEntity} 的等价物）。
      * 证据：RegisterCapabilitiesEvent#registerBlockEntity(BlockCapability, BlockEntityType, ICapabilityProvider)、
-     * Capabilities.ItemHandler.BLOCK = BlockCapability&lt;ResourceHandler&lt;ItemResource&gt;, Direction&gt;
+     * Capabilities.Item.BLOCK = BlockCapability&lt;ResourceHandler&lt;ItemResource&gt;, Direction&gt;
      * （NeoForge 26.3.x 源码）。
      */
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlocks.AMMO_STORAGE_BE.get(),
+        event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlocks.AMMO_STORAGE_BE.get(),
                 (storage, side) -> storage.getItemStorage(side));
     }
 }

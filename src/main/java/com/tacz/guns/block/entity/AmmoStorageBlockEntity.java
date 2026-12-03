@@ -106,7 +106,7 @@ public class AmmoStorageBlockEntity extends BlockEntity implements MenuProvider 
         return new AmmoStorageMenu(id, inventory, this);
     }
 
-    /** NeoForge Transfer API 入口，由 {@code CapabilityRegistry} 注册到 {@code Capabilities.ItemHandler.BLOCK}。 */
+    /** NeoForge Transfer API 入口，由 {@code CapabilityRegistry} 注册到 {@code Capabilities.Item.BLOCK}。 */
     public ResourceHandler<ItemResource> getItemStorage(@Nullable Direction side) {
         return inventory.storage;
     }
