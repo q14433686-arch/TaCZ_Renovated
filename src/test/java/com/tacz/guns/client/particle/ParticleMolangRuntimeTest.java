@@ -1,5 +1,7 @@
 package com.tacz.guns.client.particle;
 
+import com.tacz.guns.client.particle.bedrock.molang.runtime.value.MutableObjectBinding;
+import com.tacz.guns.client.particle.bedrock.molang.runtime.value.NumberValue;
 import com.tacz.guns.client.particle.bedrock.particle.runtime.ParticleMolangEnvironment;
 import org.junit.jupiter.api.Test;
 
@@ -11,7 +13,21 @@ class ParticleMolangRuntimeTest {
     void constantExpressionCanBeInstantiatedAndEvaluated() {
         var environment = new ParticleMolangEnvironment();
         var expression = environment.compile("12.5");
+        assertEquals("com.tacz.guns.client.particle.bedrock.molang.generated", expression.getClass().getPackageName());
         assertEquals(12.5, expression.evaluate(environment.getContext()), 1e-6);
+    }
+
+    @Test
+    void capturedBindingsUseTheGeneratedConstructorAndRemainDynamic() throws Exception {
+        var environment = new ParticleMolangEnvironment();
+        var binding = new MutableObjectBinding();
+        binding.set("value", NumberValue.of(7));
+        environment.getEngine().scope().set("fixture", binding);
+        var expression = environment.compile("fixture.value + 1");
+        assertNotNull(expression.getClass().getDeclaredConstructor(MutableObjectBinding.class));
+        assertEquals(8, expression.evaluate(environment.getContext()), 1e-6);
+        binding.set("value", NumberValue.of(11));
+        assertEquals(12, expression.evaluate(environment.getContext()), 1e-6);
     }
 
     @Test

@@ -53,7 +53,7 @@ public final class SuiteLauncher {
             "com.tacz.guns.client.particle.ParticleMolangContractTest",
             "com.tacz.guns.client.particle.ParticleMolangRuntimeTest"
     );
-    private static final long EXPECTED_MOLANG_TESTS = 10;
+    private static final long EXPECTED_MOLANG_TESTS = 11;
     private static final String ISSUE_CLASS = "com.tacz.guns.item.LuaReloadKnownIssuesTest";
     private static final Set<String> EXPECTED_ISSUES = Set.of(
             "activeM870CapacityShrinkMustNotDestroyPaidRounds",

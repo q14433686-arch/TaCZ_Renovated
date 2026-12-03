@@ -5,13 +5,14 @@
 在 NeoForge 26.3 R1-hotfix3 基线上同步 Refabricated 26.3 `820a1065` 的 1.2.0 游戏
 语义和默认枪包。沙箱 `./gradlew test` 因 Gradle 9.2.1 下载 SSL EOF 中断；
 GitHub Actions 对提交 `e72b7f0` 的 `compileJava` 已通过；`3f98706` 的完整 build
-在 NeoForge JUnit 启动时因进度触发器晚于注册表冻结而失败。源码改用注册事件后，
-[`ee62262` CI](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47137460029)
-已进入正式 JUnit：105 项中 17 项失败；后续确认 15 项因测试数据组件未绑定、2 项因
-Molang 构造器查找失败，粒子问题尚未修复。旧运行因日志管道错误曾误报 build
+在 NeoForge JUnit 启动时因进度触发器晚于注册表冻结而失败。注册事件与官方临时测试
+服务器接入后，[`596596b` CI](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47140567098)
+的注册表及 15 项 ItemStack 测试通过，正式 JUnit 107 项中仍有 4 项 Molang 构造器
+查找失败。现尝试为动态类保留独立包以避开 NeoForge 类加载保护器，尚待 CI 验证。
+旧运行因日志管道错误曾误报 build
 步骤成功并上传 jar，**不要使用该 [artifact](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47135552222)**。
 当前候选**没有完整 Gradle/NeoForge JUnit、可信产物、专服、GPU 或可选 Mod 实测结论**。
-使用替身的真实 JUnit 隔离测试通过 130 项，另有 6 项 Lua 合成状态预期失败，不能替代
+使用替身的真实 JUnit 隔离测试通过 131 项，另有 6 项 Lua 合成状态预期失败，不能替代
 集成验收；详见[测试说明](../tests/isolated/README.md)。验证范围、外部 API 证据及其他
 剩余风险见 [1.2.0 同步记录](records/SISTER_SYNC_120_263_20261203.md)。
 

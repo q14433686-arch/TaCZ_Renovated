@@ -49,6 +49,10 @@ import static java.util.Objects.requireNonNull;
 @ApiStatus.Internal
 public final class MolangCompiler {
     private static final Random RANDOM = new Random();
+    // This package must stay absent from the mod's packaged classes. NeoForge's
+    // class-loading guardian protects the mod's existing packages from child
+    // loaders; generated classes are deliberately defined by a short-lived child.
+    private static final String GENERATED_CLASS_PACKAGE = "com/tacz/guns/client/particle/bedrock/molang/generated";
 
     private final Object entity;
     private final ClassLoader classLoader;
@@ -141,7 +145,7 @@ public final class MolangCompiler {
         }
 
         final String interfaceInternalName = Type.getInternalName(clazz);
-        final String scriptClassName = getClass().getPackage().getName().replace('.', '/') + "/MolangFunctionImpl_" + clazz.getSimpleName() + "_" + implementedMethod.getName()
+        final String scriptClassName = GENERATED_CLASS_PACKAGE + "/MolangFunctionImpl_" + clazz.getSimpleName() + "_" + implementedMethod.getName()
                 + "_" + Long.toHexString(System.currentTimeMillis()) + "_" + Integer.toHexString(RANDOM.nextInt(2024));
 
         final Class<?> returnType = implementedMethod.getReturnType();

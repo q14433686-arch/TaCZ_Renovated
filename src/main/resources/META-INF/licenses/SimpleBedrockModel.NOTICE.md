@@ -9,8 +9,8 @@ The relocated Molang compiler and particle data/runtime code in
 `src/main/java/com/tacz/guns/client/particle/bedrock/` is derived from that revision,
 via the public TaCZ_Refabricated_Unofficial 26.3 source line.
 Changes include package relocation, Minecraft 26.3 Identifier naming, resource and
-lifecycle integration rewritten for NeoForge, scoped runtime ownership, and bounded
-resource/event work. The host renderer and event adapters are maintained in this
+lifecycle integration rewritten for NeoForge, a reserved generated-class package for
+the NeoForge class-loading guardian, scoped runtime ownership, and bounded resource/event work. The host renderer and event adapters are maintained in this
 repository. No default gun-pack artwork was copied from SimpleBedrockModel.
 Source for these modifications is distributed with this repository under its GPL-3.0
 license; the original library's LGPL notices and rights are preserved.

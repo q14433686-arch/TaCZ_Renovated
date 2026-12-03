@@ -32,6 +32,14 @@ class SisterSyncWiring(unittest.TestCase):
                 legacy.append(str(path.relative_to(ROOT)))
         self.assertEqual([], legacy)
 
+    def test_generated_molang_package_is_reserved_for_child_loader(self):
+        compiler = code("src/main/java/com/tacz/guns/client/particle/bedrock/molang/runtime/MolangCompiler.java")
+        generated = "com/tacz/guns/client/particle/bedrock/molang/generated"
+        self.assertIn('GENERATED_CLASS_PACKAGE = "' + generated + '"', compiler)
+        self.assertIn('scriptClassName = GENERATED_CLASS_PACKAGE + "/MolangFunctionImpl_"', compiler)
+        # FML's guardian protects every package that actually contains a mod class.
+        self.assertFalse((JAVA / generated).exists(), "generated class package must stay absent from packaged sources")
+
     def test_criteria_use_registry_event_before_common_setup(self):
         registry = "src/main/java/com/tacz/guns/init/CommonRegistry.java"
         registration = body(registry, "void registerCriteria(", "void onSetupEvent(")
