@@ -1,4 +1,4 @@
-commit: ee62262cdea21cf970ee9ceeac77016ed528f665
+commit: 0e199bf6367d82f3f4d1c35f701bfe74fc0176db
 Downloading https://services.gradle.org/distributions/gradle-9.2.1-bin.zip
 ............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%.............100%
 
@@ -28,15 +28,10 @@ Creating Minecraft artifacts without recompilation.
 Loaded 135 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.43s
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.46s
 [1m*** Started working on [4mdownloadJson[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
   ↓ https://piston-meta.mojang.com/v1/packages/1b9e8c024b5f63994b6fe842d1adec0ea25bc264/26.3.json
- [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.15s
-[1m*** Started working on [4mdownloadServer[0m[0m
-[1m*** Started working on [4mdownloadClient[0m[0m
-  ↓ https://piston-data.mojang.com/v1/objects/33680f5f2ac32864d6d7cf5e56a705fdb3e05f4c/server.jar
-  ↓ https://piston-data.mojang.com/v1/objects/e877b6a07acd633fb3bb475002175cec036e7b87/client.jar
 
 > Task :processResources
 
@@ -101,22 +96,27 @@ Downloaded 5149 files with a total size of 465 MiB
 > Task :prepareNeoForgeTestFiles
 
 > Task :createMinecraftArtifacts
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.31s
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.39s
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.15s
+[1m*** Started working on [4mdownloadClient[0m[0m
+[1m*** Started working on [4mdownloadServer[0m[0m
+  ↓ https://piston-data.mojang.com/v1/objects/e877b6a07acd633fb3bb475002175cec036e7b87/client.jar
+  ↓ https://piston-data.mojang.com/v1/objects/33680f5f2ac32864d6d7cf5e56a705fdb3e05f4c/server.jar
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.66s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.75s
 [1m*** Started working on [4mpreProcessJar[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 3.42s
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 3.27s
 [1m*** Started working on [4mbinaryPatch[0m[0m
   [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.79s
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.69s
 [1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
- [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.58s
+ [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.75s
 [1m*** Started working on [4mapplyDevTransforms[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.76s
-Total runtime: 15.47s
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.61s
+Total runtime: 14.80s
 
 
 > Task :compileJava
@@ -134,10 +134,12 @@ Note: Recompile with -Xlint:unchecked for details.
 > Task :test
 
 MuzzleDefinitionTest > nonzeroConeUsesPerParticleAxisAndBothTangentVectors() FAILED
-    java.nio.file.NoSuchFileException at MuzzleDefinitionTest.java:29
+    java.lang.IllegalStateException at MuzzleDefinitionTest.java:31
+        Caused by: java.lang.NoSuchMethodException at MuzzleDefinitionTest.java:31
 
 MuzzleDefinitionTest > smokeDefaultsAndIndependentModifiersReachParticles() FAILED
-    java.nio.file.NoSuchFileException at MuzzleDefinitionTest.java:29
+    java.lang.IllegalStateException at MuzzleDefinitionTest.java:31
+        Caused by: java.lang.NoSuchMethodException at MuzzleDefinitionTest.java:31
 
 AmmoBoxReplacementTest > infiniteBoxDoesNotRequireAWriteableInventorySlot() FAILED
     java.lang.NullPointerException at AmmoBoxReplacementTest.java:77
@@ -187,7 +189,7 @@ GunAttachmentChangeTest > throwingOverflowRestoresComponentsAndCount() FAILED
 105 tests completed, 17 failed
 
 > Task :test FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle_build-1796311278662.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle_build-1796311595818.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/problems/problems-report.html
 
@@ -233,37 +235,6 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':test'.
 	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:328)
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
-	at org.gradle.execution.plan.DefaultPlanExecutor.process(DefaultPlanExecutor.java:111)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.executeWithServices(DefaultTaskExecutionGraph.java:146)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.execute(DefaultTaskExecutionGraph.java:131)
-	at org.gradle.execution.SelectedTaskExecutionAction.execute(SelectedTaskExecutionAction.java:35)
-	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:54)
-	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:43)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
-	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor.execute(BuildOperationFiringBuildWorkerExecutor.java:40)
-	at org.gradle.internal.build.DefaultBuildLifecycleController.lambda$executeTasks$10(DefaultBuildLifecycleController.java:313)
-	at org.gradle.internal.model.StateTransitionController.doTransition(StateTransitionController.java:266)
-	at org.gradle.internal.model.StateTransitionController.lambda$tryTransition$8(StateTransitionController.java:177)
-	at org.gradle.internal.work.DefaultSynchronizer.withLock(DefaultSynchronizer.java:45)
-	at org.gradle.internal.model.StateTransitionController.tryTransition(StateTransitionController.java:177)
-	at org.gradle.internal.build.DefaultBuildLifecycleController.executeTasks(DefaultBuildLifecycleController.java:304)
-	at org.gradle.internal.build.DefaultBuildWorkGraphController$DefaultBuildWorkGraph.runWork(DefaultBuildWorkGraphController.java:220)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$withLocksAcquired$0(DefaultWorkerLeaseService.java:269)
-	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:42)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocksAcquired(DefaultWorkerLeaseService.java:267)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:259)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:127)
-	at org.gradle.composite.internal.DefaultBuildController.doRun(DefaultBuildController.java:181)
-	at org.gradle.composite.internal.DefaultBuildController.access$000(DefaultBuildController.java:50)
-	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.lambda$run$0(DefaultBuildController.java:198)
-	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:84)
-	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.run(DefaultBuildController.java:198)
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
 Caused by: org.gradle.api.internal.exceptions.MarkedVerificationException: There were failing tests. See the report at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/tests/test/index.html
@@ -365,7 +336,7 @@ Caused by: org.gradle.api.internal.exceptions.MarkedVerificationException: There
 	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:31)
 	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:64)
 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:132)
-	... 61 more
+	... 30 more
 
 
 Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
@@ -374,8 +345,223 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 1m 31s
+BUILD FAILED in 1m 41s
 12 actionable tasks: 12 executed
 Configuration cache entry stored.
+
+== Gradle JUnit XML diagnostics ==
+com.tacz.guns.advancement.CriteriaRegistrationTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.api.client.animation.AnimationLifecycleTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.api.client.animation.AnimationParticleChannelTest: tests=4, failures=0, errors=0, skipped=0
+com.tacz.guns.block.entity.DisplayRackRotationCodecTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.client.gameplay.ClientActionTasksTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.client.gameplay.ShotEnvelopeTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.model.ConstraintMagnitudeTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.model.IlluminatedSubtreeTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.client.model.OcularBakeTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.client.particle.LegacyShotLightTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.particle.MuzzleDefinitionTest: tests=3, failures=2, errors=0, skipped=0
+  FAILED com.tacz.guns.client.particle.MuzzleDefinitionTest.nonzeroConeUsesPerParticleAxisAndBothTangentVectors()
+    java.lang.IllegalStateException: Couldn't find constructor with parameters []
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.3.R1/com.tacz.guns.client.particle.bedrock.molang.runtime.MolangCompiler.compileBytecode(MolangCompiler.java:293)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.3.R1/com.tacz.guns.client.particle.bedrock.molang.runtime.MolangCompiler.compile(MolangCompiler.java:80)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.3.R1/com.tacz.guns.client.particle.bedrock.molang.MochaEngineImpl.compile(MochaEngineImpl.java:186)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.3.R1/com.tacz.guns.client.particle.bedrock.molang.MochaEngine.compile(MochaEngine.java:253)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.3.R1/com.tacz.guns.client.particle.bedrock.common.molang.MolangEngineHelper.compileExpression(MolangEngineHelper.java:90)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.3.R1/com.tacz.guns.client.particle.bedrock.particle.runtime.ParticleMolangEnvironment.compile(ParticleMolangEnvironment.java:78)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.3.R1/com.tacz.guns.client.particle.bedrock.particle.data.component.rate.EmitterRateInstant.fromJson(EmitterRateInstant.java:29)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.3.R1/com.tacz.guns.client.particle.bedrock.particle.data.ParticleComponentRegistry.deserialize(ParticleComponentRegistry.java:109)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.3.R1/com.tacz.guns.client.particle.bedrock.particle.data.ParticleEffectDeserializer.parseComponents(ParticleEffectDeserializer.java:83)
+    Caused by: java.lang.NoSuchMethodException: com.tacz.guns.client.particle.bedrock.molang.runtime.MolangFunctionImpl_MolangExpression_evaluate_1a23c851c44_22b.<init>()
+  FAILED com.tacz.guns.client.particle.MuzzleDefinitionTest.smokeDefaultsAndIndependentModifiersReachParticles()
+    java.lang.IllegalStateException: Couldn't find constructor with parameters []
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.3.R1/com.tacz.guns.client.particle.bedrock.molang.runtime.MolangCompiler.compileBytecode(MolangCompiler.java:293)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.3.R1/com.tacz.guns.client.particle.bedrock.molang.runtime.MolangCompiler.compile(MolangCompiler.java:80)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.3.R1/com.tacz.guns.client.particle.bedrock.molang.MochaEngineImpl.compile(MochaEngineImpl.java:186)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.3.R1/com.tacz.guns.client.particle.bedrock.molang.MochaEngine.compile(MochaEngine.java:253)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.3.R1/com.tacz.guns.client.particle.bedrock.common.molang.MolangEngineHelper.compileExpression(MolangEngineHelper.java:90)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.3.R1/com.tacz.guns.client.particle.bedrock.particle.runtime.ParticleMolangEnvironment.compile(ParticleMolangEnvironment.java:78)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.3.R1/com.tacz.guns.client.particle.bedrock.particle.data.component.rate.EmitterRateInstant.fromJson(EmitterRateInstant.java:29)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.3.R1/com.tacz.guns.client.particle.bedrock.particle.data.ParticleComponentRegistry.deserialize(ParticleComponentRegistry.java:109)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.3.R1/com.tacz.guns.client.particle.bedrock.particle.data.ParticleEffectDeserializer.parseComponents(ParticleEffectDeserializer.java:83)
+    Caused by: java.lang.NoSuchMethodException: com.tacz.guns.client.particle.bedrock.molang.runtime.MolangFunctionImpl_MolangExpression_evaluate_1a23c851c5e_5e5.<init>()
+com.tacz.guns.client.particle.bedrock.particle.render.BillboardAxesTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.client.render.light.SpillFieldTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.render.scope.ScopeHullFilterTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.renderer.PlayerFeedbackTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.renderer.crosshair.GunSpreadTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.renderer.item.FirstPersonRenderMathTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.resource.AdsPresetTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.resource.DisplayBakeTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.resource.HitSurfaceParticleTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.client.resource.MuzzleEffectConfigTest: tests=5, failures=0, errors=0, skipped=0
+com.tacz.guns.client.resource.RangefinderTest: tests=4, failures=0, errors=0, skipped=0
+com.tacz.guns.client.resource.ScopeLensConfigTest: tests=3, failures=0, errors=0, skipped=0
+com.tacz.guns.client.resource.SoundDataTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.event.GunSoundAngerTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.item.MagazineCapacityTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.network.message.GunPackSyncTest: tests=6, failures=0, errors=0, skipped=0
+com.tacz.guns.resource.GunPackOverlayTest: tests=7, failures=0, errors=0, skipped=0
+com.tacz.guns.resource.GunPackVersionsTest: tests=3, failures=0, errors=0, skipped=0
+com.tacz.guns.resource.WorkbenchFilterTest: tests=5, failures=0, errors=0, skipped=0
+com.tacz.guns.resource.manager.AttachmentScriptManagerTest: tests=8, failures=0, errors=0, skipped=0
+com.tacz.guns.util.AmmoBoxReplacementTest: tests=7, failures=7, errors=0, skipped=0
+  FAILED com.tacz.guns.util.AmmoBoxReplacementTest.infiniteBoxDoesNotRequireAWriteableInventorySlot()
+    java.lang.NullPointerException: Components not bound yet
+    	at java.base/java.util.Objects.requireNonNull(Objects.java:246)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.core.Holder$Reference.components(Holder.java:271)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.world.item.ItemStack.<init>(ItemStack.java:256)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.world.item.ItemStack.<init>(ItemStack.java:252)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.3.R1/com.tacz.guns.util.AmmoBoxReplacementTest.infiniteBoxDoesNotRequireAWriteableInventorySlot(AmmoBoxReplacementTest.java:77)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+  FAILED com.tacz.guns.util.AmmoBoxReplacementTest.looseRefundsStackBeforeUsingEmptySlots()
+    java.lang.NullPointerException: Components not bound yet
+    	at java.base/java.util.Objects.requireNonNull(Objects.java:246)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.core.Holder$Reference.components(Holder.java:271)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.world.item.ItemStack.<init>(ItemStack.java:256)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.world.item.ItemStack.<init>(ItemStack.java:248)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.3.R1/com.tacz.guns.util.AmmoBoxReplacementTest.looseRefundsStackBeforeUsingEmptySlots(AmmoBoxReplacementTest.java:38)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+  FAILED com.tacz.guns.util.AmmoBoxReplacementTest.rejectedOverflowIsNotSettled()
+    java.lang.NullPointerException: Components not bound yet
+    	at java.base/java.util.Objects.requireNonNull(Objects.java:246)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.core.Holder$Reference.components(Holder.java:271)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.world.item.ItemStack.<init>(ItemStack.java:256)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.world.item.ItemStack.<init>(ItemStack.java:248)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.3.R1/com.tacz.guns.util.AmmoBoxReplacementTest.rejectedOverflowIsNotSettled(AmmoBoxReplacementTest.java:59)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+  FAILED com.tacz.guns.util.AmmoBoxReplacementTest.multiStackRefundAccountsForEveryRound()
+    java.lang.NullPointerException: Components not bound yet
+    	at java.base/java.util.Objects.requireNonNull(Objects.java:246)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.core.Holder$Reference.components(Holder.java:271)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.world.item.ItemStack.<init>(ItemStack.java:256)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.world.item.ItemStack.<init>(ItemStack.java:252)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.3.R1/com.tacz.guns.util.AmmoBoxReplacementTest.multiStackRefundAccountsForEveryRound(AmmoBoxReplacementTest.java:49)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+  FAILED com.tacz.guns.util.AmmoBoxReplacementTest.rejectedReplacementRollsBackAndMultipleItemsAreNotRewritten()
+    java.lang.NullPointerException: Components not bound yet
+    	at java.base/java.util.Objects.requireNonNull(Objects.java:246)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.core.Holder$Reference.components(Holder.java:271)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.world.item.ItemStack.<init>(ItemStack.java:256)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.world.item.ItemStack.<init>(ItemStack.java:252)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.3.R1/com.tacz.guns.util.AmmoBoxReplacementTest.rejectedReplacementRollsBackAndMultipleItemsAreNotRewritten(AmmoBoxReplacementTest.java:90)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+  FAILED com.tacz.guns.util.AmmoBoxReplacementTest.replacesTheSingletonSlot()
+    java.lang.NullPointerException: Components not bound yet
+    	at java.base/java.util.Objects.requireNonNull(Objects.java:246)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.core.Holder$Reference.components(Holder.java:271)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.world.item.ItemStack.<init>(ItemStack.java:256)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.world.item.ItemStack.<init>(ItemStack.java:252)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.3.R1/com.tacz.guns.util.AmmoBoxReplacementTest.replacesTheSingletonSlot(AmmoBoxReplacementTest.java:30)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+  FAILED com.tacz.guns.util.AmmoBoxReplacementTest.acceptedOverflowTransfersTheOfferedCountEvenIfTheReceiverMutatesIt()
+    java.lang.NullPointerException: Components not bound yet
+    	at java.base/java.util.Objects.requireNonNull(Objects.java:246)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.core.Holder$Reference.components(Holder.java:271)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.world.item.ItemStack.<init>(ItemStack.java:256)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.world.item.ItemStack.<init>(ItemStack.java:252)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.3.R1/com.tacz.guns.util.AmmoBoxReplacementTest.acceptedOverflowTransfersTheOfferedCountEvenIfTheReceiverMutatesIt(AmmoBoxReplacementTest.java:71)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+com.tacz.guns.util.AttachmentDataTest: tests=4, failures=0, errors=0, skipped=0
+com.tacz.guns.util.CycleTaskTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.util.ExportFingerprintTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.util.GunAttachmentChangeTest: tests=8, failures=8, errors=0, skipped=0
+  FAILED com.tacz.guns.util.GunAttachmentChangeTest.rejectedOverflowRollsBackPartialInventoryAndGunPatch()
+    java.lang.NullPointerException: Components not bound yet
+    	at java.base/java.util.Objects.requireNonNull(Objects.java:246)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.core.Holder$Reference.components(Holder.java:271)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.world.item.ItemStack.<init>(ItemStack.java:256)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.world.item.ItemStack.<init>(ItemStack.java:252)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.3.R1/com.tacz.guns.util.GunAttachmentChangeTest.rejectedOverflowRollsBackPartialInventoryAndGunPatch(GunAttachmentChangeTest.java:77)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+  FAILED com.tacz.guns.util.GunAttachmentChangeTest.failedCustomUnloadDiscardsItsPartialWrite()
+    java.lang.NullPointerException: Components not bound yet
+    	at java.base/java.util.Objects.requireNonNull(Objects.java:246)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.core.Holder$Reference.components(Holder.java:271)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.world.item.ItemStack.<init>(ItemStack.java:256)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.world.item.ItemStack.<init>(ItemStack.java:252)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.3.R1/com.tacz.guns.util.GunAttachmentChangeTest.failedCustomUnloadDiscardsItsPartialWrite(GunAttachmentChangeTest.java:46)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+  FAILED com.tacz.guns.util.GunAttachmentChangeTest.failedCustomInstallDoesNotMutateLiveGunOrAcceptWrongCount()
+    java.lang.NullPointerException: Components not bound yet
+    	at java.base/java.util.Objects.requireNonNull(Objects.java:246)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.core.Holder$Reference.components(Holder.java:271)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.world.item.ItemStack.<init>(ItemStack.java:256)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.world.item.ItemStack.<init>(ItemStack.java:252)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.3.R1/com.tacz.guns.util.GunAttachmentChangeTest.failedCustomInstallDoesNotMutateLiveGunOrAcceptWrongCount(GunAttachmentChangeTest.java:28)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+  FAILED com.tacz.guns.util.GunAttachmentChangeTest.applyReplacesRatherThanMergesTheComponentPatch()
+    java.lang.NullPointerException: Components not bound yet
+    	at java.base/java.util.Objects.requireNonNull(Objects.java:246)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.core.Holder$Reference.components(Holder.java:271)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.world.item.ItemStack.<init>(ItemStack.java:256)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.world.item.ItemStack.<init>(ItemStack.java:252)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.3.R1/com.tacz.guns.util.GunAttachmentChangeTest.applyReplacesRatherThanMergesTheComponentPatch(GunAttachmentChangeTest.java:130)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+  FAILED com.tacz.guns.util.GunAttachmentChangeTest.malformedOverflowIsRefusedInsteadOfSplittingIntoMultipleEntities()
+    java.lang.NullPointerException: Components not bound yet
+    	at java.base/java.util.Objects.requireNonNull(Objects.java:246)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.core.Holder$Reference.components(Holder.java:271)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.world.item.ItemStack.<init>(ItemStack.java:256)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.world.item.ItemStack.<init>(ItemStack.java:252)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.3.R1/com.tacz.guns.util.GunAttachmentChangeTest.malformedOverflowIsRefusedInsteadOfSplittingIntoMultipleEntities(GunAttachmentChangeTest.java:121)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+  FAILED com.tacz.guns.util.GunAttachmentChangeTest.acceptedOverflowTransfersWholeStackAfterPartialInsertionRollsBack()
+    java.lang.NullPointerException: Components not bound yet
+    	at java.base/java.util.Objects.requireNonNull(Objects.java:246)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.core.Holder$Reference.components(Holder.java:271)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.world.item.ItemStack.<init>(ItemStack.java:256)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.world.item.ItemStack.<init>(ItemStack.java:252)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.3.R1/com.tacz.guns.util.GunAttachmentChangeTest.acceptedOverflowTransfersWholeStackAfterPartialInsertionRollsBack(GunAttachmentChangeTest.java:93)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+  FAILED com.tacz.guns.util.GunAttachmentChangeTest.successfulReturnUsesInventoryAndKeepsGunObject()
+    java.lang.NullPointerException: Components not bound yet
+    	at java.base/java.util.Objects.requireNonNull(Objects.java:246)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.core.Holder$Reference.components(Holder.java:271)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.world.item.ItemStack.<init>(ItemStack.java:256)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.world.item.ItemStack.<init>(ItemStack.java:252)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.3.R1/com.tacz.guns.util.GunAttachmentChangeTest.successfulReturnUsesInventoryAndKeepsGunObject(GunAttachmentChangeTest.java:62)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+  FAILED com.tacz.guns.util.GunAttachmentChangeTest.throwingOverflowRestoresComponentsAndCount()
+    java.lang.NullPointerException: Components not bound yet
+    	at java.base/java.util.Objects.requireNonNull(Objects.java:246)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.core.Holder$Reference.components(Holder.java:271)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.world.item.ItemStack.<init>(ItemStack.java:256)
+    	at TRANSFORMER/minecraft@26.3/net.minecraft.world.item.ItemStack.<init>(ItemStack.java:252)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.3.R1/com.tacz.guns.util.GunAttachmentChangeTest.throwingOverflowRestoresComponentsAndCount(GunAttachmentChangeTest.java:108)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+com.tacz.guns.util.RenderDistanceTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.util.time.GunTimeTest: tests=1, failures=0, errors=0, skipped=0
+TOTAL tests=105, failures=17, errors=0, skipped=0
 
 == full-build step outcome: failure ==
