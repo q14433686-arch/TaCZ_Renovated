@@ -1,4 +1,4 @@
-commit: 596596bed0b552be6de09465ec417fe77adcd5c0
+commit: 6174b1f76fb91e23a28c71ed73e23e61a73af886
 Java runtime: openjdk version "25.0.5.1" 2026-11-17 LTS
 Java compiler: javac 25.0.5.1
 + /usr/bin/python3 scripts/test_isolated_runner.py
@@ -16,7 +16,7 @@ test_verified_download_uses_only_the_fixed_maven_path (__main__.IsolatedRunnerTe
 test_wrong_hash_is_rejected_before_a_jar_can_be_used (__main__.IsolatedRunnerTests.test_wrong_hash_is_rejected_before_a_jar_can_be_used) ... ok
 
 ----------------------------------------------------------------------
-Ran 12 tests in 0.019s
+Ran 12 tests in 0.023s
 
 OK
 + bash scripts/check_release_consistency.sh --strict
@@ -64,13 +64,14 @@ test_unvalidated_recipe_json_is_not_synced_to_old_clients (__main__.BlockGuardMu
 test_wrong_creative_half_guard_is_rejected (__main__.BlockGuardMutationTests.test_wrong_creative_half_guard_is_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 20 tests in 0.528s
+Ran 20 tests in 0.967s
 
 OK
 + /usr/bin/python3 scripts/verify_sister_sync.py
 test_26_3_capability_and_gui_access_wiring (__main__.SisterSyncWiring.test_26_3_capability_and_gui_access_wiring) ... ok
 test_criteria_use_registry_event_before_common_setup (__main__.SisterSyncWiring.test_criteria_use_registry_event_before_common_setup) ... ok
 test_current_ysm_reflection_api_surface_remains_present (__main__.SisterSyncWiring.test_current_ysm_reflection_api_surface_remains_present) ... ok
+test_generated_molang_package_is_reserved_for_child_loader (__main__.SisterSyncWiring.test_generated_molang_package_is_reserved_for_child_loader) ... ok
 test_iris_hand_switch_preserves_the_baseline_item_phase_gate_by_default (__main__.SisterSyncWiring.test_iris_hand_switch_preserves_the_baseline_item_phase_gate_by_default) ... ok
 test_laser_debug_observes_actual_color_and_is_throttled (__main__.SisterSyncWiring.test_laser_debug_observes_actual_color_and_is_throttled) ... ok
 test_no_legacy_forge_imports_in_production_sources (__main__.SisterSyncWiring.test_no_legacy_forge_imports_in_production_sources) ... ok
@@ -84,7 +85,7 @@ test_ysm_gun_handoff_is_opt_in_and_before_actual_submit (__main__.SisterSyncWiri
 test_ysm_mark_is_cleared_at_tick_and_logout (__main__.SisterSyncWiring.test_ysm_mark_is_cleared_at_tick_and_logout) ... ok
 
 ----------------------------------------------------------------------
-Ran 14 tests in 0.057s
+Ran 15 tests in 0.074s
 
 OK
 Fetching junit-jupiter-api-5.12.2.jar from Maven Central
@@ -102,7 +103,7 @@ Prepared M870, Taurus and M4A1 fixture parameters from current bundled gun JSON 
 + Java 25 compiler: 120 explicitly selected sources -> temporary classes
 + JUnit: passing contract suite
 
-Test run finished after 554 ms
+Test run finished after 696 ms
 [        24 containers found      ]
 [         0 containers skipped    ]
 [        24 containers started    ]
@@ -128,7 +129,7 @@ These failures are reported separately; use the strict flag to fail the overall 
 + Java 25 compiler: actual YSM facade and 20 fixture/test sources
 + JUnit: YSM facade against isolated fixtures
 
-Test run finished after 97 ms
+Test run finished after 101 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -145,7 +146,7 @@ Test run finished after 97 ms
 + Java 25 compiler: production gun/operator and shader APIs, 45 selected sources
 + JUnit: production gun/operator and shader contracts against isolated fixtures
 
-Test run finished after 129 ms
+Test run finished after 142 ms
 [         3 containers found      ]
 [         0 containers skipped    ]
 [         3 containers started    ]
@@ -164,18 +165,18 @@ Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
 + JUnit: actual particle Molang runtime against isolated entities
 
-Test run finished after 189 ms
+Test run finished after 179 ms
 [         3 containers found      ]
 [         0 containers skipped    ]
 [         3 containers started    ]
 [         0 containers aborted    ]
 [         3 containers successful ]
 [         0 containers failed     ]
-[        10 tests found           ]
+[        11 tests found           ]
 [         0 tests skipped         ]
-[        10 tests started         ]
+[        11 tests started         ]
 [         0 tests aborted         ]
-[        10 tests successful      ]
+[        11 tests successful      ]
 [         0 tests failed          ]
 
 Isolated suite completed; this is NOT a Gradle build or Minecraft/NeoForge integration test.
