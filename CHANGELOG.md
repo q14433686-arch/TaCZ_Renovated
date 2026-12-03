@@ -7,8 +7,9 @@
 
 以 NeoForge 26.3 R1-hotfix3 源码为基础，同步 Refabricated 26.3 `820a1065` 的
 1.2.0 游戏功能与默认枪包；保留 NeoForge 注册、事件、配置、渲染和网络入口。
-这是源码合并候选；`6174b1f` 的 GitHub 完整 Gradle 构建和正式 JUnit 已通过，jar 已生成；
-新一轮 jar 内容核对尚待 CI。**游戏、GPU、可选 Mod 与专服验收均未完成**。
+这是源码合并候选；[`df0f1df` CI](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47145916309)
+完整构建和正式 JUnit 108/108 通过，jar 内容核对通过。**游戏、GPU、可选 Mod 与专服验收
+均未完成**。
 
 - 导入 1.2.0 默认枪包和 overlay 支持、枪包转换/版本谓词、工作台/展示柜、弹药库、
   可扩展弹药来源和快速卸弹、输入及粒子/模型/瞄具功能。默认包与姊妹快照逐文件一致。
@@ -16,8 +17,8 @@
   旧客户端互操作与通道缺失处理尚待实测。
 - 保留本线第一人称 camera-basis 补偿为默认，提供姊妹线模式 0–3 对照；保留原有
   slope-space scope hull，同时接入新版镜片与 PIP。Iris/vanilla 多 pass 待 GPU 验证。
-- 配方查看器加入 JEI 生命周期桥和 REI 定向刷新；双查看器、资源重载与服务器数据同步
-  尚待实测。REI 源码 API 已核，pin 的发布构件在本环境未能核实。
+- 配方查看器加入 JEI 生命周期桥和 REI 定向刷新；CI 已解析固定坐标并编译，双查看器、
+  资源重载与服务器数据同步仍待实测。
 - quick-unload 对 Transfer handler 的弹药箱副本使用事务回写，非玩家查询实体物品
   capability（NeoForge 装备 fallback 的插入规则与姊妹线不同）。扩容弹匣更换仍不退
   枪膛、不经自定义弹源；未返还弹药暂留枪内，可能超过新弹匣容量，零装填不会截断。
@@ -27,8 +28,8 @@
   `m870_unload_gun_logic` 已检查零返回，但与 Taurus 一样未处理容量改变后的装填剩余量。
 - 补全新增 `IGunOperator.unloadAmmo()` 的 `NoOp` 实现；YSM 状态门面与显式渲染握手
   已接入，但已核对的 ModernYSM 源码使用自身反射，并未证明调用本握手。GUI atlas 别名
-  和 SimpleBedrockModel 来源许可随资源同步；MAE 1.1.4 改为真实依赖声明，发布 jar、
-  Jar-in-Jar 和跨模组兼容仍待验证。
+  和 SimpleBedrockModel 来源许可随资源同步；MAE 1.1.4 改为真实依赖声明。CI 已核对
+  jar 内的 MAE 元数据和类，实际启动、运行时 ABI 与跨模组兼容仍待验证。
 - Iris 阶段开关默认保留本线原有按物品透明性选择阶段的策略，而非强制实心遍；关闭可
   A/B 对照。GPU、Iris 与 PIP 均未实测。
 - 沙箱 `./gradlew test` 因 Gradle 9.2.1 分发下载 SSL EOF 失败。移除 26.3 禁用的
@@ -41,7 +42,8 @@
   构造器查找失败。其症状与 NeoForge 类加载保护器拦截受保护包中的动态类一致；将
   生成类移至没有静态类的保留包后，`6174b1f` CI 的正式 JUnit 与完整 build 通过。
   旧运行的日志管道曾错误掩盖 Gradle 退出码并上传 jar，**不要使用该旧 artifact**；
-  管道已修正并增加失败码测试，失败时不再上传。新 CI 新增 jar 内容核对，结果待验证。
+  管道已修正并增加失败码测试，失败时不再上传。`df0f1df` CI 核对了 jar 版本、mixin、
+  默认包、许可证及嵌入依赖；内容核对不代表许可证合规审核或实际启动通过。
   可复现隔离测试中真实 JUnit 通过 131 项，另有 6 个 Lua 问题以预期失败单独报告；
   隔离结果不代表完整 Gradle/NeoForge 测试或实机验证。见[测试说明](tests/isolated/README.md)和
   [本轮同步记录](docs/records/SISTER_SYNC_120_263_20261203.md)。

@@ -28,7 +28,7 @@ GitHub `compileJava` 曾通过，但完整构建尚未通过；专服和游戏�
 
 | MC / Loader | 线 | 当前状态 |
 |---|---|---|
-| **26.3 / NeoForge（本仓库，`26.3` 分支）** | [`26.3`](https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.3) | **1.2.0 R1 未发布候选**（`1.2.0+neoforge.26.3.R1`；同步待构建和实机验收 —— 见 [CHANGELOG](CHANGELOG.md)）；NeoForge 26.3 目前仅 **beta 通道**（钉选 `26.3.0.51-beta`，2026-10-05 因上游 FML 破坏性变更重钉，见 CHANGELOG） |
+| **26.3 / NeoForge（本仓库，`26.3` 分支）** | [`26.3`](https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.3) | **1.2.0 R1 未发布候选**（`1.2.0+neoforge.26.3.R1`；候选 CI 已构建，待实机验收 —— 见 [CHANGELOG](CHANGELOG.md)）；NeoForge 26.3 目前仅 **beta 通道**（钉选 `26.3.0.51-beta`，2026-10-05 因上游 FML 破坏性变更重钉，见 CHANGELOG） |
 | 26.2 / NeoForge | [`26.2`](https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.2) | `R1` / `R1-hotfix` / `R2` / `R3` / `R3-hotfix` 已发布；源码基线为 **R3-hotfix2**（26.3 线的直接母本） |
 | 26.1.2 / NeoForge | [`26.1.2`](https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.1.2) | `R1` / `R1-hotfix` 已发布 |
 | 1.21.11 / NeoForge | [`1.21.11`](https://github.com/q14433686-arch/TaCZ_Renovated/tree/1.21.11) | `R1` / `R1-hotfix` 已发布 |

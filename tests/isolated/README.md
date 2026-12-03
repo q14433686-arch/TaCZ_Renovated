@@ -117,10 +117,10 @@ GitHub 下载选项使用[第三方镜像的固定提交](https://github.com/thi
 
 ## 尚需的真正验收
 
-1. 在能访问 Gradle、NeoForge、Minecraft 和全部可选依赖的 Java 25 环境执行
-   `./gradlew clean test build --no-daemon --stacktrace`。核对测试发现数、ModDevGradle
-   bootstrap、真实依赖解析、产物 jarJar/许可/元数据和 mixin 注册。不能把本仓过去的
-   Actions 记录当作当前候选的结果。
+1. [`df0f1df` CI](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47145916309)
+   已执行 `./gradlew build`，正式 JUnit 108/108，核对了 jarJar、许可文本、元数据与
+   mixin 文件/类是否打包；尚未独立执行 `clean test build`、运行时 mixin 应用或发布许可审核。
+   不把隔离测试或过去 Actions 的结果当作新改动的验证。
 2. 按 [`docs/DEDICATED_SERVER_TEST.md`](../../docs/DEDICATED_SERVER_TEST.md) 的当前 26.3 提示，
    先执行 L0/L1，再执行生产 jar 的 L2、枪包 L2.5 和双客户端 L3；记录 commit、NeoForge
    版本、服务端及双方日志、开关、包和结果。该文件内 26.2 示例要替换为真实 26.3 产物。
@@ -138,5 +138,6 @@ GitHub 下载选项使用[第三方镜像的固定提交](https://github.com/thi
 尚未绑定失败，两项粒子测试因 Molang 生成构造器查找失败。[`596596b` CI](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47140567098)
 接入官方临时服务器后，15 项 ItemStack 测试与两项真实注册表测试通过；107 项中仍有
 4 项 Molang 构造器失败。将动态类移到保留包后，[`6174b1f` CI](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47142057198)
-完整 Gradle build 与正式 JUnit 通过；隔离 provider 仍只是替身。真实注册表测试不包括
-在 131 项隔离测试中。隔离任务成功不是正式构建或游戏集成通过。
+完整 Gradle build 与正式 JUnit 通过；后续 `df0f1df` CI 的正式 JUnit 为 108/108，jar
+内容检查通过。隔离 provider 仍只是替身；真实注册表测试不包括在 131 项隔离测试中。
+隔离任务成功不是正式构建或游戏集成通过。

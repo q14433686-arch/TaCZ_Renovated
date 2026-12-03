@@ -8,9 +8,11 @@ GitHub Actions 对提交 `e72b7f0` 的 `compileJava` 已通过；`3f98706` 的�
 在 NeoForge JUnit 启动时因进度触发器晚于注册表冻结而失败。注册事件与官方临时测试
 服务器接入后，[`596596b` CI](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47140567098)
 的注册表及 15 项 ItemStack 测试通过，正式 JUnit 107 项中仍有 4 项 Molang 构造器
-查找失败。为动态类保留独立包后，[`6174b1f` CI](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47142057198)
-的完整 Gradle build 与正式 JUnit 成功并上传 jar；沙箱无法访问其下载 CDN，已新增 CI
-jar 内容核对，结果待复验。旧运行因日志管道错误曾误报 build 步骤成功并上传 jar，
+查找失败。为动态类保留独立包后，[`df0f1df` CI](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47145916309)
+完整 Gradle build 成功，正式 JUnit **108/108**、0 跳过；CI 对生成 jar 的元数据、mixin、
+4,176 个默认包文件、许可证和嵌入依赖内容核对通过。沙箱无法访问 artifact 下载 CDN，
+上述检查在 CI 上传前执行，玩家下载后可用[同步记录](records/SISTER_SYNC_120_263_20261203.md)
+中的 SHA-256 复核。旧运行因日志管道错误曾误报 build 步骤成功并上传 jar，
 **不要使用该[旧 artifact](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47135552222)**。
 当前候选**没有专服、GPU 或可选 Mod 实测结论**。使用替身的真实 JUnit 隔离测试通过
 131 项，另有 6 项 Lua 合成状态预期失败，不能替代集成验收；详见[测试说明](../tests/isolated/README.md)。
