@@ -2,26 +2,29 @@ package com.tacz.guns.util;
 
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.attachment.AttachmentType;
-import net.minecraft.SharedConstants;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.Bootstrap;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
+import net.neoforged.testframework.junit.EphemeralTestServerProvider;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.lang.reflect.Proxy;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@ExtendWith(EphemeralTestServerProvider.class)
 class GunAttachmentChangeTest {
-    @BeforeAll static void bootstrap() {
-        SharedConstants.tryDetectVersion();
-        Bootstrap.bootStrap();
+    // NeoForge's basic JUnit bootstrap does not bind 26.3 item components;
+    // asking for the shared ephemeral server loads the required datapacks.
+    @BeforeAll static void loadItemComponents(MinecraftServer server) {
+        assertNotNull(server);
     }
 
     @Test void failedCustomInstallDoesNotMutateLiveGunOrAcceptWrongCount() {

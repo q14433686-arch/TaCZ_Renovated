@@ -3,8 +3,7 @@ package com.tacz.guns.util;
 import com.tacz.guns.api.item.IAmmoBox;
 import com.tacz.guns.api.item.ammo.AmmoSourceRegistry;
 import com.tacz.guns.init.ModItems;
-import net.minecraft.SharedConstants;
-import net.minecraft.server.Bootstrap;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -13,16 +12,20 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemUtil;
 import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import net.neoforged.testframework.junit.EphemeralTestServerProvider;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /** The quick-unload refund must not debit a gun for a copy that never reached its slot. */
+@ExtendWith(EphemeralTestServerProvider.class)
 class AmmoBoxReplacementTest {
-    @BeforeAll static void bootstrap() {
-        SharedConstants.tryDetectVersion();
-        Bootstrap.bootStrap();
+    // The provider starts a shared datapack-loading test server; the server
+    // parameter is needed to trigger it before creating any 26.3 ItemStacks.
+    @BeforeAll static void loadItemComponents(MinecraftServer server) {
+        assertNotNull(server);
     }
 
     @Test void replacesTheSingletonSlot() {

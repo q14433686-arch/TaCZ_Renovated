@@ -205,6 +205,9 @@ def luajForJarJar = jarJarLocalLib('luaj-jse-3.0.1.jar', 'org.luaj.vm2')
 dependencies {
     testImplementation platform('org.junit:junit-bom:5.12.2')
     testImplementation 'org.junit.jupiter:junit-jupiter'
+    // NeoForge's ephemeral server loads datapack-backed 26.3 item components
+    // before ItemStack/Transfer integration tests run (plain JUnit bootstrap does not).
+    testImplementation "net.neoforged:testframework:${neo_version}"
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
     implementation files("libs/commons-math3-3.6.1.jar")

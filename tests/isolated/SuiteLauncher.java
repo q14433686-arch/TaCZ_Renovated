@@ -49,8 +49,11 @@ public final class SuiteLauncher {
             "com.tacz.guns.compat.iris.IrisHandPhaseContractTest"
     );
     private static final long EXPECTED_API_TESTS = 9;
-    private static final String MOLANG_CLASS = "com.tacz.guns.client.particle.ParticleMolangContractTest";
-    private static final long EXPECTED_MOLANG_TESTS = 8;
+    private static final List<String> MOLANG = List.of(
+            "com.tacz.guns.client.particle.ParticleMolangContractTest",
+            "com.tacz.guns.client.particle.ParticleMolangRuntimeTest"
+    );
+    private static final long EXPECTED_MOLANG_TESTS = 10;
     private static final String ISSUE_CLASS = "com.tacz.guns.item.LuaReloadKnownIssuesTest";
     private static final Set<String> EXPECTED_ISSUES = Set.of(
             "activeM870CapacityShrinkMustNotDestroyPaidRounds",
@@ -72,7 +75,7 @@ public final class SuiteLauncher {
         boolean api = args[0].equals("api");
         boolean molang = args[0].equals("molang");
         var classes = known ? List.of(ISSUE_CLASS) : ysm ? List.of(YSM_CLASS)
-                : api ? API : molang ? List.of(MOLANG_CLASS) : CORE;
+                : api ? API : molang ? MOLANG : CORE;
         var builder = LauncherDiscoveryRequestBuilder.request();
         for (String name : classes) builder.selectors(DiscoverySelectors.selectClass(name));
         LauncherDiscoveryRequest request = builder.build();

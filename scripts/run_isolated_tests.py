@@ -484,6 +484,7 @@ def main() -> int:
         molang_sources += [particle / "common/molang/MolangEngineHelper.java",
                            particle / "particle/runtime/ParticleEvaluationContext.java",
                            particle / "particle/runtime/ParticleMolangEnvironment.java",
+                           ROOT / "src/test/java/com/tacz/guns/client/particle/ParticleMolangRuntimeTest.java",
                            ISOLATED / "SuiteLauncher.java"]
         molang_sources += sorted((ISOLATED / "molang-vendor").rglob("*.java"))
         molang_sources += sorted((ISOLATED / "molang-fixtures").rglob("*.java"))
