@@ -1,7 +1,10 @@
 package com.tacz.guns.client.event;
 
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import com.tacz.guns.client.gameplay.LocalPlayerDataHolder;
 import com.tacz.guns.client.resource.ClientIndexManager;
+import com.tacz.guns.client.network.ClientPacketHandlers;
 import com.tacz.guns.resource.CommonAssetsManager;
 import com.tacz.guns.resource.network.CommonNetworkCache;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
@@ -12,6 +15,8 @@ public final class CommonNetworkCacheEvent {
     }
 
     public static void onClientPlayerLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        // 1.2.0：断开时丢弃未完成的分片同步（姊妹线 clearDisconnected 的第一步）。
+        ClientPacketHandlers.clearPendingGunPackSync();
         // An integrated server shares the static CommonAssetsManager instance with the
         // client, so do not clear that server-owned instance while it is still shutting
         // down. The client network cache must nevertheless be cleared on memory

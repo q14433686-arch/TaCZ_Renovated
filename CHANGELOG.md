@@ -1,7 +1,39 @@
 # 更新日志
 
-版本号格式：`1.1.8+neoforge.<mc>.<标签>`。`+` 后是 SemVer build metadata，不参与
-`>=1.1.8` 排序；禁止改用 `-neoforge...` pre-release。
+版本号格式：`<mod-semver>+neoforge.<mc>.<标签>`。`+` 后是 SemVer build metadata，
+不参与排序；不要把它改成 `-neoforge...` pre-release。
+
+## 1.2.0+neoforge.26.3.R1 — 2026-12-03（未发布 · 姊妹线 1.2.0 同步）
+
+以 NeoForge 26.3 R1-hotfix3 源码为基础，同步 Refabricated 26.3 `820a1065` 的
+1.2.0 游戏功能与默认枪包；保留 NeoForge 注册、事件、配置、渲染和网络入口。
+这是源码合并候选，**尚未完成全工程编译，也未进行游戏、GPU、可选 Mod 或专服验收**。
+
+- 导入 1.2.0 默认枪包和 overlay 支持、枪包转换/版本谓词、工作台/展示柜、弹药库、
+  可扩展弹药来源和快速卸弹、输入及粒子/模型/瞄具功能。默认包与姊妹快照逐文件一致。
+- 保留旧 NeoForge 枪包同步通道的 NBT 字符串 key；大包与 1.2 格式走协商后的分块通道。
+  旧客户端互操作与通道缺失处理尚待实测。
+- 保留本线第一人称 camera-basis 补偿为默认，提供姊妹线模式 0–3 对照；保留原有
+  slope-space scope hull，同时接入新版镜片与 PIP。Iris/vanilla 多 pass 待 GPU 验证。
+- 配方查看器加入 JEI 生命周期桥和 REI 定向刷新；双查看器、资源重载与服务器数据同步
+  尚待实测。REI 源码 API 已核，pin 的发布构件在本环境未能核实。
+- quick-unload 对 Transfer handler 的弹药箱副本使用事务回写，非玩家查询实体物品
+  capability（NeoForge 装备 fallback 的插入规则与姊妹线不同）。扩容弹匣更换仍不退
+  枪膛、不经自定义弹源；未返还弹药暂留枪内，可能超过新弹匣容量，零装填不会截断。
+  配件改装先在副本验证，返回物品事务性入包；满背包时检查 toss/实体加入结果并在拒绝时
+  回滚枪状态。异常大堆无法完整放入背包时拒绝操作；第三方 IGun、事件与相关流程尚待实测。
+  旧版 `m870_gun_logic` 在自定义弹源返回零时仍可能无扣弹上膛；默认 M870 使用的
+  `m870_unload_gun_logic` 已检查零返回，但与 Taurus 一样未处理容量改变后的装填剩余量。
+- 补全新增 `IGunOperator.unloadAmmo()` 的 `NoOp` 实现；YSM 状态门面与显式渲染握手
+  已接入，但已核对的 ModernYSM 源码使用自身反射，并未证明调用本握手。GUI atlas 别名
+  和 SimpleBedrockModel 来源许可随资源同步；MAE 1.1.4 改为真实依赖声明，发布 jar、
+  Jar-in-Jar 和跨模组兼容仍待验证。
+- Iris 阶段开关默认保留本线原有按物品透明性选择阶段的策略，而非强制实心遍；关闭可
+  A/B 对照。GPU、Iris 与 PIP 均未实测。
+- `./gradlew test` 因 Gradle 9.2.1 分发下载 SSL EOF 失败；新增可复现的隔离测试，真实
+  JUnit 通过 120 项，另有 6 个 Lua 问题以预期失败单独报告；这不是完整 Gradle/NeoForge
+  测试、产物或实机验证。见[测试说明](tests/isolated/README.md)和
+  [本轮同步记录](docs/records/SISTER_SYNC_120_263_20261203.md)。
 
 ## 1.1.8+neoforge.26.3.R1-hotfix3 — 2026-10-27（未发布 · 26.3 工作台与标靶修复）
 

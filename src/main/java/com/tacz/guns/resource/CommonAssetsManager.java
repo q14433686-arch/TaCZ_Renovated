@@ -1,5 +1,11 @@
 package com.tacz.guns.resource;
 
+import com.tacz.guns.resource.index.CommonSlotAdapterIndex;
+import com.tacz.guns.resource.pojo.data.attachment.SlotAdapterData;
+import com.tacz.guns.resource.pojo.SlotAdapterIndexPOJO;
+import com.tacz.guns.resource.index.CommonAttachmentVariantIndex;
+import com.tacz.guns.resource.pojo.data.attachment.VariantData;
+import com.tacz.guns.resource.pojo.AttachmentVariantIndexPOJO;
 import com.google.common.collect.ImmutableMap;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -11,7 +17,7 @@ import com.tacz.guns.crafting.GunSmithTableIngredient;
 import com.tacz.guns.crafting.result.GunSmithTableResult;
 import com.tacz.guns.init.ModRecipe;
 import com.tacz.guns.network.NetworkHandler;
-import com.tacz.guns.network.message.ServerMessageSyncGunPack;
+import com.tacz.guns.network.message.ServerMessageSyncGunPackPart;
 import com.tacz.guns.resource.filter.RecipeFilter;
 import com.tacz.guns.resource.index.CommonAmmoIndex;
 import com.tacz.guns.resource.index.CommonAttachmentIndex;
@@ -20,6 +26,8 @@ import com.tacz.guns.resource.index.CommonGunIndex;
 import com.tacz.guns.resource.manager.AttachmentDataManager;
 import com.tacz.guns.resource.manager.AttachmentsTagManager;
 import com.tacz.guns.resource.manager.CommonDataManager;
+import com.tacz.guns.resource.manager.GunDataManager;
+import com.tacz.guns.resource.manager.GunIndexManager;
 import com.tacz.guns.resource.manager.INetworkCacheReloadListener;
 import com.tacz.guns.resource.manager.LootInjectionManager;
 import com.tacz.guns.resource.manager.RecipeFilterManager;
@@ -31,6 +39,7 @@ import com.tacz.guns.resource.pojo.data.attachment.AttachmentData;
 import com.tacz.guns.resource.pojo.data.block.BlockData;
 import com.tacz.guns.resource.pojo.data.block.TabConfig;
 import com.tacz.guns.resource.pojo.data.gun.ExtraDamage;
+import com.tacz.guns.resource.pojo.data.gun.BuiltInAttachment;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
 import com.tacz.guns.resource.pojo.data.gun.Ignite;
 import com.tacz.guns.resource.pojo.data.loot.LootTableInjection;
@@ -47,6 +56,7 @@ import com.tacz.guns.resource.serialize.IgniteSerializer;
 import com.tacz.guns.resource.serialize.PairSerializer;
 import com.tacz.guns.resource.serialize.Vec3Serializer;
 import com.tacz.guns.util.AllowAttachmentTagMatcher;
+import com.tacz.guns.util.CycleTaskHelper;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -87,6 +97,7 @@ public class CommonAssetsManager implements ICommonResourceProvider {
             .registerTypeAdapter(GunSmithTableIngredient.class, new GunSmithTableIngredientSerializer())
             .registerTypeAdapter(GunSmithTableResult.class, new GunSmithTableResultSerializer())
             .registerTypeAdapter(ExtraDamage.DistanceDamagePair.class, new DistanceDamagePairSerializer())
+            .registerTypeAdapter(BuiltInAttachment.class, new BuiltInAttachmentSerializer())
             .registerTypeAdapter(Vec3.class, new Vec3Serializer())
             .registerTypeAdapter(Ignite.class, new IgniteSerializer())
             .registerTypeAdapter(RecipeFilter.class, new RecipeFilter.Deserializer())
@@ -97,9 +108,14 @@ public class CommonAssetsManager implements ICommonResourceProvider {
             .registerTypeAdapter(TabConfig.class, new TabConfig.Deserializer())
             .create();
 
+    private ServerMessageSyncGunPackPart.Snapshot networkSnapshot;
     private final List<INetworkCacheReloadListener> listeners = new ArrayList<>();
     private CommonDataManager<GunData> gunData;
     private CommonDataManager<AttachmentData> attachmentData;
+    private CommonDataManager<VariantData> attachmentVariantData;
+    private CommonDataManager<CommonAttachmentVariantIndex> attachmentVariantIndex;
+    private CommonDataManager<SlotAdapterData> slotAdapterData;
+    private CommonDataManager<CommonSlotAdapterIndex> slotAdapterIndex;
     private CommonDataManager<BlockData> blockData;
     private CommonDataManager<CommonAmmoIndex> ammoIndex;
     private CommonDataManager<CommonGunIndex> gunIndex;
@@ -129,8 +145,11 @@ public class CommonAssetsManager implements ICommonResourceProvider {
             event.addListener(key, listener);
         };
 
-        gunData = registerNetwork(new CommonDataManager<>(DataType.GUN_DATA, GunData.class, GSON, "data/guns", "GunDataLoader"), register);
+        // 1.2.0：GunDataManager 在解析时注入 exclusive_attachments 的配件修饰器。
+        gunData = registerNetwork(new GunDataManager(), register);
         attachmentData = registerNetwork(new AttachmentDataManager(), register);
+        attachmentVariantData = registerNetwork(new CommonDataManager<>(DataType.ATTACHMENT_VARIANT_DATA, VariantData.class, GSON, "data/attachment_variants", "AttachmentVariantDataLoader"), register);
+        slotAdapterData = registerNetwork(new CommonDataManager<>(DataType.SLOT_ADAPTER_DATA, SlotAdapterData.class, GSON, "data/slot_adapters", "SlotAdapterDataLoader"), register);
         // 2026-08-21 LAN 实测回归修复：这两个管理器实现了 INetworkCacheReloadListener，
         // 但此前只 register.accept、未入 listeners —— ATTACHMENT_TAGS 与 RECIPE_FILTER
         // 从不进 getNetworkCache() 同步包。客户端缺 RecipeFilter 时，BLOCK_INDEX 的
@@ -148,13 +167,44 @@ public class CommonAssetsManager implements ICommonResourceProvider {
         register.accept(scriptManager);
 
         ammoIndex = registerNetwork(new CommonDataManager<>(DataType.AMMO_INDEX, CommonAmmoIndex.class, GSON, "index/ammo", "AmmoIndexLoader"), register);
-        gunIndex = registerNetwork(new CommonDataManager<>(DataType.GUN_INDEX, CommonGunIndex.class, GSON, "index/guns", "GunIndexLoader"), register);
+        // 1.2.0：服务端绝不向客户端同步 has_unload_ammo_script（见 GunIndexManager）。
+        gunIndex = registerNetwork(new GunIndexManager(), register);
         attachmentIndex = registerNetwork(new CommonDataManager<>(DataType.ATTACHMENT_INDEX, CommonAttachmentIndex.class, GSON, "index/attachments", "AttachmentIndexLoader"), register);
+        attachmentVariantIndex = registerNetwork(new CommonDataManager<>(DataType.ATTACHMENT_VARIANT_INDEX, CommonAttachmentVariantIndex.class, GSON, "index/attachment_variants", "AttachmentVariantIndexLoader") {
+            @Override protected CommonAttachmentVariantIndex parseJson(com.google.gson.JsonElement element) {
+                return CommonAttachmentVariantIndex.getInstance(GSON.fromJson(element, AttachmentVariantIndexPOJO.class), CommonAssetsManager.this);
+            }
+        }, register);
+        slotAdapterIndex = registerNetwork(new CommonDataManager<>(DataType.SLOT_ADAPTER_INDEX, CommonSlotAdapterIndex.class, GSON, "index/slot_adapters", "SlotAdapterIndexLoader") {
+            @Override protected CommonSlotAdapterIndex parseJson(com.google.gson.JsonElement element) {
+                return CommonSlotAdapterIndex.getInstance(GSON.fromJson(element, SlotAdapterIndexPOJO.class), CommonAssetsManager.this);
+            }
+        }, register);
         blockIndex = registerNetwork(new CommonDataManager<>(DataType.BLOCK_INDEX, CommonBlockIndex.class, GSON, "index/blocks", "BlockIndexLoader"), register);
-        tableRecipe = registerNetwork(new TableRecipeManager(), register);
+        // 第 12 轮：把工作台配方也纳入同步。目录与 vanilla 数据包配方一致（data/<ns>/recipe），
+        // 这样客户端无需 RecipeManager 也能列出配方（26.2 客户端已无完整配方表）。
+        //
+        // 必须用 TableRecipeManager 而非裸的 CommonDataManager：该目录里混着原版
+        // 与其他模组的配方（实测原版 1585 条），不按 "type" 过滤会全部灌进
+        // TableRecipe 的解析器刷屏，并被原样打进同步包。详见该类的注释。
+        //
+        // 1.2.0：带 fabric:load_conditions 的配方只在「本次 reload 的配方注册表」里确实存在时
+        // 才进缓存。姊妹线取 AddReloadListenerEvent#getRegistryAccess()；NeoForge 侧对应
+        // ReloadableServerResources#getRegistryLookup()（同一份已带更新标签的加载期注册表）。
+        var recipeLookup = event.getServerResources().getRegistryLookup()
+                .lookup(net.minecraft.core.registries.Registries.RECIPE);
+        java.util.function.Predicate<Identifier> registryAllows = id -> recipeLookup
+                .map(lookup -> lookup.get(net.minecraft.resources.ResourceKey.create(
+                        net.minecraft.core.registries.Registries.RECIPE, id)).isPresent())
+                .orElse(true);
+        tableRecipe = registerNetwork(new TableRecipeManager(registryAllows), register);
 
         register.accept((sharedState, backgroundExecutor, barrier, gameExecutor) ->
-                barrier.wait(null).thenRunAsync(AllowAttachmentTagMatcher::resetCache, gameExecutor));
+                barrier.wait(null).thenRunAsync(() -> {
+                    AllowAttachmentTagMatcher.resetCache();
+                    // 1.2.0：reload 结束即预压缩分片，OnDatapackSync 时直接逐玩家发送。
+                    networkSnapshot = ServerMessageSyncGunPackPart.prepare(getNetworkCache());
+                }, gameExecutor));
     }
 
     private <T extends INetworkCacheReloadListener> T registerNetwork(T listener, java.util.function.Consumer<PreparableReloadListener> register) {
@@ -162,6 +212,14 @@ public class CommonAssetsManager implements ICommonResourceProvider {
         register.accept(listener);
         return listener;
     }
+
+    @Override public @Nullable VariantData getAttachmentVariantData(Identifier id) { return attachmentVariantData.getData(id); }
+    @Override public @Nullable CommonAttachmentVariantIndex getAttachmentVariantIndex(Identifier id) { return attachmentVariantIndex.getData(id); }
+    @Override public Set<Map.Entry<Identifier, CommonAttachmentVariantIndex>> getAllAttachmentVariants() { return attachmentVariantIndex.getAllData().entrySet(); }
+
+    @Override public @Nullable SlotAdapterData getSlotAdapterData(Identifier id) { return slotAdapterData.getData(id); }
+    @Override public @Nullable CommonSlotAdapterIndex getSlotAdapterIndex(Identifier id) { return slotAdapterIndex.getData(id); }
+    @Override public Set<Map.Entry<Identifier, CommonSlotAdapterIndex>> getAllSlotAdapters() { return slotAdapterIndex.getAllData().entrySet(); }
 
     public Map<DataType, Map<Identifier, String>> getNetworkCache() {
         ImmutableMap.Builder<DataType, Map<Identifier, String>> builder = ImmutableMap.builder();
@@ -336,6 +394,8 @@ public class CommonAssetsManager implements ICommonResourceProvider {
 
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
+        // 姊妹线在 onServerStopped(MinecraftServer) 里顺带清 CycleTaskHelper。
+        CycleTaskHelper.clear();
         clearInstance();
     }
 
@@ -354,8 +414,18 @@ public class CommonAssetsManager implements ICommonResourceProvider {
         //
         // REI already reacts to the vanilla recipe-update packet which follows this event. Do not
         // race that reload with REI's internal reloadPlugins hook from the gun-pack packet handler.
-        ServerMessageSyncGunPack message = new ServerMessageSyncGunPack(getInstance().getNetworkCache());
-        event.getRelevantPlayers().forEach(player -> NetworkHandler.sendToClientPlayer(message, player));
+        //
+        // 1.2.0：优先发预压缩的分片快照（含扩展 schema 协商）；不支持分片通道的旧客户端
+        // 由 Snapshot#send 回落到 legacy 整包。
+        CommonAssetsManager manager = getInstance();
+        ServerMessageSyncGunPackPart.Snapshot snapshot = manager.networkSnapshot;
+        if (snapshot == null) {
+            // Use the same schema/size negotiation even if a sync races initial snapshot setup.
+            snapshot = ServerMessageSyncGunPackPart.prepare(manager.getNetworkCache());
+            manager.networkSnapshot = snapshot;
+        }
+        ServerMessageSyncGunPackPart.Snapshot ready = snapshot;
+        event.getRelevantPlayers().forEach(ready::send);
         event.sendRecipes(ModRecipe.GUN_SMITH_TABLE_CRAFTING.get());
     }
 

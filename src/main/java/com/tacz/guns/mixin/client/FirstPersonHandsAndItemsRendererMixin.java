@@ -7,6 +7,8 @@ import com.tacz.guns.api.client.event.BeforeRenderHandEvent;
 import com.tacz.guns.client.renderer.item.AnimateGeoItemRenderer;
 import com.tacz.guns.compat.firstperson.FirstPersonAnimationCompat;
 import com.tacz.guns.compat.shader.ShaderCompat;
+import com.tacz.guns.compat.ysm.YsmCompat;
+import com.tacz.guns.config.client.RenderConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
@@ -154,18 +156,25 @@ public class FirstPersonHandsAndItemsRendererMixin {
             return;
         }
 
-        // 【光影枪身闪烁】Iris 26.x HandRenderer 一帧跑两遍手部 pass：renderSolid（→
-        // gbuffers_hand）与 renderTranslucent（→ gbuffers_hand_water）。Iris 对实心物品的
-        // 半透明遍取消放在 submitArmWithItem 的 HEAD（iris$skipTranslucentHands），但 TACZ 用
-        // WrapOperation 替换了 submitArmWithItem 的调用点本身，该取消对 TACZ 视模永远不生效。
-        // 这里按当前手部阶段过滤（无光影下恒为 true；ShaderCompat 负责 Iris 两遍的语义）。
-        if (!ShaderCompat.shouldRenderInCurrentHandPhase(renderStack)) {
-            return;
-        }
-
         // Animated TACZ/LRTactical items are main-hand viewmodels. Preserve the previous
         // behavior of suppressing a custom animated item placed in the offhand.
         if (hand == InteractionHand.OFF_HAND) {
+            return;
+        }
+
+        // Explicit opt-in by YSM, limited to guns: do not suppress unrelated animated
+        // LRTactical items. No external handshake means no change in behavior.
+        if (YsmCompat.isGunItem(renderStack) && YsmCompat.isExternalGunRenderActive()) {
+            return;
+        }
+
+        // Iris' cancellation at submitArmWithItem cannot see our wrapped call site.
+        // Preserve the NeoForge baseline gate by default: Iris selects the solid
+        // or translucent pass according to the item. The sister's new switch can
+        // explicitly disable that gate for comparison, but must not force a
+        // translucent item into the solid pass. Iris/PIP is not GPU-tested here.
+        if ((RenderConfig.IRIS_HAND_PHASE_SPLIT_FIX == null || RenderConfig.IRIS_HAND_PHASE_SPLIT_FIX.get())
+                && !ShaderCompat.shouldRenderInCurrentHandPhase(renderStack)) {
             return;
         }
 

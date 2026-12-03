@@ -48,6 +48,8 @@ public class PlayerRespawnEvent {
             // 针对燃料类型特殊处理
             var isFuel = reloadType == FeedType.FUEL;
             int needAmmoCount = api.getNeededAmmoAmount();
+            // In particular, don't consume one fuel item for a full/overfull magazine.
+            if (needAmmoCount <= 0) return;
 
             if (newPlayer.isCreative()) {
                 api.putAmmoInMagazine(needAmmoCount);

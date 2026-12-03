@@ -1,8 +1,15 @@
 package com.tacz.guns.init;
 
 import com.tacz.guns.GunMod;
+import com.tacz.guns.advancement.GunRefitTrigger;
+import com.tacz.guns.advancement.TargetHitTrigger;
 import com.tacz.guns.entity.sync.ModSyncedEntityData;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import com.tacz.guns.resource.GunPackLoader;
+import org.slf4j.Marker;
+import org.slf4j.MarkerFactory;
 import net.minecraft.server.packs.PackType;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
@@ -14,6 +21,7 @@ import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
  * Evidence: AddPackFindersEvent implements IModBusEvent ②; EntityAttributeModificationEvent implements IModBusEvent ②.
  */
 public final class CommonRegistry {
+    private static final Marker MARKER = MarkerFactory.getMarker("CommonRegistry");
     private static boolean LOAD_COMPLETE = false;
 
     private CommonRegistry() {
@@ -21,6 +29,14 @@ public final class CommonRegistry {
 
     public static void onSetupEvent(FMLCommonSetupEvent event) {
         event.enqueueWork(ModSyncedEntityData::init);
+        // 1.2.0：两个自定义进度触发器（姊妹线在 onSetupEvent() 里直接 Registry.register）。
+        // 本线同样在 common setup 的主线程阶段写 BuiltInRegistries.TRIGGER_TYPES。
+        event.enqueueWork(() -> {
+            Registry.register(BuiltInRegistries.TRIGGER_TYPES,
+                    Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "target_hit"), TargetHitTrigger.INSTANCE);
+            Registry.register(BuiltInRegistries.TRIGGER_TYPES,
+                    Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "gun_refit"), GunRefitTrigger.INSTANCE);
+        });
     }
 
     public static void onLoadComplete(FMLLoadCompleteEvent event) {
@@ -36,16 +52,10 @@ public final class CommonRegistry {
     }
 
     public static void onAddPackFinders(AddPackFindersEvent event) {
-        // Capture the pack type at event-handling time (when we know the
-        // correct type from the event) rather than setting a mutable field
-        // on the singleton that can be overwritten by a later event firing
-        // for the opposite PackType.  The lambda closes over the local
-        // variable, so each repository gets the correct type.
+        // 1.2.0：按事件自身的 PackType 生成仓库（两个仓库在集成服务端并存），
+        // 不再用「可被后一次事件覆盖」的单例字段。
         PackType type = event.getPackType();
-        GunMod.LOGGER.info("WP③ onAddPackFinders called with packType={}", type);
-        event.addRepositorySource(pOnLoad -> {
-            GunMod.LOGGER.info("WP③ RepositorySource.loadPacks invoked for packType={}", type);
-            GunPackLoader.INSTANCE.loadPacksForType(pOnLoad, type);
-        });
+        GunMod.LOGGER.info(MARKER, "onAddPackFinders called with packType={}", type);
+        event.addRepositorySource(GunPackLoader.forType(type));
     }
 }

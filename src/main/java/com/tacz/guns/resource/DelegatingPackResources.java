@@ -6,12 +6,13 @@ import com.google.gson.JsonElement;
 import com.tacz.guns.GunMod;
 import cn.sh1rocu.tacz.util.GunPackLangCompat;
 import com.tacz.guns.crafting.RecipeCompat;
+import com.tacz.guns.resource.filter.RecipeFilter;
+import com.tacz.guns.util.AttachmentTagLayers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.AbstractPackMetadataResources;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackLocationInfo;
-import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.metadata.MetadataSectionType;
 import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
@@ -28,6 +29,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -35,14 +37,22 @@ import java.util.Set;
 
 public class DelegatingPackResources extends AbstractPackMetadataResources implements PackResources {
     private final PackMetadataSection packMeta;
+    /** 每个枪包一层列表：最高优先级的 overlay 在前，基础层在最后（1.2.0 分层模型）。 */
+    private final List<List<PackResources>> gunPacks;
     private final List<PackResources> delegates;
     private final Map<String, List<PackResources>> namespacesAssets;
     private final Map<String, List<PackResources>> namespacesData;
 
     public DelegatingPackResources(String packId, boolean isBuiltin, PackMetadataSection packMeta, List<? extends PackResources> packs) {
+        this(packId, packMeta, packs.stream().map(p -> List.<PackResources>of(p)).toList());
+    }
+
+    /** Each gun pack contributes its highest matching overlay, then its base if no overlay supplies the file. */
+    public DelegatingPackResources(String packId, PackMetadataSection packMeta, List<List<PackResources>> gunPacks) {
         super(new PackLocationInfo(packId, Component.literal(packId), PackSource.DEFAULT, Optional.empty()));
         this.packMeta = packMeta;
-        this.delegates = ImmutableList.copyOf(packs);
+        this.gunPacks = gunPacks.stream().map(List::copyOf).toList();
+        this.delegates = this.gunPacks.stream().flatMap(List::stream).toList();
         this.namespacesAssets = this.buildNamespaceMap(PackType.CLIENT_RESOURCES, delegates);
         this.namespacesData = this.buildNamespaceMap(PackType.SERVER_DATA, delegates);
     }
@@ -69,11 +79,19 @@ public class DelegatingPackResources extends AbstractPackMetadataResources imple
     public void listResources(PackType type, String resourceNamespace, String paths, PackResources.ResourceOutput resourceOutput) {
         // 语言文件：经 GunPackLangCompat 保底，见该类注释
         // （26.3 起一个坏 lang JSON 会让 vanilla 放弃加载全部翻译）。
-        boolean langListing = GunPackLangCompat.mayListLangFiles(paths);
+        // 1.2.0：同一 id 只发一次；recipe_filters / 配件标签改为发「合并后」的流。
+        Set<Identifier> seen = new HashSet<>();
+        PackResources.ResourceOutput emitOnce = (id, supplier) -> {
+            if (!seen.add(id)) {
+                return;
+            }
+            IoSupplier<InputStream> merged = (isAttachmentTag(type, id) || isRecipeFilter(type, id)) ? getResource(type, id) : null;
+            resourceOutput.accept(id, merged != null ? merged : supplier);
+        };
         for (PackResources delegate : this.delegates) {
-            PackResources.ResourceOutput output = langListing
-                    ? GunPackLangCompat.wrapOutput(GunPackLangCompat.describe(delegate), resourceOutput)
-                    : resourceOutput;
+            PackResources.ResourceOutput output = GunPackLangCompat.mayListLangFiles(paths)
+                    ? GunPackLangCompat.wrapOutput(GunPackLangCompat.describe(delegate), emitOnce)
+                    : emitOnce;
             delegate.listResources(type, resourceNamespace, paths, output);
         }
         // 26.1.2 RecipeManager no longer scans JSON itself: it copies the minecraft:recipe
@@ -138,10 +156,35 @@ public class DelegatingPackResources extends AbstractPackMetadataResources imple
     @Nullable
     @Override
     public IoSupplier<InputStream> getResource(PackType type, Identifier location) {
+        // 1.2.0：工作台配方过滤器按「每个枪包取最高优先层」合并（黑名单仍然优先）。
+        if (isRecipeFilter(type, location)) {
+            List<IoSupplier<InputStream>> parts = new ArrayList<>();
+            for (var pack : gunPacks) {
+                for (var layer : pack) {
+                    var part = layer.getResource(type, location);
+                    if (part != null) {
+                        parts.add(part);
+                        break;
+                    }
+                }
+            }
+            if (parts.isEmpty()) return null;
+            return parts.size() == 1 ? parts.getFirst() : () -> RecipeFilter.mergeLayers(location, parts);
+        }
+        // 1.2.0：配件标签是「加法」语义，所有提供该文件的层都要合并。
+        if (isAttachmentTag(type, location)) {
+            List<IoSupplier<InputStream>> parts = new ArrayList<>();
+            for (PackResources pack : getCandidatePacks(type, location.getNamespace())) {
+                var part = pack.getResource(type, location);
+                if (part != null) parts.add(part);
+            }
+            if (parts.isEmpty()) return null;
+            return () -> AttachmentTagLayers.merge(location.toString(), parts);
+        }
         // 主查找内联（而非走 getDelegateResource）：lang 文件保底需要知道"是哪个子包
         // 提供的这份文件"，GunPackLangCompat 的 WARN 靠它指出枪包身份
         // （26.3 起任一枪包的坏 lang JSON 会让 vanilla 放弃加载全部翻译）。
-        for (PackResources pack : getCandidatePacks(type, location)) {
+        for (PackResources pack : getCandidatePacks(type, location.getNamespace())) {
             IoSupplier<InputStream> ioSupplier = pack.getResource(type, location);
             if (ioSupplier != null) {
                 if (GunPackLangCompat.isLangFile(location)) {
@@ -164,6 +207,15 @@ public class DelegatingPackResources extends AbstractPackMetadataResources imple
         return convertLegacyVanillaRecipe(legacySupplier);
     }
 
+    private static boolean isRecipeFilter(PackType type, Identifier id) {
+        return type == PackType.SERVER_DATA && id.getPath().startsWith("recipe_filters/") && id.getPath().endsWith(".json");
+    }
+
+    private static boolean isAttachmentTag(PackType type, Identifier id) {
+        return type == PackType.SERVER_DATA && id.getPath().startsWith("tacz_tags/attachments/")
+                && id.getPath().endsWith(".json");
+    }
+
     @Nullable
     public Collection<PackResources> getChildren() {
         return delegates;
@@ -171,7 +223,7 @@ public class DelegatingPackResources extends AbstractPackMetadataResources imple
 
     @Nullable
     private IoSupplier<InputStream> getDelegateResource(PackType type, Identifier location) {
-        for (PackResources pack : getCandidatePacks(type, location)) {
+        for (PackResources pack : getCandidatePacks(type, location.getNamespace())) {
             IoSupplier<InputStream> ioSupplier = pack.getResource(type, location);
             if (ioSupplier != null) {
                 return ioSupplier;
@@ -180,9 +232,9 @@ public class DelegatingPackResources extends AbstractPackMetadataResources imple
         return null;
     }
 
-    private List<PackResources> getCandidatePacks(PackType type, Identifier location) {
+    private List<PackResources> getCandidatePacks(PackType type, String namespace) {
         Map<String, List<PackResources>> map = type == PackType.CLIENT_RESOURCES ? namespacesAssets : namespacesData;
-        List<PackResources> packsWithNamespace = map.get(location.getNamespace());
+        List<PackResources> packsWithNamespace = map.get(namespace);
         return packsWithNamespace == null ? Collections.emptyList() : packsWithNamespace;
     }
 

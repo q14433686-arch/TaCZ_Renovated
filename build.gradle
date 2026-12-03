@@ -68,10 +68,10 @@ sourceSets {
         java {
             // 26.3 work package: compile client animation/gltf APIs.
             //
-            // [Restored integrations — 26.3 artifacts published, verified 2026-09-30]
+            // [Restored integrations — inherited 26.3 coordinates; resolution unverified here]
             //   REI 26.3.823 + Architectury 22.0.3 — maven.shedaniel.me / maven.architectury.dev
-            //     (REI 26.3 branch gradle.properties: platforms=fabric,neoforge; same
-            //      versions the Fabric sister 26.3 line restored in abfaeffd).
+            //     (REI 26.3 branch source declares platforms=fabric,neoforge; its
+            //      source does not prove these published artifacts are available).
             //   Shoulder Surfing Reloaded 26.3-5.2.0+neoforge — Modrinth maven
             //     (upstream tag 26.3-5.2.0: neoForgeCompatibleMinecraftVersions=26.3;
             //      sister restored the fabric twin in 146aa42e).
@@ -154,6 +154,12 @@ neoForge {
             sourceSet(sourceSets.main)
         }
     }
+
+    // Let JUnit load Minecraft, NeoForge and this mod's classes/resources.
+    unitTest {
+        enable()
+        testedMod = mods[mod_id]
+    }
 }
 
 // Sets up a dependency configuration called 'localRuntime'.
@@ -197,10 +203,32 @@ def commonsMath3ForJarJar = jarJarLocalLib('commons-math3-3.6.1.jar', 'org.apach
 def luajForJarJar = jarJarLocalLib('luaj-jse-3.0.1.jar', 'org.luaj.vm2')
 
 dependencies {
+    testImplementation platform('org.junit:junit-bom:5.12.2')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
     implementation files("libs/commons-math3-3.6.1.jar")
     implementation files("libs/luaj-jse-3.0.1.jar")
     jarJar files(commonsMath3ForJarJar)
     jarJar files(luajForJarJar)
+
+    // The relocated Molang runtime implements MAE's IEvaluationContext, and the
+    // first-person animation bridge exposes its Pose ABI. The former local
+    // Pose/DummyPose stubs were incomplete: use the actual library, as the
+    // 26.3 sister line does, and bundle it for real launchers. Keep an exact
+    // range until a newer MAE version has been tested. Minecraft supplies
+    // JOML/fastutil; do not bundle duplicate copies of MAE's dependencies.
+    jarJar(implementation("com.maydaymemory:mae")) {
+        version {
+            strictly '[1.1.4]'
+            prefer '1.1.4'
+        }
+        transitive = false
+    }
+    // MDG's runs need ordinary libraries on this classpath as well as jarJar.
+    additionalRuntimeClasspath("com.maydaymemory:mae:1.1.4") {
+        transitive = false
+    }
 
     // 26.3 recipe viewers: JEI 31.0.0.5 for NeoForge (jei-26.3-neoforge, beta channel —
     // the exact build the sister Fabric 26.3 line validated in-game).
@@ -209,7 +237,7 @@ dependencies {
     // resolved from this sandbox; keep the in-game-validated pin for now.
     compileOnly "mezz.jei:jei-26.3-neoforge:${jei_neoforge_version}"
 
-    // REI — 26.3.823 for NeoForge (maven.shedaniel.me; restored 2026-09-30, the same
+    // REI — inherited 26.3.823 NeoForge coordinate (artifact resolution unverified here; the same
     // version the Fabric sister line uses; REI's 26.3 branch targets
     // platforms=fabric,neoforge). Architectury 22.0.3 is REI's API dependency
     // (maven.architectury.dev). Runtime stays optional — installed by the player.
@@ -301,6 +329,10 @@ publishing {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
+}
+
+tasks.named('test', Test).configure {
+    useJUnitPlatform()
 }
 
 // IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.

@@ -1,0 +1,1 @@
+package com.tacz.guns; public class GunMod {public static final String MOD_ID="tacz";}

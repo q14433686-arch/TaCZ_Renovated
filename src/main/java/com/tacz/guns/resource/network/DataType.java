@@ -16,7 +16,14 @@ public enum DataType {
     ATTACHMENT_TAGS,
     ALLOW_ATTACHMENT_TAGS,
     BLOCK_DATA,
-    BLOCK_INDEX;
+    BLOCK_INDEX,
+    // Append only: the 1.2 compressed chunk body writes enum ordinals.
+    ATTACHMENT_VARIANT_DATA, ATTACHMENT_VARIANT_INDEX,
+    SLOT_ADAPTER_DATA, SLOT_ADAPTER_INDEX;
 
     public static final Codec<DataType> CODEC = Codec.STRING.xmap(DataType::valueOf, DataType::name);
+
+    public boolean needsExtendedSchema() {
+        return ordinal() > BLOCK_INDEX.ordinal();
+    }
 }

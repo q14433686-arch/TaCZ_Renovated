@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""Static wiring/attribution checks for the 1.2.0 sync; NOT a build or integration test."""
+from pathlib import Path
+import json
+import re
+import unittest
+
+ROOT = Path(__file__).resolve().parent.parent
+JAVA = ROOT / "src/main/java"
+
+
+def read(path):
+    return (ROOT / path).read_text(encoding="utf-8")
+
+
+def code(path):
+    # The checked snippets do not contain comment delimiters in string literals.
+    return re.sub(r"/\*.*?\*/|//[^\n]*", "", read(path), flags=re.S)
+
+
+def body(path, marker, end_marker):
+    source = code(path)
+    start = source.index(marker)
+    return source[start:source.index(end_marker, start)]
+
+
+class SisterSyncWiring(unittest.TestCase):
+    def test_real_mae_is_declared_for_compile_dev_runs_and_jarjar(self):
+        build = code("build.gradle")
+        self.assertIn('jarJar(implementation("com.maydaymemory:mae"))', build)
+        self.assertIn("strictly '[1.1.4]'", build)
+        self.assertIn('additionalRuntimeClasspath("com.maydaymemory:mae:1.1.4")', build)
+        for name in ("Pose.java", "DummyPose.java", "IEvaluationContext.java"):
+            self.assertFalse((JAVA / "com/maydaymemory/mae/basic" / name).exists(), name)
+        context = code("src/main/java/com/tacz/guns/client/particle/bedrock/molang/runtime/MolangContext.java")
+        self.assertIn("implements IEvaluationContext", context)
+
+    def test_relocated_code_license_notice_is_packaged_from_matching_source(self):
+        licenses = ROOT / "src/main/resources/META-INF/licenses"
+        for name in ("SimpleBedrockModel.NOTICE.md", "SimpleBedrockModel-LGPL-3.0.txt"):
+            self.assertEqual((ROOT / "LICENSES" / name).read_bytes(), (licenses / name).read_bytes())
+        self.assertIn("Copyright (c) 2024 MaydayMemory", (licenses / "MaydayAnimationEngine-MIT.txt").read_text())
+        self.assertIn("SimpleBedrockModel-LGPL-3.0.txt", read("LICENSES.md"))
+
+    def test_vanilla_gui_atlas_alias_is_added_without_copying_game_art(self):
+        atlas = json.loads(read("src/main/resources/assets/minecraft/atlases/gui.json"))
+        self.assertIn({"type": "minecraft:single", "resource": "minecraft:mob_effect/blindness",
+                       "sprite": "lrtactical:mob_effect/blinded"}, atlas["sources"])
+        self.assertFalse((ROOT / "src/main/resources/assets/minecraft/textures/mob_effect/blindness.png").exists())
+
+    def test_ysm_facade_uses_neoforge_and_exposes_expected_signals(self):
+        source = code("src/main/java/com/tacz/guns/compat/ysm/YsmCompat.java")
+        self.assertIn('MOD_ID = "yes_steve_model"', source)
+        self.assertIn("ModList.get().isLoaded(MOD_ID)", source)
+        self.assertNotIn("net.fabricmc", source)
+        for method in ("isHoldingGun", "getGunType", "getGunId", "isFiring", "isAiming",
+                       "isReloading", "isMelee", "isDrawing", "getFireMode"):
+            self.assertRegex(source, r"\b" + method + r"\(")
+        self.assertIn("entity instanceof IGunOperator operator", source)
+
+    def test_ysm_gun_handoff_is_opt_in_and_before_actual_submit(self):
+        source = code("src/main/java/com/tacz/guns/mixin/client/FirstPersonHandsAndItemsRendererMixin.java")
+        guard = source.index("YsmCompat.isGunItem(renderStack) && YsmCompat.isExternalGunRenderActive()")
+        self.assertLess(source.index("geoRenderer.getModel(renderStack) == null"), guard)
+        self.assertLess(guard, source.index("geoRenderer.renderFirstPerson("))
+        facade = code("src/main/java/com/tacz/guns/compat/ysm/YsmCompat.java")
+        self.assertIn("return externalGunRender && isEnabled()", facade)
+        config = read("src/main/java/com/tacz/guns/config/client/RenderConfig.java")
+        self.assertRegex(config, r'(?s)YSM_COMPAT = builder.*?\.define\("YsmCompat", true\)')
+
+    def test_ysm_mark_is_cleared_at_tick_and_logout(self):
+        path = "src/main/java/com/tacz/guns/client/event/ClientGameEvents.java"
+        self.assertIn("YsmCompat.clearExternalGunRender()",
+                      body(path, "void onClientTickPost(", "void onRenderFramePre("))
+        self.assertIn("YsmCompat.clearExternalGunRender()",
+                      body(path, "void onLoggingOut(", "void onLoggedIn("))
+
+    def test_current_ysm_reflection_api_surface_remains_present(self):
+        gun = code("src/main/java/com/tacz/guns/api/item/IGun.java")
+        self.assertIn("static IGun getIGunOrNull(", gun)
+        self.assertIn("static boolean mainHandHoldGun(LivingEntity livingEntity)", gun)
+        self.assertIn("static FireMode getMainHandFireMode(LivingEntity livingEntity)", gun)
+        self.assertIn("Identifier getGunId(ItemStack gun)", gun)
+        self.assertIn("FireMode getFireMode(ItemStack gun)", gun)
+        operator = code("src/main/java/com/tacz/guns/api/entity/IGunOperator.java")
+        for signature in ("long getSynShootCoolDown()", "long getSynMeleeCoolDown()",
+                          "long getSynDrawCoolDown()", "float getSynAimingProgress()",
+                          "ReloadState getSynReloadState()"):
+            self.assertIn(signature, operator)
+        self.assertIn("long getClientShootCoolDown()", code("src/main/java/com/tacz/guns/api/client/gameplay/IClientPlayerGunOperator.java"))
+        self.assertIn("long getCountDown()", code("src/main/java/com/tacz/guns/api/entity/ReloadState.java"))
+        self.assertIn("String getType()", code("src/main/java/com/tacz/guns/resource/index/CommonGunIndex.java"))
+        self.assertIn("getCommonGunIndex(Identifier gunId)", code("src/main/java/com/tacz/guns/api/TimelessAPI.java"))
+
+    def test_iris_hand_switch_preserves_the_baseline_item_phase_gate_by_default(self):
+        source = code("src/main/java/com/tacz/guns/mixin/client/FirstPersonHandsAndItemsRendererMixin.java")
+        pos = source.index("RenderConfig.IRIS_HAND_PHASE_SPLIT_FIX == null")
+        end = source.index("geoRenderer.renderFirstPerson(", pos)
+        guard = source[pos:end]
+        self.assertIn("RenderConfig.IRIS_HAND_PHASE_SPLIT_FIX.get()", guard)
+        self.assertIn("!ShaderCompat.shouldRenderInCurrentHandPhase(renderStack)", guard)
+        config = read("src/main/java/com/tacz/guns/config/client/RenderConfig.java")
+        self.assertRegex(config, r'(?s)IRIS_HAND_PHASE_SPLIT_FIX = builder.*?\.define\("IrisHandPhaseSplitFix", true\)')
+
+    def test_scope_policy_consumes_sight_switch_and_both_mask_bits(self):
+        source = code("src/main/java/com/tacz/guns/client/model/BedrockAttachmentModel.java")
+        for term in ("RenderConfig.SCOPE_SIGHT_CLIP_FIX.get()", "!activeGroupIsScope()",
+                     "RenderConfig.SCOPE_SIGHT_RETICLE_CLIP.get()", "ScopeClipPolicy.select(",
+                     "ScopeClipPolicy.RETICLE", "ScopeClipPolicy.VIEWMODEL"):
+            self.assertIn(term, source)
+
+    def test_laser_debug_observes_actual_color_and_is_throttled(self):
+        source = code("src/main/java/com/tacz/guns/client/model/functional/BeamRenderer.java")
+        color = source.index("LaserColorUtil.getLaserColor(")
+        enabled = source.index("RenderConfig.LASER_DEBUG.get()", color)
+        submit = source.index("collector.submitCustomGeometry(", enabled)
+        self.assertIn("lastLaserDebugLogMs", source[enabled:submit])
+        self.assertIn("color & 0xFFFFFF", source[enabled:submit])
+
+    def test_unimplemented_experimental_and_sway_config_values_are_marked_inert(self):
+        config = read("src/main/java/com/tacz/guns/config/client/RenderConfig.java")
+        for name in ("AIMING_SWAY_INTENSITY", "SCOPE_PIP_RELEASE_IDLE_PIPELINE", "SCOPE_PIP_IDLE_RELEASE_DELAY_FRAMES"):
+            start = config.index(name + " = builder")
+            end = config.index(".define", start)
+            self.assertIn("no effect", config[start:end].lower(), name)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

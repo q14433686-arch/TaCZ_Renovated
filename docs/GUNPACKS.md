@@ -1,6 +1,6 @@
-# 26.2 枪包安装与兼容指南
+# 26.3 枪包安装与兼容指南
 
-适用版本：`1.1.8+neoforge.26.2.R2`。
+适用源码候选：`1.2.0+neoforge.26.3.R1`；本轮尚未完成构建或专服/多人实测。
 
 ## 双端职责
 
@@ -9,68 +9,39 @@
 | 服务端 | `<server>/tacz/` | common index、枪械属性、配方、filter、attachment tags 与逻辑权威 |
 | 客户端 | `<instance>/tacz/` | 模型、贴图、声音、语言与其他显示资产 |
 
-正常多人使用必须双端安装同一枪包。枪包根目录或 zip 根必须含 `gunpack.meta.json`。
+正常多人使用应在双端安装同一枪包；枪包目录或 zip 根需要 `gunpack.meta.json`。
+源码内置 1.2.0 默认包；首次导出与覆盖/备份行为需在实际实例确认。
 
-## 重载
+## 重载与版本谓词
 
-- 服务端数据与在线客户端 common 同步：由 OP 执行 `/tacz reload`。
-- 客户端运行时新增本地显示包：按 **F3+T**。
-- `/tacz reload` 不替代客户端资源重载；F3+T 也不让服务端发现只存在客户端的逻辑数据。
+- OP 执行 `/tacz reload` 重载服务端数据和同步在线客户端 common 数据；客户端显示资源
+  新增或变更需 F3+T。两条路径不互相替代，当前候选待实测。
+- `gunpack.meta.json` 可声明 `dependencies`，例如 `"tacz": ">=1.1.8"` 或
+  `"tacz": ">=1.2.0"`。本版本的 `+neoforge.26.3.R1` 是 build metadata，不参与排序。
+  其他 Mod 依赖不满足时跳过枪包；`minecraft` 版本不匹配只告警，再尝试基础包和匹配 overlay。
+- 新代码支持 Fabric 风格谓词与 Maven 区间。旧 `pack.json` 的 `VersionChecker` 在当前
+  源码没有调用方，不应宣传其检查已生效。
+- 新通道对大包或新增附件格式使用分块同步；旧通道保留其原有格式。旧客户端遇到不支持的
+  数据可能被提示更新并断连；不同版本互操作尚未验收。
 
-## 不对称安装的预期
+## 不对称安装与故障判读
 
-- **只装客户端**：服务端不认识包内 id；通常没有逻辑效果。
-- **只装服务端**：逻辑数据可同步，但客户端缺模型/语言时可能显示紫黑资源或原始翻译键；
-  底线是不崩溃、不踢出。
-
-这些是 26.1.2 R1 的已知基线；26.2 R2 仍须按 L2.5 单独确认。
-
-## 版本谓词
-
-推荐：
-
-```json
-{
-  "dependencies": {
-    "tacz": ">=1.1.8"
-  }
-}
-```
-
-本 Mod 的 `1.1.8+neoforge.26.2.R2` 中，`+` 后是 build metadata，不影响
-`>=1.1.8`。不要把依赖写成只接受某个开发分支名，也不要假设 `-neoforge` 与 `+neoforge`
-排序相同。
-
-## LRTactical 边界
-
-当前 R2 候选已内置 LRTactical 的 throwable、melee、detonator、consumable 四类承载物品，
-以及 explode、sticky、smoke、stun、effect-cloud 行为、索引/配方/Lua 与联机同步。
-
-- LR 内容包仍须双端安装：服务端需要 index/data/recipe/scripts，客户端需要 display、模型、
-  贴图、声音与语言；
-- 无内容包时只提供内置测试数据和 vanilla 占位模型，不分发原作 ARR 美术；
-- flash_shield 不在范围内；依赖它的内容不能视为支持；
-- 26.1.2 源基线已有 LR 单机/专服 PASS，但 26.2 前滚尚未完成实机验收，当前只能写
-  “已内置、待测试”，不能写兼容 PASS。
-
-## 故障判读
+只装客户端时服务端不认识包内逻辑；只装服务端时客户端可能缺模型、贴图或语言。26.3
+候选的不对称安装行为未测试，勿将历史 26.1.2 的结果当成当前保证。
 
 | 现象 | 优先检查 |
 |---|---|
-| 加入即断线，日志含 `Empty ItemStack not allowed` | 双端是否使用含 OPTIONAL Draw codec 修复的当前版本 |
-| `BLOCK_INDEX` / `RECIPE_FILTER` 解析失败 | 服务端是否同步 filter/tag cache；双端版本是否一致 |
-| `/give` 导致专服加载 client 类 | 是否使用 common-index `getName` 修复版本 |
-| 有伤害但紫黑模型/无语言 | 客户端缺同一枪包显示资产 |
-| 客户端新增包不生效 | F3+T；服务端新增包另执行 `/tacz reload` |
-| `tacz >= 1.1.8` 被拒绝 | 检查本 Mod 是否误用 `-` pre-release 版本号 |
+| 加入时提示客户端不支持枪包数据 | 双端版本与分块/1.2 附件格式通道 |
+| 模型紫黑或显示原始翻译键 | 客户端是否安装同一枪包显示资产 |
+| 新包未生效 | 客户端 F3+T；服务端新增或更改另执行 `/tacz reload` |
+| 依赖未满足 | `gunpack.meta.json` 的 Mod id 与版本谓词；查看日志 |
+| JEI/REI 列表陈旧 | 两者为可选集成，当前 26.3 同步/重载仍待验证 |
+
+内置 LRTactical 四类承载物品与相应行为不分发原作 ARR 美术；`flash_shield` 不在范围内。
+LR 内容包同样应双端安装，26.3 单机与专服仍需独立测试。
 
 ## 验收
 
-完整 L2.5 清单见 [`DEDICATED_SERVER_TEST.md`](DEDICATED_SERVER_TEST.md)：
-
-- 默认包与至少一个第三方包；
-- 双端正常安装；
-- 客户端-only / 服务端-only；
-- 在线 `/tacz reload`；
-- 客户端 F3+T；
-- `/give`、射击、工作台合成和版本谓词。
+参照 [`DEDICATED_SERVER_TEST.md`](DEDICATED_SERVER_TEST.md) 的 L2.5 模板（文件内有
+26.2 历史示例；运行时须替换为 26.3 实际产物）：默认与第三方包、双端及不对称安装、
+在线重载、客户端 F3+T、射击/合成、版本谓词和旧客户端互操作均待当前候选验证。

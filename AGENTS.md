@@ -9,7 +9,7 @@
 Minecraft **26.3** + NeoForge **26.3.0.51-beta** + Java **25** 的非官方 GPL-3.0 移植。
 
 - modId 永远是 `tacz`；枪包依赖已绑定该 id。
-- 当前版本：`1.1.8+neoforge.26.3.R1-hotfix3`（未发布候选；26.2 线至 R3-hotfix 已发布）。
+- 当前版本：`1.2.0+neoforge.26.3.R1`（未发布候选；26.2 线至 R3-hotfix 已发布）。
 - 热修标签格式（自 R2 轮固定）：`R<n>` → `R<n>-hotfix` → `R<n>-hotfix2` → …，小写、
   序号直接接在 `hotfix` 后面，中间不放 `.` / `-` / `_`。
 - 代码谱系基线：26.1.2 R1 分支
@@ -17,7 +17,7 @@ Minecraft **26.3** + NeoForge **26.3.0.51-beta** + Java **25** 的非官方 GPL-
   `6020a5cf1dd02c356f797557f6323b0d430b75e1`；该稳定基线包含多人修复与
   LRTactical 内置层，不能再把 Beta-1 `4d2edc1` 或旧 `b9de5e0` 当作完整功能基线。
 - 26.2 与历史 26.1.2 的 PASS 不自动继承到 26.3；当前 HEAD 必须重新构建并验收。
-  本轮 hotfix3 当前无本地 Java/Gradle 环境；CI 和游戏内验收仍待完成。
+  本轮 Gradle 分发下载因 SSL EOF 失败；CI、构建和游戏内验收仍待完成。
 - 游戏语义权威：`TaCZ_Refabricated_Unofficial` 的 `26.3` 分支；只取游戏语义，
   不复制 Fabric API 表面；NeoForge 生命周期需保留本线适配。
 

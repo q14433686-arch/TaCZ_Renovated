@@ -52,6 +52,22 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # This independent job remains useful even when the full Gradle job fails.
+  # It deliberately uses fixtures; a green result is NOT Minecraft integration.
+  isolated-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Isolated JUnit contracts and known-issue probes
+        run: |
+          python3 scripts/run_isolated_tests.py --fetch-junit --with-static
+          echo '::warning::Known Lua issues are expected failures, not passes. A green isolated suite is not a release or integration gate.'
+
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -142,7 +158,7 @@ jobs:
         with:
           # artifact 名不能含 '/'（arena 分支名带斜杠，refab 26.2 首跑就是这样红的），
           # 所以只放 MC 版本 + sha；分支名在 run 页面本来就有。
-          name: TaCZ-Renovated-26.2-${{ github.sha }}
+          name: TaCZ-Renovated-26.3-${{ github.sha }}
           path: |
             build/libs/*.jar
             !build/libs/*-sources.jar

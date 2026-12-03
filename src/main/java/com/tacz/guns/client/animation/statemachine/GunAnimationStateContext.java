@@ -31,6 +31,8 @@ import org.luaj.vm2.LuaTable;
 import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import com.tacz.guns.util.time.GunTime;
+import com.tacz.guns.client.gameplay.ClientAmmoCount;
 
 @SuppressWarnings("unused")
 public class GunAnimationStateContext extends ItemAnimationStateContext {
@@ -124,12 +126,13 @@ public class GunAnimationStateContext extends ItemAnimationStateContext {
         return processGunOperator(operator -> operator.getDataHolder().clientLastShootTimestamp).orElse(-1L);
     }
 
-    /**
-     * 获取当前系统时间，单位毫秒。
-     *
-     * @return 当前系统时间
-     */
+    /** 枪械逻辑时间（毫秒），单人暂停时冻结。不是 Unix 时间戳。 */
     public long getCurrentTimestamp() {
+        return GunTime.nowMillis();
+    }
+
+    /** 真实系统时间（Unix 毫秒），用于需要日期的脚本，不用于动作冷却。 */
+    public long getRealSystemTimestamp() {
         return System.currentTimeMillis();
     }
 
@@ -152,7 +155,12 @@ public class GunAnimationStateContext extends ItemAnimationStateContext {
      * @return 返回弹匣中的备弹数，不计算已在枪管中的弹药。
      */
     public int getAmmoCount() {
-        return processGunData((iGun, gunIndex) -> iGun.getCurrentAmmoCount(currentGunItem)).orElse(0);
+        return processGunData((iGun, index) -> {
+            var player = Minecraft.getInstance().player;
+            if (iGun.useInventoryAmmo(currentGunItem) && player != null && player.getMainHandItem() == currentGunItem)
+                return ClientAmmoCount.getCached(player, currentGunItem, iGun);
+            return iGun.getCurrentAmmoCount(currentGunItem);
+        }).orElse(0);
     }
 
     /**
@@ -471,13 +479,10 @@ public class GunAnimationStateContext extends ItemAnimationStateContext {
                     shellRender.addShell(velocity);
                 }
 
-                var lod = display.getLodModel();
-                if (lod != null) {
-                    ShellRender lodShell = lod.getLeft().getShellRender(index);
-                    if (lodShell != null) {
-                        lodShell.addShell(velocity);
-                    }
-                }
+                display.forEachReadyExternalModel(rig -> {
+                    var shell = rig.getShellRender(index);
+                    if (shell != null) shell.addShell(velocity);
+                });
             }
         }
     }
