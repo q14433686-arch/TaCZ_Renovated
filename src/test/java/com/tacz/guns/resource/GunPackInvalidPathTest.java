@@ -156,17 +156,24 @@ class GunPackInvalidPathTest {
         Map<String, String> files = new LinkedHashMap<>();
         files.put("data/ww/index/good.json", "good");
         files.put("data/ww/index/Bad Name.json", "bad");
+        files.put("data/ww/index/clash/name.json", "valid slash");
         files.put("data/ww/other/file.json", "other");
         // A literal backslash is legal in ZIP/Unix filenames, but not in resource IDs.
         if (archive || FileSystems.getDefault().getSeparator().equals("/")) {
-            files.put("data/ww/index/bad\\name.json", "bad slash");
+            files.put("data/ww/index/bad\\only.json", "bad slash");
+            files.put("data/ww/index/clash\\name.json", "conflicting bad slash");
+            files.put("data/bad\\namespace/index/good.json", "bad namespace");
         }
         Path path = createPack(archive, "root", files);
         try (PackResources pack = openPack(path, "ww", List.of())) {
-            assertEquals(ids("ww:index/good.json", "ww:other/file.json"),
-                    list(pack, PackType.SERVER_DATA, "ww", "").keySet());
+            assertEquals(Set.of("ww"), pack.getNamespaces(PackType.SERVER_DATA));
+            var listed = list(pack, PackType.SERVER_DATA, "ww", "");
+            assertEquals(ids("ww:index/good.json", "ww:index/clash/name.json", "ww:other/file.json"), listed.keySet());
+            assertEquals("valid slash", read(listed.get(Identifier.parse("ww:index/clash/name.json"))));
+            assertEquals("valid slash", read(pack.getResource(PackType.SERVER_DATA, Identifier.parse("ww:index/clash/name.json"))));
             assertTrue(list(pack, PackType.SERVER_DATA, ".", "").isEmpty());
             assertTrue(list(pack, PackType.SERVER_DATA, "..", "").isEmpty());
+            assertTrue(list(pack, PackType.SERVER_DATA, "ww", "index/../other").isEmpty());
             var failure = new IllegalStateException("output failed");
             assertSame(failure, assertThrows(IllegalStateException.class, () ->
                     pack.listResources(PackType.SERVER_DATA, "ww", "index", (id, supplier) -> { throw failure; })));

@@ -9,12 +9,14 @@ import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.resources.IoSupplier;
+import net.minecraft.util.FileUtil;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
 import java.util.Collections;
 import java.util.Locale;
 import java.util.Optional;
@@ -78,6 +80,11 @@ public class GunPackPathResources extends AbstractPackMetadataResources implemen
         Path directory = namespaceRoot;
         for (String segment : path.split("/")) {
             if (!segment.isEmpty()) {
+                if (!FileUtil.isValidPathSegment(segment)) {
+                    GunMod.LOGGER.warn("[GunPackResources] Skipping invalid listing directory '{}/{}/{}' in gun pack '{}' (id '{}', layer '{}').",
+                            type.getDirectory(), namespace, path, location().title().getString(), packId(), source);
+                    return;
+                }
                 directory = directory.resolve(segment);
             }
         }
@@ -86,10 +93,10 @@ public class GunPackPathResources extends AbstractPackMetadataResources implemen
         }
         try (Stream<Path> children = Files.walk(directory)) {
             children.filter(Files::isRegularFile).forEach(file -> {
-                // ZIP paths use '/' even on Windows; do not turn a literal backslash in
-                // a ZIP entry into a different, apparently valid resource ID.
-                String relative = namespaceRoot.relativize(file).toString()
-                        .replace(file.getFileSystem().getSeparator(), "/");
+                // ZipPath.relativize() converts literal backslashes to slashes; that
+                // could turn an invalid ZIP entry into a conflicting valid ID. Extract
+                // actual names with getFileName/getParent instead, and join with '/'.
+                String relative = resourcePath(namespaceRoot, file);
                 Identifier id = Identifier.tryBuild(namespace, relative);
                 if (id == null) {
                     GunMod.LOGGER.warn("[GunPackResources] Skipping invalid resource path '{}/{}/{}' in gun pack '{}' (id '{}', layer '{}').",
@@ -114,6 +121,17 @@ public class GunPackPathResources extends AbstractPackMetadataResources implemen
         return false;
     }
 
+    private static String resourcePath(Path namespaceRoot, Path file) {
+        var segments = new ArrayDeque<String>();
+        for (Path part = file; !namespaceRoot.equals(part); part = part.getParent()) {
+            if (part == null || part.getFileName() == null) {
+                throw new IllegalStateException("Resource is not under namespace root: " + file);
+            }
+            segments.addFirst(part.getFileName().toString());
+        }
+        return String.join("/", segments);
+    }
+
     @Override
     public Set<String> getNamespaces(PackType type) {
         return getNamespacesFromDisk(type);
@@ -124,11 +142,9 @@ public class GunPackPathResources extends AbstractPackMetadataResources implemen
             Path root = resolve(type.getDirectory());
             try (Stream<Path> walker = Files.walk(root, 1)) {
                 return walker
-                        .filter(Files::isDirectory)
-                        .map(root::relativize)
-                        .filter(p -> p.getNameCount() > 0)
-                        .map(p -> p.toString().replaceAll("/$", ""))
-                        .filter(s -> !s.isEmpty())
+                        .filter(path -> !path.equals(root) && Files.isDirectory(path))
+                        // As above, getFileName preserves a ZIP entry's literal '\\'.
+                        .map(path -> path.getFileName().toString())
                         .filter(namespace -> acceptNamespace(type, namespace))
                         .collect(Collectors.toSet());
             }
