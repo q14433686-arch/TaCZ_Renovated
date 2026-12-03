@@ -175,6 +175,10 @@ jobs:
           BUILD_COMMIT: ${{ github.sha }}
         run: bash scripts/run_logged.sh build-reports/full-build.log ./gradlew build --console=plain --stacktrace --no-daemon
 
+      - name: Summarize JUnit failures
+        if: always() && steps.gradle_build.outcome == 'failure'
+        run: python3 scripts/summarize_junit_failures.py build/test-results/test >> build-reports/full-build.log
+
       - name: Push full build log back via contents API
         if: always() && github.event_name == 'push' && startsWith(github.ref_name, 'arena/') && (steps.gradle_build.outcome == 'success' || steps.gradle_build.outcome == 'failure')
         env:

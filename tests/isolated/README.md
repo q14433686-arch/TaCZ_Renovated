@@ -132,6 +132,7 @@ GitHub 下载选项使用[第三方镜像的固定提交](https://github.com/thi
 `.github/workflows/build.yml` 的独立隔离任务在提交 `e72b7f0` 的
 [Actions 运行](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47134321342)中成功，
 包含新增的 8 项配件脚本测试；同一运行的完整 Gradle build 失败。后续 `3f98706`
-的隔离任务失败、原因待诊断，完整 Gradle `:test` 在注册表冻结后注册进度触发器时启动
-失败；新增的真实注册表测试须在后续 NeoForge CI 中运行，不包括在 128 项隔离测试中。
-隔离任务成功不是正式构建或游戏集成通过。
+的隔离任务失败、原因未知，完整 Gradle `:test` 在注册表冻结后注册进度触发器时启动
+失败。后续 [`ee62262` CI](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47137460029)
+的隔离任务通过；正式 JUnit 已启动，但 105 项中 17 项失败。新增真实注册表测试不包括
+在 128 项隔离测试中。隔离任务成功不是正式构建或游戏集成通过。

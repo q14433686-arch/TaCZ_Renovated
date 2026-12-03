@@ -12,8 +12,8 @@ import org.joml.Matrix4f;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -25,8 +25,12 @@ class MuzzleDefinitionTest {
                 GSON.fromJson(part, AttachmentData.class), false);
     }
     private static ParticleEffectDefinition smokeDefinition() throws IOException {
-        var path = Path.of("src/main/resources/assets/tacz/custom/tacz_default_gun/assets/tacz/particle_definitions/muzzle_flash_smoke.particle.json");
-        return new ParticleEffectDeserializer().parse(JsonParser.parseString(Files.readString(path)), new ParticleMolangEnvironment());
+        String resource = "/assets/tacz/custom/tacz_default_gun/assets/tacz/particle_definitions/muzzle_flash_smoke.particle.json";
+        try (var stream = MuzzleDefinitionTest.class.getResourceAsStream(resource)) {
+            assertNotNull(stream, "missing packaged test resource: " + resource);
+            return new ParticleEffectDeserializer().parse(
+                    JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)), new ParticleMolangEnvironment());
+        }
     }
     @Test void smokeDefaultsAndIndependentModifiersReachParticles() throws IOException {
         var def = smokeDefinition();

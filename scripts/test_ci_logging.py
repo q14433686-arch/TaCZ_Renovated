@@ -8,6 +8,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parent.parent
 RUNNER = ROOT / "scripts/run_logged.sh"
+SUMMARY = ROOT / "scripts/summarize_junit_failures.py"
 
 
 class LoggedCommandTests(unittest.TestCase):
@@ -37,6 +38,25 @@ class LoggedCommandTests(unittest.TestCase):
     def test_missing_command_is_usage_error(self):
         result = subprocess.run(["bash", str(RUNNER)], capture_output=True)
         self.assertEqual(2, result.returncode)
+
+
+class JUnitSummaryTests(unittest.TestCase):
+    def test_reports_failure_and_totals(self):
+        with tempfile.TemporaryDirectory() as directory:
+            report = Path(directory) / "TEST-example.xml"
+            report.write_text('''<testsuite name="example" tests="2" failures="1" errors="0" skipped="0">
+                <testcase classname="example" name="ok"/>
+                <testcase classname="example" name="bad"><failure message="boom">boom\n  at example.test</failure></testcase>
+                </testsuite>''')
+            result = subprocess.run(["python3", str(SUMMARY), directory], text=True, capture_output=True, check=True)
+            self.assertIn("FAILED example.bad", result.stdout)
+            self.assertIn("boom", result.stdout)
+            self.assertIn("TOTAL tests=2, failures=1, errors=0, skipped=0", result.stdout)
+
+    def test_missing_reports_is_reported(self):
+        with tempfile.TemporaryDirectory() as directory:
+            result = subprocess.run(["python3", str(SUMMARY), directory], text=True, capture_output=True, check=True)
+            self.assertIn("No JUnit XML reports found", result.stdout)
 
 
 if __name__ == "__main__":
