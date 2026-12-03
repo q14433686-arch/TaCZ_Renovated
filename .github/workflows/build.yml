@@ -71,6 +71,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    # Only this job needs to write diagnostic logs, and only for arena pushes.
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -151,7 +154,53 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Full build
-        run: ./gradlew build --console=plain --stacktrace --no-daemon
+        env:
+          BUILD_COMMIT: ${{ github.sha }}
+        run: |
+          mkdir -p build-reports
+          echo "commit: $BUILD_COMMIT" > build-reports/full-build.log
+          # GitHub's bash shell uses -e -o pipefail: Gradle failures must fail this step.
+          ./gradlew build --console=plain --stacktrace --no-daemon 2>&1 | tee -a build-reports/full-build.log
+
+      - name: Push full build log back via contents API
+        if: always() && github.event_name == 'push' && startsWith(github.ref_name, 'arena/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+          BUILD_COMMIT: ${{ github.sha }}
+          REPOSITORY: ${{ github.repository }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          LOG=build-reports/full-build.log
+          if [ ! -f "$LOG" ]; then
+            echo 'Full build did not start; no log to publish.'
+            exit 0
+          fi
+          echo "" >> "$LOG"
+          echo "== job status at log publication: $JOB_STATUS ==" >> "$LOG"
+          # Keep the contents API request well below Linux's single-argument limit;
+          # preserve the head (usually the actual errors) and the stacktrace tail.
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path('build-reports/full-build.log')
+          data = path.read_bytes()
+          if len(data) > 80000:
+              head = data[:39000].decode('utf-8', errors='ignore')
+              tail = data[-39000:].decode('utf-8', errors='ignore')
+              path.write_text(head + f'\n...[truncated {len(data)} bytes total]...\n' + tail, encoding='utf-8')
+          PY
+          # compile-check may update a different report on the same branch concurrently.
+          for attempt in 1 2 3; do
+            SHA=$(gh api "repos/$REPOSITORY/contents/$LOG?ref=$BRANCH" --jq .sha 2>/dev/null || true)
+            ARGS=(-X PUT "repos/$REPOSITORY/contents/$LOG"
+                  -f message="ci-log: full build result ($JOB_STATUS) for $BUILD_COMMIT"
+                  -f branch="$BRANCH"
+                  -f content="$(base64 -w0 "$LOG")")
+            if [ -n "$SHA" ]; then ARGS+=(-f sha="$SHA"); fi
+            if gh api "${ARGS[@]}" --jq .commit.sha; then exit 0; fi
+            echo "::warning::Could not publish the build report (attempt $attempt of 3)."
+          done
+          exit 1
 
       - name: Upload jars
         uses: actions/upload-artifact@v4
