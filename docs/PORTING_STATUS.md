@@ -3,8 +3,10 @@
 目标版本：Minecraft **26.3** + NeoForge **26.3.0.51-beta**（beta 钉选；2026-10-05 自 .7 重钉，上游 FML 破坏性变更）。
 当前源码版本：**1.2.0+neoforge.26.3.R1**（未发布候选）。
 在 NeoForge 26.3 R1-hotfix3 基线上同步 Refabricated 26.3 `820a1065` 的 1.2.0 游戏
-语义和默认枪包。`./gradlew test` 因 Gradle 9.2.1 下载 SSL EOF 中断；当前候选**没有
-全工程编译、Gradle/NeoForge JUnit、产物、专服、GPU 或可选 Mod 实测结论**。
+语义和默认枪包。沙箱 `./gradlew test` 因 Gradle 9.2.1 下载 SSL EOF 中断；首轮
+GitHub CI 的正式编译在 Gradle 配置阶段失败（26.3 禁用 `additionalRuntimeClasspath`，
+已移除，待复验）。当前候选**没有全工程编译、Gradle/NeoForge JUnit、产物、专服、GPU
+或可选 Mod 实测结论**。
 使用替身的真实 JUnit 隔离测试通过 120 项，另有 6 项 Lua 合成状态预期失败，不能替代
 集成验收；详见[测试说明](../tests/isolated/README.md)。验证范围、外部 API 证据及其他
 剩余风险见 [1.2.0 同步记录](records/SISTER_SYNC_120_263_20261203.md)。

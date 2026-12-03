@@ -30,9 +30,10 @@
   Jar-in-Jar 和跨模组兼容仍待验证。
 - Iris 阶段开关默认保留本线原有按物品透明性选择阶段的策略，而非强制实心遍；关闭可
   A/B 对照。GPU、Iris 与 PIP 均未实测。
-- `./gradlew test` 因 Gradle 9.2.1 分发下载 SSL EOF 失败；新增可复现的隔离测试，真实
-  JUnit 通过 120 项，另有 6 个 Lua 问题以预期失败单独报告；这不是完整 Gradle/NeoForge
-  测试、产物或实机验证。见[测试说明](tests/isolated/README.md)和
+- 沙箱 `./gradlew test` 因 Gradle 9.2.1 分发下载 SSL EOF 失败。首轮 GitHub 编译
+  在配置阶段发现 26.3 不接受 `additionalRuntimeClasspath`；已移除该配置，待新 CI 复验。
+  可复现隔离测试中真实 JUnit 通过 120 项，另有 6 个 Lua 问题以预期失败单独报告；
+  这不是完整 Gradle/NeoForge 测试、产物或实机验证。见[测试说明](tests/isolated/README.md)和
   [本轮同步记录](docs/records/SISTER_SYNC_120_263_20261203.md)。
 
 ## 1.1.8+neoforge.26.3.R1-hotfix3 — 2026-10-27（未发布 · 26.3 工作台与标靶修复）

@@ -25,11 +25,12 @@ def body(path, marker, end_marker):
 
 
 class SisterSyncWiring(unittest.TestCase):
-    def test_real_mae_is_declared_for_compile_dev_runs_and_jarjar(self):
+    def test_real_mae_uses_standard_compile_runtime_and_jarjar(self):
         build = code("build.gradle")
         self.assertIn('jarJar(implementation("com.maydaymemory:mae"))', build)
         self.assertIn("strictly '[1.1.4]'", build)
-        self.assertIn('additionalRuntimeClasspath("com.maydaymemory:mae:1.1.4")', build)
+        # MDG 2.0.144 explicitly forbids the legacy configuration on MC 26.3.
+        self.assertNotIn("additionalRuntimeClasspath(", build)
         for name in ("Pose.java", "DummyPose.java", "IEvaluationContext.java"):
             self.assertFalse((JAVA / "com/maydaymemory/mae/basic" / name).exists(), name)
         context = code("src/main/java/com/tacz/guns/client/particle/bedrock/molang/runtime/MolangContext.java")

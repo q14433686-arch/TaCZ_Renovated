@@ -128,5 +128,7 @@ GitHub 下载选项使用[第三方镜像的固定提交](https://github.com/thi
    GPU 上的 scope/PIP/Iris/粒子、光照抽取与世界切换。当前粒子 submit 阶段读取可变状态
    的 extraction 契约问题仍未解决。
 
-`.github/workflows/build.yml` 增加独立隔离任务，后续推送后才会在 CI 运行；并行的完整
-Gradle build 仍是独立且必要的门禁。CI 目前不是此本地工作树的已通过证据。
+`.github/workflows/build.yml` 的独立隔离任务在提交 `71c4b846` 的
+[Actions 运行](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47131120390)中成功；
+同一运行的完整 Gradle build 失败。后续修改需重新运行，且隔离任务成功不是正式构建或
+游戏集成通过。

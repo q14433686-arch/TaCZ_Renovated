@@ -225,10 +225,9 @@ dependencies {
         }
         transitive = false
     }
-    // MDG's runs need ordinary libraries on this classpath as well as jarJar.
-    additionalRuntimeClasspath("com.maydaymemory:mae:1.1.4") {
-        transitive = false
-    }
+    // MC 26.3 no longer has MDG's legacy additionalRuntimeClasspath. The
+    // implementation above supplies the standard compile/runtime classpaths;
+    // Jar-in-Jar embeds MAE for the distributed mod. Both still need CI verification.
 
     // 26.3 recipe viewers: JEI 31.0.0.5 for NeoForge (jei-26.3-neoforge, beta channel —
     // the exact build the sister Fabric 26.3 line validated in-game).
