@@ -11,13 +11,15 @@ GitHub Actions 对提交 `e72b7f0` 的 `compileJava` 已通过；`3f98706` 的�
 查找失败。为动态类保留独立包后，[`df0f1df` CI](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47145916309)
 完整 Gradle build 成功，正式 JUnit **108/108**、0 跳过；CI 对生成 jar 的元数据、mixin、
 4,176 个默认包文件、许可证和嵌入依赖内容核对通过。沙箱无法访问 artifact 下载 CDN，
-上述检查在 CI 上传前执行，玩家下载后可用[同步记录](records/SISTER_SYNC_120_263_20261203.md)
-中的 SHA-256 复核。旧运行因日志管道错误曾误报 build 步骤成功并上传 jar，
+上述检查在 CI 上传前执行，[同步记录](records/SISTER_SYNC_120_263_20261203.md)的 SHA-256
+对应此旧构建，不是下述枪包修正构件。旧运行因日志管道错误曾误报 build 步骤成功并上传 jar，
 **不要使用该[旧 artifact](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47135552222)**。
 当前候选**没有专服、GPU 或可选 Mod 实测结论**。使用替身的真实 JUnit 隔离测试通过
 131 项，另有 6 项 Lua 合成状态预期失败，不能替代集成验收；详见[测试说明](../tests/isolated/README.md)。
-用户日志中的进世界异常已定位到枪包的非法配方路径；新增跳过非法路径/namespace 的保护与回归测试，
-本次改动尚待 CI 和用户实例验证。跳过的资源仍不可用，见[排查记录](records/GUNPACK_INVALID_PATH_20261203.md)。
+用户日志中的进世界异常已定位到枪包的非法配方路径；新增跳过非法路径/namespace 的保护与回归测试。
+[`1cdf554` CI](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47155627278) 完整构建、
+正式 JUnit **116/116**（含新增资源路径测试 8/8）及 jar 内容核对通过；用户实例仍待验证。
+跳过的资源仍不可用，新 artifact 的 SHA-256 和测试边界见[排查记录](records/GUNPACK_INVALID_PATH_20261203.md)。
 验证范围、外部 API 证据及其他剩余风险见 [1.2.0 同步记录](records/SISTER_SYNC_120_263_20261203.md)。
 
 以下 26.3 工作包和日期记录是历史源码/当时验证状态，不自动适用于 1.2.0 候选。
@@ -81,7 +83,7 @@ GitHub Actions 对提交 `e72b7f0` 的 `compileJava` 已通过；`3f98706` 的�
 
 ## 版本基线
 
-- **26.3 1.2.0 R1（当前源码候选，未发布）**：同步 1.2.0 游戏功能与枪包；构建及全部实机矩阵待验。
+- **26.3 1.2.0 R1（当前源码候选，未发布）**：同步 1.2.0 游戏功能与枪包；`1cdf554` CI 构建和正式 JUnit 通过，全部实机矩阵待验。
 
 - **26.3 R1-hotfix3（本轮直接基线，未发布）**：在 26.3 R1 全量移植基础上，追加 2026-10-27
   工作台/雕像/标靶修复，以及后续异常配方 / Carry On 修复与静态门禁；静态检查 PASS，当前修改尚未编译或实机验收。

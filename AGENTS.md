@@ -17,7 +17,7 @@ Minecraft **26.3** + NeoForge **26.3.0.51-beta** + Java **25** 的非官方 GPL-
   `6020a5cf1dd02c356f797557f6323b0d430b75e1`；该稳定基线包含多人修复与
   LRTactical 内置层，不能再把 Beta-1 `4d2edc1` 或旧 `b9de5e0` 当作完整功能基线。
 - 26.2 与历史 26.1.2 的 PASS 不自动继承到 26.3；新代码必须重新构建并验收。
-  本地 Gradle 分发下载因 SSL EOF 失败；`df0f1df` 的 CI 完整 build、正式 JUnit 和
+  本地 Gradle 分发下载因 SSL EOF 失败；`1cdf554` 的 CI 完整 build、正式 JUnit 和
   jar 内容核对通过（具体范围见 `docs/PORTING_STATUS.md`）。游戏内验收仍待完成。
 - 游戏语义权威：`TaCZ_Refabricated_Unofficial` 的 `26.3` 分支；只取游戏语义，
   不复制 Fabric API 表面；NeoForge 生命周期需保留本线适配。

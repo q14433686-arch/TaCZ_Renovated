@@ -26,7 +26,7 @@
 - [Minecraft 26.3 `FileUtil#isValidPathSegment(String): boolean`](https://github.com/0khs/minecraft_source_26.3/blob/74720c2890f22942b72d7d84958eff1b3f72b95b/net/minecraft/util/FileUtil.java)
   拒绝 `.`、`..` 和非法字符；枚举前据此拒绝非法目录参数，保留空前缀列出整个 namespace 的行为。
 - [OpenJDK 25 `ZipPath`](https://github.com/openjdk/jdk/blob/jdk-25%2B36/src/jdk.zipfs/share/classes/jdk/nio/zipfs/ZipPath.java)
-  的 `relativize` 会对结果调用路径归一化，而归一化会把 `\\` 改成 `/`；`getFileName` 保留原始片段。
+  的 `relativize` 会对结果调用路径归一化，而归一化会把 `\` 改成 `/`；`getFileName` 保留原始片段。
   因此逐层用 `getFileName` / `getParent` 取原始片段、以 `/` 拼接，再验证 ID；namespace 也用原始目录名。
   字面的反斜杠不会被当作目录分隔符，更不会抢占合法条目。
 
@@ -50,4 +50,13 @@
   consistency 和隔离任务成功；完整构建在 Gradle 配置阶段下载 Gson POM 时遇 Maven Central HTTP 429，
   没有运行正式 JUnit、没有上传 jar。尝试重跑时当前 GitHub 集成缺少 `actions:write` 权限（403）；
   追加不同 namespace 的回归覆盖并以新提交重新触发 CI。
-- 修正后的完整 JUnit 和用户实例内重新进世界仍待验证，其他坏资源或其他模组问题仍可能存在。
+- [`1cdf554` CI](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47155627278) 完整 build 成功；
+  正式 JUnit **116/116**、0 失败/跳过，其中本次 `GunPackInvalidPathTest` **8/8**；compile-check、
+  consistency 和隔离任务也成功。CI 在上传前核对了真实 jar 的版本、mixin、4,176 个默认包文件、
+  许可证文本与 3 个嵌入依赖的指定内容。
+- 该运行上传的 artifact 为 `TaCZ-Renovated-26.3-1cdf554e4955a76d3692db50deeece98ce73a6ce`
+  （ID `15749459244`，14 天有效）；其中 `tacz-1.2.0+neoforge.26.3.R1.jar` 上传前的 SHA-256 为
+  `010756f31803d5e77e8a4a13071317534e461697e24b3d39df0179d4d6fa3592`。沙箱未独立下载/复核上传后的文件；
+  下载者可据此校验 jar（GitHub 显示的 artifact ZIP 摘要不是这个 jar 摘要）。
+- CI 使用 NeoForge `26.3.0.51-beta`，不是用户日志中的 `26.3.0.99` 实机；测试不启动用户世界。
+  重新进世界仍待验证，其他坏资源或其他模组问题仍可能存在。

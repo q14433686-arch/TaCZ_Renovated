@@ -7,15 +7,15 @@
 
 以 NeoForge 26.3 R1-hotfix3 源码为基础，同步 Refabricated 26.3 `820a1065` 的
 1.2.0 游戏功能与默认枪包；保留 NeoForge 注册、事件、配置、渲染和网络入口。
-这是源码合并候选；[`df0f1df` CI](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47145916309)
-完整构建和正式 JUnit 108/108 通过，jar 内容核对通过。**游戏、GPU、可选 Mod 与专服验收
+这是源码合并候选；[`1cdf554` CI](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47155627278)
+完整构建和正式 JUnit 116/116 通过，jar 内容核对通过。**游戏、GPU、可选 Mod 与专服验收
 均未完成**。
 
 - 导入 1.2.0 默认枪包和 overlay 支持、枪包转换/版本谓词、工作台/展示柜、弹药库、
   可扩展弹药来源和快速卸弹、输入及粒子/模型/瞄具功能。默认包与姊妹快照逐文件一致。
 - 枪包枚举遇到非法资源路径或 namespace 时告警并跳过，避免异常中断旧配方等数据包加载；
-  不改名或覆盖原文件，跳过的资源仍不可用。目录/ZIP、overlay 和配方代理的回归测试已添加，
-  当前改动尚待 CI 与游戏内验证，见[排查记录](docs/records/GUNPACK_INVALID_PATH_20261203.md)。
+  不改名或覆盖原文件，跳过的资源仍不可用。目录/ZIP、overlay 和配方代理回归测试 8/8
+  在 CI 通过，游戏内仍待验证，见[排查记录](docs/records/GUNPACK_INVALID_PATH_20261203.md)。
 - 保留旧 NeoForge 枪包同步通道的 NBT 字符串 key；大包与 1.2 格式走协商后的分块通道。
   旧客户端互操作与通道缺失处理尚待实测。
 - 保留本线第一人称 camera-basis 补偿为默认，提供姊妹线模式 0–3 对照；保留原有
