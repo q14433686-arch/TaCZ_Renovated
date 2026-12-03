@@ -16,6 +16,8 @@ GitHub Actions 对提交 `e72b7f0` 的 `compileJava` 已通过；`3f98706` 的�
 **不要使用该[旧 artifact](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47135552222)**。
 当前候选**没有专服、GPU 或可选 Mod 实测结论**。使用替身的真实 JUnit 隔离测试通过
 131 项，另有 6 项 Lua 合成状态预期失败，不能替代集成验收；详见[测试说明](../tests/isolated/README.md)。
+用户日志中的进世界异常已定位到枪包的非法配方路径；新增跳过非法路径/namespace 的保护与回归测试，
+本次改动尚待 CI 和用户实例验证。跳过的资源仍不可用，见[排查记录](records/GUNPACK_INVALID_PATH_20261203.md)。
 验证范围、外部 API 证据及其他剩余风险见 [1.2.0 同步记录](records/SISTER_SYNC_120_263_20261203.md)。
 
 以下 26.3 工作包和日期记录是历史源码/当时验证状态，不自动适用于 1.2.0 候选。

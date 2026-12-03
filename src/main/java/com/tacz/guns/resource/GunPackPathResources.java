@@ -11,7 +11,6 @@ import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.resources.IoSupplier;
 import org.jetbrains.annotations.Nullable;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -69,6 +68,9 @@ public class GunPackPathResources extends AbstractPackMetadataResources implemen
 
     @Override
     public void listResources(PackType type, String namespace, String path, PackResources.ResourceOutput resourceOutput) {
+        if (!acceptNamespace(type, namespace)) {
+            return;
+        }
         Path namespaceRoot = resolve(type.getDirectory(), namespace);
         if (!Files.isDirectory(namespaceRoot)) {
             return;
@@ -84,12 +86,32 @@ public class GunPackPathResources extends AbstractPackMetadataResources implemen
         }
         try (Stream<Path> children = Files.walk(directory)) {
             children.filter(Files::isRegularFile).forEach(file -> {
-                String relative = namespaceRoot.relativize(file).toString().replace(File.separatorChar, '/');
-                resourceOutput.accept(Identifier.fromNamespaceAndPath(namespace, relative), IoSupplier.create(file));
+                // ZIP paths use '/' even on Windows; do not turn a literal backslash in
+                // a ZIP entry into a different, apparently valid resource ID.
+                String relative = namespaceRoot.relativize(file).toString()
+                        .replace(file.getFileSystem().getSeparator(), "/");
+                Identifier id = Identifier.tryBuild(namespace, relative);
+                if (id == null) {
+                    GunMod.LOGGER.warn("[GunPackResources] Skipping invalid resource path '{}/{}/{}' in gun pack '{}' (id '{}', layer '{}').",
+                            type.getDirectory(), namespace, relative, location().title().getString(), packId(), source);
+                    return;
+                }
+                resourceOutput.accept(id, IoSupplier.create(file));
             });
         } catch (IOException e) {
             GunMod.LOGGER.warn("Failed to list gun pack resources under {}", directory, e);
         }
+    }
+
+    private boolean acceptNamespace(PackType type, String namespace) {
+        // Empty and '.' cannot name a child directory, even though Identifier's
+        // character-only validation accepts them. '..' is rejected by that API.
+        if (!namespace.isEmpty() && !namespace.equals(".") && Identifier.isValidNamespace(namespace)) {
+            return true;
+        }
+        GunMod.LOGGER.warn("[GunPackResources] Skipping invalid namespace '{}/{}' in gun pack '{}' (id '{}', layer '{}').",
+                type.getDirectory(), namespace, location().title().getString(), packId(), source);
+        return false;
     }
 
     @Override
@@ -107,6 +129,7 @@ public class GunPackPathResources extends AbstractPackMetadataResources implemen
                         .filter(p -> p.getNameCount() > 0)
                         .map(p -> p.toString().replaceAll("/$", ""))
                         .filter(s -> !s.isEmpty())
+                        .filter(namespace -> acceptNamespace(type, namespace))
                         .collect(Collectors.toSet());
             }
         } catch (IOException e) {

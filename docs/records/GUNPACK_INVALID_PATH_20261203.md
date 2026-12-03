@@ -1,0 +1,41 @@
+# 26.3 枪包非法资源路径导致数据包加载失败（2026-12-03）
+
+## 现象与范围
+
+用户提供的客户端日志显示，进入世界时枚举旧枪包配方触发
+`IdentifierException: Non [a-z0-9/._-] character in path of location: ww:recipes/bayonet_m1930 - Copy.json`。
+调用链是 `GunPackPathResources.listResources` →
+`DelegatingPackResources.listLegacyVanillaRecipes` → Minecraft 数据包加载；文件名中的空格和大写字母均不符合资源 ID 规则。
+日志另外出现语言文件修补、缺失音频和显卡 workaround 提示，不能据此把本次异常归因于它们。
+日志没有证明这个非法配方属于哪个具体 ZIP：同一 `ww` 命名空间可以由多个包提供。
+不保存或提交用户的完整日志与个人路径。
+
+## 26.3 API 证据与实现
+
+- [Minecraft 26.3 `Identifier`](https://github.com/0khs/minecraft_source_26.3/blob/74720c2890f22942b72d7d84958eff1b3f72b95b/net/minecraft/resources/Identifier.java)：
+  `Identifier#fromNamespaceAndPath(String, String): Identifier` 对非法输入抛出异常；
+  `Identifier#tryBuild(String, String): @Nullable Identifier` 验证 namespace/path，失败返回 null；
+  `Identifier#isValidNamespace(String): boolean` 检查字符并拒绝 `..`。其字符检查允许空串和 `.`，
+  但二者无法作为枪包 namespace 的子目录，因此本实现额外拒绝它们。
+- [Minecraft 26.3 `PathPackResources#listPath(String, Path, List<String>, ResourceOutput)` 和 `#getNamespaces(Path)`](https://github.com/0khs/minecraft_source_26.3/blob/74720c2890f22942b72d7d84958eff1b3f72b95b/net/minecraft/server/packs/PathPackResources.java)
+  分别使用 `tryBuild` 跳过非法路径、验证 namespace。这里保留本线自己的文件系统与旧配方代理，
+  不把文件变小写、不自动重命名、不删除或覆盖，也不捕获下游输出回调抛出的异常。
+- [Minecraft 26.3 `MultiPackResourceManager`](https://github.com/0khs/minecraft_source_26.3/blob/74720c2890f22942b72d7d84958eff1b3f72b95b/net/minecraft/server/packs/resources/MultiPackResourceManager.java)
+  从 `getNamespaces` 构建资源管理器，`listResources` 委托给 namespace manager；本仓 `DelegatingPackResources`
+  将 `recipe/` 额外映射到旧 `recipes/`。非法路径在进入这个映射之前被跳过，其余可用文件仍可枚举。
+
+`GunPackPathResources` 的 WARN 带 `[GunPackResources]`、资源类型相对路径、枪包显示名、id 和层根路径，
+以便区分同 namespace 的多个目录/ZIP/overlay。路径分隔符取该文件所属的文件系统而非宿主系统；
+ZIP 中字面的反斜杠不会在 Windows 上被误转成有效 ID。服务端 data 根缺失时回退客户端 namespace 的原有行为保持不变。
+
+跳过非法路径是容错，不代表那一条资源已修复：配方、模型等可能因此缺失。需要的资源应先备份，再由包维护者
+改成唯一合法名称并核对所有引用；若确为重复副本，可移出枪包。不要自动覆盖同名的合法文件。
+
+## 验证边界
+
+- 已新增 `GunPackInvalidPathTest`：目录及无显式目录条目的 ZIP、基础层/overlay/另一枪包、非法文件与目录名、
+  非法 namespace、客户端资产、旧配方 `recipes/` 到 `recipe/`、当前配方优先、嵌套目录、原始文件不变、
+  服务器 namespace 回退和输出回调异常传播。测试调用真实 `MultiPackResourceManager`，但不启动世界。
+- 沙箱以实际 `GunPackPathResources` 和 Minecraft/日志替身做定向冒烟：修改前同名路径抛异常，修改后目录和 ZIP
+  的合法文件、告警、namespace 过滤、回退和输出异常传播通过。替身结果不等于正式 Gradle/NeoForge 测试。
+- 当前改动的完整 Gradle/JUnit CI 和用户实例内重新进世界仍待验证；其他坏资源或其他模组问题仍可能存在。
