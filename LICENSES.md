@@ -6,12 +6,12 @@
 
 | 组件 | 许可 |
 |---|---|
-| 本仓库代码（NeoForge 26.2 / 26.3 移植） | GPL-3.0-only |
+| 本仓库代码（NeoForge 26.2 / 26.3 移植） | GPL-3.0-only；资源任务已配置将根目录 `LICENSE` 放进 jar 的 `META-INF/licenses/TaCZ-GPL-3.0.txt`，产物检查待 CI |
 | `GunPackVersions` 的版本和谓词解析部分 | 基于 Fabric Loader（Copyright 2016 FabricMC，Apache-2.0）并适配 NeoForge；许可证副本 [`src/main/resources/META-INF/licenses/fabric-loader-APACHE-2.0.txt`](src/main/resources/META-INF/licenses/fabric-loader-APACHE-2.0.txt)；资源目录配置应纳入 jar，产物尚未验证 |
 | `tests/isolated/vendor/neoforge` 的四个事务源码 | NeoForged and contributors，LGPL-2.1-only；仅隔离测试使用，不在主源码/资源集合；[许可证副本](tests/isolated/vendor/neoforge/LICENSE.txt)，来源与版本证据见 [测试说明](tests/isolated/README.md) |
 | 上游代码谱系 MCModderAnchor/TACZ、Sh1roCu/TACZ-Refabricated、q14433686-arch/TaCZ_Refabricated_Unofficial、MUKSC/TACZ-1.21.1 | GPL-3.0 |
 | 内置 LRTactical 代码与 Lua 逻辑（`me/xjqsh/lrtactical`，109 个源文件，仅代码） | GPL-3.0 ← [`LesRaisins-Studios/LesRaisins-Tactical-Equipements`](https://github.com/LesRaisins-Studios/LesRaisins-Tactical-Equipements)（Programmer: xjqsh，Artist: LeComte） |
-| `com.maydaymemory:mae:1.1.4` | Mayday Animation Engine（Copyright 2024 MaydayMemory，MIT）：声明为实际运行时 Jar-in-Jar 依赖，替换不完整的 `Pose` / `DummyPose` 本地桩并提供粒子运行时的 `IEvaluationContext`；[MIT 许可副本](src/main/resources/META-INF/licenses/MaydayAnimationEngine-MIT.txt)。依赖解析和最终 jar 内容尚未验证 |
+| `com.maydaymemory:mae:1.1.4` | Mayday Animation Engine（Copyright 2024 MaydayMemory，MIT）：声明为实际运行时 Jar-in-Jar 依赖，替换不完整的 `Pose` / `DummyPose` 本地桩并提供粒子运行时的 `IEvaluationContext`；[MIT 许可副本](src/main/resources/META-INF/licenses/MaydayAnimationEngine-MIT.txt)。`6174b1f` CI 已解析并编译，最终 jar 内容与运行时 ABI 尚未验证 |
 | `client/particle/bedrock/` 的 Molang 与粒子代码 | SimpleBedrockModel 71ad526，LGPL-3.0；[来源说明](LICENSES/SimpleBedrockModel.NOTICE.md)与 [LGPL 文本](LICENSES/SimpleBedrockModel-LGPL-3.0.txt)在源树和主资源 `META-INF/licenses/` 中保留，最终 jar 尚未核验 |
 | LR 占位 item model / particle JSON | 本移植代码资源；只引用 Minecraft vanilla 贴图/模型 |
 | LRTactical 原作美术 | **不打包**；原作 Art Assets: All Rights Reserved |
@@ -40,7 +40,7 @@ FML 的模块类加载器看不到这些本地库，会在 `GunMod` 构造期触
 |---|---|---|
 | `libs/luaj-jse-3.0.1.jar`（`org.luaj.vm2`） | 枪包 Lua 脚本（开火/换弹/动画状态机） | MIT（LuaJ） |
 | `libs/commons-math3-3.6.1.jar` | 后坐力样条插值 | Apache-2.0 |
-| `com.maydaymemory:mae:1.1.4` | 粒子 Molang 求值上下文及第一人称动画 Pose ABI | MIT；解析、Jar-in-Jar 元数据和运行时加载待实测 |
+| `com.maydaymemory:mae:1.1.4` | 粒子 Molang 求值上下文及第一人称动画 Pose ABI | MIT；CI 已解析编译，Jar-in-Jar 元数据和运行时加载待检查 |
 | SimpleBedrockModel v1（源码 vendored） | 基岩版几何渲染 | GPL-3.0 ← [`MCModderAnchor/SimpleBedrockModel`](https://github.com/MCModderAnchor/SimpleBedrockModel) |
 | SimpleBedrockModel 粒子 / Molang 移植源码 | 客户端粒子 | LGPL-3.0；源码和资源中已保留上游许可及修改说明，发布物待核验 |
 

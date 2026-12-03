@@ -169,15 +169,33 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Test jar auditor
+        run: python3 scripts/test_release_jar.py
+
       - name: Full build
         id: gradle_build
         env:
           BUILD_COMMIT: ${{ github.sha }}
         run: bash scripts/run_logged.sh build-reports/full-build.log ./gradlew build --console=plain --stacktrace --no-daemon
 
-      - name: Summarize JUnit failures
-        if: always() && steps.gradle_build.outcome == 'failure'
-        run: python3 scripts/summarize_junit_failures.py build/test-results/test >> build-reports/full-build.log
+      - name: Summarize JUnit results
+        id: junit_summary
+        if: always() && (steps.gradle_build.outcome == 'success' || steps.gradle_build.outcome == 'failure')
+        env:
+          GRADLE_OUTCOME: ${{ steps.gradle_build.outcome }}
+        run: |
+          set -o pipefail
+          python3 scripts/summarize_junit_failures.py build/test-results/test | tee -a build-reports/full-build.log
+          if [[ "$GRADLE_OUTCOME" == success ]] && ! compgen -G 'build/test-results/test/TEST-*.xml' > /dev/null; then
+            echo '::error::Gradle succeeded without JUnit XML reports' | tee -a build-reports/full-build.log
+            exit 1
+          fi
+
+      - name: Verify packaged jar contents
+        id: jar_audit
+        run: |
+          set -o pipefail
+          python3 scripts/verify_release_jar.py build/libs 2>&1 | tee -a build-reports/full-build.log
 
       - name: Push full build log back via contents API
         if: always() && github.event_name == 'push' && startsWith(github.ref_name, 'arena/') && (steps.gradle_build.outcome == 'success' || steps.gradle_build.outcome == 'failure')
@@ -186,7 +204,7 @@ jobs:
           BRANCH: ${{ github.ref_name }}
           BUILD_COMMIT: ${{ github.sha }}
           REPOSITORY: ${{ github.repository }}
-          STEP_OUTCOME: ${{ steps.gradle_build.outcome }}
+          STEP_OUTCOME: ${{ steps.gradle_build.outcome == 'success' && steps.junit_summary.outcome == 'success' && steps.jar_audit.outcome == 'success' && 'success' || 'failure' }}
         run: bash scripts/publish_ci_log.sh build-reports/full-build.log "$STEP_OUTCOME" full-build
 
       - name: Upload jars

@@ -137,5 +137,6 @@ GitHub 下载选项使用[第三方镜像的固定提交](https://github.com/thi
 的隔离任务通过；`0e199bf` 的正式 JUnit 中 15 项 ItemStack 测试因 components
 尚未绑定失败，两项粒子测试因 Molang 生成构造器查找失败。[`596596b` CI](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47140567098)
 接入官方临时服务器后，15 项 ItemStack 测试与两项真实注册表测试通过；107 项中仍有
-4 项 Molang 构造器失败。现尝试把动态类移到保留包，待 CI 验证；隔离 provider 只是
-替身。真实注册表测试不包括在 131 项隔离测试中。隔离任务成功不是正式构建或游戏集成通过。
+4 项 Molang 构造器失败。将动态类移到保留包后，[`6174b1f` CI](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47142057198)
+完整 Gradle build 与正式 JUnit 通过；隔离 provider 仍只是替身。真实注册表测试不包括
+在 131 项隔离测试中。隔离任务成功不是正式构建或游戏集成通过。

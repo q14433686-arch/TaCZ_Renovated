@@ -27,6 +27,15 @@ sourceSets.main.resources {
     exclude("src/generated/**/.cache") // datagen cache files
 }
 
+// Ship the project's GPL text as well as the vendored-library notices. In
+// particular, LGPL-3.0 supplements GPL-3.0 and requires its text too.
+tasks.named('processResources').configure {
+    from('LICENSE') {
+        into 'META-INF/licenses'
+        rename { 'TaCZ-GPL-3.0.txt' }
+    }
+}
+
 repositories {
     mavenCentral()
     maven { url "https://jitpack.io" }
@@ -230,7 +239,8 @@ dependencies {
     }
     // MC 26.3 no longer has MDG's legacy additionalRuntimeClasspath. The
     // implementation above supplies the standard compile/runtime classpaths;
-    // Jar-in-Jar embeds MAE for the distributed mod. Both still need CI verification.
+    // Jar-in-Jar embeds MAE for the distributed mod. CI compiled it; packaged
+    // metadata and actual launcher/runtime behavior require separate verification.
 
     // 26.3 recipe viewers: JEI 31.0.0.5 for NeoForge (jei-26.3-neoforge, beta channel —
     // the exact build the sister Fabric 26.3 line validated in-game).
