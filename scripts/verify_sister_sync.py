@@ -32,6 +32,17 @@ class SisterSyncWiring(unittest.TestCase):
                 legacy.append(str(path.relative_to(ROOT)))
         self.assertEqual([], legacy)
 
+    def test_criteria_use_registry_event_before_common_setup(self):
+        registry = "src/main/java/com/tacz/guns/init/CommonRegistry.java"
+        registration = body(registry, "void registerCriteria(", "void onSetupEvent(")
+        self.assertIn("event.register(Registries.TRIGGER_TYPE", registration)
+        self.assertIn('"target_hit"), TargetHitTrigger.INSTANCE', registration)
+        self.assertIn('"gun_refit"), GunRefitTrigger.INSTANCE', registration)
+        setup = body(registry, "void onSetupEvent(", "void onLoadComplete(")
+        self.assertNotIn("TRIGGER_TYPE", setup)
+        self.assertNotIn("Registry.register", setup)
+        self.assertIn("addListener(CommonRegistry::registerCriteria)", code("src/main/java/com/tacz/guns/GunMod.java"))
+
     def test_26_3_capability_and_gui_access_wiring(self):
         capability = code("src/main/java/com/tacz/guns/init/CapabilityRegistry.java")
         self.assertIn("event.registerBlockEntity(Capabilities.Item.BLOCK", capability)

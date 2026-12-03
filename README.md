@@ -12,8 +12,9 @@
 > **中文**：本项目是 TaCZ: Reborn 系列的**非官方社区移植/衍生作品**，**不是官方 TaCZ**，与 TaCZ 原团队（Xqyao / Shuairon / Yumeko）**无关**，也**未获得**其认可或支持。本项目**按“原样”提供**，不提供任何明示或暗示的担保，使用风险自负。
 
 本仓库是把 `26.2` 线 R3-hotfix2 基线社区移植到 **Minecraft 26.3（NeoForge）** 的工作线。
-当前源码版本 `1.2.0+neoforge.26.3.R1`（**未发布候选**；已同步 Fabric 姊妹线
-1.2.0 功能与默认枪包，并保留 NeoForge 加载器适配；当前未完成全工程编译、专服和游戏实测。
+当前源码版本 `1.2.0+neoforge.26.3.R1`（**未发布候选**；按 Fabric 姊妹线
+1.2.0 快照同步源码和默认枪包，并保留 NeoForge 加载器适配；功能等价尚未证明。
+GitHub `compileJava` 曾通过，但完整构建尚未通过；专服和游戏实测尚未完成。
 隔离 JUnit 测试和未解决的 Lua 边界见 [测试说明](tests/isolated/README.md)，完整状态见
 [docs/PORTING_STATUS.md](docs/PORTING_STATUS.md)）。
 26.2 线的 `R1` / `R1-hotfix` / `R2` / `R3` / `R3-hotfix`（2026-09-09）均已发布。

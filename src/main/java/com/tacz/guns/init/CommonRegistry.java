@@ -4,17 +4,17 @@ import com.tacz.guns.GunMod;
 import com.tacz.guns.advancement.GunRefitTrigger;
 import com.tacz.guns.advancement.TargetHitTrigger;
 import com.tacz.guns.entity.sync.ModSyncedEntityData;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import com.tacz.guns.resource.GunPackLoader;
-import org.slf4j.Marker;
-import org.slf4j.MarkerFactory;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
+import org.slf4j.Marker;
+import org.slf4j.MarkerFactory;
 
 /**
  * Mod-bus listeners are registered from {@link com.tacz.guns.GunMod} via {@code addListener}.
@@ -27,16 +27,18 @@ public final class CommonRegistry {
     private CommonRegistry() {
     }
 
+    public static void registerCriteria(RegisterEvent event) {
+        // NeoForge unfreezes registries for RegisterEvent and freezes them again
+        // before FMLCommonSetupEvent. Preserve the shared instances used by the
+        // hit/refit callers and by the advancement registry.
+        event.register(Registries.TRIGGER_TYPE, registry -> {
+            registry.register(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "target_hit"), TargetHitTrigger.INSTANCE);
+            registry.register(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "gun_refit"), GunRefitTrigger.INSTANCE);
+        });
+    }
+
     public static void onSetupEvent(FMLCommonSetupEvent event) {
         event.enqueueWork(ModSyncedEntityData::init);
-        // 1.2.0：两个自定义进度触发器（姊妹线在 onSetupEvent() 里直接 Registry.register）。
-        // 本线同样在 common setup 的主线程阶段写 BuiltInRegistries.TRIGGER_TYPES。
-        event.enqueueWork(() -> {
-            Registry.register(BuiltInRegistries.TRIGGER_TYPES,
-                    Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "target_hit"), TargetHitTrigger.INSTANCE);
-            Registry.register(BuiltInRegistries.TRIGGER_TYPES,
-                    Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "gun_refit"), GunRefitTrigger.INSTANCE);
-        });
     }
 
     public static void onLoadComplete(FMLLoadCompleteEvent event) {

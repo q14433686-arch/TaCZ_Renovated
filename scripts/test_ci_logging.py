@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""Exercise CI log capture without requiring Gradle, GitHub or network access."""
+from pathlib import Path
+import os
+import subprocess
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parent.parent
+RUNNER = ROOT / "scripts/run_logged.sh"
+
+
+class LoggedCommandTests(unittest.TestCase):
+    def run_command(self, exit_code):
+        with tempfile.TemporaryDirectory() as directory:
+            log = Path(directory) / "reports" / "test.log"
+            env = {**os.environ, "BUILD_COMMIT": "test-commit"}
+            result = subprocess.run(
+                ["bash", str(RUNNER), str(log), "bash", "-c",
+                 f"echo out; echo err >&2; exit {exit_code}"],
+                env=env, text=True, capture_output=True,
+            )
+            contents = log.read_text()
+            self.assertEqual(exit_code, result.returncode)
+            self.assertIn("commit: test-commit", contents)
+            self.assertIn("out", contents)
+            self.assertIn("err", contents)
+            self.assertIn("out", result.stdout)
+            self.assertIn("err", result.stdout)
+
+    def test_success(self):
+        self.run_command(0)
+
+    def test_failure_is_not_hidden_by_tee(self):
+        self.run_command(7)
+
+    def test_missing_command_is_usage_error(self):
+        result = subprocess.run(["bash", str(RUNNER)], capture_output=True)
+        self.assertEqual(2, result.returncode)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

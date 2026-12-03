@@ -34,8 +34,11 @@
 - 沙箱 `./gradlew test` 因 Gradle 9.2.1 分发下载 SSL EOF 失败。移除 26.3 禁用的
   `additionalRuntimeClasspath` 后，GitHub 编译进入 `compileJava` 并报告 41 个错误；
   已按日志修正 NeoForge 能力/GUI、配置、注册 holder 及配件脚本等接线，后续
-  `compileJava` 通过但完整 build 失败。可复现隔离测试中真实 JUnit 通过 128 项，
-  另有 6 个 Lua 问题以预期失败单独报告；
+  `compileJava` 通过；后续 `3f98706` 完整 build 的 `:test` 在 NeoForge 启动时因
+  `target_hit` 注册表已冻结而失败。现将两个进度触发器移至 NeoForge 注册事件，保留
+  现有共享实例并增加真实注册表 JUnit 测试，**修复待 CI 复验**。该运行的日志管道
+  曾错误掩盖 Gradle 退出码并上传 jar，**不要使用该 artifact**；管道已修正并增加失败
+  码测试。可复现隔离测试中真实 JUnit 通过 128 项，另有 6 个 Lua 问题以预期失败单独报告；
   这不是完整 Gradle/NeoForge 测试、产物或实机验证。见[测试说明](tests/isolated/README.md)和
   [本轮同步记录](docs/records/SISTER_SYNC_120_263_20261203.md)。
 

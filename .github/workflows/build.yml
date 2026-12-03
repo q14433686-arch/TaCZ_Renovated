@@ -57,16 +57,32 @@ jobs:
   isolated-contracts:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '25'
+      - name: Test CI log capture
+        run: python3 scripts/test_ci_logging.py
       - name: Isolated JUnit contracts and known-issue probes
+        id: isolated
+        env:
+          BUILD_COMMIT: ${{ github.sha }}
         run: |
-          python3 scripts/run_isolated_tests.py --fetch-junit --with-static
           echo '::warning::Known Lua issues are expected failures, not passes. A green isolated suite is not a release or integration gate.'
+          bash scripts/run_logged.sh build-reports/isolated-contracts.log python3 scripts/run_isolated_tests.py --fetch-junit --with-static
+      - name: Publish isolated diagnostics
+        if: always() && github.event_name == 'push' && startsWith(github.ref_name, 'arena/') && (steps.isolated.outcome == 'success' || steps.isolated.outcome == 'failure')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+          BUILD_COMMIT: ${{ github.sha }}
+          REPOSITORY: ${{ github.repository }}
+          STEP_OUTCOME: ${{ steps.isolated.outcome }}
+        run: bash scripts/publish_ci_log.sh build-reports/isolated-contracts.log "$STEP_OUTCOME" isolated-contracts
 
   build:
     runs-on: ubuntu-latest
@@ -154,53 +170,20 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Full build
+        id: gradle_build
         env:
           BUILD_COMMIT: ${{ github.sha }}
-        run: |
-          mkdir -p build-reports
-          echo "commit: $BUILD_COMMIT" > build-reports/full-build.log
-          # GitHub's bash shell uses -e -o pipefail: Gradle failures must fail this step.
-          ./gradlew build --console=plain --stacktrace --no-daemon 2>&1 | tee -a build-reports/full-build.log
+        run: bash scripts/run_logged.sh build-reports/full-build.log ./gradlew build --console=plain --stacktrace --no-daemon
 
       - name: Push full build log back via contents API
-        if: always() && github.event_name == 'push' && startsWith(github.ref_name, 'arena/')
+        if: always() && github.event_name == 'push' && startsWith(github.ref_name, 'arena/') && (steps.gradle_build.outcome == 'success' || steps.gradle_build.outcome == 'failure')
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.ref_name }}
           BUILD_COMMIT: ${{ github.sha }}
           REPOSITORY: ${{ github.repository }}
-          JOB_STATUS: ${{ job.status }}
-        run: |
-          LOG=build-reports/full-build.log
-          if [ ! -f "$LOG" ]; then
-            echo 'Full build did not start; no log to publish.'
-            exit 0
-          fi
-          echo "" >> "$LOG"
-          echo "== job status at log publication: $JOB_STATUS ==" >> "$LOG"
-          # Keep the contents API request well below Linux's single-argument limit;
-          # preserve the head (usually the actual errors) and the stacktrace tail.
-          python3 - <<'PY'
-          from pathlib import Path
-          path = Path('build-reports/full-build.log')
-          data = path.read_bytes()
-          if len(data) > 80000:
-              head = data[:39000].decode('utf-8', errors='ignore')
-              tail = data[-39000:].decode('utf-8', errors='ignore')
-              path.write_text(head + f'\n...[truncated {len(data)} bytes total]...\n' + tail, encoding='utf-8')
-          PY
-          # compile-check may update a different report on the same branch concurrently.
-          for attempt in 1 2 3; do
-            SHA=$(gh api "repos/$REPOSITORY/contents/$LOG?ref=$BRANCH" --jq .sha 2>/dev/null || true)
-            ARGS=(-X PUT "repos/$REPOSITORY/contents/$LOG"
-                  -f message="ci-log: full build result ($JOB_STATUS) for $BUILD_COMMIT"
-                  -f branch="$BRANCH"
-                  -f content="$(base64 -w0 "$LOG")")
-            if [ -n "$SHA" ]; then ARGS+=(-f sha="$SHA"); fi
-            if gh api "${ARGS[@]}" --jq .commit.sha; then exit 0; fi
-            echo "::warning::Could not publish the build report (attempt $attempt of 3)."
-          done
-          exit 1
+          STEP_OUTCOME: ${{ steps.gradle_build.outcome }}
+        run: bash scripts/publish_ci_log.sh build-reports/full-build.log "$STEP_OUTCOME" full-build
 
       - name: Upload jars
         uses: actions/upload-artifact@v4
