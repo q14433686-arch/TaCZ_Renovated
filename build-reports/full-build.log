@@ -1,4 +1,4 @@
-commit: 1cdf554e4955a76d3692db50deeece98ce73a6ce
+commit: 7c763923e10a3df1392a25871c042634fe7d9b5a
 Downloading https://services.gradle.org/distributions/gradle-9.2.1-bin.zip
 ............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%.............100%
 
@@ -28,15 +28,15 @@ Creating Minecraft artifacts without recompilation.
 Loaded 135 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.53s
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.57s
 [1m*** Started working on [4mdownloadJson[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
   ↓ https://piston-meta.mojang.com/v1/packages/1b9e8c024b5f63994b6fe842d1adec0ea25bc264/26.3.json
- [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.54s
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.21s
 [1m*** Started working on [4mdownloadServer[0m[0m
 [1m*** Started working on [4mdownloadClient[0m[0m
-  ↓ https://piston-data.mojang.com/v1/objects/e877b6a07acd633fb3bb475002175cec036e7b87/client.jar
   ↓ https://piston-data.mojang.com/v1/objects/33680f5f2ac32864d6d7cf5e56a705fdb3e05f4c/server.jar
+  ↓ https://piston-data.mojang.com/v1/objects/e877b6a07acd633fb3bb475002175cec036e7b87/client.jar
 
 > Task :processResources
 
@@ -101,22 +101,22 @@ Downloaded 5149 files with a total size of 465 MiB
 > Task :prepareNeoForgeTestFiles
 
 > Task :createMinecraftArtifacts
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.28s
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.46s
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.11s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.28s
 [1m*** Started working on [4mpreProcessJar[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 5.14s
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 4.24s
 [1m*** Started working on [4mbinaryPatch[0m[0m
   [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 5.12s
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.74s
 [1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
- [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 3.01s
+ [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.45s
 [1m*** Started working on [4mapplyDevTransforms[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 3.38s
-Total runtime: 20.46s
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.73s
+Total runtime: 16.47s
 
 
 > Task :compileJava
@@ -133,7 +133,7 @@ Note: Recompile with -Xlint:unchecked for details.
 > Task :test
 > Task :check
 > Task :build
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle_build-1796316731834.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle_build-1796326724298.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/problems/problems-report.html
 
@@ -143,7 +143,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 2m 13s
+BUILD SUCCESSFUL in 2m 29s
 12 actionable tasks: 12 executed
 Configuration cache entry stored.
 
