@@ -45,5 +45,9 @@
   的合法文件、告警、namespace 过滤、回退和输出异常传播通过。替身结果不等于正式 Gradle/NeoForge 测试。
 - [首次 CI（`5a43b48`）](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47153494178)
   完成 Java 编译、正式 JUnit 116 项中 115 项通过；ZIP 中字面反斜杠被 `ZipPath.relativize` 转成 `/`，
-  新增测试的 ZIP 场景失败，故构建失败且没有上传 jar。之后改为按原始片段拼接，并增加非法与合法路径冲突检查；
-  修正后的完整 CI 和用户实例内重新进世界仍待验证，其他坏资源或其他模组问题仍可能存在。
+  新增测试的 ZIP 场景失败，故构建失败且没有上传 jar。之后改为按原始片段拼接，并增加非法与合法路径冲突检查。
+- [`d95742f` CI](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47154860974) 的 compile-check、
+  consistency 和隔离任务成功；完整构建在 Gradle 配置阶段下载 Gson POM 时遇 Maven Central HTTP 429，
+  没有运行正式 JUnit、没有上传 jar。尝试重跑时当前 GitHub 集成缺少 `actions:write` 权限（403）；
+  追加不同 namespace 的回归覆盖并以新提交重新触发 CI。
+- 修正后的完整 JUnit 和用户实例内重新进世界仍待验证，其他坏资源或其他模组问题仍可能存在。

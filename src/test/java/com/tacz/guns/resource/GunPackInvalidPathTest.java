@@ -63,7 +63,9 @@ class GunPackInvalidPathTest {
         files.put("compat/data/ww/recipes/Bayonet_m1930.json", LEGACY.replace("minecraft:stick", "minecraft:coal"));
         files.put("compat/data/ww/recipe/Bad Name.json", CURRENT);
         files.put("data/Bad Namespace/recipes/other.json", LEGACY);
-        files.put("data/stable_ns/check/other.json", "{}");
+        files.put("data/stable_ns/recipe/other.json", CURRENT);
+        files.put("data/readme.txt", "not a namespace");
+        files.put("assets/readme.txt", "not a namespace");
         files.put("assets/ww/models/good.json", "good model");
         files.put("assets/ww/models/Bad Model.json", "bad model");
         files.put("assets/Bad_Name/models/other.json", "bad namespace");
@@ -86,9 +88,11 @@ class GunPackInvalidPathTest {
 
             Map<Identifier, Resource> recipes = manager.listResources("recipe", id -> true);
             assertEquals(ids("ww:recipe/current.json", "ww:recipe/collision.json", "ww:recipe/another.json",
-                    "ww:recipe/bayonet_m1930.json", "ww:recipe/nested/good.json", "ww:recipe/overlay.json"),
-                    recipes.keySet());
+                    "ww:recipe/bayonet_m1930.json", "ww:recipe/nested/good.json", "ww:recipe/overlay.json",
+                    "stable_ns:recipe/other.json"), recipes.keySet());
             assertEquals(ids("ww:recipe/nested/good.json"), manager.listResources("recipe/nested", id -> true).keySet());
+            assertEquals(CURRENT, read(recipes.get(Identifier.parse("stable_ns:recipe/other.json"))));
+            assertEquals(CURRENT, read(manager.getResource(Identifier.parse("stable_ns:recipe/other.json")).orElseThrow()));
             assertEquals(CURRENT, read(recipes.get(Identifier.parse("ww:recipe/collision.json"))));
             assertEquals(CURRENT, read(manager.getResource(Identifier.parse("ww:recipe/collision.json")).orElseThrow()));
             for (String name : List.of("bayonet_m1930", "nested/good", "overlay", "another")) {
