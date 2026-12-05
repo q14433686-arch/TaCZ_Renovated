@@ -131,13 +131,14 @@ function M.tick_reload(api)
     local no_ammo = not api:hasAmmoToConsume()
     while (not no_ammo and reloaded_count < cache.needed_count
             and reload_time >= intro + loop_feed + reloaded_count * loop) do
-        local consumed = api:isReloadingNeedConsumeAmmo() and api:consumeAmmoFromPlayer(1) or 1
-        if (consumed <= 0) then
+        -- Capacity may have changed since needed_count was cached. Recheck before debit;
+        -- the helper also honors creative and infinite reload without a reserve.
+        local loaded = api:loadMagazineFromReserve(1)
+        if (loaded <= 0) then
             no_ammo = true
             break
         end
-        reloaded_count = reloaded_count + 1
-        api:putAmmoInMagazine(consumed)
+        reloaded_count = reloaded_count + loaded
         no_ammo = not api:hasAmmoToConsume()
     end
     cache.reloaded_count = reloaded_count

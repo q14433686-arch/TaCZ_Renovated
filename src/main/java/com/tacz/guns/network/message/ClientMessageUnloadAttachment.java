@@ -2,11 +2,11 @@ package com.tacz.guns.network.message;
 
 import com.tacz.guns.GunMod;
 import com.tacz.guns.api.item.IGun;
-import com.tacz.guns.api.item.ammo.AmmoSourceRegistry;
 import com.tacz.guns.api.item.attachment.AttachmentType;
+import com.tacz.guns.advancement.GunRefitTrigger;
 import com.tacz.guns.network.NetworkHandler;
+import com.tacz.guns.util.GunAttachmentChange;
 import com.tacz.guns.resource.modifier.AttachmentPropertyManager;
-import com.tacz.guns.util.VirtualOemAttachment;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -47,59 +47,29 @@ public class ClientMessageUnloadAttachment implements CustomPacketPayload {
                 return;
             }
             Inventory inventory = player.getInventory();
-            if (message.gunSlotIndex < 0 || message.gunSlotIndex >= inventory.getContainerSize()) {
+            // 1.2.0：枪槽必须是当前手持槽，且不允许卸 NONE。
+            if (message.gunSlotIndex != inventory.getSelectedSlot() || message.attachmentType == AttachmentType.NONE) {
                 return;
             }
-
             ItemStack gunItem = inventory.getItem(message.gunSlotIndex);
             IGun gun = IGun.getIGunOrNull(gunItem);
-            if (gun == null || gunItem.getCount() != 1 || gun.hasAttachmentLock(gunItem)
-                    || message.attachmentType == null || message.attachmentType == AttachmentType.NONE) {
+            if (gun == null || gun.hasAttachmentLock(gunItem)) {
                 return;
             }
-
-            // Detach a snapshot before calling a possibly addon-provided removal method.
             ItemStack attachmentItem = gun.getAttachment(gunItem, message.attachmentType).copy();
-            if (attachmentItem.isEmpty()) {
-                return;
-            }
-            boolean returnOld = !VirtualOemAttachment.isMarked(attachmentItem);
-            // This matches the existing UI's free-slot requirement and avoids an unconfirmed
-            // world drop or partial inventory insertion losing a physical attachment.
-            int returnSlot = returnOld ? inventory.getFreeSlot() : -1;
-            if (returnOld && returnSlot < 0) {
-                return;
-            }
-            Runnable unload = () -> {
-                ItemStack before = gunItem.copy();
-                try {
-                    gun.unloadAttachment(gunItem, message.attachmentType);
-                    if (inventory.getItem(message.gunSlotIndex) != gunItem
-                            || (returnOld && !inventory.getItem(returnSlot).isEmpty())
-                            || !gun.getAttachment(gunItem, message.attachmentType).isEmpty()) {
-                        RefitTransaction.restoreGun(inventory, message.gunSlotIndex, gunItem, before);
-                        return;
-                    }
-                } catch (RuntimeException e) {
-                    RefitTransaction.restoreGun(inventory, message.gunSlotIndex, gunItem, before);
-                    GunMod.LOGGER.warn("Attachment removal failed for gun slot {}", message.gunSlotIndex, e);
-                    return;
-                }
-                if (returnOld) inventory.setItem(returnSlot, attachmentItem);
-                if (message.attachmentType == AttachmentType.EXTENDED_MAG) {
-                    gun.dropAllAmmo(player, gunItem);
-                }
-                AttachmentPropertyManager.postChangeEvent(player, gunItem);
-                player.inventoryMenu.broadcastChanges();
-                NetworkHandler.sendToClientPlayer(ServerMessageRefreshRefitScreen.INSTANCE, player);
-                GunMod.LOGGER.debug("WP③ C2S unload attachment gunSlot={} type={}",
-                        message.gunSlotIndex, message.attachmentType);
-            };
+            if (attachmentItem.isEmpty()) return;
+            var before = gunItem.copy();
+            var candidate = GunAttachmentChange.stageUnload(gun, gunItem, message.attachmentType);
+            if (candidate == null || !GunAttachmentChange.applyAndReturn(player, gunItem, before, candidate, attachmentItem)) return;
+            AttachmentPropertyManager.postChangeEvent(player, gunItem);
             if (message.attachmentType == AttachmentType.EXTENDED_MAG) {
-                AmmoSourceRegistry.withRefundSourceSnapshot(player, gunItem, unload);
-            } else {
-                unload.run();
+                gun.dropAllAmmo(player, gunItem);
             }
+            GunRefitTrigger.INSTANCE.trigger(player, before, gunItem);
+            player.inventoryMenu.broadcastChanges();
+            NetworkHandler.sendToClientPlayer(ServerMessageRefreshRefitScreen.INSTANCE, player);
+            GunMod.LOGGER.debug("WP③ C2S unload attachment gunSlot={} type={}",
+                    message.gunSlotIndex, message.attachmentType);
         });
     }
 }

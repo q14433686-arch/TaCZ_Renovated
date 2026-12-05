@@ -15,10 +15,10 @@ public class TableRecipe {
     private GunSmithTableResult result;
 
     /**
-     * Validate the whole recipe rather than dropping bad ingredients: dropping one would
-     * reduce its crafting cost. An explicitly empty materials list remains a valid recipe.
+     * Validate the complete recipe rather than dropping bad ingredients: dropping one could
+     * silently lower its crafting cost. An explicitly empty materials list remains valid.
      *
-     * @return a human-readable reason to reject the recipe, or {@code null} if it is valid
+     * @return a rejection reason, or {@code null} when this recipe is safe to consume
      */
     @Nullable
     public static String validationError(@Nullable TableRecipe recipe) {
@@ -31,14 +31,10 @@ public class TableRecipe {
         if (recipe.materials == null) {
             return "materials is missing or null";
         }
-        int index = 0;
-        for (GunSmithTableIngredient material : recipe.materials) {
-            if (material == null) {
-                // The lenient JSON reader also represents a missing array entry (such as a
-                // trailing comma) as null. We cannot safely infer the intended cost.
+        for (int index = 0; index < recipe.materials.size(); index++) {
+            if (recipe.materials.get(index) == null) {
                 return "materials[" + index + "] is null (check for null, a missing entry, or a trailing comma)";
             }
-            index++;
         }
         return null;
     }

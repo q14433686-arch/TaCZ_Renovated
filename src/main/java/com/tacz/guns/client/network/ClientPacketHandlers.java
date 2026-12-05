@@ -5,31 +5,40 @@ import com.tacz.guns.api.client.event.SwapItemWithOffHand;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.tacz.guns.api.event.common.EntityKillByGunEvent;
 import com.tacz.guns.api.event.common.GunDrawEvent;
+import com.tacz.guns.api.event.common.GunFinishReloadEvent;
+import com.tacz.guns.api.event.common.GunFirePostEvent;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.event.common.GunFireEvent;
 import com.tacz.guns.api.event.common.GunFireSelectEvent;
 import com.tacz.guns.api.event.common.GunMeleeEvent;
 import com.tacz.guns.api.event.common.GunReloadEvent;
 import com.tacz.guns.api.event.common.GunShootEvent;
-import com.tacz.guns.client.event.ClientGunTimeLifecycle;
 import com.tacz.guns.client.gameplay.LocalPlayerDataHolder;
 import com.tacz.guns.client.gui.GunRefitScreen;
 import com.tacz.guns.client.gui.GunSmithTableScreen;
+import com.tacz.guns.client.event.PackCompatibilityNotice;
+import com.tacz.guns.client.particle.RemoteAnimationParticles;
 import com.tacz.guns.client.resource.ClientIndexManager;
 import com.tacz.guns.client.sound.SoundPlayManager;
+import com.tacz.guns.GunMod;
+import com.tacz.guns.inventory.AmmoStorageMenu;
+import com.tacz.guns.network.message.AnimationParticleMessages;
 import com.tacz.guns.network.message.ClientMessageSyncBaseTimestamp;
+import com.tacz.guns.network.message.ServerMessageAmmoStorageContents;
+import com.tacz.guns.network.message.ServerMessageBulletHitBlock;
+import com.tacz.guns.network.message.ServerMessageGunUnload;
+import com.tacz.guns.network.message.ServerMessagePackWarnings;
+import com.tacz.guns.network.message.ServerMessageSyncGunPackPart;
 import com.tacz.guns.network.message.ServerMessageCraft;
 import com.tacz.guns.network.message.ServerMessageLevelUp;
-import com.tacz.guns.network.message.ServerMessageGunUnload;
 import com.tacz.guns.network.message.ServerMessageRefreshRefitScreen;
 import com.tacz.guns.network.message.ServerMessageSound;
 import com.tacz.guns.network.message.ServerMessageSwapItem;
 import com.tacz.guns.network.message.ServerMessageSyncBaseTimestamp;
 import com.tacz.guns.network.message.ServerMessageSyncGunPack;
-import com.tacz.guns.network.message.ServerMessageSyncGunPackPart;
-import com.tacz.guns.network.message.ServerMessageSyncGunPackPartV2;
 import com.tacz.guns.network.message.ServerMessageUpdateEntityData;
 import com.tacz.guns.resource.modifier.AttachmentPropertyManager;
+import com.tacz.guns.network.message.event.ServerMessageGunActionPost;
 import com.tacz.guns.network.message.event.ServerMessageGunDraw;
 import com.tacz.guns.network.message.event.ServerMessageGunFire;
 import com.tacz.guns.network.message.event.ServerMessageGunFireSelect;
@@ -38,19 +47,22 @@ import com.tacz.guns.network.message.event.ServerMessageGunKill;
 import com.tacz.guns.network.message.event.ServerMessageGunMelee;
 import com.tacz.guns.network.message.event.ServerMessageGunReload;
 import com.tacz.guns.network.message.event.ServerMessageGunShoot;
+import com.tacz.guns.particles.BulletHoleOption;
+import com.tacz.guns.resource.CommonAssetsManager;
 import com.tacz.guns.resource.network.CommonNetworkCache;
 import com.tacz.guns.resource.network.DataType;
 import com.tacz.guns.resource.network.GunPackSync;
-import com.tacz.guns.resource.network.GunPackSyncCodec;
-import com.tacz.guns.resource.network.GunPackSyncSchema;
+import com.tacz.guns.resource.network.WorkbenchRecipeCounts;
+import io.netty.buffer.Unpooled;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.SessionSearchTrees;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.network.Connection;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -60,13 +72,14 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.client.CreativeModeTabSearchRegistry;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.common.extensions.ICommonPacketListener;
 
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
 public final class ClientPacketHandlers {
+    private static final GunPackSync.Receiver GUN_PACK_RECEIVER = new GunPackSync.Receiver();
+
     private ClientPacketHandlers() {
     }
 
@@ -155,16 +168,6 @@ public final class ClientPacketHandlers {
         SoundPlayManager.playMessageSound(message);
     }
 
-    public static void onGunUnload(ServerMessageGunUnload message, ICommonPacketListener listener) {
-        if (!isCurrentPlayListener(listener)) {
-            return;
-        }
-        var player = Minecraft.getInstance().player;
-        if (player != null) {
-            SoundPlayManager.playUnloadSound(player, message.gunId, message.gunDisplayId);
-        }
-    }
-
     public static void onCraft(ServerMessageCraft message) {
         if (Minecraft.getInstance().gui.screen() instanceof GunSmithTableScreen screen) {
             screen.updateIngredientCount();
@@ -187,7 +190,7 @@ public final class ClientPacketHandlers {
     }
 
     public static void onLevelUp(ServerMessageLevelUp message) {
-        // Intentional no-op: the current TaCZ 1.1.8 API has no level/experience manager,
+        // Intentional inherited no-op: this TaCZ API has no level/experience manager,
         // no server sender, and AbstractGunItem reports max level zero. Do not fabricate
         // a client-side progression or toast for this reserved compatibility payload.
     }
@@ -205,124 +208,94 @@ public final class ClientPacketHandlers {
         message.getEntries().forEach(entry -> syncedData.set(entity, entry.getKey(), entry.getValue()));
     }
 
-    private static final GunPackSync.Receiver GUN_PACK_RECEIVER = new GunPackSync.Receiver();
-    // A v2 transfer must never be stitched onto v1 bytes: the schemas differ.
-    private static final GunPackSync.Receiver GUN_PACK_RECEIVER_V2 = new GunPackSync.Receiver();
-    private static ICommonPacketListener gunPackListener;
-
-    private static boolean isCurrentPlayListener(ICommonPacketListener listener) {
-        Minecraft client = Minecraft.getInstance();
-        // Minecraft.getConnection() becomes the new play listener during handleLogin,
-        // before its following pack/timestamp packets, even before the next client tick.
-        // Reconfiguration reuses the Connection but constructs a different listener.
-        Connection connection = listener == null ? null : listener.getConnection();
-        return ClientPacketSession.accepts(client.getConnection(), listener,
-                connection != null && connection.isConnected(), ClientGunTimeLifecycle.isWorldEnding(client));
+    public static void onPackWarnings(ServerMessagePackWarnings message) {
+        PackCompatibilityNotice.accept(message.packs());
     }
 
+    public static void onAnimationParticleDelivery(AnimationParticleMessages.Delivery message) {
+        RemoteAnimationParticles.accept(message);
+    }
+
+    public static void onBulletHitBlock(ServerMessageBulletHitBlock message, boolean incendiary) {
+        var minecraft = Minecraft.getInstance();
+        var hit = message.hit();
+        if (minecraft.level == null || !Double.isFinite(hit.x) || !Double.isFinite(hit.y) || !Double.isFinite(hit.z)) return;
+        // One notification drives the existing decal/surface/sound provider exactly once.
+        minecraft.particleEngine.createParticle(new BulletHoleOption(message.face(), message.block(),
+                message.ammo(), message.gun(), message.display(), incendiary), hit.x, hit.y, hit.z, 0, 0, 0);
+    }
+
+    public static void onAmmoStorageContents(ServerMessageAmmoStorageContents message) {
+        var player = Minecraft.getInstance().player;
+        if (player != null && player.containerMenu instanceof AmmoStorageMenu menu
+                && menu.containerId == message.containerId()) {
+            menu.setContents(message.capacityStacks(), message.usedStacks(), message.entries());
+        }
+    }
+
+    public static void onGunUnload(ServerMessageGunUnload message) {
+        var player = Minecraft.getInstance().player;
+        if (player != null) {
+            SoundPlayManager.playUnloadSound(player, message.getGunId(), message.getGunDisplayId());
+        }
+    }
+
+    public static void onGunActionPost(ServerMessageGunActionPost message) {
+        if (Minecraft.getInstance().player == null) return;
+        LivingEntity shooter = living(message.entityId());
+        if (shooter == null) return;
+        switch (message.kind()) {
+            case FIRE -> NeoForge.EVENT_BUS.post(new GunFirePostEvent(shooter, message.stack(), LogicalSide.CLIENT));
+            case FINISH_RELOAD -> NeoForge.EVENT_BUS.post(new GunFinishReloadEvent(shooter, message.stack(), LogicalSide.CLIENT));
+        }
+    }
+
+    /** Discard partial data on disconnect; packet processing always runs on the client thread. */
     public static void clearPendingGunPackSync() {
         GUN_PACK_RECEIVER.clear();
-        GUN_PACK_RECEIVER_V2.clear();
-        gunPackListener = null;
     }
 
-    /**
-     * Compatibility entry point for direct callers compiled against the old connection-only
-     * signature. A socket can be reused after reconfiguration, so it cannot prove which play
-     * listener originated a queued packet. New packet handlers must capture and pass the listener.
-     * Call on the client thread and only for data known to belong to the current play session.
-     */
-    @Deprecated
-    public static void onSyncGunPackPart(ServerMessageSyncGunPackPart message, Connection connection) {
-        var current = Minecraft.getInstance().getConnection();
-        if (current != null && current.getConnection() == connection) {
-            onSyncGunPackPart(message, (ICommonPacketListener) current);
-        }
+    private static boolean isCurrent(Connection connection) {
+        var handler = Minecraft.getInstance().getConnection();
+        return handler != null && handler.getConnection() == connection && connection.isConnected();
     }
 
-    public static void onSyncGunPackPart(ServerMessageSyncGunPackPart message, ICommonPacketListener listener) {
-        if (!isCurrentPlayListener(listener)) return;
-        if (gunPackListener != listener) {
-            clearPendingGunPackSync();
-            gunPackListener = listener;
-        }
-        try {
-            byte[] complete = GUN_PACK_RECEIVER.accept(message.part());
-            if (complete == null) return;
-            // Finish decoding and installation on the packet's main-thread queue before
-            // the subsequent vanilla / NeoForge recipe packets reach JEI or REI.
-            onSyncGunPack(new ServerMessageSyncGunPack(GunPackSyncCodec.decode(complete)), listener);
-        } catch (IOException | RuntimeException e) {
-            clearPendingGunPackSync();
-            com.tacz.guns.GunMod.LOGGER.error("Failed to synchronize gun-pack data", e);
-            listener.disconnect(Component.literal("Failed to synchronize gun-pack data"));
-        }
-    }
-
-    /**
-     * Compatibility signature for synchronous current-session callers; it cannot distinguish
-     * old and new listeners that reuse a socket. Packet handlers must use the listener overload.
-     */
-    @Deprecated
+    /** Legacy NeoForge channel: the connection is captured when the packet is received. */
     public static void onSyncGunPack(ServerMessageSyncGunPack message, Connection connection) {
-        var current = Minecraft.getInstance().getConnection();
-        if (current != null && current.getConnection() == connection) {
-            onSyncGunPack(message, (ICommonPacketListener) current);
-        }
+        installGunPackCache(message.getCache(), connection);
     }
 
-    /** v2: the negotiated channel that may also carry variants and slot adapters. */
-    @Deprecated
-    public static void onSyncGunPackPartV2(ServerMessageSyncGunPackPartV2 message, Connection connection) {
-        var current = Minecraft.getInstance().getConnection();
-        if (current != null && current.getConnection() == connection) {
-            onSyncGunPackPartV2(message, (ICommonPacketListener) current);
-        }
-    }
-
-    public static void onSyncGunPackPartV2(ServerMessageSyncGunPackPartV2 message, ICommonPacketListener listener) {
-        if (!isCurrentPlayListener(listener)) return;
-        if (gunPackListener != listener) {
-            clearPendingGunPackSync();
-            gunPackListener = listener;
-        }
+    /** Assemble and install the new chunk protocol only for the current connection. */
+    public static void onSyncGunPackPart(ServerMessageSyncGunPackPart message, Connection connection) {
+        if (!isCurrent(connection)) return;
         try {
-            byte[] complete = GUN_PACK_RECEIVER_V2.accept(message.part());
-            if (complete == null) return;
-            installGunPack(GunPackSyncCodec.decode(complete), listener, true);
-        } catch (IOException | RuntimeException e) {
-            clearPendingGunPackSync();
-            com.tacz.guns.GunMod.LOGGER.error("Failed to synchronize extended gun-pack data", e);
-            listener.disconnect(Component.literal("Failed to synchronize gun-pack data"));
-        }
-    }
-
-    public static void onSyncGunPack(ServerMessageSyncGunPack message, ICommonPacketListener listener) {
-        if (!isCurrentPlayListener(listener)) return;
-        clearPendingGunPackSync();
-        // Both established and chunked v1 channels have the old attachment semantics.
-        // A different server must not bypass the sender-side gate and silently install
-        // 1.2 OEM data before the corresponding consumers and protocol are negotiated.
-        if (!GunPackSyncSchema.supportsV1(message.getCache())) {
-            listener.disconnect(Component.literal("This server sent an unsupported gun-pack attachment schema."));
-            return;
-        }
-        installGunPack(message.getCache(), listener, false);
-    }
-
-    /**
-     * Applies an already-gated cache. {@code extended} records which channel delivered it, so a
-     * v1 payload can never install variant/adapter resources even if one were smuggled in.
-     */
-    private static void installGunPack(Map<DataType, Map<Identifier, String>> cache,
-                                       ICommonPacketListener listener, boolean extended) {
-        if (extended) {
-            if (!GunPackSyncSchema.supportsV2(cache)) {
-                listener.disconnect(Component.literal("This server sent an unsupported extended gun-pack schema."));
-                return;
+            byte[] data = GUN_PACK_RECEIVER.accept(message.part());
+            if (data == null) return;
+            var buffer = new FriendlyByteBuf(Unpooled.wrappedBuffer(data));
+            try {
+                installGunPackCache(ServerMessageSyncGunPack.readCache(buffer, GunPackSync.MAX_SYNC_SIZE), connection);
+            } finally {
+                buffer.release();
             }
+        } catch (IOException | RuntimeException exception) {
+            GUN_PACK_RECEIVER.clear();
+            GunMod.LOGGER.error("Failed to synchronize gun pack data", exception);
+            connection.disconnect(Component.literal("Failed to synchronize gun pack data"));
         }
+    }
+
+    /** Install the network cache and rebuild the client indexes in order. */
+    private static void installGunPackCache(Map<DataType, Map<Identifier, String>> cache, Connection sourceConnection) {
+        if (!isCurrent(sourceConnection)) return;
+        if (!sourceConnection.isMemoryConnection()) {
+            CommonAssetsManager.clearInstance();
+        }
+        // Ordering is intentional: viewers must observe the newly installed cache and rebuilt index.
         CommonNetworkCache.INSTANCE.fromNetwork(cache);
+        var wire = cache.getOrDefault(DataType.RECIPES, Map.of());
+        GunMod.LOGGER.info("[TaCZ Workbench Sync] {} table recipes from server; tacz namespace: received {}, decoded {}; {} workbenches",
+                wire.size(), WorkbenchRecipeCounts.inTaczNamespace(wire.keySet()),
+                WorkbenchRecipeCounts.inTaczNamespace(CommonNetworkCache.INSTANCE.tableRecipe.keySet()), CommonNetworkCache.INSTANCE.getAllBlocks().size());
         ClientIndexManager.reload();
 
         // OnDatapackSyncEvent sends this cache before the vanilla recipe update and the
@@ -390,20 +363,9 @@ public final class ClientPacketHandlers {
         });
     }
 
-    /**
-     * Compatibility signature for direct current-session calls on the client thread.
-     * Context-free callers cannot authenticate queued work across a session change;
-     * packet handlers must capture the originating listener and use the overload below.
-     */
-    @Deprecated
     public static void onSyncBaseTimestamp(ServerMessageSyncBaseTimestamp message) {
-        onSyncBaseTimestamp(message, Minecraft.getInstance().getConnection());
-    }
-
-    /** A play-listener identity guards even when reconfiguration reuses the socket. */
-    public static void onSyncBaseTimestamp(ServerMessageSyncBaseTimestamp message, ICommonPacketListener listener) {
-        if (!isCurrentPlayListener(listener)) return;
-        LocalPlayerDataHolder.clientBaseTimestamp = System.currentTimeMillis();
+        // 1.2.0：客户端基准时间戳与 clientShootTimestamp 同用 GunTime（姊妹线 updateBaseTimestamp）。
+        LocalPlayerDataHolder.clientBaseTimestamp = com.tacz.guns.util.time.GunTime.nowMillis();
         // Notify the server to update its baseTimestamp too, preventing unbounded
         // timestamp drift between client and server that makes every shoot fail the
         // network timestamp check (alpha out of [-300, 300+2*tick]).

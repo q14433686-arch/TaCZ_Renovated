@@ -32,13 +32,16 @@ class ReleaseJarAuditTests(unittest.TestCase):
         self.entries = {}
         self.metadata = {"jars": []}
         self.write("gradle.properties", """mod_id=tacz
-mod_version=1.2.0+neoforge.26.2.R1
+mod_version=1.2.0+neoforge.26.3.R1
 mod_license=GPL-3.0-only
-minecraft_version_range=[26.2]
-neo_version=26.2.0.64
+minecraft_version_range=[26.3]
+neo_version_range=[26.3.0.51-beta,)
 """)
         self.write("LICENSE", b"project GPL license")
         self.entries["META-INF/licenses/TaCZ-GPL-3.0.txt"] = b"project GPL license"
+        for name in auditor.LICENSES:
+            path = "META-INF/licenses/" + name
+            self.resource(path, ("notice " + name).encode())
         self.resource("META-INF/accesstransformer.cfg", b"public example\n")
         self.resource("assets/minecraft/atlases/gui.json", b'{"sources": []}')
         self.resource(auditor.GUNPACK + "README.txt", b"gunpack")
@@ -50,22 +53,31 @@ neo_version=26.2.0.64
             "example/mixin/Example.class": b"mixin class",
             "example/Plugin.class": b"plugin class",
             "com/tacz/guns/GunMod.class": b"entry",
+            "com/tacz/guns/client/particle/bedrock/molang/runtime/MolangCompiler.class": b"compiler",
             "META-INF/neoforge.mods.toml": b'''license="GPL-3.0-only"
 [[mods]]
 modId="tacz"
-version="1.2.0+neoforge.26.2.R1"
+version="1.2.0+neoforge.26.3.R1"
 [[mixins]]
 config="tacz.mixins.json"
 [[dependencies.tacz]]
 modId="minecraft"
 type="required"
-versionRange="[26.2]"
+versionRange="[26.3]"
 [[dependencies.tacz]]
 modId="neoforge"
 type="required"
-versionRange="[26.2.0.64,)"
+versionRange="[26.3.0.51-beta,)"
 ''',
         })
+        mae = make_zip({f"com/maydaymemory/mae/basic/{name}.class": b"class"
+                        for name in ("Pose", "DummyPose", "IEvaluationContext")})
+        self.metadata["jars"].append({
+            "identifier": {"group": "com.maydaymemory", "artifact": "mae"},
+            "version": {"range": "[1.1.4]", "artifactVersion": "1.1.4"},
+            "path": "META-INF/jarjar/mae-1.1.4.jar", "isObfuscated": False,
+        })
+        self.entries["META-INF/jarjar/mae-1.1.4.jar"] = mae
         for module, (original, sentinel) in auditor.LOCAL_LIBS.items():
             self.write(original, make_zip({sentinel: b"actual library class"}))
             nested = make_zip({
@@ -125,6 +137,12 @@ versionRange="[26.2.0.64,)"
         with self.assertRaisesRegex(auditor.AuditError, "empty or missing"):
             self.run_audit()
 
+    def test_generated_class_package_cannot_be_protected(self):
+        entries = self.entries.copy()
+        entries[auditor.GENERATED + "Static.class"] = b"class"
+        with self.assertRaisesRegex(auditor.AuditError, "generated Molang package"):
+            self.run_audit(entries)
+
     def test_mixin_class_and_plugin_must_be_packaged(self):
         for missing in ("example/mixin/Example.class", "example/Plugin.class"):
             with self.subTest(missing=missing):
@@ -145,17 +163,27 @@ versionRange="[26.2.0.64,)"
         with self.assertRaisesRegex(auditor.AuditError, "mod version"):
             self.run_audit(entries)
 
+    def test_mae_metadata_and_classes_are_required(self):
+        metadata = copy.deepcopy(self.metadata)
+        metadata["jars"][0]["version"]["artifactVersion"] = "1.1.3"
+        with self.assertRaisesRegex(auditor.AuditError, "MAE metadata"):
+            self.run_audit(metadata=metadata)
+        entries = self.entries.copy()
+        entries["META-INF/jarjar/mae-1.1.4.jar"] = make_zip({"com/maydaymemory/mae/basic/Pose.class": b"class"})
+        with self.assertRaisesRegex(auditor.AuditError, "missing MAE class"):
+            self.run_audit(entries)
+
     def test_local_library_digest_and_manifest_are_checked(self):
         metadata = copy.deepcopy(self.metadata)
-        metadata["jars"][0]["version"]["artifactVersion"] = "bad"
+        metadata["jars"][1]["version"]["artifactVersion"] = "bad"
         with self.assertRaisesRegex(auditor.AuditError, "metadata digest"):
             self.run_audit(metadata=metadata)
         entries = self.entries.copy()
-        local = self.metadata["jars"][0]
+        local = self.metadata["jars"][1]
         data = make_zip({"META-INF/MANIFEST.MF": b"Manifest-Version: 1.0\r\n\r\n"})
         entries[local["path"]] = data
         digest = hashlib.md5(data, usedforsecurity=False).hexdigest()
-        metadata["jars"][0]["version"] = {"range": f"[{digest}]", "artifactVersion": digest}
+        metadata["jars"][1]["version"] = {"range": f"[{digest}]", "artifactVersion": digest}
         with self.assertRaisesRegex(auditor.AuditError, "module manifest"):
             self.run_audit(entries, metadata)
 

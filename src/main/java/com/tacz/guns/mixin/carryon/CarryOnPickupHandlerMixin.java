@@ -15,13 +15,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.function.BiFunction;
 
-/** Resolves invisible companion halves to their root before Carry On performs a pickup. */
+/** Resolves valid invisible companion halves to their root during Carry On pickup. */
 @Pseudo
 @Mixin(targets = "tschipp.carryon.common.carry.PickupHandler", remap = false)
 public abstract class CarryOnPickupHandlerMixin {
-    // Carry On 2.9.2 checks reach and general eligibility before this call. Test reach
-    // against the part the player actually clicked; thereafter operate on the root so
-    // its block entity, permissions, saved state and removal all use the same position.
+    // Carry On checks reach and calls its general-eligibility helper before this first direct
+    // getCarryData call. Preserve the clicked position for reach, then redirect block state,
+    // block-entity, permission and removal work to the root.
     @ModifyVariable(method = "tryPickUpBlock", at = @At(value = "INVOKE",
             target = "Ltschipp/carryon/common/carry/CarryOnDataManager;getCarryData(Lnet/minecraft/world/entity/player/Player;)Ltschipp/carryon/common/carry/CarryOnData;",
             ordinal = 0, remap = false), argsOnly = true, ordinal = 0, require = 0)
@@ -35,8 +35,8 @@ public abstract class CarryOnPickupHandlerMixin {
         return pos;
     }
 
-    // A broken/orphaned companion must not be picked up as an ordinary block when
-    // Carry On's pickupAllBlocks option bypasses the block-entity requirement.
+    // pickupAllBlocks can bypass Carry On's block-entity requirement. Reject a detached companion
+    // instead of carrying it as an unrelated single block.
     @Inject(method = "tryPickUpBlock", at = @At(value = "INVOKE",
             target = "Ltschipp/carryon/common/carry/CarryOnDataManager;getCarryData(Lnet/minecraft/world/entity/player/Player;)Ltschipp/carryon/common/carry/CarryOnData;",
             ordinal = 0, remap = false), cancellable = true, require = 0)

@@ -1,5 +1,6 @@
 package com.tacz.guns.client.render.scope;
 
+import com.tacz.guns.client.resource.pojo.display.attachment.ScopeLensConfig;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.pipeline.ColorTargetState;
@@ -22,12 +23,16 @@ import com.tacz.guns.client.model.bedrock.BedrockCube;
 import com.tacz.guns.client.model.bedrock.BedrockCubeBox;
 import com.tacz.guns.compat.iris.IrisCompat;
 import com.tacz.guns.config.client.RenderConfig;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 
@@ -70,6 +75,7 @@ import java.util.Optional;
  * drawIndexed(0, 0, indexCount, 1)
  * </pre>
  */
+@OnlyIn(Dist.CLIENT)
 public final class ScopeMaskRenderer {
 
     /**
@@ -120,8 +126,8 @@ public final class ScopeMaskRenderer {
             // 即 Globals + DynamicTransforms + Projection + Fog，
             // 正是 core/position 这套 shader 需要的全套。直接复用，不再手拼。
             .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "pipeline/scope_mask"))
-            .withVertexShader("core/position")
-            .withFragmentShader("core/position")
+            .withVertexShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_mask_coverage"))
+            .withFragmentShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_mask_coverage"))
             // 不混合、不写深度：掩码就是「盖到=白，没盖到=清空色」的二值图，
             // 直接覆写即可。Optional.empty() 表示【不启用 blend】
             // （对照 ColorTargetState 的两个构造：单参版是「带 blend」，
@@ -144,86 +150,77 @@ public final class ScopeMaskRenderer {
             // 目镜是【单层薄片】（实测 30/33 个瞄具的目镜 z 厚度 < 0.15），
             // 背面剔除可能因建模朝向把它整个剔掉。掩码只要投影形状，正反面都算。
             .withCull(false)
-            .withVertexBinding(0, DefaultVertexFormat.POSITION)
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
             .withPrimitiveTopology(PrimitiveTopology.QUADS)
             .build();
 
     /**
-     * 凸包顶点的<b>视空间光线斜率</b>（{@code x/-z}、{@code y/-z}）合理范围。
+     * 凸包顶点的 NDC 合理范围。视口是 [-1,1]，留一倍余量容纳部分出屏的目镜。
      *
-     * <h3>它是干什么的（近平面炸包保护）</h3>
-     * 目镜是第一人称视模，离相机只有几厘米，而近平面是 0.05 —— 大幅转身 / 开镜过渡时
-     * 目镜的个别顶点会擦过近平面，{@code -z} 落到 0.001 这种量级，斜率直接飙到 ±1000。
-     * 凸包只要吃进一个这样的点就会撑满整个屏幕，掩码于是「全屏为真」，
-     * 视模整块消失 —— 姊妹仓 26.2 在 NDC 空间用 {@code NDC_SANITY_LIMIT = 2.0} 挡的就是这个。
-     *
-     * <p>本仓改在斜率空间做凸包（见 {@link #writeHullFill}），所以阈值也换到斜率空间，
-     * 而<b>换的时候换算错了量级</b>，这正是「MARK5 开镜渐开超过目镜」的根因：</p>
-     *
-     * <pre>
-     * NDC.x = P00 * slopeX        P00 = (1 / tan(fovY / 2)) / aspect
-     * NDC.y = P11 * slopeY        P11 =  1 / tan(fovY / 2)
-     * </pre>
-     *
-     * <p>70° 默认 FOV、16:9 下 {@code P00 ≈ 0.80}、{@code P11 ≈ 1.43}。于是
-     * 「屏幕上刚好在视口边缘」的斜率只有 {@code |slope| ≈ 0.7（y）～ 1.25（x）}；
-     * 阈值 16 等价于 {@code |NDC| ≈ 13（x）～ 23（y）}，也就是<b>十几块屏幕之外</b>
-     * 的点照样被收进凸包，而姊妹仓 26.2 的 {@code NDC_SANITY_LIMIT = 2.0} 只允许
-     * 一块屏幕多一点 —— 两边差 <b>6～11 倍</b>，开镜倍率越高差得越多（变焦会放大 P）。
-     * 这一段「NDC 2.0 之外、斜率 16 之内」的点是本仓独有的，凸包被它们撑大，
-     * 掩码于是大于真实通光孔径，开镜渐开时长满的那一下就越过了目镜。</p>
-     *
-     * <p>取 <b>3.0</b>：对应 70° FOV 下约 2.4 倍视口高度，量级与她的 2.0 NDC 相当，
-     * 同时给「目镜被推到眼前、投影本就很大」的开镜过渡留出余量。
-     * 近平面伪影（斜率 100 以上）依然被这一层直接挡掉。
-     * 变焦（P 变大）时这一层会相对变松，由 {@link #applyOutlierTrim} 那层自适应兜住。</p>
+     * <p>超出即判为近平面伪影：第一人称视模离相机极近，顶点擦过近平面时
+     * w 会小到让 NDC 飙上几百几千，一个这样的点就能把凸包撑满全屏。
      */
+    private static final float NDC_SANITY_LIMIT = 2.0f;
+
+    // Preserve NeoForge's projection-independent hull and outlier guards. The NDC limit above
+    // is used only for the optional PIP scissor bounds and not to construct the mask hull.
     private static final float SLOPE_SANITY_LIMIT = 3.0f;
-
-    /**
-     * 【自适应离群剔除 · 半径】丢弃离稳健中心超过 {@code 中位数半径 × 本系数} 的点。
-     *
-     * <p>为什么还需要这一层：绝对阈值那一层是<b>投影相关</b>的 —— 开镜变焦会把 P 放大
-     * 数倍，同一个 {@code SLOPE_SANITY_LIMIT} 换算到 NDC 就松了同样的倍数。而「离群」
-     * 本质是<b>相对</b>概念：目镜玻璃自己占着绝大多数点，中位数半径就代表孔径本身，
-     * 真正不属于孔径的零件（筒壁、压圈、挂到目镜节点下的其它几何）必然落在数倍之外。
-     * 这一层不依赖投影，因此在任何 FOV / 任何倍率下尺度一致。</p>
-     *
-     * <p>系数取 5.0 是刻意保守：目镜玻璃自身的外缘最多也就是中位数半径的 ~1.5 倍，
-     * 5 倍留了三倍以上的余量，宁可漏剔（退化为旧行为）也不能把孔径本身削掉。
-     * 剔除到不足 3 点时 {@code writeHullFill} 返回 false，回退逐立方体描摹 —— 那是
-     * 已经验证过的形态，不会画错，只是板条目镜会留缝。</p>
-     */
-    private static final float RADIUS_OUTLIER_FACTOR = 5.0f;
-
-    /**
-     * 【自适应离群剔除 · 深度】丢弃视深度小于 {@code 中位数深度 × 本系数} 的点。
-     *
-     * <p>近平面伪影的判据不是「斜率大」而是「深度趋零」：同一个目镜上，玻璃片在
-     * 0.2 格处，某个擦过近平面的顶点在 0.002 格处 —— 后者的斜率会被放大上百倍。
-     * 按深度中位数做相对判据可以直接点名这一类，且同样与投影无关。</p>
-     */
-    private static final float DEPTH_OUTLIER_FRACTION = 0.25f;
-
-    /**
-     * 凸包扇面写入时使用的视深度下限。
-     *
-     * <p>整个扇面共用一个深度，而 NDC 只由斜率决定（{@code NDC.x = P00 * x/-z}），
-     * 所以这个深度取多少<b>不影响</b>画出来的形状，只需要保证它落在近/远平面之间、
-     * 不会被视锥裁掉。近平面 0.05，取 0.1 留一倍余量。</p>
-     */
     private static final float HULL_DEPTH_MIN = 0.1f;
 
     /** 顶点暂存区。复用同一个，避免每帧分配。 */
     private static final ByteBufferBuilder SCRATCH = new ByteBufferBuilder(4096);
 
+    /**
+     * 本帧目镜几何在 NDC 里的包围盒，{@code {minX, minY, maxX, maxY}}。
+     *
+     * <h3>它是干什么的</h3>
+     * 给镜内画面的合成加一道<b>硬件剪裁</b>。合成本来只靠着色器里的
+     * 「掩码为假就 discard」来约束范围，那是<b>软</b>约束 —— 掩码纹理一旦有任何问题
+     * （没绑上、内容不对、采样坐标错位），discard 就不触发，那张放大的世界会被
+     * <b>整屏</b>糊上去。用户实测到的「放大画面溢出到镜外、和正常画面撞在一起」正是这个形态。
+     *
+     * <p>而目镜几何在屏幕上的包围盒是我们<b>本来就算得出来</b>的东西。
+     * 用它开 scissor，合成就在物理上不可能画到镜片之外 ——
+     * 掩码依旧负责镜片内部的精确形状，scissor 负责「绝不越界」这条底线。
+     * 两道约束一软一硬，任何一道失效都还有另一道兜着。
+     */
+    private static final float[] MASK_BOUNDS_NDC = new float[4];
+    private static boolean maskBoundsValid = false;
+
+    /** 本帧是否算出了可用的目镜屏幕包围盒。 */
+    public static boolean hasMaskBounds() {
+        return maskBoundsValid;
+    }
+
+    /** @return {@code {minX, minY, maxX, maxY}}，NDC 空间；仅在 {@link #hasMaskBounds()} 为真时有效 */
+    public static float[] maskBoundsNdc() {
+        return MASK_BOUNDS_NDC;
+    }
+
+    /**
+     * 把一个 NDC 点并入本帧包围盒。
+     *
+     * <p>已经过 {@link #NDC_SANITY_LIMIT} 过滤，所以近平面伪影不会把盒子撑爆。
+     */
+    private static void accumulateBounds(float ndcX, float ndcY) {
+        if (!maskBoundsValid) {
+            maskBoundsValid = true;
+            MASK_BOUNDS_NDC[0] = ndcX;
+            MASK_BOUNDS_NDC[1] = ndcY;
+            MASK_BOUNDS_NDC[2] = ndcX;
+            MASK_BOUNDS_NDC[3] = ndcY;
+            return;
+        }
+        MASK_BOUNDS_NDC[0] = Math.min(MASK_BOUNDS_NDC[0], ndcX);
+        MASK_BOUNDS_NDC[1] = Math.min(MASK_BOUNDS_NDC[1], ndcY);
+        MASK_BOUNDS_NDC[2] = Math.max(MASK_BOUNDS_NDC[2], ndcX);
+        MASK_BOUNDS_NDC[3] = Math.max(MASK_BOUNDS_NDC[3], ndcY);
+    }
+
     private static boolean failed = false;
     private static boolean loggedSuccess = false;
     /** 「开着调试却没有任何目镜几何」只警告一次，避免刷屏。 */
     private static boolean loggedEmpty = false;
-    /** 诊断：累计走凸包填充 / 回退逐立方体描摹的条目数，只随首条成功日志报一次。 */
-    private static int hullFilledEntries = 0;
-    private static int tracedEntries = 0;
 
     /**
      * 当前是否正在渲染手持物（第一人称枪械）。
@@ -235,12 +232,30 @@ public final class ScopeMaskRenderer {
      */
     private static boolean inHandPass = false;
 
-    // ------------------------------------------------------------------
-    // 帧状态：镜内画中画（ScopePipRenderer）要读的四样东西
-    // ------------------------------------------------------------------
-
-    /** 本帧掩码是否已成功画进 target（合成阶段跑在掩码之后，看这个）。 */
+    /**
+     * 本帧掩码 target 里是否真有一张画好的掩码。
+     *
+     * <p>{@link ScopeMaskGeometry} 在 {@link #renderAtPhaseBoundary()} 的 finally 里
+     * 被无条件清空，所以<b>合成阶段没法再靠「清单空不空」判断本帧有没有掩码</b>。
+     * {@code ScopePipRenderer} 紧跟在掩码之后合成镜内画面，需要这个答案。</p>
+     *
+     * <h3>语义是「本帧任意时刻画过」，因此只能<b>每帧</b>清一次</h3>
+     * 早前的实现把它清在「每次手部 pass 开始时」，那在原版下没问题（一帧只有一次手部
+     * {@code renderAllFeatures}），但在 <b>Iris 光影下是错的</b>：
+     * {@code HandRenderer} 一帧里调用两次 —— {@code renderSolid} 与
+     * {@code renderTranslucent}，两次的 {@code ACTIVE} 都是 true（字节码实读）。于是：
+     * <pre>
+     * ① solid       清零 → 目镜几何在册 → 画掩码 → true
+     * ② translucent 清零 → 几何已被 ① 消费掉，清单是空的 → 提前 return → 【false】
+     * </pre>
+     * 每帧结束时恒为 false，{@code ScopePipRenderer} 于是永远看不到掩码，
+     * PIP 在光影下整个不工作、退回整屏变焦 —— 这正是用户实测到的现象。
+     *
+     * <p>改为每帧清一次之后，本标志在一帧之内是<b>单调</b>的（false → true，不会回落），
+     * 「本帧画过没有」这个语义才真正成立。
+     */
     private static boolean maskDrawnThisFrame = false;
+
     /**
      * 上一帧的 {@link #maskDrawnThisFrame} 快照。
      *
@@ -249,91 +264,38 @@ public final class ScopeMaskRenderer {
      * 它们要问的是「上一帧有没有掩码」，读当帧的值只会恒得 false。</p>
      */
     private static boolean maskDrawnLastFrame = false;
-    /**
-     * 「镜内画面本帧已经合成过」的一次性闸门。
-     *
-     * <p>Iris 的 {@code HandRenderer} 一帧调用两次 {@code renderAllFeatures}
-     * （solid 与 translucent），合成若两次都跑，第二次会把 solid 阶段已经画进
-     * 孔径的东西（蚀刻准星等）整片覆盖掉。只允许本帧第一次手部 pass 合成。</p>
-     */
-    private static boolean compositedThisFrame = false;
-    /**
-     * 【绘制时快照 · 2026-09-02】本帧掩码绘制时「允许裁视模」是否为真。
-     *
-     * <p>给<b>executeSolid 之后</b>才绘制的消费者（GPU mesh 手部表）用：那时
-     * 阶段边界已经把 {@code ScopeMaskGeometry} 消费清空（见
-     * {@link #renderAtPhaseBoundary} 的 finally），活几何永远查不到 —— 读这个
-     * 在 {@code drawMask} 成功路径上、清空之前记下的快照。每帧
-     * {@link #beginFrame()} 复位。</p>
-     */
-    private static boolean viewmodelClipMaskThisFrame = false;
 
     /**
-     * 【2026-08-30 移除】这里曾经放「目镜斜率包围盒 → 屏幕 NDC」的换算与状态，
-     * 供镜内画中画开一道硬件剪裁（scissor）。两轮实机都证明这个盒子算不对：
-     * ① 用 {@code renderItemInHand} 第三参数 ⇒ 那是视图矩阵，盒子随朝向胀缩；
-     * ② 改用 {@code CameraRenderState#projectionMatrix} ⇒ 那是世界投影，
-     *    比手持那一遍更宽，盒子恒定偏小（PIP 变成恒矩形）。
-     * 26.2 的 {@code RenderSystem} 没有 {@code getProjectionMatrix()}，
-     * 手持那一遍的投影在 CPU 侧拿不到（投影 UBO 读回在有光影时必抛），
-     * 因此这道剪裁<b>无法被正确计算</b>，整体移除。合成只剩着色器里的软掩码约束 ——
-     * 与姊妹分支一致。想把保险加回来，唯一正确的做法是在<b>着色器里</b>用
-     * 环境 Projection uniform 做斜率空间判定（不需要 CPU 侧知道投影），
-     * 见 docs/records/REFAB_SCOPE_PIP_SYNC_20260830.md §5.5。
+     * 本帧「掩码<b>也</b>用于裁剪视模」的快照 —— 专供<b>绘制期</b>判据使用。
+     *
+     * <h3>为什么必须有这一位（mesh 枪身裁剪从未生效一案）</h3>
+     * 「掩码是否可用于裁视模」的原始事实存在 {@code ScopeMaskGeometry} 里
+     * （{@code ENTRIES} 非空 + {@code viewmodelClipEnabled}），而
+     * {@link #renderAtPhaseBoundary()} 在 {@code finally} 里<b>无条件</b>把它清空
+     * （防收起瞄具后掩码粘住）。清空发生在 {@code executeSolid} <b>之前</b>，
+     * 于是所有跑在 executeSolid <b>之后</b>的消费者读到的恒是「空」：
+     * <pre>
+     * submit 期（几何在册）  → 立方体枪身/手臂/火光  ⇒ 判定 true，裁剪一直正常
+     * 阶段边界              → 画掩码 → finally 清空
+     * executeSolid 之后     → mesh GPU 手部表        ⇒ 判定【恒 false】，从未裁过
+     * </pre>
+     * 因此在掩码画成的那一刻把结论<b>快照</b>下来：绘制期改问这一位，
+     * 与 submit 期同开同关。语义与 {@link #maskDrawnThisFrame} 一致 ——
+     * 每帧开头复位、帧内单调（false → true）。
+     *
+     * <p>只在 {@link #drawMask} 的<b>成功路径</b>上置位：掩码没真画进 target 时
+     * 让绘制期继续走未裁剪管线，最坏回到「镜内见枪身」，绝不因裁剪特性画错模型。</p>
      */
+    private static boolean viewmodelClipMaskThisFrame = false;
+    private static boolean viewmodelClipMaskLastFrame = false;
+    public static boolean wasViewmodelClipMaskLastFrame() { return viewmodelClipMaskLastFrame; }
 
     private ScopeMaskRenderer() {
     }
 
-    /**
-     * 每帧开头调用一次，快照上一帧结果并把本帧归零。
-     *
-     * <p>接在 {@code GameRenderer#extract} 的 HEAD 上 —— 那是
-     * {@code Minecraft#runTick} 里 <b>extract → render</b> 这条顺序的最前面，
-     * 于是本帧所有消费者（FOV 事件、镜内抓取、合成）看到的都是同一份、定义明确的状态。
-     *
-     * <p>刻意<b>不</b>放在手部 pass 里：Iris 一帧有两次手部 pass，放那儿会被第二次抹掉。
-     */
-    public static void beginFrame() {
-        maskDrawnLastFrame = maskDrawnThisFrame;
-        maskDrawnThisFrame = false;
-        viewmodelClipMaskThisFrame = false;
-        compositedThisFrame = false;
-    }
-
-    /** 本帧掩码是否已成功画进 target（供合成阶段判定 —— 它跑在掩码之后）。 */
-    public static boolean hasMaskThisFrame() {
-        return maskDrawnThisFrame;
-    }
-
-    /**
-     * 「本帧成功画过<b>允许裁视模</b>的掩码」（帧快照）。
-     *
-     * <p>供 executeSolid 之后才绘制的消费者（GPU mesh 手部表）做裁剪判定：
-     * 那时 {@link ScopeMaskGeometry} 已被本帧阶段边界消费清空，活几何恒空，
-     * 只能看本快照（详见 {@link #viewmodelClipMaskThisFrame} 注释）。</p>
-     */
-    public static boolean hasViewmodelClipMaskThisFrame() {
-        return maskDrawnThisFrame && viewmodelClipMaskThisFrame;
-    }
-
-    /** 上一帧是否画出过掩码（供 FOV 让位与镜内抓取判定 —— 它们跑在掩码之前）。 */
-    public static boolean hadMaskLastFrame() {
-        return maskDrawnLastFrame;
-    }
-
-    /** @return true 表示本次调用取得了合成资格（每帧只有第一次调用会返回 true） */
-    public static boolean claimCompositeSlot() {
-        if (compositedThisFrame) {
-            return false;
-        }
-        compositedThisFrame = true;
-        return true;
-    }
-
-    /** Registers the off-screen mask pipeline through NeoForge's 26.2 mod-bus API. */
-    public static void registerPipeline(RegisterRenderPipelinesEvent event) {
-        event.registerPipeline(MASK_PIPELINE);
+    /** 掩码管线预热（同 {@code ScopeBodyRenderTypes#prewarmCompiledPipelines}）。 */
+    public static void prewarmCompiledPipelines() {
+        ScopePipelinePrewarm.touch(MASK_PIPELINE);
     }
 
     public static void setInHandPass(boolean value) {
@@ -344,28 +306,83 @@ public final class ScopeMaskRenderer {
         return inHandPass || IrisCompat.isHandRendererActive();
     }
 
+    static @Nullable ScopeLensConfig lensThisFrame, lensLastFrame;
+
     /**
-     * Check whether the local player's main hand currently holds a gun item with a
-     * scope attachment equipped. Used to gate the "empty geometry" diagnostic so
-     * it only fires when a scope is actually expected.
+     * 每帧开头调用一次，快照上一帧结果并把本帧归零。
+     *
+     * <p>接在 {@code GameRenderer#extract} 的 HEAD 上 —— 那是
+     * {@code Minecraft#runTick} 里 <b>extract(偏移 441) → render(偏移 520)</b>
+     * 这条顺序的最前面，因此本帧所有消费者（FOV 事件、镜内抓取、合成）
+     * 看到的都是同一份、定义明确的状态。</p>
+     *
+     * <p>刻意<b>不</b>放在手部 pass 里：Iris 一帧有两次手部 pass，
+     * 放那儿会被第二次抹掉，见 {@link #maskDrawnThisFrame} 的注释。</p>
      */
-    private static boolean isMainHandGunWithScope() {
-        LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null) {
+    public static void beginFrame() {
+        lensLastFrame = lensThisFrame;
+        lensThisFrame = null;
+        maskDrawnLastFrame = maskDrawnThisFrame;
+        maskDrawnThisFrame = false;
+        maskBoundsValid = false;
+        compositedThisFrame = false;
+        viewmodelClipMaskLastFrame = viewmodelClipMaskThisFrame;
+        viewmodelClipMaskThisFrame = false;
+    }
+
+    /** 本帧掩码是否已成功画进 target（供合成阶段判定 —— 它跑在掩码之后）。 */
+    public static boolean hasMaskThisFrame() {
+        return maskDrawnThisFrame;
+    }
+
+    /** 上一帧是否画出过掩码（供 FOV 让位与镜内抓取判定 —— 它们跑在掩码之前）。 */
+    public static boolean hadMaskLastFrame() {
+        return maskDrawnLastFrame;
+    }
+
+    /**
+     * 本帧画成的那张掩码<b>是否也用于裁剪视模</b>（供 executeSolid 之后的
+     * 绘制期判据使用 —— 那时 {@code ScopeMaskGeometry} 已被清空，问不到原始事实）。
+     *
+     * <p>与 {@code ScopeMaskGeometry.isViewmodelClipEnabled()} 的区别只在<b>时机</b>：
+     * 后者是 submit 期的当场事实，前者是它在掩码画成那一刻的帧快照。</p>
+     */
+    public static boolean isViewmodelClipMaskThisFrame() {
+        return viewmodelClipMaskThisFrame;
+    }
+
+    /**
+     * 「镜内画面本帧已经合成过」的一次性闸门。
+     *
+     * <p>同样是 Iris 双手部 pass 惹的：合成若在 solid 与 translucent 两次都跑，
+     * 第二次会把 solid 阶段已经画进孔径的东西（蚀刻准星等）整片覆盖掉。
+     * 只允许本帧第一次手部 pass 合成。</p>
+     */
+    private static boolean compositedThisFrame = false;
+
+    /** @return true 表示本次调用取得了合成资格（每帧只有第一次调用会返回 true） */
+    public static boolean claimCompositeSlot() {
+        if (compositedThisFrame) {
             return false;
         }
-        var stack = player.getMainHandItem();
-        if (stack == null || stack.isEmpty()) {
-            return false;
-        }
-        if (!(stack.getItem() instanceof IGun iGun)) {
-            return false;
-        }
-        Identifier scopeId = iGun.getAttachmentId(stack, AttachmentType.SCOPE);
-        if (scopeId.equals(DefaultAssets.EMPTY_ATTACHMENT_ID)) {
-            scopeId = iGun.getBuiltInAttachmentId(stack, AttachmentType.SCOPE);
-        }
-        return !DefaultAssets.isEmptyAttachmentId(scopeId);
+        compositedThisFrame = true;
+        return true;
+    }
+
+    /**
+     * Registers the off-screen mask pipeline through NeoForge's mod-bus API.
+     * （姊妹线走 Fabric 的渲染管线注册回调；本线一律在 {@code RegisterRenderPipelinesEvent} 登记。）
+     */
+    public static void registerPipeline(RegisterRenderPipelinesEvent event) {
+        event.registerPipeline(MASK_PIPELINE);
+    }
+
+    /**
+     * 本线 ScopeBodyRenderTypes / PolyMeshGpuRenderer 用的判据：掩码本帧真画成了，
+     * <b>且</b>那张掩码允许裁视模（{@link #isViewmodelClipMaskThisFrame()} 只看后者）。
+     */
+    public static boolean hasViewmodelClipMaskThisFrame() {
+        return maskDrawnThisFrame && viewmodelClipMaskThisFrame;
     }
 
     /**
@@ -378,14 +395,18 @@ public final class ScopeMaskRenderer {
         // 【诊断】上一版实测「预览全黑 + 日志一行都没有」，原因是几何一个都没登记，
         // isEmpty() 直接 return，于是连个说法都没有。静默失败最难查，
         // 所以这里补一条：开着调试却收不到任何目镜几何时，明确说出来（只说一次）。
-        // 仅在主手持有带瞄准镜的枪时触发 —— 否则（例如手持剑、无瞄准镜的枪、空手）
-        // 没有目镜几何是正常的，不应告警。
+        //
+        // 【2026-09-08 收窄】这条 WARN 原先在「手部 pass + 功能开着 + 清单为空」时就打，
+        // 而清单为空的常态是【玩家根本没拿装了瞄具的枪】——实机日志里它在进世界后
+        // 一秒、手里还是空的时候就出现了，玩家把它当成光影异常的线索。现在只在
+        // 主手确实装着瞄具、按理该收到目镜几何却一个都没有时才说话；空手/无镜是正常态，
+        // 不值得一行 WARN。
         if (activeHandPass && RenderConfig.SCOPE_MASK_ENABLE.get()
-                && ScopeMaskGeometry.isEmpty() && !loggedEmpty
-                && isMainHandGunWithScope()) {
+                && ScopeMaskGeometry.isEmpty() && !loggedEmpty && isHoldingGunWithScope()) {
             loggedEmpty = true;
-            GunMod.LOGGER.warn("[TACZ Scope] Mask enabled and scope-equipped gun in main hand, "
-                    + "but no ocular geometry was registered this frame. Ocular collection is broken.");
+            GunMod.LOGGER.warn("[TACZ Scope] Mask enabled and a scope is equipped, but no ocular geometry "
+                    + "was registered this frame. Either the scope is not being aimed, or ocular collection "
+                    + "is broken for this scope model.");
         }
         if (!activeHandPass) {
             // 世界渲染那次直接跳过，且【不清空】清单 ——
@@ -411,9 +432,6 @@ public final class ScopeMaskRenderer {
                 return;
             }
             drawMask(target);
-            // 【绘制时快照】在 finally 清空之前记下：executeSolid 之后才画的
-            // mesh 手部表只能靠这个快照知道「本帧画过允许裁视模的掩码」。
-            viewmodelClipMaskThisFrame = ScopeMaskGeometry.isViewmodelClipEnabled();
         } catch (Exception e) {
             failed = true;
             GunMod.LOGGER.error("[TACZ Scope] Failed to render ocular mask; mask disabled.", e);
@@ -427,19 +445,18 @@ public final class ScopeMaskRenderer {
     private static void drawMask(TextureTarget target) {
         MeshData mesh = buildMesh();
         if (mesh == null) {
-            // 没有可画的几何：仍然开一次 pass 把掩码清空。
-            // 否则上一帧的白色形状会残留在纹理里（target 不会自己变黑）。
-            clearOnly(target);
+            // An empty second hand pass must not erase a valid mask/lens from the first.
+            // If no pass succeeded this frame, clear the previous frame's texture instead.
+            if (!maskDrawnThisFrame) {
+                viewmodelClipMaskThisFrame = false;
+                clearOnly(target);
+            }
             return;
         }
         try (mesh) {
             MeshData.DrawState draw = mesh.drawState();
-            GpuBuffer vertexBuffer = null;
-            try {
-                vertexBuffer = RenderSystem.getDevice().createBuffer(
-                        () -> "tacz_scope_mask_vertices",
-                        GpuBuffer.USAGE_VERTEX,
-                        mesh.vertexBuffer());
+            {
+                GpuBuffer vertexBuffer = acquireVertexBuffer(mesh.vertexBuffer());
 
                 // 共享的四边形索引缓冲：把 QUADS 展开成三角形。
                 // 用 vanilla 现成的，不必自己生成索引。
@@ -489,26 +506,79 @@ public final class ScopeMaskRenderer {
                     // 我们的顶点/索引都是从头开始的单批，所以 firstIndex 与 baseVertex 都是 0。
                     pass.drawIndexed(draw.indexCount(), 1, 0, 0, 0);
                 }
+                // Bounds belong to this successful mask, not to a later empty hand pass.
+                // Compute while the geometry is still registered, before the finally clear.
+                maskBoundsValid = false;
+                computeMaskBounds();
                 // 走到这里 pass 已经关闭、绘制已提交 —— 掩码 target 里确实有东西了。
                 // 镜内画中画的合成阶段就等这一位。
                 maskDrawnThisFrame = true;
+                lensThisFrame = ScopeMaskGeometry.lens();
+                // 【必须在 renderAtPhaseBoundary 的 finally 清空几何之前记下】
+                // 这一位是 executeSolid 之后那些绘制期判据的唯一事实来源，
+                // 见 viewmodelClipMaskThisFrame 的类内说明。
+                viewmodelClipMaskThisFrame = ScopeMaskGeometry.isViewmodelClipEnabled();
                 if (!loggedSuccess) {
                     loggedSuccess = true;
-                    // 凸包 / 描摹 计数是判断「掩码到底是孔径填充还是只剩板条」的唯一线索：
-                    // 开光影后若 hull 恒为 0、traced 恒等于批次数，说明孔径填充没生效。
-                    GunMod.LOGGER.info("[TACZ Scope] Ocular mask drawn: {} indices from {} batches "
-                                    + "(hull-filled entries={}, traced-fallback entries={}).",
-                            draw.indexCount(), ScopeMaskGeometry.entries().size(),
-                            hullFilledEntries, tracedEntries);
-                }
-            } finally {
-                if (vertexBuffer != null) {
-                    // 每帧新建、每帧释放。这里不做缓冲池 —— 目镜几何量极小
-                    // （单个瞄具几个 cube），过早优化只会增加生命周期出错的机会。
-                    vertexBuffer.close();
+                    GunMod.LOGGER.info("[TACZ Scope] Ocular mask drawn: {} indices from {} batches.",
+                            draw.indexCount(), ScopeMaskGeometry.entries().size());
                 }
             }
         }
+    }
+
+    /** 复用的顶点缓冲；只在装不下时才重建。 */
+    @Nullable
+    private static GpuBuffer pooledVertexBuffer;
+    private static int pooledVertexCapacity;
+
+    /**
+     * 取一块装得下 {@code data} 的顶点缓冲，并把数据写进去。
+     *
+     * <h3>为什么改成复用（原来是每帧新建、每帧 close）</h3>
+     * 目镜几何确实很小（实测 144 个索引），但这段路径<b>每帧都跑</b>，
+     * 而且 Iris 下手部 pass 一帧有两次 —— 于是每帧要向驱动申请、又立刻归还
+     * 一到两块 GPU 缓冲。缓冲再小，申请/释放本身也是驱动侧的开销与碎片来源。
+     *
+     * <p>现在只在「现有的装不下」时才重建，稳态下每帧只剩一次
+     * {@code writeToBuffer}。容量只增不减：目镜几何的大小在一局里基本不变，
+     * 留着比反复缩容划算，而且省掉一类「刚缩完又要扩」的抖动。
+     *
+     * <p>不再需要 try/finally 关闭 —— 它的生命周期跟着本类走，
+     * 由 {@link #close()} 统一释放。
+     */
+    private static GpuBuffer acquireVertexBuffer(java.nio.ByteBuffer data) {
+        int needed = data.remaining();
+        if (pooledVertexBuffer == null || pooledVertexCapacity < needed) {
+            if (pooledVertexBuffer != null) {
+                pooledVertexBuffer.close();
+            }
+            pooledVertexBuffer = RenderSystem.getDevice().createBuffer(
+                    () -> "tacz_scope_mask_vertices",
+                    GpuBuffer.USAGE_VERTEX | GpuBuffer.USAGE_COPY_DST,
+                    data);
+            pooledVertexCapacity = needed;
+            return pooledVertexBuffer;
+        }
+        RenderSystem.getDevice().createCommandEncoder()
+                .writeToBuffer(pooledVertexBuffer.slice(0, needed), data);
+        return pooledVertexBuffer;
+    }
+
+    /**
+     * 释放本类持有的 GPU 资源。
+     *
+     * <p><b>目前没有调用方</b> —— 与 {@link ScopeMaskTarget}/{@link ScopePipTarget} 一样，
+     * 本模块还没接到任何生命周期回调。这不构成泄漏：这里只有<b>一块</b>缓冲，
+     * 复用且容量只增不减（目镜几何大小基本恒定），不会随时间增长。
+     * 留着这个方法是为了将来真接上退出/重载回调时有地方可调。
+     */
+    public static void close() {
+        if (pooledVertexBuffer != null) {
+            pooledVertexBuffer.close();
+            pooledVertexBuffer = null;
+        }
+        pooledVertexCapacity = 0;
     }
 
     /**
@@ -526,6 +596,26 @@ public final class ScopeMaskRenderer {
         return Mth.clamp(IClientPlayerGunOperator.fromLocalPlayer(player)
                 .getClientAimingProgress(Minecraft.getInstance().getDeltaTracker()
                         .getGameTimeDeltaPartialTick(false)), 0.0f, 1.0f);
+    }
+
+    /**
+     * 主手是否是一把装了瞄具（外挂或内置）的枪。只给上面那条「没收到目镜几何」的
+     * 一次性诊断做前置判定，避免空手/裸枪时误报。
+     */
+    private static boolean isHoldingGunWithScope() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null) {
+            return false;
+        }
+        ItemStack stack = player.getMainHandItem();
+        if (!(stack.getItem() instanceof IGun iGun)) {
+            return false;
+        }
+        Identifier scopeId = iGun.getAttachmentId(stack, AttachmentType.SCOPE);
+        if (DefaultAssets.isEmptyAttachmentId(scopeId)) {
+            scopeId = iGun.getBuiltInAttachmentId(stack, AttachmentType.SCOPE);
+        }
+        return !DefaultAssets.isEmptyAttachmentId(scopeId);
     }
 
     /** 没有几何时也要把 target 刷黑，否则会残留上一帧的形状。 */
@@ -546,14 +636,12 @@ public final class ScopeMaskRenderer {
      * @return 顶点网格；没有任何可画几何时返回 {@code null}
      */
     private static MeshData buildMesh() {
-        BufferBuilder builder = new BufferBuilder(SCRATCH, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION);
+        BufferBuilder builder = new BufferBuilder(SCRATCH, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_COLOR);
         boolean hullFill = RenderConfig.SCOPE_MASK_HULL_FILL.get();
         for (ScopeMaskGeometry.Entry entry : ScopeMaskGeometry.entries()) {
             if (hullFill && writeHullFill(builder, entry.pose(), entry.cubes())) {
-                hullFilledEntries++;
                 continue;
             }
-            tracedEntries++;
             for (BedrockCube cube : entry.cubes()) {
                 // 通过接口取面，【不做 instanceof 判断】。
                 //
@@ -564,6 +652,10 @@ public final class ScopeMaskRenderer {
                 writeCube(builder, entry.pose(), cube);
             }
         }
+        // Remove opaque physical rim coverage from the optical aperture. Otherwise
+        // the lens vignette is drawn underneath the subsequently restored inner rim.
+        for (var rim : ScopeMaskGeometry.rims())
+            for (var cube : rim.cubes()) writeCube(builder, rim.pose(), cube, 0xff000000);
         // 一个顶点都没写时 build() 返回 null，调用方据此走「只清空」分支。
         return builder.build();
     }
@@ -646,7 +738,7 @@ public final class ScopeMaskRenderer {
                             || Math.abs(slopeX) > SLOPE_SANITY_LIMIT || Math.abs(slopeY) > SLOPE_SANITY_LIMIT) {
                         continue;
                     }
-                    // 第三位存视深度：自适应离群剔除要用（见 applyOutlierTrim）。
+                    // 第三位存视深度：自适应离群剔除要用（见 ScopeHullFilter）。
                     pts.add(new float[]{slopeX, slopeY, depth});
                     depthSum += depth;
                     depthCount++;
@@ -657,7 +749,7 @@ public final class ScopeMaskRenderer {
             return false;
         }
         int beforeTrim = pts.size();
-        float[] centerAndRadii = applyOutlierTrim(pts);
+        float[] centerAndRadii = ScopeHullFilter.trim(pts);
         if (centerAndRadii != null && loggedHullStats()) {
             // 判读口径：kept 明显小于 total ⇒ 目镜节点下挂着不属于孔径的几何；
             // maxRadius/medianRadius 接近 1 ⇒ 剔除后剩下的就是孔径本身，凸包不会外扩。
@@ -728,91 +820,6 @@ public final class ScopeMaskRenderer {
     }
 
     /**
-     * 【自适应离群剔除】按<b>相对</b>判据丢掉不属于通光孔径的点。
-     *
-     * <h2>为什么必须有这一层</h2>
-     * 绝对阈值 {@link #SLOPE_SANITY_LIMIT} 是投影<b>相关</b>的：斜率 → NDC 要乘 P，
-     * 而 P 随 FOV 与开镜倍率变化。同一个阈值在腰射与 8 倍变焦下代表的实际屏幕范围
-     * 差好几倍，不可能用一个常数同时贴住姊妹仓 {@code NDC_SANITY_LIMIT = 2.0} 的语义。
-     * 这一层改用<b>相对</b>判据（相对中位数半径、相对中位数深度），与投影无关，
-     * 因此在任何 FOV / 倍率下尺度一致 —— 它才是「孔径有多大」这件事的稳态判据。
-     *
-     * <h2>为什么中位数而不是均值</h2>
-     * 均值会被离群点自己拖走（正是要剔除的东西），中位数不会。目镜玻璃占着绝大多数
-     * 顶点，它的中位数半径就是孔径本身；不属于孔径的零件（筒壁 / 压圈 / 挂到目镜
-     * 节点下的其它几何）必然落在数倍之外。稳健统计在这里是唯一正确的选择。
-     *
-     * @param pts 斜率空间点集，第三位是视深度；<b>就地</b>剔除
-     * @return {@code {centerX, centerY, medianRadius, maxRadius, medianDepth}}；
-     *         点数不足无法统计时返回 {@code null}（调用方保持原样）
-     */
-    private static float[] applyOutlierTrim(java.util.List<float[]> pts) {
-        int n = pts.size();
-        if (n < 3) {
-            return null;
-        }
-        float[] xs = new float[n];
-        float[] ys = new float[n];
-        float[] depths = new float[n];
-        for (int i = 0; i < n; i++) {
-            xs[i] = pts.get(i)[0];
-            ys[i] = pts.get(i)[1];
-            depths[i] = pts.get(i)[2];
-        }
-        float cx = median(xs.clone());
-        float cy = median(ys.clone());
-        float medianDepth = median(depths.clone());
-        float[] radii = new float[n];
-        for (int i = 0; i < n; i++) {
-            float dx = xs[i] - cx;
-            float dy = ys[i] - cy;
-            radii[i] = (float) Math.sqrt((double) dx * dx + (double) dy * dy);
-        }
-        float medianRadius = median(radii.clone());
-
-        float depthFloor = DEPTH_OUTLIER_FRACTION * medianDepth;
-        float radiusCeil = RADIUS_OUTLIER_FACTOR * medianRadius;
-        // 退化保护：所有点几乎重合时中位数半径≈0，此时任何相对判据都会把点剔光。
-        // 这种情况直接不按半径剔，交给凸包自己的「不足 3 点返回 false」兜底。
-        boolean trimByRadius = medianRadius > 1.0e-6f;
-        java.util.Iterator<float[]> it = pts.iterator();
-        while (it.hasNext()) {
-            float[] p = it.next();
-            if (p[2] < depthFloor) {
-                it.remove();
-                continue;
-            }
-            if (trimByRadius) {
-                float dx = p[0] - cx;
-                float dy = p[1] - cy;
-                if (Math.sqrt((double) dx * dx + (double) dy * dy) > radiusCeil) {
-                    it.remove();
-                }
-            }
-        }
-        float maxRadius = 0.0f;
-        for (float[] p : pts) {
-            float dx = p[0] - cx;
-            float dy = p[1] - cy;
-            float r = (float) Math.sqrt((double) dx * dx + (double) dy * dy);
-            maxRadius = Math.max(maxRadius, r);
-        }
-        return new float[]{cx, cy, medianRadius, maxRadius, medianDepth};
-    }
-
-    /** 中位数（会就地排序入参的副本，调用方负责 clone）。 */
-    private static float median(float[] values) {
-        if (values.length == 0) {
-            return 0.0f;
-        }
-        java.util.Arrays.sort(values);
-        int mid = values.length / 2;
-        return values.length % 2 == 1
-                ? values[mid]
-                : (values[mid - 1] + values[mid]) * 0.5f;
-    }
-
-    /**
      * 是否该打这一帧的凸包统计。
      *
      * <p>只在 {@code ScopeMaskDebug} 打开时打，且<b>每局只打一次</b> —— 这行日志是给
@@ -862,7 +869,55 @@ public final class ScopeMaskRenderer {
      * 而 NDC 只由斜率决定，所以任何 {@code d} 都投到同一个屏幕点。</p>
      */
     private static void emitSlopeVertex(BufferBuilder builder, float depth, float[] slope) {
-        builder.addVertex(slope[0] * depth, slope[1] * depth, -depth);
+        builder.addVertex(slope[0] * depth, slope[1] * depth, -depth).setColor(0xffffffff);
+    }
+
+    /**
+     * 算出本帧全部目镜几何在 NDC 里的包围盒。
+     *
+     * <p>它只用于额外的 PIP 硬件剪裁，不参与掩码凸包构造：后者保留本线的
+     * 投影无关斜率法和自适应离群剔除。这里取 CPU 侧 hudProjection；取不到时
+     * 不设包围盒，合成退回纯掩码约束。Iris 等改变手部投影时仍须实机验证对齐。</p>
+     */
+    private static void computeMaskBounds() {
+        if (ScopeMaskGeometry.isEmpty()) {
+            return;
+        }
+        Matrix4f proj = new Matrix4f();
+        try {
+            // 经 Object 中转：mixin 接口在编译期与 GameRenderer 没有继承关系，
+            // 直接转型 javac 会判 inconvertible types（运行期由 mixin 注入实现）。
+            var accessor = (com.tacz.guns.mixin.client.GameRendererProjectionAccessor)
+                    (Object) Minecraft.getInstance().gameRenderer;
+            accessor.tacz$getHudProjection().getMatrix(proj);
+        } catch (Exception e) {
+            return;
+        }
+        Vector4f tmp = new Vector4f();
+        for (ScopeMaskGeometry.Entry entry : ScopeMaskGeometry.entries()) {
+            for (BedrockCube cube : entry.cubes()) {
+                for (var polygon : cube.getPolygons()) {
+                    if (polygon == null) {
+                        continue;
+                    }
+                    for (var vertex : polygon.vertices) {
+                        tmp.set(vertex.pos.x() / 16.0F, vertex.pos.y() / 16.0F, vertex.pos.z() / 16.0F, 1.0F);
+                        tmp.mul(entry.pose());
+                        tmp.mul(proj);
+                        if (tmp.w <= 1.0e-6f) {
+                            continue;
+                        }
+                        float ndcX = tmp.x() / tmp.w;
+                        float ndcY = tmp.y() / tmp.w;
+                        if (!Float.isFinite(ndcX) || !Float.isFinite(ndcY)
+                                || Math.abs(ndcX) > NDC_SANITY_LIMIT || Math.abs(ndcY) > NDC_SANITY_LIMIT) {
+                            continue;
+                        }
+                        accumulateBounds(ndcX, ndcY);
+                    }
+                }
+            }
+        }
     }
 
     /**
@@ -873,6 +928,10 @@ public final class ScopeMaskRenderer {
      * 否则掩码会与画面错位 —— 那种偏差极难排查。
      */
     private static void writeCube(BufferBuilder builder, Matrix4f pose, BedrockCube cube) {
+        writeCube(builder, pose, cube, 0xffffffff);
+    }
+
+    private static void writeCube(BufferBuilder builder, Matrix4f pose, BedrockCube cube, int color) {
         for (var polygon : cube.getPolygons()) {
             if (polygon == null) {
                 continue;
@@ -883,7 +942,7 @@ public final class ScopeMaskRenderer {
                 float z = vertex.pos.z() / 16.0F;
                 Vector4f v = new Vector4f(x, y, z, 1.0F);
                 v.mul(pose);
-                builder.addVertex(v.x(), v.y(), v.z());
+                builder.addVertex(v.x(), v.y(), v.z()).setColor(color);
             }
         }
     }

@@ -3,14 +3,8 @@ package com.tacz.guns.crafting;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.tacz.guns.api.item.IAmmo;
-import com.tacz.guns.api.item.IAttachment;
-import com.tacz.guns.api.item.IGun;
-import com.tacz.guns.api.item.attachment.AttachmentType;
+import com.tacz.guns.GunMod;
 import com.tacz.guns.crafting.result.GunSmithTableResult;
-import com.tacz.guns.crafting.result.RawGunTableResult;
-import com.tacz.guns.resource.pojo.data.recipe.GunResult;
-
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
@@ -19,10 +13,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 
 /**
  * 26.1.2 codec for the legacy TACZ gun-smith recipe JSON.
@@ -36,69 +27,37 @@ public final class GunSmithTableSerializer {
             ).apply(instance, GunSmithTableIngredient::new)
     );
 
-    private static final Codec<Map<String, Identifier>> ATTACHMENTS_CODEC =
-            Codec.unboundedMap(Codec.STRING, Identifier.CODEC);
-
-    private static final Codec<Identifier> GROUP_CODEC = Codec.STRING.xmap(
-            RecipeCompat::parseGroup,
-            Identifier::toString
-    );
-
-    private record ResultSpec(String type,
-                              Identifier id,
-                              int count,
-                              int ammoCount,
-                              Optional<Identifier> group,
-                              Map<String, Identifier> attachments) {
-        private static final Codec<ResultSpec> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                Codec.STRING.fieldOf("type").forGetter(ResultSpec::type),
-                Identifier.CODEC.optionalFieldOf("id", Identifier.withDefaultNamespace("air")).forGetter(ResultSpec::id),
-                Codec.INT.optionalFieldOf("count", 1).forGetter(ResultSpec::count),
-                Codec.INT.optionalFieldOf("ammo_count", 0).forGetter(ResultSpec::ammoCount),
-                GROUP_CODEC.optionalFieldOf("group").forGetter(ResultSpec::group),
-                ATTACHMENTS_CODEC.optionalFieldOf("attachments", Map.of()).forGetter(ResultSpec::attachments)
-        ).apply(instance, ResultSpec::new));
-
-        GunSmithTableResult toResult() {
-            RawGunTableResult raw = new RawGunTableResult(type, id, Math.max(1, count));
-            if (GunSmithTableResult.GUN.equals(type)) {
-                EnumMap<AttachmentType, Identifier> parsedAttachments = new EnumMap<>(AttachmentType.class);
-                attachments.forEach((name, attachmentId) -> {
-                    try {
-                        parsedAttachments.put(AttachmentType.valueOf(name.toUpperCase(java.util.Locale.ROOT)), attachmentId);
-                    } catch (IllegalArgumentException ignored) {
-                    }
-                });
-                raw.setExtraData(new GunResult(ammoCount, parsedAttachments));
+    /** 编码方向：能解析就写解析后的 Ingredient，否则回写原文（不让一条坏材料炸掉整表编码）。 */
+    private static com.google.gson.JsonElement encodeIngredient(GunSmithTableIngredient ingredient) {
+        Ingredient resolved = ingredient.getIngredient();
+        if (resolved != null) {
+            var result = Ingredient.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, resolved).result();
+            if (result.isPresent()) {
+                return result.get();
             }
-            return new GunSmithTableResult(raw, group.orElse(null));
         }
-
-        static ResultSpec fromRecipe(GunSmithTableRecipe recipe) {
-            ItemStack stack = recipe.getResult().getResult();
-            String type = GunSmithTableResult.CUSTOM;
-            Identifier id = Identifier.withDefaultNamespace("air");
-            if (stack.getItem() instanceof IGun gun) {
-                type = GunSmithTableResult.GUN;
-                id = gun.getGunId(stack);
-            } else if (stack.getItem() instanceof IAmmo ammo) {
-                type = GunSmithTableResult.AMMO;
-                id = ammo.getAmmoId(stack);
-            } else if (stack.getItem() instanceof IAttachment attachment) {
-                type = GunSmithTableResult.ATTACHMENT;
-                id = attachment.getAttachmentId(stack);
-            }
-            return new ResultSpec(type, id, Math.max(1, stack.getCount()), 0,
-                    Optional.ofNullable(recipe.getResult().getGroup()), Map.of());
-        }
+        com.google.gson.JsonElement raw = ingredient.getRawItem();
+        return raw != null ? raw : com.google.gson.JsonNull.INSTANCE;
     }
+
+    // Use the same lazy parser as the workbench cache. Keep the original result spec for encoding;
+    // serializing an unresolved stack here would discard custom item components during registry loading.
+    private static final Codec<GunSmithTableResult> RESULT_CODEC = net.minecraft.util.ExtraCodecs.JSON.comapFlatMap(
+            element -> {
+                try {
+                    var result = com.tacz.guns.resource.CommonAssetsManager.GSON.fromJson(element, GunSmithTableResult.class);
+                    result.setSourceJson(element.getAsJsonObject());
+                    return com.mojang.serialization.DataResult.success(result);
+                } catch (RuntimeException e) {
+                    return com.mojang.serialization.DataResult.error(() -> "Invalid workbench result: " + e.getMessage());
+                }
+            }, GunSmithTableResult::encodeSpec);
 
     public static final MapCodec<GunSmithTableRecipe> CODEC = RecordCodecBuilder.mapCodec(instance ->
             instance.group(
-                    ResultSpec.CODEC.fieldOf("result").forGetter(ResultSpec::fromRecipe),
+                    RESULT_CODEC.fieldOf("result").forGetter(GunSmithTableRecipe::getResult),
                     INGREDIENT_CODEC.listOf().fieldOf("materials").forGetter(GunSmithTableRecipe::getInputs)
-            ).apply(instance, (result, materials) ->
-                    new GunSmithTableRecipe(result.id(), result.toResult(), materials))
+            ).apply(instance, (result, materials) -> new GunSmithTableRecipe(result.fallbackRecipeId(), result, materials))
     );
 
     public static final StreamCodec<RegistryFriendlyByteBuf, GunSmithTableRecipe> STREAM_CODEC =
@@ -123,15 +82,42 @@ public final class GunSmithTableSerializer {
                     // RecipeContentPayload. Results loaded from a gun pack are intentionally
                     // lazy, so resolve them at this post-reload network boundary rather than
                     // serializing ItemStack.EMPTY into the client recipe content.
-                    recipe.init();
-                    buffer.writeIdentifier(recipe.getId());
-                    buffer.writeInt(recipe.getInputs().size());
+                    //
+                    // 【多枪包进档断连修复（同步自姊妹仓 c7160480）】本 payload 逐条调用本
+                    // encode：任何一条材料延迟解析失败（getIngredient() == null）或空标签
+                    // （items() 为空）都会让 Ingredient 编码抛异常，NeoForge 把它包成
+                    // EncoderException 直接踢出进档玩家。因此只编码已解析且非空的材料，
+                    // 并对 id/result/group 做非空兜底 —— 宁可少显示一个材料格，也不能
+                    // 让整包断连。
+                    try {
+                        recipe.init();
+                    } catch (RuntimeException e) {
+                        GunMod.LOGGER.warn("Failed to init gun smith table recipe result {} for recipe sync, encoding empty result", recipe.getId(), e);
+                    }
+                    Identifier recipeId = recipe.getId() != null
+                            ? recipe.getId()
+                            : Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "empty");
+                    buffer.writeIdentifier(recipeId);
+                    List<GunSmithTableIngredient> validInputs = new ArrayList<>(recipe.getInputs().size());
                     for (GunSmithTableIngredient ingredient : recipe.getInputs()) {
-                        Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, ingredient.getIngredientOrThrow());
+                        Ingredient resolved = ingredient.getIngredient();
+                        if (resolved != null && !resolved.isEmpty() && resolved.items().findAny().isPresent()) {
+                            validInputs.add(ingredient);
+                        }
+                    }
+                    buffer.writeInt(validInputs.size());
+                    for (GunSmithTableIngredient ingredient : validInputs) {
+                        Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, ingredient.getIngredient());
                         buffer.writeInt(ingredient.getCount());
                     }
-                    ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, recipe.getResult().getResult());
-                    buffer.writeIdentifier(recipe.getResult().getGroup());
+                    ItemStack resultStack = recipe.getResult() != null && recipe.getResult().getResult() != null
+                            ? recipe.getResult().getResult()
+                            : ItemStack.EMPTY;
+                    ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, resultStack);
+                    Identifier group = recipe.getResult() != null && recipe.getResult().getGroup() != null
+                            ? recipe.getResult().getGroup()
+                            : Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "empty");
+                    buffer.writeIdentifier(group);
                 }
             };
 

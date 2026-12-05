@@ -131,13 +131,22 @@ public final class ScopeTextSubmitter {
         for (Map.Entry<GpuTextureView, List<TextRenderable>> entry : byPage.entrySet()) {
             Identifier page = pageId(entry.getKey());
             List<TextRenderable> renderables = entry.getValue();
-            // finalOverlay = true 时换用「不交给 Iris」的管线副本，见
-            // ScopeTextRenderTypes#finalText —— 字形与裁剪完全一致，只是由我们的
-            // 着色器执行（光影下最后覆盖那一遍用）。
-            collector.submitCustomGeometry(new PoseStack(),
-                    finalOverlay ? ScopeTextRenderTypes.finalText(page) : ScopeTextRenderTypes.clippedText(page),
-                    (entryPose, consumer) ->
-                            renderables.forEach(r -> r.render(pose, consumer, packedLight, false)));
+            PoseStack identity = new PoseStack();
+            // 1.2.0：光影 + PIP 合成路径下，文字排进 ScopeFinalOverlayState，等合成之后
+            // 用「不交给 Iris」的管线副本重画（姊妹线 ScopeTextSubmitter#submit 的同一分支）。
+            if (ScopePipRenderer.wantsIrisComposite()) {
+                ScopeFinalOverlayState.queueText(out -> out.submitCustomGeometry(identity, ScopeTextRenderTypes.finalText(page),
+                        (entryPose, consumer) ->
+                                renderables.forEach(r -> r.render(pose, consumer, packedLight, false))));
+            } else {
+                // finalOverlay = true 时换用「不交给 Iris」的管线副本，见
+                // ScopeTextRenderTypes#finalText —— 字形与裁剪完全一致，只是由我们的
+                // 着色器执行（光影下最后覆盖那一遍用）。
+                collector.submitCustomGeometry(identity,
+                        finalOverlay ? ScopeTextRenderTypes.finalText(page) : ScopeTextRenderTypes.clippedText(page),
+                        (entryPose, consumer) ->
+                                renderables.forEach(r -> r.render(pose, consumer, packedLight, false)));
+            }
         }
         return true;
     }

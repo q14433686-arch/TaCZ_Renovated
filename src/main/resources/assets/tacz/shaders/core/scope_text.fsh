@@ -67,11 +67,13 @@ void main() {
         discard;
     }
 
-#ifdef IS_SEE_THROUGH
-    fragColor = color * ColorModulator;
-#elif defined(IS_GUI)
+    #ifdef OIT_ALPHA_ONLY
+    executeAlphaOnlyPhase(gl_FragCoord.z, color.a);
+    #else
+#ifdef SCOPE_FINAL
     fragColor = color;
 #else
-    fragColor = apply_fog(color, sphericalVertexDistance, cylindricalVertexDistance, FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd, FogColor);
+    fragColor = calculateFinalColor(color);
 #endif
+    #endif
 }

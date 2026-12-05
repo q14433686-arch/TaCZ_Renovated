@@ -53,6 +53,11 @@ public class StatueBlock extends BaseEntityBlock {
 
     @Nullable
     @Override
+    protected BlockState rotate(BlockState state, net.minecraft.world.level.block.Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
         return state.getValue(HALF).equals(DoubleBlockHalf.LOWER) && level.isClientSide() ? createTickerHelper(blockEntityType, ModBlocks.STATUE_BE.get(), StatueBlockEntity::clientTick) : null;
     }
@@ -157,7 +162,8 @@ public class StatueBlock extends BaseEntityBlock {
         return state;
     }
 
-    // The gun is dropped by StatueBlockEntity.preRemoveSideEffects when the root is removed.
+    // 26.3 has no Block#onRemove; the held gun is dropped by
+    // StatueBlockEntity#preRemoveSideEffects before the block entity is removed.
 
     @Override
     protected RenderShape getRenderShape(BlockState state) {

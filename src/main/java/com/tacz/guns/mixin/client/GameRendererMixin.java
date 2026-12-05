@@ -8,9 +8,11 @@ import com.tacz.guns.api.client.event.RenderItemInHandBobEvent;
 import com.tacz.guns.api.client.event.RenderLevelBobEvent;
 import com.tacz.guns.client.render.scope.ScopeMaskRenderer;
 import com.tacz.guns.client.render.scope.ScopePipRenderer;
-import com.tacz.guns.client.render.scope.ScopeFinalRingOverlay;
+import com.tacz.guns.client.render.scope.ScopeFinalOverlayState;
+import com.tacz.guns.client.render.scope.ScopePipResourceProbe;
 import com.tacz.guns.client.render.scope.ScopePipTrace;
 import com.tacz.guns.client.renderer.other.GunHurtBobTweak;
+import com.tacz.guns.compat.iris.IrisCompat;
 import com.tacz.guns.compat.shader.ShaderCompat;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -105,6 +107,17 @@ public abstract class GameRendererMixin {
         }
     }
 
+    // Keep the death roll and direction rotations vanilla. Only scale the hurt-tilt rotation.
+    @org.spongepowered.asm.mixin.injection.ModifyArg(method = "bobHurt", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;rotateDegrees(Lcom/mojang/math/Axis;F)V", ordinal = 2), index = 1)
+    private float tacz$heldGunHurtTilt(float angle) {
+        if (minecraft.options.getCameraType().isFirstPerson()
+                && minecraft.getCameraEntity() instanceof LocalPlayer player && !player.isDeadOrDying()
+                && player.getMainHandItem().getItem() instanceof com.tacz.guns.api.item.gun.AbstractGunItem) {
+            return GunHurtBobTweak.heldGunTilt(angle, player.getHurtDir(), com.tacz.guns.config.client.RenderConfig.GUN_HURT_BOB_MULTIPLIER.get());
+        }
+        return angle;
+    }
+
     @Inject(method = "bobView", at = @At("HEAD"), cancellable = true)
     private void tacz$bobView(CameraRenderState cameraState, PoseStack poseStack, CallbackInfo ci) {
         if (this.tacz$isItemInHandBobPass()) {
@@ -149,12 +162,12 @@ public abstract class GameRendererMixin {
         // 【光影路径】无光影时这一句立即返回（合成仍在阶段边界完成，
         // 那里才能让准星盖在 PIP 之上）。
         ScopePipRenderer.compositeAfterLevelUnderShaders();
-        // 【遮光环最终覆盖】光影下上面那次合成画在手持【之后】
+        // 【光影后置覆盖】光影下上面那次合成画在手持【之后】
         // （Iris 把整个手部 pass 搬进了 LevelRenderer#render），会把刚画好的
         // 物理目镜框整片盖掉 —— 孔径里那一圈变成放大的世界，对着光就是
-        // 「遮光环半透明」。这里把排队中的目镜框重画到合成之上。
-        // 无排队时立即返回，开销就是一次判空。
-        ScopeFinalRingOverlay.flush();
+        // 「遮光环半透明」。1.2.0 的 ScopeFinalOverlayState 在这里把帧内排队的
+        // 目镜框 / 准星 / 文字快照重画到合成之上。无排队时立即返回。
+        ScopeFinalOverlayState.renderAfterLevelComposite();
     }
 
     /**
@@ -219,8 +232,11 @@ public abstract class GameRendererMixin {
      */
     @Inject(method = "extract", at = @At("HEAD"))
     private void tacz$beginScopeFrame(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo ci) {
-        ScopePipRenderer.beginFrame();
+        IrisCompat.beginFrame();
         ScopeMaskRenderer.beginFrame();
+        ScopePipRenderer.beginFrame();
+        // 1.2.0 诊断探针（默认关闭）的帧计数。
+        ScopePipResourceProbe.beginFrame();
         // poly_mesh GPU 绘制表：与掩码同点归零，一帧内单调累积、手部 pass 消费。
         PolyMeshGpuRenderer.beginFrame();
         // 瞄具那套 Iris 管线在这里预热：extract 在世界渲染之前，不在任何 render pass 内，

@@ -1,6 +1,5 @@
 package com.tacz.guns.client.animation.screen;
 
-import com.tacz.guns.util.time.ClientGunTime;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import com.tacz.guns.api.item.attachment.AttachmentType;
 import com.tacz.guns.client.gui.GunRefitScreen;
@@ -8,6 +7,7 @@ import net.minecraft.client.Minecraft;
 
 import javax.annotation.Nonnull;
 import java.util.Objects;
+import com.tacz.guns.util.time.GunTime;
 
 public class RefitTransform {
     // 以下参数、变量用于改装窗口动画插值
@@ -21,7 +21,7 @@ public class RefitTransform {
 
     public static void init() {
         refitScreenTransformProgress = 1;
-        refitScreenTransformTimestamp = ClientGunTime.nowMillis();
+        refitScreenTransformTimestamp = GunTime.nowMillis();
         oldTransformType = AttachmentType.NONE;
         currentTransformType = AttachmentType.NONE;
     }
@@ -51,36 +51,36 @@ public class RefitTransform {
         oldTransformType = currentTransformType;
         currentTransformType = attachmentType;
         refitScreenTransformProgress = 0;
-        refitScreenTransformTimestamp = ClientGunTime.nowMillis();
+        refitScreenTransformTimestamp = GunTime.nowMillis();
         return true;
     }
 
     public static void tickInterpolation(RenderFrameEvent event) {
         // tick opening progress
         if (refitScreenOpeningTimestamp == -1) {
-            refitScreenOpeningTimestamp = ClientGunTime.nowMillis();
+            refitScreenOpeningTimestamp = GunTime.nowMillis();
         }
         if (Minecraft.getInstance().gui.screen() instanceof GunRefitScreen) {
-            refitScreenOpeningProgress += (ClientGunTime.nowMillis() - refitScreenOpeningTimestamp) / (REFIT_SCREEN_TRANSFORM_TIMES * 1000);
+            refitScreenOpeningProgress += (GunTime.nowMillis() - refitScreenOpeningTimestamp) / (REFIT_SCREEN_TRANSFORM_TIMES * 1000);
             if (refitScreenOpeningProgress > 1) {
                 refitScreenOpeningProgress = 1;
             }
         } else {
-            refitScreenOpeningProgress -= (ClientGunTime.nowMillis() - refitScreenOpeningTimestamp) / (REFIT_SCREEN_TRANSFORM_TIMES * 1000);
+            refitScreenOpeningProgress -= (GunTime.nowMillis() - refitScreenOpeningTimestamp) / (REFIT_SCREEN_TRANSFORM_TIMES * 1000);
             if (refitScreenOpeningProgress < 0) {
                 refitScreenOpeningProgress = 0;
             }
         }
-        refitScreenOpeningTimestamp = ClientGunTime.nowMillis();
+        refitScreenOpeningTimestamp = GunTime.nowMillis();
         // tick transform progress
         if (refitScreenTransformTimestamp == -1) {
-            refitScreenTransformTimestamp = ClientGunTime.nowMillis();
+            refitScreenTransformTimestamp = GunTime.nowMillis();
         }
-        refitScreenTransformProgress += (ClientGunTime.nowMillis() - refitScreenTransformTimestamp) / (REFIT_SCREEN_TRANSFORM_TIMES * 1000);
+        refitScreenTransformProgress += (GunTime.nowMillis() - refitScreenTransformTimestamp) / (REFIT_SCREEN_TRANSFORM_TIMES * 1000);
         if (refitScreenTransformProgress > 1) {
             refitScreenTransformProgress = 1;
         }
-        refitScreenTransformTimestamp = ClientGunTime.nowMillis();
+        refitScreenTransformTimestamp = GunTime.nowMillis();
     }
 
     public static void resetTimestamps() {

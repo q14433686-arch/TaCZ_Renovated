@@ -48,8 +48,6 @@ public class GunPreviewRenderer extends PictureInPictureRenderer<GunPreviewRende
 
     @Override
     protected void renderToTexture(GunPreviewRenderState state, PoseStack poseStack, SubmitNodeCollector collector) {
-        // 1.2 用精确的 GUI 作用域取代了 500ms 时间戳窗口：PIP 的绘制发生在
-        // Screen#render 之后，所以必须在这里自行开/关作用域，异常路径也要关。
         RenderDistance.beginScreenItemDraw();
         try {
             Minecraft.getInstance().gameRenderer.lighting().setupFor(Lighting.Entry.ITEMS_3D);

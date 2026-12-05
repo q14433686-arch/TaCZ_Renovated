@@ -16,18 +16,6 @@ public class MeleeKey {
             GLFW.GLFW_KEY_V,
             TaCZKeyCategory.TACZ);
 
-    public static void onMeleeKeyPress(InputEvent.Key event) {
-        if (isInGame() && event.getAction() == GLFW.GLFW_PRESS && MELEE_KEY.matches(new net.minecraft.client.input.KeyEvent(event.getKey(), event.getScanCode(), event.getModifiers()))) {
-            doMeleeLogic();
-        }
-    }
-
-    public static void onMeleeMousePress(InputEvent.MouseButton.Post event) {
-        if (isInGame() && event.getAction() == GLFW.GLFW_PRESS && MELEE_KEY.matchesMouse(new net.minecraft.client.input.MouseButtonEvent(0.0, 0.0, new net.minecraft.client.input.MouseButtonInfo(event.getButton(), event.getModifiers())))) {
-            doMeleeLogic();
-        }
-    }
-
     public static boolean onMeleeControllerPress(boolean isPress) {
         if (isInGame() && isPress) {
             LocalPlayer player = Minecraft.getInstance().player;
@@ -43,7 +31,7 @@ public class MeleeKey {
         return false;
     }
 
-    private static void doMeleeLogic() {
+    static void doMeleeLogic() {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null || player.isSpectator()) {
             return;

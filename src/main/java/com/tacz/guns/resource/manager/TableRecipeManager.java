@@ -25,8 +25,13 @@ public class TableRecipeManager extends CommonDataManager<TableRecipe> {
     private static final String LEGACY_RECIPE_DIRECTORY = "recipes";
     private static final FileToIdConverter LEGACY_CONVERTER = FileToIdConverter.json(LEGACY_RECIPE_DIRECTORY);
 
-    public TableRecipeManager() {
+    private final java.util.function.Predicate<Identifier> registryAllows;
+
+    public TableRecipeManager(java.util.function.Predicate<Identifier> registryAllows) {
+        // 目录与原版数据包配方一致（data/<ns>/recipe），这是上游的既定布局，不能改。
+        // 旧枪包的 data/<ns>/recipes（复数）由下面的 prepare() 覆写额外扫描。
         super(DataType.RECIPES, TableRecipe.class, CommonAssetsManager.GSON, "recipe", "TableRecipeLoader");
+        this.registryAllows = registryAllows;
     }
 
     @NotNull
@@ -56,7 +61,7 @@ public class TableRecipeManager extends CommonDataManager<TableRecipe> {
         TableRecipe recipe = super.parseJson(element);
         String error = TableRecipe.validationError(recipe);
         if (error != null) {
-            // JsonDataManager logs the ID and rejects the entire recipe.
+            // JsonDataManager logs the resource ID and rejects the complete recipe.
             throw new JsonParseException(error);
         }
         return recipe;
@@ -67,7 +72,10 @@ public class TableRecipeManager extends CommonDataManager<TableRecipe> {
         Map<Identifier, JsonElement> ours = new LinkedHashMap<>();
         int vanillaLegacy = 0;
         for (Map.Entry<Identifier, JsonElement> entry : pObject.entrySet()) {
-            if (isGunSmithTableRecipe(entry.getValue())) {
+            // The 26.3 dynamic recipe registry already evaluated Fabric's conditions against this
+            // reload's registries/tags. Never resurrect a disabled recipe in our menu/network cache.
+            if (isGunSmithTableRecipe(entry.getValue()) && (!entry.getValue().getAsJsonObject().has("fabric:load_conditions")
+                    || registryAllows.test(entry.getKey()))) {
                 ours.put(entry.getKey(), entry.getValue());
             } else if (RecipeCompat.isVanillaCraftingRecipe(entry.getValue())) {
                 vanillaLegacy++;
@@ -82,8 +90,8 @@ public class TableRecipeManager extends CommonDataManager<TableRecipe> {
                 ours.size(), vanillaLegacy);
         super.apply(ours, pResourceManager, pProfiler);
 
-        // CommonDataManager caches the original JSON even when parsing failed. Only sync
-        // recipes accepted into the server's authoritative dataMap, including to old clients.
+        // CommonDataManager caches source JSON even when parsing failed. Sync only recipes
+        // present in the validated server data map, including to older clients.
         Map<Identifier, String> validNetworkCache = new LinkedHashMap<>();
         networkCache.forEach((id, json) -> {
             if (dataMap.containsKey(id)) {

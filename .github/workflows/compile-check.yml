@@ -39,6 +39,25 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Capture target platform API evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+          BUILD_COMMIT: ${{ github.sha }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          ./gradlew writePortClasspath --no-configuration-cache --console=plain --no-daemon
+          javap -classpath "$(cat build-reports/port-classpath.txt)" -public -s \
+            com.mojang.blaze3d.pipeline.DepthStencilState com.mojang.blaze3d.pipeline.BlendFunction \
+            com.mojang.blaze3d.systems.RenderPass net.minecraft.client.KeyMapping \
+            net.minecraft.client.renderer.rendertype.PreparedRenderType \
+            net.minecraft.client.renderer.feature.FeatureRenderDispatcher\$PreparedFrame \
+            net.minecraft.client.renderer.LevelRenderer net.minecraft.client.renderer.GameRenderer \
+            > build-reports/port-api-262.log 2>&1
+          if [[ "${{ github.event_name }}" == push && "$BRANCH" == arena/* ]]; then
+            bash scripts/publish_ci_log.sh build-reports/port-api-262.log evidence target-api
+          fi
+
       - name: compileJava
         id: compile_java
         env:

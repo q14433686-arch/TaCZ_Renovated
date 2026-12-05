@@ -15,14 +15,13 @@ import com.tacz.guns.client.resource.index.ClientBlockIndex;
 import com.tacz.guns.client.resource.index.ClientGunIndex;
 import com.tacz.guns.resource.modifier.AttachmentPropertyManager;
 import com.tacz.guns.resource.pojo.AmmoIndexPOJO;
-import com.tacz.guns.resource.pojo.AttachmentVariantIndexPOJO;
 import com.tacz.guns.resource.pojo.AttachmentIndexPOJO;
 import com.tacz.guns.resource.pojo.BlockIndexPOJO;
 import com.tacz.guns.resource.pojo.GunIndexPOJO;
-import com.tacz.guns.resource.pojo.SlotAdapterIndexPOJO;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Map;
@@ -36,20 +35,26 @@ public class ClientIndexManager {
     public static final Map<Identifier, ClientGunIndex> GUN_INDEX = Maps.newHashMap();
     public static final Map<Identifier, ClientAmmoIndex> AMMO_INDEX = Maps.newHashMap();
     public static final Map<Identifier, ClientAttachmentIndex> ATTACHMENT_INDEX = Maps.newHashMap();
-    public static final Map<Identifier, ClientBlockIndex> BLOCK_INDEX = Maps.newHashMap();
-    /** Extended 1.2 options; empty unless a negotiated v2 sync populated the common indexes. */
     public static final Map<Identifier, ClientAttachmentVariantIndex> ATTACHMENT_VARIANT_INDEX = Maps.newHashMap();
     public static final Map<Identifier, ClientSlotAdapterIndex> SLOT_ADAPTER_INDEX = Maps.newHashMap();
+    public static final Map<Identifier, ClientBlockIndex> BLOCK_INDEX = Maps.newHashMap();
+
+    // Workers check this token, never the render-thread HashMaps. Stale completions cannot be selected.
+    private static volatile long revision;
+    static long revision() { return revision; }
 
     public static void clear() {
+        com.tacz.guns.client.model.papi.RangefinderReadout.clear();
+        GUN_DISPLAY.values().forEach(GunDisplayInstance::retireModels);
+        ++revision;
         GUN_DISPLAY.clear();
+        WARNED_MISSING_GUN_DISPLAYS.clear();
         GUN_INDEX.clear();
         AMMO_INDEX.clear();
         ATTACHMENT_INDEX.clear();
-        BLOCK_INDEX.clear();
         ATTACHMENT_VARIANT_INDEX.clear();
         SLOT_ADAPTER_INDEX.clear();
-        WARNED_MISSING_GUN_DISPLAYS.clear();
+        BLOCK_INDEX.clear();
     }
 
     public static void reload() {
@@ -59,10 +64,19 @@ public class ClientIndexManager {
         loadAmmoIndex();
         loadAttachmentIndex();
         loadBlockIndex();
-        loadRefitOptionIndexes();
-        GunMod.LOGGER.info("WP④ client gun pack loaded: displays={} guns={} ammo={} attachments={} blocks={} variants={} adapters={} recipes={}",
+        TimelessAPI.getAllCommonAttachmentVariantIndex().forEach(entry -> {
+            try { ATTACHMENT_VARIANT_INDEX.put(entry.getKey(), new ClientAttachmentVariantIndex(entry.getValue().getPojo())); }
+            catch (IllegalArgumentException e) { GunMod.LOGGER.warn("Invalid variant display for {}", entry.getKey(), e); }
+        });
+        TimelessAPI.getAllCommonSlotAdapterIndex().forEach(entry -> {
+            try { SLOT_ADAPTER_INDEX.put(entry.getKey(), new ClientSlotAdapterIndex(entry.getValue().getPojo())); }
+            catch (IllegalArgumentException e) { GunMod.LOGGER.warn("Invalid slot adapter display for {}", entry.getKey(), e); }
+        });
+        // The vanilla cache key only knows permissions, feature flags and registries, not gun packs.
+        // Invalidate on the game thread; the open (or next) creative screen rebuilds all tabs and both search trees.
+        CreativeModeTabs.CACHED_PARAMETERS = null;
+        GunMod.LOGGER.info("WP④ client gun pack loaded: displays={} guns={} ammo={} attachments={} blocks={} recipes={}",
                 GUN_DISPLAY.size(), GUN_INDEX.size(), AMMO_INDEX.size(), ATTACHMENT_INDEX.size(), BLOCK_INDEX.size(),
-                ATTACHMENT_VARIANT_INDEX.size(), SLOT_ADAPTER_INDEX.size(),
                 com.tacz.guns.resource.CommonAssetsManager.get().getAllTableRecipes().size());
         warmUpInventoryModels();
 
@@ -101,13 +115,12 @@ public class ClientIndexManager {
     }
 
     public static GunDisplayInstance getOrCreateGunDisplay(Identifier displayId) {
-        if (displayId == null) return null;
         GunDisplayInstance instance = GUN_DISPLAY.get(displayId);
         if (instance != null) {
             return instance;
         }
         if (WARNED_MISSING_GUN_DISPLAYS.add(displayId)) {
-            GunMod.LOGGER.warn("Gun display {} is unavailable (assets/{}/display/guns/{}.json)",
+            GunMod.LOGGER.warn("Gun display {} is missing; expected assets/{}/display/guns/{}.json",
                     displayId, displayId.getNamespace(), displayId.getPath());
         }
         return null;
@@ -145,32 +158,6 @@ public class ClientIndexManager {
                 BLOCK_INDEX.put(id, ClientBlockIndex.getInstance(pojo));
             } catch (IllegalArgumentException exception) {
                 GunMod.LOGGER.warn("{} index file read fail!", id, exception);
-            }
-        });
-    }
-
-    /**
-     * Builds the client-side variant/adapter options. Both are strictly optional: a v1 server
-     * simply yields empty maps, and one malformed option is logged and skipped rather than
-     * aborting the whole reload.
-     */
-    public static void loadRefitOptionIndexes() {
-        TimelessAPI.getAllCommonAttachmentVariantIndex().forEach(index -> {
-            Identifier id = index.getKey();
-            AttachmentVariantIndexPOJO pojo = index.getValue().getPojo();
-            try {
-                ATTACHMENT_VARIANT_INDEX.put(id, new ClientAttachmentVariantIndex(pojo));
-            } catch (IllegalArgumentException exception) {
-                GunMod.LOGGER.warn("{} attachment variant index file read fail!", id, exception);
-            }
-        });
-        TimelessAPI.getAllCommonSlotAdapterIndex().forEach(index -> {
-            Identifier id = index.getKey();
-            SlotAdapterIndexPOJO pojo = index.getValue().getPojo();
-            try {
-                SLOT_ADAPTER_INDEX.put(id, new ClientSlotAdapterIndex(pojo));
-            } catch (IllegalArgumentException exception) {
-                GunMod.LOGGER.warn("{} slot adapter index file read fail!", id, exception);
             }
         });
     }
@@ -254,7 +241,6 @@ public class ClientIndexManager {
         IAttachment attachment = IAttachment.getIAttachmentOrNull(stack);
         if (attachment != null) {
             TimelessAPI.getClientAttachmentIndex(attachment.getAttachmentId(stack)).ifPresent(ClientAttachmentIndex::warmUp);
-            // The selected variant replaces the base model, so it must be ready before first use.
             TimelessAPI.getClientAttachmentVariantIndex(stack).ifPresent(ClientAttachmentVariantIndex::warmUp);
             return;
         }

@@ -1,0 +1,1 @@
+package com.tacz.guns.client.render; import net.minecraft.resources.Identifier; import net.minecraft.client.renderer.rendertype.RenderType; public class FlashMaterials { public static RenderType surface(){return new RenderType();} public static RenderType surface(Identifier a){return new RenderType();} }

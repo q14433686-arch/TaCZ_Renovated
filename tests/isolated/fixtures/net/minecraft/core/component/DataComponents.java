@@ -1,0 +1,1 @@
+package net.minecraft.core.component; import net.minecraft.network.chat.Component; public class DataComponents { public static final DataComponentType<Component> CUSTOM_NAME=new DataComponentType<>(); }

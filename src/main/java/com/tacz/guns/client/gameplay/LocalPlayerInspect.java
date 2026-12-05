@@ -43,7 +43,7 @@ public class LocalPlayerInspect {
             Bolt boltType = gunData.getBolt();
             boolean noAmmo;
             if (boltType == Bolt.OPEN_BOLT) {
-                noAmmo = ClientAmmoCount.magazine(player, mainHandItem, iGun) <= 0;
+                noAmmo = iGun.getCurrentAmmoCount(mainHandItem) <= 0;
             } else {
                 noAmmo = !iGun.hasBulletInBarrel(mainHandItem);
             }

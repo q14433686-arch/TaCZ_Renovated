@@ -19,7 +19,7 @@ public class GunHeatData {
     @SerializedName("over_heat_time")
     private long overHeatTime = 3000L; //ms
 
-    /** Heat removed per inventory tick when the gun is not in the player's main hand. */
+    /** Heat removed per inventory tick, without cooling delays. Zero disables it. */
     @SerializedName("inventory_cooling_per_tick")
     private float inventoryCoolingPerTick = 0f;
 

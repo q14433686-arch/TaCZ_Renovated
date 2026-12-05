@@ -1,0 +1,1 @@
+package net.minecraft.core.particles; public class ParticleTypes { public static final Object EXPLOSION=new Object(),EXPLOSION_EMITTER=new Object(),FLASH=new Object(); public record Effect(Object type){public Object getType(){return type;}} }

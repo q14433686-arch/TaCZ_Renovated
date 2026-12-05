@@ -12,6 +12,13 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
 GUNPACK = "assets/tacz/custom/tacz_default_gun/"
+GENERATED = "com/tacz/guns/client/particle/bedrock/molang/generated/"
+LICENSES = (
+    "MaydayAnimationEngine-MIT.txt",
+    "SimpleBedrockModel-LGPL-3.0.txt",
+    "SimpleBedrockModel.NOTICE.md",
+    "fabric-loader-APACHE-2.0.txt",
+)
 LOCAL_LIBS = {
     "org.luaj.vm2": ("libs/luaj-jse-3.0.1.jar", "org/luaj/vm2/LuaError.class"),
     "org.apache.commons.math3": ("libs/commons-math3-3.6.1.jar", "org/apache/commons/math3/util/FastMath.class"),
@@ -69,7 +76,7 @@ def audit(jar: Path, root: Path = ROOT) -> None:
         require(metadata.get("license") == props["mod_license"], "wrong packaged license metadata")
         dependencies = metadata.get("dependencies", {}).get(props["mod_id"], [])
         for mod_id, version in (("minecraft", props["minecraft_version_range"]),
-                                ("neoforge", f"[{props['neo_version']},)")):
+                                ("neoforge", (props["neo_version_range"] if "neo_version_range" in props else f"[{props['neo_version']},)"))):
             require(any(dep.get("modId") == mod_id and dep.get("type") == "required"
                         and dep.get("versionRange") == version for dep in dependencies),
                     f"missing required {mod_id} version range {version}")
@@ -94,10 +101,14 @@ def audit(jar: Path, root: Path = ROOT) -> None:
             if plugin:
                 plugin_path = plugin.replace(".", "/") + ".class"
                 require(plugin_path in files, f"missing mixin plugin: {plugin_path}")
-        for path in ("META-INF/accesstransformer.cfg",):
+        for path in ("META-INF/accesstransformer.cfg", "assets/minecraft/atlases/gui.json"):
             require(read_entry(archive, path) == (resources / path).read_bytes(), f"missing or changed resource: {path}")
         require("com/tacz/guns/GunMod.class" in files, "missing mod entry class")
-        print(f"mixin configs: {len(mixins)}; compiled mixin entries: {mixin_classes}; AT verified")
+        require("com/tacz/guns/client/particle/bedrock/molang/runtime/MolangCompiler.class" in files,
+                "missing Molang compiler")
+        require(not any(name.startswith(GENERATED) and name.endswith(".class") for name in files),
+                "generated Molang package contains static classes and would be protected by FML")
+        print(f"mixin configs: {len(mixins)}; compiled mixin entries: {mixin_classes}; AT, atlas and reserved package verified")
 
         source_dir = resources / GUNPACK
         source_files = {GUNPACK + path.relative_to(source_dir).as_posix(): path
@@ -111,13 +122,16 @@ def audit(jar: Path, root: Path = ROOT) -> None:
             require(read_entry(archive, name) == path.read_bytes(), f"gunpack bytes differ: {name}")
         print(f"default gunpack: {len(source_files)} files match checkout byte-for-byte")
 
+        for name in LICENSES:
+            path = f"META-INF/licenses/{name}"
+            require(read_entry(archive, path) == (resources / path).read_bytes(), f"license differs: {path}")
         require(read_entry(archive, "META-INF/licenses/TaCZ-GPL-3.0.txt") == (root / "LICENSE").read_bytes(),
                 "packaged GPL text differs from project LICENSE")
-        print("project GPL text matches checkout (third-party legal review still required)")
+        print(f"license texts/notices: {len(LICENSES) + 1} match checkout (legal review still required)")
 
         jij = json.loads(read_entry(archive, "META-INF/jarjar/metadata.json"))
         entries = jij.get("jars", [])
-        require(isinstance(entries, list) and len(entries) == 2, "expected exactly two Jar-in-Jar entries for the 26.2 baseline")
+        require(isinstance(entries, list) and len(entries) == 3, "expected exactly three Jar-in-Jar entries")
         indexed = {}
         for entry in entries:
             identifier = entry["identifier"]
@@ -132,6 +146,18 @@ def audit(jar: Path, root: Path = ROOT) -> None:
         require(len(nested_paths) == len(entries), "Jar-in-Jar entries share a path")
         require({name for name in files if name.startswith("META-INF/jarjar/") and name.endswith(".jar")} == nested_paths,
                 "unreferenced or missing nested jar")
+
+        mae = indexed.get(("com.maydaymemory", "mae"))
+        require(mae is not None, "missing MAE Jar-in-Jar metadata")
+        require(mae["version"].get("artifactVersion") == "1.1.4"
+                and mae["version"].get("range") in ("[1.1.4]", "[1.1.4,1.1.4]"),
+                "MAE metadata is not pinned to 1.1.4")
+        require(not mae.get("isObfuscated", False), "unexpected obfuscated MAE artifact")
+        with zipfile.ZipFile(io.BytesIO(read_entry(archive, mae["path"]))) as nested:
+            for name in ("Pose", "DummyPose", "IEvaluationContext"):
+                require(f"com/maydaymemory/mae/basic/{name}.class" in nested.namelist(), f"missing MAE class: {name}")
+        require(not any(name.startswith("com/maydaymemory/mae/") and name.endswith(".class") for name in files),
+                "unexpected duplicate MAE class in outer jar")
 
         for module_name, (original, sentinel) in LOCAL_LIBS.items():
             entry = indexed.get(("", module_name))
@@ -148,7 +174,7 @@ def audit(jar: Path, root: Path = ROOT) -> None:
                         and manifest.get("fmlmodtype") == "LIBRARY", f"wrong local module manifest: {module_name}")
                 require(read_entry(nested, sentinel) == read_entry(source, sentinel),
                         f"local embedded class differs: {sentinel}")
-        print("26.2 Jar-in-Jar metadata and local module manifests/sentinels verified; runtime ABI not tested")
+        print("Jar-in-Jar metadata, 3 MAE classes and local module manifests/sentinels verified; runtime ABI not tested")
 
     digest = hashlib.sha256()
     with jar.open("rb") as stream:

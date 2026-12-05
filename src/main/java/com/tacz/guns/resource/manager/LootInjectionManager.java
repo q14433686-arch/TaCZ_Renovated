@@ -44,7 +44,6 @@ public class LootInjectionManager extends SimplePreparableReloadListener<Map<Ide
                         injections.computeIfAbsent(lootTable, key -> new java.util.ArrayList<>()).add(injection);
                     }
                 } catch (RuntimeException e) {
-                    // One bad injector must not abort the remainder of the resource reload.
                     GunMod.LOGGER.error(marker, "Failed to load loot injection {}; skipping", id, e);
                 }
             }

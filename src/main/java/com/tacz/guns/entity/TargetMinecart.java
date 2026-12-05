@@ -1,6 +1,9 @@
 package com.tacz.guns.entity;
 
 import com.tacz.guns.api.LogicalSide;
+import com.tacz.guns.advancement.TargetHitTrigger;
+import com.tacz.guns.api.LogicalSide;
+import com.mojang.authlib.GameProfile;
 import com.tacz.guns.api.entity.ITargetEntity;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.tacz.guns.config.client.RenderConfig;
@@ -10,7 +13,6 @@ import com.tacz.guns.init.ModItems;
 import com.tacz.guns.init.ModSounds;
 import com.tacz.guns.network.NetworkHandler;
 import com.tacz.guns.network.message.event.ServerMessageGunHurt;
-import com.tacz.guns.util.TargetOwnerProfiles;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
@@ -37,16 +39,14 @@ import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.server.level.ServerLevel;
 
-import java.util.Objects;
-
 public class TargetMinecart extends AbstractMinecart implements ITargetEntity {
     public static EntityType<TargetMinecart> TYPE = EntityType.Builder.<TargetMinecart>of(TargetMinecart::new, MobCategory.MISC)
             .sized(0.75F, 2.4F)
             .clientTrackingRange(8)
             .build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("tacz", "target_minecart")));
 
-    private @Nullable String cachedOwnerName;
     private @Nullable ResolvableProfile ownerProfile;
+    private @Nullable String ownerProfileName;
 
     public TargetMinecart(EntityType<TargetMinecart> type, Level world) {
         super(type, world);
@@ -71,6 +71,7 @@ public class TargetMinecart extends AbstractMinecart implements ITargetEntity {
             this.markHurt();
             this.setDamage(10);
             double dis = this.position().distanceTo(sourceEntity.position());
+            if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) TargetHitTrigger.INSTANCE.trigger(serverPlayer, dis);
             player.sendSystemMessage(Component.translatable("message.tacz.target_minecart.hit", String.format("%.1f", damage), String.format("%.2f", dis)));
             // 原版的声音传播距离由 volume 决定
             // 当声音大于 1 时，距离为 = 16 * volume
@@ -133,13 +134,26 @@ public class TargetMinecart extends AbstractMinecart implements ITargetEntity {
         return itemStack;
     }
 
+    /** Keep the public partial-profile accessor for integrations, without constructing a null UUID. */
+    @Nullable
+    public GameProfile getGameProfile() {
+        ResolvableProfile profile = this.getOwnerProfile();
+        return profile == null ? null : profile.partialProfile();
+    }
+
+    /** A dynamic profile lets the client skin cache resolve names and textures asynchronously. */
     @Nullable
     public ResolvableProfile getOwnerProfile() {
         Component customName = this.getCustomName();
         String name = customName == null ? null : customName.getString();
-        if (!Objects.equals(name, this.cachedOwnerName)) {
-            this.cachedOwnerName = name;
-            this.ownerProfile = TargetOwnerProfiles.fromName(name);
+        if (name == null || name.isEmpty()) {
+            this.ownerProfile = null;
+            this.ownerProfileName = null;
+            return null;
+        }
+        if (!name.equals(this.ownerProfileName)) {
+            this.ownerProfile = ResolvableProfile.createUnresolved(name);
+            this.ownerProfileName = name;
         }
         return this.ownerProfile;
     }

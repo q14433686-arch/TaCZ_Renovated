@@ -49,27 +49,9 @@ local function isReloadFinishing(stateType)
 end
 
 local function finishReload(api, is_tactical)
-    local needAmmoCount = api:getNeededAmmoAmount();
-    if (api:isReloadingNeedConsumeAmmo()) then
-        -- 需要消耗弹药（生存或冒险）的话就消耗换弹所需的弹药并将消耗的数量装填进弹匣
-        api:putAmmoInMagazine(api:consumeAmmoFromPlayer(needAmmoCount))
-    else
-        -- 不需要消耗弹药（创造）的话就直接把弹匣塞满
-        api:putAmmoInMagazine(needAmmoCount)
-    end
-    if not is_tactical then
-        -- 开膛待击枪械不需要向枪膛内上弹；枪膛里已经有弹时也不能再从弹匣里
-        -- 扣一枚（stale 空仓换弹的收尾会重复走到这里，扣了就白丢一发）。
-        -- 与本线 Java 默认路径 defaultReloadFinishing 的
-        -- `!isTactical && !api.hasAmmoInBarrel() && (MANUAL_ACTION || CLOSED_BOLT)`
-        -- 以及姊妹 746d 线的脚本判定保持一致。
-        if not api:hasAmmoInBarrel() and api:getBoltByInt() ~= 3 then
-            local i = api:removeAmmoFromMagazine(1);
-            if i ~= 0 then
-                api:setAmmoInBarrel(true)
-            end
-        end
-    end
+    -- Capacity and reserve are checked together, and chambering is abandoned if a
+    -- reentrant source rebound the API while it was consuming ammunition.
+    api:finishMagazineReloadFromReserve(not is_tactical)
 end
 
 function M.tick_reload(api)

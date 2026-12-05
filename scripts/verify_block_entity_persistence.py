@@ -1,126 +1,21 @@
 #!/usr/bin/env python3
-"""Static guards for block-entity persistence and removal (26.2 line).
+"""Static guards for 26.3 block-entity persistence, removal and target-skin wiring.
 
-Ported from the 1.21.11 line (commit c3dd078, adapted from Refabricated 1.21.11 PR #120). Also check the NeoForge superclass
-persistence hooks and target renderers. These checks are not codec round-trips,
-a Java compilation or in-game tests. Use --strict to fail CI on findings.
+These guards catch known source regressions; they do not execute Minecraft's codecs, profile
+service, renderer, or NeoForge attachment lifecycle. Compile and game acceptance remain separate.
 """
 
 from __future__ import annotations
 
 import argparse
 import re
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT / "src/main/java"
-
-WRITE_CALL = re.compile(
-    r"\.(?:putString|putInt|putBoolean|putFloat|putLong|putDouble|putUUID|store)\(\s*([^,]+),"
-)
-READ_CALL = re.compile(
-    r"\.(?:getStringOr|getIntOr|getBooleanOr|getFloatOr|getLongOr|getDoubleOr|read)\(\s*([^,]+),"
-)
-GATE = re.compile(r'(?:getStringOr|getIntOr)\(\s*([^,]+),\s*(?:""|0)\s*\)\s*(?:\.isEmpty\(\)|> 0|== 0)')
-CONST = re.compile(r'static\s+final\s+String\s+([A-Za-z0-9_]+)\s*=\s*"([^"]*)"')
-NEW_GAME_PROFILE = re.compile(r"\bnew\s+(?:[A-Za-z0-9_]+\.)*GameProfile\s*\(")
-
-errors: list[str] = []
-checked: list[str] = []
-scanned_for_profiles = 0
-
-
-def resolve(expr: str, consts: dict[str, str]) -> str | None:
-    """把 `"Literal"` / `CONSTANT` 解析成字符串；解析不了返回 None（跳过，不误报）。"""
-    expr = expr.strip()
-    literal = re.fullmatch(r'"([^"]*)"', expr)
-    if literal:
-        return literal.group(1)
-    if expr in consts:
-        return consts[expr]
-    return None
-
-
-def method_body(text: str, header: str) -> str | None:
-    """粗略取出以 header 开头的方法体（大括号配平）。"""
-    idx = text.find(header)
-    if idx < 0:
-        return None
-    start = text.find("{", idx)
-    if start < 0:
-        return None
-    depth = 0
-    for i in range(start, len(text)):
-        if text[i] == "{":
-            depth += 1
-        elif text[i] == "}":
-            depth -= 1
-            if depth == 0:
-                return text[start : i + 1]
-    return None
-
-
-def keys_in(body: str, pattern: re.Pattern[str], consts: dict[str, str]) -> set[str]:
-    out: set[str] = set()
-    for expr in pattern.findall(body):
-        key = resolve(expr, consts)
-        if key:
-            out.add(key)
-    return out
-
-
-def check_block_entity(path: Path) -> None:
-    raw = path.read_text(encoding="utf-8")
-    text = strip_comments(raw)
-    if not re.search(r"class\s+\w+\s+extends\s+(?:[\w.]*\.)?BlockEntity\b", text):
-        return
-
-    name = path.stem
-    checked.append(name)
-    consts = dict(CONST.findall(text))
-
-    save = method_body(text, "void saveAdditional(")
-    load = method_body(text, "void loadAdditional(")
-
-    if save is not None and load is not None:
-        # NeoForge persists attachments and NeoForgeData in these superclass hooks.
-        if "super.saveAdditional(" not in save or "super.loadAdditional(" not in load:
-            errors.append(f"[F] {name}: 覆写持久化方法时必须调用 NeoForge 父类")
-        written = keys_in(save, WRITE_CALL, consts)
-        read = keys_in(load, READ_CALL, consts)
-
-        for key in sorted(keys_in(load, GATE, consts) - written):
-            errors.append(
-                f"[A] {name}: loadAdditional 用 `{key}` 作前置判据，但 saveAdditional 从不写这个键"
-                " —— 判据恒为假，整段数据读不回来（标靶主人的同款坑）"
-            )
-        for key in sorted(written - read):
-            errors.append(f"[B] {name}: saveAdditional 写了 `{key}` 却从不读回（死数据，或读取处漏了）")
-        for key in sorted(read - written):
-            errors.append(f"[B] {name}: loadAdditional 读 `{key}` 却从不写入（永远读不到默认值之外的内容）")
-
-    # C. 持有物品的方块实体必须在移除时处理内容物
-    if re.search(r"\bItemStack\s+\w+\s*=", text) and "// tacz:no-drop-on-remove" not in raw:
-        if not re.search(r"\bvoid\s+preRemoveSideEffects\s*\(", text):
-            errors.append(
-                f"[C] {name}: 持有 ItemStack 字段但没有 preRemoveSideEffects —— "
-                "1.21.11 已无 Block#onRemove，也没有任何默认清理（BlockEntity#preRemoveSideEffects 的默认实现"
-                "只倒空 Container），方块被移除时内容物会静默消失（雕像枪的同款坑）。"
-                "确实不需要掉的请加 `// tacz:no-drop-on-remove` 注释"
-            )
-
-    # D. onRemove 在 1.21.11 已删除
-    if re.search(r"\b(?:public|protected)\s+void\s+onRemove\s*\(", text):
-        errors.append(
-            f"[D] {name}: 出现了 `onRemove` 方法 —— 1.21.11 的 Block#onRemove 已删除，"
-            "写了也不会被调用，应改用 preRemoveSideEffects"
-        )
+SRC = Path("src/main/java/com/tacz/guns")
 
 
 def strip_comments(text: str) -> str:
-    """去掉注释但保留换行（行号不变）；字符串字面量里的 `//` 不处理，够用即可。"""
-
     def blank(match: re.Match[str]) -> str:
         return re.sub(r"[^\n]", " ", match.group(0))
 
@@ -128,162 +23,192 @@ def strip_comments(text: str) -> str:
     return re.sub(r"//[^\n]*", blank, text)
 
 
-def split_args(arglist: str) -> list[str]:
-    """按顶层逗号切实参；尊重括号嵌套与字符串字面量。"""
-    args: list[str] = []
-    depth = 0
-    current: list[str] = []
-    in_str = False
-    prev = ""
-    for ch in arglist:
-        if in_str:
-            current.append(ch)
-            if ch == '"' and prev != "\\":
-                in_str = False
-        elif ch == '"':
-            in_str = True
-            current.append(ch)
-        elif ch in "([{":
-            depth += 1
-            current.append(ch)
-        elif ch in ")]}":
-            depth -= 1
-            current.append(ch)
-        elif ch == "," and depth == 0:
-            args.append("".join(current).strip())
-            current = []
-        else:
-            current.append(ch)
-        prev = ch
-    tail = "".join(current).strip()
-    if tail:
-        args.append(tail)
-    return args
+def java_code(path: Path) -> str:
+    return strip_comments(path.read_text(encoding="utf-8"))
 
 
-def check_null_game_profile(path: Path) -> None:
-    """E. new GameProfile(..., null, ...) 运行期必抛 NPE（authlib 7 的 record 构造器拒绝 null）。"""
-    global scanned_for_profiles
-    raw = path.read_text(encoding="utf-8")
-    if "GameProfile" not in raw:
-        return
-    scanned_for_profiles += 1
-    text = strip_comments(raw)
-    for match in NEW_GAME_PROFILE.finditer(text):
-        start = match.end()
-        depth = 1
-        in_str = False
-        prev = ""
-        end = None
-        for i in range(start, len(text)):
-            ch = text[i]
-            if in_str:
-                if ch == '"' and prev != "\\":
-                    in_str = False
-            elif ch == '"':
-                in_str = True
-            elif ch == "(":
+def method_body(text: str, header: str) -> str:
+    search_from = 0
+    while True:
+        idx = text.find(header, search_from)
+        if idx < 0:
+            return ""
+        open_paren = text.find("(", idx, idx + len(header))
+        if open_paren < 0:
+            return ""
+        depth = 0
+        close_paren = -1
+        for pos in range(open_paren, len(text)):
+            if text[pos] == "(":
                 depth += 1
-            elif ch == ")":
+            elif text[pos] == ")":
                 depth -= 1
                 if depth == 0:
-                    end = i
+                    close_paren = pos
                     break
-            prev = ch
-        if end is None:
-            continue
-        args = split_args(text[start:end])
-        if any(arg == "null" for arg in args):
-            lineno = text.count("\n", 0, match.start()) + 1
-            errors.append(
-                f"[E] {path.relative_to(ROOT)}:{lineno}: `new GameProfile(...)` 的实参里有字面量 null —— "
-                "authlib 7 的 GameProfile 是 record，构造器会抛 NullPointerException"
-                "（Profile ID / name must not be null），编译期看不出。"
-                "需要「只有名字」的档案请用 TargetOwnerProfiles.fromName(...)"
-            )
+        if close_paren < 0:
+            return ""
+        next_pos = close_paren + 1
+        while next_pos < len(text) and text[next_pos].isspace():
+            next_pos += 1
+        if next_pos < len(text) and text[next_pos] == "{":
+            start = next_pos + 1
+            depth = 1
+            for pos in range(start, len(text)):
+                if text[pos] == "{":
+                    depth += 1
+                elif text[pos] == "}":
+                    depth -= 1
+                    if depth == 0:
+                        return text[start:pos]
+            return ""
+        search_from = idx + len(header)
 
 
-def check_target_skin_wiring() -> None:
-    """The block and minecart must share a name-only profile and nonblocking lookup."""
-    guns = SRC / "com/tacz/guns"
-    paths = {
-        "profile": guns / "util/TargetOwnerProfiles.java",
-        "skin": guns / "client/renderer/other/TargetOwnerSkins.java",
-        "block": guns / "block/TargetBlock.java",
-        "entity": guns / "block/entity/TargetBlockEntity.java",
-        "cart": guns / "entity/TargetMinecart.java",
-        "block_renderer": guns / "client/renderer/block/TargetRenderer.java",
-        "cart_renderer": guns / "client/renderer/entity/TargetMinecartRenderer.java",
-    }
-    if any(not path.is_file() for path in paths.values()):
-        errors.append("[G] 标靶档案/渲染代码缺失")
-        return
-    sources = {name: strip_comments(path.read_text(encoding="utf-8")) for name, path in paths.items()}
-    required = {
-        "profile": ("ResolvableProfile.createUnresolved(name)", "name.isBlank()"),
-        # 26.2：皮肤缓存由渲染器 context 提供（1.21.11 线是 Minecraft#playerSkinRenderCache()），
-        # 并且只认异步的 PlayerSkinRenderCache，退回默认皮肤也必须走缓存自带的渲染类型。
-        "skin": ("cache.getOrDefault(profile).renderType()", "PlayerSkinRenderCache.DEFAULT_PLAYER_SKIN_RENDER_TYPE"),
-        "block": ("TargetOwnerProfiles.fromName(",),
-        "entity": ("TargetOwnerProfiles.fromName(input.getStringOr(OWNER_NAME_TAG", "output.putString(OWNER_NAME_TAG"),
-        "cart": ("TargetOwnerProfiles.fromName(name)", "Objects.equals(name, this.cachedOwnerName)"),
-        "block_renderer": ("TargetOwnerSkins.renderType(this.skinRenderCache, owner)",
-                           "context.playerSkinRenderCache()"),
-        "cart_renderer": ("TargetOwnerSkins.renderType(this.skinRenderCache, owner)",
-                          "entity.getOwnerProfile()", "ctx.getPlayerSkinRenderCache()"),
-    }
-    for name, needles in required.items():
-        for needle in needles:
-            if needle not in sources[name]:
-                errors.append(f"[G] {paths[name].relative_to(ROOT)}: 缺少 {needle}")
-    for name in ("block_renderer", "cart_renderer", "skin"):
-        if "getSkinManager()" in sources[name]:
-            errors.append(f"[G] {paths[name].relative_to(ROOT)}: 不应直接查询 SkinManager")
-    placement = method_body(sources["block"], "void setPlacedBy(") or ""
-    setter = method_body(sources["entity"], "void setOwner(") or ""
-    name_at, owner_at, refresh_at = (placement.find("e.setCustomName("),
-                                      placement.find("e.setOwner("), placement.rfind("e.refresh("))
-    if name_at < 0 or owner_at < 0 or not (
-        (name_at < owner_at and "this.refresh()" in setter) or refresh_at > max(name_at, owner_at)
-    ):
-        errors.append("[G] 标靶放置后必须在名称和档案都设置完毕后同步")
-    removal = method_body(sources["entity"], "void loadAdditional(") or ""
-    if "this.owner = " not in removal or "this.name = null" not in removal:
-        errors.append("[G] TargetBlockEntity 重读数据时应清除缺失的主人和名称")
-    statue = strip_comments((guns / "block/entity/StatueBlockEntity.java").read_text(encoding="utf-8"))
-    removal = method_body(statue, "void preRemoveSideEffects(") or ""
-    for needle in ("super.preRemoveSideEffects(", "!level.isClientSide()", "dropItem(state)"):
-        if needle not in removal:
-            errors.append(f"[G] StatueBlockEntity 移除回调缺少 {needle}")
-    drop = method_body(statue, "void dropItem(BlockState state)") or ""
-    for needle in ("state.hasProperty(FACING)", "Block.popResource(", "this.gunItem = ItemStack.EMPTY"):
-        if needle not in drop:
-            errors.append(f"[G] StatueBlockEntity 掉枪缺少 {needle}")
+def check(root: Path) -> list[str]:
+    errors: list[str] = []
+    source = root / SRC
+    if not source.is_dir():
+        return ["missing Java source directory"]
+
+    # Block entities which own an ItemStack must have an explicit removal policy.
+    for path in sorted((source / "block/entity").glob("*.java")):
+        raw = path.read_text(encoding="utf-8")
+        code = strip_comments(raw)
+        if re.search(r"\bItemStack\s+\w+\s*=", code) and not re.search(
+            r"\bvoid\s+preRemoveSideEffects\s*\(", code
+        ) and "tacz:no-drop-on-remove" not in raw:
+            errors.append(f"{path.name}: ItemStack field has no preRemoveSideEffects policy")
+        if re.search(r"\b(?:public|protected)\s+void\s+onRemove\s*\(", code):
+            errors.append(f"{path.name}: obsolete BlockEntity onRemove hook")
+
+    target_path = source / "block/entity/TargetBlockEntity.java"
+    statue_path = source / "block/entity/StatueBlockEntity.java"
+    target_block_path = source / "block/TargetBlock.java"
+    minecart_path = source / "entity/TargetMinecart.java"
+    block_renderer_path = source / "client/renderer/block/TargetRenderer.java"
+    cart_renderer_path = source / "client/renderer/entity/TargetMinecartRenderer.java"
+    try:
+        target = java_code(target_path)
+        statue = java_code(statue_path)
+        rack = java_code(source / "block/entity/DisplayRackBlockEntity.java")
+        target_block = java_code(target_block_path)
+        minecart = java_code(minecart_path)
+        block_renderer = java_code(block_renderer_path)
+        cart_renderer = java_code(cart_renderer_path)
+    except OSError as exc:
+        return errors + [f"missing target/statue source: {exc}"]
+
+    # NeoForge BlockEntity persistence hooks own NeoForgeData and attachment storage.
+    for name, code in (("TargetBlockEntity", target), ("StatueBlockEntity", statue)):
+        load = method_body(code, "loadAdditional(")
+        save = method_body(code, "saveAdditional(")
+        if not load or "super.loadAdditional(" not in load:
+            errors.append(f"{name}: loadAdditional must call the NeoForge parent")
+        if not save or "super.saveAdditional(" not in save:
+            errors.append(f"{name}: saveAdditional must call the NeoForge parent")
+
+    rack_load = method_body(rack, "loadAdditional(")
+    rack_save = method_body(rack, "saveAdditional(")
+    if not all(part in rack_load for part in (
+        "super.loadAdditional(data)", 'data.read("Rotations", Codec.BYTE_BUFFER)',
+        "bytes.hasRemaining()", "bytes.get() & 7"
+    )) or not all(part in rack_save for part in (
+        "super.saveAdditional(data)", 'data.store("Rotations", Codec.BYTE_BUFFER, ByteBuffer.wrap(rotations.clone()))'
+    )):
+        errors.append("DisplayRackBlockEntity: rotations must round-trip as a bounded NBT byte array")
+
+    statue_remove = method_body(statue, "preRemoveSideEffects(")
+    if not all(part in statue_remove for part in (
+        "super.preRemoveSideEffects(pos, state)", "!level.isClientSide()", "this.dropItem(state, false)"
+    )):
+        errors.append("StatueBlockEntity: removal hook must drop server-side using the saved state")
+    statue_drop = method_body(statue, "dropItem(BlockState state, boolean notify)")
+    if not all(part in statue_drop for part in (
+        "state.hasProperty(FACING)", "Block.popResource(", "this.gunItem = ItemStack.EMPTY"
+    )):
+        errors.append("StatueBlockEntity: state-aware drop must be safe and idempotent")
+
+    target_load = method_body(target, "loadAdditional(")
+    target_save = method_body(target, "saveAdditional(")
+    legacy = method_body(target, "readLegacyOwner(")
+    if not all(part in target_load for part in (
+        "super.loadAdditional(input)", "OWNER_PROFILE_TAG", "ResolvableProfile.CODEC", "readLegacyOwner(input)"
+    )):
+        errors.append("TargetBlockEntity: modern owner profile must load with flat/compound legacy fallback")
+    if not all(part in target_save for part in (
+        "super.saveAdditional(output)", "OWNER_PROFILE_TAG", "ResolvableProfile.CODEC",
+        "OWNER_UUID_TAG", "OWNER_NAME_TAG"
+    )):
+        errors.append("TargetBlockEntity: modern profile and legacy owner keys are not saved")
+    if not all(part in legacy for part in (
+        "OWNER_UUID_TAG", "OWNER_NAME_TAG", "LEGACY_OWNER_TAG", "getIntArray", "UUIDUtil.uuidFromIntArray"
+    )):
+        errors.append("TargetBlockEntity: legacy flat keys and Owner compound migration are incomplete")
+    if "this.owner = " not in target_load or "this.name = null" not in target_load:
+        errors.append("TargetBlockEntity: loading absent data must clear stale owner/name values")
+
+    resolve = method_body(target, "resolveOwnerProfile(")
+    current_lookup = method_body(target, "isCurrentLookup(")
+    if not all(part in resolve for part in (
+        "Util.nonCriticalIoPool().execute", "fetchByName", "fetchById", "server.execute",
+        "isCurrentLookup", "ResolvableProfile.createUnresolved(complete.id())"
+    )):
+        errors.append("TargetBlockEntity: owner lookup must be asynchronous, stale-safe and dynamic for client skins")
+    if "this.profileLookupGeneration == generation" not in current_lookup or "this.owner == requested" not in current_lookup:
+        errors.append("TargetBlockEntity: stale profile lookup guard must include owner identity and generation")
+    if "ResolvableProfile.createResolved(complete)" in resolve:
+        errors.append("TargetBlockEntity: do not freeze the server lookup result into a static skin profile")
+    if "setOwnerName(stack.getHoverName().getString())" not in method_body(target_block, "setPlacedBy("):
+        errors.append("TargetBlock: named placement must use a dynamic profile, not a null UUID GameProfile")
+
+    minecart_owner = method_body(minecart, "getOwnerProfile(")
+    minecart_legacy = method_body(minecart, "getGameProfile(")
+    if not all(part in minecart_owner for part in (
+        "this.getCustomName()", "!name.equals(this.ownerProfileName)",
+        "ResolvableProfile.createUnresolved(name)", "this.ownerProfile = null"
+    )):
+        errors.append("TargetMinecart: name changes/clears must rebuild the cached dynamic profile")
+    if "profile.partialProfile()" not in minecart_legacy:
+        errors.append("TargetMinecart: legacy profile accessor must return the non-null-UUID partial profile")
+
+    block_extract = method_body(block_renderer, "extractRenderState(")
+    if "context.playerSkinRenderCache()" not in block_renderer or not all(part in block_extract for part in (
+        "getOwnerProfile()", "skinCache.getOrDefault(owner)",
+        "DefaultPlayerSkin.get(owner.partialProfile())", "state.skinTexture = null"
+    )):
+        errors.append("TargetRenderer: use 26.3 PlayerSkinRenderCache and a safe default fallback")
+
+    cart_extract = method_body(cart_renderer, "extractRenderState(")
+    cart_submit = method_body(cart_renderer, "submitMinecartContents(")
+    if "ctx.getPlayerSkinRenderCache()" not in cart_renderer or not all(part in cart_extract for part in (
+        "entity.getOwnerProfile()", "skinCache.getOrDefault(owner)",
+        "DefaultPlayerSkin.get(owner.partialProfile())", "targetState.skinTexture = null"
+    )):
+        errors.append("TargetMinecartRenderer: resolve skin from the cache while extracting render state")
+    if "t.skinTexture" not in cart_submit or "createLookup(" in cart_renderer or "getSkinManager()" in cart_renderer:
+        errors.append("TargetMinecartRenderer: submit must use the extracted texture, not synchronous SkinManager lookup")
+
+    # Authlib 7 rejects null profile fields at runtime; this is not a compile-time error.
+    for path in sorted(source.rglob("*.java")):
+        code = java_code(path)
+        if re.search(r"new\s+GameProfile\s*\(\s*null\b", code):
+            errors.append(f"{path.relative_to(root)}: GameProfile constructor receives a literal null")
+
+    return errors
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="审计方块实体的持久化与移除收尾")
-    parser.add_argument("--strict", action="store_true", help="有问题时退出 1")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--strict", action="store_true", help="return nonzero on a regression")
+    parser.add_argument("--root", type=Path, default=ROOT, help=argparse.SUPPRESS)
     args = parser.parse_args()
-
-    if not SRC.is_dir():
-        print(f"[ERR] 找不到 {SRC}", file=sys.stderr)
-        return 1 if args.strict else 0
-
-    for path in sorted(SRC.rglob("*.java")):
-        check_block_entity(path)
-        check_null_game_profile(path)
-    check_target_skin_wiring()
-
-    print(f"方块实体持久化审计：检查 {len(checked)} 个类（{', '.join(checked) or '无'}）；"
-          f"GameProfile 构造扫描 {scanned_for_profiles} 个涉及文件")
-    if errors:
-        print(f"[FAIL] 发现 {len(errors)} 项：")
-        for error in errors:
-            print(f"  - {error}")
-        return 1 if args.strict else 0
-    print("全部通过。注意：这只是静态检查，不替代编译与实机「破坏后重进存档」测试。")
-    return 0
+    errors = check(args.root)
+    for error in errors:
+        print(f"[FAIL] {error}")
+    if not errors:
+        print("26.3 block-entity persistence/removal and target skins: OK (static checks only)")
+    return int(bool(errors) and args.strict)
 
 
 if __name__ == "__main__":

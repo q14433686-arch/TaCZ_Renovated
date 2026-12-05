@@ -14,6 +14,7 @@ import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
+import com.tacz.guns.client.resource.pojo.display.attachment.ScopeLensConfig;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.api.DefaultAssets;
 import com.tacz.guns.api.TimelessAPI;
@@ -100,17 +101,16 @@ import java.util.Optional;
  *
  * <h2>移植说明（NeoForge 26.2）</h2>
  * 本类随姊妹分支 {@code TaCZ_Refabricated_Unofficial} 的 {@code 26.2(main)} 同步而来。
- * 相对姊妹分支的差异只有四处，都是为了脱离 Fabric 表面：
+ * 主要适配与刻意保留的差异包括（不是逐行 diff 的完整清单）：
  * <ol>
  *   <li>去掉 {@code net.fabricmc.api.Environment}（本仓按包区分端，不靠注解）；</li>
  *   <li>换成 NeoForge 的 {@code RegisterRenderPipelinesEvent} 注册合成管线
  *       （见 {@link #registerPipeline(RegisterRenderPipelinesEvent)}），
  *       注册失败只自我停用，不影响进游戏；</li>
  *   <li>三个兼容层的 {@code FabricLoader#isModLoaded} 换成 {@code ModList#isLoaded}；</li>
- *   <li><b>未</b>同步姊妹分支那套「光影下开镜帧率衰减」的实验设施
- *       （{@code ScopePipResourceProbe}、{@code ScopePipReleaseIdlePipeline}）——
- *       那是一次未结案调查的工具，不是修复，见
- *       {@code docs/records/REFAB_SCOPE_PIP_SYNC_20260830.md}。</li>
+ *   <li>只接入姊妹线的帧率衰减诊断探针 {@code ScopePipResourceProbe}；
+ *       空闲销毁 Iris 管线的实验开关保留配置兼容，但未实现且无效果。
+ *       这些是调查工具，不是性能修复，GPU 生命周期仍需验收。</li>
  * </ol>
  */
 public final class ScopePipRenderer {
@@ -160,21 +160,24 @@ public final class ScopePipRenderer {
     @Nullable
     private static RenderPipeline compositePipeline;
 
-    private static RenderPipeline compositePipeline() {
-        if (compositePipeline == null) {
-            BindGroupLayout maskLayout = BindGroupLayout.builder().withSampler(MASK_SAMPLER).build();
-            compositePipeline = RenderPipeline.builder(RenderPipelines.POST_PROCESSING_SNIPPET)
-                    .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "pipeline/scope_pip_composite"))
-                    .withVertexShader("core/screenquad")
-                    .withFragmentShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_pip"))
-                    .withBindGroupLayout(BindGroupLayouts.IN_SAMPLER)
-                    .withBindGroupLayout(maskLayout)
-                    .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
-                    .withColorTargetState(new ColorTargetState(
-                            Optional.empty(), GpuFormat.RGBA8_UNORM, ColorTargetState.WRITE_COLOR))
-                    .build();
-        }
-        return compositePipeline;
+    private static RenderPipeline lensPipeline;
+
+    private static RenderPipeline compositePipeline(boolean lens) {
+        RenderPipeline cached = lens ? lensPipeline : compositePipeline;
+        if (cached != null) return cached;
+        var samplers = BindGroupLayout.builder().withUniform(MASK_SAMPLER, UniformType.COMBINED_IMAGE_SAMPLER);
+        if (lens) samplers.withUniform("HeatSampler", UniformType.COMBINED_IMAGE_SAMPLER);
+        var builder = RenderPipeline.builder(RenderPipelines.POST_PROCESSING_SNIPPET)
+                .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID,
+                        lens ? "pipeline/scope_lens_composite" : "pipeline/scope_pip_composite"))
+                .withVertexShader("core/screenquad")
+                .withFragmentShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_pip"))
+                .withBindGroupLayout(BindGroupLayouts.IN_SAMPLER)
+                .withBindGroupLayout(samplers.build())
+                .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+                .withColorTargetState(new ColorTargetState(Optional.empty(), GpuFormat.RGBA8_UNORM, ColorTargetState.WRITE_COLOR));
+        if (lens) return lensPipeline = builder.withShaderDefine("TACZ_SCOPE_LENS").build();
+        return compositePipeline = builder.build();
     }
 
     /**
@@ -186,7 +189,8 @@ public final class ScopePipRenderer {
      */
     public static void registerPipeline(RegisterRenderPipelinesEvent event) {
         try {
-            event.registerPipeline(compositePipeline());
+            event.registerPipeline(compositePipeline(false));
+            event.registerPipeline(compositePipeline(true));
         } catch (Throwable t) {
             failed = true;
             GunMod.LOGGER.error("[TACZ Scope] Could not register the scope PIP composite pipeline; "
@@ -196,6 +200,28 @@ public final class ScopePipRenderer {
 
     /** 场景纹理里是否有一张可用的本帧镜内画面。 */
     private static boolean sceneCaptured = false;
+    private static boolean narrowScene;
+
+    /** Game-thread resource reload or disconnect: never reuse a captured scene/profile there. */
+    public static void invalidateLensResources() {
+        ScopeMaskGeometry.clear();
+        ScopeMaskRenderer.lensLastFrame = ScopeMaskRenderer.lensThisFrame = ScopeLensFrame.expected = null;
+        ScopeLensFrame.disabled = false;
+        sceneCaptured = narrowScene = false;
+        ScopeThermalCapture.close();
+        ScopePipTarget.close();
+    }
+
+    /** PIP 合成管线预热（同 {@code ScopeBodyRenderTypes#prewarmCompiledPipelines}）。 */
+    public static void prewarmCompiledPipelines() {
+        try {
+            ScopePipelinePrewarm.touch(compositePipeline(false));
+            ScopePipelinePrewarm.touch(compositePipeline(true));
+        } catch (Throwable ignored) {
+            // compositePipeline 是刻意懒构建的：构建失败交给原 catch 路径自我停用，
+            // 预热本身也必须哑巴。
+        }
+    }
 
     /**
      * 「{@code mainRenderTarget()} 正在被重定向」窗口，同时就是要顶上去的那个 target。
@@ -534,11 +560,13 @@ public final class ScopePipRenderer {
 
     /** 每帧清一次帧内记忆值。挂在 {@code GameRenderer#extract} 的 HEAD。 */
     public static void beginFrame() {
+        ScopeLensFrame.beginFrame(Minecraft.getInstance());
+        sceneCaptured = narrowScene = false;
         magnificationThisFrame = Float.NaN;
         frameIndex++;
         // 遮光环最终覆盖层的队列也在这里归零 —— 排队发生在手部 pass、
         // 刷新发生在合成之后，万一某一帧没走到刷新点，残留快照不能留到下一帧。
-        ScopeFinalRingOverlay.beginFrame();
+        ScopeFinalOverlayState.beginFrame();
     }
 
     /**
@@ -547,6 +575,8 @@ public final class ScopePipRenderer {
      * 是因为 render 侧的调用次数在光影下不是一帧一次（Iris 的手部 pass 一帧两趟）。
      */
     private static long frameIndex = 0;
+    /** One ID per main extraction, including all subsequent hand/world subpasses. */
+    public static long frameNumber() { return frameIndex; }
 
     /** 上一次真正跑完镜内那一遍的帧序号；从未跑过 = {@code Long.MIN_VALUE}。 */
     private static long lastScopePassFrame = Long.MIN_VALUE;
@@ -593,15 +623,8 @@ public final class ScopePipRenderer {
         if (DefaultAssets.isEmptyAttachmentId(scopeId)) {
             return 1.0f;
         }
-        return TimelessAPI.getClientAttachmentIndex(scopeId).map(index -> {
-            float[] zoom = index.getZoom();
-            if (zoom == null || zoom.length == 0) {
-                return 1.0f;
-            }
-            CompoundTag scopeTag = iGun.getAttachmentTag(stack, AttachmentType.SCOPE);
-            int zoomNumber = AttachmentItemDataAccessor.getZoomNumberFromTag(scopeTag);
-            return zoom[Math.floorMod(zoomNumber, zoom.length)];
-        }).orElse(1.0f);
+        // No scope -> 1 above (do not substitute iron zoom). Otherwise share the variant-aware optical zoom.
+        return iGun.getAimingZoom(stack);
     }
 
     /**
@@ -609,10 +632,19 @@ public final class ScopePipRenderer {
      *
      * <p>与无光影路径共用同一套闸门，只是<b>反过来</b>要求光影处于启用状态。
      */
+    public static boolean opaqueCameraMedium() {
+        var mc = Minecraft.getInstance();
+        return mc.player != null && mc.options.getCameraType().isFirstPerson()
+                && mc.player.isEyeInFluid(net.minecraft.tags.FluidTags.LAVA);
+    }
+
     public static boolean wantsIrisComposite() {
-        if (failed) {
+        if (failed || opaqueCameraMedium()) {
             return false;
         }
+        // Classic-FOV pack lenses also composite after Iris; their physical ocular
+        // ring must be restored after that composite even with PIP disabled.
+        if (ScopeLensFrame.expected != null && IrisCompat.isUsingRenderPack()) return true;
         if (RenderConfig.SCOPE_PIP_ENABLE == null || !RenderConfig.SCOPE_PIP_ENABLE.get()) {
             return false;
         }
@@ -743,17 +775,17 @@ public final class ScopePipRenderer {
      * 在 {@code renderLevel} 返回<b>之后</b>才贴到主画面，所以镜内看不到那圈描边。
      */
     public static void captureScene(Minecraft mc) {
-        if (failed || rerenderMode()) {
-            // 二次渲染模式下镜内画面由 renderScopeView 产出，不走拷贝。
+        boolean lens = ScopeLensFrame.expected != null;
+        if (failed || narrowScene || (rerenderMode() && !lens)) {
+            // A successful narrow pass already owns the scene; don't overwrite it. With
+            // classic FOV (PIP off/below cutoff), the lens still needs the wide scene copy.
             return;
         }
         // 光影下这个注入点的含义不同：Iris 把手部渲染搬进了 LevelRenderer#render 内部，
         // 于是「LevelRenderer#render 之后」= 整条 Iris 管线跑完之后 —— 抓到的正是最终画面。
         // 合成随后由 compositeAfterLevelUnderShaders() 在同一处完成。
-        if (!isEnabledForHeldGun() || currentAimingProgress() <= minAimingProgress()) {
-            sceneCaptured = false;
-            return;
-        }
+        boolean pip = !rerenderMode() && isEnabledForHeldGun() && currentAimingProgress() > minAimingProgress();
+        if (!pip && !lens) return;
         try {
             RenderTarget main = mc.gameRenderer.mainRenderTarget();
             if (main == null) {
@@ -777,8 +809,9 @@ public final class ScopePipRenderer {
             }
             CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
             encoder.copyTextureToTexture(source, copy.getColorTexture(), 0, 0, 0, 0, 0, w, h);
+            if (ScopeLensFrame.needsHeat()) ScopeThermalCapture.finish(main, mc.gameRenderer.gameRenderState().levelRenderState.cameraRenderState);
             sceneCaptured = true;
-            if (!loggedFirstCapture) {
+            if (pip && !loggedFirstCapture) {
                 loggedFirstCapture = true;
                 GunMod.LOGGER.info("[TACZ Scope] Scope PIP active: reprojecting a {}x{} scene copy at {}x magnification.",
                         w, h, scopeMagnification());
@@ -880,12 +913,13 @@ public final class ScopePipRenderer {
         // lastScopePassFrame >= 0 挡首帧：初始哨兵是 Long.MIN_VALUE，
         // frameIndex - MIN_VALUE 会【上溢成负数】、误判成「帧差 < N」——
         // 代数守卫（-1 != 首次分配后的 >=1）虽恰好也能挡住，但不能靠巧合。
-        int interval = rerenderInterval();
+        // Never pair a reused image of an entity with newer geometry/depth after it went behind a block.
+        int interval = ScopeLensFrame.needsHeat() ? 1 : rerenderInterval();
         if (interval > 1
                 && lastScopePassFrame >= 0
                 && lastScopePassGeneration == ScopePipTarget.generation()
                 && frameIndex - lastScopePassFrame < interval) {
-            sceneCaptured = true;
+            sceneCaptured = narrowScene = true;
             ScopePipTrace.mark("SCOPE-PASS SKIPPED (ScopePipRerenderInterval reuse)");
             return;
         }
@@ -898,6 +932,8 @@ public final class ScopePipRenderer {
         boolean cameraProjectionPatched = false;
         boolean physicsPatched = false;
         boolean sodiumPatched = false;
+        // 1.2.0 诊断探针（默认关闭）：统计镜内那一遍的 GPU 纹理字节与 Java 堆/GC。
+        ScopePipResourceProbe.onScopePassBegin();
         try {
             if (!buildNarrowProjection(camera, pip)) {
                 sceneCaptured = false;
@@ -934,7 +970,11 @@ public final class ScopePipRenderer {
                         camera.viewRotationMatrix,
                         fogRenderer.getBuffer(FogRenderer.FogMode.WORLD),
                         camera.fogData.color,
-                        renderSky);
+                        renderSky,
+                        false);
+                // Iris renders the narrow scene into main, not our vanilla redirect.
+                // Capture its depth before the subsequent wide world overwrites it.
+                if (ScopeLensFrame.needsHeat()) ScopeThermalCapture.finish(iris ? main : pip, camera);
             } finally {
                 // 必须最先清：从这里往后（主画面那一遍）各 phase 要恢复「取完就清空」的原样。
                 currentPreparingStorage = null;
@@ -961,7 +1001,7 @@ public final class ScopePipRenderer {
                         shaded, pip.getColorTexture(), 0, 0, 0, 0, 0,
                         Math.min(main.width, pip.width), Math.min(main.height, pip.height));
             }
-            sceneCaptured = true;
+            sceneCaptured = narrowScene = true;
             scopePassCount++;
             // 隔帧渲染的书签：本帧真跑了、成品在这一代 target 里。
             lastScopePassFrame = frameIndex;
@@ -994,6 +1034,7 @@ public final class ScopePipRenderer {
             GunMod.LOGGER.error("[TACZ Scope] Scope PIP second-render pass failed; PIP disabled, "
                     + "falling back to whole-screen FOV zoom.", e);
         } finally {
+            ScopePipResourceProbe.onScopePassEnd();
             if (cameraProjectionPatched) {
                 camera.projectionMatrix.set(savedCameraProjection);
             }
@@ -1049,34 +1090,33 @@ public final class ScopePipRenderer {
      * {@link ScopeMaskRenderer#renderAtPhaseBoundary()} 之后。
      */
     public static void compositeAtPhaseBoundary() {
-        if (failed || !sceneCaptured) {
+        if (failed || !sceneCaptured || opaqueCameraMedium()) {
             return;
         }
         if (irisOwnsLens()) {
             // 见 captureScene：光影下这条路整条让开，镜片只能有一个主人。
             return;
         }
-        // 【诊断】只跑镜内那一遍、不合成。
-        if (RenderConfig.SCOPE_PIP_DEBUG_NO_COMPOSITE != null
-                && RenderConfig.SCOPE_PIP_DEBUG_NO_COMPOSITE.get()) {
-            return;
-        }
         if (!ScopeMaskRenderer.isInHandPass()) {
             return;
         }
-        // 每帧只合成一次。Iris 的 HandRenderer 一帧跑两次手部 pass，
-        // 第二次再合成会把 solid 阶段已经画进孔径的东西（蚀刻准星等）整片盖掉。
-        if (!ScopeMaskRenderer.claimCompositeSlot()) {
-            return;
-        }
-        if (!isEnabledForHeldGun()) {
-            return;
-        }
-        // 二次渲染模式下离屏纹理【已经】是窄 FOV 画出来的，倍率传 1 = 直接逐像素取用。
-        // 重投影模式要除掉世界已经放大的那一份。
-        runComposite(rerenderMode()
-                ? 1.0f
-                : Math.max(1.0f, scopeMagnification()) / worldZoomAtProgress(currentAimingProgress()));
+        // 注意：isEnabledForHeldGun 里那道掩码判据，在这个调用点读到的是【本帧】的值
+        //（掩码刚在上一句 renderAtPhaseBoundary 里画完），而在
+        // suppressesWorldFovZoom / captureScene 那两个调用点读到的是上一帧的 ——
+        // 同一个字段、不同时刻，这正是设计里说的那一帧延迟。
+        if (!ScopeMaskRenderer.hasMaskThisFrame()) return;
+        boolean pip = isEnabledForHeldGun() && currentAimingProgress() > minAimingProgress();
+        if (pip && RenderConfig.SCOPE_PIP_DEBUG_NO_COMPOSITE != null && RenderConfig.SCOPE_PIP_DEBUG_NO_COMPOSITE.get()) return;
+        ScopeLensConfig lens = ScopeLensFrame.current();
+        if (!pip && lens == null) return;
+        // Claim only once an actual composite can run: an earlier empty hand pass must not
+        // consume the frame before the pass that registered the ocular geometry.
+        if (!ScopeMaskRenderer.claimCompositeSlot()) return;
+        // Classic FOV and true rerender have already magnified the source. Only reproject
+        // when this is a wide PIP copy, and apply the lens in this SAME composite.
+        float magnification = pip && !narrowScene && !rerenderMode()
+                ? Math.max(1.0f, scopeMagnification()) / worldZoomAtProgress(currentAimingProgress()) : 1f;
+        runComposite(magnification, lens, pip);
     }
 
     /**
@@ -1101,28 +1141,41 @@ public final class ScopePipRenderer {
                 && RenderConfig.SCOPE_PIP_DEBUG_NO_COMPOSITE.get()) {
             return;
         }
-        // 每帧一次。这里不看 isInHandPass —— 调用点在手部 pass 之外。
-        if (!ScopeMaskRenderer.claimCompositeSlot()) {
-            return;
-        }
-        if (!isEnabledForHeldGun()) {
-            return;
-        }
-        // 让诊断 trace 知道「这一帧真的合成了」—— 光影下没有 SCOPE-PASS。
+        // Previous-frame mask is sufficient to predict capture, not to sample this frame:
+        // avoid painting a stale aperture if no hand pass produced geometry this frame.
+        if (!ScopeMaskRenderer.hasMaskThisFrame()) return;
+        boolean pip = isEnabledForHeldGun() && currentAimingProgress() > minAimingProgress();
+        ScopeLensConfig lens = ScopeLensFrame.current();
+        if (!pip && lens == null) return;
+        // Every frame once; this call is outside the hand pass.
+        if (!ScopeMaskRenderer.claimCompositeSlot()) return;
+        // 让诊断 trace 知道「这一帧真的合成了」—— 光影下没有 SCOPE-PASS，
+        // 只有这里能给它一个可扣预算的信号。见 ScopePipTrace.ARMED_FRAME_LIMIT 的说明。
         ScopePipTrace.mark("PIP COMPOSITE (screen space, after the Iris pipeline finished)");
-        // 【倍率跟着开镜进度走】抬镜过程中瞄具还没移到屏幕中心，而重投影的采样点
-        // 恒定绕屏幕中心收缩，此时那块可能还压在枪身上。
-        if (rerenderMode()) {
-            runComposite(1.0f);
+        // 【倍率跟着开镜进度走】这条路的素材是最终画面，画面里是有枪的 ——
+        // 干净的世界像素只存在于孔径那一块。抬镜过程中瞄具还没移到屏幕中心，
+        // 而重投影的采样点恒定绕屏幕中心收缩，此时那块可能还压在枪身上，
+        // 直接给满倍率会让镜内闪过一段放大的枪。
+        //
+        // 用 1 + (Z-1)·progress：progress→0 时倍率→1，采样点 == 当前像素本身，
+        // 于是「合成结果 == 底下已经画好的 1× 画面」，肉眼零变化；
+        // 瞄具归位（progress→1）时才到满倍率。顺带与整屏变焦那条老路的公式一致
+        // （CameraSetupEvent 的 1 + (zoom-1)·progress），过渡手感也对得上。
+        if (pip && narrowScene) {
+            // 二次渲染：离屏纹理里已经是用窄 FOV【真画出来】的原生分辨率画面，
+            // 屏幕坐标与主画面一一对应。倍率传 1 = 逐像素取用，再放大就是放大两遍。
+            runComposite(1.0f, lens, true);
             return;
         }
         float progress = currentAimingProgress();
         float zoom = Math.max(1.0f, scopeMagnification());
-        runComposite((1.0f + (zoom - 1.0f) * progress) / worldZoomAtProgress(progress));
+        // 总倍率按进度插值，再除掉世界这一帧已经放大的那一份，剩下的才归镜内。
+        // 两者相乘恒等于 1+(Z-1)·progress，所以镜内外任何时刻都是同一个总倍率。
+        runComposite(pip ? (1.0f + (zoom - 1.0f) * progress) / worldZoomAtProgress(progress) : 1f, lens, pip);
     }
 
     /** 合成本体：读离屏拷贝、按倍率重投影、只写进目镜孔径。两个调用点共用。 */
-    private static void runComposite(float magnification) {
+    private static void runComposite(float magnification, @Nullable ScopeLensConfig lens, boolean pip) {
         TextureTarget scene = ScopePipTarget.current();
         RenderTarget mask = ScopeMaskTarget.current();
         if (scene == null || mask == null) {
@@ -1145,16 +1198,35 @@ public final class ScopePipRenderer {
                     () -> "tacz_scope_pip_composite",
                     main.getColorTextureView(),
                     Optional.empty())) {
-                pass.setPipeline(compositePipeline());
+                // 26.3: setPipeline 收 CompiledRenderPipeline。
+                pass.setPipeline(RenderSystem.getCompiledPipeline(compositePipeline(lens != null)));
+                // 【硬件剪裁 —— 越界的最后一道闸】
+                //
+                // 着色器里的「掩码为假就 discard」是【软】约束：掩码纹理一旦有任何问题
+                //（没绑上、内容不对、采样错位），discard 不触发，这张放大的世界就会被
+                // 整屏糊上去 —— 用户实测的「放大画面溢出到镜外」正是这个形态。
+                //
+                // 而目镜在屏幕上的包围盒是掩码阶段本来就算得出来的。用它开 scissor，
+                // 合成在物理上就不可能画到镜片之外：掩码继续负责镜片内部的精确形状，
+                // scissor 负责「绝不越界」。两道约束一软一硬，一道失效还有另一道。
+                applyLensScissor(pass, main);
                 // Globals（ScreenSize）由它提供，收缩带的纵横比修正要用。
                 RenderSystem.bindDefaultUniforms(pass);
                 // 倍率与锐化强度经 ColorModulator 的 r/g 送进着色器。
+                // bindDefaultUniforms 不管 DynamicTransforms 这个块，
+                // 得自己写 —— 与 ScopeMaskRenderer 同一套路。
+                var heat = ScopeThermalCapture.current();
+                if (lens != null) {
+                    pass.setUniform("HeatSampler", heat != null ? heat.getColorTextureView() : mask.getColorTextureView(),
+                            RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+                }
                 pass.setUniform("DynamicTransforms",
                         RenderSystem.getDynamicUniforms().writeTransform(
-                                new Matrix4f(),
-                                new Vector4f(magnification, sharpness(), paintLensFlag(), 1.0f)));
-                // 场景拷贝：LINEAR。着色器里的 Catmull-Rom 重建用一组硬件双线性抽头拼出来。
-                pass.bindTexture("InSampler", scene.getColorTextureView(),
+                                lens == null ? new Matrix4f() : ScopeLensFrame.uniforms(lens, heat != null),
+                                new Vector4f(magnification, sharpness(), pip ? paintLensFlag() : 1f, 1.0f)));
+                // 场景拷贝：LINEAR。着色器里的 Catmull-Rom 重建正是用一组
+                // 硬件双线性抽头拼出来的，所以这里必须是 LINEAR 而非 NEAREST。
+                pass.setUniform("InSampler", scene.getColorTextureView(),
                         RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
                 // 掩码：NEAREST。二值数据，线性过滤会在边缘产生 0.5 附近的中间值。
                 pass.bindTexture(MASK_SAMPLER, mask.getColorTextureView(),
@@ -1163,6 +1235,12 @@ public final class ScopePipRenderer {
                 pass.draw(3, 1, 0, 0);
             }
         } catch (Exception e) {
+            if (lens != null) {
+                ScopeLensFrame.disabled = true;
+                GunMod.LOGGER.warn("[TACZ Scope] Pack lens failed; preserving plain PIP/classic FOV.", e);
+                if (pip) runComposite(magnification, null, true);
+                return;
+            }
             failed = true;
             GunMod.LOGGER.error("[TACZ Scope] Scope PIP composite failed; PIP disabled, "
                     + "falling back to whole-screen FOV zoom.", e);
@@ -1197,6 +1275,37 @@ public final class ScopePipRenderer {
      * 合成着色器的诊断标志：0 = 把覆盖区涂成品红，1 = 正常出图。
      * 走 {@code ColorModulator.b}，那个通道本来就是常量 1.0 的空闲载体。
      */
+    /**
+     * 把合成限制在目镜的屏幕包围盒内。
+     *
+     * <p>包围盒来自 {@link ScopeMaskRenderer#maskBoundsNdc()}，与掩码同一坐标系、同一帧算出。
+     * 拿不到包围盒（读投影 UBO 失败等）就不开剪裁，退回纯掩码约束 —— 即旧行为，不会更糟。
+     *
+     * <p>四周各留 2 像素余量：掩码的边缘羽化与 NDC→像素的取整都可能差一两个像素，
+     * 剪裁若卡得比掩码还紧，镜片边缘会被削掉一圈。
+     */
+    private static void applyLensScissor(RenderPass pass, RenderTarget target) {
+        if (!ScopeMaskRenderer.hasMaskBounds()) {
+            return;
+        }
+        float[] b = ScopeMaskRenderer.maskBoundsNdc();
+        int w = target.width;
+        int h = target.height;
+        // NDC[-1,1] → 像素。scissor 的原点在左下，与 NDC 的 y 方向一致，不需要翻转。
+        int x0 = (int) Math.floor((b[0] * 0.5f + 0.5f) * w) - 2;
+        int y0 = (int) Math.floor((b[1] * 0.5f + 0.5f) * h) - 2;
+        int x1 = (int) Math.ceil((b[2] * 0.5f + 0.5f) * w) + 2;
+        int y1 = (int) Math.ceil((b[3] * 0.5f + 0.5f) * h) + 2;
+        x0 = Mth.clamp(x0, 0, w);
+        y0 = Mth.clamp(y0, 0, h);
+        x1 = Mth.clamp(x1, 0, w);
+        y1 = Mth.clamp(y1, 0, h);
+        if (x1 <= x0 || y1 <= y0) {
+            return;
+        }
+        pass.enableScissor(x0, y0, x1 - x0, y1 - y0);
+    }
+
     private static float paintLensFlag() {
         boolean paint = RenderConfig.SCOPE_PIP_DEBUG_PAINT_LENS != null
                 && RenderConfig.SCOPE_PIP_DEBUG_PAINT_LENS.get();

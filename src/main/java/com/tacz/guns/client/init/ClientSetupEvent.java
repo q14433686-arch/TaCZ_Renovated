@@ -1,7 +1,11 @@
 package com.tacz.guns.client.init;
 
+import com.tacz.guns.client.tooltip.ClientAmmoStorageTooltip;
+import com.tacz.guns.inventory.tooltip.AmmoStorageTooltip;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.api.client.other.ThirdPersonManager;
+import com.tacz.guns.client.event.DisplayRackHighlight;
+import com.tacz.guns.client.gui.overlay.DisplayCaseLockHint;
 import com.tacz.guns.client.gui.overlay.GunHudOverlay;
 import com.tacz.guns.client.gui.overlay.HeatBarOverlay;
 import com.tacz.guns.client.gui.overlay.InteractKeyTextOverlay;
@@ -13,6 +17,7 @@ import com.tacz.guns.client.input.AimKey;
 import com.tacz.guns.client.input.ConfigKey;
 import com.tacz.guns.client.input.CrawlKey;
 import com.tacz.guns.client.input.FireSelectKey;
+import com.tacz.guns.client.input.GunInputHandler;
 import com.tacz.guns.client.input.InspectKey;
 import com.tacz.guns.client.input.InteractKey;
 import com.tacz.guns.client.input.MeleeKey;
@@ -56,6 +61,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterItemModelsEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
@@ -77,7 +83,6 @@ public class ClientSetupEvent {
         event.registerCategory(TaCZKeyCategory.TACZ);
         event.register(InspectKey.INSPECT_KEY);
         event.register(ReloadKey.RELOAD_KEY);
-        event.register(ReloadKey.UNLOAD_KEY);
         event.register(ShootKey.SHOOT_KEY);
         event.register(InteractKey.INTERACT_KEY);
         event.register(FireSelectKey.FIRE_SELECT_KEY);
@@ -87,12 +92,17 @@ public class ClientSetupEvent {
         event.register(ZoomKey.ZOOM_KEY);
         event.register(MeleeKey.MELEE_KEY);
         event.register(ConfigKey.OPEN_CONFIG_KEY);
+        // 1.2.0：新增退弹与视角调校键位（GunInputHandler 统一分发）
+        event.register(GunInputHandler.UNLOAD_KEY);
+        event.register(GunInputHandler.VIEW_TUNING_KEY);
     }
 
     @SubscribeEvent
     public static void onRegisterTooltips(RegisterClientTooltipComponentFactoriesEvent event) {
         event.register(GunTooltip.class, ClientGunTooltip::new);
         event.register(AmmoBoxTooltip.class, ClientAmmoBoxTooltip::new);
+        // 1.2.0：新增弹药库提示
+        event.register(AmmoStorageTooltip.class, ClientAmmoStorageTooltip::new);
         event.register(AttachmentItemTooltip.class, ClientAttachmentItemTooltip::new);
         event.register(BlockItemTooltip.class, ClientBlockItemTooltip::new);
     }
@@ -105,13 +115,23 @@ public class ClientSetupEvent {
                 HeatBarOverlay.render(graphics, delta.getRealtimeDeltaTicks()));
         event.registerAboveAll(id("kill_amount"), (graphics, delta) ->
                 KillAmountOverlay.render(graphics, delta.getRealtimeDeltaTicks()));
+        // 1.2.0：展示柜开锁提示
+        event.registerAboveAll(id("display_case_lock_hint"), DisplayCaseLockHint::render);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, id("interact_key_text"), (graphics, delta) ->
                 InteractKeyTextOverlay.render(graphics, delta.getRealtimeDeltaTicks()));
         event.registerAboveAll(id("scope_mask_debug"), (graphics, delta) ->
                 ScopeMaskDebugOverlay.render(graphics, delta.getRealtimeDeltaTicks()));
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, id("crosshair_hit"), (graphics, delta) ->
+                // 1.2.0：姊妹线的 GuiMixin 改用 HUD 自己的帧时间（不必等于客户端推进的计时器）。
                 com.tacz.guns.client.event.RenderCrosshairEvent.onRenderOverlay(
-                        graphics, net.minecraft.client.Minecraft.getInstance().getWindow()));
+                        graphics, net.minecraft.client.Minecraft.getInstance().getWindow(),
+                        delta.getGameTimeDeltaPartialTick(true)));
+    }
+
+    @SubscribeEvent
+    public static void onRegisterBlockTintSources(RegisterColorHandlersEvent.BlockTintSources event) {
+        // 1.2.0：挂板按方块实体颜色染色
+        GunPegboardColors.register(event);
     }
 
     @SubscribeEvent
@@ -137,6 +157,8 @@ public class ClientSetupEvent {
         ScopeTextRenderTypes.registerPipeline(event);
         // 镜内画中画的合成管线。注册失败只让 PIP 自我停用，不影响进游戏。
         ScopePipRenderer.registerPipeline(event);
+        // 1.2.0：展示柜/挂板选中格描边管线。
+        DisplayRackHighlight.registerPipeline(event);
     }
 
     @SubscribeEvent

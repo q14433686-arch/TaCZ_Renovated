@@ -1,26 +1,16 @@
 package com.tacz.guns.client.input;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.tacz.guns.api.DefaultAssets;
-import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
 import com.tacz.guns.api.client.other.KeepingItemRenderer;
 import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.item.IGun;
-import com.tacz.guns.api.item.attachment.AttachmentType;
-import com.tacz.guns.api.item.nbt.AttachmentItemDataAccessor;
-import com.tacz.guns.client.resource.GunDisplayInstance;
-import com.tacz.guns.client.resource.index.ClientAttachmentIndex;
 import com.tacz.guns.config.client.ZoomConfig;
 import com.tacz.guns.util.math.MathUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.ItemStack;
-
-import java.util.Optional;
 
 /**
  * Single ADS mouse scale so vanilla {@code MouseHandler#turnPlayer} and Punchy's
@@ -46,23 +36,8 @@ public final class AdsMouseSensitivity {
                 original.call(player, yaw, pitch);
                 return;
             }
-            Identifier scopeId = iGun.getAttachmentId(mainHandItem, AttachmentType.SCOPE);
-            if (scopeId.equals(DefaultAssets.EMPTY_ATTACHMENT_ID)) {
-                scopeId = iGun.getBuiltInAttachmentId(mainHandItem, AttachmentType.SCOPE);
-            }
-            float zoomLevel = 1;
-            if (DefaultAssets.isEmptyAttachmentId(scopeId)) {
-                zoomLevel = TimelessAPI.getGunDisplay(mainHandItem).map(GunDisplayInstance::getIronZoom).orElse(1f);
-            } else {
-                Optional<ClientAttachmentIndex> optional = TimelessAPI.getClientAttachmentIndex(scopeId);
-                if (optional.isPresent()) {
-                    float[] zoom = optional.get().getZoom();
-                    if (zoom != null && zoom.length > 0) {
-                        CompoundTag attachmentTag = iGun.getAttachmentTag(mainHandItem, AttachmentType.SCOPE);
-                        zoomLevel = zoom[AttachmentItemDataAccessor.getZoomNumberFromTag(attachmentTag) % zoom.length];
-                    }
-                }
-            }
+            // 1.2.0：倍率统一走 IGun#getAimingZoom（原先在此处按瞄具/机瞄自行推算）。
+            float zoomLevel = iGun.getAimingZoom(mainHandItem);
             Minecraft minecraft = Minecraft.getInstance();
             float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true);
             float progress = IClientPlayerGunOperator.fromLocalPlayer(player).getClientAimingProgress(partialTick);
@@ -84,11 +59,12 @@ public final class AdsMouseSensitivity {
     private static double crawlPitch(LocalPlayer player, double pitch, double denominator) {
         double finalPitch = pitch * denominator;
         if (!player.isSwimming() && player.getPose() == Pose.SWIMMING) {
+            // 仰角正负是反的；1.2.0 起阈值由 SyncConfig 提供（原先硬编码 45 / 30）。
             float playerPitch = -player.getXRot();
-            if (playerPitch > 45) {
+            if (playerPitch > com.tacz.guns.config.sync.SyncConfig.CRAWL_MAX_UP_ANGLE.get()) {
                 finalPitch = Math.max(finalPitch, 0);
             }
-            if (playerPitch < -30) {
+            if (playerPitch < -com.tacz.guns.config.sync.SyncConfig.CRAWL_MAX_DOWN_ANGLE.get()) {
                 finalPitch = Math.min(finalPitch, 0);
             }
         }

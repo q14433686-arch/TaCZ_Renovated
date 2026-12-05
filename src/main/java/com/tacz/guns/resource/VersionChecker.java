@@ -5,6 +5,7 @@ import com.google.gson.JsonIOException;
 import com.google.gson.JsonSyntaxException;
 import com.google.gson.annotations.SerializedName;
 import com.tacz.guns.GunMod;
+import com.tacz.guns.resource.GunPackVersions.VersionParsingException;
 import org.slf4j.Marker;
 import org.slf4j.MarkerFactory;
 
@@ -45,13 +46,14 @@ public final class VersionChecker {
             return false;
         }
         Path packInfoFilePath = root.toPath().resolve("pack.json");
+        // 如果文件不存在，说明不检查版本信息，返回 true
         if (Files.notExists(packInfoFilePath)) {
             return true;
         }
         try (InputStream stream = Files.newInputStream(packInfoFilePath)) {
             Info info = CommonAssetsManager.GSON.fromJson(new InputStreamReader(stream, StandardCharsets.UTF_8), Info.class);
             return modVersionAllMatch(info);
-        } catch (IOException | JsonSyntaxException | JsonIOException | IllegalArgumentException exception) {
+        } catch (IOException | JsonSyntaxException | JsonIOException | VersionParsingException | IllegalArgumentException exception) {
             GunMod.LOGGER.warn(MARKER, "Failed to read info json: {}", packInfoFilePath);
             GunMod.LOGGER.warn(exception.getMessage());
             return false;
@@ -67,15 +69,18 @@ public final class VersionChecker {
                 continue;
             }
             ZipEntry entry = zipFile.getEntry(path);
+            // 如果文件不存在，说明不检查版本信息，返回 true
             if (entry == null) {
                 return true;
             }
             try (InputStream stream = zipFile.getInputStream(entry)) {
                 Info info = CommonAssetsManager.GSON.fromJson(new InputStreamReader(stream, StandardCharsets.UTF_8), Info.class);
+                // 只要有一个不符，那么就不加载
                 if (!modVersionAllMatch(info)) {
                     return false;
                 }
-            } catch (IOException | JsonSyntaxException | JsonIOException | IllegalArgumentException exception) {
+            } catch (IOException | JsonSyntaxException | JsonIOException |
+                     VersionParsingException | IllegalArgumentException exception) {
                 GunMod.LOGGER.warn(MARKER, "Failed to read info json: {}", path);
                 GunMod.LOGGER.warn(exception.getMessage());
                 return false;
@@ -84,9 +89,9 @@ public final class VersionChecker {
         return true;
     }
 
-    private static boolean modVersionAllMatch(Info info) {
-        // Legacy pack.json dependencies, including Minecraft, remain mandatory.
-        return info != null && GunPackLoader.dependenciesMatch(info.getDependencies(), false);
+    private static boolean modVersionAllMatch(Info info) throws VersionParsingException {
+        // Unlike gunpack.meta.json, legacy pack.json treats Minecraft itself as mandatory.
+        return info != null && GunPackVersions.dependenciesMatch(info.getDependencies(), false);
     }
 
     private static class Info {

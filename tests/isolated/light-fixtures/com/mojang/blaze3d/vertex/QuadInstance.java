@@ -1,0 +1,1 @@
+package com.mojang.blaze3d.vertex; public class QuadInstance { public int color,light,overlay; public void setLightCoords(int v){light=v;} public void setOverlayCoords(int v){overlay=v;} public void setColor(int v){color=v;} }

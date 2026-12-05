@@ -42,9 +42,7 @@ public interface IClientPlayerGunOperator {
      */
     void reload();
 
-    /** Optional quick-unload action; existing third-party implementations remain compatible. */
-    default void unloadAmmo() {
-    }
+    void unloadAmmo();
 
     /**
      * 客户端检视

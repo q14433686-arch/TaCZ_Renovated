@@ -98,9 +98,11 @@ public final class ScopeTextRenderTypes {
                     .build();
 
     /**
-     * 【最终覆盖版】文字管线：配方与 {@link #CLIPPED_TEXT_PIPELINE} 相同，只有两点不同 ——
-     * 换上 {@code core/scope_text_final}（去掉 apply_fog，避免二次加雾），
-     * 并且<b>刻意不 assign 给 Iris</b>。
+     * 【最终覆盖版】文字管线（1.2.0 口径）：与 {@link #CLIPPED_TEXT_PIPELINE} 同一份
+     * {@code core/scope_text}，多一个 {@code SCOPE_FINAL} 宏 —— 该宏让片元跳过
+     * {@code calculateFinalColor}（即不再 apply_fog，避免在光影包全部 composite/final
+     * pass 之后二次加雾），深度改成 ALWAYS_PASS。<b>刻意不 assign 给 Iris</b>
+     * （{@link #finalText} 不调 {@code ensureIrisCompatibility}）。
      *
      * <h2>为什么必须有一条「不交给 Iris」的副本</h2>
      * 交给 Iris 的管线在光影下由光影包的 HAND 程序接管着色，而文字用的是
@@ -109,7 +111,7 @@ public final class ScopeTextRenderTypes {
      * <b>黑块</b>。注入分支 {@code tacz_ScopeMaskMode} 只做 discard、不接管着色，
      * 补登记 mode 能救裁切，救不了黑块。
      *
-     * <p>所以光影下的文字走 {@link com.tacz.guns.client.render.scope.ScopeFinalRingOverlay}
+     * <p>所以光影下的文字走 {@link com.tacz.guns.client.render.scope.ScopeFinalOverlayState}
      * 那条最终覆盖路（{@code LevelRenderer#render} 之后、用冻结的手持变换重画），
      * 用本管线画 —— 字形 / alpha 裁剪 / 目镜裁剪全部回到我们自己的着色器手里。
      * 与 {@code ScopeBodyRenderTypes#ringFinal} 是同一条先例：那条管线同样刻意
@@ -119,12 +121,21 @@ public final class ScopeTextRenderTypes {
             RenderPipeline.builder(RenderPipelines.WORLD_TEXT_SNIPPET)
                     .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "pipeline/scope_text_final"))
                     .withVertexShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_text"))
-                    .withFragmentShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_text_final"))
-                    .withShaderDefine("SCOPE_MASK")
+                    .withFragmentShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_text"))
+                    .withShaderDefine("SCOPE_MASK").withShaderDefine("SCOPE_FINAL")
+                    .withDepthStencilState(new com.mojang.blaze3d.pipeline.DepthStencilState(com.mojang.renderpearl.api.pipeline.CompareOp.ALWAYS_PASS, false))
                     .withBindGroupLayout(MASK_SAMPLER_LAYOUT)
+                    // 文字与准星同侧（mode 2）：标记采样器供光影下按 draw 判别。
+                    .withBindGroupLayout(MODE2_SAMPLER_LAYOUT)
+                    // 26.3 必须显式声明 color target，否则 setPipeline 抛
+                    // "color attachment count must match ... target state count"。
+                    // 母本 vanilla TEXT 用的是 TRANSLUCENT 混合
+                    // （RenderPipelines:818），文字要靠 alpha 混合才不会带黑底，
+                    // 这里必须跟着用 TRANSLUCENT，不能用 DEFAULT。
+                    .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
                     .build();
 
-    /** 本仓所有自定义管线都在这里登记；见类注释的移植说明。 */
+    /** 本仓所有自定义管线都在这里登记（NeoForge 模组总线）；姊妹线走 Fabric 的渲染管线回调。 */
     public static void registerPipeline(RegisterRenderPipelinesEvent event) {
         event.registerPipeline(CLIPPED_TEXT_PIPELINE);
         event.registerPipeline(FINAL_TEXT_PIPELINE);
@@ -190,6 +201,8 @@ public final class ScopeTextRenderTypes {
                         RenderSetup.builder(FINAL_TEXT_PIPELINE)
                                 .withTexture("Sampler0", id)
                                 .withTexture(MASK_SAMPLER, ScopeMaskTextureHandle.ID)
+                                // 1.2.0 的 FINAL_TEXT_PIPELINE 声明了 mode 2 标记采样器，必须绑。
+                                .withTexture(MODE2_SAMPLER, ScopeMaskTextureHandle.ID)
                                 .useLightmap()
                                 .createRenderSetup()));
     }

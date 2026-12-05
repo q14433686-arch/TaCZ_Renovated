@@ -27,7 +27,7 @@ public class RecipeFilter {
         this.blacklist.addAll(other.blacklist);
     }
 
-    /** Merge effective filters from distinct packs; each pack contributes only its winning overlay. */
+    /** Same additive rules as RecipeFilterManager for ordinary data-pack stacks; blacklists still win. */
     public static InputStream mergeLayers(Identifier id, List<IoSupplier<InputStream>> layers) throws IOException {
         RecipeFilter merged = null;
         for (var layer : layers) {
@@ -98,7 +98,9 @@ public class RecipeFilter {
         }
 
         private void loadFilters(JsonArray array, @NotNull List<IFilter<Identifier>> list) {
-            // Empty is unrestricted, including after the network serializer emits [].
+            // A missing or empty whitelist means unrestricted (before the blacklist). The wire
+            // serializer writes [] even if the author omitted the key. An empty LiteralFilter
+            // here would make whitelist.isEmpty() false and reject every recipe on remote clients.
             if (array.isEmpty()) return;
             LiteralFilter.Builder<Identifier> builder = new LiteralFilter.Builder<>();
             for (JsonElement element : array) {
@@ -141,8 +143,8 @@ public class RecipeFilter {
                     list.add(regexFilter.getPattern().pattern());
                 }
             }
-            // A non-empty but wholly invalid list matched nothing; serializing it as []
-            // would incorrectly turn a deny-all whitelist into an unrestricted one.
+            // A *nonempty*, wholly malformed list matched nothing before serialization. Do not
+            // turn it into an unrestricted whitelist when transferred or merged across packs.
             return !filter.isEmpty() && list.isEmpty() ? List.of("^(?!)$") : list;
         }
     }

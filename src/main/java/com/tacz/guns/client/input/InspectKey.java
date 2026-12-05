@@ -16,16 +16,6 @@ public class InspectKey {
             GLFW.GLFW_KEY_H,
             TaCZKeyCategory.TACZ);
 
-    public static void onInspectPress(InputEvent.Key event) {
-        if (isInGame() && event.getAction() == GLFW.GLFW_PRESS && INSPECT_KEY.matches(new net.minecraft.client.input.KeyEvent(event.getKey(), event.getScanCode(), event.getModifiers()))) {
-            LocalPlayer player = Minecraft.getInstance().player;
-            if (player == null || player.isSpectator()) {
-                return;
-            }
-            IClientPlayerGunOperator.fromLocalPlayer(player).inspect();
-        }
-    }
-
     public static boolean onInspectControllerPress(boolean isPress) {
         if (isInGame() && isPress) {
             LocalPlayer player = Minecraft.getInstance().player;

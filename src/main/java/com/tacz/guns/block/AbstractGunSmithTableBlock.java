@@ -41,11 +41,11 @@ import org.jetbrains.annotations.Nullable;
  * registered workbench block can represent several gun-pack table definitions, so the id is
  * resolved from the placed item when possible and otherwise from the block-index mapping.</p>
  *
- * <p>For B/C tables, only the root's loot table drops an item and copies its BlockId.
- * Removing either half causes the other to be removed through {@code updateShape}; do not
- * additionally drop a clone or silently remove the companion here. When a permitted
- * Carry On pickup uses our mixin, it redirects to the root, saves its block entity and
- * removes the root with neighbor updates, cleaning the non-root half without another item.</p>
+ * <p>For B/C tables, only the root half's loot table produces an item and copies its BlockId.
+ * The other half must be removed through {@code updateShape}; do not hand-spawn a clone or
+ * silently clear the companion before neighbor updates run, because that can suppress the root
+ * half's loot. Carry On pickup redirects to the root, whose neighbor updates remove the
+ * companion; placing the root reconstructs it here.</p>
  */
 public abstract class AbstractGunSmithTableBlock extends BaseEntityBlock {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -53,6 +53,11 @@ public abstract class AbstractGunSmithTableBlock extends BaseEntityBlock {
     public AbstractGunSmithTableBlock(Properties props) {
         super(props);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, net.minecraft.world.level.block.Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override

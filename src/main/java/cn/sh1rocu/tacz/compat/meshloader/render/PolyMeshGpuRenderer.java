@@ -300,23 +300,34 @@ public final class PolyMeshGpuRenderer {
      *
      * <p>提交侧闸门 —— 关 PR 世界表泄漏的每个入口都在这里逐个封死：</p>
      * <ul>
-     *   <li>{@code MeshGpuWorld} 打开、GPU 路径本会话可用、<b>世界</b> flush 钩子存活
-     *       （{@link #worldFlushAlive()}，与手部同一手法：钩子失联就回 collector，
-     *       最坏是这一帧没吃到 GPU，绝不会「整把枪消失」）；</li>
-     *   <li><b>不在</b>手部 pass —— 手部有自己的表与自己的 flush 时刻；</li>
-     *   <li><b>不在</b> Screen 提取窗口 —— {@link ScreenRenderTracker} 框住 {@code Screen}
-     *       的 extract 阶段，背包人偶 / 枪匠桌预览这类 GUI 内嵌 3D 的 submit 全在里面；
-     *       它们的 pose 带 GUI 投影，落进世界表就是「枪画进世界」事故。
-     *       延迟的枪匠桌 PIP 在调用方按 transformType 和 RenderDistance 的绘制作用域另行拦截；
-     *       不使用旧的 100ms 时间戳，避免误伤菜单后面的世界物品；</li>
-     *   <li><b>允许</b>镜内那一遍（PIP 二次渲染）—— 1.21.11 的 {@code LevelRenderer#renderLevel}
-     *       每次调用都自带提取（没有 26.x 的先 extract 后 render 分离），镜内那遍会<b>重新</b>
-     *       提交一次世界；若在这里拒收，镜内那遍只能回 collector + 顶点预算，远处的世界 mesh
-     *       枪就会被预算打成立方体（「镜内未烘焙」），主画面那遍反而正常。消费侧（
-     *       {@link #renderAtWorldFlush}）已改为镜内那遍画完即清表，主画面会重新提取提交；</li>
-     *   <li><b>不在</b>阴影 pass —— Iris 阴影遍的投影/MV 是太阳视角，登记进主视角的表必画错；</li>
-     *   <li>光影下额外要求 {@code MeshGpuWorldUnderShaders}（R3 起默认开，见 {@link #worldGpuAllowed}）。</li>
-
+     *   <li>配置 {@code MeshGpuWorld} 打开、GPU 路径本会话可用；</li>
+     *   <li><b>不在</b>手部 pass（手部有自己的表；这里进来的只能是世界提取阶段）；</li>
+     *   <li><b>不在</b> Screen 提取窗口 —— {@link ScreenRenderTracker} 精确框住
+     *       {@code Screen} 的 extract 阶段，背包人偶/枪匠桌预览这类 GUI 内嵌 3D
+     *       的 submit 全落在这个窗口里；它们的 pose 是 GUI 投影，落进世界表就是
+     *       关 PR 的「枪画进世界」事故。这里保留 Screen 的精确提取窗口；
+     *       延迟 PIP 预览另由物品语境的 {@code RenderDistance.isGuiRender()}
+     *       显式作用域拦截，不再依赖会影响世界提取的 100ms 时间窗；</li>
+     *   <li><b>允许</b>镜内那一遍（PIP 二次渲染）—— 这条闸门在 2026-09-02 被
+     *       <b>实机日志推翻后删除</b>。原以为「世界提交只发生在 extract 阶段、
+     *       镜内那遍只是重画同一批节点」，但用户实机 latest.log 打出了本类自己的
+     *       哨兵行（{@code A world mesh submit was attempted inside the scope PIP
+     *       re-render pass}）：<b>镜内那遍确实在重新提交世界 mesh 枪</b>。
+     *       机理（与本仓既有取证一致，此前被我读反）：extract 阶段产出的是
+     *       <b>提交节点</b>（{@code SubmitNodeStorage} 里的 {@code Submit} +
+     *       {@code ItemStackRenderState}/{@code GunModelSubmit} 载荷，见
+     *       {@code SCOPE_PIP_FPS_DECAY_INVESTIGATION_2026_08_29.md} §4.5 的
+     *       VisualVM 指纹），而<b>把节点画出来的那一步在每一遍 render 里各跑一次</b>
+     *       —— 枪模的 {@code submit}（也就是本方法的调用点）就在那一步里。
+     *       于是在这里拒收 ⇒ 镜内那遍只能回 collector + 顶点预算 ⇒
+     *       超过 {@code MeshWorldMaxVertices} 的高模枪被打成裸立方体，而主画面
+     *       那遍照常 GPU 烘焙 —— 正是用户回报的「镜内不烘焙、退镜/关二次渲染
+     *       就正常」。与 1.21.11 {@code 237dc153} / 26.1.2 {@code db360639}
+     *       同因同修。消费侧（{@link #renderWorldAfterSolid}）同步改为
+     *       「镜内那遍画完即清表」；</li>
+     *   <li><b>不在</b>阴影 pass —— Iris 阴影遍的投影/MV 是太阳视角，
+     *       登记进主视角的表必然画错；{@code MeshPolyInShadow=false} 时提交
+     *       在 {@code PolyRenderPolicy} 就被拦了，这里是 true 时的第二道保险。</li>
      * </ul>
      */
     public static boolean shouldSubmitGpuWorld() {

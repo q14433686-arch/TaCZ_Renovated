@@ -1,2 +1,8 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Preserve byte-for-byte upstream test-only NeoForge sources, including their Javadoc whitespace.
+tests/isolated/vendor/neoforge/** whitespace=-blank-at-eol
+# Preserve the original MAE MIT license bytes in the mod resources and test vendor.
+src/main/resources/META-INF/licenses/MaydayAnimationEngine-MIT.txt whitespace=-blank-at-eol
+tests/isolated/molang-vendor/LICENSE.txt whitespace=-blank-at-eol

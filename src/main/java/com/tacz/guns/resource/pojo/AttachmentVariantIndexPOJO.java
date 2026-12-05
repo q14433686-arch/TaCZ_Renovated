@@ -7,7 +7,6 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-/** A pack-defined appearance/behaviour variant that can be selected on an attachment stack. */
 public class AttachmentVariantIndexPOJO {
     @SerializedName("name")
     private String name;

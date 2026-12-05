@@ -1,0 +1,1 @@
+package net.minecraft.world.item; public enum ItemDisplayContext { FIXED,FIRST_PERSON_RIGHT_HAND,THIRD_PERSON_RIGHT_HAND,THIRD_PERSON_LEFT_HAND; public boolean firstPerson(){return this==FIRST_PERSON_RIGHT_HAND;} }

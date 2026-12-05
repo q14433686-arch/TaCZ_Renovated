@@ -69,8 +69,8 @@ public class GunSmithTableBlockB extends AbstractGunSmithTableBlock {
 
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState blockState, Player player) {
-        // Only FOOT has a loot-table drop. When the player breaks HEAD in creative,
-        // remove FOOT without loot before the neighbor update can destroy it.
+        // The loot table drops only FOOT. When creative breaks HEAD, remove FOOT without loot
+        // before neighbor updates can destroy the root half through its loot table.
         if (!level.isClientSide() && player.isCreative()) {
             BedPart bedPart = blockState.getValue(PART);
             if (bedPart == BedPart.HEAD) {

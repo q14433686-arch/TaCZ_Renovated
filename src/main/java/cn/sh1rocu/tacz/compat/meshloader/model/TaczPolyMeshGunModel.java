@@ -143,14 +143,16 @@ public class TaczPolyMeshGunModel extends BedrockGunModel {
             return;
         }
 
-        boolean gpu = PolyMeshGpuRenderer.shouldSubmitGpu() && ensureBaked(texture, light);
+        // Opaque VBOs bypass the collector. Only the ghost takes the tinted CPU snapshot path.
+        boolean preview = collector instanceof com.tacz.guns.client.renderer.block.RackPreviewCollector;
+        boolean gpu = !preview && PolyMeshGpuRenderer.shouldSubmitGpu() && ensureBaked(texture, light);
         // 世界语境（第三人称/掉落物/展示框/展示台）的 GPU 路径。两级闸门：
         // ① isWorldGpuContext —— 按 transformType 排除 GUI 系语境。热栏图标
         //    以 GUI 语境在 HUD 提取（没有 Screen！ScreenRenderTracker 拦不住），
         //    带着 GUI 投影的 pose 落进世界表就是关 PR #33 的「枪画进世界」；
         // ② shouldSubmitGpuWorld —— Screen 提取窗口/镜内/阴影/手部（提交侧防泄漏）。
         Map<String, PolyMeshGpuRenderer.BakedBone> worldBaked = null;
-        if (!gpu && isWorldGpuContext(transformType) && PolyMeshGpuRenderer.shouldSubmitGpuWorld()) {
+        if (!gpu && !preview && isWorldGpuContext(transformType) && PolyMeshGpuRenderer.shouldSubmitGpuWorld()) {
             worldBaked = ensureWorldBaked(light);
         }
 
@@ -263,18 +265,15 @@ public class TaczPolyMeshGunModel extends BedrockGunModel {
      * 这个 transformType 是不是「世界 GPU 表」可以收的语境。
      *
      * <ul>
-     *   <li>{@code GUI} / {@code GUI_LEFTHAND} / {@code GUI_RIGHTHAND} / {@code FIXED_GUI}*
-     *       一律不收 —— 热栏/背包图标在 HUD 提取阶段跑，<b>没有 Screen</b>，
-     *       {@code ScreenRenderTracker} 拦不住它，只能按语境挡；它们的 pose 是
-     *       正交投影，进世界表必画错；</li>
-     *   <li>{@code FIRST_PERSON} 系列永远轮不到这里（手部 pass 的 submit 由
-     *       {@code shouldSubmitGpuWorld} 的 inHandPass 闸门拒收），显式排除是防「第三人称
-     *       视角下手里那把枪」被两个语境各登记一次；</li>
-     *   <li>{@code FIXED} / {@code HEAD} 是双面语境（世界展示框/雕像 vs 枪匠桌 GUI 预览）：
-     *       Screen 内的预览由 {@code ScreenRenderTracker} 拦截，延迟的枪匠桌 PIP
-     *       则由 {@code com.tacz.guns.util.RenderDistance.isGuiRender()} 的精确绘制作用域拦截。
-     *       打开菜单期间的世界物品不受 GUI 作用域影响（1.2 之前这里是 500ms 时间戳窗口，
-     *       一开菜单整场景的高模枪都会跌回 collector）。</li>
+     *   <li>{@code GUI} 一律不收 —— 热栏/背包图标在 HUD 提取阶段跑，
+     *       <b>没有 Screen</b>，{@code ScreenRenderTracker} 拦不住它，
+     *       只能按语境挡；GUI 的 pose 是正交投影，进世界表必画错；</li>
+     *   <li>{@code FIXED}/{@code HEAD} 是双面语境（世界展示框/雕像 vs 枪匠桌
+     *       GUI 预览）：Screen 内的预览已被 {@code ScreenRenderTracker} 拦，
+     *       这里再按 {@code RenderDistance.isGuiRender()} 拦住 Screen 提取之后
+     *       才提交的 PIP 预览；显式绘制作用域不会泄漏到后续世界提交；</li>
+     *   <li>第一人称语境永远轮不到这里 —— 手部 pass 里
+     *       {@code shouldSubmitGpuWorld} 的 isInHandPass 闸门直接拒收。</li>
      * </ul>
      */
     private static boolean isWorldGpuContext(ItemDisplayContext transformType) {
@@ -503,6 +502,14 @@ public class TaczPolyMeshGunModel extends BedrockGunModel {
             }
         }
         worldBakedByLight.clear();
+    }
+
+    /** Called on the render thread when this display is retired; submitted draws may still reference its buffers. */
+    public void retire() {
+        releaseWorldBaked();
+        bakedBones.values().forEach(PolyMeshGpuRenderer::releaseDeferred);
+        bakedBones.clear();
+        gpuBaked = false;
     }
 
     private void releaseBaked() {
