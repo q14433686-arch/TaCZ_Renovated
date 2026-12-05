@@ -55,7 +55,7 @@ python3 scripts/audit_port_sources.py \
 ## 2. 全量实现落地与目标适配（继续执行中）
 
 `4cb9405` 起接入完整固定 26.3 供体的生产 Java、资源和正式测试，而不是继续只交付路径修复。
-后续提交按 **26.2 实际编译 classpath 的 javap** 结果适配。复制、编译和实机验收是三种不同状态。
+后续提交按 **26.2 实际编译 classpath 的 javap** 结果适配。复制、编译和实机验收是三种不同状态。`a9dc5d8` 已取得完整 build、正式 136/136、隔离 190 PASS / 5 XFAIL 及 JAR 审计回执；实机仍 OPEN，详见 [VALIDATION.md](VALIDATION.md)。
 
 | 工作包 | 已进入目标树的实现 | 仍需验证 |
 |---|---|---|

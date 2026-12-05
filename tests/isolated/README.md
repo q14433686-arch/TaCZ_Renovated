@@ -2,7 +2,10 @@
 
 > 本套件从 26.3 供体移入。下方 2026-12-03 的 190 PASS / 5 XFAIL 是**供体历史记录**，
 > 不适用于本线；本线须以 `build-reports/isolated-contracts.log` 首行 SHA 及各组实际结果为准。
-> 客户端时钟、26.2 drop API 和粒子 packet getter 的替身已独立适配，尚待目标 CI 全组回执。
+> 客户端时钟、26.2 drop API、PoseStack、Iris pipeline 和粒子 getter 替身已独立适配。
+> 本线 `a9dc5d8` 的 [CI 47521963653](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47521963653)
+> 已重新执行五组 190 PASS / 5 单列 XFAIL、零跳过；不是游戏集成。详情见
+> [目标线回执](../../docs/porting/262-full-port/VALIDATION.md)。
 
 这是一条在 Gradle / Maven / 游戏依赖暂时不可达时可复现的**补充验证路径**。它运行
 真实 JUnit Jupiter 5.12.2、仓库中的 LuaJ，以及明确列出的当前生产源码或方法；其余

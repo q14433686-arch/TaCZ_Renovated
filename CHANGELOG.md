@@ -12,7 +12,16 @@
 > **验收口径**：本轮只有 GitHub Actions 的编译/门禁结论，**没有**实机、专服、联机或
 > GPU 验证。逐项对照与未测清单见 [1.2.0 移植记录](docs/records/SISTER_120_PORT_262_20261027.md)。
 
-### 2026-12-05 后续回移首批（未发布，尚未完成全量移植）
+### 2026-12-05 全量源码回移候选（未发布，实机验收未完成）
+
+- 从固定 26.3 供体接入完整生产 Java、资源与正式测试，并以姊妹 Fabric 26.2 和上游为语义参照；保持 **MC 26.2 / NeoForge 26.2.0.64 / Java 25**，不升级底座。覆盖转换/同步、弹药与 Lua、方块菜单、动画粒子光照、瞄具与资源。
+- 按目标 classpath 适配资源 supplier、配方、实体/事件、collector、GPU、PoseStack 与第一人称 mixin；26.2 不支持的 26.3 OIT 使用正常排序混合，不排除生产源码制造绿色。
+- 保留原 26.2 名称编码同步通道及 schema 门禁、旧 OEM 请求/客户端回退和 builder opt-in ABI；恢复 listener 身份/teardown 屏障、独立客户端暂停钟、线程安全 dynamics reset、整张材料表的单事务分配。新增 Unicode 转义 OEM schema 协商回归。
+- CI 参照供体完整构建、JUnit 与成品审计流程，新增独立且明确标注替身边界的 isolated-contracts job；JAR 审计覆盖 MAE/LuaJ/math3、Molang、8 个 mixin 配置及 4185 个默认包文件。
+- **`a9dc5d8` 的三工作流通过**：正式 JUnit **136/136、零跳过**；隔离五组 **190 PASS，另 5 XFAIL 未修复**（与正式测试有重叠，不相加）；真实成品 JAR 审计通过。源码 SHA、artifact、哈希与失败修复历程见[本轮回执](docs/porting/262-full-port/VALIDATION.md)。
+- **不等于全量验收完成**：客户端/专服启动、多人、GPU、可选 Mod、provider 重入和四份 Lua 许可仍 OPEN；没有发布。目标特有语义审查见[保留清单](docs/porting/262-full-port/TARGET_PRESERVATION.md)。
+
+### 2026-12-05 首批历史记录（已由上方全量候选继续推进）
 
 - 以本仓 26.3 `b0a2e0a`、姊妹 Fabric 26.2 `ea2204f` 和公开上游固定源码，补充
   全树双向差异清单与[分批账本](docs/porting/262-full-port/README.md)；保持 MC 26.2 /

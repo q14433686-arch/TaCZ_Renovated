@@ -24,7 +24,17 @@
   - 后续工作树补 OEM 旧通道客户端回退及捕获掉落实体验证；以上成绩仅属于 `4bdfdde`。
 - `71e1845`：compile-check `47521712927`、consistency `47521712951` 成功；build `47521713007` 的完整构建/正式 133 项/JAR 审计再次成功。
   isolated 已通过 core 131、YSM 9、生产 API 9、Molang 11（共 160 项），5 个 XFAIL 单列；最后 light 组因 26.2 `PoseStack.mulPose` fixture 签名缺失而编译失败，workflow 仍失败。下一提交修正替身并新增正式 dynamics reset/pause/finite 三项测试。
-- 本地再次执行三个 strict block/workbench 静态检查及 CI logging 7 tests；沙箱依然无 JDK，所有 Java 执行来自目标 CI。
+- **`a9dc5d8750d0e9a09c6bf970e5f6dac1de2ff054`：当前已取得全绿 CI 的全量源码候选。**
+  [build 47521963653](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47521963653)、
+  [compile-check 47521963661](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47521963661)、
+  [consistency 47521963689](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47521963689) 均 success，日志首行已核对该 SHA。
+  - 正式 Gradle JUnit **136/136、0 failures/errors/skipped**，包含 dynamics 新增 3 项。完整 build 与路径发现门禁通过。
+  - 独立 isolated-contracts 五组 **131 + 9 + 9 + 11 + 30 = 190 PASS、零跳过/中止**；另 **5 个 XFAIL** 精确重现并单列，未修复。正式与隔离测试存在重叠，禁止相加声称 326 个独立集成测试。
+  - JAR 审计通过，范围同 `4bdfdde` 的 8 configs / 61 mixins / 4185 resources / 三嵌入库。
+  - `tacz-1.2.0+neoforge.26.2.R1.jar`，SHA-256 **`368b765db616cd985466a6a47cac6b0f36b8a0a45b8964bfb542187279a8e076`**。
+  - artifact `TaCZ-Renovated-26.2-a9dc5d8750d0e9a09c6bf970e5f6dac1de2ff054`，ID **`15933318297`**；诊断 ID `15933752496`，14 天保留。哈希由上传前 CI 计算，本地未能下载 CDN 产物二次核验。
+  - 后续仅文档记录提交不改变该源码候选；任何生产改动必须重新跑 CI。**没有专服、客户端启动、多人或 GPU 成绩，也未发布。**
+- 本地再次执行三个 strict block/workbench 静态检查；logging 7、JAR auditor 11、isolated runner 12、sister wiring 15 项均通过，文档相对链接和 diff-check 通过；沙箱依然无 JDK，所有 Java 执行来自目标 CI。
 
 ## 首批历史本地执行（不是当前全量树的测试总数）
 
