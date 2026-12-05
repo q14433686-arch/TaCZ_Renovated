@@ -35,12 +35,35 @@ public record ClientMessageInstallVirtualAttachment(int slot, AttachmentType att
         });
     }
 
+    /** Established NeoForge 26.2 OEM request: retain its ID, gun guard and NBT enum codec. */
+    public record Neo262(int slot, Identifier gunId, AttachmentType attachmentType, Identifier attachmentId) implements CustomPacketPayload {
+        public static final Type<Neo262> TYPE = new Type<>(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "c2s_refit_oem_option"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Neo262> CODEC = StreamCodec.composite(
+                net.minecraft.network.codec.ByteBufCodecs.VAR_INT, Neo262::slot,
+                Identifier.STREAM_CODEC, Neo262::gunId,
+                net.minecraft.network.codec.ByteBufCodecs.fromCodec(AttachmentType.CODEC), Neo262::attachmentType,
+                Identifier.STREAM_CODEC, Neo262::attachmentId, Neo262::new);
+        @Override public Type<Neo262> type() { return TYPE; }
+    }
+
+    public static void handleNeo262(Neo262 message, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (!(context.player() instanceof ServerPlayer player)) return;
+            var stack = player.getMainHandItem();
+            var gun = IGun.getIGunOrNull(stack);
+            if (gun != null && message.gunId.equals(gun.getGunId(stack))) {
+                new ClientMessageInstallVirtualAttachment(message.slot, message.attachmentType, message.attachmentId).handle(player);
+            }
+        });
+    }
+
     public void handle(ServerPlayer player) {
+        if (!player.isAlive() || player.isSpectator() || slot < 0 || slot >= 9) return;
         var inventory = player.getInventory();
         if (slot != inventory.getSelectedSlot() || attachmentType == AttachmentType.NONE) return;
         ItemStack gun = player.getMainHandItem();
         IGun iGun = IGun.getIGunOrNull(gun);
-        if (iGun == null || iGun.hasAttachmentLock(gun) || !iGun.allowAttachmentType(gun, attachmentType)
+        if (gun.getCount() != 1 || iGun == null || iGun.hasAttachmentLock(gun) || !iGun.allowAttachmentType(gun, attachmentType)
                 || !VirtualOemAttachment.shouldShowIcon(iGun.getGunId(gun), id, attachmentType)) return;
         ItemStack part = AttachmentItemBuilder.create().setId(id).build();
         if (!(part.getItem() instanceof IAttachment attachment) || attachment.getType(part) != attachmentType

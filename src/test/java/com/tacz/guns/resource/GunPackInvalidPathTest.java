@@ -73,7 +73,7 @@ class GunPackInvalidPathTest {
         Path path = createPack(archive, "mixed", files);
 
         var meta = GunPackLoader.readMeta(path);
-        var overlays = GunPackOverlayResolver.resolve(meta, "26.2");
+        var overlays = GunPackOverlayResolver.resolve(meta, GunPackVersions.Version.parse("26.2"));
         assertEquals(List.of("compat"), overlays);
         Path second = createPack(archive, "second", Map.of(
                 "data/ww/recipes/another.json", LEGACY,

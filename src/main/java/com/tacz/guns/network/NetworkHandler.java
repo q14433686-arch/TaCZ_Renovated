@@ -36,6 +36,7 @@ public class NetworkHandler {
         // 1.2.0 新增载荷：独立版本 + optional —— 对端（1.1.8 客户端/服务端）没有这些通道时连接仍可建立，
         // 发送前用 ServerGamePacketListenerImpl#hasChannel / ICommonPacketListener#hasChannel 探测
         // （等价姊妹线 Fabric 的 canSend 协商）。既有载荷线格式未变，保持 VERSION=1.0.5。
+        final PayloadRegistrar neo262 = registrar.optional();
         final PayloadRegistrar v120 = registrar.versioned("1.2.0").optional();
         registrar.playToServer(ClientMessagePlayerShoot.TYPE, ClientMessagePlayerShoot.STREAM_CODEC, ClientMessagePlayerShoot::handle);
         registrar.playToServer(ClientMessagePlayerReloadGun.TYPE, ClientMessagePlayerReloadGun.STREAM_CODEC, ClientMessagePlayerReloadGun::handle);
@@ -66,12 +67,12 @@ public class NetworkHandler {
         v120.playToClient(ServerMessageBulletHitBlock.TYPE, ServerMessageBulletHitBlock.STREAM_CODEC, ServerMessageBulletHitBlock::handle);
         v120.playToClient(ServerMessageBulletHitBlock.Incendiary.TYPE, ServerMessageBulletHitBlock.Incendiary.CODEC, ServerMessageBulletHitBlock::handleIncendiary);
         v120.playToClient(ServerMessageSyncGunPackPart.TYPE, ServerMessageSyncGunPackPart.CODEC, ServerMessageSyncGunPackPart::handle);
-        v120.playToClient(ServerMessageSyncGunPackPart.Neo262V1.TYPE, ServerMessageSyncGunPackPart.Neo262V1.CODEC, ServerMessageSyncGunPackPart::handleNeo262V1);
-        v120.playToClient(ServerMessageSyncGunPackPartV2.TYPE, ServerMessageSyncGunPackPartV2.STREAM_CODEC, ServerMessageSyncGunPackPartV2::handle);
+        neo262.playToClient(ServerMessageSyncGunPackPart.Neo262V1.TYPE, ServerMessageSyncGunPackPart.Neo262V1.CODEC, ServerMessageSyncGunPackPart::handleNeo262V1);
+        neo262.playToClient(ServerMessageSyncGunPackPartV2.TYPE, ServerMessageSyncGunPackPartV2.STREAM_CODEC, ServerMessageSyncGunPackPartV2::handle);
         v120.playToClient(ServerMessageSyncGunPackPart.Extended.TYPE, ServerMessageSyncGunPackPart.Extended.CODEC, ServerMessageSyncGunPackPart::handleExtended);
         v120.playToClient(ServerMessageGunActionPost.TYPE, ServerMessageGunActionPost.CODEC, ServerMessageGunActionPost::handle);
         v120.playToClient(ServerMessageAmmoStorageContents.TYPE, ServerMessageAmmoStorageContents.STREAM_CODEC, ServerMessageAmmoStorageContents::handle);
-        v120.playToClient(ServerMessageGunUnload.TYPE, ServerMessageGunUnload.STREAM_CODEC, ServerMessageGunUnload::handle);
+        neo262.playToClient(ServerMessageGunUnload.TYPE, ServerMessageGunUnload.STREAM_CODEC, ServerMessageGunUnload::handle);
         registrar.playToClient(ServerMessageGunDraw.TYPE, ServerMessageGunDraw.STREAM_CODEC, ServerMessageGunDraw::handle);
         registrar.playToClient(ServerMessageGunFire.TYPE, ServerMessageGunFire.STREAM_CODEC, ServerMessageGunFire::handle);
         registrar.playToClient(ServerMessageGunFireSelect.TYPE, ServerMessageGunFireSelect.STREAM_CODEC, ServerMessageGunFireSelect::handle);
@@ -86,8 +87,9 @@ public class NetworkHandler {
         v120.playToServer(AnimationParticleMessages.Request.TYPE, AnimationParticleMessages.Request.CODEC, AnimationParticleMessages::handleRequest);
         v120.playToServer(ClientMessageAmmoStorageClick.TYPE, ClientMessageAmmoStorageClick.STREAM_CODEC, ClientMessageAmmoStorageClick::handle);
         v120.playToServer(ClientMessageAmmoStorageInteract.TYPE, ClientMessageAmmoStorageInteract.STREAM_CODEC, ClientMessageAmmoStorageInteract::handle);
-        v120.playToServer(ClientMessagePlayerUnloadGun.TYPE, ClientMessagePlayerUnloadGun.STREAM_CODEC, ClientMessagePlayerUnloadGun::handle);
-        v120.playToServer(ClientMessageSelectRefitOption.TYPE, ClientMessageSelectRefitOption.CODEC, ClientMessageSelectRefitOption::handle);
+        neo262.playToServer(ClientMessagePlayerUnloadGun.TYPE, ClientMessagePlayerUnloadGun.STREAM_CODEC, ClientMessagePlayerUnloadGun::handle);
+        neo262.playToServer(ClientMessageSelectRefitOption.TYPE, ClientMessageSelectRefitOption.CODEC, ClientMessageSelectRefitOption::handle);
+        neo262.playToServer(ClientMessageInstallVirtualAttachment.Neo262.TYPE, ClientMessageInstallVirtualAttachment.Neo262.CODEC, ClientMessageInstallVirtualAttachment::handleNeo262);
         v120.playToServer(ClientMessageInstallVirtualAttachment.TYPE, ClientMessageInstallVirtualAttachment.CODEC, ClientMessageInstallVirtualAttachment::handle);
 
         final PayloadRegistrar handshakeRegistrar = event.registrar(VERSION).executesOn(HandlerThread.NETWORK);
