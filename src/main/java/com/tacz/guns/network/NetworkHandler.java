@@ -66,6 +66,8 @@ public class NetworkHandler {
         v120.playToClient(ServerMessageBulletHitBlock.TYPE, ServerMessageBulletHitBlock.STREAM_CODEC, ServerMessageBulletHitBlock::handle);
         v120.playToClient(ServerMessageBulletHitBlock.Incendiary.TYPE, ServerMessageBulletHitBlock.Incendiary.CODEC, ServerMessageBulletHitBlock::handleIncendiary);
         v120.playToClient(ServerMessageSyncGunPackPart.TYPE, ServerMessageSyncGunPackPart.CODEC, ServerMessageSyncGunPackPart::handle);
+        v120.playToClient(ServerMessageSyncGunPackPart.Neo262V1.TYPE, ServerMessageSyncGunPackPart.Neo262V1.CODEC, ServerMessageSyncGunPackPart::handleNeo262V1);
+        v120.playToClient(ServerMessageSyncGunPackPartV2.TYPE, ServerMessageSyncGunPackPartV2.STREAM_CODEC, ServerMessageSyncGunPackPartV2::handle);
         v120.playToClient(ServerMessageSyncGunPackPart.Extended.TYPE, ServerMessageSyncGunPackPart.Extended.CODEC, ServerMessageSyncGunPackPart::handleExtended);
         v120.playToClient(ServerMessageGunActionPost.TYPE, ServerMessageGunActionPost.CODEC, ServerMessageGunActionPost::handle);
         v120.playToClient(ServerMessageAmmoStorageContents.TYPE, ServerMessageAmmoStorageContents.STREAM_CODEC, ServerMessageAmmoStorageContents::handle);

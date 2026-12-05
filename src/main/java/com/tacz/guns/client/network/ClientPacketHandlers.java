@@ -29,6 +29,7 @@ import com.tacz.guns.network.message.ServerMessageBulletHitBlock;
 import com.tacz.guns.network.message.ServerMessageGunUnload;
 import com.tacz.guns.network.message.ServerMessagePackWarnings;
 import com.tacz.guns.network.message.ServerMessageSyncGunPackPart;
+import com.tacz.guns.network.message.ServerMessageSyncGunPackPartV2;
 import com.tacz.guns.network.message.ServerMessageCraft;
 import com.tacz.guns.network.message.ServerMessageLevelUp;
 import com.tacz.guns.network.message.ServerMessageRefreshRefitScreen;
@@ -78,6 +79,8 @@ import java.util.List;
 import java.util.Map;
 
 public final class ClientPacketHandlers {
+    private static final GunPackSync.Receiver NEO262_V1_RECEIVER = new GunPackSync.Receiver();
+    private static final GunPackSync.Receiver NEO262_V2_RECEIVER = new GunPackSync.Receiver();
     private static final GunPackSync.Receiver GUN_PACK_RECEIVER = new GunPackSync.Receiver();
 
     private ClientPacketHandlers() {
@@ -252,6 +255,8 @@ public final class ClientPacketHandlers {
 
     /** Discard partial data on disconnect; packet processing always runs on the client thread. */
     public static void clearPendingGunPackSync() {
+        NEO262_V1_RECEIVER.clear();
+        NEO262_V2_RECEIVER.clear();
         GUN_PACK_RECEIVER.clear();
     }
 
@@ -281,6 +286,33 @@ public final class ClientPacketHandlers {
             GUN_PACK_RECEIVER.clear();
             GunMod.LOGGER.error("Failed to synchronize gun pack data", exception);
             connection.disconnect(Component.literal("Failed to synchronize gun pack data"));
+        }
+    }
+
+    public static void onSyncGunPackPart262V1(ServerMessageSyncGunPackPart message, Connection source) {
+        receiveNeo262(message.part(), source, false);
+    }
+
+    public static void onSyncGunPackPartV2(ServerMessageSyncGunPackPartV2 message, Connection source) {
+        receiveNeo262(message.part(), source, true);
+    }
+
+    private static void receiveNeo262(GunPackSync.Part part, Connection source, boolean extended) {
+        if (!isCurrent(source)) return;
+        var receiver = extended ? NEO262_V2_RECEIVER : NEO262_V1_RECEIVER;
+        try {
+            byte[] bytes = receiver.accept(part);
+            if (bytes == null) return;
+            var cache = com.tacz.guns.resource.network.GunPackSyncCodec.decode(bytes);
+            if (!(extended ? com.tacz.guns.resource.network.GunPackSyncSchema.supportsV2(cache)
+                    : com.tacz.guns.resource.network.GunPackSyncSchema.supportsV1(cache))) {
+                throw new IOException("Gun pack exceeds negotiated 26.2 schema");
+            }
+            installGunPackCache(cache, source);
+        } catch (IOException | RuntimeException ex) {
+            receiver.clear();
+            GunMod.LOGGER.error("Failed to synchronize NeoForge 26.2 gun pack", ex);
+            source.disconnect(Component.literal("Failed to synchronize gun pack data"));
         }
     }
 

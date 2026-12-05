@@ -35,15 +35,16 @@ class GunPackOverlayTest {
             """;
 
     @Test void compatibilityNoticeOnlyForMismatchWithoutMatchingOverlay() throws Exception {
-        var v=Version.parse("26.3");
+        var v=Version.parse("26.2");
         assertFalse(GunPackLoader.needsConversion(null,v,List.of()));
         assertFalse(GunPackLoader.needsConversion("[26.2]",v,List.of()));
+        assertTrue(GunPackLoader.needsConversion("[26.3]",v,List.of()));
         assertTrue(GunPackLoader.needsConversion("[1.21.1]",v,List.of()));
         assertFalse(GunPackLoader.needsConversion("[1.21.1]",v,List.of("compat_26_2")));
     }
 
     @Test void rangeDialectAndBundledDependency() throws Exception {
-        Version v = Version.parse("1.2.0+neoforge.26.3.R1");
+        Version v = Version.parse("1.2.0+neoforge.26.2.R1");
         assertTrue(GunPackVersions.matches("[1.2.0]", v)); // build metadata does not change the core
         assertFalse(GunPackVersions.matches("[1.1.8,1.2.0)", v));
         assertFalse(GunPackVersions.matches("(1.2.0,)", v));
@@ -54,7 +55,7 @@ class GunPackOverlayTest {
     }
 
     @Test void rejectInvalidOverlayEvenIfVersionWouldSkipIt() throws Exception {
-        Version v = Version.parse("26.3");
+        Version v = Version.parse("26.2");
         for (String bad : List.of("../outside", "assets", "data", "early")) {
             var meta = new Gson().fromJson(META.replace("wrong", bad), PackMeta.class);
             assertThrows(IllegalArgumentException.class, () -> GunPackOverlayResolver.resolve(meta, v));
@@ -86,7 +87,7 @@ class GunPackOverlayTest {
             }
         }
         var meta = GunPackLoader.readMeta(pack);
-        var selected = GunPackOverlayResolver.resolve(meta, Version.parse("26.3"));
+        var selected = GunPackOverlayResolver.resolve(meta, Version.parse("26.2"));
         assertEquals(List.of("early", "late"), selected);
         var supplier = GunPackLoader.supplier(null, List.of(new GunPackLoader.GunPack(pack, meta.getName(), selected)));
         var info = new PackLocationInfo("fixture", Component.literal("Fixture"), PackSource.DEFAULT, Optional.empty());

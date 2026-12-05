@@ -48,8 +48,23 @@ public record ServerMessageSyncGunPackPart(GunPackSync.Part part) implements Cus
         @Override public Type<Extended> type() { return TYPE; }
     }
 
-    public record Snapshot(List<ServerMessageSyncGunPackPart> messages, @Nullable ServerMessageSyncGunPack legacy, boolean extended) {
+    /** Keep the established 26.2 name-based codec on its ORIGINAL channel. */
+    public record Neo262V1(ServerMessageSyncGunPackPart payload) implements CustomPacketPayload {
+        public static final Type<Neo262V1> TYPE = new Type<>(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "server_sync_gun_pack_part_v1"));
+        public static final StreamCodec<FriendlyByteBuf, Neo262V1> CODEC = ServerMessageSyncGunPackPart.CODEC.map(Neo262V1::new, Neo262V1::payload);
+        @Override public Type<Neo262V1> type() { return TYPE; }
+    }
+
+    public record Snapshot(List<ServerMessageSyncGunPackPart> messages, @Nullable ServerMessageSyncGunPack legacy, boolean extended, List<GunPackSync.Part> neo262Parts) {
         public void send(ServerPlayer player) {
+            if (player.connection.hasChannel(ServerMessageSyncGunPackPartV2.TYPE)) {
+                neo262Parts.forEach(part -> NetworkHandler.sendToClientPlayer(new ServerMessageSyncGunPackPartV2(part), player));
+                return;
+            }
+            if (!extended && player.connection.hasChannel(Neo262V1.TYPE)) {
+                neo262Parts.forEach(part -> NetworkHandler.sendToClientPlayer(new Neo262V1(new ServerMessageSyncGunPackPart(part)), player));
+                return;
+            }
             if (extended) {
                 if (player.connection.hasChannel(Extended.TYPE)) {
                     messages.forEach(message -> NetworkHandler.sendToClientPlayer(new Extended(message), player));
@@ -92,7 +107,8 @@ public record ServerMessageSyncGunPackPart(GunPackSync.Part part) implements Cus
                     data.length, parts.getFirst().compressedSize(), parts.size());
             boolean fitsLegacy = !extended && fitsLegacy(cache);
             return new Snapshot(parts.stream().map(ServerMessageSyncGunPackPart::new).toList(),
-                    fitsLegacy ? new ServerMessageSyncGunPack(cache) : null, extended);
+                    fitsLegacy ? new ServerMessageSyncGunPack(cache) : null, extended,
+                    GunPackSync.compressAndSplit(com.tacz.guns.resource.network.GunPackSyncCodec.encode(cache)));
         } catch (IOException e) {
             throw new UncheckedIOException("Cannot prepare gun pack snapshot", e);
         } finally {
@@ -120,6 +136,12 @@ public record ServerMessageSyncGunPackPart(GunPackSync.Part part) implements Cus
         Connection connection = context.connection();
         context.enqueueWork(() -> ClientPacketBridge.invoke("onSyncGunPackPart",
                 new Class[]{ServerMessageSyncGunPackPart.class, Connection.class}, message, connection));
+    }
+
+    public static void handleNeo262V1(Neo262V1 message, IPayloadContext context) {
+        Connection connection = context.connection();
+        context.enqueueWork(() -> ClientPacketBridge.invoke("onSyncGunPackPart262V1",
+                new Class[]{ServerMessageSyncGunPackPart.class, Connection.class}, message.payload(), connection));
     }
 
     public static void handleExtended(Extended message, IPayloadContext context) {
