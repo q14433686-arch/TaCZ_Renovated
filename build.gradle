@@ -1123,10 +1123,12 @@ tasks.register("verifyOemComponentTestResults") {
 }
 
 // Parameterized filesystem tests must actually execute, not silently discover zero cases.
+// Capture the provider at configuration time; doLast must not read the Gradle script object.
+def gunPackPathReport = layout.buildDirectory.file("test-results/test/TEST-com.tacz.guns.resource.GunPackInvalidPathTest.xml")
 tasks.register("verifyGunPackPathTestResults") {
     dependsOn "test"
     doLast {
-        def report = layout.buildDirectory.file("test-results/test/TEST-com.tacz.guns.resource.GunPackInvalidPathTest.xml").get().asFile
+        def report = gunPackPathReport.get().asFile
         if (!report.isFile()) throw new GradleException("Gun-pack invalid-path test report is missing")
         def suite = javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(report).documentElement
         def cases = suite.getElementsByTagName("testcase")
