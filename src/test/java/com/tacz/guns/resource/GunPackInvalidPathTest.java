@@ -43,7 +43,7 @@ class GunPackInvalidPathTest {
             {"namespace":"ww","overlays":{"entries":[{"directory":"compat","minecraft":"[26.2]"}]}}
             """;
 
-    @ParameterizedTest
+    @ParameterizedTest(name = "mixedValidAndInvalidPathsSurviveLegacyRecipeEnumeration [{index}] archive={0}")
     @ValueSource(booleans = {false, true})
     void mixedValidAndInvalidPathsSurviveLegacyRecipeEnumeration(boolean archive) throws Exception {
         Map<String, String> files = new LinkedHashMap<>();
@@ -128,7 +128,7 @@ class GunPackInvalidPathTest {
         }
     }
 
-    @ParameterizedTest
+    @ParameterizedTest(name = "preservesClientNamespaceFallbackWhenDataDirectoryIsMissing [{index}] archive={0}")
     @ValueSource(booleans = {false, true})
     void preservesClientNamespaceFallbackWhenDataDirectoryIsMissing(boolean archive) throws Exception {
         Path path = createPack(archive, "assets-only", Map.of(
@@ -142,7 +142,7 @@ class GunPackInvalidPathTest {
         }
     }
 
-    @ParameterizedTest
+    @ParameterizedTest(name = "existingDataDirectoryDoesNotFallBackJustBecauseItsNamespacesAreInvalid [{index}] archive={0}")
     @ValueSource(booleans = {false, true})
     void existingDataDirectoryDoesNotFallBackJustBecauseItsNamespacesAreInvalid(boolean archive) throws Exception {
         Path path = createPack(archive, "invalid-data", Map.of(
@@ -154,7 +154,7 @@ class GunPackInvalidPathTest {
         }
     }
 
-    @ParameterizedTest
+    @ParameterizedTest(name = "rootListingAndCallbackErrorsKeepTheirExistingSemantics [{index}] archive={0}")
     @ValueSource(booleans = {false, true})
     void rootListingAndCallbackErrorsKeepTheirExistingSemantics(boolean archive) throws Exception {
         Map<String, String> files = new LinkedHashMap<>();
@@ -184,7 +184,7 @@ class GunPackInvalidPathTest {
         }
     }
 
-    @ParameterizedTest
+    @ParameterizedTest(name = "directLookupsCannotTraverseOutOfTheLayer [{index}] archive={0}")
     @ValueSource(booleans = {false, true})
     void directLookupsCannotTraverseOutOfTheLayer(boolean archive) throws Exception {
         Path path = createPack(archive, "direct", Map.of(
