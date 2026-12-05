@@ -204,7 +204,8 @@ public class GunRefitScreen extends Screen {
         }
         Identifier gunId = iGun.getGunId(gun);
         displayed.add(iGun.getAttachmentId(gun, type));
-        if (ClientNetworkCompat.canSend(ClientMessageInstallVirtualAttachment.TYPE)) {
+        if (ClientNetworkCompat.canSend(ClientMessageInstallVirtualAttachment.TYPE)
+                || ClientNetworkCompat.canSend(ClientMessageInstallVirtualAttachment.Neo262.TYPE)) {
             TimelessAPI.getCommonGunIndex(gunId).map(index -> index.getGunData().getBuiltInAttachmentOptions().get(type)).ifPresent(options ->
                 options.getAttachments().stream().filter(id -> displayed.add(id) && VirtualOemAttachment.shouldShowIcon(gunId, id, type))
                         .filter(id -> TimelessAPI.getCommonAttachmentIndex(id).filter(index -> index.getType() == type).isPresent())
@@ -223,7 +224,13 @@ public class GunRefitScreen extends Screen {
                 this.addRenderableWidget(new InventoryAttachmentSlot(startX, y, entry.stack(), inventory, b -> {
                     var id = ((IAttachment) entry.stack().getItem()).getAttachmentId(entry.stack());
                     SoundPlayManager.playerRefitSound(entry.stack(), player, SoundManager.INSTALL_SOUND);
-                    ClientPacketDistributor.sendToServer(new ClientMessageInstallVirtualAttachment(inventory.getSelectedSlot(), type, id));
+                    // A pre-backport 26.2 server only advertises the name-coded OEM channel.
+                    // Recheck on click: do not send an unnegotiated payload after a disconnect.
+                    if (ClientNetworkCompat.canSend(ClientMessageInstallVirtualAttachment.TYPE)) {
+                        ClientPacketDistributor.sendToServer(new ClientMessageInstallVirtualAttachment(inventory.getSelectedSlot(), type, id));
+                    } else if (ClientNetworkCompat.canSend(ClientMessageInstallVirtualAttachment.Neo262.TYPE)) {
+                        ClientPacketDistributor.sendToServer(new ClientMessageInstallVirtualAttachment.Neo262(inventory.getSelectedSlot(), gunId, type, id));
+                    }
                 }));
             } else {
                 this.addRenderableWidget(new InventoryAttachmentSlot(startX, y, entry.slot(), inventory, b -> {

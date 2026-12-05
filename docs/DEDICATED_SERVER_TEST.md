@@ -1,3 +1,9 @@
+> **2026-12-05 全量回移候选**：目标仍为 MC 26.2 / NeoForge 26.2.0.64 / Java 25，
+> 当前版本 `1.2.0+neoforge.26.2.R1`。本页下方 R1/R2 PASS 均为历史记录，不适用于本轮。
+> 本轮完整构建、正式测试与成品审计单独记录于
+> [全量回移验证](porting/262-full-port/VALIDATION.md)；L1–L4 全部待执行。
+> 实测请使用该页按源码 SHA 标识的 artifact，不能拿首批或供体 JAR 替代。
+
 # 26.2 专用服务器与多人测试预案（L0-L4）
 
 > 活文档。26.1.2 R1 已完成 LAN、真实专服与枪包专项，但这些 PASS 不能自动继承到
@@ -18,7 +24,7 @@
 
 ```bash
 ./gradlew build
-JAR=build/libs/tacz-1.1.8+neoforge.26.2.R2.jar   # 以实际文件名为准
+JAR=build/libs/tacz-1.2.0+neoforge.26.2.R1.jar   # 以实际文件名为准
 unzip -l "$JAR" | grep -E "META-INF/jarjar/|luaj|commons-math3"
 unzip -l "$JAR" | grep -E "tacz.*mixins.json|lrtactical.mixins.json|accesstransformer.cfg"
 unzip -l "$JAR" | grep -E "me/xjqsh/lrtactical/|assets/lrtactical/|data/lrtactical/"
@@ -42,7 +48,7 @@ unzip -p "$JAR" META-INF/neoforge.mods.toml | grep -E "version=|modId="
 
 判据（对照 `docs/records/` 各期冒烟口径）：
 
-- [ ] Mod List 出现 `Timeless and Classics Zero 1.1.8+neoforge.26.2.R2 (tacz)`；
+- [ ] Mod List 出现 `Timeless and Classics Zero 1.2.0+neoforge.26.2.R1 (tacz)`；
 - [ ] 日志有 TaCZ 与 LR payload 注册行、枪包装载行及
       `LRTactical built-in layer (NeoForge 26.2 R2 candidate) registered`；
 - [ ] LR throwable/melee/consumable 三类 index reload 完成，登入同步不报未知 payload；

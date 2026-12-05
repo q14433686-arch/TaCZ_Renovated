@@ -51,12 +51,16 @@ class AttachmentContractTest {
         var before = live.copy();
         var level = new ServerLevel();
         var player = new ServerPlayer(level, inv);
+        var previousCapture = new java.util.ArrayList<net.minecraft.world.entity.item.ItemEntity>();
+        player.captureDrops(previousCapture);
         NeoForge.EVENT_BUS.cancel = true;
         try {
             assertFalse(GunAttachmentChange.applyAndReturn(player, live, before, changed(live), new ItemStack(Items.DIRT)));
             assertTrue(ItemStack.matches(before, live));
             assertSame(live, inv.slots[0]);
             assertTrue(level.drops.isEmpty());
+            assertSame(previousCapture, player.captureDrops(null));
+            assertTrue(previousCapture.isEmpty());
         } finally {
             NeoForge.EVENT_BUS.cancel = false;
         }
@@ -71,8 +75,12 @@ class AttachmentContractTest {
             var level = new ServerLevel();
             level.accept = accepted;
             var player = new ServerPlayer(level, inv);
+            var previousCapture = new java.util.ArrayList<net.minecraft.world.entity.item.ItemEntity>();
+            player.captureDrops(previousCapture);
             assertEquals(accepted, GunAttachmentChange.applyAndReturn(player, live, before, changed(live), new ItemStack(Items.DIRT, 2)));
             assertEquals(accepted ? 1 : 0, level.drops.size());
+            assertSame(previousCapture, player.captureDrops(null));
+            assertTrue(previousCapture.isEmpty());
             assertEquals(accepted ? Component.literal("changed") : null, live.get(DataComponents.CUSTOM_NAME));
             if (accepted) assertEquals(2, level.drops.getFirst().stack.getCount());
         }

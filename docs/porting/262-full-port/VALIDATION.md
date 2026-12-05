@@ -16,6 +16,12 @@
   恢复的 OEM 3 项、新增材料分配 4 项、名称编码兼容 5 项、client clock 和 listener 各 1 项均通过。
   失败的动画 epoch 用例仍重置供体全局时钟，而生产实现已改用独立 ClientGunTime；下一提交改为触发真实客户端 epoch，保留原断言。
   **当前后续 SHA 构建待回执；下方首批 d3cc26d 的绿色不适用。**
+- `4bdfdde`：[build 47521453319](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47521453319) 的 **build job 成功**，正式 JUnit **133/133，0 failed/errors/skipped**，JAR 审计通过。
+  **整个 workflow 仍失败**：独立 isolated-contracts 在 core 131、YSM 9 和 5 个单列 XFAIL 后，因目标 Iris 门面新增的 RenderPipeline 替身缺失而中断；不能把未运行的组标 PASS。
+  - 成品 `tacz-1.2.0+neoforge.26.2.R1.jar`，SHA-256 `83a219fb3f8d79a184ceb71728fdf3dbc66361e33b1a7a8a78dadc4a8522276f`。
+  - artifact `TaCZ-Renovated-26.2-4bdfdde0c43424170286758e8af2800e00531d71`，ID `15933806518`（14 天）；诊断 ID `15933895720`。CDN 无法下载，没有本地二次复核。
+  - 审计确认 8 个 mixin 配置 / 61 项编译 mixin、4185 个默认包文件逐字节、5 份许可文本/声明及 MAE/LuaJ/math3 三个嵌套库；不证明 mixin 启动、运行 ABI 或许可结论。
+  - 后续工作树补 OEM 旧通道客户端回退及捕获掉落实体验证；以上成绩仅属于 `4bdfdde`。
 - 本地再次执行三个 strict block/workbench 静态检查及 CI logging 7 tests；沙箱依然无 JDK，所有 Java 执行来自目标 CI。
 
 ## 首批历史本地执行（不是当前全量树的测试总数）

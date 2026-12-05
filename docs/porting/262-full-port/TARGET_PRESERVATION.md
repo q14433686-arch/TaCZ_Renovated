@@ -18,7 +18,7 @@
 | `PreparedFrameSolidMixin` | 26.2 阶段调用点由 FeatureRenderDispatcher / LevelRendererWorldPass 接管；不是26.3 RenderPass 参数；仍需 mixin 实际启动验证 |
 | `ScopeFinalRingOverlay` | `ScopeFinalOverlayState` 统一冻结镜框/文字/准星，26.2 输出覆盖用 finally 恢复；不嵌套 caller-owned pass |
 | `TargetOwnerSkins` / `TargetOwnerProfiles` | 目标方块/矿车渲染器直接用 context 的 PlayerSkinRenderCache 与默认皮肤，档案保存在 ResolvableProfile；异步查询与持久化待实机 |
-| `RefitAttachmentOptions` | 供体新 refit UI 与 variants / adapters 选项接管；原 OEM 请求 ID/编码和 builder opt-in ABI 另保留 |
+| `RefitAttachmentOptions` | 供体新 refit UI 与 variants / adapters 选项接管；原 OEM 请求 ID/编码和 builder opt-in ABI 另保留；客户端同时识别两通道，点击时重查并按协商回退 |
 | `ReticleMarkFilter` | 供体改为完整几何 + mask / 最终覆盖，不直接套旧尺寸启发式；降级、Vudu 大面板/细线和镜片边缘仍须 GPU 比较 |
 | `GunPackVersionPredicate` | `GunPackVersions` 的 Version / ranges 接管；Maven unions / SemVer build metadata 由正式测试约束 |
 | `LegacyGunPackPaths` / `LegacyGunPackRecipeMigrator` | 新路径资源层与 RecipeCompat / UniversalPackConverter 接管，保持旧目录映射、同名优先、无外部包改写 |
