@@ -27,6 +27,10 @@ public class GunSmithTableIngredient {
     private final int count;
     private boolean loggedFailure;
 
+    public JsonElement getRawItem() {
+        return rawIngredient == null ? null : rawIngredient.deepCopy();
+    }
+
     public GunSmithTableIngredient(Ingredient ingredient, int count) {
         this.ingredient = ingredient;
         this.count = Math.max(1, count);

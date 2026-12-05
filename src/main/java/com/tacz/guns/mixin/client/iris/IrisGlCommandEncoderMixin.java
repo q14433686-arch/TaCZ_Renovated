@@ -33,9 +33,13 @@ public abstract class IrisGlCommandEncoderMixin {
         IrisScopeMaskState.setCurrentPass(glRenderPass);
     }
 
-    @Inject(method = "setupDraw", at = @At("RETURN"), require = 0)
-    private void tacz$onScopeRenderPassSetup(@Coerce Object glRenderPass, CallbackInfo ci) {
-        IrisScopeMaskState.applyToGlRenderPass(glRenderPass);
-        com.tacz.guns.compat.iris.IrisThermalDepthBias.apply();
+    @Inject(method = "trySetup", at = @At("RETURN"), require = 0)
+    private void tacz$onScopeRenderPassSetup(@Coerce Object glRenderPass,
+                                             Collection<String> missingResources,
+                                             CallbackInfoReturnable<Boolean> cir) {
+        if (cir.getReturnValue() != null && cir.getReturnValue()) {
+            IrisScopeMaskState.applyToGlRenderPass(glRenderPass);
+            com.tacz.guns.compat.iris.IrisThermalDepthBias.apply();
+        }
     }
 }

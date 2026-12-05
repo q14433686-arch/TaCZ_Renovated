@@ -41,7 +41,7 @@ public final class GunPackOverlayResolver {
     static List<PackResources> open(Path path, String name, List<String> selected) throws IOException {
         boolean directory = Files.isDirectory(path);
         if (!directory && !selected.isEmpty()) {
-            // Validate the original entry names, before the ZIP filesystem normalizes paths.
+            // ZIP filesystems can normalize away traversal. Inspect original entry names first.
             try (ZipFile zip = new ZipFile(path.toFile())) {
                 var entries = zip.entries();
                 while (entries.hasMoreElements()) {
@@ -63,16 +63,17 @@ public final class GunPackOverlayResolver {
                     try (var children = Files.walk(overlay)) {
                         for (var it = children.iterator(); it.hasNext();) {
                             Path child = it.next();
-                            if (Files.isSymbolicLink(child) && (Files.isDirectory(child) || !child.toRealPath().startsWith(root))) {
-                                throw new IOException("Linked overlay path outside layer: " + child);
+                            // Vanilla's path pack may resolve a linked file in getResource but
+                            // omit it while listing. Refuse links in overlays so both paths agree
+                            // and an overlay cannot escape the validated root.
+                            if (Files.isSymbolicLink(child)) {
+                                throw new IOException("Symbolic links are not allowed inside an overlay: " + child);
                             }
                         }
                     }
                 }
                 layers.add(new GunPackPathResources(name, title, overlay));
             }
-            // Exactly one close owner per mount. Opening metadata, another repository or a reload
-            // must never borrow this mount or invalidate a supplier from another resource manager.
             layers.add(new GunPackPathResources(name, title, root) {
                 @Override public void close() {
                     if (archive != null) {
@@ -82,11 +83,11 @@ public final class GunPackOverlayResolver {
                 }
             });
             return layers;
-        } catch (IOException | RuntimeException | Error e) {
+        } catch (IOException | RuntimeException | Error failure) {
             if (archive != null) {
-                try { archive.close(); } catch (IOException suppressed) { e.addSuppressed(suppressed); }
+                try { archive.close(); } catch (IOException suppressed) { failure.addSuppressed(suppressed); }
             }
-            throw e;
+            throw failure;
         }
     }
 

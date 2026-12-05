@@ -1,5 +1,7 @@
 package com.tacz.guns.resource;
 
+import net.minecraft.server.packs.PackResources;
+
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.gson.JsonElement;

@@ -12,7 +12,6 @@ import com.tacz.guns.mixin.client.ThermalRenderTypeAccessor;
 import com.tacz.guns.mixin.client.ThermalTextureBindingAccessor;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.oit.OitPipelineSet;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -77,7 +76,7 @@ public final class IlluminatedMaterials {
         } else {
             setup.affectsCrumbling();
             if (key.outline) setup.setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE);
-            if (key.pass.body == Body.TRANSLUCENT) setup.sortOnUpload().setOitPipelines(Translucent.OIT);
+            if (key.pass.body == Body.TRANSLUCENT) setup.sortOnUpload();
         }
         return RenderType.create("tacz_illuminated_body", setup.createRenderSetup());
     }
@@ -100,16 +99,6 @@ public final class IlluminatedMaterials {
         IrisCompat.assignEntityPipeline(result, pass.hand, true);
         ScopePipelinePrewarm.touch(result);
         return result;
-    }
-
-    private static final class Translucent {
-        // Alpha and depth stages do not shade colours. Only replace the accumulation stage.
-        private static final OitPipelineSet OIT = new OitPipelineSet(RenderPipelines.OIT_ENTITY.depthBoundsPipeline(),
-                RenderPipelines.OIT_ENTITY.transmittancePipeline(),
-                RenderPipeline.builder(RenderPipelines.OIT_ENTITY_SNIPPET, RenderPipelines.OIT_ACCUMULATE_SNIPPET)
-                        .withLocation(Identifier.fromNamespaceAndPath("tacz", "pipeline/oit_illuminated_body"))
-                        .withCull(false).withShaderDefine("NO_CARDINAL_LIGHTING")
-                        .withBindGroupLayout(BindGroupLayouts.SAMPLER1).withBindGroupLayout(BindGroupLayouts.SAMPLER2).build());
     }
 
     public static void clearTextures() { TYPES.clear(); }

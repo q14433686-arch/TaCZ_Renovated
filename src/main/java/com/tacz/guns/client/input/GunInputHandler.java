@@ -14,9 +14,9 @@ import static com.tacz.guns.util.InputExtraCheck.isInGame;
 
 /** Both device events carry the native 26.3 physical key; dispatch each edge exactly once. */
 public final class GunInputHandler {
-    public static final KeyMapping UNLOAD_KEY = new KeyMapping("key.tacz.unload.desc", InputConstants.Type.KEYBOARD,
+    public static final KeyMapping UNLOAD_KEY = new KeyMapping("key.tacz.unload.desc", InputConstants.Type.KEYSYM,
             InputConstants.UNKNOWN.getValue(), TaCZKeyCategory.TACZ);
-    public static final KeyMapping VIEW_TUNING_KEY = new KeyMapping("key.tacz.view_tuning.desc", InputConstants.Type.KEYBOARD,
+    public static final KeyMapping VIEW_TUNING_KEY = new KeyMapping("key.tacz.view_tuning.desc", InputConstants.Type.KEYSYM,
             InputConstants.UNKNOWN.getValue(), TaCZKeyCategory.TACZ);
     private record Binding(KeyMapping mapping, Runnable press) {}
     private static final List<Binding> BINDINGS = List.of(
@@ -37,7 +37,7 @@ public final class GunInputHandler {
 
     /** 键盘边沿：每个边沿只分发一次。 */
     public static void onKey(InputEvent.Key event) {
-        dispatch(InputConstants.Type.KEYBOARD.getOrCreate(event.getKey()), event.getAction());
+        dispatch(InputConstants.Type.KEYSYM.getOrCreate(event.getKey()), event.getAction());
     }
 
     /** 鼠标边沿（按下/松开生效之后）。 */
@@ -77,7 +77,7 @@ public final class GunInputHandler {
         var mc = Minecraft.getInstance();
         if (matches(mc.options.keyUse, key)) DisplayCaseLockHint.onEmptyHandUse(mc);
         if (matches(UNLOAD_KEY, key) || (matches(ReloadKey.RELOAD_KEY, key)
-                && (InputConstants.isKeyDown(InputConstants.KEY_LALT) || InputConstants.isKeyDown(InputConstants.KEY_RALT)))) {
+                && (InputConstants.isKeyDown(net.minecraft.client.Minecraft.getInstance().getWindow(), InputConstants.KEY_LALT) || InputConstants.isKeyDown(net.minecraft.client.Minecraft.getInstance().getWindow(), InputConstants.KEY_RALT)))) {
             var player = Minecraft.getInstance().player;
             if (player != null && !player.isSpectator() && IGun.mainHandHoldGun(player))
                 IClientPlayerGunOperator.fromLocalPlayer(player).unloadAmmo();

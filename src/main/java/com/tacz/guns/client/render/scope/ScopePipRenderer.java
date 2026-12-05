@@ -165,8 +165,8 @@ public final class ScopePipRenderer {
     private static RenderPipeline compositePipeline(boolean lens) {
         RenderPipeline cached = lens ? lensPipeline : compositePipeline;
         if (cached != null) return cached;
-        var samplers = BindGroupLayout.builder().withUniform(MASK_SAMPLER, UniformType.COMBINED_IMAGE_SAMPLER);
-        if (lens) samplers.withUniform("HeatSampler", UniformType.COMBINED_IMAGE_SAMPLER);
+        var samplers = BindGroupLayout.builder().withSampler(MASK_SAMPLER);
+        if (lens) samplers.withSampler("HeatSampler");
         var builder = RenderPipeline.builder(RenderPipelines.POST_PROCESSING_SNIPPET)
                 .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID,
                         lens ? "pipeline/scope_lens_composite" : "pipeline/scope_pip_composite"))
@@ -970,8 +970,7 @@ public final class ScopePipRenderer {
                         camera.viewRotationMatrix,
                         fogRenderer.getBuffer(FogRenderer.FogMode.WORLD),
                         camera.fogData.color,
-                        renderSky,
-                        false);
+                        renderSky);
                 // Iris renders the narrow scene into main, not our vanilla redirect.
                 // Capture its depth before the subsequent wide world overwrites it.
                 if (ScopeLensFrame.needsHeat()) ScopeThermalCapture.finish(iris ? main : pip, camera);
@@ -1199,7 +1198,7 @@ public final class ScopePipRenderer {
                     main.getColorTextureView(),
                     Optional.empty())) {
                 // 26.3: setPipeline 收 CompiledRenderPipeline。
-                pass.setPipeline(RenderSystem.getCompiledPipeline(compositePipeline(lens != null)));
+                pass.setPipeline(compositePipeline(lens != null));
                 // 【硬件剪裁 —— 越界的最后一道闸】
                 //
                 // 着色器里的「掩码为假就 discard」是【软】约束：掩码纹理一旦有任何问题
@@ -1217,7 +1216,7 @@ public final class ScopePipRenderer {
                 // 得自己写 —— 与 ScopeMaskRenderer 同一套路。
                 var heat = ScopeThermalCapture.current();
                 if (lens != null) {
-                    pass.setUniform("HeatSampler", heat != null ? heat.getColorTextureView() : mask.getColorTextureView(),
+                    pass.bindTexture("HeatSampler", heat != null ? heat.getColorTextureView() : mask.getColorTextureView(),
                             RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
                 }
                 pass.setUniform("DynamicTransforms",
@@ -1226,7 +1225,7 @@ public final class ScopePipRenderer {
                                 new Vector4f(magnification, sharpness(), pip ? paintLensFlag() : 1f, 1.0f)));
                 // 场景拷贝：LINEAR。着色器里的 Catmull-Rom 重建正是用一组
                 // 硬件双线性抽头拼出来的，所以这里必须是 LINEAR 而非 NEAREST。
-                pass.setUniform("InSampler", scene.getColorTextureView(),
+                pass.bindTexture("InSampler", scene.getColorTextureView(),
                         RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
                 // 掩码：NEAREST。二值数据，线性过滤会在边缘产生 0.5 附近的中间值。
                 pass.bindTexture(MASK_SAMPLER, mask.getColorTextureView(),

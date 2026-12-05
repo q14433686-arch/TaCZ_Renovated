@@ -37,6 +37,11 @@ import org.jetbrains.annotations.Nullable;
 
 
 public class AmmoStorageBlock extends BaseEntityBlock {
+    public static final com.mojang.serialization.MapCodec<AmmoStorageBlock> CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.mapCodec(instance -> instance.group(
+        com.mojang.serialization.Codec.INT.fieldOf("capacity").forGetter((AmmoStorageBlock block) -> block.capacityStacks),
+        propertiesCodec()).apply(instance, AmmoStorageBlock::new));
+    @Override protected com.mojang.serialization.MapCodec<? extends AmmoStorageBlock> codec() { return CODEC; }
+
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final int IRON_CAPACITY_STACKS = 216;
     public static final int GOLD_CAPACITY_STACKS = 432;

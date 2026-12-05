@@ -1,5 +1,7 @@
 package com.tacz.guns.block;
 
+import com.mojang.serialization.MapCodec;
+
 import com.tacz.guns.block.entity.TargetBlockEntity;
 import com.tacz.guns.entity.EntityKineticBullet;
 import com.tacz.guns.advancement.TargetHitTrigger;

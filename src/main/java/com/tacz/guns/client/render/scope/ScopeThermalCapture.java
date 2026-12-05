@@ -78,8 +78,8 @@ public final class ScopeThermalCapture {
         // depth-tested bodies; never turn a see-through material into a heat source.
         if (node instanceof ModelFeatureRenderer.Submit model) {
             DepthStencilState depth = model.renderType().pipeline().getDepthStencilState();
-            if (depth == null || depth.equals(new DepthStencilState(com.mojang.renderpearl.api.pipeline.CompareOp.ALWAYS_PASS, false))
-                    || depth.equals(new DepthStencilState(com.mojang.renderpearl.api.pipeline.CompareOp.ALWAYS_PASS, true))) return;
+            if (depth == null || depth.equals(new DepthStencilState(com.mojang.blaze3d.platform.CompareOp.ALWAYS_PASS, false))
+                    || depth.equals(new DepthStencilState(com.mojang.blaze3d.platform.CompareOp.ALWAYS_PASS, true))) return;
             node = ScopeThermalMaterial.coverage(model);
         }
         bodies.order(0).solid.submit(node);
@@ -98,7 +98,7 @@ public final class ScopeThermalCapture {
             if (mask == null || mask.width != scene.width || mask.height != scene.height
                     || mask.getDepthTexture().getFormat() != depth.getFormat()) {
                 if (mask != null) mask.destroyBuffers();
-                mask = new TextureTarget("tacz_scope_heat", scene.width, scene.height, GpuFormat.RGBA8_UNORM, depth.getFormat());
+                mask = new TextureTarget("tacz_scope_heat", scene.width, scene.height, true, GpuFormat.RGBA8_UNORM);
             }
             var encoder = RenderSystem.getDevice().createCommandEncoder();
             if (storage.order(0).solid.isEmpty()) {
@@ -115,10 +115,18 @@ public final class ScopeThermalCapture {
             try {
                 mv.mul(camera.viewRotationMatrix);
                 var dispatcher = Minecraft.getInstance().gameRenderer.featureRenderDispatcher();
-                try (var frame = dispatcher.prepareFrame(storage);
-                     var pass = encoder.createRenderPass(() -> "tacz_scope_heat", mask.getColorTextureView(),
-                             Optional.of(new Vector4f(0f)), mask.getDepthTextureView(), OptionalDouble.empty())) {
-                    frame.executeSolid(pass);
+                var oldColor = RenderSystem.outputColorTextureOverride;
+                var oldDepth = RenderSystem.outputDepthTextureOverride;
+                try {
+                    // Clear only colour; retain the copied scene depth for occlusion.
+                    try (var ignored = encoder.createRenderPass(() -> "tacz_scope_heat_clear",
+                            mask.getColorTextureView(), Optional.of(new Vector4f(0f)))) { }
+                    RenderSystem.outputColorTextureOverride = mask.getColorTextureView();
+                    RenderSystem.outputDepthTextureOverride = mask.getDepthTextureView();
+                    try (var frame = dispatcher.prepareFrame(storage)) { frame.executeSolid(); }
+                } finally {
+                    RenderSystem.outputColorTextureOverride = oldColor;
+                    RenderSystem.outputDepthTextureOverride = oldDepth;
                 }
             } finally { mv.popMatrix(); }
             ready = true;

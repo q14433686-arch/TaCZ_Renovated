@@ -35,6 +35,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class GunPegboardBlock extends BaseEntityBlock {
+    public static final com.mojang.serialization.MapCodec<GunPegboardBlock> CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.mapCodec(instance -> instance.group(
+        com.mojang.serialization.Codec.BOOL.fieldOf("glowing").forGetter((GunPegboardBlock block) -> block.glowing),
+        propertiesCodec()).apply(instance, GunPegboardBlock::new));
+    @Override protected com.mojang.serialization.MapCodec<? extends GunPegboardBlock> codec() { return CODEC; }
+
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty DYED = BooleanProperty.create("dyed");
     public static final EnumProperty<PegboardShape> SHAPE = EnumProperty.create("shape", PegboardShape.class);

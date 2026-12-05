@@ -86,11 +86,11 @@ public class ModBlocks {
             TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "bullet_ignore"));
 
     private static BlockBehaviour.Properties displayProps(String name, SoundType sound) {
-        return BlockBehaviour.Properties.of().setId(blockKey(name)).sound(sound).strength(5f, 6f).noOcclusion().pushReaction(PushReaction.POPPED);
+        return BlockBehaviour.Properties.of().setId(blockKey(name)).sound(sound).strength(5f, 6f).noOcclusion().pushReaction(PushReaction.DESTROY);
     }
 
     private static BlockBehaviour.Properties storageProps(String name) {
-        return BlockBehaviour.Properties.of().setId(blockKey(name)).sound(SoundType.METAL).strength(2f).pushReaction(PushReaction.POPPED);
+        return BlockBehaviour.Properties.of().setId(blockKey(name)).sound(SoundType.METAL).strength(2f).pushReaction(PushReaction.DESTROY);
     }
 
     private static ResourceKey<Block> blockKey(String name) {

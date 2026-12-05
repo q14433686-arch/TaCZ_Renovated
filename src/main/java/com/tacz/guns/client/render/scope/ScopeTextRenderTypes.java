@@ -1,5 +1,8 @@
 package com.tacz.guns.client.render.scope;
 
+import com.mojang.blaze3d.pipeline.ColorTargetState;
+import com.mojang.blaze3d.pipeline.BlendFunction;
+
 import com.mojang.blaze3d.pipeline.BindGroupLayout;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.tacz.guns.GunMod;
@@ -76,6 +79,13 @@ public final class ScopeTextRenderTypes {
     /** 与 {@code ScopeBodyRenderTypes.MASK_SAMPLER} 同名同义：掩码采样器。 */
     private static final String MASK_SAMPLER = "ScopeMaskSampler";
 
+    private static final String MODE2_SAMPLER = "ScopeMaskMode2Sampler";
+
+    private static final BindGroupLayout MODE2_SAMPLER_LAYOUT =
+            BindGroupLayout.builder()
+                    .withSampler(MODE2_SAMPLER)
+                    .build();
+
     private static final BindGroupLayout MASK_SAMPLER_LAYOUT =
             BindGroupLayout.builder().withSampler(MASK_SAMPLER).build();
 
@@ -95,6 +105,7 @@ public final class ScopeTextRenderTypes {
                     .withFragmentShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_text"))
                     .withShaderDefine("SCOPE_MASK")
                     .withBindGroupLayout(MASK_SAMPLER_LAYOUT)
+                    .withBindGroupLayout(MODE2_SAMPLER_LAYOUT)
                     .build();
 
     /**
@@ -123,9 +134,11 @@ public final class ScopeTextRenderTypes {
                     .withVertexShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_text"))
                     .withFragmentShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_text"))
                     .withShaderDefine("SCOPE_MASK").withShaderDefine("SCOPE_FINAL")
-                    .withDepthStencilState(new com.mojang.blaze3d.pipeline.DepthStencilState(com.mojang.renderpearl.api.pipeline.CompareOp.ALWAYS_PASS, false))
+                    .withDepthStencilState(new com.mojang.blaze3d.pipeline.DepthStencilState(com.mojang.blaze3d.platform.CompareOp.ALWAYS_PASS, false))
                     .withBindGroupLayout(MASK_SAMPLER_LAYOUT)
+                    .withBindGroupLayout(MODE2_SAMPLER_LAYOUT)
                     // 文字与准星同侧（mode 2）：标记采样器供光影下按 draw 判别。
+                    .withBindGroupLayout(MASK_SAMPLER_LAYOUT)
                     .withBindGroupLayout(MODE2_SAMPLER_LAYOUT)
                     // 26.3 必须显式声明 color target，否则 setPipeline 抛
                     // "color attachment count must match ... target state count"。
@@ -139,6 +152,11 @@ public final class ScopeTextRenderTypes {
     public static void registerPipeline(RegisterRenderPipelinesEvent event) {
         event.registerPipeline(CLIPPED_TEXT_PIPELINE);
         event.registerPipeline(FINAL_TEXT_PIPELINE);
+    }
+
+    public static void prewarmCompiledPipelines() {
+        ScopePipelinePrewarm.touch(CLIPPED_TEXT_PIPELINE);
+        ScopePipelinePrewarm.touch(FINAL_TEXT_PIPELINE);
     }
 
     private static boolean irisAssignmentAttempted = false;
@@ -179,6 +197,7 @@ public final class ScopeTextRenderTypes {
                         RenderSetup.builder(CLIPPED_TEXT_PIPELINE)
                                 .withTexture("Sampler0", id)
                                 .withTexture(MASK_SAMPLER, ScopeMaskTextureHandle.ID)
+                                .withTexture(MODE2_SAMPLER, ScopeMaskTextureHandle.ID)
                                 // useLightmap 提供 Sampler2 —— vanilla text
                                 // 的 RenderSetup（lambda$static$20 字节码实读）
                                 // 就这一项，别多也别少。
@@ -201,7 +220,7 @@ public final class ScopeTextRenderTypes {
                         RenderSetup.builder(FINAL_TEXT_PIPELINE)
                                 .withTexture("Sampler0", id)
                                 .withTexture(MASK_SAMPLER, ScopeMaskTextureHandle.ID)
-                                // 1.2.0 的 FINAL_TEXT_PIPELINE 声明了 mode 2 标记采样器，必须绑。
+                                // Mode marker is a distinct binding.
                                 .withTexture(MODE2_SAMPLER, ScopeMaskTextureHandle.ID)
                                 .useLightmap()
                                 .createRenderSetup()));

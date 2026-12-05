@@ -174,22 +174,16 @@ public final class ScopeFinalOverlayState {
                 ringCollector.submitCustomGeometry(new PoseStack(), draw.renderType(),
                         (entryPose, consumer) -> draw.snapshot().write(consumer));
             }
-            // 【26.3 输出目标改由 RenderPass 显式携带】
-            // 26.2 靠两个全局量 RenderSystem.output{Color,Depth}TextureOverride 把
-            // 这一遍重定向到主目标；26.3 删掉了它们，改成"谁绘制谁自己开 RenderPass 并
-            // 在创建时指定颜色/深度附件"。renderAllFeatures 相应地从
-            // (SubmitNodeStorage) 变成 static (RenderPass, PreparedFrame)。
-            // 下面的写法对齐 Iris 26.3 HandRenderer 的同款调用序列
-            // （prepareFrame → createRenderPass(主目标的两个 view) → renderAllFeatures → frame.close）。
-            var dispatcher = minecraft.gameRenderer.featureRenderDispatcher();
-            var frame = dispatcher.prepareFrame(storage);
-            try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-                    () -> "TACZ Scope Final Ocular Ring",
-                    main.getColorTextureView(), java.util.Optional.empty(),
-                    main.getDepthTextureView(), java.util.OptionalDouble.empty())) {
-                FeatureRenderDispatcher.renderAllFeatures(renderPass, frame);
+            // 26.2 stages own their render passes. Do not nest a caller-owned pass.
+            var oldColor = RenderSystem.outputColorTextureOverride;
+            var oldDepth = RenderSystem.outputDepthTextureOverride;
+            try {
+                RenderSystem.outputColorTextureOverride = main.getColorTextureView();
+                RenderSystem.outputDepthTextureOverride = main.getDepthTextureView();
+                minecraft.gameRenderer.featureRenderDispatcher().renderAllFeatures(storage);
             } finally {
-                frame.close();
+                RenderSystem.outputColorTextureOverride = oldColor;
+                RenderSystem.outputDepthTextureOverride = oldDepth;
             }
             if (!loggedRendered) {
                 loggedRendered = true;

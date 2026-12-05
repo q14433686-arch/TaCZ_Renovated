@@ -1,5 +1,8 @@
 package com.tacz.guns.client.render;
 
+import com.mojang.blaze3d.platform.CompareOp;
+import com.mojang.blaze3d.platform.BlendFactor;
+
 import com.mojang.blaze3d.pipeline.*;
 import com.tacz.guns.client.render.scope.ScopeBodyRenderTypes;
 import com.tacz.guns.client.render.scope.ScopeMaskTextureHandle;

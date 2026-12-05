@@ -69,6 +69,14 @@ public final class ScopeBodyRenderTypes {
     private static final String MASK_SAMPLER = "ScopeMaskSampler";
 
     /** 掩码采样器的 bind group layout。仿 vanilla DISSOLVE_MASK_SAMPLER 的做法自建。 */
+    private static final String MODE2_SAMPLER = "ScopeMaskMode2Sampler";
+
+    /** 标记采样器的 bind group layout，与掩码 layout 并列声明。 */
+    private static final BindGroupLayout MODE2_SAMPLER_LAYOUT =
+            BindGroupLayout.builder()
+                    .withSampler(MODE2_SAMPLER)
+                    .build();
+
     private static final BindGroupLayout MASK_SAMPLER_LAYOUT =
             BindGroupLayout.builder().withSampler(MASK_SAMPLER).build();
 
@@ -120,7 +128,8 @@ public final class ScopeBodyRenderTypes {
                     .withBindGroupLayout(MASK_SAMPLER_LAYOUT);
             if (invert) {
                 // 准星版：只保留镜内（上游 stencilFunc(EQUAL, i+1)）
-                builder = builder.withShaderDefine("SCOPE_MASK_INVERT");
+                builder = builder.withShaderDefine("SCOPE_MASK_INVERT")
+                        .withBindGroupLayout(MODE2_SAMPLER_LAYOUT);
             }
         }
         return builder.build();
@@ -255,7 +264,7 @@ public final class ScopeBodyRenderTypes {
                 .withShaderDefine("ALPHA_CUTOUT", 0.1F).withShaderDefine("SCOPE_MASK")
                 .withBindGroupLayout(BindGroupLayouts.SAMPLER1).withBindGroupLayout(MASK_SAMPLER_LAYOUT)
                 .withCull(false).withDepthStencilState(new DepthStencilState(
-                        com.mojang.renderpearl.api.pipeline.CompareOp.ALWAYS_PASS, false))
+                        com.mojang.blaze3d.platform.CompareOp.ALWAYS_PASS, false))
                 .withColorTargetState(ColorTargetState.DEFAULT);
         if (emissive) b.withShaderDefine("EMISSIVE").withShaderDefine("NO_CARDINAL_LIGHTING");
         else b.withShaderDefine("PER_FACE_LIGHTING");
@@ -441,10 +450,7 @@ public final class ScopeBodyRenderTypes {
     public static RenderType flashTranslucent(Identifier texture) {
         ensureIrisCompatibility();
         return FLASH_TRANSLUCENT_CACHE.computeIfAbsent(texture,
-                tex -> create("tacz_scope_flash_translucent_clipped", FLASH_TRANSLUCENT_CLIPPED_PIPELINE, tex, true, false,
-                        // Local Snowstorm particles detached into world space keep this clipped material
-                        // while aiming; there they are blended level submits drawn by the OIT phase.
-                        ClippedFlashOit.TRANSLUCENT));
+                tex -> create("tacz_scope_flash_translucent_clipped", FLASH_TRANSLUCENT_CLIPPED_PIPELINE, tex, true, false));
     }
 
     /**

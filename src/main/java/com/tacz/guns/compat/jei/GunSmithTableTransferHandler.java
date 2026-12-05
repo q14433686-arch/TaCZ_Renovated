@@ -30,9 +30,4 @@ record GunSmithTableTransferHandler(IRecipeType<GunSmithTableRecipe> type, IReci
         return select(menu, recipe, doTransfer);
     }
 
-    @Override public @Nullable IRecipeTransferError transferRecipe(IRecipeTransferContext<GunSmithTableRecipe, GunSmithTableMenu> context, boolean doTransfer) {
-        var error = select(context.getContainer(), context.getRecipe(), doTransfer);
-        if (doTransfer) context.completeRecipeTransfer(error == null ? RecipeTransferResult.SUCCESS : RecipeTransferResult.REJECTED);
-        return error;
-    }
 }

@@ -41,6 +41,9 @@ import java.util.List;
 import java.util.Set;
 
 public class GunDisplayCaseBlock extends BaseEntityBlock {
+    public static final com.mojang.serialization.MapCodec<GunDisplayCaseBlock> CODEC = simpleCodec(GunDisplayCaseBlock::new);
+    @Override protected com.mojang.serialization.MapCodec<? extends GunDisplayCaseBlock> codec() { return CODEC; }
+
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty LOCKED = BooleanProperty.create("locked");
     public static final BooleanProperty LEFT = BooleanProperty.create("left");

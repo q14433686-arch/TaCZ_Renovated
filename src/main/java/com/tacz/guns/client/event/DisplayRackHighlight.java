@@ -2,7 +2,7 @@ package com.tacz.guns.client.event;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.blaze3d.platform.CompareOp;
 import com.mojang.blaze3d.pipeline.DepthStencilState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.tacz.guns.block.GunDisplayCaseBlock;
