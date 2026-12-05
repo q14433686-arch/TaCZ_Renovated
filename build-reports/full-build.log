@@ -1,4 +1,4 @@
-commit: 147c46fa967d32e158b2da24ae7d2a1a03ed4ea5
+commit: f6f9d2a3304ba4ecde86959b5115d43515b7dc94
 Downloading https://services.gradle.org/distributions/gradle-9.2.1-bin.zip
 ............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%.............100%
 
@@ -29,20 +29,20 @@ Creating Minecraft artifacts without recompilation.
 Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.87s
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.49s
 [1m*** Started working on [4mdownloadJson[0m[0m
-Waiting for lock on /home/runner/.gradle/caches/neoformruntime/artifacts/minecraft_26.2_version_manifest.json. [1m[92m✓[0m Completed [4mdownloadJson[0m in 1.02s
-[1m*** Started working on [4mdownloadClient[0m[0m
+  ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
+  ↓ https://piston-meta.mojang.com/v1/packages/014ad484f47f238930708435310d64482631a969/26.2.json
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.20s
 [1m*** Started working on [4mdownloadServer[0m[0m
-  ↓ https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar
+[1m*** Started working on [4mdownloadClient[0m[0m
   ↓ https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar
+  ↓ https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar
 
 > Task :processResources
 
 > Task :downloadAssets
 Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
-  ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
-  ↓ https://piston-meta.mojang.com/v1/packages/014ad484f47f238930708435310d64482631a969/26.2.json
 Downloading asset index 32
 Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
   ↓ https://piston-meta.mojang.com/v1/packages/1405c113ce8cff182ae0b69e30ad90cc5d4f9b3c/32.json
@@ -98,68 +98,73 @@ Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
 5000/5059 downloads
 Downloaded 5059 files with a total size of 462 MiB
 
+> Task :prepareNeoForgeTestFiles
+
 > Task :createMinecraftArtifacts
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 2.10s
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 2.27s
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.66s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.88s
 [1m*** Started working on [4mpreProcessJar[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.16:fatjar
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 4.71s
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 4.87s
 [1m*** Started working on [4mbinaryPatch[0m[0m
   [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
-
-> Task :prepareNeoForgeTestFiles
-
-> Task :createMinecraftArtifacts
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 4.26s
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 4.95s
 [1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
  [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.88s
 [1m*** Started working on [4mapplyDevTransforms[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 3.26s
-Total runtime: 20.60s
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 3.27s
+Total runtime: 19.93s
 
 
 > Task :compileJava
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/renderer/JumpSwayUtil.java:67: error: cannot find symbol
-        JUMPING_DYNAMICS.reset(0);
-                        ^
-  symbol:   method reset(int)
-  location: variable JUMPING_DYNAMICS of type SecondOrderDynamics
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
-1 error
 
-> Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle_build-1796474423565.json
+> Task :classes
+
+> Task :compileTestJava
+Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/integration/OemItemComponentTest.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :testClasses
+> Task :jar
+> Task :assemble
+
+> Task :test
+
+AnimationLifecycleTest > neitherUpdatePathReplaysTimeFromAPreviousConnection() FAILED
+    org.opentest4j.AssertionFailedError: expected: <1000> but was: <932330>
+        at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+        at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+        at app//org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+        at app//org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:166)
+        at app//org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:161)
+        at app//org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:632)
+        at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.api.client.animation.AnimationLifecycleTest.neitherUpdatePathReplaysTimeFromAPreviousConnection(AnimationLifecycleTest.java:30)
+
+132 tests completed, 1 failed
+
+> Task :test FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle_build-1796474570919.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/problems/problems-report.html
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':compileJava'.
-> Compilation failed; see the compiler output below.
-  Note: Recompile with -Xlint:deprecation for details.
-  Note: Recompile with -Xlint:unchecked for details.
-  Note: Some input files use or override a deprecated API.
-  Note: Some input files use unchecked or unsafe operations.
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/renderer/JumpSwayUtil.java:67: error: cannot find symbol
-          JUMPING_DYNAMICS.reset(0);
-                          ^
-    symbol:   method reset(int)
-    location: variable JUMPING_DYNAMICS of type SecondOrderDynamics
-  1 error
+Execution failed for task ':test'.
+> There were failing tests. See the report at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/tests/test/index.html
 
 * Try:
-> Check your code and dependencies to fix the compilation error(s)
 > Run with --scan to generate a Build Scan (powered by Develocity).
 
 * Exception is:
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileJava'.
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':test'.
 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:135)
 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:133)
@@ -193,51 +198,14 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compile
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
-Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
-Note: Recompile with -Xlint:deprecation for details.
-Note: Recompile with -Xlint:unchecked for details.
-Note: Some input files use or override a deprecated API.
-Note: Some input files use unchecked or unsafe operations.
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/renderer/JumpSwayUtil.java:67: error: cannot find symbol
-        JUMPING_DYNAMICS.reset(0);
-                        ^
-  symbol:   method reset(int)
-  location: variable JUMPING_DYNAMICS of type SecondOrderDynamics
-1 error
-	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:89)
-	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:50)
-	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
-	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:52)
-	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:38)
-	at org.gradle.api.internal.tasks.compile.AnnotationProcessorDiscoveringCompiler.execute(AnnotationProcessorDiscoveringCompiler.java:52)
-	at org.gradle.api.internal.tasks.compile.AnnotationProcessorDiscoveringCompiler.execute(AnnotationProcessorDiscoveringCompiler.java:38)
-	at org.gradle.api.internal.tasks.compile.ModuleApplicationNameWritingCompiler.execute(ModuleApplicationNameWritingCompiler.java:46)
-	at org.gradle.api.internal.tasks.compile.ModuleApplicationNameWritingCompiler.execute(ModuleApplicationNameWritingCompiler.java:36)
-	at org.gradle.jvm.toolchain.internal.DefaultToolchainJavaCompiler.execute(DefaultToolchainJavaCompiler.java:57)
-	at org.gradle.api.tasks.compile.JavaCompile.lambda$createToolchainCompiler$3(JavaCompile.java:206)
-	at org.gradle.api.internal.tasks.compile.CleaningJavaCompiler.execute(CleaningJavaCompiler.java:53)
-	at org.gradle.api.internal.tasks.compile.incremental.IncrementalCompilerFactory.lambda$createRebuildAllCompiler$0(IncrementalCompilerFactory.java:55)
-	at org.gradle.api.internal.tasks.compile.incremental.SelectiveCompiler.execute(SelectiveCompiler.java:70)
-	at org.gradle.api.internal.tasks.compile.incremental.SelectiveCompiler.execute(SelectiveCompiler.java:44)
-	at org.gradle.api.internal.tasks.compile.incremental.IncrementalResultStoringCompiler.execute(IncrementalResultStoringCompiler.java:66)
-	at org.gradle.api.internal.tasks.compile.incremental.IncrementalResultStoringCompiler.execute(IncrementalResultStoringCompiler.java:52)
-	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler$1.call(CompileJavaBuildOperationReportingCompiler.java:64)
-	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler$1.call(CompileJavaBuildOperationReportingCompiler.java:48)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
-	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler.execute(CompileJavaBuildOperationReportingCompiler.java:48)
-	at org.gradle.api.tasks.compile.JavaCompile.performCompilation(JavaCompile.java:224)
-	at org.gradle.api.tasks.compile.JavaCompile.performIncrementalCompilation(JavaCompile.java:165)
-	at org.gradle.api.tasks.compile.JavaCompile.compile(JavaCompile.java:150)
+Caused by: org.gradle.api.internal.exceptions.MarkedVerificationException: There were failing tests. See the report at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/tests/test/index.html
+	at org.gradle.api.tasks.testing.AbstractTestTask.handleTestFailures(AbstractTestTask.java:703)
+	at org.gradle.api.tasks.testing.AbstractTestTask.handleCollectedResults(AbstractTestTask.java:535)
+	at org.gradle.api.tasks.testing.AbstractTestTask.executeTests(AbstractTestTask.java:527)
+	at org.gradle.api.tasks.testing.Test.executeTests(Test.java:714)
 	at org.gradle.internal.reflect.JavaMethod.invoke(JavaMethod.java:125)
-	at org.gradle.api.internal.project.taskfactory.IncrementalTaskAction.doExecute(IncrementalTaskAction.java:45)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.doExecute(StandardTaskAction.java:58)
 	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:51)
-	at org.gradle.api.internal.project.taskfactory.IncrementalTaskAction.execute(IncrementalTaskAction.java:26)
 	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:29)
 	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:252)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:29)
@@ -338,11 +306,67 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 1m 22s
-10 actionable tasks: 9 executed, 1 up-to-date
+BUILD FAILED in 2m 19s
+13 actionable tasks: 12 executed, 1 up-to-date
 Configuration cache entry stored.
 
 == Gradle JUnit XML diagnostics ==
-No JUnit XML reports found (the test worker may not have started).
+com.tacz.guns.advancement.CriteriaRegistrationTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.api.client.animation.AnimationLifecycleTest: tests=2, failures=1, errors=0, skipped=0
+  FAILED com.tacz.guns.api.client.animation.AnimationLifecycleTest.neitherUpdatePathReplaysTimeFromAPreviousConnection()
+    org.opentest4j.AssertionFailedError: expected: <1000> but was: <932330>
+    	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+    	at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+    	at app//org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+    	at app//org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:166)
+    	at app//org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:161)
+    	at app//org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:632)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.api.client.animation.AnimationLifecycleTest.neitherUpdatePathReplaysTimeFromAPreviousConnection(AnimationLifecycleTest.java:30)
+    	at java.base@25.0.5.1/java.lang.reflect.Method.invoke(Method.java:565)
+    	at java.base@25.0.5.1/java.util.ArrayList.forEach(ArrayList.java:1604)
+com.tacz.guns.api.client.animation.AnimationParticleChannelTest: tests=4, failures=0, errors=0, skipped=0
+com.tacz.guns.block.entity.DisplayRackRotationCodecTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.client.gameplay.ClientActionTasksTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.client.gameplay.ShotEnvelopeTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.model.ConstraintMagnitudeTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.model.IlluminatedSubtreeTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.client.model.OcularBakeTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.client.network.ClientPacketSessionTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.client.particle.LegacyShotLightTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.particle.MuzzleDefinitionTest: tests=3, failures=0, errors=0, skipped=0
+com.tacz.guns.client.particle.ParticleMolangRuntimeTest: tests=3, failures=0, errors=0, skipped=0
+com.tacz.guns.client.particle.bedrock.particle.render.BillboardAxesTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.client.render.light.SpillFieldTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.render.scope.ScopeHullFilterTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.renderer.PlayerFeedbackTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.renderer.crosshair.GunSpreadTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.renderer.item.FirstPersonRenderMathTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.resource.AdsPresetTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.resource.DisplayBakeTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.resource.HitSurfaceParticleTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.client.resource.MuzzleEffectConfigTest: tests=5, failures=0, errors=0, skipped=0
+com.tacz.guns.client.resource.RangefinderTest: tests=4, failures=0, errors=0, skipped=0
+com.tacz.guns.client.resource.ScopeLensConfigTest: tests=3, failures=0, errors=0, skipped=0
+com.tacz.guns.client.resource.SoundDataTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.crafting.MaterialAllocationTest: tests=4, failures=0, errors=0, skipped=0
+com.tacz.guns.event.GunSoundAngerTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.integration.OemItemComponentTest: tests=3, failures=0, errors=0, skipped=0
+com.tacz.guns.item.MagazineCapacityTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.network.message.GunPackSyncTest: tests=6, failures=0, errors=0, skipped=0
+com.tacz.guns.network.message.Neo262PackCompatibilityTest: tests=5, failures=0, errors=0, skipped=0
+com.tacz.guns.resource.GunPackInvalidPathTest: tests=10, failures=0, errors=0, skipped=0
+com.tacz.guns.resource.GunPackOverlayTest: tests=7, failures=0, errors=0, skipped=0
+com.tacz.guns.resource.GunPackVersionsTest: tests=3, failures=0, errors=0, skipped=0
+com.tacz.guns.resource.WorkbenchFilterTest: tests=5, failures=0, errors=0, skipped=0
+com.tacz.guns.resource.manager.AttachmentScriptManagerTest: tests=8, failures=0, errors=0, skipped=0
+com.tacz.guns.util.AmmoBoxReplacementTest: tests=7, failures=0, errors=0, skipped=0
+com.tacz.guns.util.AttachmentDataTest: tests=4, failures=0, errors=0, skipped=0
+com.tacz.guns.util.CycleTaskTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.util.ExportFingerprintTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.util.GunAttachmentChangeTest: tests=8, failures=0, errors=0, skipped=0
+com.tacz.guns.util.RenderDistanceTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.util.time.ClientGunTimeTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.util.time.GunTimeTest: tests=1, failures=0, errors=0, skipped=0
+TOTAL tests=132, failures=1, errors=0, skipped=0
 
 == full-build step outcome: failure ==
