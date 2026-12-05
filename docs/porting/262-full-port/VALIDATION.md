@@ -33,7 +33,31 @@ Python 合计 **49 项通过**，其中审计器输入是合成 ZIP；没有在�
 [DEDICATED_SERVER_TEST.md](../../DEDICATED_SERVER_TEST.md) / [COMPATIBILITY.md](../../../COMPATIBILITY.md)。
 没有在固定供体树里找到 `runtime-smoke.yml`，不把仓库其他分支的同名 workflow 当作本线自动实机证据。
 
-当前工作分支的远端运行、对应提交、测试总数、生产 JAR 名和 SHA-256：**待执行后补录**。
+### 本轮目标 CI（已执行，不继承供体成绩）
+
+构建源码提交：`d3cc26d4ccd60696c11377c35ccde2b7f64e069a`。
+
+- [完整 build 47518448809](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47518448809)：
+  **success**。`./gradlew clean build`、原有 Java 夹具与两个正式 JUnit 类执行通过；
+  JUnit **13/13**、0 失败/错误/跳过（OEM 3，新路径 10），路径零发现门禁实际执行通过。
+- [consistency 47518448811](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47518448811)：success。
+- [compile-check 47518448794](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47518448794)：success；
+  三工作流均核到当前源码提交的完成状态，不把完整 build 的编译结果冒充独立 run 的结果。
+- 成品：`tacz-1.2.0+neoforge.26.2.R1.jar`。CI 上传前 SHA-256：
+  `c171422c493555a1f91c1eec55bba82bfda79eaf3038fb64c811b3f06e5fd76e`。
+- 上传 artifact：`TaCZ-Renovated-26.2-d3cc26d4ccd60696c11377c35ccde2b7f64e069a`，
+  ID `15932051702`；14 天保留。诊断 artifact ID `15932360992`，包含 XML 与日志。
+  API 已确认上传完成，未在沙箱下载并独立复核 CDN 上的产物；artifact ZIP 摘要不是上述 JAR 摘要。
+- 上传前审计：modId/版本/依赖范围、7 个 mixin 配置和 52 个编译 mixin 条目、AT、
+  默认包 **4,185 文件逐字节一致**、GPL 文本、两个嵌入库的元数据/模块 manifest/指定哨兵类通过。
+  这些不是运行时 ABI、游戏资源加载或许可合规证明。
+- 两轮失败也保留：`b87d536` 的
+  [47517962420](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47517962420)
+  在报告门禁中执行期读取 `layout`，违反 Gradle 配置缓存；`4ec4509` 的
+  [47518224325](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47518224325)
+  因 JUnit 默认参数化名称仅为 `[1] false` / `[2] true`，未匹配方法名门禁。
+  前者改为配置阶段捕获 provider；后者给五个方法显式稳定测试名，**没有放宽或跳过门禁**。
+  两轮正式 JUnit 同样 13/13，但 build 均失败，均未上传 JAR。
 只可使用 `arena/070c995f-tacz-renovated`，不得为运行 CI 切换/推送其他分支。
 新 CI 保持 26.2 的所有现有 `check` 依赖；没有把 26.3 isolated suite 的 XFAIL 结果移进来充数。
 `clean build`、JUnit 发现门禁或 JAR 审计任何一步失败，都不得上传为通过构件。

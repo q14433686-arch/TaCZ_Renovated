@@ -57,8 +57,8 @@ python3 scripts/audit_port_sources.py \
 | 工作包 | 本轮源码状态 | 验证 / 下一步 |
 |---|---|---|
 | P0 来源与全树差异 | 固定四个来源，双向盘点，不自动删除本线文件 | Python 清单测试已跑；逐功能语义核对仍 OPEN |
-| P1 CI 证据链 | 参照 26.3 的 pipefail 日志、JUnit 汇总、诊断 artifact、上传前 JAR 审计与哈希；继续执行本线全部 `check` 任务，不引入 26.3 替身 runner | 本地仅 Python/静态；目标 Java/Gradle/远端结果须另行记账 |
-| P2 路径枚举 | 适配 `GunPackPathResources` 并接入 base/overlay；保留本线聚合、版本谓词、配方迁移、ZIP 独立关闭与更严格 overlay symlink 拒绝 | 新增正式 JUnit 10 场景及零发现门禁；尚未在目标游戏执行 |
+| P1 CI 证据链 | 参照 26.3 的 pipefail 日志、JUnit 汇总、诊断 artifact、上传前 JAR 审计与哈希；继续执行本线全部 `check` 任务，不引入 26.3 替身 runner | 本地 Python/静态；`d3cc26d` 目标远端 clean build 与 JAR 审计通过，见验证回执 |
+| P2 路径枚举 | 适配 `GunPackPathResources` 并接入 base/overlay；保留本线聚合、版本谓词、配方迁移、ZIP 独立关闭与更严格 overlay symlink 拒绝 | 正式 JUnit 10/10 与零发现门禁在目标 CI 通过；尚未在目标游戏执行 |
 | P3 包转换、版本与同步 | 未移植 26.3 的转换器、GunPackVersions、payload 后续差异；保留 26.2 现有 v1/v2 协议与验证 | 逐项审计、实现，再做损坏分片、换服及 `/reload` |
 | P4 弹源、收尾、Lua、动画 | 未移植 26.3 后续玩法变化；保留本线 provider 注册、旧 ABI、事务路径与已有测试 | 五项供体重入反例不可算 PASS；先适配目标测试，Lua 授权另核 |
 | P5 展示柜、弹药库、挂板、进度与 GUI | 尚未接入 | 先 API/注册/数据取证，再加内容，不能只导资源 |
@@ -97,5 +97,6 @@ namespace、旧配方映射、同名优先、文件不改、callback 异常场�
 - 26.3 的五个弹源合成 XFAIL 是设计后续目标测试的参考，尚不能声称在 26.2 已复现或解决。
 - 不复制四份许可存疑的换弹 Lua，不复制 ARR 美术或不明 jar；全量功能目标不解除许可审查。
 - 本地没有 `java`/`javac`，网络不能访问 NeoForge Maven。Python 测试、静态扫描和正式
-  Java 测试分开报告，不用“预计全绿”替代执行。远端构建及后续回执见 [VALIDATION.md](VALIDATION.md)。
-- 已运行 changelog 生成器；提交前草稿 0 条（不会包含未提交工作树），据实际 diff 人工编写条目。
+  Java 测试分开报告，不用“预计全绿”替代执行。目标远端 clean build 与正式 JUnit 13/13
+  已通过，但不证明游戏实机。详见 [VALIDATION.md](VALIDATION.md)。
+- 已运行 changelog 生成器；初次草稿 0 条（不会包含未提交工作树），提交后重新生成并按实际 diff、CI 回执人工核对条目。
