@@ -1,5 +1,13 @@
 Compiled from "DepthStencilState.java"
 public final class com.mojang.blaze3d.pipeline.DepthStencilState extends java.lang.Record {
+  private final com.mojang.blaze3d.platform.CompareOp depthTest;
+    descriptor: Lcom/mojang/blaze3d/platform/CompareOp;
+  private final boolean writeDepth;
+    descriptor: Z
+  private final float depthBiasScaleFactor;
+    descriptor: F
+  private final float depthBiasConstant;
+    descriptor: F
   public static final com.mojang.blaze3d.pipeline.DepthStencilState DEFAULT;
     descriptor: Lcom/mojang/blaze3d/pipeline/DepthStencilState;
   public com.mojang.blaze3d.pipeline.DepthStencilState(com.mojang.blaze3d.platform.CompareOp, boolean);
@@ -28,9 +36,16 @@ public final class com.mojang.blaze3d.pipeline.DepthStencilState extends java.la
 
   public float depthBiasConstant();
     descriptor: ()F
+
+  static {};
+    descriptor: ()V
 }
 Compiled from "BlendFunction.java"
 public final class com.mojang.blaze3d.pipeline.BlendFunction extends java.lang.Record {
+  private final com.mojang.blaze3d.pipeline.BlendEquation color;
+    descriptor: Lcom/mojang/blaze3d/pipeline/BlendEquation;
+  private final com.mojang.blaze3d.pipeline.BlendEquation alpha;
+    descriptor: Lcom/mojang/blaze3d/pipeline/BlendEquation;
   public static final com.mojang.blaze3d.pipeline.BlendFunction LIGHTNING;
     descriptor: Lcom/mojang/blaze3d/pipeline/BlendFunction;
   public static final com.mojang.blaze3d.pipeline.BlendFunction GLINT;
@@ -79,11 +94,32 @@ public final class com.mojang.blaze3d.pipeline.BlendFunction extends java.lang.R
 
   public com.mojang.blaze3d.pipeline.BlendEquation alpha();
     descriptor: ()Lcom/mojang/blaze3d/pipeline/BlendEquation;
+
+  static {};
+    descriptor: ()V
 }
 Compiled from "RenderPass.java"
 public class com.mojang.blaze3d.systems.RenderPass implements java.lang.AutoCloseable {
   public static final int MAX_VERTEX_BUFFERS;
     descriptor: I
+  private final com.mojang.blaze3d.systems.RenderPassBackend backend;
+    descriptor: Lcom/mojang/blaze3d/systems/RenderPassBackend;
+  private final com.mojang.blaze3d.systems.GpuDeviceBackend device;
+    descriptor: Lcom/mojang/blaze3d/systems/GpuDeviceBackend;
+  private final com.mojang.blaze3d.systems.DeviceFeatures deviceFeatures;
+    descriptor: Lcom/mojang/blaze3d/systems/DeviceFeatures;
+  private final com.mojang.blaze3d.systems.DeviceLimits deviceLimits;
+    descriptor: Lcom/mojang/blaze3d/systems/DeviceLimits;
+  private final java.lang.Runnable onFinish;
+    descriptor: Ljava/lang/Runnable;
+  private final com.mojang.blaze3d.systems.RenderPass$RenderArea renderArea;
+    descriptor: Lcom/mojang/blaze3d/systems/RenderPass$RenderArea;
+  private boolean isClosed;
+    descriptor: Z
+  private int pushedDebugGroups;
+    descriptor: I
+  private final java.util.List<com.mojang.blaze3d.systems.RenderPassDescriptor$Attachment<java.util.Optional<org.joml.Vector4fc>>> colorAttachments;
+    descriptor: Ljava/util/List;
   public com.mojang.blaze3d.systems.RenderPass(com.mojang.blaze3d.systems.RenderPassBackend, com.mojang.blaze3d.systems.GpuDeviceBackend, java.util.List<com.mojang.blaze3d.systems.RenderPassDescriptor$Attachment<java.util.Optional<org.joml.Vector4fc>>>, java.lang.Runnable, com.mojang.blaze3d.systems.RenderPass$RenderArea);
     descriptor: (Lcom/mojang/blaze3d/systems/RenderPassBackend;Lcom/mojang/blaze3d/systems/GpuDeviceBackend;Ljava/util/List;Ljava/lang/Runnable;Lcom/mojang/blaze3d/systems/RenderPass$RenderArea;)V
 
@@ -155,11 +191,41 @@ public class com.mojang.blaze3d.systems.RenderPass implements java.lang.AutoClos
 }
 Compiled from "KeyMapping.java"
 public class net.minecraft.client.KeyMapping implements java.lang.Comparable<net.minecraft.client.KeyMapping>, net.neoforged.neoforge.client.extensions.IKeyMappingExtension {
+  private static final java.util.Map<java.lang.String, net.minecraft.client.KeyMapping> ALL;
+    descriptor: Ljava/util/Map;
+  private static final net.neoforged.neoforge.client.settings.KeyMappingLookup MAP;
+    descriptor: Lnet/neoforged/neoforge/client/settings/KeyMappingLookup;
+  private final java.lang.String name;
+    descriptor: Ljava/lang/String;
+  private final com.mojang.blaze3d.platform.InputConstants$Key defaultKey;
+    descriptor: Lcom/mojang/blaze3d/platform/InputConstants$Key;
+  private final net.minecraft.client.KeyMapping$Category category;
+    descriptor: Lnet/minecraft/client/KeyMapping$Category;
+  protected com.mojang.blaze3d.platform.InputConstants$Key key;
+    descriptor: Lcom/mojang/blaze3d/platform/InputConstants$Key;
+  boolean isDown;
+    descriptor: Z
+  private int clickCount;
+    descriptor: I
+  private final int order;
+    descriptor: I
+  private net.neoforged.neoforge.client.settings.KeyModifier keyModifierDefault;
+    descriptor: Lnet/neoforged/neoforge/client/settings/KeyModifier;
+  private net.neoforged.neoforge.client.settings.KeyModifier keyModifier;
+    descriptor: Lnet/neoforged/neoforge/client/settings/KeyModifier;
+  private net.neoforged.neoforge.client.settings.IKeyConflictContext keyConflictContext;
+    descriptor: Lnet/neoforged/neoforge/client/settings/IKeyConflictContext;
   public static void click(com.mojang.blaze3d.platform.InputConstants$Key);
     descriptor: (Lcom/mojang/blaze3d/platform/InputConstants$Key;)V
 
   public static void set(com.mojang.blaze3d.platform.InputConstants$Key, boolean);
     descriptor: (Lcom/mojang/blaze3d/platform/InputConstants$Key;Z)V
+
+  private static void forAllKeyMappings(com.mojang.blaze3d.platform.InputConstants$Key, java.util.function.Consumer<net.minecraft.client.KeyMapping>);
+    descriptor: (Lcom/mojang/blaze3d/platform/InputConstants$Key;Ljava/util/function/Consumer;)V
+
+  private static void forAllKeyMappings(com.mojang.blaze3d.platform.InputConstants$Key, java.util.function.Consumer<net.minecraft.client.KeyMapping>, boolean);
+    descriptor: (Lcom/mojang/blaze3d/platform/InputConstants$Key;Ljava/util/function/Consumer;Z)V
 
   public static void setAll();
     descriptor: ()V
@@ -224,6 +290,12 @@ public class net.minecraft.client.KeyMapping implements java.lang.Comparable<net
   public boolean consumeClick();
     descriptor: ()Z
 
+  protected void release();
+    descriptor: ()V
+
+  protected boolean shouldSetOnIngameFocus();
+    descriptor: ()Z
+
   public java.lang.String getName();
     descriptor: ()Ljava/lang/String;
 
@@ -266,14 +338,42 @@ public class net.minecraft.client.KeyMapping implements java.lang.Comparable<net
   public void setDown(boolean);
     descriptor: (Z)V
 
+  private void registerMapping(com.mojang.blaze3d.platform.InputConstants$Key);
+    descriptor: (Lcom/mojang/blaze3d/platform/InputConstants$Key;)V
+
   public static net.minecraft.client.KeyMapping get(java.lang.String);
     descriptor: (Ljava/lang/String;)Lnet/minecraft/client/KeyMapping;
 
   public int compareTo(java.lang.Object);
     descriptor: (Ljava/lang/Object;)I
+
+  private net.minecraft.network.chat.Component lambda$getTranslatedKeyMessage$0();
+    descriptor: ()Lnet/minecraft/network/chat/Component;
+
+  private static net.minecraft.network.chat.Component lambda$createNameSupplier$0(java.lang.String);
+    descriptor: (Ljava/lang/String;)Lnet/minecraft/network/chat/Component;
+
+  private static void lambda$set$0(boolean, net.minecraft.client.KeyMapping);
+    descriptor: (ZLnet/minecraft/client/KeyMapping;)V
+
+  private static void lambda$click$0(net.minecraft.client.KeyMapping);
+    descriptor: (Lnet/minecraft/client/KeyMapping;)V
+
+  static {};
+    descriptor: ()V
 }
 Compiled from "PreparedRenderType.java"
 public final class net.minecraft.client.renderer.rendertype.PreparedRenderType extends java.lang.Record {
+  private final com.mojang.blaze3d.pipeline.RenderPipeline pipeline;
+    descriptor: Lcom/mojang/blaze3d/pipeline/RenderPipeline;
+  private final net.minecraft.client.renderer.rendertype.OutputTarget outputTarget;
+    descriptor: Lnet/minecraft/client/renderer/rendertype/OutputTarget;
+  private final com.mojang.blaze3d.buffers.GpuBufferSlice dynamicTransforms;
+    descriptor: Lcom/mojang/blaze3d/buffers/GpuBufferSlice;
+  private final com.mojang.blaze3d.systems.ScissorState scissorState;
+    descriptor: Lcom/mojang/blaze3d/systems/ScissorState;
+  private final java.util.List<net.minecraft.client.renderer.rendertype.PreparedRenderType$Texture> textures;
+    descriptor: Ljava/util/List;
   public net.minecraft.client.renderer.rendertype.PreparedRenderType(com.mojang.blaze3d.pipeline.RenderPipeline, net.minecraft.client.renderer.rendertype.OutputTarget, com.mojang.blaze3d.buffers.GpuBufferSlice, com.mojang.blaze3d.systems.ScissorState, java.util.List<net.minecraft.client.renderer.rendertype.PreparedRenderType$Texture>);
     descriptor: (Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/client/renderer/rendertype/OutputTarget;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lcom/mojang/blaze3d/systems/ScissorState;Ljava/util/List;)V
 
@@ -306,11 +406,29 @@ public final class net.minecraft.client.renderer.rendertype.PreparedRenderType e
 
   public java.util.List<net.minecraft.client.renderer.rendertype.PreparedRenderType$Texture> textures();
     descriptor: ()Ljava/util/List;
+
+  private java.lang.String lambda$drawFromBuffer$0();
+    descriptor: ()Ljava/lang/String;
 }
 Compiled from "FeatureRenderDispatcher.java"
 public class net.minecraft.client.renderer.feature.FeatureRenderDispatcher$PreparedFrame implements java.lang.AutoCloseable {
+  private net.minecraft.client.renderer.feature.FeatureFrameContext context;
+    descriptor: Lnet/minecraft/client/renderer/feature/FeatureFrameContext;
+  private net.minecraft.client.renderer.SubmitNodeStorage submitNodeStorage;
+    descriptor: Lnet/minecraft/client/renderer/SubmitNodeStorage;
+  private final java.util.List<net.minecraft.client.renderer.feature.submit.SubmitNode> allSubmits;
+    descriptor: Ljava/util/List;
+  private final java.util.Map<net.minecraft.client.renderer.feature.phase.FeatureRenderPhase<?>, java.util.List<net.minecraft.client.renderer.feature.FeatureRenderDispatcher$PreparedGroup<?>>> groupsByPhase;
+    descriptor: Ljava/util/Map;
+  private final java.util.Map<net.minecraft.client.renderer.feature.FeatureRendererType<?>, java.util.List<net.minecraft.client.renderer.feature.FeatureRenderDispatcher$PreparedGroup<?>>> groupsByFeature;
+    descriptor: Ljava/util/Map;
+  final net.minecraft.client.renderer.feature.FeatureRenderDispatcher this$0;
+    descriptor: Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher;
   public net.minecraft.client.renderer.feature.FeatureRenderDispatcher$PreparedFrame(net.minecraft.client.renderer.feature.FeatureRenderDispatcher);
     descriptor: (Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher;)V
+
+  private net.minecraft.client.renderer.feature.FeatureRenderDispatcher$PreparedFrame begin(net.minecraft.client.renderer.feature.FeatureFrameContext, net.minecraft.client.renderer.SubmitNodeStorage);
+    descriptor: (Lnet/minecraft/client/renderer/feature/FeatureFrameContext;Lnet/minecraft/client/renderer/SubmitNodeStorage;)Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;
 
   public void executeSolid();
     descriptor: ()V
@@ -327,6 +445,9 @@ public class net.minecraft.client.renderer.feature.FeatureRenderDispatcher$Prepa
   public void executeAlwaysOnTop();
     descriptor: ()V
 
+  private void executePhase(net.minecraft.client.renderer.feature.phase.FeatureRenderPhase<?>, net.minecraft.client.renderer.feature.FeatureFrameContext);
+    descriptor: (Lnet/minecraft/client/renderer/feature/phase/FeatureRenderPhase;Lnet/minecraft/client/renderer/feature/FeatureFrameContext;)V
+
   public boolean hasAnyAlwaysOnTop();
     descriptor: ()Z
 
@@ -335,17 +456,145 @@ public class net.minecraft.client.renderer.feature.FeatureRenderDispatcher$Prepa
 
   public void close();
     descriptor: ()V
+
+  private static void clearGroups(java.util.Collection<java.util.List<net.minecraft.client.renderer.feature.FeatureRenderDispatcher$PreparedGroup<?>>>);
+    descriptor: (Ljava/util/Collection;)V
+
+  private static boolean lambda$clearGroups$0(java.util.List);
+    descriptor: (Ljava/util/List;)Z
 }
 Compiled from "LevelRenderer.java"
 public class net.minecraft.client.renderer.LevelRenderer implements java.lang.AutoCloseable {
+  private static final net.minecraft.resources.Identifier TRANSPARENCY_POST_CHAIN_ID;
+    descriptor: Lnet/minecraft/resources/Identifier;
+  private static final net.minecraft.resources.Identifier ENTITY_OUTLINE_POST_CHAIN_ID;
+    descriptor: Lnet/minecraft/resources/Identifier;
+  private static final int MINIMUM_TRANSPARENT_SORT_COUNT;
+    descriptor: I
+  private static final float CHUNK_VISIBILITY_THRESHOLD;
+    descriptor: F
+  private static final org.joml.Vector4fc SCREEN_SIZE_TARGET_CLEAR_COLOR;
+    descriptor: Lorg/joml/Vector4fc;
+  private static final org.joml.Vector4fc ENTITY_OUTLINE_CLEAR_COLOR;
+    descriptor: Lorg/joml/Vector4fc;
+  private final net.minecraft.client.renderer.GameRenderer gameRenderer;
+    descriptor: Lnet/minecraft/client/renderer/GameRenderer;
+  private final net.minecraft.client.renderer.entity.EntityRenderDispatcher entityRenderDispatcher;
+    descriptor: Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;
+  private final net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher blockEntityRenderDispatcher;
+    descriptor: Lnet/minecraft/client/renderer/blockentity/BlockEntityRenderDispatcher;
+  private final net.minecraft.client.renderer.RenderBuffers renderBuffers;
+    descriptor: Lnet/minecraft/client/renderer/RenderBuffers;
+  private final net.minecraft.client.renderer.feature.FeatureRenderDispatcher featureRenderDispatcher;
+    descriptor: Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher;
+  private final net.minecraft.client.renderer.SubmitNodeStorage submitNodeStorage;
+    descriptor: Lnet/minecraft/client/renderer/SubmitNodeStorage;
+  private final net.minecraft.client.resources.model.ModelManager modelManager;
+    descriptor: Lnet/minecraft/client/resources/model/ModelManager;
+  private final net.minecraft.client.renderer.texture.TextureManager textureManager;
+    descriptor: Lnet/minecraft/client/renderer/texture/TextureManager;
+  private final net.minecraft.client.resources.model.sprite.AtlasManager atlasManager;
+    descriptor: Lnet/minecraft/client/resources/model/sprite/AtlasManager;
+  private final net.minecraft.client.renderer.ShaderManager shaderManager;
+    descriptor: Lnet/minecraft/client/renderer/ShaderManager;
+  final net.minecraft.client.renderer.state.level.LevelRenderState levelRenderState;
+    descriptor: Lnet/minecraft/client/renderer/state/level/LevelRenderState;
+  private final net.minecraft.client.renderer.state.OptionsRenderState optionsRenderState;
+    descriptor: Lnet/minecraft/client/renderer/state/OptionsRenderState;
+  private net.minecraft.client.renderer.SkyRenderer skyRenderer;
+    descriptor: Lnet/minecraft/client/renderer/SkyRenderer;
+  private final net.minecraft.client.renderer.CloudRenderer cloudRenderer;
+    descriptor: Lnet/minecraft/client/renderer/CloudRenderer;
+  private final net.minecraft.client.renderer.WorldBorderRenderer worldBorderRenderer;
+    descriptor: Lnet/minecraft/client/renderer/WorldBorderRenderer;
+  private final net.minecraft.client.renderer.WeatherEffectRenderer weatherEffectRenderer;
+    descriptor: Lnet/minecraft/client/renderer/WeatherEffectRenderer;
+  private final net.minecraft.client.renderer.SectionOcclusionGraph sectionOcclusionGraph;
+    descriptor: Lnet/minecraft/client/renderer/SectionOcclusionGraph;
+  private final it.unimi.dsi.fastutil.objects.ObjectArrayList<net.minecraft.client.renderer.chunk.SectionRenderDispatcher$RenderSection> visibleSections;
+    descriptor: Lit/unimi/dsi/fastutil/objects/ObjectArrayList;
+  private final it.unimi.dsi.fastutil.objects.ObjectArrayList<net.minecraft.client.renderer.chunk.SectionRenderDispatcher$RenderSection> nearbyVisibleSections;
+    descriptor: Lit/unimi/dsi/fastutil/objects/ObjectArrayList;
+  private net.minecraft.client.renderer.ViewArea viewArea;
+    descriptor: Lnet/minecraft/client/renderer/ViewArea;
+  private final com.mojang.blaze3d.pipeline.RenderTarget entityOutlineTarget;
+    descriptor: Lcom/mojang/blaze3d/pipeline/RenderTarget;
+  private final net.minecraft.client.renderer.LevelTargetBundle targets;
+    descriptor: Lnet/minecraft/client/renderer/LevelTargetBundle;
+  private net.minecraft.client.renderer.chunk.SectionRenderDispatcher sectionRenderDispatcher;
+    descriptor: Lnet/minecraft/client/renderer/chunk/SectionRenderDispatcher;
+  private net.minecraft.core.BlockPos lastTranslucentSortBlockPos;
+    descriptor: Lnet/minecraft/core/BlockPos;
+  private int translucencyResortIterationIndex;
+    descriptor: I
+  private com.mojang.blaze3d.textures.GpuSampler chunkLayerSampler;
+    descriptor: Lcom/mojang/blaze3d/textures/GpuSampler;
+  private final net.minecraft.gizmos.SimpleGizmoCollector renderThreadGizmos;
+    descriptor: Lnet/minecraft/gizmos/SimpleGizmoCollector;
+  private net.minecraft.client.renderer.LevelRenderer$FinalizedGizmos finalizedGizmos;
+    descriptor: Lnet/minecraft/client/renderer/LevelRenderer$FinalizedGizmos;
   public net.minecraft.client.renderer.LevelRenderer(net.minecraft.client.renderer.entity.EntityRenderDispatcher, net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher, net.minecraft.client.resources.model.ModelManager, net.minecraft.client.renderer.texture.TextureManager, net.minecraft.client.resources.model.sprite.AtlasManager, net.minecraft.client.renderer.ShaderManager, net.minecraft.client.renderer.GameRenderer, int, int);
     descriptor: (Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;Lnet/minecraft/client/renderer/blockentity/BlockEntityRenderDispatcher;Lnet/minecraft/client/resources/model/ModelManager;Lnet/minecraft/client/renderer/texture/TextureManager;Lnet/minecraft/client/resources/model/sprite/AtlasManager;Lnet/minecraft/client/renderer/ShaderManager;Lnet/minecraft/client/renderer/GameRenderer;II)V
 
   public void render(com.mojang.blaze3d.resource.GraphicsResourceAllocator, net.minecraft.client.DeltaTracker, boolean, net.minecraft.client.renderer.state.level.CameraRenderState, org.joml.Matrix4fc, com.mojang.blaze3d.buffers.GpuBufferSlice, org.joml.Vector4f, boolean);
     descriptor: (Lcom/mojang/blaze3d/resource/GraphicsResourceAllocator;Lnet/minecraft/client/DeltaTracker;ZLnet/minecraft/client/renderer/state/level/CameraRenderState;Lorg/joml/Matrix4fc;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lorg/joml/Vector4f;Z)V
 
+  private void submitFeatures(net.minecraft.client.renderer.state.level.LevelRenderState, net.minecraft.client.renderer.SubmitNodeCollector, boolean);
+    descriptor: (Lnet/minecraft/client/renderer/state/level/LevelRenderState;Lnet/minecraft/client/renderer/SubmitNodeCollector;Z)V
+
+  private void repositionCamera(net.minecraft.client.renderer.state.level.CameraRenderState);
+    descriptor: (Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V
+
+  private void addSkyPass(com.mojang.blaze3d.framegraph.FrameGraphBuilder, net.minecraft.client.renderer.state.level.CameraRenderState, com.mojang.blaze3d.buffers.GpuBufferSlice);
+    descriptor: (Lcom/mojang/blaze3d/framegraph/FrameGraphBuilder;Lnet/minecraft/client/renderer/state/level/CameraRenderState;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V
+
+  private void addSkyPass(com.mojang.blaze3d.framegraph.FrameGraphBuilder, net.minecraft.client.renderer.state.level.CameraRenderState, com.mojang.blaze3d.buffers.GpuBufferSlice, org.joml.Matrix4fc);
+    descriptor: (Lcom/mojang/blaze3d/framegraph/FrameGraphBuilder;Lnet/minecraft/client/renderer/state/level/CameraRenderState;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lorg/joml/Matrix4fc;)V
+
+  private void addMainPass(com.mojang.blaze3d.framegraph.FrameGraphBuilder, net.minecraft.client.renderer.feature.FeatureRenderDispatcher$PreparedFrame, com.mojang.blaze3d.buffers.GpuBufferSlice, net.minecraft.client.renderer.state.level.LevelRenderState, net.minecraft.util.profiling.ProfilerFiller, net.minecraft.client.renderer.chunk.ChunkSectionsToRender);
+    descriptor: (Lcom/mojang/blaze3d/framegraph/FrameGraphBuilder;Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lnet/minecraft/client/renderer/state/level/LevelRenderState;Lnet/minecraft/util/profiling/ProfilerFiller;Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender;)V
+
+  private void addMainPass(com.mojang.blaze3d.framegraph.FrameGraphBuilder, net.minecraft.client.renderer.feature.FeatureRenderDispatcher$PreparedFrame, com.mojang.blaze3d.buffers.GpuBufferSlice, net.minecraft.client.renderer.state.level.LevelRenderState, net.minecraft.util.profiling.ProfilerFiller, net.minecraft.client.renderer.chunk.ChunkSectionsToRender, org.joml.Matrix4fc);
+    descriptor: (Lcom/mojang/blaze3d/framegraph/FrameGraphBuilder;Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lnet/minecraft/client/renderer/state/level/LevelRenderState;Lnet/minecraft/util/profiling/ProfilerFiller;Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender;Lorg/joml/Matrix4fc;)V
+
+  private void addCloudsPass(com.mojang.blaze3d.framegraph.FrameGraphBuilder, net.minecraft.client.CloudStatus, net.minecraft.world.phys.Vec3, long, float, int, float, int);
+    descriptor: (Lcom/mojang/blaze3d/framegraph/FrameGraphBuilder;Lnet/minecraft/client/CloudStatus;Lnet/minecraft/world/phys/Vec3;JFIFI)V
+
+  private void addCloudsPass(com.mojang.blaze3d.framegraph.FrameGraphBuilder, net.minecraft.client.CloudStatus, net.minecraft.world.phys.Vec3, long, float, int, float, int, org.joml.Matrix4fc);
+    descriptor: (Lcom/mojang/blaze3d/framegraph/FrameGraphBuilder;Lnet/minecraft/client/CloudStatus;Lnet/minecraft/world/phys/Vec3;JFIFILorg/joml/Matrix4fc;)V
+
+  private void addWeatherPass(com.mojang.blaze3d.framegraph.FrameGraphBuilder, com.mojang.blaze3d.buffers.GpuBufferSlice);
+    descriptor: (Lcom/mojang/blaze3d/framegraph/FrameGraphBuilder;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V
+
+  private void addWeatherPass(com.mojang.blaze3d.framegraph.FrameGraphBuilder, com.mojang.blaze3d.buffers.GpuBufferSlice, org.joml.Matrix4fc);
+    descriptor: (Lcom/mojang/blaze3d/framegraph/FrameGraphBuilder;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lorg/joml/Matrix4fc;)V
+
+  private void addAlwaysOnTopPass(com.mojang.blaze3d.framegraph.FrameGraphBuilder, net.minecraft.client.renderer.feature.FeatureRenderDispatcher$PreparedFrame, com.mojang.blaze3d.buffers.GpuBufferSlice);
+    descriptor: (Lcom/mojang/blaze3d/framegraph/FrameGraphBuilder;Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V
+
   public net.minecraft.client.renderer.chunk.ChunkSectionsToRender prepareChunkRenders(org.joml.Matrix4fc);
     descriptor: (Lorg/joml/Matrix4fc;)Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender;
+
+  private void compileSections(net.minecraft.client.renderer.state.level.CameraRenderState);
+    descriptor: (Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V
+
+  private void checkPoseStack(com.mojang.blaze3d.vertex.PoseStack);
+    descriptor: (Lcom/mojang/blaze3d/vertex/PoseStack;)V
+
+  private void submitEntities(com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.state.level.LevelRenderState, net.minecraft.client.renderer.SubmitNodeCollector);
+    descriptor: (Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/state/level/LevelRenderState;Lnet/minecraft/client/renderer/SubmitNodeCollector;)V
+
+  private void submitBlockEntities(com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.state.level.LevelRenderState, net.minecraft.client.renderer.SubmitNodeCollector);
+    descriptor: (Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/state/level/LevelRenderState;Lnet/minecraft/client/renderer/SubmitNodeCollector;)V
+
+  private void submitBlockDestroyAnimation(com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.SubmitNodeCollector, net.minecraft.client.renderer.state.level.LevelRenderState);
+    descriptor: (Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/LevelRenderState;)V
+
+  private void submitBlockOutline(com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.SubmitNodeCollector, net.minecraft.client.renderer.state.level.LevelRenderState);
+    descriptor: (Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/LevelRenderState;)V
+
+  private void submitHitOutline(com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.SubmitNodeCollector, net.minecraft.client.renderer.rendertype.RenderType, net.minecraft.client.renderer.state.level.BlockOutlineRenderState, int, float, boolean);
+    descriptor: (Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/rendertype/RenderType;Lnet/minecraft/client/renderer/state/level/BlockOutlineRenderState;IFZ)V
 
   public void resize(int, int);
     descriptor: (II)V
@@ -362,187 +611,897 @@ public class net.minecraft.client.renderer.LevelRenderer implements java.lang.Au
   public void invalidateCompiledGeometry(net.minecraft.client.multiplayer.ClientLevel, net.minecraft.client.Options, net.minecraft.client.Camera, net.minecraft.client.color.block.BlockColors);
     descriptor: (Lnet/minecraft/client/multiplayer/ClientLevel;Lnet/minecraft/client/Options;Lnet/minecraft/client/Camera;Lnet/minecraft/client/color/block/BlockColors;)V
 
-  public void clearVisibleSections();
+  private net.minecraft.client.renderer.PostChain getTransparencyChain();
+    descriptor: ()Lnet/minecraft/client/renderer/PostChain;
+
+  private void scheduleTranslucentSectionResort(net.minecraft.world.phys.Vec3);
+    descriptor: (Lnet/minecraft/world/phys/Vec3;)V
+
+  private void scheduleResort(net.minecraft.client.renderer.chunk.SectionRenderDispatcher$RenderSection, net.minecraft.cli
+...[truncated 123624 bytes total]...
+ net.minecraft.world.item.crafting.Recipe<T>> getSerializer();
+    descriptor: ()Lnet/minecraft/world/item/crafting/RecipeSerializer;
+
+  public abstract net.minecraft.world.item.crafting.RecipeType<? extends net.minecraft.world.item.crafting.Recipe<T>> getType();
+    descriptor: ()Lnet/minecraft/world/item/crafting/RecipeType;
+
+  public abstract net.minecraft.world.item.crafting.PlacementInfo placementInfo();
+    descriptor: ()Lnet/minecraft/world/item/crafting/PlacementInfo;
+
+  public default java.util.List<net.minecraft.world.item.crafting.display.RecipeDisplay> display();
+    descriptor: ()Ljava/util/List;
+
+  public abstract net.minecraft.world.item.crafting.RecipeBookCategory recipeBookCategory();
+    descriptor: ()Lnet/minecraft/world/item/crafting/RecipeBookCategory;
+
+  static {};
     descriptor: ()V
-
-  public void resetLevelRenderData();
-    descriptor: ()V
-
-  public boolean hasRenderedAllSections();
-    descriptor: ()Z
-
-  public boolean isSectionCompiledAndVisible(net.minecraft.core.BlockPos);
-    descriptor: (Lnet/minecraft/core/BlockPos;)Z
-
-  public net.minecraft.client.renderer.chunk.SectionRenderDispatcher sectionRenderDispatcher();
-    descriptor: ()Lnet/minecraft/client/renderer/chunk/SectionRenderDispatcher;
-
-  public net.minecraft.client.renderer.entity.EntityRenderDispatcher entityRenderDispatcher();
-    descriptor: ()Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;
-
-  public net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher blockEntityRenderDispatcher();
-    descriptor: ()Lnet/minecraft/client/renderer/blockentity/BlockEntityRenderDispatcher;
-
-  public com.mojang.blaze3d.pipeline.RenderTarget entityOutlineTarget();
-    descriptor: ()Lcom/mojang/blaze3d/pipeline/RenderTarget;
-
-  public com.mojang.blaze3d.pipeline.RenderTarget translucentTarget();
-    descriptor: ()Lcom/mojang/blaze3d/pipeline/RenderTarget;
-
-  public com.mojang.blaze3d.pipeline.RenderTarget itemEntityTarget();
-    descriptor: ()Lcom/mojang/blaze3d/pipeline/RenderTarget;
-
-  public com.mojang.blaze3d.pipeline.RenderTarget particlesTarget();
-    descriptor: ()Lcom/mojang/blaze3d/pipeline/RenderTarget;
-
-  public com.mojang.blaze3d.pipeline.RenderTarget weatherTarget();
-    descriptor: ()Lcom/mojang/blaze3d/pipeline/RenderTarget;
-
-  public com.mojang.blaze3d.pipeline.RenderTarget cloudsTarget();
-    descriptor: ()Lcom/mojang/blaze3d/pipeline/RenderTarget;
-
-  public net.minecraft.client.renderer.CloudRenderer cloudRenderer();
-    descriptor: ()Lnet/minecraft/client/renderer/CloudRenderer;
-
-  public net.minecraft.client.renderer.SkyRenderer skyRenderer();
-    descriptor: ()Lnet/minecraft/client/renderer/SkyRenderer;
-
-  public net.minecraft.client.renderer.WeatherEffectRenderer weatherEffectRenderer();
-    descriptor: ()Lnet/minecraft/client/renderer/WeatherEffectRenderer;
-
-  public net.minecraft.client.renderer.WorldBorderRenderer worldBorderRenderer();
-    descriptor: ()Lnet/minecraft/client/renderer/WorldBorderRenderer;
-
-  public net.minecraft.client.renderer.ViewArea viewArea();
-    descriptor: ()Lnet/minecraft/client/renderer/ViewArea;
-
-  public it.unimi.dsi.fastutil.objects.ObjectArrayList<net.minecraft.client.renderer.chunk.SectionRenderDispatcher$RenderSection> visibleSections();
-    descriptor: ()Lit/unimi/dsi/fastutil/objects/ObjectArrayList;
-
-  public it.unimi.dsi.fastutil.objects.ObjectArrayList<net.minecraft.client.renderer.chunk.SectionRenderDispatcher$RenderSection> nearbyVisibleSections();
-    descriptor: ()Lit/unimi/dsi/fastutil/objects/ObjectArrayList;
-
-  public it.unimi.dsi.fastutil.longs.LongCollection expectedChunks();
-    descriptor: ()Lit/unimi/dsi/fastutil/longs/LongCollection;
-
-  public net.minecraft.client.renderer.SectionOcclusionGraph sectionOcclusionGraph();
-    descriptor: ()Lnet/minecraft/client/renderer/SectionOcclusionGraph;
-
-  public net.minecraft.gizmos.Gizmos$TemporaryCollection collectPerFrameRenderThreadGizmos();
-    descriptor: ()Lnet/minecraft/gizmos/Gizmos$TemporaryCollection;
-
-  public void addMainThreadGizmos(java.util.List<net.minecraft.gizmos.SimpleGizmoCollector$GizmoInstance>);
-    descriptor: (Ljava/util/List;)V
 }
-Compiled from "GameRenderer.java"
-public class net.minecraft.client.renderer.GameRenderer implements java.lang.AutoCloseable,net.minecraft.world.waypoints.TrackedWaypoint$Projector {
-  public static final int MAX_BLUR_RADIUS;
+Compiled from "Player.java"
+public abstract class net.minecraft.world.entity.player.Player extends net.minecraft.world.entity.Avatar implements net.minecraft.world.entity.ContainerUser,net.neoforged.neoforge.common.extensions.IPlayerExtension {
+  public static final java.lang.String PERSISTED_NBT_TAG;
+    descriptor: Ljava/lang/String;
+  public static final int MAX_HEALTH;
     descriptor: I
-  public static final float PROJECTION_3D_HUD_Z_FAR;
+  public static final int SLEEP_DURATION;
+    descriptor: I
+  public static final int WAKE_UP_DURATION;
+    descriptor: I
+  public static final int ENDER_SLOT_OFFSET;
+    descriptor: I
+  public static final int HELD_ITEM_SLOT;
+    descriptor: I
+  public static final int CRAFTING_SLOT_OFFSET;
+    descriptor: I
+  public static final float DEFAULT_BLOCK_INTERACTION_RANGE;
     descriptor: F
-  public final net.minecraft.client.renderer.ItemInHandRenderer itemInHandRenderer;
-    descriptor: Lnet/minecraft/client/renderer/ItemInHandRenderer;
-  public net.minecraft.client.renderer.GameRenderer(net.minecraft.client.Minecraft, net.minecraft.client.renderer.ItemInHandRenderer, net.minecraft.client.resources.model.ModelManager);
-    descriptor: (Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/renderer/ItemInHandRenderer;Lnet/minecraft/client/resources/model/ModelManager;)V
+  public static final float DEFAULT_ENTITY_INTERACTION_RANGE;
+    descriptor: F
+  private static final net.minecraft.network.syncher.EntityDataAccessor<java.lang.Float> DATA_PLAYER_ABSORPTION_ID;
+    descriptor: Lnet/minecraft/network/syncher/EntityDataAccessor;
+  private static final net.minecraft.network.syncher.EntityDataAccessor<java.lang.Integer> DATA_SCORE_ID;
+    descriptor: Lnet/minecraft/network/syncher/EntityDataAccessor;
+  private static final net.minecraft.network.syncher.EntityDataAccessor<java.util.OptionalInt> DATA_SHOULDER_PARROT_LEFT;
+    descriptor: Lnet/minecraft/network/syncher/EntityDataAccessor;
+  private static final net.minecraft.network.syncher.EntityDataAccessor<java.util.OptionalInt> DATA_SHOULDER_PARROT_RIGHT;
+    descriptor: Lnet/minecraft/network/syncher/EntityDataAccessor;
+  private static final short DEFAULT_SLEEP_TIMER;
+    descriptor: S
+  private static final float DEFAULT_EXPERIENCE_PROGRESS;
+    descriptor: F
+  private static final int DEFAULT_EXPERIENCE_LEVEL;
+    descriptor: I
+  private static final int DEFAULT_TOTAL_EXPERIENCE;
+    descriptor: I
+  private static final int NO_ENCHANTMENT_SEED;
+    descriptor: I
+  private static final int DEFAULT_SELECTED_SLOT;
+    descriptor: I
+  private static final int DEFAULT_SCORE;
+    descriptor: I
+  public static final float CREATIVE_ENTITY_INTERACTION_RANGE_MODIFIER_VALUE;
+    descriptor: F
+  private final net.minecraft.world.entity.player.Inventory inventory;
+    descriptor: Lnet/minecraft/world/entity/player/Inventory;
+  protected net.minecraft.world.inventory.PlayerEnderChestContainer enderChestInventory;
+    descriptor: Lnet/minecraft/world/inventory/PlayerEnderChestContainer;
+  public final net.minecraft.world.inventory.InventoryMenu inventoryMenu;
+    descriptor: Lnet/minecraft/world/inventory/InventoryMenu;
+  public net.minecraft.world.inventory.AbstractContainerMenu containerMenu;
+    descriptor: Lnet/minecraft/world/inventory/AbstractContainerMenu;
+  protected net.minecraft.world.food.FoodData foodData;
+    descriptor: Lnet/minecraft/world/food/FoodData;
+  protected int jumpTriggerTime;
+    descriptor: I
+  public int takeXpDelay;
+    descriptor: I
+  private int sleepCounter;
+    descriptor: I
+  protected boolean wasUnderwater;
+    descriptor: Z
+  private final net.minecraft.world.entity.player.Abilities abilities;
+    descriptor: Lnet/minecraft/world/entity/player/Abilities;
+  public int experienceLevel;
+    descriptor: I
+  public int totalExperience;
+    descriptor: I
+  public float experienceProgress;
+    descriptor: F
+  protected int enchantmentSeed;
+    descriptor: I
+  protected final float defaultFlySpeed;
+    descriptor: F
+  private int lastLevelUpTime;
+    descriptor: I
+  private final com.mojang.authlib.GameProfile gameProfile;
+    descriptor: Lcom/mojang/authlib/GameProfile;
+  private boolean reducedDebugInfo;
+    descriptor: Z
+  private net.minecraft.world.item.ItemStack lastItemInMainHand;
+    descriptor: Lnet/minecraft/world/item/ItemStack;
+  private final net.minecraft.world.item.ItemCooldowns cooldowns;
+    descriptor: Lnet/minecraft/world/item/ItemCooldowns;
+  private java.util.Optional<net.minecraft.core.GlobalPos> lastDeathLocation;
+    descriptor: Ljava/util/Optional;
+  public net.minecraft.world.entity.projectile.FishingHook fishing;
+    descriptor: Lnet/minecraft/world/entity/projectile/FishingHook;
+  protected float hurtDir;
+    descriptor: F
+  private final java.util.Collection<net.minecraft.network.chat.MutableComponent> prefixes;
+    descriptor: Ljava/util/Collection;
+  private final java.util.Collection<net.minecraft.network.chat.MutableComponent> suffixes;
+    descriptor: Ljava/util/Collection;
+  private net.minecraft.world.entity.Pose forcedPose;
+    descriptor: Lnet/minecraft/world/entity/Pose;
+  private net.minecraft.network.chat.Component displayname;
+    descriptor: Lnet/minecraft/network/chat/Component;
+  public net.minecraft.world.entity.player.Player(net.minecraft.world.level.Level, com.mojang.authlib.GameProfile);
+    descriptor: (Lnet/minecraft/world/level/Level;Lcom/mojang/authlib/GameProfile;)V
 
-  public void close();
-    descriptor: ()V
+  protected net.minecraft.world.entity.EntityEquipment createEquipment();
+    descriptor: ()Lnet/minecraft/world/entity/EntityEquipment;
 
-  public net.minecraft.client.renderer.RenderBuffers renderBuffers();
-    descriptor: ()Lnet/minecraft/client/renderer/RenderBuffers;
+  public boolean blockActionRestricted(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.world.level.GameType);
+    descriptor: (Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/GameType;)Z
 
-  public net.minecraft.client.renderer.feature.FeatureRenderDispatcher featureRenderDispatcher();
-    descriptor: ()Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher;
+  public static net.minecraft.world.entity.ai.attributes.AttributeSupplier$Builder createAttributes();
+    descriptor: ()Lnet/minecraft/world/entity/ai/attributes/AttributeSupplier$Builder;
 
-  public net.minecraft.client.renderer.state.GameRenderState gameRenderState();
-    descriptor: ()Lnet/minecraft/client/renderer/state/GameRenderState;
-
-  public void setRenderBlockOutline(boolean);
-    descriptor: (Z)V
-
-  public void clearPostEffect();
-    descriptor: ()V
-
-  public void togglePostEffect();
-    descriptor: ()V
-
-  public void checkEntityPostEffect(net.minecraft.world.entity.Entity);
-    descriptor: (Lnet/minecraft/world/entity/Entity;)V
-
-  public void setPostEffect(net.minecraft.resources.Identifier);
-    descriptor: (Lnet/minecraft/resources/Identifier;)V
-
-  public void processBlurEffect();
-    descriptor: ()V
-
-  public void preloadUiShader(net.minecraft.server.packs.resources.ResourceProvider);
-    descriptor: (Lnet/minecraft/server/packs/resources/ResourceProvider;)V
+  protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData$Builder);
+    descriptor: (Lnet/minecraft/network/syncher/SynchedEntityData$Builder;)V
 
   public void tick();
     descriptor: ()V
 
-  public net.minecraft.resources.Identifier currentPostEffect();
-    descriptor: ()Lnet/minecraft/resources/Identifier;
+  protected float getMaxHeadRotationRelativeToBody();
+    descriptor: ()F
 
-  public void resize(int, int);
-    descriptor: (II)V
+  public boolean isSecondaryUseActive();
+    descriptor: ()Z
 
-  public static float nightVisionScale(net.minecraft.world.entity.LivingEntity, float);
-    descriptor: (Lnet/minecraft/world/entity/LivingEntity;F)F
+  protected boolean wantsToStopRiding();
+    descriptor: ()Z
 
-  public void update(net.minecraft.client.DeltaTracker);
-    descriptor: (Lnet/minecraft/client/DeltaTracker;)V
+  protected boolean isStayingOnGroundSurface();
+    descriptor: ()Z
 
-  public void extract(net.minecraft.client.DeltaTracker, boolean);
-    descriptor: (Lnet/minecraft/client/DeltaTracker;Z)V
+  protected boolean updateIsUnderwater();
+    descriptor: ()Z
 
-  public void render(net.minecraft.client.DeltaTracker, boolean);
-    descriptor: (Lnet/minecraft/client/DeltaTracker;Z)V
+  public void onAboveBubbleColumn(boolean, net.minecraft.core.BlockPos);
+    descriptor: (ZLnet/minecraft/core/BlockPos;)V
 
-  public void renderLevel(net.minecraft.client.DeltaTracker);
-    descriptor: (Lnet/minecraft/client/DeltaTracker;)V
+  public void onInsideBubbleColumn(boolean);
+    descriptor: (Z)V
 
-  public void resetData();
+  private void turtleHelmetTick();
     descriptor: ()V
 
-  public void displayItemActivation(net.minecraft.world.item.ItemStack);
+  private boolean isEquipped(net.minecraft.world.item.Item);
+    descriptor: (Lnet/minecraft/world/item/Item;)Z
+
+  protected net.minecraft.world.item.ItemCooldowns createItemCooldowns();
+    descriptor: ()Lnet/minecraft/world/item/ItemCooldowns;
+
+  protected void updatePlayerPose();
+    descriptor: ()V
+
+  private net.minecraft.world.entity.Pose getDesiredPose();
+    descriptor: ()Lnet/minecraft/world/entity/Pose;
+
+  protected boolean canPlayerFitWithinBlocksAndEntitiesWhen(net.minecraft.world.entity.Pose);
+    descriptor: (Lnet/minecraft/world/entity/Pose;)Z
+
+  protected net.minecraft.sounds.SoundEvent getSwimSound();
+    descriptor: ()Lnet/minecraft/sounds/SoundEvent;
+
+  protected net.minecraft.sounds.SoundEvent getSwimSplashSound();
+    descriptor: ()Lnet/minecraft/sounds/SoundEvent;
+
+  protected net.minecraft.sounds.SoundEvent getSwimHighSpeedSplashSound();
+    descriptor: ()Lnet/minecraft/sounds/SoundEvent;
+
+  public int getDimensionChangingDelay();
+    descriptor: ()I
+
+  public void playSound(net.minecraft.sounds.SoundEvent, float, float);
+    descriptor: (Lnet/minecraft/sounds/SoundEvent;FF)V
+
+  public net.minecraft.sounds.SoundSource getSoundSource();
+    descriptor: ()Lnet/minecraft/sounds/SoundSource;
+
+  protected int getFireImmuneTicks();
+    descriptor: ()I
+
+  public void handleEntityEvent(byte);
+    descriptor: (B)V
+
+  public void closeContainer();
+    descriptor: ()V
+
+  protected void doCloseContainer();
+    descriptor: ()V
+
+  public void rideTick();
+    descriptor: ()V
+
+  public void aiStep();
+    descriptor: ()V
+
+  protected void tickRegeneration();
+    descriptor: ()V
+
+  public void handleShoulderEntities();
+    descriptor: ()V
+
+  protected void removeEntitiesOnShoulder();
+    descriptor: ()V
+
+  private void touch(net.minecraft.world.entity.Entity);
+    descriptor: (Lnet/minecraft/world/entity/Entity;)V
+
+  public int getScore();
+    descriptor: ()I
+
+  public void setScore(int);
+    descriptor: (I)V
+
+  public void increaseScore(int);
+    descriptor: (I)V
+
+  public void startAutoSpinAttack(int, float, net.minecraft.world.item.ItemStack);
+    descriptor: (IFLnet/minecraft/world/item/ItemStack;)V
+
+  public net.minecraft.world.item.ItemStack getWeaponItem();
+    descriptor: ()Lnet/minecraft/world/item/ItemStack;
+
+  public void die(net.minecraft.world.damagesource.DamageSource);
+    descriptor: (Lnet/minecraft/world/damagesource/DamageSource;)V
+
+  protected void dropEquipment(net.minecraft.server.level.ServerLevel);
+    descriptor: (Lnet/minecraft/server/level/ServerLevel;)V
+
+  protected void destroyVanishingCursedItems();
+    descriptor: ()V
+
+  protected net.minecraft.sounds.SoundEvent getHurtSound(net.minecraft.world.damagesource.DamageSource);
+    descriptor: (Lnet/minecraft/world/damagesource/DamageSource;)Lnet/minecraft/sounds/SoundEvent;
+
+  protected net.minecraft.sounds.SoundEvent getDeathSound();
+    descriptor: ()Lnet/minecraft/sounds/SoundEvent;
+
+  public void handleCreativeModeItemDrop(net.minecraft.world.item.ItemStack);
     descriptor: (Lnet/minecraft/world/item/ItemStack;)V
 
-  public float bossOverlayWorldDarkening(float);
+  public net.minecraft.world.entity.item.ItemEntity drop(net.minecraft.world.item.ItemStack, boolean);
+    descriptor: (Lnet/minecraft/world/item/ItemStack;Z)Lnet/minecraft/world/entity/item/ItemEntity;
+
+  public float getDestroySpeed(net.minecraft.world.level.block.state.BlockState);
+    descriptor: (Lnet/minecraft/world/level/block/state/BlockState;)F
+
+  public float getDestroySpeed(net.minecraft.world.level.block.state.BlockState, net.minecraft.core.BlockPos);
+    descriptor: (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)F
+
+  public boolean hasCorrectToolForDrops(net.minecraft.world.level.block.state.BlockState);
+    descriptor: (Lnet/minecraft/world/level/block/state/BlockState;)Z
+
+  public boolean hasCorrectToolForDrops(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.Level, net.minecraft.core.BlockPos);
+    descriptor: (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Z
+
+  protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput);
+    descriptor: (Lnet/minecraft/world/level/storage/ValueInput;)V
+
+  protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput);
+    descriptor: (Lnet/minecraft/world/level/storage/ValueOutput;)V
+
+  public boolean isInvulnerableTo(net.minecraft.server.level.ServerLevel, net.minecraft.world.damagesource.DamageSource);
+    descriptor: (Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;)Z
+
+  public boolean hurtServer(net.minecraft.server.level.ServerLevel, net.minecraft.world.damagesource.DamageSource, float);
+    descriptor: (Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)Z
+
+  protected void blockUsingItem(net.minecraft.server.level.ServerLevel, net.minecraft.world.entity.LivingEntity, net.minecraft.world.damagesource.DamageSource, float);
+    descriptor: (Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/damagesource/DamageSource;F)V
+
+  public boolean canBeSeenAsEnemy();
+    descriptor: ()Z
+
+  public boolean canHarmPlayer(net.minecraft.world.entity.player.Player);
+    descriptor: (Lnet/minecraft/world/entity/player/Player;)Z
+
+  protected void hurtArmor(net.minecraft.world.damagesource.DamageSource, float);
+    descriptor: (Lnet/minecraft/world/damagesource/DamageSource;F)V
+
+  protected void hurtHelmet(net.minecraft.world.damagesource.DamageSource, float);
+    descriptor: (Lnet/minecraft/world/damagesource/DamageSource;F)V
+
+  protected void actuallyHurt(net.minecraft.server.level.ServerLevel, net.minecraft.world.damagesource.DamageSource, float);
+    descriptor: (Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)V
+
+  public boolean isTextFilteringEnabled();
+    descriptor: ()Z
+
+  public void openTextEdit(net.minecraft.world.level.block.entity.SignBlockEntity, boolean);
+    descriptor: (Lnet/minecraft/world/level/block/entity/SignBlockEntity;Z)V
+
+  public void openMinecartCommandBlock(net.minecraft.world.entity.vehicle.minecart.MinecartCommandBlock);
+    descriptor: (Lnet/minecraft/world/entity/vehicle/minecart/MinecartCommandBlock;)V
+
+  public void openCommandBlock(net.minecraft.world.level.block.entity.CommandBlockEntity);
+    descriptor: (Lnet/minecraft/world/level/block/entity/CommandBlockEntity;)V
+
+  public void openStructureBlock(net.minecraft.world.level.block.entity.StructureBlockEntity);
+    descriptor: (Lnet/minecraft/world/level/block/entity/StructureBlockEntity;)V
+
+  public void openTestBlock(net.minecraft.world.level.block.entity.TestBlockEntity);
+    descriptor: (Lnet/minecraft/world/level/block/entity/TestBlockEntity;)V
+
+  public void openTestInstanceBlock(net.minecraft.world.level.block.entity.TestInstanceBlockEntity);
+    descriptor: (Lnet/minecraft/world/level/block/entity/TestInstanceBlockEntity;)V
+
+  public void openJigsawBlock(net.minecraft.world.level.block.entity.JigsawBlockEntity);
+    descriptor: (Lnet/minecraft/world/level/block/entity/JigsawBlockEntity;)V
+
+  public void openHorseInventory(net.minecraft.world.entity.animal.equine.AbstractHorse, net.minecraft.world.Container);
+    descriptor: (Lnet/minecraft/world/entity/animal/equine/AbstractHorse;Lnet/minecraft/world/Container;)V
+
+  public void openNautilusInventory(net.minecraft.world.entity.animal.nautilus.AbstractNautilus, net.minecraft.world.Container);
+    descriptor: (Lnet/minecraft/world/entity/animal/nautilus/AbstractNautilus;Lnet/minecraft/world/Container;)V
+
+  public java.util.OptionalInt openMenu(net.minecraft.world.MenuProvider);
+    descriptor: (Lnet/minecraft/world/MenuProvider;)Ljava/util/OptionalInt;
+
+  public void openDialog(net.minecraft.core.Holder<net.minecraft.server.dialog.Dialog>);
+    descriptor: (Lnet/minecraft/core/Holder;)V
+
+  public void sendMerchantOffers(int, net.minecraft.world.item.trading.MerchantOffers, int, int, boolean, boolean);
+    descriptor: (ILnet/minecraft/world/item/trading/MerchantOffers;IIZZ)V
+
+  public void openItemGui(net.minecraft.world.item.ItemStack, net.minecraft.world.InteractionHand);
+    descriptor: (Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/InteractionHand;)V
+
+  public net.minecraft.world.InteractionResult interactOn(net.minecraft.world.entity.Entity, net.minecraft.world.InteractionHand, net.minecraft.world.phys.Vec3);
+    descriptor: (Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/InteractionResult;
+
+  public void removeVehicle();
+    descriptor: ()V
+
+  protected boolean isImmobile();
+    descriptor: ()Z
+
+  public boolean isAffectedByFluids();
+    descriptor: ()Z
+
+  protected net.minecraft.world.phys.Vec3 maybeBackOffFromEdge(net.minecraft.world.phys.Vec3, net.minecraft.world.entity.MoverType);
+    descriptor: (Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/entity/MoverType;)Lnet/minecraft/world/phys/Vec3;
+
+  private boolean isAboveGround(float);
+    descriptor: (F)Z
+
+  private boolean canFallAtLeast(double, double, double);
+    descriptor: (DDD)Z
+
+  public void attack(net.minecraft.world.entity.Entity);
+    descriptor: (Lnet/minecraft/world/entity/Entity;)V
+
+  private void playServerSideSound(net.minecraft.sounds.SoundEvent);
+    descriptor: (Lnet/minecraft/sounds/SoundEvent;)V
+
+  private net.minecraft.world.damagesource.DamageSource createAttackSource(net.minecraft.world.item.ItemStack);
+    descriptor: (Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/damagesource/DamageSource;
+
+  private boolean cannotAttack(net.minecraft.world.entity.Entity);
+    descriptor: (Lnet/minecraft/world/entity/Entity;)Z
+
+  private boolean deflectProjectile(net.minecraft.world.entity.Entity);
+    descriptor: (Lnet/minecraft/world/entity/Entity;)Z
+
+  public boolean canCriticalAttack(net.minecraft.world.entity.Entity);
+    descriptor: (Lnet/minecraft/world/entity/Entity;)Z
+
+  private boolean isSweepAttack(boolean, boolean, boolean);
+    descriptor: (ZZZ)Z
+
+  private void attackVisualEffects(net.minecraft.world.entity.Entity, boolean, boolean, boolean, boolean, float);
+    descriptor: (Lnet/minecraft/world/entity/Entity;ZZZZF)V
+
+  private void damageStatsAndHearts(net.minecraft.world.entity.Entity, float);
+    descriptor: (Lnet/minecraft/world/entity/Entity;F)V
+
+  private void itemAttackInteraction(net.minecraft.world.entity.Entity, net.minecraft.world.item.ItemStack, net.minecraft.world.damagesource.DamageSource, boolean);
+    descriptor: (Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/damagesource/DamageSource;Z)V
+
+  public void causeExtraKnockback(net.minecraft.world.entity.Entity, float, net.minecraft.world.phys.Vec3, net.minecraft.world.damagesource.DamageSource, float, boolean);
+    descriptor: (Lnet/minecraft/world/entity/Entity;FLnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/damagesource/DamageSource;FZ)V
+
+  public float getVoicePitch();
+    descriptor: ()F
+
+  private void doSweepAttack(net.minecraft.world.entity.Entity, float, net.minecraft.world.damagesource.DamageSource, float);
+    descriptor: (Lnet/minecraft/world/entity/Entity;FLnet/minecraft/world/damagesource/DamageSource;F)V
+
+  private void doSweepAttack(net.minecraft.world.entity.Entity, float, net.minecraft.world.damagesource.DamageSource, float, net.minecraft.world.phys.AABB);
+    descriptor: (Lnet/minecraft/world/entity/Entity;FLnet/minecraft/world/damagesource/DamageSource;FLnet/minecraft/world/phys/AABB;)V
+
+  protected float getEnchantedDamage(net.minecraft.world.entity.Entity, float, net.minecraft.world.damagesource.DamageSource);
+    descriptor: (Lnet/minecraft/world/entity/Entity;FLnet/minecraft/world/damagesource/DamageSource;)F
+
+  protected void doAutoAttackOnTouch(net.minecraft.world.entity.LivingEntity);
+    descriptor: (Lnet/minecraft/world/entity/LivingEntity;)V
+
+  public void crit(net.minecraft.world.entity.Entity);
+    descriptor: (Lnet/minecraft/world/entity/Entity;)V
+
+  private float baseDamageScaleFactor();
+    descriptor: ()F
+
+  public boolean stabAttack(net.minecraft.world.entity.EquipmentSlot, net.minecraft.world.entity.Entity, float, boolean, boolean, boolean);
+    descriptor: (Lnet/minecraft/world/entity/EquipmentSlot;Lnet/minecraft/world/entity/Entity;FZZZ)Z
+
+  public void magicCrit(net.minecraft.world.entity.Entity);
+    descriptor: (Lnet/minecraft/world/entity/Entity;)V
+
+  public void remove(net.minecraft.world.entity.Entity$RemovalReason);
+    descriptor: (Lnet/minecraft/world/entity/Entity$RemovalReason;)V
+
+  public boolean isClientAuthoritative();
+    descriptor: ()Z
+
+  protected boolean isLocalClientAuthoritative();
+    descriptor: ()Z
+
+  public boolean isLocalPlayer();
+    descriptor: ()Z
+
+  public boolean canSimulateMovement();
+    descriptor: ()Z
+
+  public boolean isEffectiveAi();
+    descriptor: ()Z
+
+  public com.mojang.authlib.GameProfile getGameProfile();
+    descriptor: ()Lcom/mojang/authlib/GameProfile;
+
+  public net.minecraft.server.players.NameAndId nameAndId();
+    descriptor: ()Lnet/minecraft/server/players/NameAndId;
+
+  public net.minecraft.world.entity.player.Inventory getInventory();
+    descriptor: ()Lnet/minecraft/world/entity/player/Inventory;
+
+  public net.minecraft.world.entity.player.Abilities getAbilities();
+    descriptor: ()Lnet/minecraft/world/entity/player/Abilities;
+
+  public boolean hasInfiniteMaterials();
+    descriptor: ()Z
+
+  public boolean preventsBlockDrops();
+    descriptor: ()Z
+
+  public void updateTutorialInventoryAction(net.minecraft.world.item.ItemStack, net.minecraft.world.item.ItemStack, net.minecraft.world.inventory.ClickAction);
+    descriptor: (Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/inventory/ClickAction;)V
+
+  public boolean hasContainerOpen();
+    descriptor: ()Z
+
+  public boolean canDropItems();
+    descriptor: ()Z
+
+  public com.mojang.datafixers.util.Either<net.minecraft.world.entity.player.Player$BedSleepingProblem, net.minecraft.util.Unit> startSleepInBed(net.minecraft.core.BlockPos);
+    descriptor: (Lnet/minecraft/core/BlockPos;)Lcom/mojang/datafixers/util/Either;
+
+  public void stopSleepInBed(boolean, boolean);
+    descriptor: (ZZ)V
+
+  public void stopSleeping();
+    descriptor: ()V
+
+  public boolean isSleepingLongEnough();
+    descriptor: ()Z
+
+  public int getSleepTimer();
+    descriptor: ()I
+
+  public void sendSystemMessage(net.minecraft.network.chat.Component);
+    descriptor: (Lnet/minecraft/network/chat/Component;)V
+
+  public void sendOverlayMessage(net.minecraft.network.chat.Component);
+    descriptor: (Lnet/minecraft/network/chat/Component;)V
+
+  public void awardStat(net.minecraft.resources.Identifier);
+    descriptor: (Lnet/minecraft/resources/Identifier;)V
+
+  public void awardStat(net.minecraft.resources.Identifier, int);
+    descriptor: (Lnet/minecraft/resources/Identifier;I)V
+
+  public void awardStat(net.minecraft.stats.Stat<?>);
+    descriptor: (Lnet/minecraft/stats/Stat;)V
+
+  public void awardStat(net.minecraft.stats.Stat<?>, int);
+    descriptor: (Lnet/minecraft/stats/Stat;I)V
+
+  public void resetStat(net.minecraft.stats.Stat<?>);
+    descriptor: (Lnet/minecraft/stats/Stat;)V
+
+  public int awardRecipes(java.util.Collection<net.minecraft.world.item.crafting.RecipeHolder<?>>);
+    descriptor: (Ljava/util/Collection;)I
+
+  public void triggerRecipeCrafted(net.minecraft.world.item.crafting.RecipeHolder<?>, java.util.List<net.minecraft.world.item.ItemStack>);
+    descriptor: (Lnet/minecraft/world/item/crafting/RecipeHolder;Ljava/util/List;)V
+
+  public void awardRecipesByKey(java.util.List<net.minecraft.resources.ResourceKey<net.minecraft.world.item.crafting.Recipe<?>>>);
+    descriptor: (Ljava/util/List;)V
+
+  public int resetRecipes(java.util.Collection<net.minecraft.world.item.crafting.RecipeHolder<?>>);
+    descriptor: (Ljava/util/Collection;)I
+
+  public void travel(net.minecraft.world.phys.Vec3);
+    descriptor: (Lnet/minecraft/world/phys/Vec3;)V
+
+  protected boolean canGlide();
+    descriptor: ()Z
+
+  public void updateSwimming();
+    descriptor: ()V
+
+  protected boolean freeAt(net.minecraft.core.BlockPos);
+    descriptor: (Lnet/minecraft/core/BlockPos;)Z
+
+  public float getSpeed();
+    descriptor: ()F
+
+  public boolean causeFallDamage(double, float, net.minecraft.world.damagesource.DamageSource);
+    descriptor: (DFLnet/minecraft/world/damagesource/DamageSource;)Z
+
+  public boolean tryToStartFallFlying();
+    descriptor: ()Z
+
+  public void startFallFlying();
+    descriptor: ()V
+
+  protected void doWaterSplashEffect();
+    descriptor: ()V
+
+  protected void playStepSound(net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState);
+    descriptor: (Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V
+
+  public net.minecraft.world.entity.LivingEntity$Fallsounds getFallSounds();
+    descriptor: ()Lnet/minecraft/world/entity/LivingEntity$Fallsounds;
+
+  public boolean killedEntity(net.minecraft.server.level.ServerLevel, net.minecraft.world.entity.LivingEntity, net.minecraft.world.damagesource.DamageSource);
+    descriptor: (Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/damagesource/DamageSource;)Z
+
+  public void makeStuckInBlock(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.phys.Vec3);
+    descriptor: (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/phys/Vec3;)V
+
+  public void giveExperiencePoints(int);
+    descriptor: (I)V
+
+  public int getEnchantmentSeed();
+    descriptor: ()I
+
+  public void onEnchantmentPerformed(net.minecraft.world.item.ItemStack, int);
+    descriptor: (Lnet/minecraft/world/item/ItemStack;I)V
+
+  public void giveExperienceLevels(int);
+    descriptor: (I)V
+
+  public int getXpNeededForNextLevel();
+    descriptor: ()I
+
+  public void causeFoodExhaustion(float);
+    descriptor: (F)V
+
+  protected boolean hasEnoughFoodToDoExhaustiveManoeuvres();
+    descriptor: ()Z
+
+  public java.util.Optional<net.minecraft.world.entity.monster.warden.WardenSpawnTracker> getWardenSpawnTracker();
+    descriptor: ()Ljava/util/Optional;
+
+  public net.minecraft.world.food.FoodData getFoodData();
+    descriptor: ()Lnet/minecraft/world/food/FoodData;
+
+  public boolean canEat(boolean);
+    descriptor: (Z)Z
+
+  public boolean isHurt();
+    descriptor: ()Z
+
+  public boolean mayBuild();
+    descriptor: ()Z
+
+  public boolean mayUseItemAt(net.minecraft.core.BlockPos, net.minecraft.core.Direction, net.minecraft.world.item.ItemStack);
+    descriptor: (Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;Lnet/minecraft/world/item/ItemStack;)Z
+
+  protected int getBaseExperienceReward(net.minecraft.server.level.ServerLevel);
+    descriptor: (Lnet/minecraft/server/level/ServerLevel;)I
+
+  protected boolean isAlwaysExperienceDropper();
+    descriptor: ()Z
+
+  public boolean shouldShowName();
+    descriptor: ()Z
+
+  protected net.minecraft.world.entity.Entity$MovementEmission getMovementEmission();
+    descriptor: ()Lnet/minecraft/world/entity/Entity$MovementEmission;
+
+  public void onUpdateAbilities();
+    descriptor: ()V
+
+  public net.minecraft.network.chat.Component getName();
+    descriptor: ()Lnet/minecraft/network/chat/Component;
+
+  public java.lang.String getPlainTextName();
+    descriptor: ()Ljava/lang/String;
+
+  public net.minecraft.world.inventory.PlayerEnderChestContainer getEnderChestInventory();
+    descriptor: ()Lnet/minecraft/world/inventory/PlayerEnderChestContainer;
+
+  protected boolean doesEmitEquipEvent(net.minecraft.world.entity.EquipmentSlot);
+    descriptor: (Lnet/minecraft/world/entity/EquipmentSlot;)Z
+
+  public boolean addItem(net.minecraft.world.item.ItemStack);
+    descriptor: (Lnet/minecraft/world/item/ItemStack;)Z
+
+  public abstract net.minecraft.world.level.GameType gameMode();
+    descriptor: ()Lnet/minecraft/world/level/GameType;
+
+  public boolean isSpectator();
+    descriptor: ()Z
+
+  public boolean isPickable();
+    descriptor: ()Z
+
+  public boolean isSwimming();
+    descriptor: ()Z
+
+  public boolean isCreative();
+    descriptor: ()Z
+
+  public boolean isPushedByFluid();
+    descriptor: ()Z
+
+  public net.minecraft.network.chat.Component getDisplayName();
+    descriptor: ()Lnet/minecraft/network/chat/Component;
+
+  private net.minecraft.network.chat.MutableComponent decorateDisplayNameComponent(net.minecraft.network.chat.MutableComponent);
+    descriptor: (Lnet/minecraft/network/chat/MutableComponent;)Lnet/minecraft/network/chat/MutableComponent;
+
+  public java.lang.String getScoreboardName();
+    descriptor: ()Ljava/lang/String;
+
+  protected void internalSetAbsorptionAmount(float);
+    descriptor: (F)V
+
+  public float getAbsorptionAmount();
+    descriptor: ()F
+
+  public net.minecraft.world.entity.SlotAccess getSlot(int);
+    descriptor: (I)Lnet/minecraft/world/entity/SlotAccess;
+
+  public boolean isReducedDebugInfo();
+    descriptor: ()Z
+
+  public void setReducedDebugInfo(boolean);
+    descriptor: (Z)V
+
+  public void setRemainingFireTicks(int);
+    descriptor: (I)V
+
+  protected static java.util.Optional<net.minecraft.world.entity.animal.parrot.Parrot$Variant> extractParrotVariant(net.minecraft.nbt.CompoundTag);
+    descriptor: (Lnet/minecraft/nbt/CompoundTag;)Ljava/util/Optional;
+
+  protected static java.util.OptionalInt convertParrotVariant(java.util.Optional<net.minecraft.world.entity.animal.parrot.Parrot$Variant>);
+    descriptor: (Ljava/util/Optional;)Ljava/util/OptionalInt;
+
+  private static java.util.Optional<net.minecraft.world.entity.animal.parrot.Parrot$Variant> convertParrotVariant(java.util.OptionalInt);
+    descriptor: (Ljava/util/OptionalInt;)Ljava/util/Optional;
+
+  public void setShoulderParrotLeft(java.util.Optional<net.minecraft.world.entity.animal.parrot.Parrot$Variant>);
+    descriptor: (Ljava/util/Optional;)V
+
+  public java.util.Optional<net.minecraft.world.entity.animal.parrot.Parrot$Variant> getShoulderParrotLeft();
+    descriptor: ()Ljava/util/Optional;
+
+  public void setShoulderParrotRight(java.util.Optional<net.minecraft.world.entity.animal.parrot.Parrot$Variant>);
+    descriptor: (Ljava/util/Optional;)V
+
+  public java.util.Optional<net.minecraft.world.entity.animal.parrot.Parrot$Variant> getShoulderParrotRight();
+    descriptor: ()Ljava/util/Optional;
+
+  public float getCurrentItemAttackStrengthDelay();
+    descriptor: ()F
+
+  public boolean cannotAttackWithItem(net.minecraft.world.item.ItemStack, int);
+    descriptor: (Lnet/minecraft/world/item/ItemStack;I)Z
+
+  public float getAttackStrengthScale(float);
     descriptor: (F)F
 
-  public net.minecraft.client.Camera mainCamera();
-    descriptor: ()Lnet/minecraft/client/Camera;
+  public float getItemSwapScale(float);
+    descriptor: (F)F
 
-  public com.mojang.blaze3d.textures.GpuTextureView lightmap();
-    descriptor: ()Lcom/mojang/blaze3d/textures/GpuTextureView;
+  public void resetAttackStrengthTicker();
+    descriptor: ()V
 
-  public com.mojang.blaze3d.textures.GpuTextureView levelLightmap();
-    descriptor: ()Lcom/mojang/blaze3d/textures/GpuTextureView;
+  public void onAttack();
+    descriptor: ()V
 
-  public net.minecraft.client.renderer.texture.OverlayTexture overlayTexture();
-    descriptor: ()Lnet/minecraft/client/renderer/texture/OverlayTexture;
+  public void resetOnlyAttackStrengthTicker();
+    descriptor: ()V
 
-  public com.mojang.blaze3d.pipeline.RenderTarget mainRenderTarget();
-    descriptor: ()Lcom/mojang/blaze3d/pipeline/RenderTarget;
+  public net.minecraft.world.item.ItemCooldowns getCooldowns();
+    descriptor: ()Lnet/minecraft/world/item/ItemCooldowns;
 
-  public net.minecraft.world.phys.Vec3 projectPointToScreen(net.minecraft.world.phys.Vec3);
-    descriptor: (Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;
+  protected float getBlockSpeedFactor();
+    descriptor: ()F
 
-  public double projectHorizonToScreen();
+  public float getLuck();
+    descriptor: ()F
+
+  public boolean canUseGameMasterBlocks();
+    descriptor: ()Z
+
+  public net.minecraft.server.permissions.PermissionSet permissions();
+    descriptor: ()Lnet/minecraft/server/permissions/PermissionSet;
+
+  public com.google.common.collect.ImmutableList<net.minecraft.world.entity.Pose> getDismountPoses();
+    descriptor: ()Lcom/google/common/collect/ImmutableList;
+
+  public net.minecraft.world.item.ItemStack getProjectile(net.minecraft.world.item.ItemStack);
+    descriptor: (Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;
+
+  public net.minecraft.world.phys.Vec3 getRopeHoldPosition(float);
+    descriptor: (F)Lnet/minecraft/world/phys/Vec3;
+
+  public boolean isAlwaysTicking();
+    descriptor: ()Z
+
+  public boolean isScoping();
+    descriptor: ()Z
+
+  public boolean shouldBeSaved();
+    descriptor: ()Z
+
+  public java.util.Optional<net.minecraft.core.GlobalPos> getLastDeathLocation();
+    descriptor: ()Ljava/util/Optional;
+
+  public void setLastDeathLocation(java.util.Optional<net.minecraft.core.GlobalPos>);
+    descriptor: (Ljava/util/Optional;)V
+
+  public float getHurtDir();
+    descriptor: ()F
+
+  public void animateHurt(float);
+    descriptor: (F)V
+
+  public boolean isMobilityRestricted();
+    descriptor: ()Z
+
+  public boolean canSprint();
+    descriptor: ()Z
+
+  protected float getFlyingSpeed();
+    descriptor: ()F
+
+  public boolean hasContainerOpen(net.minecraft.world.level.block.entity.ContainerOpenersCounter, net.minecraft.core.BlockPos);
+    descriptor: (Lnet/minecraft/world/level/block/entity/ContainerOpenersCounter;Lnet/minecraft/core/BlockPos;)Z
+
+  public double getContainerInteractionRange();
     descriptor: ()D
 
-  public com.mojang.blaze3d.platform.Lighting lighting();
-    descriptor: ()Lcom/mojang/blaze3d/platform/Lighting;
+  public double blockInteractionRange();
+    descriptor: ()D
 
-  public void setLevel(net.minecraft.client.multiplayer.ClientLevel);
-    descriptor: (Lnet/minecraft/client/multiplayer/ClientLevel;)V
+  public double entityInteractionRange();
+    descriptor: ()D
 
-  public net.minecraft.client.renderer.Panorama panorama();
-    descriptor: ()Lnet/minecraft/client/renderer/Panorama;
+  public boolean isWithinEntityInteractionRange(net.minecraft.world.entity.Entity, double);
+    descriptor: (Lnet/minecraft/world/entity/Entity;D)Z
 
-  public void registerPanoramaTextures(net.minecraft.client.renderer.texture.TextureManager);
-    descriptor: (Lnet/minecraft/client/renderer/texture/TextureManager;)V
+  public boolean isWithinEntityInteractionRange(net.minecraft.world.phys.AABB, double);
+    descriptor: (Lnet/minecraft/world/phys/AABB;D)Z
+
+  public boolean isWithinAttackRange(net.minecraft.world.item.ItemStack, net.minecraft.world.phys.AABB, double);
+    descriptor: (Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/phys/AABB;D)Z
+
+  public boolean isWithinBlockInteractionRange(net.minecraft.core.BlockPos, double);
+    descriptor: (Lnet/minecraft/core/BlockPos;D)Z
+
+  public boolean shouldRotateWithMinecart();
+    descriptor: ()Z
+
+  public boolean onClimbable();
+    descriptor: ()Z
+
+  public java.lang.String debugInfo();
+    descriptor: ()Ljava/lang/String;
+
+  private static java.lang.String printPlayerPermissions(net.minecraft.server.permissions.PermissionSet);
+    descriptor: (Lnet/minecraft/server/permissions/PermissionSet;)Ljava/lang/String;
+
+  public net.minecraft.world.item.component.ResolvableProfile getProfile();
+    descriptor: ()Lnet/minecraft/world/item/component/ResolvableProfile;
+
+  public net.minecraft.world.damagesource.DamageSource createDamageSource();
+    descriptor: ()Lnet/minecraft/world/damagesource/DamageSource;
+
+  public java.util.Collection<net.minecraft.network.chat.MutableComponent> getPrefixes();
+    descriptor: ()Ljava/util/Collection;
+
+  public java.util.Collection<net.minecraft.network.chat.MutableComponent> getSuffixes();
+    descriptor: ()Ljava/util/Collection;
+
+  public void refreshDisplayName();
+    descriptor: ()V
+
+  public void setForcedPose(net.minecraft.world.entity.Pose);
+    descriptor: (Lnet/minecraft/world/entity/Pose;)V
+
+  public net.minecraft.world.entity.Pose getForcedPose();
+    descriptor: ()Lnet/minecraft/world/entity/Pose;
+
+  private static java.util.OptionalInt lambda$convertParrotVariant$0(net.minecraft.world.entity.animal.parrot.Parrot$Variant);
+    descriptor: (Lnet/minecraft/world/entity/animal/parrot/Parrot$Variant;)Ljava/util/OptionalInt;
+
+  private net.minecraft.network.chat.Style lambda$decorateDisplayNameComponent$0(java.lang.String, net.minecraft.network.chat.Style);
+    descriptor: (Ljava/lang/String;Lnet/minecraft/network/chat/Style;)Lnet/minecraft/network/chat/Style;
+
+  private static void lambda$addAdditionalSaveData$0(net.minecraft.world.level.storage.ValueOutput, net.minecraft.core.GlobalPos);
+    descriptor: (Lnet/minecraft/world/level/storage/ValueOutput;Lnet/minecraft/core/GlobalPos;)V
+
+  private static boolean lambda$getDestroySpeed$0(net.minecraft.world.entity.player.Player, net.neoforged.neoforge.fluids.FluidType, double);
+    descriptor: (Lnet/minecraft/world/entity/player/Player;Lnet/neoforged/neoforge/fluids/FluidType;D)Z
+
+  private static boolean lambda$updateIsUnderwater$0(net.minecraft.world.entity.player.Player, net.neoforged.neoforge.fluids.FluidType, double);
+    descriptor: (Lnet/minecraft/world/entity/player/Player;Lnet/neoforged/neoforge/fluids/FluidType;D)Z
+
+  private static boolean lambda$tick$0(net.minecraft.world.entity.player.Player, net.neoforged.neoforge.fluids.FluidType, double);
+    descriptor: (Lnet/minecraft/world/entity/player/Player;Lnet/neoforged/neoforge/fluids/FluidType;D)Z
+
+  static {};
+    descriptor: ()V
+}
+Compiled from "SimpleCriterionTrigger.java"
+public interface net.minecraft.advancements.triggers.SimpleCriterionTrigger$SimpleInstance extends net.minecraft.advancements.CriterionTriggerInstance {
+  public default void validate(net.minecraft.world.level.storage.loot.ValidationContextSource);
+    descriptor: (Lnet/minecraft/world/level/storage/loot/ValidationContextSource;)V
+
+  public abstract java.util.Optional<net.minecraft.advancements.predicates.ContextAwarePredicate> player();
+    descriptor: ()Ljava/util/Optional;
+}
+Compiled from "FeatureRenderDispatcher.java"
+public class net.minecraft.client.renderer.feature.FeatureRenderDispatcher implements java.lang.AutoCloseable {
+  private final net.minecraft.client.resources.model.ModelManager modelManager;
+    descriptor: Lnet/minecraft/client/resources/model/ModelManager;
+  private final net.minecraft.client.resources.model.sprite.AtlasManager atlasManager;
+    descriptor: Lnet/minecraft/client/resources/model/sprite/AtlasManager;
+  private final net.minecraft.client.gui.Font font;
+    descriptor: Lnet/minecraft/client/gui/Font;
+  private final net.minecraft.client.renderer.state.GameRenderState gameRenderState;
+    descriptor: Lnet/minecraft/client/renderer/state/GameRenderState;
+  private final net.minecraft.client.renderer.StagedVertexBuffer stagedVertexBuffer;
+    descriptor: Lnet/minecraft/client/renderer/StagedVertexBuffer;
+  private final net.minecraft.client.renderer.feature.FeatureRendererMap featureRenderers;
+    descriptor: Lnet/minecraft/client/renderer/feature/FeatureRendererMap;
+  private final net.minecraft.client.renderer.feature.FeatureRenderDispatcher$PreparedFrame preparedFrame;
+    descriptor: Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;
+  public net.minecraft.client.renderer.feature.FeatureRenderDispatcher(net.minecraft.client.renderer.RenderBuffers, net.minecraft.client.resources.model.ModelManager, net.minecraft.client.resources.model.sprite.AtlasManager, net.minecraft.client.gui.Font, net.minecraft.client.renderer.state.GameRenderState);
+    descriptor: (Lnet/minecraft/client/renderer/RenderBuffers;Lnet/minecraft/client/resources/model/ModelManager;Lnet/minecraft/client/resources/model/sprite/AtlasManager;Lnet/minecraft/client/gui/Font;Lnet/minecraft/client/renderer/state/GameRenderState;)V
+
+  public net.minecraft.client.renderer.feature.FeatureRenderDispatcher$PreparedFrame prepareFrame(net.minecraft.client.renderer.SubmitNodeStorage);
+    descriptor: (Lnet/minecraft/client/renderer/SubmitNodeStorage;)Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;
+
+  private net.minecraft.client.renderer.feature.FeatureRenderDispatcher$PreparedFrame prepareFrameWithContext(net.minecraft.client.renderer.feature.FeatureFrameContext, net.minecraft.client.renderer.SubmitNodeStorage);
+    descriptor: (Lnet/minecraft/client/renderer/feature/FeatureFrameContext;Lnet/minecraft/client/renderer/SubmitNodeStorage;)Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;
+
+  public void renderAllFeatures(net.minecraft.client.renderer.SubmitNodeStorage);
+    descriptor: (Lnet/minecraft/client/renderer/SubmitNodeStorage;)V
+
+  public void close();
+    descriptor: ()V
+
+  private static void lambda$prepareFrameWithContext$0(net.minecraft.client.renderer.feature.FeatureRenderDispatcher$PreparedFrame, net.minecraft.client.renderer.feature.phase.FeatureRenderPhase);
+    descriptor: (Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;Lnet/minecraft/client/renderer/feature/phase/FeatureRenderPhase;)V
 }
 
 == target-api step outcome: evidence ==
