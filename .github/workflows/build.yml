@@ -25,6 +25,39 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # This independent job remains useful even when the full Gradle job fails.
+  # It deliberately uses fixtures; a green result is NOT Minecraft integration.
+  isolated-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Test CI log capture
+        run: python3 scripts/test_ci_logging.py
+      - name: Isolated JUnit contracts and known-issue probes
+        id: isolated
+        env:
+          BUILD_COMMIT: ${{ github.sha }}
+        run: |
+          echo '::warning::Known ammo-provider reentrancy issues are expected failures, not passes. A green isolated suite is not a release or integration gate.'
+          bash scripts/run_logged.sh build-reports/isolated-contracts.log python3 scripts/run_isolated_tests.py --fetch-junit --with-static
+      # An audited commit can opt out of report commits without skipping CI.
+      - name: Publish isolated diagnostics
+        if: always() && github.event_name == 'push' && startsWith(github.ref_name, 'arena/') && !contains(github.event.head_commit.message, '[no-ci-log]') && (steps.isolated.outcome == 'success' || steps.isolated.outcome == 'failure')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+          BUILD_COMMIT: ${{ github.sha }}
+          REPOSITORY: ${{ github.repository }}
+          STEP_OUTCOME: ${{ steps.isolated.outcome }}
+        run: bash scripts/publish_ci_log.sh build-reports/isolated-contracts.log "$STEP_OUTCOME" isolated-contracts
+
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 60

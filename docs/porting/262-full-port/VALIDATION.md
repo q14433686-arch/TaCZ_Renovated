@@ -3,7 +3,23 @@
 执行日期：2026-12-05。版本 `1.2.0+neoforge.26.2.R1`，MC 26.2 / NeoForge 26.2.0.64 / JDK 25。
 本页只记本轮结果；[来源与范围](README.md)中的供体成绩不自动继承。
 
-## 本地执行
+## 全量接入后的验证（不能沿用首批成绩）
+
+- `4cb9405`：一致性检查成功；完整生产 Java 初次编译失败，真实 26.2 API 差异进入修复。
+- `29f8029` / `c8913cd`：分别剩 15 / 12 个 javac 错误，均失败；没有上传通过 JAR。
+- `9e2a6b8`：[compile-check 47520445099](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47520445099)
+  **成功**，完整生产树编译；[build 47520445116](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47520445116)
+  在 compileTestJava 的两个 26.2 测试签名处失败，没有 JUnit 执行成绩。
+- `147c46f`：恢复本线 session / 独立暂停时钟后，compileJava 剩一个 dynamics reset 接口错误；已恢复完整线程安全实现继续验证。
+- `f6f9d2a`：[compile-check 47521083997](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47521083997) 成功；
+  [build 47521084031](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47521084031) 正式运行 **132 项，131 PASS / 1 FAIL / 0 skipped**。
+  恢复的 OEM 3 项、新增材料分配 4 项、名称编码兼容 5 项、client clock 和 listener 各 1 项均通过。
+  失败的动画 epoch 用例仍重置供体全局时钟，而生产实现已改用独立 ClientGunTime；下一提交改为触发真实客户端 epoch，保留原断言。
+  **当前后续 SHA 构建待回执；下方首批 d3cc26d 的绿色不适用。**
+- 本地再次执行三个 strict block/workbench 静态检查及 CI logging 7 tests；沙箱依然无 JDK，所有 Java 执行来自目标 CI。
+
+## 首批历史本地执行（不是当前全量树的测试总数）
+
 
 | 命令 | 结果 | 边界 |
 |---|---|---|
@@ -33,7 +49,7 @@ Python 合计 **49 项通过**，其中审计器输入是合成 ZIP；没有在�
 [DEDICATED_SERVER_TEST.md](../../DEDICATED_SERVER_TEST.md) / [COMPATIBILITY.md](../../../COMPATIBILITY.md)。
 没有在固定供体树里找到 `runtime-smoke.yml`，不把仓库其他分支的同名 workflow 当作本线自动实机证据。
 
-### 本轮目标 CI（已执行，不继承供体成绩）
+### 首批历史目标 CI（已执行，不代表当前全量源码）
 
 构建源码提交：`d3cc26d4ccd60696c11377c35ccde2b7f64e069a`。
 
@@ -59,7 +75,7 @@ Python 合计 **49 项通过**，其中审计器输入是合成 ZIP；没有在�
   前者改为配置阶段捕获 provider；后者给五个方法显式稳定测试名，**没有放宽或跳过门禁**。
   两轮正式 JUnit 同样 13/13，但 build 均失败，均未上传 JAR。
 只可使用 `arena/070c995f-tacz-renovated`，不得为运行 CI 切换/推送其他分支。
-新 CI 保持 26.2 的所有现有 `check` 依赖；没有把 26.3 isolated suite 的 XFAIL 结果移进来充数。
+全量 CI 已改用供体正式 JUnit 与现代 strict guards，旧替身夹具不再作为等价证明；路径测试零发现门禁保留。供体 isolated suite 的 XFAIL 不算本线成绩。
 `clean build`、JUnit 发现门禁或 JAR 审计任何一步失败，都不得上传为通过构件。
 
 ## 生产与实机矩阵：全部 OPEN
@@ -75,12 +91,11 @@ GPU 与驱动（画面项）/ 操作与预期 / 实际结果 / 日志或截图�
 | L2.5 / L3 | 两客户端、目录和 ZIP 包、服务端 `/reload`、断线重连、换服、旧/新通道及超限/损坏分片 | OPEN |
 | 本批非法路径 | 目录与 ZIP 都放合法配方和带空格/大写副本；带 overlay、不同包同 namespace；合法项可用，坏项 WARN 且原文件不变 | OPEN |
 | 路径优先级 | 同 ID 的 base/overlay/其他包、旧 `recipes/` 与新 `recipe/`；列举与直接查找一致，ZIP reopen/reload 不关闭别人的 mount | OPEN |
-| 玩法与弹源 | 装卸、FUEL、infinite、枪膛占用、缩容、切枪/销毁、重生、第三方 provider；服务端计数与客户端动画分开记 | OPEN（后续移植后重跑） |
-| 方块与内容 | 工作台掉落一次、Carry On、标靶/雕像持久化；展示柜/挂板/弹药库须实现后逐项验收 | OPEN |
+| 玩法与弹源 | 装卸、FUEL、infinite、枪膛占用、缩容、切枪/销毁、重生、第三方 provider；服务端计数与客户端动画分开记 | OPEN |
+| 方块与内容 | 工作台掉落一次、Carry On、标靶/雕像持久化；展示柜/挂板/弹药库已进入源码，需逐项验收 | OPEN |
 | 渲染 | GL、Iris 分别测第一/第三人称、经典瞄具/PIP、mesh、镜片遮挡、枪口光/烟、粒子、换世界；Vulkan 单独记录 | OPEN |
 | 可选 Mod | 缺席能启动；JEI 和 REI 分别安装、配方晚同步及重载；SSR/PAL/Controllable/LR 等按兼容矩阵 | OPEN |
 | 许可与资源 | 默认包修改、Lua 权利范围、代码及第三方声明、最终 JAR 内容与 source 对齐 | OPEN |
 
-新 JAR 审计严格针对本线当前的**两个**本地 Jar-in-Jar 库，不要求不存在的 MAE/Molang、
-26.3 GUI atlas 或四份未复制的许可证；将来移植这些子系统时必须同步扩展审计，不能靠删检查获得绿色。
+当前 JAR 审计已替换为完整供体版本，包含 MAE/Molang、GUI atlas、许可证和对应哨兵；按 26.2 元数据调整，不删除功能审计来取得绿色。历史两 JiJ 成绩不能套用。
 本批把根 GPL 文本打进 `META-INF/licenses/TaCZ-GPL-3.0.txt`，只证明文本存在与字节匹配，不是法律合规认证。

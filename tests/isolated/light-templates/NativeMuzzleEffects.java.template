@@ -1,7 +1,7 @@
 package com.tacz.guns.client.particle;
 
 import com.tacz.guns.client.render.light.SurfaceLights;
-import com.tacz.guns.util.time.GunTime;
+import com.tacz.guns.util.time.ClientGunTime;
 import net.minecraft.client.Minecraft;
 import java.util.*;
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the documented, deliberately isolated 26.3 contract suite (not a Gradle build)."""
+"""Run the documented, deliberately isolated 26.2 backport contract suite (not a Gradle build)."""
 
 from __future__ import annotations
 
@@ -60,6 +60,7 @@ PRODUCTION = [
     "src/main/java/com/tacz/guns/resource/network/GunPackSync.java",
     "src/main/java/com/tacz/guns/util/CycleTaskHelper.java",
     "src/main/java/com/tacz/guns/util/time/GunTime.java",
+    "src/main/java/com/tacz/guns/util/time/ClientGunTime.java",
     "src/main/java/com/tacz/guns/event/PlayerRespawnEvent.java",
     "src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/ScreenRenderTracker.java",
     "src/main/java/com/tacz/guns/util/RenderDistance.java",

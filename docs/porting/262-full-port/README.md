@@ -1,7 +1,7 @@
 # NeoForge 26.2 全量移植执行账本（2026-12-05）
 
 **目标不变：Minecraft 26.2 / NeoForge 26.2.0.64 / Java 25，源码版本
-`1.2.0+neoforge.26.2.R1`。本轮只完成了下述首批源码与验证基础设施，尚未完成全量移植。**
+`1.2.0+neoforge.26.2.R1`。全量生产源码、资源及正式测试已进入本工作分支并持续做目标 API / 本线特有语义适配；尚未完成全量验证，不是可发布版本。**
 不升级为 26.3，不切换工作分支，不发布，不把 26.3 的测试成绩记到本线。
 
 ## 1. 固定源码参照
@@ -52,29 +52,34 @@ python3 scripts/audit_port_sources.py \
   --output docs/porting/262-full-port/inventory.tsv
 ```
 
-## 2. 当前落地批次与明确未完成项
+## 2. 全量实现落地与目标适配（继续执行中）
 
-| 工作包 | 本轮源码状态 | 验证 / 下一步 |
+`4cb9405` 起接入完整固定 26.3 供体的生产 Java、资源和正式测试，而不是继续只交付路径修复。
+后续提交按 **26.2 实际编译 classpath 的 javap** 结果适配。复制、编译和实机验收是三种不同状态。
+
+| 工作包 | 已进入目标树的实现 | 仍需验证 |
 |---|---|---|
-| P0 来源与全树差异 | 固定四个来源，双向盘点，不自动删除本线文件 | Python 清单测试已跑；逐功能语义核对仍 OPEN |
-| P1 CI 证据链 | 参照 26.3 的 pipefail 日志、JUnit 汇总、诊断 artifact、上传前 JAR 审计与哈希；继续执行本线全部 `check` 任务，不引入 26.3 替身 runner | 本地 Python/静态；`d3cc26d` 目标远端 clean build 与 JAR 审计通过，见验证回执 |
-| P2 路径枚举 | 适配 `GunPackPathResources` 并接入 base/overlay；保留本线聚合、版本谓词、配方迁移、ZIP 独立关闭与更严格 overlay symlink 拒绝 | 正式 JUnit 10/10 与零发现门禁在目标 CI 通过；尚未在目标游戏执行 |
-| P3 包转换、版本与同步 | 未移植 26.3 的转换器、GunPackVersions、payload 后续差异；保留 26.2 现有 v1/v2 协议与验证 | 逐项审计、实现，再做损坏分片、换服及 `/reload` |
-| P4 弹源、收尾、Lua、动画 | 未移植 26.3 后续玩法变化；保留本线 provider 注册、旧 ABI、事务路径与已有测试 | 五项供体重入反例不可算 PASS；先适配目标测试，Lua 授权另核 |
-| P5 展示柜、弹药库、挂板、进度与 GUI | 尚未接入 | 先 API/注册/数据取证，再加内容，不能只导资源 |
-| P6 模型、粒子、灯光、镜片与输入 | 尚未接入；保留 26.2 目镜 mask 与现有 PIP | 不复制 RenderPearl；在 26.2 提取/提交时序上重做并测 GPU |
-| P7 默认包与可选 Mod | 未覆盖默认包、未删除本线独有资源、未禁用 Controllable 或改动其他 pin | 与代码成对移植；JEI/REI 分别测；许可先核 |
-| P8 生产验收 | 未执行 | [验证矩阵](VALIDATION.md)全部 OPEN，按当前 SHA/JAR 填回执 |
+| 包与同步 | 通用转换器、分层/overlay、版本范围、扩展 OEM / variants / adapters、压缩分片、晚同步索引 | 名称编码的本线 v1/v2 原通道与供体 ordinal 通道并存；旧/新客户端、损坏分片、换服及重配置实机 |
+| 弹药与动作 | 弹源、弹匣、主动卸弹、服务端 Lua/周期任务、动作确认、客户端取消/epoch | 五弹源重入反例仍 OPEN，绝不把供体 XFAIL 算作已修复 |
+| 方块与 GUI | 展示柜、挂板、弹药库、目标/雕像、工作台导航、过滤器合并、进度、菜单载荷与完整资源 | 方块状态 codec 适配26.2，存储/掉落/多人交互仍需真存档 |
+| 动画、模型和效果 | MAE / Molang、约束、Snowstorm、locator、粒子事件、枪口光、表面反光、枪械 LOD 与预览 | 资源加载、动画时序、光照恢复和粒子提取需 GPU 验收 |
+| 瞄具 | 保留 mask/PIP；最终镜框/文字/准星覆盖、镜片热像、着色器、Iris/Voxy 兼容 | 26.2 阶段自己开 pass：热像用私有目标覆盖并 try/finally 恢复；GL/Iris/Vulkan 都未实测 |
+| 平台 | PoseStack、input、配置、pack supplier、配方 codec、sound resolve、实体伤害间隔、方块 codec 等已按编译证据改造 | 当前 SHA 的完整 clean build 和正式 JUnit 必须单独取得回执 |
+| 可选 Mod | Controllable 保持启用，JEI 适配旧 transfer 入口，REI/SSR/PAL/LR 等保留条件加载 | 有/无依赖启动与第三方组合仍 OPEN |
+| 本线独有语义 | 恢复原通道与版本、名称编码有界 codec、listener 身份保护、提早 teardown、独立 client clock、全材料分配、旧 OEM builder ABI、OEM 正式测试 | 新增正式回归用例不等于已执行，目标专服/重入仍 OPEN |
 
-本批路径保护是**防御性回移候选**。26.2 基线走 vanilla `PathPackResources`，不是 26.3
-旧自定义枚举器；没有在 26.2 用户存档复现同一崩溃，不能把 26.3 的现象硬写成本线已复现缺陷。
-跳过坏资源不等于修复该资源；WARN 带包名/id/层路径。不重命名、不变小写、不覆盖外部枪包。
-新增直接查找的 segment 检查，避免从允许 `..` 的 Identifier path 绕出层根。
+26.3 独有 OIT 后端不能照搬：26.2 用正常排序混合材质，保留半透明几何的提交和绘制；
+不使用空实现、不排除生产源文件、不跳过测试来制造编译通过。
+
+### 本线差异审查
+
+[目标线保留清单](TARGET_PRESERVATION.md) 记录 target-only 文件的替代、恢复和剩余风险。
+`inventory.tsv` 仍是固定基线比较，不把「已复制文件」批量涂成语义 PASS。
 
 ### 26.2 API 接合点
 
-本批复用本线已有调用，不引入 26.3 的 `AbstractPackMetadataResources`、`openResources` 或
-Fabric API。下列是已有 26.2 源码接合依据，不冒充对目标发布 jar 的新一轮反汇编验证：
+本轮复用本线已有调用并在 CI 采集目标字节码，不引入 26.3 的 `AbstractPackMetadataResources`、`openResources` 或
+Fabric API。下表保留首批源码依据；新增 API 证据在 `build-reports/port-api-262.log`，按报告对应 SHA 阅读：
 
 | 类 / 方法 / descriptor | 本线既有来源与适配 |
 |---|---|
@@ -95,8 +100,8 @@ namespace、旧配方映射、同名优先、文件不改、callback 异常场�
 - 26.3 交接单留下的热像、粒子/locator、PIP 先消费节点、世界光照条件恢复等风险不是已修复项；
   仅靠属于旧纪元的机制也不能自动恢复行为，按本线机制重新设计、另立证据。
 - 26.3 的五个弹源合成 XFAIL 是设计后续目标测试的参考，尚不能声称在 26.2 已复现或解决。
-- 不复制四份许可存疑的换弹 Lua，不复制 ARR 美术或不明 jar；全量功能目标不解除许可审查。
+- 四份换弹 Lua 已随完整供体进入树；其修改/再分发权利仍 OPEN，禁止据此宣称合规或发布。完整功能目标不解除 CC BY-NC-ND / ARR 等许可审查。
 - 本地没有 `java`/`javac`，网络不能访问 NeoForge Maven。Python 测试、静态扫描和正式
-  Java 测试分开报告，不用“预计全绿”替代执行。目标远端 clean build 与正式 JUnit 13/13
-  已通过，但不证明游戏实机。详见 [VALIDATION.md](VALIDATION.md)。
+  Java 测试分开报告，不用“预计全绿”替代执行。首批历史提交的目标远端 clean build 与 JUnit 13/13
+  不能代表现在的全量树；当前构建与正式测试以独立 SHA 回执为准。详见 [VALIDATION.md](VALIDATION.md)。
 - 已运行 changelog 生成器；初次草稿 0 条（不会包含未提交工作树），提交后重新生成并按实际 diff、CI 回执人工核对条目。
