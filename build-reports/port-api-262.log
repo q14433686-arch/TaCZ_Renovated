@@ -1,0 +1,548 @@
+Compiled from "DepthStencilState.java"
+public final class com.mojang.blaze3d.pipeline.DepthStencilState extends java.lang.Record {
+  public static final com.mojang.blaze3d.pipeline.DepthStencilState DEFAULT;
+    descriptor: Lcom/mojang/blaze3d/pipeline/DepthStencilState;
+  public com.mojang.blaze3d.pipeline.DepthStencilState(com.mojang.blaze3d.platform.CompareOp, boolean);
+    descriptor: (Lcom/mojang/blaze3d/platform/CompareOp;Z)V
+
+  public com.mojang.blaze3d.pipeline.DepthStencilState(com.mojang.blaze3d.platform.CompareOp, boolean, float, float);
+    descriptor: (Lcom/mojang/blaze3d/platform/CompareOp;ZFF)V
+
+  public final java.lang.String toString();
+    descriptor: ()Ljava/lang/String;
+
+  public final int hashCode();
+    descriptor: ()I
+
+  public final boolean equals(java.lang.Object);
+    descriptor: (Ljava/lang/Object;)Z
+
+  public com.mojang.blaze3d.platform.CompareOp depthTest();
+    descriptor: ()Lcom/mojang/blaze3d/platform/CompareOp;
+
+  public boolean writeDepth();
+    descriptor: ()Z
+
+  public float depthBiasScaleFactor();
+    descriptor: ()F
+
+  public float depthBiasConstant();
+    descriptor: ()F
+}
+Compiled from "BlendFunction.java"
+public final class com.mojang.blaze3d.pipeline.BlendFunction extends java.lang.Record {
+  public static final com.mojang.blaze3d.pipeline.BlendFunction LIGHTNING;
+    descriptor: Lcom/mojang/blaze3d/pipeline/BlendFunction;
+  public static final com.mojang.blaze3d.pipeline.BlendFunction GLINT;
+    descriptor: Lcom/mojang/blaze3d/pipeline/BlendFunction;
+  public static final com.mojang.blaze3d.pipeline.BlendFunction OVERLAY;
+    descriptor: Lcom/mojang/blaze3d/pipeline/BlendFunction;
+  public static final com.mojang.blaze3d.pipeline.BlendFunction TRANSLUCENT;
+    descriptor: Lcom/mojang/blaze3d/pipeline/BlendFunction;
+  public static final com.mojang.blaze3d.pipeline.BlendFunction TRANSLUCENT_PREMULTIPLIED_ALPHA;
+    descriptor: Lcom/mojang/blaze3d/pipeline/BlendFunction;
+  public static final com.mojang.blaze3d.pipeline.BlendFunction ADDITIVE;
+    descriptor: Lcom/mojang/blaze3d/pipeline/BlendFunction;
+  public static final com.mojang.blaze3d.pipeline.BlendFunction ENTITY_OUTLINE_BLIT;
+    descriptor: Lcom/mojang/blaze3d/pipeline/BlendFunction;
+  public static final com.mojang.blaze3d.pipeline.BlendFunction INVERT;
+    descriptor: Lcom/mojang/blaze3d/pipeline/BlendFunction;
+  public com.mojang.blaze3d.pipeline.BlendFunction(com.mojang.blaze3d.platform.BlendFactor, com.mojang.blaze3d.platform.BlendFactor, com.mojang.blaze3d.platform.BlendOp, com.mojang.blaze3d.platform.BlendFactor, com.mojang.blaze3d.platform.BlendFactor, com.mojang.blaze3d.platform.BlendOp);
+    descriptor: (Lcom/mojang/blaze3d/platform/BlendFactor;Lcom/mojang/blaze3d/platform/BlendFactor;Lcom/mojang/blaze3d/platform/BlendOp;Lcom/mojang/blaze3d/platform/BlendFactor;Lcom/mojang/blaze3d/platform/BlendFactor;Lcom/mojang/blaze3d/platform/BlendOp;)V
+
+  public com.mojang.blaze3d.pipeline.BlendFunction(com.mojang.blaze3d.platform.BlendFactor, com.mojang.blaze3d.platform.BlendFactor, com.mojang.blaze3d.platform.BlendFactor, com.mojang.blaze3d.platform.BlendFactor);
+    descriptor: (Lcom/mojang/blaze3d/platform/BlendFactor;Lcom/mojang/blaze3d/platform/BlendFactor;Lcom/mojang/blaze3d/platform/BlendFactor;Lcom/mojang/blaze3d/platform/BlendFactor;)V
+
+  public com.mojang.blaze3d.pipeline.BlendFunction(com.mojang.blaze3d.pipeline.BlendEquation);
+    descriptor: (Lcom/mojang/blaze3d/pipeline/BlendEquation;)V
+
+  public com.mojang.blaze3d.pipeline.BlendFunction(com.mojang.blaze3d.platform.BlendFactor, com.mojang.blaze3d.platform.BlendFactor, com.mojang.blaze3d.platform.BlendOp);
+    descriptor: (Lcom/mojang/blaze3d/platform/BlendFactor;Lcom/mojang/blaze3d/platform/BlendFactor;Lcom/mojang/blaze3d/platform/BlendOp;)V
+
+  public com.mojang.blaze3d.pipeline.BlendFunction(com.mojang.blaze3d.platform.BlendFactor, com.mojang.blaze3d.platform.BlendFactor);
+    descriptor: (Lcom/mojang/blaze3d/platform/BlendFactor;Lcom/mojang/blaze3d/platform/BlendFactor;)V
+
+  public com.mojang.blaze3d.pipeline.BlendFunction(com.mojang.blaze3d.pipeline.BlendEquation, com.mojang.blaze3d.pipeline.BlendEquation);
+    descriptor: (Lcom/mojang/blaze3d/pipeline/BlendEquation;Lcom/mojang/blaze3d/pipeline/BlendEquation;)V
+
+  public final java.lang.String toString();
+    descriptor: ()Ljava/lang/String;
+
+  public final int hashCode();
+    descriptor: ()I
+
+  public final boolean equals(java.lang.Object);
+    descriptor: (Ljava/lang/Object;)Z
+
+  public com.mojang.blaze3d.pipeline.BlendEquation color();
+    descriptor: ()Lcom/mojang/blaze3d/pipeline/BlendEquation;
+
+  public com.mojang.blaze3d.pipeline.BlendEquation alpha();
+    descriptor: ()Lcom/mojang/blaze3d/pipeline/BlendEquation;
+}
+Compiled from "RenderPass.java"
+public class com.mojang.blaze3d.systems.RenderPass implements java.lang.AutoCloseable {
+  public static final int MAX_VERTEX_BUFFERS;
+    descriptor: I
+  public com.mojang.blaze3d.systems.RenderPass(com.mojang.blaze3d.systems.RenderPassBackend, com.mojang.blaze3d.systems.GpuDeviceBackend, java.util.List<com.mojang.blaze3d.systems.RenderPassDescriptor$Attachment<java.util.Optional<org.joml.Vector4fc>>>, java.lang.Runnable, com.mojang.blaze3d.systems.RenderPass$RenderArea);
+    descriptor: (Lcom/mojang/blaze3d/systems/RenderPassBackend;Lcom/mojang/blaze3d/systems/GpuDeviceBackend;Ljava/util/List;Ljava/lang/Runnable;Lcom/mojang/blaze3d/systems/RenderPass$RenderArea;)V
+
+  public void pushDebugGroup(java.util.function.Supplier<java.lang.String>);
+    descriptor: (Ljava/util/function/Supplier;)V
+
+  public void popDebugGroup();
+    descriptor: ()V
+
+  public void writeTimestamp(com.mojang.blaze3d.systems.GpuQueryPool, int);
+    descriptor: (Lcom/mojang/blaze3d/systems/GpuQueryPool;I)V
+
+  public void setPipeline(com.mojang.blaze3d.pipeline.RenderPipeline);
+    descriptor: (Lcom/mojang/blaze3d/pipeline/RenderPipeline;)V
+
+  public void bindTexture(java.lang.String, com.mojang.blaze3d.textures.GpuTextureView, com.mojang.blaze3d.textures.GpuSampler);
+    descriptor: (Ljava/lang/String;Lcom/mojang/blaze3d/textures/GpuTextureView;Lcom/mojang/blaze3d/textures/GpuSampler;)V
+
+  public void setUniform(java.lang.String, com.mojang.blaze3d.buffers.GpuBuffer);
+    descriptor: (Ljava/lang/String;Lcom/mojang/blaze3d/buffers/GpuBuffer;)V
+
+  public void setUniform(java.lang.String, com.mojang.blaze3d.buffers.GpuBufferSlice);
+    descriptor: (Ljava/lang/String;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V
+
+  public void setViewport(int, int, int, int);
+    descriptor: (IIII)V
+
+  public void enableScissor(int, int, int, int);
+    descriptor: (IIII)V
+
+  public void disableScissor();
+    descriptor: ()V
+
+  public void setVertexBuffer(int, com.mojang.blaze3d.buffers.GpuBufferSlice);
+    descriptor: (ILcom/mojang/blaze3d/buffers/GpuBufferSlice;)V
+
+  public void setIndexBuffer(com.mojang.blaze3d.buffers.GpuBuffer, com.mojang.blaze3d.IndexType);
+    descriptor: (Lcom/mojang/blaze3d/buffers/GpuBuffer;Lcom/mojang/blaze3d/IndexType;)V
+
+  public void drawIndexed(int, int, int, int, int);
+    descriptor: (IIIII)V
+
+  public void multiDrawIndexed(java.nio.IntBuffer, int, int, int);
+    descriptor: (Ljava/nio/IntBuffer;III)V
+
+  public void multiDrawIndexed(org.lwjgl.PointerBuffer, java.nio.IntBuffer, java.nio.IntBuffer, int);
+    descriptor: (Lorg/lwjgl/PointerBuffer;Ljava/nio/IntBuffer;Ljava/nio/IntBuffer;I)V
+
+  public void drawIndexedIndirect(com.mojang.blaze3d.buffers.GpuBufferSlice, int);
+    descriptor: (Lcom/mojang/blaze3d/buffers/GpuBufferSlice;I)V
+
+  public <T> void drawMultipleIndexed(java.util.Collection<com.mojang.blaze3d.systems.RenderPass$Draw<T>>, com.mojang.blaze3d.buffers.GpuBuffer, com.mojang.blaze3d.IndexType, java.util.Collection<java.lang.String>, T);
+    descriptor: (Ljava/util/Collection;Lcom/mojang/blaze3d/buffers/GpuBuffer;Lcom/mojang/blaze3d/IndexType;Ljava/util/Collection;Ljava/lang/Object;)V
+
+  public void draw(int, int, int, int);
+    descriptor: (IIII)V
+
+  public void multiDraw(java.nio.IntBuffer, int, int, int);
+    descriptor: (Ljava/nio/IntBuffer;III)V
+
+  public void multiDraw(java.nio.IntBuffer, java.nio.IntBuffer, int);
+    descriptor: (Ljava/nio/IntBuffer;Ljava/nio/IntBuffer;I)V
+
+  public void drawIndirect(com.mojang.blaze3d.buffers.GpuBufferSlice, int);
+    descriptor: (Lcom/mojang/blaze3d/buffers/GpuBufferSlice;I)V
+
+  public void close();
+    descriptor: ()V
+}
+Compiled from "KeyMapping.java"
+public class net.minecraft.client.KeyMapping implements java.lang.Comparable<net.minecraft.client.KeyMapping>, net.neoforged.neoforge.client.extensions.IKeyMappingExtension {
+  public static void click(com.mojang.blaze3d.platform.InputConstants$Key);
+    descriptor: (Lcom/mojang/blaze3d/platform/InputConstants$Key;)V
+
+  public static void set(com.mojang.blaze3d.platform.InputConstants$Key, boolean);
+    descriptor: (Lcom/mojang/blaze3d/platform/InputConstants$Key;Z)V
+
+  public static void setAll();
+    descriptor: ()V
+
+  public static void releaseAll();
+    descriptor: ()V
+
+  public static void restoreToggleStatesOnScreenClosed();
+    descriptor: ()V
+
+  public static void resetToggleKeys();
+    descriptor: ()V
+
+  public static void resetMapping();
+    descriptor: ()V
+
+  public net.minecraft.client.KeyMapping(java.lang.String, int, net.minecraft.client.KeyMapping$Category);
+    descriptor: (Ljava/lang/String;ILnet/minecraft/client/KeyMapping$Category;)V
+
+  public net.minecraft.client.KeyMapping(java.lang.String, com.mojang.blaze3d.platform.InputConstants$Type, int, net.minecraft.client.KeyMapping$Category);
+    descriptor: (Ljava/lang/String;Lcom/mojang/blaze3d/platform/InputConstants$Type;ILnet/minecraft/client/KeyMapping$Category;)V
+
+  public net.minecraft.client.KeyMapping(java.lang.String, com.mojang.blaze3d.platform.InputConstants$Type, int, net.minecraft.client.KeyMapping$Category, int);
+    descriptor: (Ljava/lang/String;Lcom/mojang/blaze3d/platform/InputConstants$Type;ILnet/minecraft/client/KeyMapping$Category;I)V
+
+  public net.minecraft.client.KeyMapping(java.lang.String, net.neoforged.neoforge.client.settings.IKeyConflictContext, com.mojang.blaze3d.platform.InputConstants$Type, int, net.minecraft.client.KeyMapping$Category);
+    descriptor: (Ljava/lang/String;Lnet/neoforged/neoforge/client/settings/IKeyConflictContext;Lcom/mojang/blaze3d/platform/InputConstants$Type;ILnet/minecraft/client/KeyMapping$Category;)V
+
+  public net.minecraft.client.KeyMapping(java.lang.String, net.neoforged.neoforge.client.settings.IKeyConflictContext, com.mojang.blaze3d.platform.InputConstants$Key, net.minecraft.client.KeyMapping$Category);
+    descriptor: (Ljava/lang/String;Lnet/neoforged/neoforge/client/settings/IKeyConflictContext;Lcom/mojang/blaze3d/platform/InputConstants$Key;Lnet/minecraft/client/KeyMapping$Category;)V
+
+  public net.minecraft.client.KeyMapping(java.lang.String, net.neoforged.neoforge.client.settings.IKeyConflictContext, net.neoforged.neoforge.client.settings.KeyModifier, com.mojang.blaze3d.platform.InputConstants$Type, int, net.minecraft.client.KeyMapping$Category);
+    descriptor: (Ljava/lang/String;Lnet/neoforged/neoforge/client/settings/IKeyConflictContext;Lnet/neoforged/neoforge/client/settings/KeyModifier;Lcom/mojang/blaze3d/platform/InputConstants$Type;ILnet/minecraft/client/KeyMapping$Category;)V
+
+  public net.minecraft.client.KeyMapping(java.lang.String, net.neoforged.neoforge.client.settings.IKeyConflictContext, net.neoforged.neoforge.client.settings.KeyModifier, com.mojang.blaze3d.platform.InputConstants$Key, net.minecraft.client.KeyMapping$Category);
+    descriptor: (Ljava/lang/String;Lnet/neoforged/neoforge/client/settings/IKeyConflictContext;Lnet/neoforged/neoforge/client/settings/KeyModifier;Lcom/mojang/blaze3d/platform/InputConstants$Key;Lnet/minecraft/client/KeyMapping$Category;)V
+
+  public com.mojang.blaze3d.platform.InputConstants$Key getKey();
+    descriptor: ()Lcom/mojang/blaze3d/platform/InputConstants$Key;
+
+  public void setKeyConflictContext(net.neoforged.neoforge.client.settings.IKeyConflictContext);
+    descriptor: (Lnet/neoforged/neoforge/client/settings/IKeyConflictContext;)V
+
+  public net.neoforged.neoforge.client.settings.IKeyConflictContext getKeyConflictContext();
+    descriptor: ()Lnet/neoforged/neoforge/client/settings/IKeyConflictContext;
+
+  public net.neoforged.neoforge.client.settings.KeyModifier getDefaultKeyModifier();
+    descriptor: ()Lnet/neoforged/neoforge/client/settings/KeyModifier;
+
+  public net.neoforged.neoforge.client.settings.KeyModifier getKeyModifier();
+    descriptor: ()Lnet/neoforged/neoforge/client/settings/KeyModifier;
+
+  public void setKeyModifierAndCode(net.neoforged.neoforge.client.settings.KeyModifier, com.mojang.blaze3d.platform.InputConstants$Key);
+    descriptor: (Lnet/neoforged/neoforge/client/settings/KeyModifier;Lcom/mojang/blaze3d/platform/InputConstants$Key;)V
+
+  public boolean isDown();
+    descriptor: ()Z
+
+  public net.minecraft.client.KeyMapping$Category getCategory();
+    descriptor: ()Lnet/minecraft/client/KeyMapping$Category;
+
+  public boolean consumeClick();
+    descriptor: ()Z
+
+  public java.lang.String getName();
+    descriptor: ()Ljava/lang/String;
+
+  public com.mojang.blaze3d.platform.InputConstants$Key getDefaultKey();
+    descriptor: ()Lcom/mojang/blaze3d/platform/InputConstants$Key;
+
+  public void setKey(com.mojang.blaze3d.platform.InputConstants$Key);
+    descriptor: (Lcom/mojang/blaze3d/platform/InputConstants$Key;)V
+
+  public int compareTo(net.minecraft.client.KeyMapping);
+    descriptor: (Lnet/minecraft/client/KeyMapping;)I
+
+  public static java.util.function.Supplier<net.minecraft.network.chat.Component> createNameSupplier(java.lang.String);
+    descriptor: (Ljava/lang/String;)Ljava/util/function/Supplier;
+
+  public boolean same(net.minecraft.client.KeyMapping);
+    descriptor: (Lnet/minecraft/client/KeyMapping;)Z
+
+  public boolean isUnbound();
+    descriptor: ()Z
+
+  public boolean matches(net.minecraft.client.input.KeyEvent);
+    descriptor: (Lnet/minecraft/client/input/KeyEvent;)Z
+
+  public boolean matchesMouse(net.minecraft.client.input.MouseButtonEvent);
+    descriptor: (Lnet/minecraft/client/input/MouseButtonEvent;)Z
+
+  public boolean matches(com.mojang.blaze3d.platform.InputConstants$Key);
+    descriptor: (Lcom/mojang/blaze3d/platform/InputConstants$Key;)Z
+
+  public net.minecraft.network.chat.Component getTranslatedKeyMessage();
+    descriptor: ()Lnet/minecraft/network/chat/Component;
+
+  public boolean isDefault();
+    descriptor: ()Z
+
+  public java.lang.String saveString();
+    descriptor: ()Ljava/lang/String;
+
+  public void setDown(boolean);
+    descriptor: (Z)V
+
+  public static net.minecraft.client.KeyMapping get(java.lang.String);
+    descriptor: (Ljava/lang/String;)Lnet/minecraft/client/KeyMapping;
+
+  public int compareTo(java.lang.Object);
+    descriptor: (Ljava/lang/Object;)I
+}
+Compiled from "PreparedRenderType.java"
+public final class net.minecraft.client.renderer.rendertype.PreparedRenderType extends java.lang.Record {
+  public net.minecraft.client.renderer.rendertype.PreparedRenderType(com.mojang.blaze3d.pipeline.RenderPipeline, net.minecraft.client.renderer.rendertype.OutputTarget, com.mojang.blaze3d.buffers.GpuBufferSlice, com.mojang.blaze3d.systems.ScissorState, java.util.List<net.minecraft.client.renderer.rendertype.PreparedRenderType$Texture>);
+    descriptor: (Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/client/renderer/rendertype/OutputTarget;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lcom/mojang/blaze3d/systems/ScissorState;Ljava/util/List;)V
+
+  public void drawFromBuffer(net.minecraft.client.renderer.StagedVertexBuffer$ExecuteInfo);
+    descriptor: (Lnet/minecraft/client/renderer/StagedVertexBuffer$ExecuteInfo;)V
+
+  public void drawFromBuffer(com.mojang.blaze3d.buffers.GpuBuffer, com.mojang.blaze3d.buffers.GpuBuffer, com.mojang.blaze3d.IndexType, int, int, int);
+    descriptor: (Lcom/mojang/blaze3d/buffers/GpuBuffer;Lcom/mojang/blaze3d/buffers/GpuBuffer;Lcom/mojang/blaze3d/IndexType;III)V
+
+  public final java.lang.String toString();
+    descriptor: ()Ljava/lang/String;
+
+  public final int hashCode();
+    descriptor: ()I
+
+  public final boolean equals(java.lang.Object);
+    descriptor: (Ljava/lang/Object;)Z
+
+  public com.mojang.blaze3d.pipeline.RenderPipeline pipeline();
+    descriptor: ()Lcom/mojang/blaze3d/pipeline/RenderPipeline;
+
+  public net.minecraft.client.renderer.rendertype.OutputTarget outputTarget();
+    descriptor: ()Lnet/minecraft/client/renderer/rendertype/OutputTarget;
+
+  public com.mojang.blaze3d.buffers.GpuBufferSlice dynamicTransforms();
+    descriptor: ()Lcom/mojang/blaze3d/buffers/GpuBufferSlice;
+
+  public com.mojang.blaze3d.systems.ScissorState scissorState();
+    descriptor: ()Lcom/mojang/blaze3d/systems/ScissorState;
+
+  public java.util.List<net.minecraft.client.renderer.rendertype.PreparedRenderType$Texture> textures();
+    descriptor: ()Ljava/util/List;
+}
+Compiled from "FeatureRenderDispatcher.java"
+public class net.minecraft.client.renderer.feature.FeatureRenderDispatcher$PreparedFrame implements java.lang.AutoCloseable {
+  public net.minecraft.client.renderer.feature.FeatureRenderDispatcher$PreparedFrame(net.minecraft.client.renderer.feature.FeatureRenderDispatcher);
+    descriptor: (Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher;)V
+
+  public void executeSolid();
+    descriptor: ()V
+
+  public void executeTranslucent();
+    descriptor: ()V
+
+  public void executeOutline();
+    descriptor: ()V
+
+  public void executeTranslucentAfterTerrain();
+    descriptor: ()V
+
+  public void executeAlwaysOnTop();
+    descriptor: ()V
+
+  public boolean hasAnyAlwaysOnTop();
+    descriptor: ()Z
+
+  public boolean hasAnyOutline();
+    descriptor: ()Z
+
+  public void close();
+    descriptor: ()V
+}
+Compiled from "LevelRenderer.java"
+public class net.minecraft.client.renderer.LevelRenderer implements java.lang.AutoCloseable {
+  public net.minecraft.client.renderer.LevelRenderer(net.minecraft.client.renderer.entity.EntityRenderDispatcher, net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher, net.minecraft.client.resources.model.ModelManager, net.minecraft.client.renderer.texture.TextureManager, net.minecraft.client.resources.model.sprite.AtlasManager, net.minecraft.client.renderer.ShaderManager, net.minecraft.client.renderer.GameRenderer, int, int);
+    descriptor: (Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;Lnet/minecraft/client/renderer/blockentity/BlockEntityRenderDispatcher;Lnet/minecraft/client/resources/model/ModelManager;Lnet/minecraft/client/renderer/texture/TextureManager;Lnet/minecraft/client/resources/model/sprite/AtlasManager;Lnet/minecraft/client/renderer/ShaderManager;Lnet/minecraft/client/renderer/GameRenderer;II)V
+
+  public void render(com.mojang.blaze3d.resource.GraphicsResourceAllocator, net.minecraft.client.DeltaTracker, boolean, net.minecraft.client.renderer.state.level.CameraRenderState, org.joml.Matrix4fc, com.mojang.blaze3d.buffers.GpuBufferSlice, org.joml.Vector4f, boolean);
+    descriptor: (Lcom/mojang/blaze3d/resource/GraphicsResourceAllocator;Lnet/minecraft/client/DeltaTracker;ZLnet/minecraft/client/renderer/state/level/CameraRenderState;Lorg/joml/Matrix4fc;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lorg/joml/Vector4f;Z)V
+
+  public net.minecraft.client.renderer.chunk.ChunkSectionsToRender prepareChunkRenders(org.joml.Matrix4fc);
+    descriptor: (Lorg/joml/Matrix4fc;)Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender;
+
+  public void resize(int, int);
+    descriptor: (II)V
+
+  public void endFrame();
+    descriptor: ()V
+
+  public void close();
+    descriptor: ()V
+
+  public void doEntityOutline();
+    descriptor: ()V
+
+  public void invalidateCompiledGeometry(net.minecraft.client.multiplayer.ClientLevel, net.minecraft.client.Options, net.minecraft.client.Camera, net.minecraft.client.color.block.BlockColors);
+    descriptor: (Lnet/minecraft/client/multiplayer/ClientLevel;Lnet/minecraft/client/Options;Lnet/minecraft/client/Camera;Lnet/minecraft/client/color/block/BlockColors;)V
+
+  public void clearVisibleSections();
+    descriptor: ()V
+
+  public void resetLevelRenderData();
+    descriptor: ()V
+
+  public boolean hasRenderedAllSections();
+    descriptor: ()Z
+
+  public boolean isSectionCompiledAndVisible(net.minecraft.core.BlockPos);
+    descriptor: (Lnet/minecraft/core/BlockPos;)Z
+
+  public net.minecraft.client.renderer.chunk.SectionRenderDispatcher sectionRenderDispatcher();
+    descriptor: ()Lnet/minecraft/client/renderer/chunk/SectionRenderDispatcher;
+
+  public net.minecraft.client.renderer.entity.EntityRenderDispatcher entityRenderDispatcher();
+    descriptor: ()Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;
+
+  public net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher blockEntityRenderDispatcher();
+    descriptor: ()Lnet/minecraft/client/renderer/blockentity/BlockEntityRenderDispatcher;
+
+  public com.mojang.blaze3d.pipeline.RenderTarget entityOutlineTarget();
+    descriptor: ()Lcom/mojang/blaze3d/pipeline/RenderTarget;
+
+  public com.mojang.blaze3d.pipeline.RenderTarget translucentTarget();
+    descriptor: ()Lcom/mojang/blaze3d/pipeline/RenderTarget;
+
+  public com.mojang.blaze3d.pipeline.RenderTarget itemEntityTarget();
+    descriptor: ()Lcom/mojang/blaze3d/pipeline/RenderTarget;
+
+  public com.mojang.blaze3d.pipeline.RenderTarget particlesTarget();
+    descriptor: ()Lcom/mojang/blaze3d/pipeline/RenderTarget;
+
+  public com.mojang.blaze3d.pipeline.RenderTarget weatherTarget();
+    descriptor: ()Lcom/mojang/blaze3d/pipeline/RenderTarget;
+
+  public com.mojang.blaze3d.pipeline.RenderTarget cloudsTarget();
+    descriptor: ()Lcom/mojang/blaze3d/pipeline/RenderTarget;
+
+  public net.minecraft.client.renderer.CloudRenderer cloudRenderer();
+    descriptor: ()Lnet/minecraft/client/renderer/CloudRenderer;
+
+  public net.minecraft.client.renderer.SkyRenderer skyRenderer();
+    descriptor: ()Lnet/minecraft/client/renderer/SkyRenderer;
+
+  public net.minecraft.client.renderer.WeatherEffectRenderer weatherEffectRenderer();
+    descriptor: ()Lnet/minecraft/client/renderer/WeatherEffectRenderer;
+
+  public net.minecraft.client.renderer.WorldBorderRenderer worldBorderRenderer();
+    descriptor: ()Lnet/minecraft/client/renderer/WorldBorderRenderer;
+
+  public net.minecraft.client.renderer.ViewArea viewArea();
+    descriptor: ()Lnet/minecraft/client/renderer/ViewArea;
+
+  public it.unimi.dsi.fastutil.objects.ObjectArrayList<net.minecraft.client.renderer.chunk.SectionRenderDispatcher$RenderSection> visibleSections();
+    descriptor: ()Lit/unimi/dsi/fastutil/objects/ObjectArrayList;
+
+  public it.unimi.dsi.fastutil.objects.ObjectArrayList<net.minecraft.client.renderer.chunk.SectionRenderDispatcher$RenderSection> nearbyVisibleSections();
+    descriptor: ()Lit/unimi/dsi/fastutil/objects/ObjectArrayList;
+
+  public it.unimi.dsi.fastutil.longs.LongCollection expectedChunks();
+    descriptor: ()Lit/unimi/dsi/fastutil/longs/LongCollection;
+
+  public net.minecraft.client.renderer.SectionOcclusionGraph sectionOcclusionGraph();
+    descriptor: ()Lnet/minecraft/client/renderer/SectionOcclusionGraph;
+
+  public net.minecraft.gizmos.Gizmos$TemporaryCollection collectPerFrameRenderThreadGizmos();
+    descriptor: ()Lnet/minecraft/gizmos/Gizmos$TemporaryCollection;
+
+  public void addMainThreadGizmos(java.util.List<net.minecraft.gizmos.SimpleGizmoCollector$GizmoInstance>);
+    descriptor: (Ljava/util/List;)V
+}
+Compiled from "GameRenderer.java"
+public class net.minecraft.client.renderer.GameRenderer implements java.lang.AutoCloseable,net.minecraft.world.waypoints.TrackedWaypoint$Projector {
+  public static final int MAX_BLUR_RADIUS;
+    descriptor: I
+  public static final float PROJECTION_3D_HUD_Z_FAR;
+    descriptor: F
+  public final net.minecraft.client.renderer.ItemInHandRenderer itemInHandRenderer;
+    descriptor: Lnet/minecraft/client/renderer/ItemInHandRenderer;
+  public net.minecraft.client.renderer.GameRenderer(net.minecraft.client.Minecraft, net.minecraft.client.renderer.ItemInHandRenderer, net.minecraft.client.resources.model.ModelManager);
+    descriptor: (Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/renderer/ItemInHandRenderer;Lnet/minecraft/client/resources/model/ModelManager;)V
+
+  public void close();
+    descriptor: ()V
+
+  public net.minecraft.client.renderer.RenderBuffers renderBuffers();
+    descriptor: ()Lnet/minecraft/client/renderer/RenderBuffers;
+
+  public net.minecraft.client.renderer.feature.FeatureRenderDispatcher featureRenderDispatcher();
+    descriptor: ()Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher;
+
+  public net.minecraft.client.renderer.state.GameRenderState gameRenderState();
+    descriptor: ()Lnet/minecraft/client/renderer/state/GameRenderState;
+
+  public void setRenderBlockOutline(boolean);
+    descriptor: (Z)V
+
+  public void clearPostEffect();
+    descriptor: ()V
+
+  public void togglePostEffect();
+    descriptor: ()V
+
+  public void checkEntityPostEffect(net.minecraft.world.entity.Entity);
+    descriptor: (Lnet/minecraft/world/entity/Entity;)V
+
+  public void setPostEffect(net.minecraft.resources.Identifier);
+    descriptor: (Lnet/minecraft/resources/Identifier;)V
+
+  public void processBlurEffect();
+    descriptor: ()V
+
+  public void preloadUiShader(net.minecraft.server.packs.resources.ResourceProvider);
+    descriptor: (Lnet/minecraft/server/packs/resources/ResourceProvider;)V
+
+  public void tick();
+    descriptor: ()V
+
+  public net.minecraft.resources.Identifier currentPostEffect();
+    descriptor: ()Lnet/minecraft/resources/Identifier;
+
+  public void resize(int, int);
+    descriptor: (II)V
+
+  public static float nightVisionScale(net.minecraft.world.entity.LivingEntity, float);
+    descriptor: (Lnet/minecraft/world/entity/LivingEntity;F)F
+
+  public void update(net.minecraft.client.DeltaTracker);
+    descriptor: (Lnet/minecraft/client/DeltaTracker;)V
+
+  public void extract(net.minecraft.client.DeltaTracker, boolean);
+    descriptor: (Lnet/minecraft/client/DeltaTracker;Z)V
+
+  public void render(net.minecraft.client.DeltaTracker, boolean);
+    descriptor: (Lnet/minecraft/client/DeltaTracker;Z)V
+
+  public void renderLevel(net.minecraft.client.DeltaTracker);
+    descriptor: (Lnet/minecraft/client/DeltaTracker;)V
+
+  public void resetData();
+    descriptor: ()V
+
+  public void displayItemActivation(net.minecraft.world.item.ItemStack);
+    descriptor: (Lnet/minecraft/world/item/ItemStack;)V
+
+  public float bossOverlayWorldDarkening(float);
+    descriptor: (F)F
+
+  public net.minecraft.client.Camera mainCamera();
+    descriptor: ()Lnet/minecraft/client/Camera;
+
+  public com.mojang.blaze3d.textures.GpuTextureView lightmap();
+    descriptor: ()Lcom/mojang/blaze3d/textures/GpuTextureView;
+
+  public com.mojang.blaze3d.textures.GpuTextureView levelLightmap();
+    descriptor: ()Lcom/mojang/blaze3d/textures/GpuTextureView;
+
+  public net.minecraft.client.renderer.texture.OverlayTexture overlayTexture();
+    descriptor: ()Lnet/minecraft/client/renderer/texture/OverlayTexture;
+
+  public com.mojang.blaze3d.pipeline.RenderTarget mainRenderTarget();
+    descriptor: ()Lcom/mojang/blaze3d/pipeline/RenderTarget;
+
+  public net.minecraft.world.phys.Vec3 projectPointToScreen(net.minecraft.world.phys.Vec3);
+    descriptor: (Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;
+
+  public double projectHorizonToScreen();
+    descriptor: ()D
+
+  public com.mojang.blaze3d.platform.Lighting lighting();
+    descriptor: ()Lcom/mojang/blaze3d/platform/Lighting;
+
+  public void setLevel(net.minecraft.client.multiplayer.ClientLevel);
+    descriptor: (Lnet/minecraft/client/multiplayer/ClientLevel;)V
+
+  public net.minecraft.client.renderer.Panorama panorama();
+    descriptor: ()Lnet/minecraft/client/renderer/Panorama;
+
+  public void registerPanoramaTextures(net.minecraft.client.renderer.texture.TextureManager);
+    descriptor: (Lnet/minecraft/client/renderer/texture/TextureManager;)V
+}
+
+== target-api step outcome: evidence ==
