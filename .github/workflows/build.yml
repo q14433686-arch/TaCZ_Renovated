@@ -1,34 +1,8 @@
 name: build
 
-# ---------------------------------------------------------------------------
-# 【TaCZ_Renovated（NeoForge）26.2 线 · 待上线稿】
-# 代拟：refab 26.2(main) 侧 arena/01a061a4 会话，2026-09-02。
-# 目标：TaCZ_Renovated 仓库 `26.2` 分支 → 新建 `.github/workflows/build.yml`（本文件全文）。
-# 上线方式与其它线一致：GitHub 网页 → Add file → Create new file → 粘贴 → commit 到该分支
-# （沙箱 Agent 的 token 无 `workflows` 权限，推不动正式件）。
-#
-# 为什么需要它：本仓三条线现在只有 compile-check（只跑 compileJava），**没有 jar 产物** ——
-# 「发个 Actions 链接就能征测」这条基础设施在 renov 侧完全缺失（refab 26.2 侧 2026-08-31 起有）。
-#
-# 与 refab 侧 build.yml 的差异（NeoForge / ModDevGradle 专属，逐条按本仓实际树核对过）：
-#   * 构建插件 net.neoforged.moddev 2.0.144，**没有 Loom** ⇒ 没有 remapJar 阶段；
-#   * java toolchain 25（= 本分支 build.gradle 的 java.toolchain.languageVersion）；
-#   * 「mixin 配置注册性」检查读 `src/main/templates/META-INF/neoforge.mods.toml`
-#     （正式件 neoforge.mods.toml 由 generateModMetadata 生成，checkout 时不存在，
-#      所以 refab 那版读 fabric.mod.json 的写法在这里必须换掉）；
-#   * gradle.properties 里 `org.gradle.jvmargs=-Xmx512M`：compileJava 够用，但 build 还要
-#     JarJar / 打包 / sourcesJar。**首跑若 OOM**，把该行提到 `-Xmx2G`（refab 1.21.11 的
-#     runClient 就是 512m→768m 才不 OOM 的，同一类问题）；
-#   * 本分支 libs/ 里只有 commons-math3 与 luaj（已提交）；Controllable / Shoulder Surfing 等
-#   可选依赖走 cursemaven / modrinth（Actions 出网可达，compile-check 已证明能拉到）。
-#
-# 静态校验已于 2026-09-02 对本分支源码树逐条实跑（gh api 拉取真实文件比对）：
-# mixin 完整性 7/7 通过、注册性（对 templates/neoforge.mods.toml）0 孤儿 0 缺失、
-# en_us↔zh_cn 语言键 tacz + lrtactical 均齐平 ⇒ **首跑预期全绿**。
-# ---------------------------------------------------------------------------
-
+# 26.2 backport: 26.3 log/JUnit/artifact policy, with 26.2 tasks and dependency pins.
 permissions:
-  contents: write
+  contents: read
 
 on:
   push:
@@ -54,6 +28,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -118,13 +94,8 @@ jobs:
           sys.exit(1 if bad else 0)
           EOF
 
-      - name: Version consistency (与 consistency.yml 同一脚本)
-        run: |
-          if [ -f scripts/check_release_consistency.sh ]; then
-            bash scripts/check_release_consistency.sh
-          else
-            echo "::notice::本分支没有 scripts/check_release_consistency.sh，跳过版本一致性校验"
-          fi
+      - name: Version consistency (strict)
+        run: bash scripts/check_release_consistency.sh --strict
 
       - name: Block drops and block-entity persistence guards
         run: |
@@ -144,71 +115,57 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Test CI logging and jar auditor
+        run: |
+          python3 scripts/test_ci_logging.py
+          python3 scripts/test_release_jar.py
+
       - name: Full build
-        # `tee` + `set -o pipefail`：日志同时进文件与 Actions 页面，失败时下面那步把尾部
-        # 贴成 annotation —— 本仓读不到 run log（API 返回 EOF），annotation 是唯一通道。
+        id: gradle_build
+        env:
+          BUILD_COMMIT: ${{ github.sha }}
+        run: bash scripts/run_logged.sh build-reports/full-build.log ./gradlew clean build --console=plain --stacktrace --no-daemon
+
+      - name: Summarize JUnit results
+        id: junit_summary
+        if: always() && (steps.gradle_build.outcome == 'success' || steps.gradle_build.outcome == 'failure')
+        env:
+          GRADLE_OUTCOME: ${{ steps.gradle_build.outcome }}
         run: |
           set -o pipefail
-          mkdir -p build-reports
-          ./gradlew build --console=plain --stacktrace --no-daemon 2>&1 | tee build-reports/build.log
+          python3 scripts/summarize_junit_failures.py build/test-results/test | tee -a build-reports/full-build.log
+          if [[ "$GRADLE_OUTCOME" == success ]] && ! compgen -G 'build/test-results/test/TEST-*.xml' > /dev/null; then
+            echo '::error::Gradle succeeded without JUnit XML reports' | tee -a build-reports/full-build.log
+            exit 1
+          fi
 
-      - name: Surface Gradle failure
-        if: failure()
+      - name: Verify packaged jar contents
+        id: jar_audit
         run: |
-          LOG=build-reports/build.log
-          [ -f "$LOG" ] || exit 0
-          # GitHub 每个 step 只保留 **10 条** error annotation（多出来的被静默丢弃），
-          # 逐行 echo 只会剩下最前面 10 帧栈 —— 所以这里把整段尾部塞进**一条** annotation：
-          # 单条上限 64KB，200 行足够覆盖 "What went wrong" + 第一个 Caused by。
-          # 顺序：先打失败摘要（grep），再打尾部，摘要因此排在前面不被截断。
-          MSG=$(
-            { echo "===== grep: FAILURE / What went wrong / FAILED / error: =====";
-              grep -nE '^(FAILURE:|BUILD FAILED|> Task .* FAILED|\* What went wrong:|error:|e: )|Caused by:' "$LOG" | tail -n 60;
-              echo;
-              echo "===== tail -n 200 =====";
-              tail -n 200 "$LOG";
-            } | sed -e 's/%/%25/g' -e 's/\r/%0D/g' | tr '\n' '\001'
-          )
-          # 换行用 %0A 转义、把换行符(用 \001 暂存)换回来；再按字节截到 60KB 以内
-          MSG="${MSG//$'\001'/%0A}"
-          MSG="${MSG: -60000}"
-          echo "::error::${MSG}"
+          set -o pipefail
+          python3 scripts/verify_release_jar.py build/libs 2>&1 | tee -a build-reports/full-build.log
 
-      - name: Upload build log
-        # artifact 也下载不动（沙箱到 *.blob.core.windows.net 返回 EOF），留着给浏览器侧的
-        # 人用；真正的回读通道是下面那步 ci-log 回推。
-        if: failure()
+      - name: Upload build diagnostics
+        if: always() && (steps.gradle_build.outcome == 'success' || steps.gradle_build.outcome == 'failure')
         uses: actions/upload-artifact@v4
         with:
-          name: build-log-26.2-${{ github.sha }}
-          path: build-reports/build.log
+          name: build-diagnostics-26.2-${{ github.sha }}
+          path: |
+            build-reports/full-build.log
+            build/test-results/
+            build/reports/tests/
           retention-days: 14
           if-no-files-found: warn
 
-      - name: Push build log back via contents API
-        # 与 compile-check.yml 同一通道：git 里的 build-reports/build.log 是本仓唯一可回读的
-        # 构建输出（logs API / artifact 下载都 EOF）。只在 arena/** 的 push 上回推，
-        # 长期分支不被污染；paths-ignore build-reports/** 保证回推 commit 不再触发本流程。
-        if: always() && github.event_name == 'push' && startsWith(github.ref_name, 'arena/') && hashFiles('build-reports/build.log') != ''
+      - name: Push full build log back via contents API
+        if: always() && github.event_name == 'push' && startsWith(github.ref_name, 'arena/') && !contains(github.event.head_commit.message, '[no-ci-log]') && (steps.gradle_build.outcome == 'success' || steps.gradle_build.outcome == 'failure')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          LOG=build-reports/build.log
-          LINES=$(wc -l < "$LOG")
-          if [ "$LINES" -gt 1000 ]; then
-            { head -n 200 "$LOG"; echo "...[truncated ${LINES} lines total]..."; tail -n 800 "$LOG"; } > /tmp/log-trimmed
-            mv /tmp/log-trimmed "$LOG"
-          fi
-          echo "" >> "$LOG"
-          echo "== job status: ${{ job.status }} ==" >> "$LOG"
-          BRANCH="${{ github.ref_name }}"
-          SHA=$(gh api "repos/${{ github.repository }}/contents/$LOG?ref=$BRANCH" --jq .sha 2>/dev/null || true)
-          ARGS=(-X PUT "repos/${{ github.repository }}/contents/$LOG"
-                -f message="ci-log: build result (${{ job.status }}) for ${{ github.sha }}"
-                -f branch="$BRANCH"
-                -f content="$(base64 -w0 "$LOG")")
-          if [ -n "$SHA" ]; then ARGS+=(-f sha="$SHA"); fi
-          gh api "${ARGS[@]}" --jq .commit.sha
+          BRANCH: ${{ github.ref_name }}
+          BUILD_COMMIT: ${{ github.sha }}
+          REPOSITORY: ${{ github.repository }}
+          STEP_OUTCOME: ${{ steps.gradle_build.outcome == 'success' && steps.junit_summary.outcome == 'success' && steps.jar_audit.outcome == 'success' && 'success' || 'failure' }}
+        run: bash scripts/publish_ci_log.sh build-reports/full-build.log "$STEP_OUTCOME" full-build
 
       - name: Upload jars
         uses: actions/upload-artifact@v4

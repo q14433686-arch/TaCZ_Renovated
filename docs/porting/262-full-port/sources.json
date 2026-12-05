@@ -1,0 +1,37 @@
+{
+  "recorded_at": "2026-12-05",
+  "target": {
+    "repository": "q14433686-arch/TaCZ_Renovated",
+    "base": "adced5f143bf95687c04678cc52e21a0f1097217",
+    "minecraft": "26.2",
+    "neoforge": "26.2.0.64",
+    "java": 25,
+    "mod_version": "1.2.0+neoforge.26.2.R1"
+  },
+  "sources": {
+    "neoforge-263": {
+      "repository": "q14433686-arch/TaCZ_Renovated",
+      "branch": "26.3",
+      "commit": "b0a2e0aa15669f03c4967f659421772e317bb536",
+      "role": "Implementation donor and CI/manual-validation reference, not target API or target test evidence"
+    },
+    "fabric-262": {
+      "repository": "q14433686-arch/TaCZ_Refabricated_Unofficial",
+      "branch": "26.2(main)",
+      "commit": "ea2204fae4cdbbbe4856db5858c9ea776bbaf74a",
+      "role": "26.2 game semantics; no Fabric API surface"
+    },
+    "official-1201": {
+      "repository": "MCModderAnchor/TACZ",
+      "branch": "1.20.1",
+      "commit": "4a038593b980b901941f54c397afc7854f8b017a",
+      "role": "Original business intent and lineage; not a 26.2 API source"
+    },
+    "refabricated-upstream": {
+      "repository": "Sh1roCu/TACZ-Refabricated",
+      "branch": "1.20.1",
+      "commit": "92bfbf05c17f0af64ef3bfd5b705fb613a538685",
+      "role": "Direct-upstream lineage reference; not a 26.2 API source"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # TaCZ: Renovated 26.2 文档索引
 
-当前版本：`1.1.8+neoforge.26.2.R2`（R2 候选，待发布命令）。
+当前版本：`1.2.0+neoforge.26.2.R1`（未发布候选；完整验证状态见下列执行账本）。
 
 一条总纪律：**不要把冻结记录当成当前状态，也不要把工作包过程写回根 README。**
 当前口径以“开发与发布”这一节为准；带日期的文件是档案，原则上写完不改结论。
@@ -22,6 +22,8 @@
 |---|---|
 | [`DEVELOPMENT.md`](DEVELOPMENT.md) | JDK/Gradle、构建、运行、源码权威和验证纪律 |
 | [`PORTING_STATUS.md`](PORTING_STATUS.md) | 当前候选真实状态与剩余闸门 |
+| [`porting/262-full-port/README.md`](porting/262-full-port/README.md) | 2026-12-05 全量移植账本：来源锁定、双向清单、首批落地及未完成范围 |
+| [`porting/262-full-port/VALIDATION.md`](porting/262-full-port/VALIDATION.md) | 本轮 CI／生产实机回执；不得沿用供体 PASS |
 | [`RELEASE_CHECKLIST.md`](RELEASE_CHECKLIST.md) | **R2** 发布前逐项检查；未全部关闭不得发布 |
 | [`../CHANGELOG.md`](../CHANGELOG.md) | 对外版本变更；R2 条目待发布命令 |
 | [`../AGENTS.md`](../AGENTS.md) / [`../CHARTER.md`](../CHARTER.md) | AI/人类协作规则与洁净室红线 |

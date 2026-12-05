@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""Check a built distribution's contents; this does not launch Minecraft or verify license compliance."""
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+from pathlib import Path
+import sys
+import tomllib
+import zipfile
+
+ROOT = Path(__file__).resolve().parent.parent
+GUNPACK = "assets/tacz/custom/tacz_default_gun/"
+LOCAL_LIBS = {
+    "org.luaj.vm2": ("libs/luaj-jse-3.0.1.jar", "org/luaj/vm2/LuaError.class"),
+    "org.apache.commons.math3": ("libs/commons-math3-3.6.1.jar", "org/apache/commons/math3/util/FastMath.class"),
+}
+
+
+class AuditError(Exception):
+    pass
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise AuditError(message)
+
+
+def read_entry(archive: zipfile.ZipFile, path: str) -> bytes:
+    try:
+        return archive.read(path)
+    except KeyError as exc:
+        raise AuditError(f"missing archive entry: {path}") from exc
+
+
+def properties(root: Path) -> dict[str, str]:
+    result = {}
+    for line in (root / "gradle.properties").read_text(encoding="utf-8").splitlines():
+        if "=" in line and not line.lstrip().startswith("#"):
+            key, value = line.split("=", 1)
+            result[key.strip()] = value.strip()
+    return result
+
+
+def manifest_fields(data: bytes) -> dict[str, str]:
+    # Manifest continuation lines begin with one space.
+    text = data.decode("utf-8").replace("\r\n", "\n").replace("\n ", "")
+    fields = {}
+    for line in text.split("\n"):
+        if ": " in line:
+            key, value = line.split(": ", 1)
+            fields[key.lower()] = value
+    return fields
+
+
+def audit(jar: Path, root: Path = ROOT) -> None:
+    props = properties(root)
+    resources = root / "src/main/resources"
+    with zipfile.ZipFile(jar) as archive:
+        names = [item.filename for item in archive.infolist() if not item.is_dir()]
+        files = set(names)
+        require(len(files) == len(names), "duplicate non-directory entries in outer jar")
+
+        metadata = tomllib.loads(read_entry(archive, "META-INF/neoforge.mods.toml").decode("utf-8"))
+        mods = metadata.get("mods", [])
+        require(len(mods) == 1 and mods[0].get("modId") == props["mod_id"], "wrong mod id or mod count")
+        require(mods[0].get("version") == props["mod_version"], "wrong packaged mod version")
+        require(metadata.get("license") == props["mod_license"], "wrong packaged license metadata")
+        dependencies = metadata.get("dependencies", {}).get(props["mod_id"], [])
+        for mod_id, version in (("minecraft", props["minecraft_version_range"]),
+                                ("neoforge", f"[{props['neo_version']},)")):
+            require(any(dep.get("modId") == mod_id and dep.get("type") == "required"
+                        and dep.get("versionRange") == version for dep in dependencies),
+                    f"missing required {mod_id} version range {version}")
+        print(f"mod metadata: {props['mod_id']} {props['mod_version']}; Minecraft and NeoForge ranges verified")
+
+        mixin_sources = {path.name: path for path in resources.glob("*mixins*.json")}
+        mixins = [entry.get("config") for entry in metadata.get("mixins", [])]
+        require(mixin_sources and len(mixins) == len(set(mixins)) and set(mixins) == set(mixin_sources),
+                "packaged mixin declarations do not match source configurations")
+        mixin_classes = 0
+        for name, path in sorted(mixin_sources.items()):
+            data = read_entry(archive, name)
+            require(data == path.read_bytes(), f"mixin config differs from source: {name}")
+            config = json.loads(data)
+            prefix = config["package"].replace(".", "/") + "/"
+            for section in ("mixins", "client", "server"):
+                for mixin in config.get(section, []):
+                    class_path = prefix + mixin.replace(".", "/") + ".class"
+                    require(class_path in files, f"missing compiled mixin: {class_path}")
+                    mixin_classes += 1
+            plugin = config.get("plugin")
+            if plugin:
+                plugin_path = plugin.replace(".", "/") + ".class"
+                require(plugin_path in files, f"missing mixin plugin: {plugin_path}")
+        for path in ("META-INF/accesstransformer.cfg",):
+            require(read_entry(archive, path) == (resources / path).read_bytes(), f"missing or changed resource: {path}")
+        require("com/tacz/guns/GunMod.class" in files, "missing mod entry class")
+        print(f"mixin configs: {len(mixins)}; compiled mixin entries: {mixin_classes}; AT verified")
+
+        source_dir = resources / GUNPACK
+        source_files = {GUNPACK + path.relative_to(source_dir).as_posix(): path
+                        for path in source_dir.rglob("*") if path.is_file()}
+        bundled_files = {name for name in files if name.startswith(GUNPACK)}
+        require(source_files, "default gunpack source tree is empty or missing")
+        missing, extra = set(source_files) - bundled_files, bundled_files - set(source_files)
+        require(not missing and not extra,
+                f"gunpack file set differs: missing={sorted(missing)[:3]}, extra={sorted(extra)[:3]}")
+        for name, path in sorted(source_files.items()):
+            require(read_entry(archive, name) == path.read_bytes(), f"gunpack bytes differ: {name}")
+        print(f"default gunpack: {len(source_files)} files match checkout byte-for-byte")
+
+        require(read_entry(archive, "META-INF/licenses/TaCZ-GPL-3.0.txt") == (root / "LICENSE").read_bytes(),
+                "packaged GPL text differs from project LICENSE")
+        print("project GPL text matches checkout (third-party legal review still required)")
+
+        jij = json.loads(read_entry(archive, "META-INF/jarjar/metadata.json"))
+        entries = jij.get("jars", [])
+        require(isinstance(entries, list) and len(entries) == 2, "expected exactly two Jar-in-Jar entries for the 26.2 baseline")
+        indexed = {}
+        for entry in entries:
+            identifier = entry["identifier"]
+            key = (identifier["group"], identifier["artifact"])
+            path = entry["path"]
+            require(key not in indexed, f"duplicate Jar-in-Jar identifier: {key}")
+            require(path.startswith("META-INF/jarjar/") and path.endswith(".jar") and path in files,
+                    f"missing or invalid Jar-in-Jar path: {path}")
+            indexed[key] = entry
+            print(f"  Jar-in-Jar: {key[0]}:{key[1]} {entry['version']} -> {path}")
+        nested_paths = {entry["path"] for entry in entries}
+        require(len(nested_paths) == len(entries), "Jar-in-Jar entries share a path")
+        require({name for name in files if name.startswith("META-INF/jarjar/") and name.endswith(".jar")} == nested_paths,
+                "unreferenced or missing nested jar")
+
+        for module_name, (original, sentinel) in LOCAL_LIBS.items():
+            entry = indexed.get(("", module_name))
+            require(entry is not None, f"missing local Jar-in-Jar metadata: {module_name}")
+            data = read_entry(archive, entry["path"])
+            digest = hashlib.md5(data, usedforsecurity=False).hexdigest()  # MDG's local artifact identifier, not integrity security.
+            require(entry["version"].get("artifactVersion") == digest,
+                    f"local Jar-in-Jar metadata digest differs: {module_name}")
+            require(entry["version"].get("range") in (f"[{digest}]", f"[{digest},{digest}]"),
+                    f"local Jar-in-Jar metadata range differs: {module_name}")
+            with zipfile.ZipFile(io.BytesIO(data)) as nested, zipfile.ZipFile(root / original) as source:
+                manifest = manifest_fields(read_entry(nested, "META-INF/MANIFEST.MF"))
+                require(manifest.get("automatic-module-name") == module_name
+                        and manifest.get("fmlmodtype") == "LIBRARY", f"wrong local module manifest: {module_name}")
+                require(read_entry(nested, sentinel) == read_entry(source, sentinel),
+                        f"local embedded class differs: {sentinel}")
+        print("26.2 Jar-in-Jar metadata and local module manifests/sentinels verified; runtime ABI not tested")
+
+    digest = hashlib.sha256()
+    with jar.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    print(f"jar SHA-256: {digest.hexdigest()}  {jar.name}")
+    print("Archive audit passed; this is not a Minecraft launch, GPU, compatibility or license-compliance test.")
+
+
+def main() -> int:
+    if len(sys.argv) != 2:
+        print(f"usage: {sys.argv[0]} JAR_OR_BUILD_LIBS_DIRECTORY", file=sys.stderr)
+        return 2
+    path = Path(sys.argv[1])
+    jars = sorted(p for p in path.glob("*.jar") if not p.name.endswith("-sources.jar")) if path.is_dir() else [path]
+    if len(jars) != 1:
+        print(f"ERROR: expected exactly one binary jar; found {len(jars)}", file=sys.stderr)
+        return 1
+    try:
+        audit(jars[0])
+    except (AuditError, OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
+        print(f"ERROR: jar audit failed: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

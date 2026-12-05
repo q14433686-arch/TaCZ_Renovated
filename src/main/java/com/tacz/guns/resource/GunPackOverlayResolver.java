@@ -2,10 +2,7 @@ package com.tacz.guns.resource;
 
 import com.tacz.guns.GunMod;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
-import net.minecraft.server.packs.PathPackResources;
-import net.minecraft.server.packs.repository.PackSource;
 
 import java.io.IOException;
 import java.nio.file.FileSystem;
@@ -16,7 +13,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.zip.ZipFile;
 
 /** Select TaCZ overlays by Minecraft version and open each archive with its own lifetime. */
@@ -57,7 +53,7 @@ public final class GunPackOverlayResolver {
         FileSystem archive = directory ? null : FileSystems.newFileSystem(path, Map.of());
         try {
             Path root = directory ? path.toRealPath() : archive.getPath("/");
-            var info = new PackLocationInfo(name, Component.literal(name), PackSource.DEFAULT, Optional.empty());
+            Component title = Component.literal(path.getFileName().toString());
             var layers = new ArrayList<PackResources>(selected.size() + 1);
             for (String dir : selected.reversed()) {
                 Path overlay = root.resolve(dir);
@@ -75,9 +71,9 @@ public final class GunPackOverlayResolver {
                         }
                     }
                 }
-                layers.add(new PathPackResources(info, overlay));
+                layers.add(new GunPackPathResources(name, title, overlay));
             }
-            layers.add(new PathPackResources(info, root) {
+            layers.add(new GunPackPathResources(name, title, root) {
                 @Override public void close() {
                     if (archive != null) {
                         try { archive.close(); }
