@@ -1,0 +1,131 @@
+commit: 52752b38c8f3b497cfdbf061b961a9583efa0a41
+Java runtime: openjdk version "25.0.5.1" 2026-11-17 LTS
+Java compiler: javac 25.0.5.1
++ /usr/bin/python3 scripts/test_isolated_runner.py
+test_bad_download_hash_is_not_saved (__main__.IsolatedRunnerTests.test_bad_download_hash_is_not_saved) ... ok
+test_current_sources_can_be_extracted (__main__.IsolatedRunnerTests.test_current_sources_can_be_extracted) ... ok
+test_duplicate_or_missing_method_is_rejected (__main__.IsolatedRunnerTests.test_duplicate_or_missing_method_is_rejected) ... ok
+test_extractor_ignores_braces_in_comments_strings_and_characters (__main__.IsolatedRunnerTests.test_extractor_ignores_braces_in_comments_strings_and_characters) ... ok
+test_github_mirror_is_explicit_pinned_and_hash_checked (__main__.IsolatedRunnerTests.test_github_mirror_is_explicit_pinned_and_hash_checked) ... ok
+test_invalid_bundled_json_is_rejected (__main__.IsolatedRunnerTests.test_invalid_bundled_json_is_rejected) ... ok
+test_json_comments_do_not_change_strings_or_join_tokens (__main__.IsolatedRunnerTests.test_json_comments_do_not_change_strings_or_join_tokens) ... ok
+test_text_blocks_require_explicit_extractor_review (__main__.IsolatedRunnerTests.test_text_blocks_require_explicit_extractor_review) ... ok
+test_unterminated_json_block_comment_is_rejected (__main__.IsolatedRunnerTests.test_unterminated_json_block_comment_is_rejected) ... ok
+test_unterminated_method_is_rejected (__main__.IsolatedRunnerTests.test_unterminated_method_is_rejected) ... ok
+test_verified_download_uses_only_the_fixed_maven_path (__main__.IsolatedRunnerTests.test_verified_download_uses_only_the_fixed_maven_path) ... ok
+test_wrong_hash_is_rejected_before_a_jar_can_be_used (__main__.IsolatedRunnerTests.test_wrong_hash_is_rejected_before_a_jar_can_be_used) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.021s
+
+OK
++ bash scripts/check_release_consistency.sh --strict
+gradle.properties mod_version = 1.2.0+neoforge.26.2.R1
+---
+OK: README.md (4)
+OK: CHANGELOG.md (1)
+--- metadata placeholders
+OK: minecraft_version_range
+OK: mod_id
+OK: mod_license
+OK: mod_name
+OK: mod_version
+OK: neo_version
+---
+Result: consistent.
++ /usr/bin/python3 scripts/verify_block_drops.py --strict
+26.3 multi-block loot wiring: OK (static checks only; runtime testing still required)
++ /usr/bin/python3 scripts/verify_block_entity_persistence.py --strict
+26.3 block-entity persistence/removal and target skins: OK (static checks only)
++ /usr/bin/python3 scripts/verify_workbench_recipes.py --strict
+26.3 workbench recipe validation and Carry On pickup guards: OK (static checks only)
++ /usr/bin/python3 scripts/test_block_guards.py
+test_carryon_redirect_requires_matching_companion_state (__main__.BlockGuardMutationTests.test_carryon_redirect_requires_matching_companion_state) ... ok
+test_carryon_redirection_must_not_precede_range_check (__main__.BlockGuardMutationTests.test_carryon_redirection_must_not_precede_range_check) ... ok
+test_current_sources_pass_all_static_suites (__main__.BlockGuardMutationTests.test_current_sources_pass_all_static_suites) ... ok
+test_explicit_empty_material_list_remains_valid (__main__.BlockGuardMutationTests.test_explicit_empty_material_list_remains_valid) ... ok
+test_invalid_recipe_from_older_server_is_rejected (__main__.BlockGuardMutationTests.test_invalid_recipe_from_older_server_is_rejected) ... ok
+test_legacy_owner_uuid_array_migration_is_required (__main__.BlockGuardMutationTests.test_legacy_owner_uuid_array_migration_is_required) ... ok
+test_missing_neoforge_parent_persistence_call_is_rejected (__main__.BlockGuardMutationTests.test_missing_neoforge_parent_persistence_call_is_rejected) ... ok
+test_missing_recipe_material_validation_is_rejected (__main__.BlockGuardMutationTests.test_missing_recipe_material_validation_is_rejected) ... ok
+test_old_loot_schema_key_is_rejected (__main__.BlockGuardMutationTests.test_old_loot_schema_key_is_rejected) ... ok
+test_orphan_companion_carryon_pickup_must_be_cancelled (__main__.BlockGuardMutationTests.test_orphan_companion_carryon_pickup_must_be_cancelled) ... ok
+test_rack_rotation_nbt_byte_array_is_required (__main__.BlockGuardMutationTests.test_rack_rotation_nbt_byte_array_is_required) ... ok
+test_recipe_api_and_crafting_paths_must_use_validation (__main__.BlockGuardMutationTests.test_recipe_api_and_crafting_paths_must_use_validation) ... ok
+test_recipe_materials_are_snapshotted_before_use (__main__.BlockGuardMutationTests.test_recipe_materials_are_snapshotted_before_use) ... ok
+test_recipe_viewers_must_use_shared_validated_path (__main__.BlockGuardMutationTests.test_recipe_viewers_must_use_shared_validated_path) ... ok
+test_selected_workbench_recipe_must_be_validated (__main__.BlockGuardMutationTests.test_selected_workbench_recipe_must_be_validated) ... ok
+test_shared_viewer_recipe_must_be_validated (__main__.BlockGuardMutationTests.test_shared_viewer_recipe_must_be_validated) ... ok
+test_stale_target_profile_callback_guard_is_rejected (__main__.BlockGuardMutationTests.test_stale_target_profile_callback_guard_is_rejected) ... ok
+test_synchronous_minecart_skin_lookup_is_rejected (__main__.BlockGuardMutationTests.test_synchronous_minecart_skin_lookup_is_rejected) ... ok
+test_unvalidated_recipe_json_is_not_synced_to_old_clients (__main__.BlockGuardMutationTests.test_unvalidated_recipe_json_is_not_synced_to_old_clients) ... ok
+test_wrong_creative_half_guard_is_rejected (__main__.BlockGuardMutationTests.test_wrong_creative_half_guard_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 1.172s
+
+OK
++ /usr/bin/python3 scripts/verify_sister_sync.py
+test_26_3_capability_and_gui_access_wiring (__main__.SisterSyncWiring.test_26_3_capability_and_gui_access_wiring) ... ok
+test_criteria_use_registry_event_before_common_setup (__main__.SisterSyncWiring.test_criteria_use_registry_event_before_common_setup) ... ok
+test_current_ysm_reflection_api_surface_remains_present (__main__.SisterSyncWiring.test_current_ysm_reflection_api_surface_remains_present) ... ok
+test_generated_molang_package_is_reserved_for_child_loader (__main__.SisterSyncWiring.test_generated_molang_package_is_reserved_for_child_loader) ... ok
+test_iris_hand_switch_preserves_the_baseline_item_phase_gate_by_default (__main__.SisterSyncWiring.test_iris_hand_switch_preserves_the_baseline_item_phase_gate_by_default) ... ERROR
+test_laser_debug_observes_actual_color_and_is_throttled (__main__.SisterSyncWiring.test_laser_debug_observes_actual_color_and_is_throttled) ... ok
+test_no_legacy_forge_imports_in_production_sources (__main__.SisterSyncWiring.test_no_legacy_forge_imports_in_production_sources) ... ok
+test_real_mae_uses_standard_compile_runtime_and_jarjar (__main__.SisterSyncWiring.test_real_mae_uses_standard_compile_runtime_and_jarjar) ... ok
+test_relocated_code_license_notice_is_packaged_from_matching_source (__main__.SisterSyncWiring.test_relocated_code_license_notice_is_packaged_from_matching_source) ... ok
+test_scope_policy_consumes_sight_switch_and_both_mask_bits (__main__.SisterSyncWiring.test_scope_policy_consumes_sight_switch_and_both_mask_bits) ... ok
+test_unimplemented_experimental_and_sway_config_values_are_marked_inert (__main__.SisterSyncWiring.test_unimplemented_experimental_and_sway_config_values_are_marked_inert) ... ok
+test_vanilla_gui_atlas_alias_is_added_without_copying_game_art (__main__.SisterSyncWiring.test_vanilla_gui_atlas_alias_is_added_without_copying_game_art) ... ok
+test_ysm_facade_uses_neoforge_and_exposes_expected_signals (__main__.SisterSyncWiring.test_ysm_facade_uses_neoforge_and_exposes_expected_signals) ... ok
+test_ysm_gun_handoff_is_opt_in_and_before_actual_submit (__main__.SisterSyncWiring.test_ysm_gun_handoff_is_opt_in_and_before_actual_submit) ... ERROR
+test_ysm_mark_is_cleared_at_tick_and_logout (__main__.SisterSyncWiring.test_ysm_mark_is_cleared_at_tick_and_logout) ... ok
+
+======================================================================
+ERROR: test_iris_hand_switch_preserves_the_baseline_item_phase_gate_by_default (__main__.SisterSyncWiring.test_iris_hand_switch_preserves_the_baseline_item_phase_gate_by_default)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/scripts/verify_sister_sync.py", line 134, in test_iris_hand_switch_preserves_the_baseline_item_phase_gate_by_default
+    source = code("src/main/java/com/tacz/guns/mixin/client/FirstPersonHandsAndItemsRendererMixin.java")
+  File "/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/scripts/verify_sister_sync.py", line 18, in code
+    return re.sub(r"/\*.*?\*/|//[^\n]*", "", read(path), flags=re.S)
+                                             ~~~~^^^^^^
+  File "/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/scripts/verify_sister_sync.py", line 13, in read
+    return (ROOT / path).read_text(encoding="utf-8")
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 788, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 772, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/FirstPersonHandsAndItemsRendererMixin.java'
+
+======================================================================
+ERROR: test_ysm_gun_handoff_is_opt_in_and_before_actual_submit (__main__.SisterSyncWiring.test_ysm_gun_handoff_is_opt_in_and_before_actual_submit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/scripts/verify_sister_sync.py", line 100, in test_ysm_gun_handoff_is_opt_in_and_before_actual_submit
+    source = code("src/main/java/com/tacz/guns/mixin/client/FirstPersonHandsAndItemsRendererMixin.java")
+  File "/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/scripts/verify_sister_sync.py", line 18, in code
+    return re.sub(r"/\*.*?\*/|//[^\n]*", "", read(path), flags=re.S)
+                                             ~~~~^^^^^^
+  File "/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/scripts/verify_sister_sync.py", line 13, in read
+    return (ROOT / path).read_text(encoding="utf-8")
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 788, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 772, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/FirstPersonHandsAndItemsRendererMixin.java'
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.060s
+
+FAILED (errors=2)
+Isolated test setup/run failed: /usr/bin/python3 exited 1; see diagnostics above.
+
+== isolated-contracts step outcome: failure ==
