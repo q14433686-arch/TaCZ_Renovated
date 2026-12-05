@@ -25,6 +25,6 @@ public class GunRefitTrigger extends SimpleCriterionTrigger<GunRefitTrigger.Trig
     public record TriggerInstance(
             Optional<net.minecraft.advancements.predicates.ContextAwarePredicate> player) implements SimpleCriterionTrigger.SimpleInstance {
         public static final Codec<TriggerInstance> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                net.minecraft.advancements.predicates.EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(TriggerInstance::player)).apply(instance, TriggerInstance::new));
+                net.minecraft.advancements.predicates.entity.EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(TriggerInstance::player)).apply(instance, TriggerInstance::new));
     }
 }

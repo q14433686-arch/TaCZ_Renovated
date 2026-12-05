@@ -86,7 +86,7 @@ public final class ScopePipelinePrewarm {
         try {
             // var：getCompiledPipeline 的确切返回类型（CompiledRenderPipeline /
             // BackendRenderPipeline）随版本漂移过，var 写法天然免疫。
-            var compiled = RenderSystem.getCompiledPipeline(pipeline);
+            var compiled = RenderSystem.getDevice().precompilePipeline(pipeline);
             setState(pipeline, compiled != null ? "OK" : "PENDING");
         } catch (Throwable t) {
             // 编译硬失败（比如着色器源缺失 —— 崩溃日志里见过的

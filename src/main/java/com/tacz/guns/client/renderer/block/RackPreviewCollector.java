@@ -6,8 +6,10 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.*;
-import net.minecraft.client.renderer.texture.UvMapping;
-import net.minecraft.client.resources.model.geometry.ItemQuads;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import java.util.List;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.world.item.ItemDisplayContext;
 
 /** A collector scoped to ONE preview. Native quad and TaCZ model submissions capture their
@@ -28,8 +30,8 @@ public final class RackPreviewCollector extends SubmitNodeStorage {
         output.submitCustomGeometry(pose, material(type), (entry, out) -> draw.render(entry, new PreviewVertices(out)));
     }
     @Override public void submitItem(PoseStack pose, ItemDisplayContext context, int light, int overlay, int outline,
-                                     int[] tints, ItemQuads quads, ItemStackRenderState.FoilType foil) {
-        for (var quad : quads.all()) {
+                                     int[] tints, List<BakedQuad> quads, ItemStackRenderState.FoilType foil) {
+        for (var quad : quads) {
             var info = quad.materialInfo();
             int i = info.tintIndex();
             int color = alpha(i >= 0 && i < tints.length ? tints[i] : -1);
@@ -43,8 +45,8 @@ public final class RackPreviewCollector extends SubmitNodeStorage {
         }
     }
     @Override public <S> void submitModel(Model<? super S> model, S state, PoseStack pose, RenderType type, int light, int overlay,
-                                      int color, UvMapping mapping, int outline) {
-        output.submitModel(model, state, pose, material(type), light, overlay, alpha(color), mapping, outline);
+                                      int color, TextureAtlasSprite sprite, int outline, ModelFeatureRenderer.CrumblingOverlay crumbling) {
+        output.submitModel(model, state, pose, material(type), light, overlay, alpha(color), sprite, outline, crumbling);
     }
 
     private record PreviewVertices(VertexConsumer out) implements VertexConsumer {
@@ -53,7 +55,6 @@ public final class RackPreviewCollector extends SubmitNodeStorage {
         public VertexConsumer setColor(int color) { out.setColor(alpha(color)); return this; }
         public VertexConsumer setUv(float u,float v) { out.setUv(u,v); return this; }
         public VertexConsumer setUv1(int u,int v) { out.setUv1(u,v); return this; }
-        public VertexConsumer setUv3(float u,float v) { out.setUv3(u,v); return this; }
         public VertexConsumer setUv2(int u,int v) { out.setUv2(u,v); return this; }
         public VertexConsumer setNormal(float x,float y,float z) { out.setNormal(x,y,z); return this; }
         public VertexConsumer setLineWidth(float width) { out.setLineWidth(width); return this; }

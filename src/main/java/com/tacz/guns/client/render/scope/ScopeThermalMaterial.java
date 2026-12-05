@@ -45,7 +45,7 @@ final class ScopeThermalMaterial {
 
     private static <S> ModelFeatureRenderer.Submit<S> copy(ModelFeatureRenderer.Submit<S> model, RenderType type) {
         return new ModelFeatureRenderer.Submit<>(type, model.pose(), model.model(), model.state(),
-                model.lightCoords(), model.overlayCoords(), model.tintedColor(), model.uvMapping(), model.sheetedDecalPose());
+                model.lightCoords(), model.overlayCoords(), model.tintedColor(), model.sprite(), model.sheetedDecalPose());
     }
 
     static void clear() { TYPES.clear(); }

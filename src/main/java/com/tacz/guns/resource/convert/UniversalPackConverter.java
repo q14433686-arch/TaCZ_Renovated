@@ -381,7 +381,7 @@ public final class UniversalPackConverter {
                 recipe.add("result", items.upgrade(oldItem, plan, "$.result"));
                 plan.converted("$.result", "upgrade_item_stack");
             }
-            ConversionValidation.validate(Recipe.DIRECT_CODEC, items.ops(), ConversionValidation.recipeCopy(recipe, plan), plan, "$");
+            ConversionValidation.validate(Recipe.CODEC, items.ops(), ConversionValidation.recipeCopy(recipe, plan), plan, "$");
         } else throw fail("$.type", "RECIPE_ADAPTER", "Recipe serializer requires an adapter: " + type);
     }
 

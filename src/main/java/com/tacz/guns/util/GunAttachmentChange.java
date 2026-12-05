@@ -107,7 +107,15 @@ public final class GunAttachmentChange {
 
     private static boolean toss(ServerPlayer player, ItemStack stack) {
         ServerLevel level = player.level();
-        var entity = player.createItemStackToDrop(stack, false, false);
+        // 26.2's three-argument drop performs vanilla launch/ownership setup and
+        // spawning. Capture that spawn, then settle the cancellable toss exactly once.
+        net.minecraft.world.entity.item.ItemEntity entity;
+        var previous = player.captureDrops(new java.util.ArrayList<>());
+        try {
+            entity = player.drop(stack, false, false);
+        } finally {
+            player.captureDrops(previous);
+        }
         if (entity == null) return false;
         var event = new ItemTossEvent(entity, player);
         return !NeoForge.EVENT_BUS.post(event).isCanceled() && level.addFreshEntity(event.getEntity());

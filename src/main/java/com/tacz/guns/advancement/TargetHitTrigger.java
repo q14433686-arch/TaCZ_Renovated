@@ -25,7 +25,7 @@ public class TargetHitTrigger extends SimpleCriterionTrigger<TargetHitTrigger.Tr
     public record TriggerInstance(Optional<net.minecraft.advancements.predicates.ContextAwarePredicate> player,
                                   MinMaxBounds.Doubles distance) implements SimpleCriterionTrigger.SimpleInstance {
         public static final Codec<TriggerInstance> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                net.minecraft.advancements.predicates.EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(TriggerInstance::player),
+                net.minecraft.advancements.predicates.entity.EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(TriggerInstance::player),
                 MinMaxBounds.Doubles.CODEC.optionalFieldOf("distance", MinMaxBounds.Doubles.ANY).forGetter(TriggerInstance::distance)).apply(instance, TriggerInstance::new));
     }
 }
