@@ -76,7 +76,7 @@ public class SecondOrderDynamics {
 
     private void update() {
         while (!stop) {
-            if (com.tacz.guns.util.time.GunTime.shouldTick()) {
+            if (com.tacz.guns.util.time.ClientGunTime.shouldTick()) {
                 // 修正罕见的 NAN 错误
                 if (Float.isNaN(py)) {
                     py = 0;

@@ -1,6 +1,6 @@
 package com.tacz.guns.client.event;
 
-import com.tacz.guns.util.time.GunTime;
+import com.tacz.guns.util.time.ClientGunTime;
 import com.tacz.guns.api.LogicalSide;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
@@ -40,7 +40,7 @@ public class ClientHitMark {
             }
 
             if (hurtEntity instanceof TargetMinecart) {
-                if (GunTime.nowMillis() - lastHitTimestamp < RenderConfig.DAMAGE_COUNTER_RESET_TIME.get()) {
+                if (ClientGunTime.nowMillis() - lastHitTimestamp < RenderConfig.DAMAGE_COUNTER_RESET_TIME.get()) {
                     damageAmount += event.getAmount();
                 } else {
                     damageAmount = event.getAmount();
@@ -48,7 +48,7 @@ public class ClientHitMark {
                 float distance = player.distanceTo(event.getHurtEntity());
                 player.sendOverlayMessage(Component.translatable("message.tacz.target_minecart.hit", String.format("%.1f", damageAmount), String.format("%.2f", distance)));
 
-                lastHitTimestamp = GunTime.nowMillis();
+                lastHitTimestamp = ClientGunTime.nowMillis();
             }
         }
     }

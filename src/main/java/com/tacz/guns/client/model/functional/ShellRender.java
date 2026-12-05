@@ -1,6 +1,6 @@
 package com.tacz.guns.client.model.functional;
 
-import com.tacz.guns.util.time.GunTime;
+import com.tacz.guns.util.time.ClientGunTime;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -56,7 +56,7 @@ public class ShellRender implements IFunctionalSubmitter {
         double yRandom = Math.random() * randomVelocity.y();
         double zRandom = Math.random() * randomVelocity.z();
         Vector3f vector3f = new Vector3f((float) xRandom, (float) yRandom, (float) zRandom);
-        SHELL_QUEUE.offerLast(new Data(GunTime.nowMillis(), vector3f));
+        SHELL_QUEUE.offerLast(new Data(ClientGunTime.nowMillis(), vector3f));
     }
 
     private void renderShell(GunDisplayInstance display, GunData gunData, PoseStack poseStack, BedrockGunModel gunModel) {
@@ -105,7 +105,7 @@ public class ShellRender implements IFunctionalSubmitter {
 
     private void renderSingleShell(ItemDisplayContext transformType1, int light, int overlay, Data data, Vector3f initialVelocity, Vector3f acceleration, Vector3f angularVelocity, BedrockAmmoModel model, Identifier location) {
         // 再检查一次
-        if (data.epoch != GunTime.epoch() || data.normal == null || data.pose == null) {
+        if (data.epoch != ClientGunTime.epoch() || data.normal == null || data.pose == null) {
             return;
         }
         // 先初始化到缓存位置和朝向
@@ -114,7 +114,7 @@ public class ShellRender implements IFunctionalSubmitter {
         poseStack2.last().pose().mul(data.pose);
 
         // 获取存留时间和各种参数
-        long remindTime = GunTime.nowMillis() - data.timeStamp;
+        long remindTime = ClientGunTime.nowMillis() - data.timeStamp;
         double time = remindTime / 1000.0;
         Vector3f randomOffset = data.randomOffset;
 
@@ -147,7 +147,7 @@ public class ShellRender implements IFunctionalSubmitter {
     }
 
     private void checkShellQueue(long lifeTime) {
-        long now = GunTime.nowMillis(), epoch = GunTime.epoch();
+        long now = ClientGunTime.nowMillis(), epoch = ClientGunTime.epoch();
         for (Data data; (data = SHELL_QUEUE.peekFirst()) != null;) {
             if (data.epoch == epoch && now - data.timeStamp <= lifeTime) break;
             SHELL_QUEUE.pollFirst();
@@ -216,7 +216,7 @@ public class ShellRender implements IFunctionalSubmitter {
                 debugShell(gunId, "capture", displayContext, data, origin, 0, 0, 0,
                         initialVelocity, acceleration, angularVelocity, texture, debug);
             }
-            long ageMs = GunTime.nowMillis() - data.timeStamp;
+            long ageMs = ClientGunTime.nowMillis() - data.timeStamp;
             double time = ageMs / 1000.0;
             Vector3f randomOffset = data.randomOffset;
 
@@ -290,7 +290,7 @@ public class ShellRender implements IFunctionalSubmitter {
         if (!enabled) {
             return;
         }
-        long now = GunTime.nowMillis();
+        long now = ClientGunTime.nowMillis();
         int interval = shellDebugIntervalMs();
         if (now - lastDebugLogTime < interval) {
             return;
@@ -364,7 +364,7 @@ public class ShellRender implements IFunctionalSubmitter {
 
     public static class Data {
         public final long timeStamp;
-        final long epoch = GunTime.epoch();
+        final long epoch = ClientGunTime.epoch();
         public final Vector3f randomOffset;
 
         public Matrix3f normal = null;

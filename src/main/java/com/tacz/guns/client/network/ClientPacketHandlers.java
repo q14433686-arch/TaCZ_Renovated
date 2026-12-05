@@ -236,6 +236,10 @@ public final class ClientPacketHandlers {
         }
     }
 
+    public static void onGunUnload(ServerMessageGunUnload message, net.neoforged.neoforge.common.extensions.ICommonPacketListener source) {
+        if (acceptListener(source)) onGunUnload(message);
+    }
+
     public static void onGunUnload(ServerMessageGunUnload message) {
         var player = Minecraft.getInstance().player;
         if (player != null) {
@@ -255,22 +259,45 @@ public final class ClientPacketHandlers {
 
     /** Discard partial data on disconnect; packet processing always runs on the client thread. */
     public static void clearPendingGunPackSync() {
+        packListener = null;
         NEO262_V1_RECEIVER.clear();
         NEO262_V2_RECEIVER.clear();
         GUN_PACK_RECEIVER.clear();
     }
 
+    private static net.neoforged.neoforge.common.extensions.ICommonPacketListener packListener;
+    private static boolean acceptListener(net.neoforged.neoforge.common.extensions.ICommonPacketListener source) {
+        var client = Minecraft.getInstance();
+        if (!ClientPacketSession.accepts(client.getConnection(), source,
+                source != null && source.getConnection().isConnected(),
+                com.tacz.guns.client.event.ClientGunTimeLifecycle.isWorldEnding(client))) return false;
+        if (packListener != source) {
+            clearPendingGunPackSync();
+            packListener = source;
+        }
+        return true;
+    }
+
     private static boolean isCurrent(Connection connection) {
         var handler = Minecraft.getInstance().getConnection();
-        return handler != null && handler.getConnection() == connection && connection.isConnected();
+        return handler != null && handler.getConnection() == connection && connection.isConnected()
+                && !com.tacz.guns.client.event.ClientGunTimeLifecycle.isWorldEnding(Minecraft.getInstance());
     }
 
     /** Legacy NeoForge channel: the connection is captured when the packet is received. */
+    public static void onSyncGunPack(ServerMessageSyncGunPack message, net.neoforged.neoforge.common.extensions.ICommonPacketListener source) {
+        if (acceptListener(source)) onSyncGunPack(message, source.getConnection());
+    }
+
     public static void onSyncGunPack(ServerMessageSyncGunPack message, Connection connection) {
         installGunPackCache(message.getCache(), connection);
     }
 
     /** Assemble and install the new chunk protocol only for the current connection. */
+    public static void onSyncGunPackPart(ServerMessageSyncGunPackPart message, net.neoforged.neoforge.common.extensions.ICommonPacketListener source) {
+        if (acceptListener(source)) onSyncGunPackPart(message, source.getConnection());
+    }
+
     public static void onSyncGunPackPart(ServerMessageSyncGunPackPart message, Connection connection) {
         if (!isCurrent(connection)) return;
         try {
@@ -289,8 +316,16 @@ public final class ClientPacketHandlers {
         }
     }
 
+    public static void onSyncGunPackPart262V1(ServerMessageSyncGunPackPart message, net.neoforged.neoforge.common.extensions.ICommonPacketListener source) {
+        if (acceptListener(source)) onSyncGunPackPart262V1(message, source.getConnection());
+    }
+
     public static void onSyncGunPackPart262V1(ServerMessageSyncGunPackPart message, Connection source) {
         receiveNeo262(message.part(), source, false);
+    }
+
+    public static void onSyncGunPackPartV2(ServerMessageSyncGunPackPartV2 message, net.neoforged.neoforge.common.extensions.ICommonPacketListener source) {
+        if (acceptListener(source)) onSyncGunPackPartV2(message, source.getConnection());
     }
 
     public static void onSyncGunPackPartV2(ServerMessageSyncGunPackPartV2 message, Connection source) {
@@ -395,9 +430,13 @@ public final class ClientPacketHandlers {
         });
     }
 
+    public static void onSyncBaseTimestamp(ServerMessageSyncBaseTimestamp message, net.neoforged.neoforge.common.extensions.ICommonPacketListener source) {
+        if (acceptListener(source)) onSyncBaseTimestamp(message);
+    }
+
     public static void onSyncBaseTimestamp(ServerMessageSyncBaseTimestamp message) {
         // 1.2.0：客户端基准时间戳与 clientShootTimestamp 同用 GunTime（姊妹线 updateBaseTimestamp）。
-        LocalPlayerDataHolder.clientBaseTimestamp = com.tacz.guns.util.time.GunTime.nowMillis();
+        LocalPlayerDataHolder.clientBaseTimestamp = System.currentTimeMillis();
         // Notify the server to update its baseTimestamp too, preventing unbounded
         // timestamp drift between client and server that makes every shoot fail the
         // network timestamp check (alpha out of [-300, 300+2*tick]).

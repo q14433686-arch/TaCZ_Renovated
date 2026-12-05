@@ -44,7 +44,8 @@ public class ServerMessageGunUnload implements CustomPacketPayload {
     public Identifier getGunDisplayId() { return gunDisplayId; }
 
     public static void handle(ServerMessageGunUnload message, IPayloadContext context) {
+        var listener = context.listener();
         context.enqueueWork(() -> ClientPacketBridge.invoke("onGunUnload",
-                new Class[]{ServerMessageGunUnload.class}, message));
+                new Class[]{ServerMessageGunUnload.class, net.neoforged.neoforge.common.extensions.ICommonPacketListener.class}, message, listener));
     }
 }

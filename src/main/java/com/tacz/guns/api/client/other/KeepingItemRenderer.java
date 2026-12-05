@@ -20,6 +20,8 @@ public interface KeepingItemRenderer {
      */
     ItemStack getCurrentItem();
 
+    default void clearKeptItem() {}
+
     /**
      * ItemInHandRenderer 通过 Mixin 的方式实现了此接口。
      *

@@ -109,6 +109,18 @@ public class GunItemRendererWrapper extends AnimateGeoItemRenderer<BedrockGunMod
     // (which also includes hand/view bob). Keep the same contract for the default mode.
     private static final org.joml.Matrix3f handCameraRotation = new org.joml.Matrix3f();
 
+    public static void clearSessionState() {
+        if (lastModel != null) {
+            lastModel.cleanCameraAnimationTransform();
+            lastModel = null;
+        }
+        muzzleRenderOffset.zero();
+        handBasePose.identity();
+        handBasePoseEntry.identity();
+        handCameraRotation.identity();
+        IS_MAIN_HAND_SUBMIT = false;
+    }
+
     public static void copyHandCameraRotation(org.joml.Matrix3f dst) {
         dst.set(handCameraRotation);
     }

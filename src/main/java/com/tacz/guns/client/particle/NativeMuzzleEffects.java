@@ -16,7 +16,7 @@ import com.tacz.guns.client.render.FlashMaterials;
 import com.tacz.guns.client.render.light.SurfaceLights;
 import com.tacz.guns.client.renderer.item.GunItemRendererWrapper;
 import com.tacz.guns.config.client.RenderConfig;
-import com.tacz.guns.util.time.GunTime;
+import com.tacz.guns.util.time.ClientGunTime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
@@ -77,7 +77,7 @@ public final class NativeMuzzleEffects {
         boolean customFlashed;
         Shot(MuzzleEffectParameters effect, Identifier gun, Identifier displayId, boolean firstPerson, float offset) {
             this.effect = effect; this.gun = gun; this.displayId = displayId; this.firstPerson = firstPerson; this.offset = offset;
-            born = GunTime.nowMillis();
+            born = ClientGunTime.nowMillis();
         }
     }
     private record Puff(Vec3 origin, Vec3 velocity, long born, float lifetime, float size, float rotation, int light, boolean firstPerson) {}
@@ -112,15 +112,15 @@ public final class NativeMuzzleEffects {
 
     private static void synchronizeSession() {
         var mc = Minecraft.getInstance();
-        if (epoch != GunTime.epoch() || level != mc.level) {
+        if (epoch != ClientGunTime.epoch() || level != mc.level) {
             // A blast may already have been captured this session before any muzzle was
             // submitted. Reset our own state, but only discard surface lights if *their*
             // session changed; otherwise the first native submit would erase that blast.
             clearNativeState();
             SurfaceLights.synchronizeSession();
-            epoch = GunTime.epoch(); level = mc.level;
+            epoch = ClientGunTime.epoch(); level = mc.level;
         }
-        long now = GunTime.nowMillis();
+        long now = ClientGunTime.nowMillis();
         SHOTS.values().removeIf(s -> now < s.born || now - s.born > 150);
         PUFFS.removeIf(p -> now < p.born || (now - p.born) / 1000f >= p.lifetime);
     }
@@ -158,7 +158,7 @@ public final class NativeMuzzleEffects {
             var explosion = bullet == null ? null : bullet.getExplosionData();
             int light = LegacyShotLight.level(flash, display.omitsMuzzleFlash(), index.getType(), explosion != null && explosion.isExplode(), MuzzleAttachment.of(stack), first);
             if (light > 0) {
-                if (first) legacyExposure = new LegacyExposure(id, gun.getGunDisplayId(stack), light, GunTime.nowMillis());
+                if (first) legacyExposure = new LegacyExposure(id, gun.getGunDisplayId(stack), light, ClientGunTime.nowMillis());
                 SurfaceLights.shot(shooter, id, gun.getGunDisplayId(stack), first, 0, light);
             }
             return;
@@ -187,7 +187,7 @@ public final class NativeMuzzleEffects {
         var gun = IGun.getIGunOrNull(stack);
         if (shot == null || gun == null || shot.firstPerson != first || !shot.gun.equals(gun.getGunId(stack))
                 || !shot.displayId.equals(gun.getGunDisplayId(stack))) return true;
-        long age = GunTime.nowMillis() - shot.born;
+        long age = ClientGunTime.nowMillis() - shot.born;
         var effect = shot.effect;
         PoseStack pose = copy(context.poseStack());
         pose.translate(0, 0, -shot.offset / 16f);
@@ -214,8 +214,8 @@ public final class NativeMuzzleEffects {
         }
         // Starting the 20ms particle at the first locator submit guarantees the instant
         // emitter has one frame even when event handling and extraction straddle a slow frame.
-        if (shot.flashBorn < 0) shot.flashBorn = GunTime.nowMillis();
-        long flashAge = first ? GunTime.nowMillis() - shot.flashBorn : age;
+        if (shot.flashBorn < 0) shot.flashBorn = ClientGunTime.nowMillis();
+        long flashAge = first ? ClientGunTime.nowMillis() - shot.flashBorn : age;
         long lifetime = first ? 20 : 150;
         if (age < 0 || flashAge > lifetime || RenderConfig.DEBUG_DISABLE_MUZZLE_FLASH.get() || !supported(flashId, FLASH)) return true;
         float size = effect.flashScale() * .45f;
@@ -308,14 +308,14 @@ public final class NativeMuzzleEffects {
             var origin = pose.transformPosition(new Vector3f(direction).mul(.12f).add(0,0,.12f));
             var velocity = pose.transformDirection(direction).normalize().mul(6 * effect.smokeSpeed() * worldScale);
             PUFFS.add(new Puff(new Vec3(origin.x,origin.y,origin.z), new Vec3(velocity.x,velocity.y,velocity.z),
-                    GunTime.nowMillis(), .12f + (float)Math.random() * .13f,
+                    ClientGunTime.nowMillis(), .12f + (float)Math.random() * .13f,
                     size * worldScale * (.8f + (float)Math.random()*.4f), (float)Math.random()*360, light, first));
         }
         smokeBursts++;
     }
     private static void submitSmoke(SubmitNodeCollector collector, Vec3 camera) {
         if (!RenderConfig.RENDER_MUZZLE_SMOKE.get()) return;
-        long now = GunTime.nowMillis();
+        long now = ClientGunTime.nowMillis();
         var rotation = Minecraft.getInstance().gameRenderer.mainCamera().rotation();
         for (Puff puff : PUFFS) {
             float t = (now-puff.born)/1000f, life = t/puff.lifetime;
@@ -344,14 +344,14 @@ public final class NativeMuzzleEffects {
     public static int flashLight(ItemStack stack, int light) {
         var mc = Minecraft.getInstance();
         if (legacyExposure != null && RenderConfig.LEGACY_MUZZLE_LIGHT.get() && mc.player != null && mc.level == level
-                && !RenderConfig.DEBUG_DISABLE_MUZZLE_FLASH.get() && GunTime.isWithin(legacyExposure.born, 50)) {
+                && !RenderConfig.DEBUG_DISABLE_MUZZLE_FLASH.get() && ClientGunTime.isWithin(legacyExposure.born, 50)) {
             var gun = IGun.getIGunOrNull(stack);
             if (gun != null && legacyExposure.gun.equals(gun.getGunId(stack)) && legacyExposure.display.equals(gun.getGunDisplayId(stack)))
                 return withFlashLight(light, legacyExposure.light);
         }
         Shot shot = mc.player == null ? null : SHOTS.get(mc.player.getId());
         if (shot == null || !shot.firstPerson || !shot.effect.hasFlash() || shot.effect.firstFlash() == null
-                || !GunTime.isWithin(shot.born, 50) || RenderConfig.DEBUG_DISABLE_MUZZLE_FLASH.get()) return light;
+                || !ClientGunTime.isWithin(shot.born, 50) || RenderConfig.DEBUG_DISABLE_MUZZLE_FLASH.get()) return light;
         var gun = IGun.getIGunOrNull(stack);
         if (gun == null || !shot.gun.equals(gun.getGunId(stack)) || !shot.displayId.equals(gun.getGunDisplayId(stack))) return light;
         return withFlashLight(light, shot.effect.flashLight());

@@ -133,15 +133,15 @@ public record ServerMessageSyncGunPackPart(GunPackSync.Part part) implements Cus
     }
 
     public static void handle(ServerMessageSyncGunPackPart message, IPayloadContext context) {
-        Connection connection = context.connection();
+        var connection = context.listener();
         context.enqueueWork(() -> ClientPacketBridge.invoke("onSyncGunPackPart",
-                new Class[]{ServerMessageSyncGunPackPart.class, Connection.class}, message, connection));
+                new Class[]{ServerMessageSyncGunPackPart.class, net.neoforged.neoforge.common.extensions.ICommonPacketListener.class}, message, connection));
     }
 
     public static void handleNeo262V1(Neo262V1 message, IPayloadContext context) {
-        Connection connection = context.connection();
+        var connection = context.listener();
         context.enqueueWork(() -> ClientPacketBridge.invoke("onSyncGunPackPart262V1",
-                new Class[]{ServerMessageSyncGunPackPart.class, Connection.class}, message.payload(), connection));
+                new Class[]{ServerMessageSyncGunPackPart.class, net.neoforged.neoforge.common.extensions.ICommonPacketListener.class}, message.payload(), connection));
     }
 
     public static void handleExtended(Extended message, IPayloadContext context) {

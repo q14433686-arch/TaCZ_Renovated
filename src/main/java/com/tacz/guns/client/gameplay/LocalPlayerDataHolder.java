@@ -1,6 +1,6 @@
 package com.tacz.guns.client.gameplay;
 
-import com.tacz.guns.util.time.GunTime;
+import com.tacz.guns.util.time.ClientGunTime;
 import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.entity.ReloadState;
 import com.tacz.guns.util.TaczThreads;
@@ -63,10 +63,10 @@ public class LocalPlayerDataHolder {
     private int cachedAmmo;
 
     int getCachedAmmoCount(net.minecraft.world.item.ItemStack stack, com.tacz.guns.api.item.IGun gun) {
-        if (stack != cachedAmmoGun || !GunTime.isWithin(cachedAmmoAt, 50)) {
+        if (stack != cachedAmmoGun || !ClientGunTime.isWithin(cachedAmmoAt, 50)) {
             cachedAmmo = ClientAmmoCount.get(player, stack, gun);
             cachedAmmoGun = stack;
-            cachedAmmoAt = GunTime.nowMillis();
+            cachedAmmoAt = ClientGunTime.nowMillis();
         }
         return cachedAmmo;
     }
@@ -124,7 +124,7 @@ public class LocalPlayerDataHolder {
      */
     public void lockState(@Nullable Predicate<IGunOperator> lockedCondition) {
         clientStateLock = true;
-        lockTimestamp = GunTime.nowMillis();
+        lockTimestamp = ClientGunTime.nowMillis();
         this.lockedCondition = lockedCondition;
     }
 
@@ -137,7 +137,7 @@ public class LocalPlayerDataHolder {
         // 如果还没完成上锁，则不能释放状态锁
         // 上锁允许的最大响应时间，毫秒
         long maxLockTime = 250;
-        long lockTime = GunTime.nowMillis() - lockTimestamp;
+        long lockTime = ClientGunTime.nowMillis() - lockTimestamp;
         if (lockTime < maxLockTime && lockedCondition != null && !lockedCondition.test(gunOperator)) {
             return;
         }

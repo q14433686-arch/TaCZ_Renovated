@@ -1,6 +1,6 @@
 package com.tacz.guns.client.gameplay;
 
-import com.tacz.guns.util.time.GunTime;
+import com.tacz.guns.util.time.ClientGunTime;
 import com.tacz.guns.api.LogicalSide;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.client.other.KeepingItemRenderer;
@@ -33,7 +33,7 @@ public class LocalPlayerDraw {
 
         // 获取各种数据
         ItemStack currentItem = player.getMainHandItem();
-        long drawTime = GunTime.nowMillis() - data.clientDrawTimestamp;
+        long drawTime = ClientGunTime.nowMillis() - data.clientDrawTimestamp;
         IGun currentGun = IGun.getIGunOrNull(currentItem);
         IGun lastGun = IGun.getIGunOrNull(lastItem);
 
@@ -65,12 +65,12 @@ public class LocalPlayerDraw {
 
     private void doDraw(ItemStack currentItem, long putAwayTime) {
         TimelessAPI.getGunDisplay(currentItem).ifPresent(display -> {
-            long epoch = GunTime.epoch();
-            long due = GunTime.nowMillis() + putAwayTime;
+            long epoch = ClientGunTime.epoch();
+            long due = ClientGunTime.nowMillis() + putAwayTime;
             Minecraft client = Minecraft.getInstance();
             data.drawFuture = data.draws.start(LocalPlayerDataHolder.SCHEDULED_EXECUTOR_SERVICE, client, putAwayTime, 16, () -> {
-                if (epoch != GunTime.epoch() || client.player != player) return false;
-                if (!GunTime.shouldTick() || GunTime.nowMillis() < due) return true;
+                if (epoch != ClientGunTime.epoch() || client.player != player) return false;
+                if (!ClientGunTime.shouldTick() || ClientGunTime.nowMillis() < due) return true;
                 SoundPlayManager.stopPlayGunSound();
                 SoundPlayManager.playDrawSound(player, display);
                 return false;
@@ -117,10 +117,10 @@ public class LocalPlayerDraw {
             if (drawTime > putAwayTime) {
                 drawTime = putAwayTime;
             }
-            data.clientDrawTimestamp = GunTime.nowMillis() + drawTime;
+            data.clientDrawTimestamp = ClientGunTime.nowMillis() + drawTime;
         } else {
             drawTime = 0;
-            data.clientDrawTimestamp = GunTime.nowMillis();
+            data.clientDrawTimestamp = ClientGunTime.nowMillis();
         }
         return drawTime;
     }
@@ -143,7 +143,7 @@ public class LocalPlayerDraw {
         data.isBolting = false;
         // 更新切枪时间戳
         if (data.clientDrawTimestamp == -1) {
-            data.clientDrawTimestamp = GunTime.nowMillis();
+            data.clientDrawTimestamp = ClientGunTime.nowMillis();
         }
     }
 }

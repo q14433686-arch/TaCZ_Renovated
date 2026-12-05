@@ -51,6 +51,7 @@ public class RefreshClonePlayerDataEvent {
      * </ul>
      */
     public static void onClientTick(Minecraft client) {
+        if (ClientGunTimeLifecycle.isWorldEnding(client)) return;
         try {
             detectPlayerSwap(client);
         } catch (Exception e) {

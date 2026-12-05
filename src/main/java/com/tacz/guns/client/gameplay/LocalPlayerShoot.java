@@ -1,6 +1,6 @@
 package com.tacz.guns.client.gameplay;
 
-import com.tacz.guns.util.time.GunTime;
+import com.tacz.guns.util.time.ClientGunTime;
 import com.tacz.guns.api.LogicalSide;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.client.animation.statemachine.AnimationStateMachine;
@@ -200,7 +200,7 @@ public class LocalPlayerShoot {
                                            GunDisplayInstance display, GunData gunData, boolean playDrySound) {
         // 按钮冷却时间未到，防止点击按钮后误触开火
         // 默认设置为 50 ms
-        if (GunTime.nowMillis() - LocalPlayerDataHolder.clientClickButtonTimestamp < 50) {
+        if (ClientGunTime.nowMillis() - LocalPlayerDataHolder.clientClickButtonTimestamp < 50) {
             return ShootResult.COOL_DOWN;
         }
 
@@ -272,17 +272,17 @@ public class LocalPlayerShoot {
         var client = Minecraft.getInstance();
         var gunId = iGun.getGunId(mainHandItem);
         int slot = player.getInventory().getSelectedSlot();
-        long epoch = GunTime.epoch();
-        long[] due = {GunTime.nowMillis() + Math.max(0, delay)};
+        long epoch = ClientGunTime.epoch();
+        long[] due = {ClientGunTime.nowMillis() + Math.max(0, delay)};
         data.shots.start(LocalPlayerDataHolder.SCHEDULED_EXECUTOR_SERVICE, client, delay, period, () -> {
             var held = player.getMainHandItem();
-            if (epoch != GunTime.epoch() || client.player != player || player.isDeadOrDying() || data.isTimedStateLocked()
+            if (epoch != ClientGunTime.epoch() || client.player != player || player.isDeadOrDying() || data.isTimedStateLocked()
                     || slot != player.getInventory().getSelectedSlot() || held.getItem() != iGun || !gunId.equals(iGun.getGunId(held))) {
                 data.isShootRecorded = true;
                 return false;
             }
-            long now = GunTime.nowMillis();
-            if (!GunTime.shouldTick() || now < due[0]) return true;
+            long now = ClientGunTime.nowMillis();
+            if (!ClientGunTime.shouldTick() || now < due[0]) return true;
             runClientShootCycle(display, iGun, held, gunData, count, maxCount, chargeProgress);
             due[0] = now + period;
             return count.get() < maxCount;
@@ -303,13 +303,13 @@ public class LocalPlayerShoot {
                 return;
             }
             data.clientLastShootTimestamp = data.clientShootTimestamp;
-            data.clientShootTimestamp = GunTime.nowMillis();
+            data.clientShootTimestamp = ClientGunTime.nowMillis();
             // 基准时间戳未同步（clientBaseTimestamp == -1）前不要发开火包：否则 delta 是天文数字，
             // 必然被服务端网络校验拒绝，白白浪费一次 resync 往返。
             if (data.clientBaseTimestamp < 0) {
                 return;
             }
-            ClientPacketDistributor.sendToServer(new ClientMessagePlayerShoot(data.clientShootTimestamp - data.clientBaseTimestamp, chargeProgress));
+            ClientPacketDistributor.sendToServer(new ClientMessagePlayerShoot(System.currentTimeMillis() - data.clientBaseTimestamp, chargeProgress));
         }
         applyClientFireEffects(display, mainHandItem, gunData);
         count.incrementAndGet();
@@ -361,9 +361,9 @@ public class LocalPlayerShoot {
         FireMode fireMode = iGun.getFireMode(mainHandItem);
         long coolDown;
         if (fireMode == FireMode.BURST) {
-            coolDown = (long) (gunData.getBurstData().getMinInterval() * 1000f) - (GunTime.nowMillis() - data.clientShootTimestamp);
+            coolDown = (long) (gunData.getBurstData().getMinInterval() * 1000f) - (ClientGunTime.nowMillis() - data.clientShootTimestamp);
         } else {
-            coolDown = gunData.getShootInterval(this.player, fireMode, mainHandItem) - (GunTime.nowMillis() - data.clientShootTimestamp);
+            coolDown = gunData.getShootInterval(this.player, fireMode, mainHandItem) - (ClientGunTime.nowMillis() - data.clientShootTimestamp);
         }
         return Math.max(coolDown, 0);
     }

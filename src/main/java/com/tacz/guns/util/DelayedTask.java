@@ -16,6 +16,8 @@ public final class DelayedTask {
     @SuppressWarnings("MismatchedQueryAndUpdateOfCollection")
     public static LinkedList<BooleanSupplier> SUPPLIERS = Lists.newLinkedList();
 
+    public static void clear() { SUPPLIERS.clear(); }
+
     private DelayedTask() {
     }
 

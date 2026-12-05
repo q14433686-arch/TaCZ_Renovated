@@ -1,6 +1,6 @@
 package com.tacz.guns.mixin.client;
 
-import com.tacz.guns.util.time.GunTime;
+import com.tacz.guns.util.time.ClientGunTime;
 import com.tacz.guns.api.client.other.KeepingItemRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ItemInHandRenderer;
@@ -110,17 +110,26 @@ public class ItemInHandRendererStateMixin implements KeepingItemRenderer {
         // 「接管不会用一个静止视模顶掉正在播放的动画」由调用点保证：
         // LocalPlayerDraw#doPutAway 只在 AnimateGeoItemRenderer#hasInitializedStateMachine
         // 成立（旧枪确实一直在被渲染、INPUT_PUT_AWAY 确实已触发）时才调 keep。
-        long now = GunTime.nowMillis();
+        long now = ClientGunTime.nowMillis();
         boolean sameKeptItem = tacz$KeepItem != null
                 && ItemStack.isSameItemSameComponents(tacz$KeepItem, itemStack);
-        if (tacz$keepEpoch == GunTime.epoch() && sameKeptItem && now + timeMs <= tacz$KeepTimestamp + tacz$KeepTimeMs) {
+        if (tacz$keepEpoch == ClientGunTime.epoch() && sameKeptItem && now + timeMs <= tacz$KeepTimestamp + tacz$KeepTimeMs) {
             return;
         }
         this.tacz$KeepTimeMs = timeMs;
         this.tacz$KeepTimestamp = now;
-        this.tacz$keepEpoch = GunTime.epoch();
+        this.tacz$keepEpoch = ClientGunTime.epoch();
         this.tacz$KeepItem = itemStack;
         this.mainHandItem = itemStack;
+    }
+
+    @Override
+    public void clearKeptItem() {
+        tacz$KeepItem = null;
+        tacz$KeepTimeMs = 0;
+        tacz$KeepTimestamp = 0;
+        tacz$keepEpoch = -1;
+        mainHandItem = ItemStack.EMPTY;
     }
 
     @Override
@@ -129,8 +138,8 @@ public class ItemInHandRendererStateMixin implements KeepingItemRenderer {
             return mainHandItem;
         }
         if (tacz$KeepItem != null) {
-            long time = GunTime.nowMillis() - tacz$KeepTimestamp;
-            if (tacz$keepEpoch == GunTime.epoch() && time < tacz$KeepTimeMs) {
+            long time = ClientGunTime.nowMillis() - tacz$KeepTimestamp;
+            if (tacz$keepEpoch == ClientGunTime.epoch() && time < tacz$KeepTimeMs) {
                 return tacz$KeepItem;
             } else {
                 tacz$KeepItem = null;

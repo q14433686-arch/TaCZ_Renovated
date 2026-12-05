@@ -44,7 +44,8 @@
     "client.StairBlockAccessor",
     "client.MinecraftUseRestartMixin",
     "client.ScreenAccessor",
-    "client.ScreenExtractMixin"
+    "client.ScreenExtractMixin",
+    "client.MinecraftGunSessionMixin"
   ],
   "_comment": "26.2 ItemInHandRenderer keeps state and render responsibilities on the same vanilla host. Both mixins port the complete 1.2.0 behavior; 26.3-only OIT is not a 26.2 backend API.",
   "injectors": {

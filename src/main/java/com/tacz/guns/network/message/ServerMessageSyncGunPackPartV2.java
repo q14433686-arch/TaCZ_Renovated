@@ -37,8 +37,8 @@ public record ServerMessageSyncGunPackPartV2(GunPackSync.Part part) implements C
     @Override public Type<ServerMessageSyncGunPackPartV2> type() { return TYPE; }
 
     public static void handle(ServerMessageSyncGunPackPartV2 message, IPayloadContext context) {
-        Connection listener = context.connection();
+        var listener = context.listener();
         context.enqueueWork(() -> ClientPacketBridge.invoke("onSyncGunPackPartV2",
-                new Class[]{ServerMessageSyncGunPackPartV2.class, Connection.class}, message, listener));
+                new Class[]{ServerMessageSyncGunPackPartV2.class, net.neoforged.neoforge.common.extensions.ICommonPacketListener.class}, message, listener));
     }
 }

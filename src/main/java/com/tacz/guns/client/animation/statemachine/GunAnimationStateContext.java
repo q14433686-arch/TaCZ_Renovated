@@ -31,7 +31,7 @@ import org.luaj.vm2.LuaTable;
 import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
-import com.tacz.guns.util.time.GunTime;
+import com.tacz.guns.util.time.ClientGunTime;
 import com.tacz.guns.client.gameplay.ClientAmmoCount;
 
 @SuppressWarnings("unused")
@@ -128,7 +128,7 @@ public class GunAnimationStateContext extends ItemAnimationStateContext {
 
     /** 枪械逻辑时间（毫秒），单人暂停时冻结。不是 Unix 时间戳。 */
     public long getCurrentTimestamp() {
-        return GunTime.nowMillis();
+        return ClientGunTime.nowMillis();
     }
 
     /** 真实系统时间（Unix 毫秒），用于需要日期的脚本，不用于动作冷却。 */

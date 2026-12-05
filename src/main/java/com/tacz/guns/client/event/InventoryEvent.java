@@ -196,7 +196,9 @@ public class InventoryEvent {
         IClientPlayerGunOperator.fromLocalPlayer(player).draw(player.getMainHandItem());
     }
 
-    public static void onPlayerLoggedOut(ClientPlayerNetworkEvent.LoggingOut event) {
+    public static void onPlayerLoggedOut(ClientPlayerNetworkEvent.LoggingOut event) { onWorldCleared(); }
+
+    public static void onWorldCleared() {
         // 离开游戏时重置客户端 draw 状态
         oldHotbarSelected = -1;
         oldHotbarSelectItem = ItemStack.EMPTY;

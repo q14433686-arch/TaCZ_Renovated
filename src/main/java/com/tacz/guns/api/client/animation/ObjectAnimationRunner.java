@@ -1,6 +1,6 @@
 package com.tacz.guns.api.client.animation;
 
-import com.tacz.guns.util.time.GunTime;
+import com.tacz.guns.util.time.ClientGunTime;
 import com.tacz.guns.util.math.MathUtil;
 import net.minecraft.client.Minecraft;
 
@@ -73,7 +73,7 @@ public class ObjectAnimationRunner {
     private boolean running = false;
     private boolean pausing = false;
     private long lastUpdateNs;
-    private long lastUpdateEpoch = GunTime.epoch();
+    private long lastUpdateEpoch = ClientGunTime.epoch();
     /**
      * 当前动画播放进度
      */
@@ -102,8 +102,8 @@ public class ObjectAnimationRunner {
     public void run() {
         if (!running) {
             running = true;
-            lastUpdateEpoch = GunTime.epoch();
-            lastUpdateNs = GunTime.nowNanos();
+            lastUpdateEpoch = ClientGunTime.epoch();
+            lastUpdateNs = ClientGunTime.nowNanos();
         }
         pausing = false;
     }
@@ -295,8 +295,8 @@ public class ObjectAnimationRunner {
     }
 
     private long elapsedSinceLastUpdate() {
-        long epoch = GunTime.epoch();
-        long now = GunTime.nowNanos();
+        long epoch = ClientGunTime.epoch();
+        long now = ClientGunTime.nowNanos();
         long elapsed = epoch == lastUpdateEpoch ? Math.max(0, now - lastUpdateNs) : 0;
         lastUpdateNs = now;
         lastUpdateEpoch = epoch;

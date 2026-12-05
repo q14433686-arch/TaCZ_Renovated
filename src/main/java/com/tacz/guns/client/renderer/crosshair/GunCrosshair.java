@@ -13,7 +13,7 @@ import com.tacz.guns.config.client.ViewTuningConfig.Measure;
 import com.tacz.guns.config.client.ViewTuningConfig.Mode;
 import com.tacz.guns.config.client.ViewTuningConfig.Shape;
 import com.tacz.guns.config.client.ViewTuningConfig.TextureCenter;
-import com.tacz.guns.util.time.GunTime;
+import com.tacz.guns.util.time.ClientGunTime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -31,7 +31,7 @@ public final class GunCrosshair {
             var style = TuningProfiles.forStack(event.getGunItemStack());
             if (!style.get(ViewTuningConfig.DYNAMIC)) return;
             IClientPlayerGunOperator.fromLocalPlayer(player).getDataHolder().hudShotEnvelope
-                    .fire(GunTime.nowMillis(), style.get(Measure.RECOVERY.option));
+                    .fire(ClientGunTime.nowMillis(), style.get(Measure.RECOVERY.option));
         }
     }
 
@@ -49,7 +49,7 @@ public final class GunCrosshair {
         if (dynamic) {
             var mc = Minecraft.getInstance();
             float shot = fitRadius != Integer.MAX_VALUE || mc.player == null ? 0 : IClientPlayerGunOperator.fromLocalPlayer(mc.player)
-                    .getDataHolder().hudShotEnvelope.sample(GunTime.nowMillis());
+                    .getDataHolder().hudShotEnvelope.sample(ClientGunTime.nowMillis());
             float kick = dim(v, Dimension.KICK), level = Math.max(shot, previewShot);
             spread = GunSpread.radius(mc, v.get(Measure.SPREAD_SCALE.option)) + level * kick;
             // Reserve the full excursion when fitting the editor. Otherwise large shapes stay pressed

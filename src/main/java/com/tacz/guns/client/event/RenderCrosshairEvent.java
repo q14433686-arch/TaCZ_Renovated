@@ -25,7 +25,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
-import com.tacz.guns.util.time.GunTime;
+import com.tacz.guns.util.time.ClientGunTime;
 
 
 public class RenderCrosshairEvent {
@@ -130,9 +130,9 @@ public class RenderCrosshairEvent {
     }
 
     private static void renderHitMarker(GuiGraphicsExtractor graphics, Window window) {
-        long remainHitTime = GunTime.nowMillis() - hitTimestamp;
-        long remainKillTime = GunTime.nowMillis() - killTimestamp;
-        long remainHeadShotTime = GunTime.nowMillis() - headShotTimestamp;
+        long remainHitTime = ClientGunTime.nowMillis() - hitTimestamp;
+        long remainKillTime = ClientGunTime.nowMillis() - killTimestamp;
+        long remainHeadShotTime = ClientGunTime.nowMillis() - headShotTimestamp;
         float offset = RenderConfig.HIT_MARKET_START_POSITION.get().floatValue();
         float fadeTime;
 
@@ -168,15 +168,15 @@ public class RenderCrosshairEvent {
     }
 
     public static void markHitTimestamp() {
-        RenderCrosshairEvent.hitTimestamp = GunTime.nowMillis();
+        RenderCrosshairEvent.hitTimestamp = ClientGunTime.nowMillis();
     }
 
     public static void markKillTimestamp() {
-        RenderCrosshairEvent.killTimestamp = GunTime.nowMillis();
+        RenderCrosshairEvent.killTimestamp = ClientGunTime.nowMillis();
     }
 
     public static void markHeadShotTimestamp() {
-        RenderCrosshairEvent.headShotTimestamp = GunTime.nowMillis();
+        RenderCrosshairEvent.headShotTimestamp = ClientGunTime.nowMillis();
     }
 
     public static void resetTimestamps() {

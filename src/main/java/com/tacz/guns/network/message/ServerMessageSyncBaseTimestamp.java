@@ -25,7 +25,8 @@ public class ServerMessageSyncBaseTimestamp implements CustomPacketPayload {
 
 
     public static void handle(ServerMessageSyncBaseTimestamp message, IPayloadContext context) {
-        context.enqueueWork(() -> com.tacz.guns.network.ClientPacketBridge.invoke("onSyncBaseTimestamp", new Class[]{com.tacz.guns.network.message.ServerMessageSyncBaseTimestamp.class}, message));
+        var listener = context.listener();
+        context.enqueueWork(() -> com.tacz.guns.network.ClientPacketBridge.invoke("onSyncBaseTimestamp", new Class[]{com.tacz.guns.network.message.ServerMessageSyncBaseTimestamp.class, net.neoforged.neoforge.common.extensions.ICommonPacketListener.class}, message, listener));
     }
 
 }

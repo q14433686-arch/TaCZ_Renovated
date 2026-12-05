@@ -77,9 +77,9 @@ public class ServerMessageSyncGunPack implements CustomPacketPayload {
     }
 
     public static void handle(ServerMessageSyncGunPack message, IPayloadContext context) {
-        Connection connection = context.connection();
+        var connection = context.listener();
         context.enqueueWork(() -> ClientPacketBridge.invoke("onSyncGunPack",
-                new Class[]{ServerMessageSyncGunPack.class, Connection.class}, message, connection));
+                new Class[]{ServerMessageSyncGunPack.class, net.neoforged.neoforge.common.extensions.ICommonPacketListener.class}, message, connection));
     }
 
     public Map<DataType, Map<Identifier, String>> getCache() {

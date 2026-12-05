@@ -41,7 +41,7 @@ import org.apache.commons.math3.analysis.polynomials.PolynomialSplineFunction;
 
 import java.util.Locale;
 import java.util.Optional;
-import com.tacz.guns.util.time.GunTime;
+import com.tacz.guns.util.time.ClientGunTime;
 import com.tacz.guns.GunMod;
 
 public class CameraSetupEvent {
@@ -237,7 +237,7 @@ public class CameraSetupEvent {
         float yawMod = (float) attachmentRecoilModifier.right().eval(aimingRecoilModifier);
         pitchSplineFunction = gunData.getRecoil().genPitchSplineFunction(pitchMod);
         yawSplineFunction = gunData.getRecoil().genYawSplineFunction(yawMod);
-        shootTimeStamp = GunTime.nowMillis();
+        shootTimeStamp = ClientGunTime.nowMillis();
         xRotO = 0;
         yRotO = 0;
         if (RenderConfig.RECOIL_DEBUG.get()) {
@@ -250,7 +250,7 @@ public class CameraSetupEvent {
         if (player == null) {
             return;
         }
-        long timeTotal = GunTime.nowMillis() - shootTimeStamp;
+        long timeTotal = ClientGunTime.nowMillis() - shootTimeStamp;
         double dPitch = 0;
         double dYaw = 0;
         if (pitchSplineFunction != null && pitchSplineFunction.isValidPoint(timeTotal)) {

@@ -1,6 +1,6 @@
 package com.tacz.guns.client.model.functional;
 
-import com.tacz.guns.util.time.GunTime;
+import com.tacz.guns.util.time.ClientGunTime;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.tacz.guns.api.TimelessAPI;
@@ -39,7 +39,7 @@ public class MuzzleFlashRender implements IFunctionalSubmitter {
 
     public static void onShoot() {
         // 记录开火时间戳
-        shootTimeStamp = GunTime.nowMillis();
+        shootTimeStamp = ClientGunTime.nowMillis();
         // 记录枪口火焰启动标记
         muzzleFlashStartMark = true;
         // 随机给予枪口火焰的旋转
@@ -58,7 +58,7 @@ public class MuzzleFlashRender implements IFunctionalSubmitter {
         // 曾在此调 IrisCompat.assignCommonEntityPipelinesToHandIfNeeded()（vanilla 管线归 HAND）。
         // 在 Iris 26.2 上那是 no-op（管线已预注册、assignPipeline 抛 already assigned），
         // 只留下日志噪音；已移除，见 IrisCompat#assignCommonEntityPipelinesToHandIfNeeded。
-        long time = GunTime.nowMillis() - shootTimeStamp;
+        long time = ClientGunTime.nowMillis() - shootTimeStamp;
         if (time < 0 || time > TIME_RANGE) {
             return;
         }

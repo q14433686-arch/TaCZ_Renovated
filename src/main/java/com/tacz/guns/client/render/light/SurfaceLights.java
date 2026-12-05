@@ -9,7 +9,7 @@ import com.tacz.guns.client.render.scope.ScopePipRenderer;
 import com.tacz.guns.client.renderer.item.GunItemRendererWrapper;
 import com.tacz.guns.compat.iris.IrisCompat;
 import com.tacz.guns.config.client.RenderConfig;
-import com.tacz.guns.util.time.GunTime;
+import com.tacz.guns.util.time.ClientGunTime;
 import me.xjqsh.lrtactical.entity.StunGrenadeEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -70,7 +70,7 @@ public final class SurfaceLights {
         boolean refreshCrater;
         Pulse(Vec3 pos, @Nullable Vec3 eye, Vec3 bias, double range, int rgb, float strength, int hold, int duration, int owner, boolean local) {
             this.pos=pos; this.eye=eye; this.bias=bias; this.range=range; this.hold=hold; this.rgb=rgb; this.strength=strength;
-            this.duration=duration; this.owner=owner; this.local=local; born=GunTime.nowMillis();
+            this.duration=duration; this.owner=owner; this.local=local; born=ClientGunTime.nowMillis();
         }
         float intensity(long now) {
             float t = Math.clamp((float)(now-start-hold)/(duration-hold), 0f, 1f);
@@ -91,7 +91,7 @@ public final class SurfaceLights {
      * that renderer has seen its first shot, and must not be discarded on its first submit. */
     public static void synchronizeSession() {
         var current = Minecraft.getInstance().level;
-        long epoch = GunTime.epoch();
+        long epoch = ClientGunTime.epoch();
         if (current != level || epoch != sessionEpoch) {
             clear(); level=current; sessionEpoch=epoch;
         }
@@ -104,7 +104,7 @@ public final class SurfaceLights {
     static boolean isCurrent(long expectedGeneration, long expectedEpoch) {
         // Identity/epoch checks only: never query blocks, light or entities during submit.
         return generation == expectedGeneration && sessionEpoch == expectedEpoch
-                && GunTime.epoch() == expectedEpoch && level != null && Minecraft.getInstance().level == level;
+                && ClientGunTime.epoch() == expectedEpoch && level != null && Minecraft.getInstance().level == level;
     }
     private static Vec3 camera() { return Minecraft.getInstance().gameRenderer.mainCamera().position(); }
 
@@ -195,7 +195,7 @@ public final class SurfaceLights {
                 && level.getBlockState(source).isAir() && level.getBlockState(eye).isAir();
     }
     private static void offer(Pulse pulse) {
-        long now=GunTime.nowMillis();
+        long now=ClientGunTime.nowMillis();
         pulses.removeIf(p -> p.expired(now) || (p.eye!=null && pulse.eye!=null && p.owner==pulse.owner));
         if (pulse.eye!=null) for (var it=pulses.iterator();it.hasNext();) {
             var p=it.next();
@@ -226,7 +226,7 @@ public final class SurfaceLights {
                 || !ready() || level != extractingLevel || pulses.isEmpty()) return null;
         long expectedGeneration = generation, expectedEpoch = sessionEpoch;
         Vec3 camera = cameraState.pos;
-        long now=GunTime.nowMillis(), tick=extractingLevel.getGameTime();
+        long now=ClientGunTime.nowMillis(), tick=extractingLevel.getGameTime();
         if (tick!=buildTick) { buildTick=tick; builds=muzzleBuilds=0; }
         pulses.removeIf(p -> p.expired(now) || !(p.eye==null ? RenderConfig.EXPLOSION_SURFACE_LIGHT.get()
                 : RenderConfig.MUZZLE_SURFACE_LIGHT.get() && !RenderConfig.DEBUG_DISABLE_MUZZLE_FLASH.get()));
