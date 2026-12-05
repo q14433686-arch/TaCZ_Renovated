@@ -1,0 +1,1 @@
+package com.tacz.guns.block; import net.minecraft.world.level.block.state.BlockState; import net.minecraft.core.BlockPos; import net.minecraft.world.phys.Vec3; public class GunPegboardSlotHelper { public static int getSlot(BlockState s,BlockPos p,Vec3 v){return -1;} }

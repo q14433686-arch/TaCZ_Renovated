@@ -54,14 +54,28 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: compileJava
+        id: compile_java
         run: |
           mkdir -p build-reports
           echo "commit: ${{ github.sha }}" > build-reports/compile-java.log
           ./gradlew compileJava --console=plain --stacktrace --no-daemon >> build-reports/compile-java.log 2>&1
 
+      # Preserve diagnostics even when the PR or an audited push does not
+      # create a report commit. Do not upload the checked-out old log if the
+      # compile step never ran.
+      - name: Upload compile diagnostic log
+        if: always() && (steps.compile_java.outcome == 'success' || steps.compile_java.outcome == 'failure')
+        uses: actions/upload-artifact@v4
+        with:
+          name: compile-java-${{ github.sha }}
+          path: build-reports/compile-java.log
+          retention-days: 14
+          if-no-files-found: ignore
+
       - name: Push compile log back via contents API
-        # 只在 arena/** 的 push 上回推 —— 长期分支与 PR 不产生 ci-log commit
-        if: always() && github.event_name == 'push' && startsWith(github.ref_name, 'arena/')
+        # Only arena pushes create report commits; the marker leaves CI on but
+        # prevents the report from changing an audited PR head.
+        if: always() && github.event_name == 'push' && startsWith(github.ref_name, 'arena/') && !contains(github.event.head_commit.message, '[no-ci-log]')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

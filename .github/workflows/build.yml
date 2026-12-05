@@ -52,9 +52,45 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # This independent job remains useful even when the full Gradle job fails.
+  # It deliberately uses fixtures; a green result is NOT Minecraft integration.
+  isolated-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Test CI log capture
+        run: python3 scripts/test_ci_logging.py
+      - name: Isolated JUnit contracts and known-issue probes
+        id: isolated
+        env:
+          BUILD_COMMIT: ${{ github.sha }}
+        run: |
+          echo '::warning::Known ammo-provider reentrancy issues are expected failures, not passes. A green isolated suite is not a release or integration gate.'
+          bash scripts/run_logged.sh build-reports/isolated-contracts.log python3 scripts/run_isolated_tests.py --fetch-junit --with-static
+      # An audited commit can opt out of report commits without skipping CI.
+      - name: Publish isolated diagnostics
+        if: always() && github.event_name == 'push' && startsWith(github.ref_name, 'arena/') && !contains(github.event.head_commit.message, '[no-ci-log]') && (steps.isolated.outcome == 'success' || steps.isolated.outcome == 'failure')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+          BUILD_COMMIT: ${{ github.sha }}
+          REPOSITORY: ${{ github.repository }}
+          STEP_OUTCOME: ${{ steps.isolated.outcome }}
+        run: bash scripts/publish_ci_log.sh build-reports/isolated-contracts.log "$STEP_OUTCOME" isolated-contracts
+
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    # Only this job needs to write diagnostic logs, and only for arena pushes.
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -134,15 +170,50 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Test jar auditor
+        run: python3 scripts/test_release_jar.py
+
       - name: Full build
-        run: ./gradlew build --console=plain --stacktrace --no-daemon
+        id: gradle_build
+        env:
+          BUILD_COMMIT: ${{ github.sha }}
+        run: bash scripts/run_logged.sh build-reports/full-build.log ./gradlew build --console=plain --stacktrace --no-daemon
+
+      - name: Summarize JUnit results
+        id: junit_summary
+        if: always() && (steps.gradle_build.outcome == 'success' || steps.gradle_build.outcome == 'failure')
+        env:
+          GRADLE_OUTCOME: ${{ steps.gradle_build.outcome }}
+        run: |
+          set -o pipefail
+          python3 scripts/summarize_junit_failures.py build/test-results/test | tee -a build-reports/full-build.log
+          if [[ "$GRADLE_OUTCOME" == success ]] && ! compgen -G 'build/test-results/test/TEST-*.xml' > /dev/null; then
+            echo '::error::Gradle succeeded without JUnit XML reports' | tee -a build-reports/full-build.log
+            exit 1
+          fi
+
+      - name: Verify packaged jar contents
+        id: jar_audit
+        run: |
+          set -o pipefail
+          python3 scripts/verify_release_jar.py build/libs 2>&1 | tee -a build-reports/full-build.log
+
+      - name: Push full build log back via contents API
+        if: always() && github.event_name == 'push' && startsWith(github.ref_name, 'arena/') && !contains(github.event.head_commit.message, '[no-ci-log]') && (steps.gradle_build.outcome == 'success' || steps.gradle_build.outcome == 'failure')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+          BUILD_COMMIT: ${{ github.sha }}
+          REPOSITORY: ${{ github.repository }}
+          STEP_OUTCOME: ${{ steps.gradle_build.outcome == 'success' && steps.junit_summary.outcome == 'success' && steps.jar_audit.outcome == 'success' && 'success' || 'failure' }}
+        run: bash scripts/publish_ci_log.sh build-reports/full-build.log "$STEP_OUTCOME" full-build
 
       - name: Upload jars
         uses: actions/upload-artifact@v4
         with:
           # artifact 名不能含 '/'（arena 分支名带斜杠，refab 26.2 首跑就是这样红的），
           # 所以只放 MC 版本 + sha；分支名在 run 页面本来就有。
-          name: TaCZ-Renovated-26.2-${{ github.sha }}
+          name: TaCZ-Renovated-26.3-${{ github.sha }}
           path: |
             build/libs/*.jar
             !build/libs/*-sources.jar

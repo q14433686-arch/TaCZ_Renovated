@@ -1,0 +1,3 @@
+package net.minecraft.client.renderer.blockentity;
+import com.mojang.blaze3d.vertex.PoseStack; import net.minecraft.client.renderer.*; import net.minecraft.client.renderer.state.level.CameraRenderState; import net.minecraft.client.renderer.feature.ModelFeatureRenderer; import net.minecraft.world.phys.Vec3;
+public interface BlockEntityRenderer<T,S> { S createRenderState(); void extractRenderState(T rack,S state,float tick,Vec3 camera,ModelFeatureRenderer.CrumblingOverlay overlay); void submit(S state,PoseStack p,SubmitNodeCollector c,CameraRenderState camera); int getViewDistance(); boolean shouldRenderOffScreen(); }

@@ -12,8 +12,12 @@
 > **中文**：本项目是 TaCZ: Reborn 系列的**非官方社区移植/衍生作品**，**不是官方 TaCZ**，与 TaCZ 原团队（Xqyao / Shuairon / Yumeko）**无关**，也**未获得**其认可或支持。本项目**按“原样”提供**，不提供任何明示或暗示的担保，使用风险自负。
 
 本仓库是把 `26.2` 线 R3-hotfix2 基线社区移植到 **Minecraft 26.3（NeoForge）** 的工作线。
-当前源码版本 `1.1.8+neoforge.26.3.R1-hotfix3`（**未发布候选**；R1 全量端口基础上
-同步工作台/雕像/标靶修复，并加固异常配方与 Carry On 双格拾取，尚未完成本地构建与实机验收 —— 见
+当前源码版本 `1.2.0+neoforge.26.3.R1`（**未发布候选**；按 Fabric 姊妹线
+1.2.0 快照同步源码和默认枪包，并保留 NeoForge 加载器适配；功能等价尚未证明。
+[`1cdf554` GitHub CI](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47155627278)
+的历史构建和正式 JUnit 116/116 通过，不包含 2026-12-03 本轮后续候选修改；
+当前提交的构建须以其自身 CI 为准，专服和游戏实测尚未完成。
+隔离 JUnit 测试和未解决的弹源边界见 [测试说明](tests/isolated/README.md)，完整状态见
 [docs/PORTING_STATUS.md](docs/PORTING_STATUS.md)）。
 26.2 线的 `R1` / `R1-hotfix` / `R2` / `R3` / `R3-hotfix`（2026-09-09）均已发布。
 游戏语义（瞄具渲染、PIP、mesh 裁剪等）以 Fabric 姊妹线 26.3 分支
@@ -26,8 +30,8 @@
 
 | MC / Loader | 线 | 当前状态 |
 |---|---|---|
-| **26.3 / NeoForge（本仓库，`26.3` 分支）** | [`26.3`](https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.3) | **R1-hotfix3 未发布候选**（`1.1.8+neoforge.26.3.R1-hotfix3`；修复同步待构建和实机验收 —— 见 [CHANGELOG](CHANGELOG.md)）；NeoForge 26.3 目前仅 **beta 通道**（钉选 `26.3.0.51-beta`，2026-10-05 因上游 FML 破坏性变更重钉，见 CHANGELOG） |
-| 26.2 / NeoForge | [`26.2`](https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.2) | `R1` / `R1-hotfix` / `R2` / `R3` / `R3-hotfix` 已发布；源码基线为 **R3-hotfix2**（26.3 线的直接母本） |
+| **26.3 / NeoForge（本仓库，`26.3` 分支）** | [`26.3`](https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.3) | **1.2.0 R1 未发布候选**（`1.2.0+neoforge.26.3.R1`；历史候选 CI 已构建，当前提交须单独核验、待实机验收 —— 见 [CHANGELOG](CHANGELOG.md)）；NeoForge 26.3 目前仅 **beta 通道**（钉选 `26.3.0.51-beta`，2026-10-05 因上游 FML 破坏性变更重钉，见 CHANGELOG） |
+| 26.2 / NeoForge | [`26.2`](https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.2) | `R3-hotfix4` 等历史版本已发布；当前 `1.2.0+neoforge.26.2.R1` 是**未发布候选**，验证状态以该线为准 |
 | 26.1.2 / NeoForge | [`26.1.2`](https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.1.2) | `R1` / `R1-hotfix` 已发布 |
 | 1.21.11 / NeoForge | [`1.21.11`](https://github.com/q14433686-arch/TaCZ_Renovated/tree/1.21.11) | `R1` / `R1-hotfix` 已发布 |
 | Fabric 姊妹项目 | [`q14433686-arch/TaCZ_Refabricated_Unofficial`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial) | 1.21.11 Fabric 主线 + 26.2 / 26.3 Fabric 工作线（本仓库游戏语义权威线，26.3 移植指南出处） |
@@ -43,8 +47,8 @@
 可选 Mod 集成（Cloth Config、PAL、Controllable、SSR、JEI/REI、Iris、Carry On、
 First-person Model、Punchy! 等）逐项状态见 [COMPATIBILITY.md](COMPATIBILITY.md)。
 
-> **Vulkan** 后端：请在 `neoforge.mods.toml` 中加 `earlyWindowControl=true`，
-> 否则瞄具管线可能因初始化时序问题无法启用。
+> **Vulkan** 后端：历史 workaround 是在实例 `config/fml.toml` 设置
+> `earlyWindowControl=false`；当前 26.3 候选的 GPU 兼容性仍待实测。
 
 ## 2. 项目范围
 
@@ -82,9 +86,9 @@ LR 内容包。范围与边界（含明确排除的 `flash_shield`）见
 Cloth Config；未装时该入口给下载提示；两处改的是同一份配置）。
 `mesh_enable=false` 时整个 loader 不生效（纯 cube 枪模）。
 
-> **实机验证**（维护者回报）：第 0/1/2 步均 PASS（2026-08-31 / 09-01；第 2 步世界
-> 语境矩阵未逐条回报）；帧率收益与 ttf/unihex 字体路径仍 UNVERIFIED。权威口径与
-> 验证清单见 [docs/MESH_LOADER.md](docs/MESH_LOADER.md)。
+> **历史实机验证**：维护者在 26.2 线报告第 0/1/2 步 PASS（2026-08-31 / 09-01；
+> 第 2 步世界语境矩阵未逐条回报）；该结果不适用于当前 26.3 候选，帧率收益与
+> ttf/unihex 字体路径仍 UNVERIFIED。验证清单见 [docs/MESH_LOADER.md](docs/MESH_LOADER.md)。
 
 ### 2.3 高倍镜：PIP 镜内画中画（picture-in-picture）
 
@@ -124,8 +128,8 @@ Cloth Config；未装时该入口给下载提示；两处改的是同一份配�
   删除更方便）；或手动解压（gunpack zip 没有额外层级，解压出来的内容直接放）。
 - **旧枪包目录升级？** 旧 `tacz/` 会被自动备份到 `tacz_backup/`，之后可用
   `/tacz convert` 把内容迁移到新布局。
-- **联机枪包版本约束**：枪包用 `supported_mod_versions`（SemVer）声明支持的 Mod
-  版本区间；联机服务端对两端校验，不匹配**不允许开火**。
+- **枪包版本约束**：新布局通过 `gunpack.meta.json` 的 `dependencies` 声明依赖；
+  旧 `pack.json` 的 `VersionChecker` 当前没有调用方，不应依赖它阻止不匹配的枪包。
 - **联机同步**：两端需装同一枪包（或重载后同步），`/tacz reload` 重载枪包；
   游戏内 `F3+T` 可强制即时重载。
 - **mesh 枪包**：`"model_type": "mesh"` + `geo.json` 的 `poly_mesh`，见
@@ -135,8 +139,8 @@ Cloth Config；未装时该入口给下载提示；两处改的是同一份配�
 ## 5. 可选 Mod
 
 Cloth Config、PAL、JEI、REI、SSR、Iris、Carry On 等。REI（26.3.823 + Architectury
-22.0.3）与 Shoulder Surfing Reloaded（26.3-5.2.0+neoforge）已于 2026-09-30 随上游
-26.3 构件发布**恢复参编**（同步姊妹仓，实机待验）。**仍为「禁用」而非「修复」**：
+22.0.3）与 Shoulder Surfing Reloaded（26.3-5.2.0+neoforge）源码已恢复参编；
+REI 钉选构件是否可解析与本候选的实际兼容性均待验证。**仍为「禁用」而非「修复」**：
 Controllable（上游暂无 26.3 构件，门面保留）；First-person Model /
 Not Enough Animations 同样无 26.3 文件，兼容桥保持 dormant。逐项坐标与核验状态：
 [COMPATIBILITY.md](COMPATIBILITY.md)。
@@ -154,18 +158,14 @@ Not Enough Animations 同样无 26.3 文件，兼容桥保持 dormant。逐项�
 
 ## 7. 枪包版本约束
 
-Mod 的 id 是 `tacz`，当前版本号形如 `1.1.8+neoforge.26.3.R1-hotfix3`。
+Mod 的 id 是 `tacz`，当前版本为 `1.2.0+neoforge.26.3.R1`。
 
-- **`1.1.8` 是 Mod 自身的版本**，不代表 Minecraft 版本。它是 Mod 自己的 SemVer
-  版本号，延续原版 TaCZ 系列的版本线。
-- **`+neoforge.26.3.R1-hotfix3` 是 build metadata** —— `+` 是 SemVer 标准的
-  build-metadata 分隔符，标识加载器（`neoforge`）、Minecraft 版本（`26.3`）与
-  发布标签（`R1-hotfix3`）。**SemVer build metadata 不参与版本排序**：`>=1.1.8` 与
-  `>=1.1.8+neoforge.26.3.R1-hotfix3` 等价，比较时忽略 `+` 之后的部分。
-  热修标签沿用既有格式：`R<n>` → `R<n>-hotfix` → `R<n>-hotfix2` → …，小写、
-  序号直接接在 `hotfix` 后面，中间不放 `.` / `-` / `_`。
-- 因此枪包声明 `supported_mod_versions: ">=1.1.8"` 即可匹配本 Mod 任意
-  `1.1.8+...` 构建。
+- **`1.2.0`** 是 Mod 自身的 SemVer 版本；`+neoforge.26.3.R1` 是加载器、
+  游戏版本和标签的 build metadata，不参与版本排序。因此 `>=1.1.8` 和
+  `>=1.2.0` 都匹配此版本；`1.2.0-neoforge...` 是 pre-release，排序规则不同。
+- `gunpack.meta.json` 的 `dependencies` 支持版本谓词；Minecraft 条目不匹配时只告警
+  并尝试基础包与匹配 overlay。第三方枪包及联机行为须按
+  [枪包指南](docs/GUNPACKS.md) 单独验收。
 
 ## 8. 文档
 
@@ -173,7 +173,7 @@ Mod 的 id 是 `tacz`，当前版本号形如 `1.1.8+neoforge.26.3.R1-hotfix3`�
 |---|---|
 | [COMPATIBILITY.md](COMPATIBILITY.md) | 可选 Mod 与图形后端的逐项状态 |
 | [LICENSES.md](LICENSES.md) | 代码、资源与依赖许可（含 TML 来源） |
-| [CHANGELOG.md](CHANGELOG.md) | 版本变更（26.3 线 R1-hotfix3 为当前未发布候选；26.2 线至 R3-hotfix 已发布） |
+| [CHANGELOG.md](CHANGELOG.md) | 版本变更（26.3 线 1.2.0 R1 为当前未发布候选；26.2 线至 R3-hotfix 已发布） |
 | [docs/README.md](docs/README.md) | 完整文档索引（用户 / 开发 / 子系统 / 档案） |
 | [docs/MESH_LOADER.md](docs/MESH_LOADER.md) | TML：机制、配置表、枪包用法、验证清单 |
 | [docs/GUNPACKS.md](docs/GUNPACKS.md) | 枪包双端安装、重载、版本谓词 |
@@ -189,7 +189,8 @@ Mod 的 id 是 `tacz`，当前版本号形如 `1.1.8+neoforge.26.3.R1-hotfix3`�
 - **端口与上游代码**：GPL-3.0。**发布二进制必须随附对应源码**（GPL-3.0 义务）。
 - **默认枪包（原版枪模资源：模型 / 贴图 / 音效）**：CC BY-NC-ND 4.0（**非商业**、
   禁止演绎）—— 随 jar 分发，因此本 Mod jar 整体按非商业再分发处理（与原版 TaCZ
-  同一约束）。
+  同一约束）。默认包元数据也标注该许可；本候选四份改动 Lua 的许可范围和分发授权
+  尚须人工核验。
 - **内置 LRTactical**：仅代码，GPL-3.0
   （[LesRaisins-Studios/LesRaisins-Tactical-Equipements](https://github.com/LesRaisins-Studios/LesRaisins-Tactical-Equipements)）；
   原作美术不打包（ARR）。

@@ -1,0 +1,1 @@
+package com.tacz.guns.api.item; import net.minecraft.world.item.ItemStack; import com.tacz.guns.api.item.attachment.AttachmentType; public interface IGun {void installAttachment(ItemStack gun,ItemStack part); void unloadAttachment(ItemStack gun,AttachmentType type); ItemStack getAttachment(ItemStack gun,AttachmentType type);}

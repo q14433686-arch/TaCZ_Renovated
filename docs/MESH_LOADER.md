@@ -1,3 +1,6 @@
+> **当前候选提示**：本文含 26.2 历史机制和实测记录，不代表 26.3 1.2.0 候选通过；
+> 当前 GPU/Iris/PIP 矩阵待重新验收，见 [PORTING_STATUS.md](PORTING_STATUS.md)。
+
 # 内置 TacZ Mesh Loader [TML] —— 安全子集（第 0 步）+ GPU 静态烘焙（第 1/2 步）
 
 > **本仓移植说明**（NeoForge 26.2 / `TaCZ_Renovated`）：本文随姊妹分支

@@ -32,6 +32,7 @@ import static com.tacz.guns.client.model.GunModelConstant.*;
 public class BedrockGunModel extends BedrockAnimatedModel {
     protected final EnumMap<AttachmentType, List<BedrockPart>> refitAttachmentViewPath = Maps.newEnumMap(AttachmentType.class);
     private final EnumMap<AttachmentType, ItemStack> currentAttachmentItem = Maps.newEnumMap(AttachmentType.class);
+    private @Nullable ImpactMarkerRender impactMarker;
     private final Set<String> adapterToRender = Sets.newHashSet();
     private final ArrayList<ShellRender> shellRenderList = new ArrayList<>();
 
@@ -241,6 +242,7 @@ public class BedrockGunModel extends BedrockAnimatedModel {
      * 添加枪械自定义的文本显示
      */
     public void setTextShowList(Map<String, TextShow> textShowList) {
+        impactMarker = ImpactMarkerRender.of(getPath(modelMap.get(ImpactMarkerRender.NODE)), textShowList);
         textShowList.forEach((name, textShow) -> this.setFunctionalRenderer(name, bedrockPart -> new TextShowRender(this, textShow, currentGunItem)));
     }
 
@@ -252,6 +254,7 @@ public class BedrockGunModel extends BedrockAnimatedModel {
         }
         currentGunItem = gunItem;
         currentExtendMagLevel = 0;
+        renderMount = false;
         adapterToRender.clear();
         // 更新配件物品的缓存，以供渲染使用
         for (AttachmentType type : AttachmentType.values()) {
@@ -329,11 +332,17 @@ public class BedrockGunModel extends BedrockAnimatedModel {
                     transformType, collector, light, overlay);
         }
 
-        RenderType bodyType = gunTexture == null
-                ? renderType
-                : ScopeBodyRenderTypes.clipForViewmodel(renderType, gunTexture,
-                        transformType != null && transformType.firstPerson());
-        super.submit(poseStack, transformType, collector, bodyType, light, overlay);
+        // 【镜内裁切 · 枪身】这一步必须排在瞄具提交之后：是否裁剪取决于
+        // 「本帧有没有目镜几何登记进掩码清单」，而登记发生在上面瞄具提交的内部。
+        // （调用方 wrapper 在调本方法之前就组好了 renderType，那时清单还是空的，
+        //  所以裁剪判断只能在这里做，不能上提到 wrapper。）
+        super.submit(poseStack, transformType, collector,
+                com.tacz.guns.client.render.scope.ScopeBodyRenderTypes.clipForViewmodel(
+                        renderType, gunTexture, transformType != null && transformType.firstPerson()),
+                light, overlay);
+        com.tacz.guns.client.particle.AnimationParticleDispatcher.submit(gunItem, this, poseStack, transformType, collector, light);
+        if (impactMarker != null && transformType != null && transformType.firstPerson())
+            impactMarker.submit(gunItem, poseStack, collector, false, overlay);
     }
 
 

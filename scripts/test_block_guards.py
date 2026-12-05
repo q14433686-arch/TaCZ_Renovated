@@ -33,6 +33,7 @@ COPY_PATHS = (
     Path("src/main/java/com/tacz/guns/inventory"),
     Path("src/main/java/com/tacz/guns/compat/jei"),
     Path("src/main/java/com/tacz/guns/compat/rei"),
+    Path("src/main/java/com/tacz/guns/compat/recipeviewer"),
     Path("src/main/resources/data/tacz/loot_table/blocks"),
 )
 
@@ -81,6 +82,14 @@ class BlockGuardMutationTests(unittest.TestCase):
         self.assertIn(needle, text)
         path.write_text(text.replace(needle, "", 1), encoding="utf-8")
         self.assert_guard_rejects(check_block_entities, "StatueBlockEntity: saveAdditional must call the NeoForge parent")
+
+    def test_rack_rotation_nbt_byte_array_is_required(self) -> None:
+        path = self.root / "src/main/java/com/tacz/guns/block/entity/DisplayRackBlockEntity.java"
+        text = path.read_text(encoding="utf-8")
+        needle = 'data.store("Rotations", Codec.BYTE_BUFFER, ByteBuffer.wrap(rotations.clone()))'
+        self.assertIn(needle, text)
+        path.write_text(text.replace(needle, 'data.store("Rotations", Codec.list(Codec.INT), java.util.List.of())', 1), encoding="utf-8")
+        self.assert_guard_rejects(check_block_entities, "rotations must round-trip as a bounded NBT byte array")
 
     def test_legacy_owner_uuid_array_migration_is_required(self) -> None:
         path = self.root / "src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java"
@@ -154,6 +163,33 @@ class BlockGuardMutationTests(unittest.TestCase):
         self.assertIn(needle, text)
         path.write_text(text.replace(needle, "if (pojo == null || pojo.getResult() == null) {", 1), encoding="utf-8")
         self.assert_guard_rejects(check_workbench_recipes, "inventory/GunSmithTableMenu.java must guard each recipe construction")
+
+    def test_selected_workbench_recipe_must_be_validated(self) -> None:
+        path = self.root / "src/main/java/com/tacz/guns/client/gui/GunSmithTableScreen.java"
+        text = path.read_text(encoding="utf-8")
+        needle = "if (TableRecipe.validationError(pojo) == null) {"
+        self.assertIn(needle, text)
+        path.write_text(text.replace(needle, "if (pojo != null && pojo.getResult() != null) {", 1), encoding="utf-8")
+        self.assert_guard_rejects(check_workbench_recipes, "client/gui/GunSmithTableScreen.java must guard each recipe construction")
+
+    def test_shared_viewer_recipe_must_be_validated(self) -> None:
+        path = self.root / "src/main/java/com/tacz/guns/compat/recipeviewer/ClientWorkbenchRecipes.java"
+        text = path.read_text(encoding="utf-8")
+        needle = "if (TableRecipe.validationError(entry.getValue()) != null) continue;"
+        self.assertIn(needle, text)
+        path.write_text(text.replace(needle, "if (entry.getValue() == null) continue;", 1), encoding="utf-8")
+        self.assert_guard_rejects(check_workbench_recipes, "compat/recipeviewer/ClientWorkbenchRecipes.java must guard each recipe construction")
+
+    def test_recipe_viewers_must_use_shared_validated_path(self) -> None:
+        for viewer in ("jei/GunModPlugin.java", "rei/REIClientPlugin.java"):
+            with self.subTest(viewer=viewer):
+                path = self.root / "src/main/java/com/tacz/guns/compat" / viewer
+                text = path.read_text(encoding="utf-8")
+                needle = "ClientWorkbenchRecipes.byTable()"
+                self.assertIn(needle, text)
+                path.write_text(text.replace(needle, "ClientWorkbenchRecipes.bypass()"), encoding="utf-8")
+                self.assert_guard_rejects(check_workbench_recipes, f"compat/{viewer} must use the validated")
+                path.write_text(text, encoding="utf-8")
 
     def test_carryon_redirection_must_not_precede_range_check(self) -> None:
         path = self.root / "src/main/java/com/tacz/guns/mixin/carryon/CarryOnPickupHandlerMixin.java"

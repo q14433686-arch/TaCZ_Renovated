@@ -4,7 +4,10 @@ import com.tacz.guns.GunMod;
 import com.tacz.guns.api.item.IAttachment;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.attachment.AttachmentType;
+import com.tacz.guns.advancement.GunRefitTrigger;
 import com.tacz.guns.network.NetworkHandler;
+import com.tacz.guns.util.GunAttachmentChange;
+import com.tacz.guns.util.VirtualOemAttachment;
 import com.tacz.guns.resource.modifier.AttachmentPropertyManager;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -49,39 +52,49 @@ public class ClientMessageRefitGun implements CustomPacketPayload {
                 return;
             }
             Inventory inventory = player.getInventory();
-            if (!validSlot(inventory, message.attachmentSlotIndex)
-                    || !validSlot(inventory, message.gunSlotIndex)) {
+            // 1.2.0：枪槽必须是当前手持槽；配件槽必须在背包范围内。
+            if (message.gunSlotIndex != inventory.getSelectedSlot()
+                    || message.attachmentSlotIndex == message.gunSlotIndex
+                    || message.attachmentSlotIndex < 0 || message.attachmentSlotIndex >= inventory.getContainerSize()) {
                 return;
             }
-
             ItemStack attachmentItem = inventory.getItem(message.attachmentSlotIndex);
             ItemStack gunItem = inventory.getItem(message.gunSlotIndex);
-            IGun gun = IGun.getIGunOrNull(gunItem);
-            IAttachment attachment = IAttachment.getIAttachmentOrNull(attachmentItem);
-            if (gun == null || attachment == null || gun.hasAttachmentLock(gunItem)
-                    || !gun.allowAttachment(gunItem, attachmentItem)) {
+            IGun iGun = IGun.getIGunOrNull(gunItem);
+            if (iGun == null || iGun.hasAttachmentLock(gunItem) || !iGun.allowAttachment(gunItem, attachmentItem)) {
                 return;
             }
-
-            // The server derives the slot type from the actual item; never trust the client
-            // supplied enum when deciding which attachment slot to replace.
-            AttachmentType realType = attachment.getType(attachmentItem);
-            ItemStack oldAttachment = gun.getAttachment(gunItem, realType);
-            gun.installAttachment(gunItem, attachmentItem);
-            AttachmentPropertyManager.postChangeEvent(player, gunItem);
-            inventory.setItem(message.attachmentSlotIndex, oldAttachment);
-            if (realType == AttachmentType.EXTENDED_MAG) {
-                gun.dropAllAmmo(player, gunItem);
+            // 使用配件物品自身的真实类型，而非客户端传入的 attachmentType
+            IAttachment iAttachment = IAttachment.getIAttachmentOrNull(attachmentItem);
+            if (iAttachment == null) {
+                return;
             }
+            AttachmentType realType = iAttachment.getType(attachmentItem);
+            if (realType != message.attachmentType || !iGun.allowAttachmentType(gunItem, realType)) {
+                return;
+            }
+            ItemStack oldAttachmentItem = iGun.getAttachment(gunItem, realType).copy();
+            var before = gunItem.copy();
+            var partBefore = attachmentItem.copy();
+            if (partBefore.getCount() > partBefore.getMaxStackSize()
+                    || (!oldAttachmentItem.isEmpty() && oldAttachmentItem.getCount() > oldAttachmentItem.getMaxStackSize())) return;
+            // Stage on a copy: a rejecting or partially-writing custom IGun cannot mutate the live gun.
+            var candidate = GunAttachmentChange.stageInstall(iGun, gunItem, partBefore, realType);
+            if (candidate == null || !ItemStack.matches(gunItem, before)
+                    || !ItemStack.matches(partBefore, inventory.getItem(message.attachmentSlotIndex))) return;
+            // The source slot becomes the return slot, so both complete stacks transfer together.
+            GunAttachmentChange.apply(gunItem, candidate);
+            inventory.setItem(message.attachmentSlotIndex, VirtualOemAttachment.isMarked(oldAttachmentItem) ? ItemStack.EMPTY : oldAttachmentItem);
+            // 如果卸载的是扩容弹匣，吐出所有子弹
+            if (realType == AttachmentType.EXTENDED_MAG) {
+                iGun.dropAllAmmo(player, gunItem);
+            }
+            AttachmentPropertyManager.postChangeEvent(player, gunItem);
+            GunRefitTrigger.INSTANCE.trigger(player, before, gunItem);
             player.inventoryMenu.broadcastChanges();
             NetworkHandler.sendToClientPlayer(ServerMessageRefreshRefitScreen.INSTANCE, player);
             GunMod.LOGGER.debug("WP③ C2S refit gunSlot={} attachmentSlot={} type={}",
                     message.gunSlotIndex, message.attachmentSlotIndex, realType);
         });
     }
-
-    private static boolean validSlot(Inventory inventory, int slot) {
-        return slot >= 0 && slot < inventory.getContainerSize();
-    }
-
 }

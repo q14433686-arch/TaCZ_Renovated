@@ -1,5 +1,7 @@
 package com.tacz.guns.network;
 
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.network.message.*;
 import com.tacz.guns.network.message.event.*;
@@ -16,6 +18,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.configuration.ICustomConfigurationTask;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.network.event.RegisterConfigurationTasksEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.HandlerThread;
@@ -30,6 +33,10 @@ public class NetworkHandler {
     @SubscribeEvent
     public static void register(final RegisterPayloadHandlersEvent event) {
         final PayloadRegistrar registrar = event.registrar(VERSION);
+        // 1.2.0 新增载荷：独立版本 + optional —— 对端（1.1.8 客户端/服务端）没有这些通道时连接仍可建立，
+        // 发送前用 ServerGamePacketListenerImpl#hasChannel / ICommonPacketListener#hasChannel 探测
+        // （等价姊妹线 Fabric 的 canSend 协商）。既有载荷线格式未变，保持 VERSION=1.0.5。
+        final PayloadRegistrar v120 = registrar.versioned("1.2.0").optional();
         registrar.playToServer(ClientMessagePlayerShoot.TYPE, ClientMessagePlayerShoot.STREAM_CODEC, ClientMessagePlayerShoot::handle);
         registrar.playToServer(ClientMessagePlayerReloadGun.TYPE, ClientMessagePlayerReloadGun.STREAM_CODEC, ClientMessagePlayerReloadGun::handle);
         registrar.playToServer(ClientMessagePlayerCancelReload.TYPE, ClientMessagePlayerCancelReload.STREAM_CODEC, ClientMessagePlayerCancelReload::handle);
@@ -53,6 +60,16 @@ public class NetworkHandler {
         registrar.playToClient(ServerMessageSyncGunPack.TYPE, ServerMessageSyncGunPack.STREAM_CODEC, ServerMessageSyncGunPack::handle);
         registrar.playToServer(ClientMessagePlayerMelee.TYPE, ClientMessagePlayerMelee.STREAM_CODEC, ClientMessagePlayerMelee::handle);
 
+        // ---- 1.2.0 新增的 S2C ----
+        v120.playToClient(AnimationParticleMessages.Delivery.TYPE, AnimationParticleMessages.Delivery.CODEC, AnimationParticleMessages::handleDelivery);
+        v120.playToClient(ServerMessagePackWarnings.TYPE, ServerMessagePackWarnings.CODEC, ServerMessagePackWarnings::handle);
+        v120.playToClient(ServerMessageBulletHitBlock.TYPE, ServerMessageBulletHitBlock.STREAM_CODEC, ServerMessageBulletHitBlock::handle);
+        v120.playToClient(ServerMessageBulletHitBlock.Incendiary.TYPE, ServerMessageBulletHitBlock.Incendiary.CODEC, ServerMessageBulletHitBlock::handleIncendiary);
+        v120.playToClient(ServerMessageSyncGunPackPart.TYPE, ServerMessageSyncGunPackPart.CODEC, ServerMessageSyncGunPackPart::handle);
+        v120.playToClient(ServerMessageSyncGunPackPart.Extended.TYPE, ServerMessageSyncGunPackPart.Extended.CODEC, ServerMessageSyncGunPackPart::handleExtended);
+        v120.playToClient(ServerMessageGunActionPost.TYPE, ServerMessageGunActionPost.CODEC, ServerMessageGunActionPost::handle);
+        v120.playToClient(ServerMessageAmmoStorageContents.TYPE, ServerMessageAmmoStorageContents.STREAM_CODEC, ServerMessageAmmoStorageContents::handle);
+        v120.playToClient(ServerMessageGunUnload.TYPE, ServerMessageGunUnload.STREAM_CODEC, ServerMessageGunUnload::handle);
         registrar.playToClient(ServerMessageGunDraw.TYPE, ServerMessageGunDraw.STREAM_CODEC, ServerMessageGunDraw::handle);
         registrar.playToClient(ServerMessageGunFire.TYPE, ServerMessageGunFire.STREAM_CODEC, ServerMessageGunFire::handle);
         registrar.playToClient(ServerMessageGunFireSelect.TYPE, ServerMessageGunFireSelect.STREAM_CODEC, ServerMessageGunFireSelect::handle);
@@ -63,11 +80,38 @@ public class NetworkHandler {
         registrar.playToServer(ClientMessageSyncBaseTimestamp.TYPE, ClientMessageSyncBaseTimestamp.STREAM_CODEC, ClientMessageSyncBaseTimestamp::handle);
 
         registrar.playToServer(ClientMessageLaserColor.TYPE, ClientMessageLaserColor.STREAM_CODEC, ClientMessageLaserColor::handle);
+        // ---- 1.2.0 新增/变更的 C2S ----
+        v120.playToServer(AnimationParticleMessages.Request.TYPE, AnimationParticleMessages.Request.CODEC, AnimationParticleMessages::handleRequest);
+        v120.playToServer(ClientMessageAmmoStorageClick.TYPE, ClientMessageAmmoStorageClick.STREAM_CODEC, ClientMessageAmmoStorageClick::handle);
+        v120.playToServer(ClientMessageAmmoStorageInteract.TYPE, ClientMessageAmmoStorageInteract.STREAM_CODEC, ClientMessageAmmoStorageInteract::handle);
+        v120.playToServer(ClientMessagePlayerUnloadGun.TYPE, ClientMessagePlayerUnloadGun.STREAM_CODEC, ClientMessagePlayerUnloadGun::handle);
+        v120.playToServer(ClientMessageSelectRefitOption.TYPE, ClientMessageSelectRefitOption.CODEC, ClientMessageSelectRefitOption::handle);
+        v120.playToServer(ClientMessageInstallVirtualAttachment.TYPE, ClientMessageInstallVirtualAttachment.CODEC, ClientMessageInstallVirtualAttachment::handle);
 
         final PayloadRegistrar handshakeRegistrar = event.registrar(VERSION).executesOn(HandlerThread.NETWORK);
         handshakeRegistrar.configurationToServer(Acknowledge.TYPE, Acknowledge.STREAM_CODEC, Acknowledge::handle);
         handshakeRegistrar.configurationToClient(ServerMessageSyncedEntityDataMapping.TYPE, ServerMessageSyncedEntityDataMapping.STREAM_CODEC, ServerMessageSyncedEntityDataMapping::handle);
         GunMod.LOGGER.info("WP③ payloads registered (play + configuration), version={}", VERSION);
+    }
+
+    /**
+     * 1.2.0：玩家进服时，把「服务端枪包里需要转换的包名」推给客户端（姊妹线
+     * {@code ServerPlayConnectionEvents.JOIN} 的等价物；本线改用游戏总线的
+     * {@link PlayerEvent.PlayerLoggedInEvent}，由 {@code GunMod} 注册）。
+     *
+     * <p>只在列表非空、且对端确实声明了 {@code tacz:pack_warnings} 通道（1.2.0 可选载荷）
+     * 时才发送 —— 1.1.8 客户端没有这个通道，不能给它发未注册的载荷。</p>
+     */
+    @SubscribeEvent
+    public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        java.util.List<String> names = com.tacz.guns.resource.GunPackLoader.INSTANCE
+                .getPacksNeedingConversion(net.minecraft.server.packs.PackType.SERVER_DATA);
+        if (!names.isEmpty() && player.connection.hasChannel(ServerMessagePackWarnings.TYPE)) {
+            PacketDistributor.sendToPlayer(player, new ServerMessagePackWarnings(names));
+        }
     }
 
     @SubscribeEvent

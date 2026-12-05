@@ -1,7 +1,7 @@
-# 26.2 开发指南
+# 26.3 开发指南
 
-目标：Minecraft 26.2 + NeoForge 26.2.0.64 + Java 25。当前版本：
-`1.1.8+neoforge.26.2.R2`。
+目标：Minecraft 26.3 + NeoForge 26.3.0.51-beta + Java 25。当前版本：
+`1.2.0+neoforge.26.3.R1`（未发布；编译与实机验收待完成）。
 
 ## 1. 工具链
 
@@ -34,9 +34,9 @@ earlyWindowControl=false
 
 ## 3. 代码权威
 
-1. Minecraft 26.2 未混淆 classfile/source。
-2. NeoForge 26.2 primer 与官方 sources。
-3. `TaCZ_Refabricated_Unofficial` `26.2(main)`：只取游戏语义，不复制 Fabric API 表面。
+1. Minecraft 26.3 未混淆 classfile/source。
+2. NeoForge 26.3 primer 与官方 sources。
+3. `TaCZ_Refabricated_Unofficial` `26.3`：只取游戏语义，不复制 Fabric API 表面。
 4. 本仓 26.1.2 R1 尖端 `6020a5cf1dd02c356f797557f6323b0d430b75e1`：
    NeoForge 加载器习语、多人和 LR 稳定基线。
 5. MUKSC/TACZ-1.21.1：必要时只参考加载器习语，渲染禁止复制。
@@ -92,7 +92,7 @@ Iris fragment program 注入掩码分支；`ALL` 是 sampler-unit 安全路径�
 `mod_version` 使用：
 
 ```properties
-mod_version=1.1.8+neoforge.26.2.R2
+mod_version=1.2.0+neoforge.26.3.R1
 ```
 
 `+` 是 build metadata；禁止改成 `-neoforge`。改版本后必须运行：

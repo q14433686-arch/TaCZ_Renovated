@@ -1,5 +1,6 @@
 package com.tacz.guns.network.message;
 
+import com.tacz.guns.util.time.GunTime;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.entity.shooter.ShooterDataHolder;
@@ -9,8 +10,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
-import org.apache.logging.log4j.Marker;
-import org.apache.logging.log4j.MarkerManager;
+import org.slf4j.Marker;
+import org.slf4j.MarkerFactory;
 import org.jetbrains.annotations.NotNull;
 
 public class ClientMessageSyncBaseTimestamp implements CustomPacketPayload {
@@ -27,15 +28,17 @@ public class ClientMessageSyncBaseTimestamp implements CustomPacketPayload {
         return TYPE;
     }
 
-    private static final Marker MARKER = MarkerManager.getMarker("SYNC_BASE_TIMESTAMP");
+    private static final Marker MARKER = MarkerFactory.getMarker("SYNC_BASE_TIMESTAMP");
 
     public static void handle(ClientMessageSyncBaseTimestamp message, IPayloadContext context) {
-        long timestamp = System.currentTimeMillis();
+        // 1.2.0：与 ShooterDataHolder / LivingEntityShoot 同源的 GunTime 时钟（暂停感知），
+        // 不再用墙上时钟（会与 GunTime.nowMillis() - baseTimestamp 的比较基准不一致）。
+        long timestamp = GunTime.nowMillis();
         context.enqueueWork(() -> {
             ServerPlayer entity = (ServerPlayer) context.player();
             ShooterDataHolder dataHolder = IGunOperator.fromLivingEntity(entity).getDataHolder();
             dataHolder.baseTimestamp = timestamp;
-            GunMod.LOGGER.debug("Update server base timestamp: {}", dataHolder.baseTimestamp);
+            GunMod.LOGGER.debug(MARKER, "Update server base timestamp: {}", dataHolder.baseTimestamp);
         });
     }
 }
