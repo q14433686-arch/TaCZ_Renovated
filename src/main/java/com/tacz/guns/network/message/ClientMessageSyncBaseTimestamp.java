@@ -31,8 +31,8 @@ public class ClientMessageSyncBaseTimestamp implements CustomPacketPayload {
     private static final Marker MARKER = MarkerFactory.getMarker("SYNC_BASE_TIMESTAMP");
 
     public static void handle(ClientMessageSyncBaseTimestamp message, IPayloadContext context) {
-        // 1.2.0：与 ShooterDataHolder / LivingEntityShoot 同源的 GunTime 时钟（暂停感知），
-        // 不再用墙上时钟（会与 GunTime.nowMillis() - baseTimestamp 的比较基准不一致）。
+        // Server elapsed clock, shared with ShooterDataHolder / LivingEntityShoot.
+        // Its origin need not equal the client wall clock: only durations cross the wire.
         long timestamp = GunTime.nowMillis();
         context.enqueueWork(() -> {
             ServerPlayer entity = (ServerPlayer) context.player();

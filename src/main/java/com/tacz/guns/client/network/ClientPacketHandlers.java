@@ -435,7 +435,7 @@ public final class ClientPacketHandlers {
     }
 
     public static void onSyncBaseTimestamp(ServerMessageSyncBaseTimestamp message) {
-        // 1.2.0：客户端基准时间戳与 clientShootTimestamp 同用 GunTime（姊妹线 updateBaseTimestamp）。
+        // The wire duration uses wall time for old peers, not the pause-aware visual clock.
         LocalPlayerDataHolder.clientBaseTimestamp = System.currentTimeMillis();
         // Notify the server to update its baseTimestamp too, preventing unbounded
         // timestamp drift between client and server that makes every shoot fail the

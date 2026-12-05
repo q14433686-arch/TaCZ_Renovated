@@ -22,6 +22,8 @@
   - artifact `TaCZ-Renovated-26.2-4bdfdde0c43424170286758e8af2800e00531d71`，ID `15933806518`（14 天）；诊断 ID `15933895720`。CDN 无法下载，没有本地二次复核。
   - 审计确认 8 个 mixin 配置 / 61 项编译 mixin、4185 个默认包文件逐字节、5 份许可文本/声明及 MAE/LuaJ/math3 三个嵌套库；不证明 mixin 启动、运行 ABI 或许可结论。
   - 后续工作树补 OEM 旧通道客户端回退及捕获掉落实体验证；以上成绩仅属于 `4bdfdde`。
+- `71e1845`：compile-check `47521712927`、consistency `47521712951` 成功；build `47521713007` 的完整构建/正式 133 项/JAR 审计再次成功。
+  isolated 已通过 core 131、YSM 9、生产 API 9、Molang 11（共 160 项），5 个 XFAIL 单列；最后 light 组因 26.2 `PoseStack.mulPose` fixture 签名缺失而编译失败，workflow 仍失败。下一提交修正替身并新增正式 dynamics reset/pause/finite 三项测试。
 - 本地再次执行三个 strict block/workbench 静态检查及 CI logging 7 tests；沙箱依然无 JDK，所有 Java 执行来自目标 CI。
 
 ## 首批历史本地执行（不是当前全量树的测试总数）

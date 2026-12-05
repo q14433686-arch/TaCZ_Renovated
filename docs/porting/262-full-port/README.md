@@ -66,7 +66,7 @@ python3 scripts/audit_port_sources.py \
 | 瞄具 | 保留 mask/PIP；最终镜框/文字/准星覆盖、镜片热像、着色器、Iris/Voxy 兼容 | 26.2 阶段自己开 pass：热像用私有目标覆盖并 try/finally 恢复；GL/Iris/Vulkan 都未实测 |
 | 平台 | PoseStack、input、配置、pack supplier、配方 codec、sound resolve、实体伤害间隔、方块 codec 等已按编译证据改造 | 当前 SHA 的完整 clean build 和正式 JUnit 必须单独取得回执 |
 | 可选 Mod | Controllable 保持启用，JEI 适配旧 transfer 入口，REI/SSR/PAL/LR 等保留条件加载 | 有/无依赖启动与第三方组合仍 OPEN |
-| 本线独有语义 | 恢复原通道与版本、名称编码有界 codec、listener 身份保护、提早 teardown、独立 client clock、全材料分配、旧 OEM builder ABI、OEM 正式测试 | 新增正式回归用例不等于已执行，目标专服/重入仍 OPEN |
+| 本线独有语义 | 恢复原通道与版本、名称编码有界 codec、listener 身份保护、提早 teardown、独立 client clock、全材料分配、旧 OEM builder ABI、OEM 正式测试 | 材料/OEM/codec/client session 正式回归已在 `4bdfdde` 执行；目标专服/重入仍 OPEN |
 
 26.3 独有 OIT 后端不能照搬：26.2 用正常排序混合材质，保留半透明几何的提交和绘制；
 不使用空实现、不排除生产源文件、不跳过测试来制造编译通过。
@@ -99,7 +99,7 @@ namespace、旧配方映射、同名优先、文件不改、callback 异常场�
 
 - 26.3 交接单留下的热像、粒子/locator、PIP 先消费节点、世界光照条件恢复等风险不是已修复项；
   仅靠属于旧纪元的机制也不能自动恢复行为，按本线机制重新设计、另立证据。
-- 26.3 的五个弹源合成 XFAIL 是设计后续目标测试的参考，尚不能声称在 26.2 已复现或解决。
+- 26.3 的五个弹源合成 XFAIL 是设计后续目标测试的参考，已在 26.2 隔离套件复现但没有解决，不代表真实 provider 集成验证。
 - 四份换弹 Lua 已随完整供体进入树；其修改/再分发权利仍 OPEN，禁止据此宣称合规或发布。完整功能目标不解除 CC BY-NC-ND / ARR 等许可审查。
 - 本地没有 `java`/`javac`，网络不能访问 NeoForge Maven。Python 测试、静态扫描和正式
   Java 测试分开报告，不用“预计全绿”替代执行。首批历史提交的目标远端 clean build 与 JUnit 13/13
