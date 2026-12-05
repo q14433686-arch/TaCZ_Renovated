@@ -1,4 +1,4 @@
-commit: c8913cd2945aabe321b3bca977553e92f756f5fc
+commit: 9e2a6b8c4413dae4d3788705598501c52aa56b76
 Downloading https://services.gradle.org/distributions/gradle-9.2.1-bin.zip
 ............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%.............100%
 
@@ -29,15 +29,6 @@ Creating Minecraft artifacts without recompilation.
 Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.52s
-[1m*** Started working on [4mdownloadJson[0m[0m
-  ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
-  ↓ https://piston-meta.mojang.com/v1/packages/014ad484f47f238930708435310d64482631a969/26.2.json
- [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.28s
-[1m*** Started working on [4mdownloadServer[0m[0m
-[1m*** Started working on [4mdownloadClient[0m[0m
-  ↓ https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar
-  ↓ https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar
 
 > Task :processResources
 
@@ -98,168 +89,85 @@ Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
 5000/5059 downloads
 Downloaded 5059 files with a total size of 462 MiB
 
-> Task :prepareNeoForgeTestFiles
-
 > Task :createMinecraftArtifacts
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.77s
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.84s
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.74s
+[1m*** Started working on [4mdownloadJson[0m[0m
+  ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
+  ↓ https://piston-meta.mojang.com/v1/packages/014ad484f47f238930708435310d64482631a969/26.2.json
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.13s
+[1m*** Started working on [4mdownloadClient[0m[0m
+[1m*** Started working on [4mdownloadServer[0m[0m
+  ↓ https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar
+  ↓ https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.83s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.90s
 [1m*** Started working on [4mpreProcessJar[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.16:fatjar
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 3.37s
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 4.19s
 [1m*** Started working on [4mbinaryPatch[0m[0m
   [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.29s
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 4.28s
 [1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
- [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.60s
+
+> Task :prepareNeoForgeTestFiles
+
+> Task :createMinecraftArtifacts
+ [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 3.48s
 [1m*** Started working on [4mapplyDevTransforms[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.57s
-Total runtime: 14.41s
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 3.40s
+Total runtime: 18.54s
 
 
 > Task :compileJava
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/block/RackPreviewCollector.java:9: error: cannot find symbol
-import net.minecraft.client.renderer.texture.UvMapping;
-                                            ^
-  symbol:   class UvMapping
-  location: package net.minecraft.client.renderer.texture
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/block/RackPreviewCollector.java:10: error: cannot find symbol
-import net.minecraft.client.resources.model.geometry.ItemQuads;
-                                                    ^
-  symbol:   class ItemQuads
-  location: package net.minecraft.client.resources.model.geometry
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/block/RackPreviewCollector.java:31: error: cannot find symbol
-                                     int[] tints, ItemQuads quads, ItemStackRenderState.FoilType foil) {
-                                                  ^
-  symbol:   class ItemQuads
-  location: class RackPreviewCollector
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/block/RackPreviewCollector.java:46: error: cannot find symbol
-                                      int color, UvMapping mapping, int outline) {
-                                                 ^
-  symbol:   class UvMapping
-  location: class RackPreviewCollector
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/GunAttachmentChange.java:110: error: cannot find symbol
-        var entity = player.createItemStackToDrop(stack, false, false);
-                           ^
-  symbol:   method createItemStackToDrop(ItemStack,boolean,boolean)
-  location: variable player of type ServerPlayer
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/convert/UniversalPackConverter.java:384: error: cannot find symbol
-            ConversionValidation.validate(Recipe.DIRECT_CODEC, items.ops(), ConversionValidation.recipeCopy(recipe, plan), plan, "$");
-                                                ^
-  symbol:   variable DIRECT_CODEC
-  location: interface Recipe
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/advancement/GunRefitTrigger.java:28: error: package net.minecraft.advancements.predicates.EntityPredicate does not exist
-                net.minecraft.advancements.predicates.EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(TriggerInstance::player)).apply(instance, TriggerInstance::new));
-                                                                     ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/advancement/TargetHitTrigger.java:28: error: package net.minecraft.advancements.predicates.EntityPredicate does not exist
-                net.minecraft.advancements.predicates.EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(TriggerInstance::player),
-                                                                     ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/block/RackPreviewCollector.java:45: error: method does not override or implement a method from a supertype
-    @Override public <S> void submitModel(Model<? super S> model, S state, PoseStack pose, RenderType type, int light, int overlay,
-    ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/block/RackPreviewCollector.java:56: error: cannot find symbol
-        public VertexConsumer setUv3(float u,float v) { out.setUv3(u,v); return this; }
-                                                           ^
-  symbol:   method setUv3(float,float)
-  location: record component out of type VertexConsumer
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipelinePrewarm.java:89: error: cannot find symbol
-            var compiled = RenderSystem.getCompiledPipeline(pipeline);
-                                       ^
-  symbol:   method getCompiledPipeline(RenderPipeline)
-  location: class RenderSystem
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeThermalMaterial.java:48: error: cannot find symbol
-                model.lightCoords(), model.overlayCoords(), model.tintedColor(), model.uvMapping(), model.sheetedDecalPose());
-                                                                                      ^
-  symbol:   method uvMapping()
-  location: variable model of type Submit<S>
-  where S is a type-variable:
-    S extends Object declared in method <S>copy(Submit<S>,RenderType)
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
-12 errors
 
-> Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle_build-1796473990662.json
+> Task :classes
+
+> Task :compileTestJava FAILED
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackInvalidPathTest.java:76: error: incompatible types: String cannot be converted to Version
+        var overlays = GunPackOverlayResolver.resolve(meta, "26.2");
+                                                            ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/WorkbenchFilterTest.java:62: error: cannot find symbol
+        try (var resources = supplier.openResources(info, null).findFirst().orElseThrow()) {
+                                     ^
+  symbol:   method openResources(PackLocationInfo,<null>)
+  location: variable supplier of type ResourcesSupplier
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+2 errors
+
+> Task :jar
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle_build-1796474136866.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/problems/problems-report.html
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':compileJava'.
+Execution failed for task ':compileTestJava'.
 > Compilation failed; see the compiler output below.
-  Note: Recompile with -Xlint:deprecation for details.
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/block/RackPreviewCollector.java:9: error: cannot find symbol
-  import net.minecraft.client.renderer.texture.UvMapping;
-                                              ^
-    symbol:   class UvMapping
-    location: package net.minecraft.client.renderer.texture
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/block/RackPreviewCollector.java:10: error: cannot find symbol
-  import net.minecraft.client.resources.model.geometry.ItemQuads;
-                                                      ^
-    symbol:   class ItemQuads
-    location: package net.minecraft.client.resources.model.geometry
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/block/RackPreviewCollector.java:31: error: cannot find symbol
-                                       int[] tints, ItemQuads quads, ItemStackRenderState.FoilType foil) {
-                                                    ^
-    symbol:   class ItemQuads
-    location: class RackPreviewCollector
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/block/RackPreviewCollector.java:46: error: cannot find symbol
-                                        int color, UvMapping mapping, int outline) {
-                                                   ^
-    symbol:   class UvMapping
-    location: class RackPreviewCollector
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/convert/UniversalPackConverter.java:384: error: cannot find symbol
-              ConversionValidation.validate(Recipe.DIRECT_CODEC, items.ops(), ConversionValidation.recipeCopy(recipe, plan), plan, "$");
-                                                  ^
-    symbol:   variable DIRECT_CODEC
-    location: interface Recipe
-  Note: Recompile with -Xlint:unchecked for details.
-  Note: Some input files use or override a deprecated API.
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/block/RackPreviewCollector.java:45: error: method does not override or implement a method from a supertype
-      @Override public <S> void submitModel(Model<? super S> model, S state, PoseStack pose, RenderType type, int light, int overlay,
-      ^
-  Note: Some input files use unchecked or unsafe operations.
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/advancement/GunRefitTrigger.java:28: error: package net.minecraft.advancements.predicates.EntityPredicate does not exist
-                  net.minecraft.advancements.predicates.EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(TriggerInstance::player)).apply(instance, TriggerInstance::new));
-                                                                       ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/advancement/TargetHitTrigger.java:28: error: package net.minecraft.advancements.predicates.EntityPredicate does not exist
-                  net.minecraft.advancements.predicates.EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(TriggerInstance::player),
-                                                                       ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/GunAttachmentChange.java:110: error: cannot find symbol
-          var entity = player.createItemStackToDrop(stack, false, false);
-                             ^
-    symbol:   method createItemStackToDrop(ItemStack,boolean,boolean)
-    location: variable player of type ServerPlayer
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/block/RackPreviewCollector.java:56: error: cannot find symbol
-          public VertexConsumer setUv3(float u,float v) { out.setUv3(u,v); return this; }
-                                                             ^
-    symbol:   method setUv3(float,float)
-    location: record component out of type VertexConsumer
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipelinePrewarm.java:89: error: cannot find symbol
-              var compiled = RenderSystem.getCompiledPipeline(pipeline);
-                                         ^
-    symbol:   method getCompiledPipeline(RenderPipeline)
-    location: class RenderSystem
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeThermalMaterial.java:48: error: cannot find symbol
-                  model.lightCoords(), model.overlayCoords(), model.tintedColor(), model.uvMapping(), model.sheetedDecalPose());
-                                                                                        ^
-    symbol:   method uvMapping()
-    location: variable model of type Submit<S>
-    where S is a type-variable:
-      S extends Object declared in method <S>copy(Submit<S>,RenderType)
-  12 errors
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackInvalidPathTest.java:76: error: incompatible types: String cannot be converted to Version
+          var overlays = GunPackOverlayResolver.resolve(meta, "26.2");
+                                                              ^
+  Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/WorkbenchFilterTest.java:62: error: cannot find symbol
+          try (var resources = supplier.openResources(info, null).findFirst().orElseThrow()) {
+                                       ^
+    symbol:   method openResources(PackLocationInfo,<null>)
+    location: variable supplier of type ResourcesSupplier
+  2 errors
 
 * Try:
 > Check your code and dependencies to fix the compilation error(s)
 > Run with --scan to generate a Build Scan (powered by Develocity).
 
 * Exception is:
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileJava'.
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileTestJava'.
 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:135)
 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:133)
@@ -291,101 +199,19 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compile
 	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:328)
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
-	at org.gradle.execution.plan.DefaultPlanExecutor.process(DefaultPlanExecutor.java:111)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.executeWithServices(DefaultTaskExecutionGraph.java:146)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.execute(DefaultTaskExecutionGraph.java:131)
-	at org.gradle.execution.SelectedTaskExecutionAction.execute(SelectedTaskExecutionAction.java:35)
-	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:54)
-	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:43)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
-	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor.execute(BuildOperationFiringBuildWorkerExecutor.java:40)
-	at org.gradle.internal.build.DefaultBuildLifecycleController.lambda$executeTasks$10(DefaultBuildLifecycleController.java:313)
-	at org.gradle.internal.model.StateTransitionController.doTransition(StateTransitionController.java:266)
-	at org.gradle.internal.model.StateTransitionController.lambda$tryTransition$8(StateTransitionController.java:177)
-	at org.gradle.internal.work.DefaultSynchronizer.withLock(DefaultSynchronizer.java:45)
-	at org.gradle.internal.model.StateTransitionController.tryTransition(StateTransitionController.java:177)
-	at org.gradle.internal.build.DefaultBuildLifecycleController.executeTasks(DefaultBuildLifecycleController.java:304)
-	at org.gradle.internal.build.DefaultBuildWorkGraphController$DefaultBuildWorkGraph.runWork(DefaultBuildWorkGraphController.java:220)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$withLocksAcquired$0(DefaultWorkerLeaseService.java:269)
-	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:42)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocksAcquired(DefaultWorkerLeaseService.java:267)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:259)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:127)
-	at org.gradle.composite.internal.DefaultBuildController.doRun(DefaultBuildController.java:181)
-	at org.gradle.composite.internal.DefaultBuildController.access$000(DefaultBuildController.java:50)
-	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.lambda$run$0(DefaultBuildController.java:198)
-	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:84)
-	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.run(DefaultBuildController.java:198)
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
 Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
-Note: Recompile with -Xlint:deprecation for details.
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/block/RackPreviewCollector.java:9: error: cannot find symbol
-import net.minecraft.client.renderer.texture.UvMapping;
-                                            ^
-  symbol:   class UvMapping
-  location: package net.minecraft.client.renderer.texture
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/block/RackPreviewCollector.java:10: error: cannot find symbol
-import net.minecraft.client.resources.model.geometry.ItemQuads;
-                                                    ^
-  symbol:   class ItemQuads
-  location: package net.minecraft.client.resources.model.geometry
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/block/RackPreviewCollector.java:31: error: cannot find symbol
-                                     int[] tints, ItemQuads quads, ItemStackRenderState.FoilType foil) {
-                                                  ^
-  symbol:   class ItemQuads
-  location: class RackPreviewCollector
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/block/RackPreviewCollector.java:46: error: cannot find symbol
-                                      int color, UvMapping mapping, int outline) {
-                                                 ^
-  symbol:   class UvMapping
-  location: class RackPreviewCollector
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/convert/UniversalPackConverter.java:384: error: cannot find symbol
-            ConversionValidation.validate(Recipe.DIRECT_CODEC, items.ops(), ConversionValidation.recipeCopy(recipe, plan), plan, "$");
-                                                ^
-  symbol:   variable DIRECT_CODEC
-  location: interface Recipe
-Note: Recompile with -Xlint:unchecked for details.
-Note: Some input files use or override a deprecated API.
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/block/RackPreviewCollector.java:45: error: method does not override or implement a method from a supertype
-    @Override public <S> void submitModel(Model<? super S> model, S state, PoseStack pose, RenderType type, int light, int overlay,
-    ^
-Note: Some input files use unchecked or unsafe operations.
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/advancement/GunRefitTrigger.java:28: error: package net.minecraft.advancements.predicates.EntityPredicate does not exist
-                net.minecraft.advancements.predicates.EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(TriggerInstance::player)).apply(instance, TriggerInstance::new));
-                                                                     ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/advancement/TargetHitTrigger.java:28: error: package net.minecraft.advancements.predicates.EntityPredicate does not exist
-                net.minecraft.advancements.predicates.EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(TriggerInstance::player),
-                                                                     ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/GunAttachmentChange.java:110: error: cannot find symbol
-        var entity = player.createItemStackToDrop(stack, false, false);
-                           ^
-  symbol:   method createItemStackToDrop(ItemStack,boolean,boolean)
-  location: variable player of type ServerPlayer
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/block/RackPreviewCollector.java:56: error: cannot find symbol
-        public VertexConsumer setUv3(float u,float v) { out.setUv3(u,v); return this; }
-                                                           ^
-  symbol:   method setUv3(float,float)
-  location: record component out of type VertexConsumer
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipelinePrewarm.java:89: error: cannot find symbol
-            var compiled = RenderSystem.getCompiledPipeline(pipeline);
-                                       ^
-  symbol:   method getCompiledPipeline(RenderPipeline)
-  location: class RenderSystem
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeThermalMaterial.java:48: error: cannot find symbol
-                model.lightCoords(), model.overlayCoords(), model.tintedColor(), model.uvMapping(), model.sheetedDecalPose());
-                                                                                      ^
-  symbol:   method uvMapping()
-  location: variable model of type Submit<S>
-  where S is a type-variable:
-    S extends Object declared in method <S>copy(Submit<S>,RenderType)
-12 errors
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackInvalidPathTest.java:76: error: incompatible types: String cannot be converted to Version
+        var overlays = GunPackOverlayResolver.resolve(meta, "26.2");
+                                                            ^
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/WorkbenchFilterTest.java:62: error: cannot find symbol
+        try (var resources = supplier.openResources(info, null).findFirst().orElseThrow()) {
+                                     ^
+  symbol:   method openResources(PackLocationInfo,<null>)
+  location: variable supplier of type ResourcesSupplier
+2 errors
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:89)
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:50)
 	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
@@ -511,7 +337,7 @@ Note: Some input files use unchecked or unsafe operations.
 	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:31)
 	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:64)
 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:132)
-	... 61 more
+	... 30 more
 
 
 Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
@@ -520,8 +346,8 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 1m 9s
-10 actionable tasks: 9 executed, 1 up-to-date
+BUILD FAILED in 1m 18s
+12 actionable tasks: 11 executed, 1 up-to-date
 Configuration cache entry stored.
 
 == Gradle JUnit XML diagnostics ==
