@@ -1,4 +1,4 @@
-commit: 52752b38c8f3b497cfdbf061b961a9583efa0a41
+commit: 4bdfdde0c43424170286758e8af2800e00531d71
 Java runtime: openjdk version "25.0.5.1" 2026-11-17 LTS
 Java compiler: javac 25.0.5.1
 + /usr/bin/python3 scripts/test_isolated_runner.py
@@ -16,7 +16,7 @@ test_verified_download_uses_only_the_fixed_maven_path (__main__.IsolatedRunnerTe
 test_wrong_hash_is_rejected_before_a_jar_can_be_used (__main__.IsolatedRunnerTests.test_wrong_hash_is_rejected_before_a_jar_can_be_used) ... ok
 
 ----------------------------------------------------------------------
-Ran 12 tests in 0.021s
+Ran 12 tests in 0.020s
 
 OK
 + bash scripts/check_release_consistency.sh --strict
@@ -62,7 +62,7 @@ test_unvalidated_recipe_json_is_not_synced_to_old_clients (__main__.BlockGuardMu
 test_wrong_creative_half_guard_is_rejected (__main__.BlockGuardMutationTests.test_wrong_creative_half_guard_is_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 20 tests in 1.172s
+Ran 20 tests in 0.706s
 
 OK
 + /usr/bin/python3 scripts/verify_sister_sync.py
@@ -70,7 +70,7 @@ test_26_3_capability_and_gui_access_wiring (__main__.SisterSyncWiring.test_26_3_
 test_criteria_use_registry_event_before_common_setup (__main__.SisterSyncWiring.test_criteria_use_registry_event_before_common_setup) ... ok
 test_current_ysm_reflection_api_surface_remains_present (__main__.SisterSyncWiring.test_current_ysm_reflection_api_surface_remains_present) ... ok
 test_generated_molang_package_is_reserved_for_child_loader (__main__.SisterSyncWiring.test_generated_molang_package_is_reserved_for_child_loader) ... ok
-test_iris_hand_switch_preserves_the_baseline_item_phase_gate_by_default (__main__.SisterSyncWiring.test_iris_hand_switch_preserves_the_baseline_item_phase_gate_by_default) ... ERROR
+test_iris_hand_switch_preserves_the_baseline_item_phase_gate_by_default (__main__.SisterSyncWiring.test_iris_hand_switch_preserves_the_baseline_item_phase_gate_by_default) ... ok
 test_laser_debug_observes_actual_color_and_is_throttled (__main__.SisterSyncWiring.test_laser_debug_observes_actual_color_and_is_throttled) ... ok
 test_no_legacy_forge_imports_in_production_sources (__main__.SisterSyncWiring.test_no_legacy_forge_imports_in_production_sources) ... ok
 test_real_mae_uses_standard_compile_runtime_and_jarjar (__main__.SisterSyncWiring.test_real_mae_uses_standard_compile_runtime_and_jarjar) ... ok
@@ -79,53 +79,126 @@ test_scope_policy_consumes_sight_switch_and_both_mask_bits (__main__.SisterSyncW
 test_unimplemented_experimental_and_sway_config_values_are_marked_inert (__main__.SisterSyncWiring.test_unimplemented_experimental_and_sway_config_values_are_marked_inert) ... ok
 test_vanilla_gui_atlas_alias_is_added_without_copying_game_art (__main__.SisterSyncWiring.test_vanilla_gui_atlas_alias_is_added_without_copying_game_art) ... ok
 test_ysm_facade_uses_neoforge_and_exposes_expected_signals (__main__.SisterSyncWiring.test_ysm_facade_uses_neoforge_and_exposes_expected_signals) ... ok
-test_ysm_gun_handoff_is_opt_in_and_before_actual_submit (__main__.SisterSyncWiring.test_ysm_gun_handoff_is_opt_in_and_before_actual_submit) ... ERROR
+test_ysm_gun_handoff_is_opt_in_and_before_actual_submit (__main__.SisterSyncWiring.test_ysm_gun_handoff_is_opt_in_and_before_actual_submit) ... ok
 test_ysm_mark_is_cleared_at_tick_and_logout (__main__.SisterSyncWiring.test_ysm_mark_is_cleared_at_tick_and_logout) ... ok
 
-======================================================================
-ERROR: test_iris_hand_switch_preserves_the_baseline_item_phase_gate_by_default (__main__.SisterSyncWiring.test_iris_hand_switch_preserves_the_baseline_item_phase_gate_by_default)
 ----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/scripts/verify_sister_sync.py", line 134, in test_iris_hand_switch_preserves_the_baseline_item_phase_gate_by_default
-    source = code("src/main/java/com/tacz/guns/mixin/client/FirstPersonHandsAndItemsRendererMixin.java")
-  File "/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/scripts/verify_sister_sync.py", line 18, in code
-    return re.sub(r"/\*.*?\*/|//[^\n]*", "", read(path), flags=re.S)
-                                             ~~~~^^^^^^
-  File "/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/scripts/verify_sister_sync.py", line 13, in read
-    return (ROOT / path).read_text(encoding="utf-8")
-           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
-  File "/usr/lib/python3.14/pathlib/__init__.py", line 788, in read_text
-    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
-         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/lib/python3.14/pathlib/__init__.py", line 772, in open
-    return io.open(self, mode, buffering, encoding, errors, newline)
-           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/FirstPersonHandsAndItemsRendererMixin.java'
+Ran 15 tests in 0.058s
 
-======================================================================
-ERROR: test_ysm_gun_handoff_is_opt_in_and_before_actual_submit (__main__.SisterSyncWiring.test_ysm_gun_handoff_is_opt_in_and_before_actual_submit)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/scripts/verify_sister_sync.py", line 100, in test_ysm_gun_handoff_is_opt_in_and_before_actual_submit
-    source = code("src/main/java/com/tacz/guns/mixin/client/FirstPersonHandsAndItemsRendererMixin.java")
-  File "/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/scripts/verify_sister_sync.py", line 18, in code
-    return re.sub(r"/\*.*?\*/|//[^\n]*", "", read(path), flags=re.S)
-                                             ~~~~^^^^^^
-  File "/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/scripts/verify_sister_sync.py", line 13, in read
-    return (ROOT / path).read_text(encoding="utf-8")
-           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
-  File "/usr/lib/python3.14/pathlib/__init__.py", line 788, in read_text
-    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
-         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/lib/python3.14/pathlib/__init__.py", line 772, in open
-    return io.open(self, mode, buffering, encoding, errors, newline)
-           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/FirstPersonHandsAndItemsRendererMixin.java'
+OK
+Fetching junit-jupiter-api-5.12.2.jar from Maven Central
+Fetching junit-jupiter-engine-5.12.2.jar from Maven Central
+Fetching junit-jupiter-params-5.12.2.jar from Maven Central
+Fetching junit-platform-commons-1.12.2.jar from Maven Central
+Fetching junit-platform-engine-1.12.2.jar from Maven Central
+Fetching junit-platform-launcher-1.12.2.jar from Maven Central
+Fetching opentest4j-1.3.0.jar from Maven Central
+Fetching apiguardian-api-1.1.2.jar from Maven Central
+Fetching asm-9.7.1.jar from Maven Central
+Verified 9 pinned JUnit/support/ASM jars by SHA-512.
+Extracted 21 reload API methods, defaultReloadFinishing and Lua globals from current sources.
+Prepared M870, M1897, Taurus and M4A1 fixture parameters from current bundled gun JSON (not the game loader).
+Extracted the animation ammo decision with fixture camera/operator inputs.
++ Java 25 compiler: 123 explicitly selected sources -> temporary classes
++ JUnit: passing contract suite
 
-----------------------------------------------------------------------
-Ran 15 tests in 0.060s
+Test run finished after 817 ms
+[        25 containers found      ]
+[         0 containers skipped    ]
+[        25 containers started    ]
+[         0 containers aborted    ]
+[        25 containers successful ]
+[         0 containers failed     ]
+[       131 tests found           ]
+[         0 tests skipped         ]
+[       131 tests started         ]
+[         0 tests aborted         ]
+[       131 tests successful      ]
+[         0 tests failed          ]
 
-FAILED (errors=2)
-Isolated test setup/run failed: /usr/bin/python3 exited 1; see diagnostics above.
++ JUnit: separately reported known-issue probes
+KNOWN OPEN ISSUES: 5 expected assertion failures (NOT passes):
+  reentrantDirectInventoryReloadLosesPaidOverflow: XFAIL: a direct inventory reload can discard a provider's paid overflow ==> expected: <5> but was: <2>
+  reentrantFuelSourceRemovesAllCapacityDuringDebit: XFAIL: fuel item is spent when a provider removes all capacity during debit ==> expected: <1> but was: <0>
+  reentrantFuelSourceRemovesAllCapacityDuringRespawnDebit: XFAIL: respawn fuel item is spent when a provider removes all capacity during debit ==> expected: <1> but was: <0>
+  reentrantSourceDestroysGunAndRejectsRefund: XFAIL: a provider can destroy the target stack during debit and refuse refunds ==> expected: <1> but was: <0>
+  reentrantSourceFillsIntCounterAndRejectsRefund: XFAIL: saturated int magazine cannot hold a reentrant debit and provider rejects refunds ==> expected: <2147483648> but was: <2147483647>
+These failures are reported separately; use the strict flag to fail the overall command.
++ Java 25 compiler: actual YSM facade and 20 fixture/test sources
++ JUnit: YSM facade against isolated fixtures
+
+Test run finished after 87 ms
+[         2 containers found      ]
+[         0 containers skipped    ]
+[         2 containers started    ]
+[         0 containers aborted    ]
+[         2 containers successful ]
+[         0 containers failed     ]
+[         9 tests found           ]
+[         0 tests skipped         ]
+[         9 tests started         ]
+[         0 tests aborted         ]
+[         9 tests successful      ]
+[         0 tests failed          ]
+
++ Java 25 compiler: production gun/operator and shader APIs, 45 selected sources
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:3: error: package com.mojang.blaze3d.pipeline does not exist
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:36: error: cannot find symbol
+    private static final Set<RenderPipeline> ASSIGNED_SCOPE_PIPELINES = new HashSet<>();
+                             ^
+  symbol:   class RenderPipeline
+  location: class IrisCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:67: error: cannot find symbol
+    public static synchronized boolean assignPipelineToIris(RenderPipeline pipeline,
+                                                            ^
+  symbol:   class RenderPipeline
+  location: class IrisCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:196: error: cannot find symbol
+    public static boolean assignScopePipelineToHand(RenderPipeline pipeline, String debugName) {
+                                                    ^
+  symbol:   class RenderPipeline
+  location: class IrisCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:226: error: cannot find symbol
+    public static void assignEntityPipeline(RenderPipeline pipeline, boolean hand, boolean emissive) {
+                                            ^
+  symbol:   class RenderPipeline
+  location: class IrisCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:231: error: cannot find symbol
+    public static void assignEmissivePipeline(RenderPipeline pipeline) {
+                                              ^
+  symbol:   class RenderPipeline
+  location: class IrisCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:235: error: cannot find symbol
+    public static void assignRackOutlinePipeline(RenderPipeline pipeline) {
+                                                 ^
+  symbol:   class RenderPipeline
+  location: class IrisCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:239: error: cannot find symbol
+    private static void tryAssignPipeline(RenderPipeline pipeline, String program) {
+                                          ^
+  symbol:   class RenderPipeline
+  location: class IrisCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:248: error: cannot find symbol
+    private static boolean assignProgram(RenderPipeline pipeline, String program) throws ReflectiveOperationException {
+                                         ^
+  symbol:   class RenderPipeline
+  location: class IrisCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/shader/ShaderCompat.java:3: error: package com.mojang.blaze3d.pipeline does not exist
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/shader/ShaderCompat.java:31: error: cannot find symbol
+    public static boolean assignPipeline(RenderPipeline pipeline, String program, String debugName) {
+                                         ^
+  symbol:   class RenderPipeline
+  location: class ShaderCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:255: error: cannot find symbol
+        api.getMethod("assignPipeline", RenderPipeline.class, programs).invoke(instance, pipeline, selected);
+                                        ^
+  symbol:   class RenderPipeline
+  location: class IrisCompat
+12 errors
+Isolated test setup/run failed: Java 25 compiler: production gun/operator and shader APIs, 45 selected sources exited 1; see diagnostics above.
 
 == isolated-contracts step outcome: failure ==
