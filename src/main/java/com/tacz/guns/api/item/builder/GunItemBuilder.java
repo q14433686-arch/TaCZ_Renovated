@@ -16,6 +16,7 @@ import java.util.EnumMap;
 
 public final class GunItemBuilder {
     private int count = 1;
+    private boolean includeDefaultAttachments;
     private int ammoCount = 0;
     private boolean heatData = false;
     private Identifier gunId;
@@ -63,6 +64,12 @@ public final class GunItemBuilder {
 
     public GunItemBuilder putAllAttachment(EnumMap<AttachmentType, Identifier> attachments) {
         this.attachments = attachments;
+        return this;
+    }
+
+    /** Retained NeoForge 26.2 opt-in ABI; ordinary build calls remain opt-out. */
+    public GunItemBuilder withDefaultAttachments() {
+        includeDefaultAttachments = true;
         return this;
     }
 
@@ -116,7 +123,10 @@ public final class GunItemBuilder {
     }
 
     private void installAttachments(ItemStack gun, IGun iGun) {
-        virtualAttachments.forEach((type, id) -> {
+        var virtual = new EnumMap<AttachmentType, Identifier>(AttachmentType.class);
+        if (includeDefaultAttachments) virtual.putAll(com.tacz.guns.util.DefaultGunAttachments.defaults(gunId));
+        virtual.putAll(virtualAttachments);
+        virtual.forEach((type, id) -> {
             if (attachments.containsKey(type) || !VirtualOemAttachment.isAllowedVirtualOem(gunId, id, type)) return;
             ItemStack part = AttachmentItemBuilder.create().setId(id).build();
             if (!(part.getItem() instanceof com.tacz.guns.api.item.IAttachment item) || item.getType(part) != type) return;
