@@ -81,6 +81,12 @@ public final class PolyMeshGpuRenderer {
     private static final Vector4f WHITE = new Vector4f(1f, 1f, 1f, 1f);
     private static final int LIGHT_GRID = 4;
 
+    public static void prewarmCompiledPipelines() {
+        com.tacz.guns.client.render.scope.ScopePipelinePrewarm.touch(LIT_PIPELINE);
+        com.tacz.guns.client.render.scope.ScopePipelinePrewarm.touch(EMISSIVE_PIPELINE);
+        com.tacz.guns.client.render.scope.ScopePipelinePrewarm.touch(LIT_CLIPPED_PIPELINE);
+    }
+
     private static final RenderPipeline LIT_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
             .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "pipeline/mesh_entity"))
             .withVertexShader("core/entity")

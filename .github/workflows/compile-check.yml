@@ -48,22 +48,18 @@ jobs:
         run: |
           ./gradlew writePortClasspath --no-configuration-cache --console=plain --no-daemon
           javap -classpath "$(cat build-reports/port-classpath.txt)" -private -s \
-            com.mojang.blaze3d.pipeline.DepthStencilState com.mojang.blaze3d.pipeline.BlendFunction \
-            com.mojang.blaze3d.systems.RenderPass net.minecraft.client.KeyMapping \
-            net.minecraft.client.renderer.rendertype.PreparedRenderType \
-            net.minecraft.client.renderer.feature.FeatureRenderDispatcher\$PreparedFrame \
-            net.minecraft.client.renderer.LevelRenderer net.minecraft.client.renderer.GameRenderer \
-            net.minecraft.client.renderer.SubmitNodeStorage net.minecraft.client.renderer.OrderedSubmitNodeCollector \
+            net.minecraft.client.renderer.OrderedSubmitNodeCollector \
             net.minecraft.client.renderer.feature.ModelFeatureRenderer\$Submit \
             net.minecraft.client.renderer.feature.ModelPartFeatureRenderer\$Submit \
             net.minecraft.client.renderer.feature.ItemFeatureRenderer\$Submit \
-            com.mojang.blaze3d.systems.GpuDevice com.mojang.blaze3d.pipeline.TextureTarget \
-            net.minecraft.world.item.crafting.Recipe net.minecraft.world.entity.player.Player \
-            net.minecraft.advancements.triggers.SimpleCriterionTrigger\$SimpleInstance \
-            net.minecraft.client.renderer.feature.FeatureRenderDispatcher \
+            com.mojang.blaze3d.systems.GpuDevice \
+            net.minecraft.world.item.crafting.Recipe \
+            net.minecraft.advancements.predicates.ContextAwarePredicate \
             > build-reports/port-api-262.log 2>&1
+          javap -classpath "$(cat build-reports/port-classpath.txt)" -private -c net.minecraft.server.level.ServerPlayer > build-reports/player-drop-api.log
           if [[ "${{ github.event_name }}" == push && "$BRANCH" == arena/* ]]; then
             bash scripts/publish_ci_log.sh build-reports/port-api-262.log evidence target-api
+            bash scripts/publish_ci_log.sh build-reports/player-drop-api.log evidence player-drop-api
           fi
 
       - name: compileJava

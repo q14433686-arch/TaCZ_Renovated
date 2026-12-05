@@ -103,7 +103,7 @@ public final class RenderHelper {
                 // AFTER the regular depth-writing body/arm; do not relight the skin globally.
                 collector.order(1).submitModelPart(arm == HumanoidArm.RIGHT ? model.rightArm : model.leftArm,
                         poseStack, FlashMaterials.reflection(texture), light,
-                        net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, null, 0xff000000 | gray * 0x010101);
+                        net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, null, 0, null, 0xff000000 | gray * 0x010101);
             }
         } finally {
             FirstPersonAnimationCompat.endDirectArmRender();

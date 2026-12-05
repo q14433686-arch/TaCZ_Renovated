@@ -39,7 +39,7 @@ class GunPackOverlayTest {
         assertFalse(GunPackLoader.needsConversion(null,v,List.of()));
         assertFalse(GunPackLoader.needsConversion("[26.2]",v,List.of()));
         assertTrue(GunPackLoader.needsConversion("[1.21.1]",v,List.of()));
-        assertFalse(GunPackLoader.needsConversion("[1.21.1]",v,List.of("compat_26_3")));
+        assertFalse(GunPackLoader.needsConversion("[1.21.1]",v,List.of("compat_26_2")));
     }
 
     @Test void rangeDialectAndBundledDependency() throws Exception {

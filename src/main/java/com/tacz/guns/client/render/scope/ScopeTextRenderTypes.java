@@ -137,9 +137,6 @@ public final class ScopeTextRenderTypes {
                     .withDepthStencilState(new com.mojang.blaze3d.pipeline.DepthStencilState(com.mojang.blaze3d.platform.CompareOp.ALWAYS_PASS, false))
                     .withBindGroupLayout(MASK_SAMPLER_LAYOUT)
                     .withBindGroupLayout(MODE2_SAMPLER_LAYOUT)
-                    // 文字与准星同侧（mode 2）：标记采样器供光影下按 draw 判别。
-                    .withBindGroupLayout(MASK_SAMPLER_LAYOUT)
-                    .withBindGroupLayout(MODE2_SAMPLER_LAYOUT)
                     // 26.3 必须显式声明 color target，否则 setPipeline 抛
                     // "color attachment count must match ... target state count"。
                     // 母本 vanilla TEXT 用的是 TRANSLUCENT 混合
