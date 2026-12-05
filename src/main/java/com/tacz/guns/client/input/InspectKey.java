@@ -15,16 +15,6 @@ public class InspectKey {
             InputConstants.KEY_H,
             TaCZKeyCategory.TACZ);
 
-    public static void onInspectPress(InputEvent.Key event) {
-        if (isInGame() && event.getAction() == InputConstants.PRESS && INSPECT_KEY.matches(InputConstants.Type.KEYBOARD.getOrCreate(event.getKey()))) {
-            LocalPlayer player = Minecraft.getInstance().player;
-            if (player == null || player.isSpectator()) {
-                return;
-            }
-            IClientPlayerGunOperator.fromLocalPlayer(player).inspect();
-        }
-    }
-
     public static boolean onInspectControllerPress(boolean isPress) {
         if (isInGame() && isPress) {
             LocalPlayer player = Minecraft.getInstance().player;

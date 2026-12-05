@@ -1,16 +1,33 @@
 # 移植状态
 
 目标版本：Minecraft **26.3** + NeoForge **26.3.0.51-beta**（beta 钉选；2026-10-05 自 .7 重钉，上游 FML 破坏性变更）。
-当前源码版本：**1.1.8+neoforge.26.3.R1-hotfix3**（未发布候选）。
-状态：26.3 全量端口以 2026-09-21 的 CI 编译绿为基础；2026-10-27 先增加工作台、
-雕像、标靶档案/皮肤修复，后跟进 1.21.11 新增的异常配方校验、旧客户端同步过滤与
-Carry On 拾取顺序修复，并补静态回归门禁。当前工作树尚未执行 Gradle（环境无 Java /
-Gradle 缓存），因此新增代码**没有编译或游戏验收结论**；Carry On 与全部运行时行为仍待 CI/实机。
-26.2 线 `R3-hotfix` 已发布（2026-09-09），`R3 / R2 / R1 / R1-hotfix` 亦已发布，
-26.3 线以未发布的 R3-hotfix2 源码为直接母本。本页按工作包记录历史矩阵；发布封口的
-验证状态以 CHANGELOG / docs/records 为准，本文未把未跑项标为 PASS。
+当前源码版本：**1.2.0+neoforge.26.3.R1**（未发布候选）。
+在 NeoForge 26.3 R1-hotfix3 基线上同步 Refabricated 26.3 `820a1065` 的 1.2.0 游戏
+语义和默认枪包。沙箱 `./gradlew test` 因 Gradle 9.2.1 下载 SSL EOF 中断；
+GitHub Actions 对提交 `e72b7f0` 的 `compileJava` 已通过；`3f98706` 的完整 build
+在 NeoForge JUnit 启动时因进度触发器晚于注册表冻结而失败。注册事件与官方临时测试
+服务器接入后，[`596596b` CI](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47140567098)
+的注册表及 15 项 ItemStack 测试通过，正式 JUnit 107 项中仍有 4 项 Molang 构造器
+查找失败。为动态类保留独立包后，[`df0f1df` CI](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47145916309)
+完整 Gradle build 成功，正式 JUnit **108/108**、0 跳过；CI 对生成 jar 的元数据、mixin、
+4,176 个默认包文件、许可证和嵌入依赖内容核对通过。沙箱无法访问 artifact 下载 CDN，
+上述检查在 CI 上传前执行，[同步记录](records/SISTER_SYNC_120_263_20261203.md)的 SHA-256
+对应此旧构建，不是下述枪包修正构件。旧运行因日志管道错误曾误报 build 步骤成功并上传 jar，
+**不要使用该[旧 artifact](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47135552222)**。
+2026-12-03 本轮候选工作树的替身隔离套件为 **190 项 JUnit 通过，另有 5 项合成重入 XFAIL**；
+默认退出 0 只表示这些反例按预期重现，严格已知问题模式退出 2。隔离及静态验证不替代
+Gradle 或游戏集成；详见[测试说明](../tests/isolated/README.md)。截至该记录，本轮后续
+候选没有 Gradle 构建/正式 JUnit、专服、双客户端、GPU 或可选 Mod 实测结论；上述和下述
+CI 均是旧提交。实际提交的后续 CI 应按其 commit 和运行结果单独核验。
+用户日志中的进世界异常已定位到枪包的非法配方路径；新增跳过非法路径/namespace 的保护与回归测试。
+[`1cdf554` CI](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47155627278) 完整构建、
+正式 JUnit **116/116**（含新增资源路径测试 8/8）及 jar 内容核对通过；用户实例仍待验证。
+跳过的资源仍不可用，新 artifact 的 SHA-256 和测试边界见[排查记录](records/GUNPACK_INVALID_PATH_20261203.md)。
+验证范围、外部 API 证据及其他剩余风险见 [1.2.0 同步记录](records/SISTER_SYNC_120_263_20261203.md)。
 
-> 最后更新：2026-10-27（26.3 R1-hotfix3 未发布候选，含 1.21.11 跟进）。本文只记录诚实状态；README 不作为逐包进度日志。
+以下 26.3 工作包和日期记录是历史源码/当时验证状态，不自动适用于 1.2.0 候选。
+
+> 最后更新：2026-12-03。本文只记录诚实状态；README 不作为逐包进度日志。
 
 ## 26.3 工作包（当前线）
 
@@ -69,7 +86,9 @@ Gradle 缓存），因此新增代码**没有编译或游戏验收结论**；Car
 
 ## 版本基线
 
-- **26.3 R1-hotfix3（当前源码候选，未发布）**：在 26.3 R1 全量移植基础上，追加 2026-10-27
+- **26.3 1.2.0 R1（当前源码候选，未发布）**：同步 1.2.0 游戏功能与枪包；`1cdf554` 的历史 CI 构建和正式 JUnit 通过，不覆盖 2026-12-03 后续候选；该快照尚无正式构建，全部实机矩阵待验。
+
+- **26.3 R1-hotfix3（本轮直接基线，未发布）**：在 26.3 R1 全量移植基础上，追加 2026-10-27
   工作台/雕像/标靶修复，以及后续异常配方 / Carry On 修复与静态门禁；静态检查 PASS，当前修改尚未编译或实机验收。
 - **26.2 R3-hotfix2（26.3 移植的直接母本，未发布）**：R3-hotfix + 第一人称手部错位修复
   （中和 vanilla 1.21.9+ 手臂 `zRot=±0.1`，同步自 Fabric 1.21.11 线 `61ab4a0`）；
@@ -83,8 +102,30 @@ Gradle 缓存），因此新增代码**没有编译或游戏验收结论**；Car
 
 ## 当前明确边界
 
+即使按维护者决定把本候选合入 `26.3`，**源码合并也不等于发布、实机验收通过或
+许可已确认**。公开仓库合并本身可能涉及分发；默认包四份 Lua 的许可范围与授权仍待
+核验，不能以合并或测试绿灯消除该风险。其他三线的具体建议、固定基线和各自未完成的
+验证矩阵见[移植交接](handoff/BACKPORT_120_FROM_263_20261203.md)。
+
+### 本轮非热成像候选
+
+- 默认枪包相对姊妹 `820a1065` 的 4,176 文件中 4,172 相同、4 个 Lua 不同。新候选处理了
+  隔离状态中 M870/Taurus 缩容、xmag 已占枪膛、旧 M870 零扣弹、时间参数和 infinite
+  查询问题；普通换弹无限备弹不扣弹，生存重生仍按姊妹语义扣弹。客户端动画无限备弹判断
+  也已作候选调整；默认 Taurus infinite 为 false，未声称用户实机复现。
+- **5 个未解决的合成 XFAIL**：弹源扣弹期间销毁枪栈或把 `int` 弹量填满且拒退；普通
+  与重生 FUEL 扣燃料时容量变零；绕过常规入口的 INVENTORY 直接收尾在扣弹时缩容。
+  常规客户端/服务端入口拒绝 INVENTORY 换弹；这些反例不是普通游戏实测，也不能证明
+  任意第三方弹源安全。已扣弹保留在枪上时可能暂时超容量。
+- 世界光照与展示柜已有 extract→submit 源码候选及 30 项替身契约；PIP 可能先消费未受
+  闪光影响的节点，失效不能撤销已提交的普通实体节点。粒子 emitter、locator/动画事件和
+  原生烟雾仍有 submit 阶段世界读取或晚期产生问题，不能简单将它们提前；实机时序未验证。
+- `gunpack_info.json` 将默认包标注为 `CC BY-NC-ND 4.0`；本轮四份 Lua 已修改。
+  许可证是否覆盖这些脚本及修改后分发的授权须人工核验，不能从测试通过推断合规。
+
 ### 图形后端
 
+- **热成像已知问题（未修复）**：用户报告 Complementary Reimagined r5.9.3 下史莱姆正面发暗，经典与 PIP 均受影响。本轮候选因遮挡和同 ID 合批风险已撤回；原实现继续保留，但遮挡安全未完成游戏内验证。合成 Vulkan 反例不能直接外推到用户 OpenGL。详见[调查记录](investigations/THERMAL_IRIS_SLIME_20261203.md)。
 - OpenGL ocular mask：stage-boundary target / body-reticle-viewmodel clip 已接入，**未 GPU 实测**。
 - OpenGL + Iris 1.11.2：per-draw uniform bridge 已接入；2026-09-09 以
   `ShaderCreator#link` 内 fragment `createShader` 的 `@ModifyArgs` 取代旧的全程序/
@@ -118,7 +159,7 @@ Gradle 缓存），因此新增代码**没有编译或游戏验收结论**；Car
 
 ## 发布阻塞项
 
-在以下项目全部完成前，不得发布当前 `R1-hotfix3` 候选或声称移植完成：
+在以下项目全部完成前，不得发布当前 `1.2.0 R1` 候选或声称移植完成：
 
 1. 当前 26.3 候选：JDK 25 clean build、L0、Mod List 与 `Done`；
 2. 当前 artifact：L2 生产专服、L3 双客户端与 L2.5 枪包专项；
@@ -126,4 +167,9 @@ Gradle 缓存），因此新增代码**没有编译或游戏验收结论**；Car
 4. 客户端：无可选 Mod 的完整枪械/资源回归；
 5. GPU：OpenGL、Iris、Vulkan scope-mask 矩阵；
 6. `COMPATIBILITY.md` 可安装项目逐行用户实测或继续明确“未实测”；
-7. 发布 jar 的 metadata/license 与对应源码 tag/归档一致性最终复核。
+7. 发布 jar 的 metadata/license 与对应源码 tag/归档一致性最终复核；
+8. 完成尚缺的粒子/烟雾 extract → submit 重构，并在真实客户端验证现有光照提取候选的
+   surface/实体共享、PIP/shadow 排除、首帧和 hand anchor 时序；详见[同步记录](records/SISTER_SYNC_120_263_20261203.md)；
+9. 判断五个合成重入 XFAIL 的可达性与处理策略，在真实弹源、配件、默认/自定义枪包及
+   游戏 tick/动画下复测；范围见[测试说明](../tests/isolated/README.md)；
+10. 单独核验默认包许可声明对四份修改后 Lua 的适用范围及分发授权，不以测试代替许可审查。

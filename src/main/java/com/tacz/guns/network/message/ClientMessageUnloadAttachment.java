@@ -1,10 +1,11 @@
 package com.tacz.guns.network.message;
 
-import net.minecraft.util.Prediction;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.attachment.AttachmentType;
+import com.tacz.guns.advancement.GunRefitTrigger;
 import com.tacz.guns.network.NetworkHandler;
+import com.tacz.guns.util.GunAttachmentChange;
 import com.tacz.guns.resource.modifier.AttachmentPropertyManager;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -46,35 +47,25 @@ public class ClientMessageUnloadAttachment implements CustomPacketPayload {
                 return;
             }
             Inventory inventory = player.getInventory();
-            if (message.gunSlotIndex < 0 || message.gunSlotIndex >= inventory.getContainerSize()) {
+            // 1.2.0：枪槽必须是当前手持槽，且不允许卸 NONE。
+            if (message.gunSlotIndex != inventory.getSelectedSlot() || message.attachmentType == AttachmentType.NONE) {
                 return;
             }
-
             ItemStack gunItem = inventory.getItem(message.gunSlotIndex);
             IGun gun = IGun.getIGunOrNull(gunItem);
-            if (gun == null || gun.hasAttachmentLock(gunItem)
-                    || message.attachmentType == AttachmentType.NONE) {
+            if (gun == null || gun.hasAttachmentLock(gunItem)) {
                 return;
             }
-
-            ItemStack attachmentItem = gun.getAttachment(gunItem, message.attachmentType);
-            if (attachmentItem.isEmpty()) {
-                return;
-            }
-            // Remove first, then give the item back. This avoids duplication if the component
-            // write fails; a full inventory falls back to dropping the attachment.
-            gun.unloadAttachment(gunItem, message.attachmentType);
-            if (!gun.getAttachment(gunItem, message.attachmentType).isEmpty()) {
-                return;
-            }
-            if (!inventory.add(attachmentItem)) {
-                // 26.3: drop(ItemStack, boolean) 已删，第三参 Prediction 必填（服务端发起的掉落）。
-                player.drop(attachmentItem, false, Prediction.SERVER_ONLY);
-            }
+            ItemStack attachmentItem = gun.getAttachment(gunItem, message.attachmentType).copy();
+            if (attachmentItem.isEmpty()) return;
+            var before = gunItem.copy();
+            var candidate = GunAttachmentChange.stageUnload(gun, gunItem, message.attachmentType);
+            if (candidate == null || !GunAttachmentChange.applyAndReturn(player, gunItem, before, candidate, attachmentItem)) return;
             AttachmentPropertyManager.postChangeEvent(player, gunItem);
             if (message.attachmentType == AttachmentType.EXTENDED_MAG) {
                 gun.dropAllAmmo(player, gunItem);
             }
+            GunRefitTrigger.INSTANCE.trigger(player, before, gunItem);
             player.inventoryMenu.broadcastChanges();
             NetworkHandler.sendToClientPlayer(ServerMessageRefreshRefitScreen.INSTANCE, player);
             GunMod.LOGGER.debug("WP③ C2S unload attachment gunSlot={} type={}",

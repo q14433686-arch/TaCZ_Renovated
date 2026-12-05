@@ -5,6 +5,8 @@ import com.tacz.guns.api.client.event.SwapItemWithOffHand;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.tacz.guns.api.event.common.EntityKillByGunEvent;
 import com.tacz.guns.api.event.common.GunDrawEvent;
+import com.tacz.guns.api.event.common.GunFinishReloadEvent;
+import com.tacz.guns.api.event.common.GunFirePostEvent;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.event.common.GunFireEvent;
 import com.tacz.guns.api.event.common.GunFireSelectEvent;
@@ -14,9 +16,19 @@ import com.tacz.guns.api.event.common.GunShootEvent;
 import com.tacz.guns.client.gameplay.LocalPlayerDataHolder;
 import com.tacz.guns.client.gui.GunRefitScreen;
 import com.tacz.guns.client.gui.GunSmithTableScreen;
+import com.tacz.guns.client.event.PackCompatibilityNotice;
+import com.tacz.guns.client.particle.RemoteAnimationParticles;
 import com.tacz.guns.client.resource.ClientIndexManager;
 import com.tacz.guns.client.sound.SoundPlayManager;
+import com.tacz.guns.GunMod;
+import com.tacz.guns.inventory.AmmoStorageMenu;
+import com.tacz.guns.network.message.AnimationParticleMessages;
 import com.tacz.guns.network.message.ClientMessageSyncBaseTimestamp;
+import com.tacz.guns.network.message.ServerMessageAmmoStorageContents;
+import com.tacz.guns.network.message.ServerMessageBulletHitBlock;
+import com.tacz.guns.network.message.ServerMessageGunUnload;
+import com.tacz.guns.network.message.ServerMessagePackWarnings;
+import com.tacz.guns.network.message.ServerMessageSyncGunPackPart;
 import com.tacz.guns.network.message.ServerMessageCraft;
 import com.tacz.guns.network.message.ServerMessageLevelUp;
 import com.tacz.guns.network.message.ServerMessageRefreshRefitScreen;
@@ -26,6 +38,7 @@ import com.tacz.guns.network.message.ServerMessageSyncBaseTimestamp;
 import com.tacz.guns.network.message.ServerMessageSyncGunPack;
 import com.tacz.guns.network.message.ServerMessageUpdateEntityData;
 import com.tacz.guns.resource.modifier.AttachmentPropertyManager;
+import com.tacz.guns.network.message.event.ServerMessageGunActionPost;
 import com.tacz.guns.network.message.event.ServerMessageGunDraw;
 import com.tacz.guns.network.message.event.ServerMessageGunFire;
 import com.tacz.guns.network.message.event.ServerMessageGunFireSelect;
@@ -34,11 +47,21 @@ import com.tacz.guns.network.message.event.ServerMessageGunKill;
 import com.tacz.guns.network.message.event.ServerMessageGunMelee;
 import com.tacz.guns.network.message.event.ServerMessageGunReload;
 import com.tacz.guns.network.message.event.ServerMessageGunShoot;
+import com.tacz.guns.particles.BulletHoleOption;
+import com.tacz.guns.resource.CommonAssetsManager;
 import com.tacz.guns.resource.network.CommonNetworkCache;
+import com.tacz.guns.resource.network.DataType;
+import com.tacz.guns.resource.network.GunPackSync;
+import com.tacz.guns.resource.network.WorkbenchRecipeCounts;
+import io.netty.buffer.Unpooled;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.SessionSearchTrees;
+import net.minecraft.network.Connection;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.CreativeModeTab;
@@ -50,9 +73,13 @@ import net.neoforged.neoforge.client.CreativeModeTabSearchRegistry;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.common.NeoForge;
 
+import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 public final class ClientPacketHandlers {
+    private static final GunPackSync.Receiver GUN_PACK_RECEIVER = new GunPackSync.Receiver();
+
     private ClientPacketHandlers() {
     }
 
@@ -163,7 +190,7 @@ public final class ClientPacketHandlers {
     }
 
     public static void onLevelUp(ServerMessageLevelUp message) {
-        // Intentional no-op: the current TaCZ 1.1.8 API has no level/experience manager,
+        // Intentional inherited no-op: this TaCZ API has no level/experience manager,
         // no server sender, and AbstractGunItem reports max level zero. Do not fabricate
         // a client-side progression or toast for this reserved compatibility payload.
     }
@@ -181,8 +208,94 @@ public final class ClientPacketHandlers {
         message.getEntries().forEach(entry -> syncedData.set(entity, entry.getKey(), entry.getValue()));
     }
 
-    public static void onSyncGunPack(ServerMessageSyncGunPack message) {
-        CommonNetworkCache.INSTANCE.fromNetwork(message.getCache());
+    public static void onPackWarnings(ServerMessagePackWarnings message) {
+        PackCompatibilityNotice.accept(message.packs());
+    }
+
+    public static void onAnimationParticleDelivery(AnimationParticleMessages.Delivery message) {
+        RemoteAnimationParticles.accept(message);
+    }
+
+    public static void onBulletHitBlock(ServerMessageBulletHitBlock message, boolean incendiary) {
+        var minecraft = Minecraft.getInstance();
+        var hit = message.hit();
+        if (minecraft.level == null || !Double.isFinite(hit.x) || !Double.isFinite(hit.y) || !Double.isFinite(hit.z)) return;
+        // One notification drives the existing decal/surface/sound provider exactly once.
+        minecraft.particleEngine.createParticle(new BulletHoleOption(message.face(), message.block(),
+                message.ammo(), message.gun(), message.display(), incendiary), hit.x, hit.y, hit.z, 0, 0, 0);
+    }
+
+    public static void onAmmoStorageContents(ServerMessageAmmoStorageContents message) {
+        var player = Minecraft.getInstance().player;
+        if (player != null && player.containerMenu instanceof AmmoStorageMenu menu
+                && menu.containerId == message.containerId()) {
+            menu.setContents(message.capacityStacks(), message.usedStacks(), message.entries());
+        }
+    }
+
+    public static void onGunUnload(ServerMessageGunUnload message) {
+        var player = Minecraft.getInstance().player;
+        if (player != null) {
+            SoundPlayManager.playUnloadSound(player, message.getGunId(), message.getGunDisplayId());
+        }
+    }
+
+    public static void onGunActionPost(ServerMessageGunActionPost message) {
+        if (Minecraft.getInstance().player == null) return;
+        LivingEntity shooter = living(message.entityId());
+        if (shooter == null) return;
+        switch (message.kind()) {
+            case FIRE -> NeoForge.EVENT_BUS.post(new GunFirePostEvent(shooter, message.stack(), LogicalSide.CLIENT));
+            case FINISH_RELOAD -> NeoForge.EVENT_BUS.post(new GunFinishReloadEvent(shooter, message.stack(), LogicalSide.CLIENT));
+        }
+    }
+
+    /** Discard partial data on disconnect; packet processing always runs on the client thread. */
+    public static void clearPendingGunPackSync() {
+        GUN_PACK_RECEIVER.clear();
+    }
+
+    private static boolean isCurrent(Connection connection) {
+        var handler = Minecraft.getInstance().getConnection();
+        return handler != null && handler.getConnection() == connection && connection.isConnected();
+    }
+
+    /** Legacy NeoForge channel: the connection is captured when the packet is received. */
+    public static void onSyncGunPack(ServerMessageSyncGunPack message, Connection connection) {
+        installGunPackCache(message.getCache(), connection);
+    }
+
+    /** Assemble and install the new chunk protocol only for the current connection. */
+    public static void onSyncGunPackPart(ServerMessageSyncGunPackPart message, Connection connection) {
+        if (!isCurrent(connection)) return;
+        try {
+            byte[] data = GUN_PACK_RECEIVER.accept(message.part());
+            if (data == null) return;
+            var buffer = new FriendlyByteBuf(Unpooled.wrappedBuffer(data));
+            try {
+                installGunPackCache(ServerMessageSyncGunPack.readCache(buffer, GunPackSync.MAX_SYNC_SIZE), connection);
+            } finally {
+                buffer.release();
+            }
+        } catch (IOException | RuntimeException exception) {
+            GUN_PACK_RECEIVER.clear();
+            GunMod.LOGGER.error("Failed to synchronize gun pack data", exception);
+            connection.disconnect(Component.literal("Failed to synchronize gun pack data"));
+        }
+    }
+
+    /** Install the network cache and rebuild the client indexes in order. */
+    private static void installGunPackCache(Map<DataType, Map<Identifier, String>> cache, Connection sourceConnection) {
+        if (!isCurrent(sourceConnection)) return;
+        if (!sourceConnection.isMemoryConnection()) {
+            CommonAssetsManager.clearInstance();
+        }
+        // Ordering is intentional: viewers must observe the newly installed cache and rebuilt index.
+        CommonNetworkCache.INSTANCE.fromNetwork(cache);
+        var wire = cache.getOrDefault(DataType.RECIPES, Map.of());
+        GunMod.LOGGER.info("[TaCZ Workbench Sync] {} table recipes from server; tacz namespace: received {}, decoded {}; {} workbenches",
+                wire.size(), WorkbenchRecipeCounts.inTaczNamespace(wire.keySet()),
+                WorkbenchRecipeCounts.inTaczNamespace(CommonNetworkCache.INSTANCE.tableRecipe.keySet()), CommonNetworkCache.INSTANCE.getAllBlocks().size());
         ClientIndexManager.reload();
 
         // OnDatapackSyncEvent sends this cache before the vanilla recipe update and the
@@ -255,7 +368,8 @@ public final class ClientPacketHandlers {
     }
 
     public static void onSyncBaseTimestamp(ServerMessageSyncBaseTimestamp message) {
-        LocalPlayerDataHolder.clientBaseTimestamp = System.currentTimeMillis();
+        // 1.2.0：客户端基准时间戳与 clientShootTimestamp 同用 GunTime（姊妹线 updateBaseTimestamp）。
+        LocalPlayerDataHolder.clientBaseTimestamp = com.tacz.guns.util.time.GunTime.nowMillis();
         // Notify the server to update its baseTimestamp too, preventing unbounded
         // timestamp drift between client and server that makes every shoot fail the
         // network timestamp check (alpha out of [-300, 300+2*tick]).

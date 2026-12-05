@@ -47,4 +47,23 @@ public class ConfigKey {
             }
         }
     }
+
+    /** 1.2.0：GunInputHandler 按键位分发入口（边沿已由分发器判定）。 */
+    public static void onOpenConfig() {
+        if (isInGame()) {
+            LocalPlayer player = Minecraft.getInstance().player;
+            if (player == null || player.isSpectator()) {
+                return;
+            }
+            if (!ModList.get().isLoaded(CompatRegistry.CLOTH_CONFIG)) {
+                ClickEvent clickEvent = new ClickEvent.OpenUrl(URI.create(ClothConfigScreen.CLOTH_CONFIG_URL));
+                HoverEvent hoverEvent = new HoverEvent.ShowText(Component.translatable("gui.tacz.cloth_config_warning.download"));
+                MutableComponent component = Component.translatable("gui.tacz.cloth_config_warning.tips").withStyle(style ->
+                        style.withColor(0x5555FF).withUnderlined(true).withClickEvent(clickEvent).withHoverEvent(hoverEvent));
+                player.sendSystemMessage(component);
+            } else {
+                Minecraft.getInstance().gui.setScreen(MenuIntegration.getConfigScreen(null));
+            }
+        }
+    }
 }

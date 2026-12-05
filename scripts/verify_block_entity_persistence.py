@@ -91,6 +91,7 @@ def check(root: Path) -> list[str]:
     try:
         target = java_code(target_path)
         statue = java_code(statue_path)
+        rack = java_code(source / "block/entity/DisplayRackBlockEntity.java")
         target_block = java_code(target_block_path)
         minecart = java_code(minecart_path)
         block_renderer = java_code(block_renderer_path)
@@ -106,6 +107,16 @@ def check(root: Path) -> list[str]:
             errors.append(f"{name}: loadAdditional must call the NeoForge parent")
         if not save or "super.saveAdditional(" not in save:
             errors.append(f"{name}: saveAdditional must call the NeoForge parent")
+
+    rack_load = method_body(rack, "loadAdditional(")
+    rack_save = method_body(rack, "saveAdditional(")
+    if not all(part in rack_load for part in (
+        "super.loadAdditional(data)", 'data.read("Rotations", Codec.BYTE_BUFFER)',
+        "bytes.hasRemaining()", "bytes.get() & 7"
+    )) or not all(part in rack_save for part in (
+        "super.saveAdditional(data)", 'data.store("Rotations", Codec.BYTE_BUFFER, ByteBuffer.wrap(rotations.clone()))'
+    )):
+        errors.append("DisplayRackBlockEntity: rotations must round-trip as a bounded NBT byte array")
 
     statue_remove = method_body(statue, "preRemoveSideEffects(")
     if not all(part in statue_remove for part in (

@@ -1,5 +1,7 @@
 package com.tacz.guns.util;
 
+import com.tacz.guns.client.render.ViewmodelFlash;
+import com.tacz.guns.client.render.FlashMaterials;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.tacz.guns.client.render.scope.ScopeBodyRenderTypes;
 import com.tacz.guns.compat.firstperson.FirstPersonAnimationCompat;
@@ -82,18 +84,31 @@ public final class RenderHelper {
         // 用 collector 代理在提交穿过时原地替换。判定放在这里（submit task
         // 执行期）而不是 extract 期：掩码清单登记发生在瞄具提交内部，
         // 只有此刻的 maskReadyForViewmodel 才反映本帧真实状态。
-        collector = wrapForScopeClip(collector, texture);
+        var baseCollector = wrapForScopeClip(collector, texture);
+        // NEA normally raises this guard from ItemInHandRenderer#renderPlayerArm. TACZ calls
+        // AvatarRenderer directly, so bridge the same guard to keep third-person smoothing and
+        // action poses from being layered over the authored gun-hand bones.
         FirstPersonAnimationCompat.beginDirectArmRender();
         try {
             if (arm == HumanoidArm.RIGHT) {
-                avatar.renderRightHand(poseStack, collector, light, texture,
+                avatar.renderRightHand(poseStack, baseCollector, light, texture,
                         player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE));
             } else {
-                avatar.renderLeftHand(poseStack, collector, light, texture,
+                avatar.renderLeftHand(poseStack, baseCollector, light, texture,
                         player.isModelPartShown(PlayerModelPart.LEFT_SLEEVE));
             }
             // 【手臂对齐修复】中和 vanilla 1.21.9+ 的 zRot=±0.1，见本方法注释。
             resetFirstPersonArmLean(avatar);
+            // 1.2.0：开火闪光叠在手臂上（与姊妹线 ViewmodelFlash 一致）
+            float gain = ViewmodelFlash.gain();
+            if (gain > 0 && avatar.getModel() instanceof PlayerModel model) {
+                int gray = Math.round(gain * 255);
+                // Same live ModelPart (including sleeve visibility) and pose as vanilla. Submit
+                // AFTER the regular depth-writing body/arm; do not relight the skin globally.
+                collector.order(1).submitModelPart(arm == HumanoidArm.RIGHT ? model.rightArm : model.leftArm,
+                        poseStack, FlashMaterials.reflection(texture), light,
+                        net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, null, 0xff000000 | gray * 0x010101);
+            }
         } finally {
             FirstPersonAnimationCompat.endDirectArmRender();
         }

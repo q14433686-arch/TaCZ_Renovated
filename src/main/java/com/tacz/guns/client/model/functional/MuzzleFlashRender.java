@@ -1,10 +1,12 @@
 package com.tacz.guns.client.model.functional;
 
+import com.tacz.guns.util.time.GunTime;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.tacz.guns.api.TimelessAPI;
-import com.tacz.guns.api.item.IAttachment;
-import com.tacz.guns.api.item.attachment.AttachmentType;
+import com.tacz.guns.client.particle.MuzzleAttachment;
+import com.tacz.guns.client.particle.NativeMuzzleEffects;
+import com.tacz.guns.client.render.FlashMaterials;
 import com.tacz.guns.client.model.BedrockGunModel;
 import com.tacz.guns.client.model.IFunctionalSubmitter;
 import com.tacz.guns.client.model.SlotModel;
@@ -12,8 +14,7 @@ import com.tacz.guns.client.render.scope.ScopeBodyRenderTypes;
 import com.tacz.guns.client.resource.GunDisplayInstance;
 import com.tacz.guns.client.resource.pojo.display.gun.MuzzleFlash;
 import com.tacz.guns.compat.iris.IrisCompat;
-import com.tacz.guns.resource.modifier.custom.SilenceModifier;
-import it.unimi.dsi.fastutil.Pair;
+import com.tacz.guns.config.client.RenderConfig;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.world.item.ItemStack;
@@ -28,6 +29,7 @@ public class MuzzleFlashRender implements IFunctionalSubmitter {
     private static long shootTimeStamp = -1;
     private static boolean muzzleFlashStartMark = false;
     private static float muzzleFlashRandomRotate = 0;
+    private static long flashDebugLastLogMs = 0L;
 
     private final BedrockGunModel bedrockGunModel;
 
@@ -37,7 +39,7 @@ public class MuzzleFlashRender implements IFunctionalSubmitter {
 
     public static void onShoot() {
         // 记录开火时间戳
-        shootTimeStamp = System.currentTimeMillis();
+        shootTimeStamp = GunTime.nowMillis();
         // 记录枪口火焰启动标记
         muzzleFlashStartMark = true;
         // 随机给予枪口火焰的旋转
@@ -45,35 +47,29 @@ public class MuzzleFlashRender implements IFunctionalSubmitter {
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public void extract(ExtractionContext context) {
-        if (IrisCompat.isRenderShadow() || !isSelf) {
-            return;
-        }
-        long time = System.currentTimeMillis() - shootTimeStamp;
+        if (IrisCompat.isRenderShadow()) return;
+        ItemStack currentGunItem = bedrockGunModel.getCurrentGunItem();
+        if (RenderConfig.MUZZLE_SURFACE_LIGHT.get()) com.tacz.guns.client.render.light.SurfaceLights.muzzleLocator(
+                currentGunItem, context.displayContext(), context.poseStack().last().pose());
+        // Renew owns two independent layers. Disabling the flash must not suppress the smoke.
+        if (NativeMuzzleEffects.extract(currentGunItem, context)) return;
+        if (!isSelf || RenderConfig.DEBUG_DISABLE_MUZZLE_FLASH.get()) return;
+        // 曾在此调 IrisCompat.assignCommonEntityPipelinesToHandIfNeeded()（vanilla 管线归 HAND）。
+        // 在 Iris 26.2 上那是 no-op（管线已预注册、assignPipeline 抛 already assigned），
+        // 只留下日志噪音；已移除，见 IrisCompat#assignCommonEntityPipelinesToHandIfNeeded。
+        long time = GunTime.nowMillis() - shootTimeStamp;
         if (time < 0 || time > TIME_RANGE) {
             return;
         }
 
-        ItemStack currentGunItem = bedrockGunModel.getCurrentGunItem();
         GunDisplayInstance display = TimelessAPI.getGunDisplay(currentGunItem).orElse(null);
         if (display == null || display.getMuzzleFlash() == null) {
             return;
         }
 
-        ItemStack muzzleAttachment = bedrockGunModel.getCurrentAttachmentItem().get(AttachmentType.MUZZLE);
-        IAttachment iAttachment = IAttachment.getIAttachmentOrNull(muzzleAttachment);
-        if (iAttachment != null) {
-            var index = TimelessAPI.getCommonAttachmentIndex(iAttachment.getAttachmentId(muzzleAttachment)).orElse(null);
-            if (index != null) {
-                var modifier = index.getData().getModifier();
-                if (modifier.containsKey(SilenceModifier.ID)
-                        && modifier.get(SilenceModifier.ID).getValue() instanceof Pair<?, ?> pair
-                        && ((Pair<Integer, Boolean>) pair).right()) {
-                    return;
-                }
-            }
-        }
+        // Legacy uses the silence flag, not renew's fractional flash_hider.
+        if (MuzzleAttachment.of(currentGunItem).silenced()) return;
 
         MuzzleFlash muzzleFlash = display.getMuzzleFlash();
         float scale = 0.5f * muzzleFlash.getScale();
@@ -88,17 +84,32 @@ public class MuzzleFlashRender implements IFunctionalSubmitter {
         int overlay = context.overlay();
         muzzleFlashStartMark = false;
 
-        // The scope attachment registers its ocular before functional gun effects are extracted.
-        // If the off-screen mask is available, both flash layers use mask-aware clones so no
-        // viewmodel color/depth is written inside the sight picture.
-        boolean maskReady = ScopeBodyRenderTypes.maskReadyForViewmodel(
-                context.displayContext() != null && context.displayContext().firstPerson());
-        RenderType backgroundType = maskReady
-                ? ScopeBodyRenderTypes.flashTranslucent(muzzleFlash.getTexture())
-                : RenderTypes.entityTranslucent(muzzleFlash.getTexture());
-        RenderType glowType = maskReady
-                ? ScopeBodyRenderTypes.flashSwirlClipped(muzzleFlash.getTexture())
-                : RenderTypes.energySwirl(muzzleFlash.getTexture(), 1, 1);
+        // 【镜内裁切 · 枪口火光大面片层】开火后坐瞬间枪身下沉，火光会短暂探进目镜口径，
+        // 在镜片里糊一块亮斑。透视口径契约要求口径内一切视模像素都不出现，
+        // 故掩码就绪时把大面片换成裁剪版渲染类型（blend/深度/着色与 vanilla
+        // entityTranslucent 逐状态一致，仅多一步掩码 discard）。
+        // 辉光涡旋层（energySwirl）因其 26.2 shader 被折叠进共享实现、未逆向确认，
+        // 本轮不动 —— 残余至多是镜内仍见缩半的柔光，不属于回归风险。
+        // （本 extract 在枪模 functional 遍历中被调用，时序晚于瞄具登记掩码，故此刻
+        //   读 ScopeBodyRenderTypes.maskReadyForViewmodel 即可拿到当帧结果。）
+        boolean flashMaskReady = com.tacz.guns.client.render.scope.ScopeBodyRenderTypes
+                .maskReadyForViewmodel(context.displayContext() != null && context.displayContext().firstPerson());
+        // 【FlashDebug 探针】用户实测「枪身/配件已裁、火光仍在镜内」——时序桌面推演机制上
+        // 成立，需要现场确认是哪个分量把开关打掉了。挂在 ScopeMaskDebug 下（同属掩码诊断），
+        // 火光窗口内 1 秒节流，常态零噪音。
+        if (com.tacz.guns.config.client.RenderConfig.SCOPE_MASK_DEBUG.get()
+                && System.currentTimeMillis() - flashDebugLastLogMs > 1000L) {
+            flashDebugLastLogMs = System.currentTimeMillis();
+            com.tacz.guns.GunMod.LOGGER.info("[TACZ FlashDebug] ready={} ctx={} enable={} irisUnsafe={} geomEmpty={} targetOk={}",
+                    flashMaskReady,
+                    context.displayContext(),
+                    com.tacz.guns.config.client.RenderConfig.SCOPE_MASK_ENABLE.get(),
+                    IrisCompat.shouldDisableScopeMaskUnderShaderPack(),
+                    com.tacz.guns.client.render.scope.ScopeMaskGeometry.isEmpty(),
+                    com.tacz.guns.client.render.scope.ScopeMaskTextureHandle.syncToMaskTarget());
+        }
+        RenderType flashQuadType = FlashMaterials.legacyStrip(muzzleFlash.getTexture(), flashMaskReady);
+        RenderType glowType = FlashMaterials.swirl(muzzleFlash.getTexture(), flashMaskReady, flashMaskReady ? 0 : 1);
 
         context.add(collector -> {
             PoseStack backgroundPose = new PoseStack();
@@ -107,7 +118,7 @@ public class MuzzleFlashRender implements IFunctionalSubmitter {
             backgroundPose.scale(frozenScale, frozenScale, frozenScale);
             backgroundPose.rotate(Axis.ZP.rotationDegrees(frozenRotation));
             backgroundPose.translate(0, -1, 0);
-            collector.submitCustomGeometry(backgroundPose, backgroundType,
+            collector.submitCustomGeometry(backgroundPose, flashQuadType,
                     (pose, buffer) -> MUZZLE_FLASH_MODEL.renderToBuffer(
                             backgroundPose, buffer, light, overlay, 1.0F, 1.0F, 1.0F, 1.0F));
 
@@ -117,10 +128,20 @@ public class MuzzleFlashRender implements IFunctionalSubmitter {
             glowPose.scale(frozenScale / 2, frozenScale / 2, frozenScale / 2);
             glowPose.rotate(Axis.ZP.rotationDegrees(frozenRotation));
             glowPose.translate(0, -0.9, 0);
+            // 【辉光层的正式收口】LayerAssignment 裁决实验结论：镜内火团一直来自这层，
+            // 大面片从未失手。26.2 把 swirl 折叠回通用 entity shader（core/entity +
+            // APPLY_TEXTURE_MATRIX），我们的 scope_body 就是它的逐字节拷贝，于是直接
+            // 立一条 mask 版 swirl 管线（ADDITIVE 观感不变 + 镜内 discard）。
             collector.submitCustomGeometry(glowPose, glowType,
                     (pose, buffer) -> MUZZLE_FLASH_MODEL.renderToBuffer(
                             glowPose, buffer, light, overlay, 1.0F, 1.0F, 1.0F, 1.0F));
         });
     }
 
+    /** 1.2.0：断开连接时复位枪口火光时间戳（ClientGunTimeLifecycle 调用）。 */
+    public static void resetTimestamps() {
+        shootTimeStamp = -1;
+        muzzleFlashStartMark = false;
+        isSelf = false;
+    }
 }

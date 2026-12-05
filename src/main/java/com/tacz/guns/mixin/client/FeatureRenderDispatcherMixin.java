@@ -4,7 +4,7 @@ import cn.sh1rocu.tacz.compat.meshloader.render.PolyMeshGpuRenderer;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.client.render.scope.ScopeMaskRenderer;
-import com.tacz.guns.client.render.scope.ScopeFinalRingOverlay;
+import com.tacz.guns.client.render.scope.ScopeFinalOverlayState;
 import com.tacz.guns.client.render.scope.ScopePipRenderer;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.feature.FeatureFrameContext;
@@ -159,9 +159,7 @@ public abstract class FeatureRenderDispatcherMixin {
         // 【遮光环最终覆盖】就在此刻快照手持那一遍的投影/模型视图 —— 再晚一点
         // （手部几何画完之后）这两个矩阵就被还原成世界的了，延后重画会飘。
         // 内部自判手部 pass + 队列非空，无光影零开销。
-        if (ScopeMaskRenderer.isInHandPass()) {
-            ScopeFinalRingOverlay.captureHandTransform();
-        }
+        ScopeFinalOverlayState.capturePhaseBoundaryTransform();
     }
 
     /**

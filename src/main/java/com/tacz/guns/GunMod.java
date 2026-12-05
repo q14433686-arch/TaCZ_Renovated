@@ -66,10 +66,14 @@ public class GunMod {
         modEventBus.addListener(ModItems::onCommonSetup);
         modEventBus.addListener(NetworkHandler::register);
         modEventBus.addListener(NetworkHandler::registerConfigurationTasks);
+        // 1.2.0：进服时推送「需转换枪包」警告（游戏总线，非模组总线）。
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(NetworkHandler::onPlayerLoggedIn);
+        modEventBus.addListener(CommonRegistry::registerCriteria);
         modEventBus.addListener(CommonRegistry::onSetupEvent);
         modEventBus.addListener(CommonRegistry::onLoadComplete);
         modEventBus.addListener(CommonRegistry::registerAttributes);
         modEventBus.addListener(CommonRegistry::onAddPackFinders);
+        modEventBus.addListener(CapabilityRegistry::registerCapabilities);
 
         registerDefaultExtraGunPack();
         AttachmentPropertyManager.registerModifier();

@@ -28,6 +28,7 @@ import java.util.List;
 public class BeamRenderer {
     public static final Identifier LASER_BEAM_TEXTURE = Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "textures/entity/beam.png");
     private static final LaserConfig DEFAULT_LASER_CONFIG = new LaserConfig();
+    private static long lastLaserDebugLogMs;
 
     /**
      * 26.2 迁移: 使用 RenderTypes.entityTranslucentEmissive 替代自定义 RenderStateShard 组合。
@@ -73,6 +74,22 @@ public class BeamRenderer {
             int r = (color >> 16) & 0xFF;
             int g = (color >> 8) & 0xFF;
             int b = color & 0xFF;
+
+            // Report the submitted vertex color, not a claim about what the GPU displayed.
+            // This diagnostic is opt-in and throttled globally to one line per second.
+            if (RenderConfig.LASER_DEBUG != null && RenderConfig.LASER_DEBUG.get()) {
+                long now = System.currentTimeMillis();
+                if (lastLaserDebugLogMs == 0L || now - lastLaserDebugLogMs >= 1000L || now < lastLaserDebugLogMs) {
+                    lastLaserDebugLogMs = now;
+                    boolean custom = stack.getItem() instanceof IAttachment attachment
+                            ? attachment.hasCustomLaserColor(stack)
+                            : stack.getItem() instanceof IGun gun && gun.hasCustomLaserColor(stack);
+                    GunMod.LOGGER.info("[TACZ LaserDebug] beam submit color=#{}, custom={}, ctx={}, irisPack={}, irisHand={}",
+                            String.format("%06X", color & 0xFFFFFF), custom, transformType,
+                            com.tacz.guns.compat.iris.IrisCompat.isUsingRenderPack(),
+                            com.tacz.guns.compat.iris.IrisCompat.isHandRendererActive());
+                }
+            }
 
             float z = transformType.firstPerson() ? -laserConfig.getLength() : -laserConfig.getLengthThird();
             float width = transformType.firstPerson() ? laserConfig.getWidth() : laserConfig.getWidthThird();

@@ -13,9 +13,12 @@ RECIPE_CONSUMERS = {
     "api/TimelessAPI.java": 2,
     "client/gui/GunSmithTableScreen.java": 2,
     "inventory/GunSmithTableMenu.java": 1,
-    "compat/jei/GunModPlugin.java": 1,
-    "compat/rei/REIClientPlugin.java": 1,
+    "compat/recipeviewer/ClientWorkbenchRecipes.java": 1,
 }
+RECIPE_VIEWERS = (
+    "compat/jei/GunModPlugin.java",
+    "compat/rei/REIClientPlugin.java",
+)
 
 
 def strip_comments(text: str) -> str:
@@ -69,6 +72,7 @@ def check(root: Path) -> list[str]:
         recipe = java_code(source / "crafting/GunSmithTableRecipe.java")
         pickup = java_code(source / "mixin/carryon/CarryOnPickupHandlerMixin.java")
         consumers = {name: java_code(source / name) for name in RECIPE_CONSUMERS}
+        viewers = {name: java_code(source / name) for name in RECIPE_VIEWERS}
     except OSError as exc:
         return [f"missing workbench recipe source: {exc}"]
 
@@ -122,6 +126,13 @@ def check(root: Path) -> list[str]:
         for index, (validation_pos, constructor_pos) in enumerate(zip(validation_positions, constructor_positions), 1):
             if validation_pos > constructor_pos:
                 errors.append(f"{relative} recipe construction #{index} is not preceded by validation")
+
+    # 1.2.0 shares one validated client snapshot between both viewers. Guard the
+    # shared constructor above AND the two plugin routes, rather than expecting
+    # each plugin to reconstruct recipes independently as it did in 1.1.8.
+    for relative, code in viewers.items():
+        if "ClientWorkbenchRecipes.byTable()" not in code or re.search(r"new\s+GunSmithTableRecipe\s*\(", code):
+            errors.append(f"{relative} must use the validated ClientWorkbenchRecipes.byTable() path")
 
     at_target = "Ltschipp/carryon/common/carry/CarryOnDataManager;getCarryData(Lnet/minecraft/world/entity/player/Player;)Ltschipp/carryon/common/carry/CarryOnData;"
     if "@ModifyVariable(method = \"tryPickUpBlock\", at = @At(value = \"INVOKE\"" not in pickup:

@@ -1,0 +1,1 @@
+package com.tacz.guns.compat.iris; public class IrisCompat { public static boolean shadow,pack; public static boolean isRenderShadow(){return shadow;} public static boolean hasActiveIrisPack(){return pack;} }

@@ -1,0 +1,578 @@
+#!/usr/bin/env python3
+"""Run the documented, deliberately isolated 26.3 contract suite (not a Gradle build)."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import re
+import shlex
+import subprocess
+import sys
+import tempfile
+import urllib.request
+
+ROOT = Path(__file__).resolve().parents[1]
+ISOLATED = ROOT / "tests/isolated"
+LUAJ = ROOT / "libs/luaj-jse-3.0.1.jar"
+
+# Exact Maven Central artifacts. The six JUnit hashes were independently checked
+# against reproducible-central's junit-bom-5.12.2.buildinfo, the two support jars
+# against LibertyBans, and ASM against Apache Groovy's verification metadata.
+# See tests/isolated/README.md.
+ARTIFACTS = {
+    "junit-jupiter-api-5.12.2.jar": ("org/junit/jupiter/junit-jupiter-api/5.12.2", "cfc017675fd2fb8b54974845fd1d68e2c42534e59a03dde5b0f58ef4e77b22c0793d66f1a4446467caf6b7ce6ad533636ede078507ecbcedfa78ad8d8a831993"),
+    "junit-jupiter-engine-5.12.2.jar": ("org/junit/jupiter/junit-jupiter-engine/5.12.2", "430e070046494943b14f4b8337112c1f3c932e20218729c1b023a0ef7d7e8909ef314b841957d5002b42f4e0b07fa0408a0db7a83f89d625c55b5598400b4573"),
+    "junit-jupiter-params-5.12.2.jar": ("org/junit/jupiter/junit-jupiter-params/5.12.2", "d2ce4d3bd3d44f0cd8e49aaa6dcfb6a322995a9fc616f733c27290e952adc045897ede39f636392971057d51f14c29e6dc72421b0a78bd026ffbe5d1de191578"),
+    "junit-platform-commons-1.12.2.jar": ("org/junit/platform/junit-platform-commons/1.12.2", "633fc69494adde3750ae5003097bbeea1b7d4b68a079f11dac53733ce00eb7e00d1cd5276879ce88a5b1e6889f100b07b422c1f9e575485e86c3cccc8b06dbfa"),
+    "junit-platform-engine-1.12.2.jar": ("org/junit/platform/junit-platform-engine/1.12.2", "e240f0a2ac871683fb327d27cf75e1a3887df1316b7a828ff2a17bd496e4fb48ca44b9d49c8bf1164683f155410fddf623a3beaae61608e4af76342eae484edc"),
+    "junit-platform-launcher-1.12.2.jar": ("org/junit/platform/junit-platform-launcher/1.12.2", "f2f926a59d2d00c4093625112dfa79e66a6045d3419b510a247bbeb6025d3b3ce03c7d5bb487eb76e4f300f5d85411ba8453d106391d911bf8ce18747b70981f"),
+    "opentest4j-1.3.0.jar": ("org/opentest4j/opentest4j/1.3.0", "78fc698a7871bb50305e3657893c10500595f043348d875f57bc39ca4a6a51eda3967b7c8c8a7ec3e8f85f2171bca4aa98823e912e416e87e81c6ba5b70a37c3"),
+    "apiguardian-api-1.1.2.jar": ("org/apiguardian/apiguardian-api/1.1.2", "d7ccd0e7019f1a997de39d66dc0ad4efe150428fdd7f4c743c93884f1602a3e90135ad34baea96d5b6d925ad6c0c8487c8e78304f0a089a12383d4a62e2c9a61"),
+    "asm-9.7.1.jar": ("org/ow2/asm/asm/9.7.1", "4767b01603dad5c79cc1e2b5f3722f72b1059d928f184f446ba11badeb1b381b3a3a9a801cc43d25d396df950b09d19597c73173c411b1da890de808b94f1f50"),
+}
+
+# Explicit list prevents the fixture classes from being mistaken for a full
+# project compile. All files below are compiled from the current checkout.
+PRODUCTION = [
+    "src/main/java/com/tacz/guns/api/entity/ReloadState.java",
+    "src/main/java/com/tacz/guns/api/item/IAmmo.java",
+    "src/main/java/com/tacz/guns/api/item/IAmmoBox.java",
+    "src/main/java/com/tacz/guns/api/item/ammo/AmmoSource.java",
+    "src/main/java/com/tacz/guns/api/item/ammo/AmmoSourceProvider.java",
+    "src/main/java/com/tacz/guns/api/item/ammo/AmmoSourceRegistry.java",
+    "src/main/java/com/tacz/guns/util/GunAmmoUnloadHelper.java",
+    "src/main/java/com/tacz/guns/util/GunAttachmentChange.java",
+    "src/main/java/com/tacz/guns/client/gameplay/ClientActionTasks.java",
+    "src/main/java/com/tacz/guns/client/gameplay/ShotEnvelope.java",
+    "src/main/java/com/tacz/guns/client/render/scope/ScopeHullFilter.java",
+    "src/main/java/com/tacz/guns/client/render/scope/ScopeClipPolicy.java",
+    "src/main/java/com/tacz/guns/client/render/light/SpillField.java",
+    "src/main/java/com/tacz/guns/client/renderer/item/FirstPersonRenderMath.java",
+    "src/main/java/com/tacz/guns/client/resource/DisplayBake.java",
+    "src/main/java/com/tacz/guns/item/MagazineCapacity.java",
+    "src/main/java/com/tacz/guns/resource/GunPackVersions.java",
+    "src/main/java/com/tacz/guns/resource/manager/AttachmentScriptManager.java",
+    "src/main/java/com/tacz/guns/resource/network/GunPackSync.java",
+    "src/main/java/com/tacz/guns/util/CycleTaskHelper.java",
+    "src/main/java/com/tacz/guns/util/time/GunTime.java",
+    "src/main/java/com/tacz/guns/event/PlayerRespawnEvent.java",
+    "src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/ScreenRenderTracker.java",
+    "src/main/java/com/tacz/guns/util/RenderDistance.java",
+]
+EXISTING_TESTS = [
+    "src/test/java/com/tacz/guns/client/gameplay/ClientActionTasksTest.java",
+    "src/test/java/com/tacz/guns/client/gameplay/ShotEnvelopeTest.java",
+    "src/test/java/com/tacz/guns/client/render/scope/ScopeHullFilterTest.java",
+    "src/test/java/com/tacz/guns/client/render/light/SpillFieldTest.java",
+    "src/test/java/com/tacz/guns/client/renderer/item/FirstPersonRenderMathTest.java",
+    "src/test/java/com/tacz/guns/client/resource/DisplayBakeTest.java",
+    "src/test/java/com/tacz/guns/item/MagazineCapacityTest.java",
+    "src/test/java/com/tacz/guns/resource/GunPackVersionsTest.java",
+    "src/test/java/com/tacz/guns/resource/manager/AttachmentScriptManagerTest.java",
+    "src/test/java/com/tacz/guns/util/CycleTaskTest.java",
+    "src/test/java/com/tacz/guns/util/time/GunTimeTest.java",
+    "src/test/java/com/tacz/guns/util/AmmoBoxReplacementTest.java",
+    "src/test/java/com/tacz/guns/util/GunAttachmentChangeTest.java",
+    "src/test/java/com/tacz/guns/util/RenderDistanceTest.java",
+]
+API_METHODS = [
+    "isReloadingNeedConsumeAmmo", "getNeededAmmoAmount", "getMaxAmmoCount", "getMagExtentLevel",
+    "consumeAmmoFromPlayer", "loadMagazineFromReserve", "loadMagazineForRespawn", "transferMagazineFromReserve",
+    "finishMagazineReloadFromReserve", "loadChamberFromReserve", "retainPaidRounds", "reloadDebitsReserve",
+    "hasAmmoToConsume", "putAmmoInMagazine", "removeAmmoFromMagazine", "getAmmoCountInMagazine",
+    "unloadAmmo", "hasAmmoInBarrel", "setAmmoInBarrel", "getBoltByInt", "useInventoryAmmo",
+]
+
+
+class TestSetupError(Exception):
+    pass
+
+
+def run(command: list[str], timeout: int = 120, display: str | None = None) -> None:
+    print("+", display or shlex.join(command), flush=True)
+    try:
+        subprocess.run(command, cwd=ROOT, check=True, timeout=timeout)
+    except subprocess.TimeoutExpired as exc:
+        raise TestSetupError(f"Command timed out after {timeout}s: {display or command[0]}") from exc
+    except subprocess.CalledProcessError as exc:
+        raise TestSetupError(f"{display or command[0]} exited {exc.returncode}; see diagnostics above.") from exc
+
+
+def version(command: list[str], pattern: str, description: str) -> None:
+    try:
+        result = subprocess.run(command + ["-version"], cwd=ROOT, capture_output=True, text=True, check=True, timeout=20)
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise TestSetupError(f"Cannot run {description}: {exc}") from exc
+    output = (result.stdout + result.stderr).strip()
+    match = re.search(pattern, output)
+    if not match or int(match.group(1)) != 25:
+        raise TestSetupError(f"{description} must be Java 25; got: {output}")
+    print(f"{description}: {output.splitlines()[0]}", flush=True)
+
+
+def junit_jars(directory: Path, fetch: bool, github_mirror: bool = False) -> list[Path]:
+    directory.mkdir(parents=True, exist_ok=True)
+    jars = []
+    for name, (maven_path, expected) in ARTIFACTS.items():
+        path = directory / name
+        if not path.is_file():
+            if not fetch:
+                raise TestSetupError(f"Missing {path}; supply the exact jars or explicitly enable a download option.")
+            if github_mirror:
+                # A third-party mirror is opt-in, pinned to a commit, and never trusted without the hashes below.
+                url = ("https://api.github.com/repos/thimiraprashan/it3030-paf-2026-smart-campus-group26/"
+                       f"contents/.m2-temp/{maven_path}/{name}?ref=5cbef1a9f91e6593c2a1d3a5ff9bfa2a871ba8e6")
+                request = urllib.request.Request(url, headers={"Accept": "application/vnd.github.raw", "User-Agent": "TaCZ-isolated-tests"})
+                print(f"Fetching {name} from the pinned third-party GitHub mirror", flush=True)
+            else:
+                url = f"https://repo.maven.apache.org/maven2/{maven_path}/{name}"
+                request = url
+                print(f"Fetching {name} from Maven Central", flush=True)
+            try:
+                with urllib.request.urlopen(request, timeout=30) as response:
+                    data = response.read(4 * 1024 * 1024 + 1)
+            except OSError as exc:
+                raise TestSetupError(f"Could not fetch {url}: {exc}") from exc
+            if len(data) > 4 * 1024 * 1024 or hashlib.sha512(data).hexdigest() != expected:
+                raise TestSetupError(f"Downloaded {name} failed its SHA-512 check; no file was saved.")
+            # Do not leave partial jars when a download is interrupted.
+            temporary = directory / (name + ".part")
+            temporary.write_bytes(data)
+            temporary.replace(path)
+        if path.stat().st_size > 4 * 1024 * 1024:
+            raise TestSetupError(f"Unexpected size for {path}; refusing to execute it.")
+        digest = hashlib.sha512(path.read_bytes()).hexdigest()
+        if digest != expected:
+            raise TestSetupError(f"SHA-512 mismatch for {path}; refusing to execute it.")
+        jars.append(path.resolve())
+    print(f"Verified {len(jars)} pinned JUnit/support/ASM jars by SHA-512.", flush=True)
+    return jars
+
+
+def extract_method(path: Path, name: str) -> str:
+    """Copy one current Java method, ignoring braces in comments/strings; fail closed on drift."""
+    source = path.read_text(encoding="utf-8")
+    pattern = re.compile(
+        r"(?m)^    (?:public|protected|private)\s+(?:static\s+)?(?:boolean|int|void|Globals)\s+"
+        + re.escape(name) + r"\([^\n]*\)\s*\{"
+    )
+    matches = list(pattern.finditer(source))
+    if len(matches) != 1:
+        raise TestSetupError(f"Expected exactly one recognizable {name} method in {path}; found {len(matches)}.")
+    start = matches[0].start()
+    position = matches[0].end() - 1
+    depth = 0
+    state = "code"
+    while position < len(source):
+        char = source[position]
+        pair = source[position:position + 2]
+        if state == "code":
+            if pair == "//":
+                state, position = "line", position + 2
+                continue
+            if pair == "/*":
+                state, position = "block", position + 2
+                continue
+            if source[position:position + 3] == '"""':
+                raise TestSetupError(f"Text block in extracted {name}; review the extractor.")
+            if char in ('"', "'"):
+                state = char
+            elif char == "{":
+                depth += 1
+            elif char == "}":
+                depth -= 1
+                if depth == 0:
+                    return source[start:position + 1]
+        elif state == "line":
+            if char == "\n":
+                state = "code"
+        elif state == "block":
+            if pair == "*/":
+                state, position = "code", position + 2
+                continue
+        elif char == "\\":
+            position += 2
+            continue
+        elif char == state:
+            state = "code"
+        position += 1
+    raise TestSetupError(f"Unterminated method {name} in {path}.")
+
+
+def strip_json_comments(source: str) -> str:
+    """Remove // and /* */ comments without changing quoted strings or joining tokens."""
+    output = []
+    position = 0
+    state = "code"
+    while position < len(source):
+        char = source[position]
+        pair = source[position:position + 2]
+        if state == "code":
+            if pair in ("//", "/*"):
+                state = "line" if pair == "//" else "block"
+                output.append("  ")
+                position += 2
+                continue
+            output.append(char)
+            if char == '"':
+                state = "string"
+        elif state == "string":
+            output.append(char)
+            if char == "\\" and position + 1 < len(source):
+                position += 1
+                output.append(source[position])
+            elif char == '"':
+                state = "code"
+        elif state == "line":
+            output.append(char if char in "\r\n" else " ")
+            if char in "\r\n":
+                state = "code"
+        else:
+            if pair == "*/":
+                output.append("  ")
+                state = "code"
+                position += 2
+                continue
+            output.append(char if char in "\r\n" else " ")
+        position += 1
+    if state == "block":
+        raise TestSetupError("Unterminated block comment in bundled gun JSON.")
+    return "".join(output)
+
+
+def load_bundled_reload_data(path: Path) -> dict:
+    """Read a few primitive fields for test fixtures, not the production Gson loader."""
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"duplicate key: {key}")
+            result[key] = value
+        return result
+
+    def reject_constant(value):
+        raise ValueError(f"non-finite JSON value: {value}")
+
+    try:
+        data = json.loads(strip_json_comments(path.read_text(encoding="utf-8")),
+                          object_pairs_hook=unique, parse_constant=reject_constant)
+        script = data["script"]
+        capacity = data["ammo_amount"]
+        bolt = data["bolt"]
+        reload_data = data["reload"]
+        params = data["script_param"]
+        infinite = reload_data.get("infinite", False)
+        if (not isinstance(script, str) or not re.fullmatch(r"tacz:[a-z0-9_]+", script)
+                or type(capacity) is not int or not 0 < capacity <= 2_147_483_647
+                or bolt not in ("open_bolt", "closed_bolt", "manual_action")
+                or reload_data.get("type", "magazine") != "magazine" or type(infinite) is not bool
+                or not isinstance(params, dict) or not params):
+            raise ValueError("unsupported bundled reload configuration")
+        for key, value in params.items():
+            if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key):
+                raise ValueError(f"unsupported parameter name: {key!r}")
+            if type(value) not in (bool, int, float) or (type(value) is not bool and not math.isfinite(value)):
+                raise ValueError(f"unsupported parameter value for {key}: {value!r}")
+            if type(value) is int and not -2_147_483_648 <= value <= 2_147_483_647:
+                raise ValueError(f"integer parameter out of range: {key}")
+        return {"script": script[5:], "capacity": capacity, "bolt": bolt.upper(),
+                "infinite": infinite, "params": params}
+    except (KeyError, TypeError, ValueError, AttributeError, OverflowError) as exc:
+        raise TestSetupError(f"Cannot prepare bundled reload fixture from {path}: {exc}") from exc
+
+
+def generate_extracts(generated: Path) -> list[Path]:
+    package = generated / "com/tacz/guns/item"
+    package.mkdir(parents=True)
+    api_source = ROOT / "src/main/java/com/tacz/guns/item/ModernKineticGunScriptAPI.java"
+    api_prefix = """package com.tacz.guns.item;
+import com.tacz.guns.api.entity.IGunOperator;
+import com.tacz.guns.api.item.ammo.AmmoSourceRegistry;
+import com.tacz.guns.api.item.gun.AbstractGunItem;
+import com.tacz.guns.resource.index.CommonGunIndex;
+import com.tacz.guns.resource.pojo.data.gun.Bolt;
+import com.tacz.guns.util.AttachmentDataUtils;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import org.luaj.vm2.*;
+// Fixture fields and setters; only the following extracted method bodies are production code.
+public class ModernKineticGunScriptAPI {
+ private LivingEntity shooter; private ItemStack itemStack; private AbstractGunItem abstractGunItem; private CommonGunIndex gunIndex;
+ public int reloadState; public long reloadTime; public LuaTable params=new LuaTable(); public LuaValue cached=LuaValue.NIL;
+ public void setShooter(LivingEntity s){shooter=s;}
+ public LivingEntity getShooter(){return shooter;}
+ public void setItemStack(ItemStack s){itemStack=s;abstractGunItem=(AbstractGunItem)s.getItem();gunIndex=s.index;}
+ public ItemStack getItemStack(){return itemStack;}
+ public CommonGunIndex getGunIndex(){return gunIndex;}
+ public int getReloadStateType(){return reloadState;}
+ public long getReloadTime(){return reloadTime;}
+ public LuaTable getScriptParams(){return params;}
+ public void cacheScriptData(LuaValue v){cached=v;}
+ public LuaValue getCachedScriptData(){return cached;}
+"""
+    api = package / "ModernKineticGunScriptAPI.java"
+    api.write_text(api_prefix + "\n".join(extract_method(api_source, name) for name in API_METHODS) + "\n}\n", encoding="utf-8")
+    item_source = ROOT / "src/main/java/com/tacz/guns/item/ModernKineticGunItem.java"
+    item = package / "ModernKineticGunItem.java"
+    item.write_text("package com.tacz.guns.item; import com.tacz.guns.resource.pojo.data.gun.*; import net.minecraft.world.item.ItemStack; import net.minecraft.world.entity.LivingEntity; public class ModernKineticGunItem {\n"
+                    + extract_method(item_source, "defaultReloadFinishing") + "\n}\n", encoding="utf-8")
+    script_source = ROOT / "src/main/java/com/tacz/guns/resource/manager/ScriptManager.java"
+    globals_fixture = package / "LuaGlobalsFixture.java"
+    globals_fixture.write_text("""package com.tacz.guns.item;
+import org.luaj.vm2.*;
+import org.luaj.vm2.compiler.LuaC;
+import org.luaj.vm2.lib.*;
+import org.luaj.vm2.lib.jse.*;
+class LuaGlobalsFixture {
+ static Globals create() { return secureStandardGlobals(); }
+""" + extract_method(script_source, "secureStandardGlobals") + "\n}\n", encoding="utf-8")
+    print(f"Extracted {len(API_METHODS)} reload API methods, defaultReloadFinishing and Lua globals from current sources.", flush=True)
+
+    data_root = ROOT / "src/main/resources/assets/tacz/custom/tacz_default_gun/data/tacz/data/guns"
+    bundled_fixture = package / "BundledReloadDataFixture.java"
+    cases = []
+    for name in ("m870", "m1897", "taurus943", "m4a1"):
+        data = load_bundled_reload_data(data_root / f"{name}_data.json")
+        lines = []
+        for key, value in data["params"].items():
+            literal = str(value).lower() if type(value) is bool else repr(value)
+            lines.append(f'    params.set("{key}", LuaValue.valueOf({literal}));')
+        cases.append(f'''case "{name}" -> {{
+    LuaTable params = new LuaTable();
+{chr(10).join(lines)}
+    yield new Gun("{data["script"]}", {data["capacity"]}, Bolt.{data["bolt"]}, {str(data["infinite"]).lower()}, params);
+}}''')
+    bundled_fixture.write_text('''package com.tacz.guns.item;
+import com.tacz.guns.resource.pojo.data.gun.Bolt;
+import org.luaj.vm2.LuaTable;
+import org.luaj.vm2.LuaValue;
+// Only primitive reload data from the bundled JSON; the game loader is not exercised.
+final class BundledReloadDataFixture {
+ record Gun(String script, int capacity, Bolt bolt, boolean infinite, LuaTable params) {}
+ static Gun get(String name) {
+  return switch(name) {
+''' + "\n".join(cases) + '''
+    default -> throw new IllegalArgumentException("Unknown bundled gun " + name);
+  };
+ }
+}
+''', encoding="utf-8")
+    print("Prepared M870, M1897, Taurus and M4A1 fixture parameters from current bundled gun JSON (not the game loader).", flush=True)
+    animation_source = ROOT / "src/main/java/com/tacz/guns/client/animation/statemachine/GunAnimationStateContext.java"
+    animation = package / "AnimationAmmoContextFixture.java"
+    animation.write_text('''package com.tacz.guns.item;
+import com.tacz.guns.api.entity.IGunOperator;
+import com.tacz.guns.api.item.ammo.AmmoSourceRegistry;
+import com.tacz.guns.api.item.gun.AbstractGunItem;
+import com.tacz.guns.resource.pojo.data.gun.GunData;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import java.util.Optional;
+import java.util.function.Function;
+// Only hasAmmoToConsume is extracted; camera/operator/registry inputs are test fixtures.
+class AnimationAmmoContextFixture {
+ final ItemStack currentGunItem; final AbstractGunItem iGun; final GunData gunData; final LivingEntity camera;
+ AnimationAmmoContextFixture(ItemStack item, LivingEntity camera) {
+  currentGunItem=item;
+  iGun=item != null && item.getItem() instanceof AbstractGunItem gun ? gun : null;
+  gunData=item != null && item.index != null ? item.index.data : null;
+  this.camera=camera;
+ }
+ private Optional<Boolean> processRemoteGunOperator(Function<IGunOperator, Boolean> f) {
+  return camera == null ? Optional.empty() : Optional.ofNullable(f.apply(IGunOperator.fromLivingEntity(camera)));
+ }
+ private Optional<Boolean> processCameraEntity(Function<LivingEntity, Boolean> f) {
+  return camera == null ? Optional.empty() : Optional.ofNullable(f.apply(camera));
+ }
+ private boolean hasAmmoToConsumeInEntity(LivingEntity entity) {
+  return AmmoSourceRegistry.hasAmmo(entity, currentGunItem);
+ }
+''' + extract_method(animation_source, "hasAmmoToConsume") + "\n}\n", encoding="utf-8")
+    print("Extracted the animation ammo decision with fixture camera/operator inputs.", flush=True)
+    return [api, item, globals_fixture, bundled_fixture, animation]
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--junit-dir", type=Path, help="directory containing the nine pinned JUnit/support/ASM jars (or TACZ_JUNIT_DIR)")
+    downloads = parser.add_mutually_exclusive_group()
+    downloads.add_argument("--fetch-junit", action="store_true", help="explicitly download missing pinned jars from Maven Central")
+    downloads.add_argument("--fetch-junit-github", action="store_true", help="explicitly download verified jars from a pinned third-party GitHub mirror")
+    parser.add_argument("--java", help="Java 25 executable; defaults to JAVA_HOME/bin/java or PATH")
+    parser.add_argument("--javac", help="Java 25 compiler; defaults to JAVA_HOME/bin/javac or PATH")
+    parser.add_argument("--javac-classpath", help="advanced: compiler module jars used with --java instead of javac")
+    parser.add_argument("--with-static", action="store_true", help="also run existing strict release/block guards and mutation tests")
+    parser.add_argument("--fail-on-known-issues", action="store_true", help="exit 2 if the documented reentrant-provider issue probes still fail")
+    args = parser.parse_args()
+    if args.javac and args.javac_classpath:
+        parser.error("--javac and --javac-classpath are mutually exclusive")
+    java_home = os.environ.get("JAVA_HOME")
+    java = args.java or (str(Path(java_home) / "bin/java") if java_home else "java")
+    javac = args.javac or (str(Path(java_home) / "bin/javac") if java_home else "javac")
+    compiler = [java, "-cp", args.javac_classpath, "com.sun.tools.javac.Main"] if args.javac_classpath else [javac]
+    version([java], r'(?:openjdk|java) version "(\d+)', "Java runtime")
+    version(compiler, r"javac\s+(\d+)", "Java compiler")
+    if not LUAJ.is_file():
+        raise TestSetupError(f"Missing repository LuaJ jar: {LUAJ}")
+    run([sys.executable, "scripts/test_isolated_runner.py"])
+    if args.with_static:
+        run(["bash", "scripts/check_release_consistency.sh", "--strict"])
+        for name in ("verify_block_drops.py", "verify_block_entity_persistence.py", "verify_workbench_recipes.py"):
+            run([sys.executable, f"scripts/{name}", "--strict"])
+        run([sys.executable, "scripts/test_block_guards.py"])
+        run([sys.executable, "scripts/verify_sister_sync.py"])
+    with tempfile.TemporaryDirectory(prefix="tacz-isolated-") as temp:
+        temp_path = Path(temp)
+        directory = args.junit_dir or (Path(os.environ["TACZ_JUNIT_DIR"]) if os.environ.get("TACZ_JUNIT_DIR") else None)
+        fetch = args.fetch_junit or args.fetch_junit_github
+        if directory is None:
+            if not fetch:
+                raise TestSetupError("Provide --junit-dir / TACZ_JUNIT_DIR, or explicitly select a download option.")
+            directory = temp_path / "junit"
+        jars = junit_jars(directory, fetch, github_mirror=args.fetch_junit_github)
+        classes = temp_path / "classes"
+        classes.mkdir()
+        # A deliberately empty sourcepath ensures javac cannot implicitly pull in
+        # other production sources or silently change the scope of this suite.
+        empty_sourcepath = temp_path / "empty-sourcepath"
+        empty_sourcepath.mkdir()
+        generated = generate_extracts(temp_path / "generated")
+        sources = [ROOT / name for name in PRODUCTION + EXISTING_TESTS]
+        sources += sorted((ISOLATED / "fixtures").rglob("*.java"))
+        sources += sorted((ISOLATED / "vendor").rglob("*.java"))
+        sources += sorted((ISOLATED / "tests").rglob("*.java"))
+        sources += [ISOLATED / "SuiteLauncher.java", *generated]
+        if any(not path.is_file() for path in sources):
+            raise TestSetupError("A listed source is missing; inspect the source manifest in this script.")
+        classpath = os.pathsep.join(str(path) for path in [*jars, LUAJ])
+        run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
+                        "-cp", classpath, "-d", str(classes), *map(str, sources)], timeout=180,
+            display=f"Java 25 compiler: {len(sources)} explicitly selected sources -> temporary classes")
+        runtime_classpath = os.pathsep.join([str(classes), classpath])
+        run([java, "-ea", "-Xmx512m", "-cp", runtime_classpath, "SuiteLauncher", "core"], display="JUnit: passing contract suite")
+        run([java, "-ea", "-Xmx512m", "-cp", runtime_classpath, "SuiteLauncher", "known"], display="JUnit: separately reported known-issue probes")
+        # YSM's entity/operator fixtures intentionally conflict with the larger
+        # inventory suite's stubs, so compile the actual facade in a separate world.
+        ysm_classes = temp_path / "ysm-classes"
+        ysm_classes.mkdir()
+        ysm_sources = [ROOT / "src/main/java/com/tacz/guns/compat/ysm/YsmCompat.java", ISOLATED / "SuiteLauncher.java"]
+        ysm_sources += sorted((ISOLATED / "ysm-fixtures").rglob("*.java"))
+        ysm_sources += sorted((ISOLATED / "ysm-tests").rglob("*.java"))
+        run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
+                        "-cp", classpath, "-d", str(ysm_classes), *map(str, ysm_sources)], timeout=180,
+            display=f"Java 25 compiler: actual YSM facade and {len(ysm_sources) - 2} fixture/test sources")
+        ysm_classpath = os.pathsep.join([str(ysm_classes), classpath])
+        run([java, "-ea", "-Xmx512m", "-cp", ysm_classpath, "SuiteLauncher", "ysm"],
+            display="JUnit: YSM facade against isolated fixtures")
+        # A second compilation uses the real gun/operator interfaces and state
+        # classes rather than the simplified YSM stand-ins. Lower-level Minecraft,
+        # annotation and remaining project types are still fixtures: this checks
+        # these particular descriptors and implementations, not a full build.
+        # The real Iris/Shader facade is also exercised with a fake Iris API.
+        api_classes = temp_path / "api-classes"
+        api_classes.mkdir()
+        replaced_fixtures = {
+            "com/tacz/guns/api/item/IGun.java",
+            "com/tacz/guns/api/item/gun/FireMode.java",
+            "com/tacz/guns/api/entity/IGunOperator.java",
+            "com/tacz/guns/api/entity/ReloadState.java",
+            "com/tacz/guns/api/client/gameplay/IClientPlayerGunOperator.java",
+        }
+        fixture_root = ISOLATED / "ysm-fixtures"
+        fixtures = sorted(fixture_root.rglob("*.java"))
+        if not replaced_fixtures.issubset({p.relative_to(fixture_root).as_posix() for p in fixtures}):
+            raise TestSetupError("The YSM API replacement manifest no longer matches the fixtures.")
+        api_sources = [ROOT / path for path in [
+            "src/main/java/com/tacz/guns/api/item/IGun.java",
+            "src/main/java/com/tacz/guns/api/item/gun/FireMode.java",
+            "src/main/java/com/tacz/guns/api/entity/IGunOperator.java",
+            "src/main/java/com/tacz/guns/api/entity/ReloadState.java",
+            "src/main/java/com/tacz/guns/api/entity/ShootResult.java",
+            "src/main/java/com/tacz/guns/api/client/gameplay/IClientPlayerGunOperator.java",
+            "src/main/java/com/tacz/guns/compat/ysm/YsmCompat.java",
+            "src/main/java/com/tacz/guns/compat/iris/IrisCompat.java",
+            "src/main/java/com/tacz/guns/compat/shader/ShaderCompat.java",
+        ]]
+        api_sources += [p for p in fixtures if p.relative_to(fixture_root).as_posix() not in replaced_fixtures]
+        api_sources += sorted((ISOLATED / "api-fixtures").rglob("*.java"))
+        api_sources += sorted((ISOLATED / "api-tests").rglob("*.java"))
+        api_sources.append(ISOLATED / "SuiteLauncher.java")
+        run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
+                        "-cp", classpath, "-d", str(api_classes), *map(str, api_sources)], timeout=180,
+            display=f"Java 25 compiler: production gun/operator and shader APIs, {len(api_sources)} selected sources")
+        api_classpath = os.pathsep.join([str(api_classes), classpath])
+        run([java, "-ea", "-Xmx512m", "-cp", api_classpath, "SuiteLauncher", "api"],
+            display="JUnit: production gun/operator and shader contracts against isolated fixtures")
+        # Compile the actual relocated Molang implementation and particle context,
+        # using upstream IEvaluationContext source (not the MAE release jar) and
+        # tiny entity/annotation fixtures; no Minecraft renderer is loaded.
+        molang_classes = temp_path / "molang-classes"
+        molang_classes.mkdir()
+        particle = ROOT / "src/main/java/com/tacz/guns/client/particle/bedrock"
+        molang_sources = sorted((particle / "molang").rglob("*.java"))
+        molang_sources += [particle / "common/molang/MolangEngineHelper.java",
+                           particle / "particle/runtime/ParticleEvaluationContext.java",
+                           particle / "particle/runtime/ParticleMolangEnvironment.java",
+                           ROOT / "src/test/java/com/tacz/guns/client/particle/ParticleMolangRuntimeTest.java",
+                           ISOLATED / "SuiteLauncher.java"]
+        molang_sources += sorted((ISOLATED / "molang-vendor").rglob("*.java"))
+        molang_sources += sorted((ISOLATED / "molang-fixtures").rglob("*.java"))
+        molang_sources += sorted((ISOLATED / "molang-tests").rglob("*.java"))
+        run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
+                        "-cp", classpath, "-d", str(molang_classes), *map(str, molang_sources)], timeout=180,
+            display=f"Java 25 compiler: {len(molang_sources)} Molang production/vendor/fixture/test sources")
+        molang_classpath = os.pathsep.join([str(molang_classes), classpath])
+        run([java, "-ea", "-Xmx512m", "-cp", molang_classpath, "SuiteLauncher", "molang"],
+            display="JUnit: actual particle Molang runtime against isolated entities")
+        # The world-light group compiles the actual frame, pulse, rack renderer and
+        # rack-surface classes. Its Minecraft, event, terrain projection and model
+        # fixtures deliberately conflict with the other isolated worlds.
+        light_classes = temp_path / "light-classes"
+        light_classes.mkdir()
+        light_sources = [ROOT / name for name in (
+            "src/main/java/com/tacz/guns/client/render/light/WorldFlashFrame.java",
+            "src/main/java/com/tacz/guns/client/render/light/SurfaceLights.java",
+            "src/main/java/com/tacz/guns/client/render/light/RackSurfaceLight.java",
+            "src/main/java/com/tacz/guns/client/render/light/SpillField.java",
+            "src/main/java/com/tacz/guns/client/renderer/block/DisplayRackRenderer.java",
+        )]
+        light_sources += sorted((ISOLATED / "light-fixtures").rglob("*.java"))
+        light_sources += sorted((ISOLATED / "light-tests").rglob("*.java"))
+        # Session synchronization is exercised with its actual method bodies and
+        # fixture fields. The rest of NativeMuzzleEffects is not compiled here.
+        native_source = ROOT / "src/main/java/com/tacz/guns/client/particle/NativeMuzzleEffects.java"
+        native_template = (ISOLATED / "light-templates/NativeMuzzleEffects.java.template").read_text(encoding="utf-8")
+        marker = "/* PRODUCTION METHODS */"
+        if native_template.count(marker) != 1:
+            raise TestSetupError("Expected exactly one native muzzle fixture method marker.")
+        native_methods = "\n".join(extract_method(native_source, name)
+                                   for name in ("synchronizeSession", "clearNativeState", "clear"))
+        native_fixture = temp_path / "native-extract/com/tacz/guns/client/particle/NativeMuzzleEffects.java"
+        native_fixture.parent.mkdir(parents=True)
+        native_fixture.write_text(native_template.replace(marker, native_methods), encoding="utf-8")
+        light_sources += [native_fixture, ISOLATED / "SuiteLauncher.java"]
+        run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
+                        "-cp", classpath, "-d", str(light_classes), *map(str, light_sources)], timeout=180,
+            display=f"Java 25 compiler: {len(light_sources)} light production/fixture/test sources")
+        light_classpath = os.pathsep.join([str(light_classes), classpath])
+        run([java, "-ea", "-Xmx512m", "-cp", light_classpath, "SuiteLauncher", "light"],
+            display="JUnit: actual light extraction and rack submission against isolated fixtures")
+        print("Isolated suite completed; this is NOT a Gradle build or Minecraft/NeoForge integration test.", flush=True)
+        if args.fail_on_known_issues:
+            print("Strict mode: known issue probes remain open; returning exit code 2.", file=sys.stderr)
+            return 2
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except (TestSetupError, OSError, subprocess.CalledProcessError) as exc:
+        print(f"Isolated test setup/run failed: {exc}", file=sys.stderr)
+        raise SystemExit(1)

@@ -1,0 +1,1 @@
+package net.minecraft; public class SharedConstants {public static void tryDetectVersion(){} public static Version getCurrentVersion(){return new Version();} public record Version(){public String name(){return "26.3";}}}

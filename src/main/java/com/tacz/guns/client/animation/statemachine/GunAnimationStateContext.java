@@ -31,6 +31,8 @@ import org.luaj.vm2.LuaTable;
 import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import com.tacz.guns.util.time.GunTime;
+import com.tacz.guns.client.gameplay.ClientAmmoCount;
 
 @SuppressWarnings("unused")
 public class GunAnimationStateContext extends ItemAnimationStateContext {
@@ -124,12 +126,13 @@ public class GunAnimationStateContext extends ItemAnimationStateContext {
         return processGunOperator(operator -> operator.getDataHolder().clientLastShootTimestamp).orElse(-1L);
     }
 
-    /**
-     * 获取当前系统时间，单位毫秒。
-     *
-     * @return 当前系统时间
-     */
+    /** 枪械逻辑时间（毫秒），单人暂停时冻结。不是 Unix 时间戳。 */
     public long getCurrentTimestamp() {
+        return GunTime.nowMillis();
+    }
+
+    /** 真实系统时间（Unix 毫秒），用于需要日期的脚本，不用于动作冷却。 */
+    public long getRealSystemTimestamp() {
         return System.currentTimeMillis();
     }
 
@@ -152,7 +155,12 @@ public class GunAnimationStateContext extends ItemAnimationStateContext {
      * @return 返回弹匣中的备弹数，不计算已在枪管中的弹药。
      */
     public int getAmmoCount() {
-        return processGunData((iGun, gunIndex) -> iGun.getCurrentAmmoCount(currentGunItem)).orElse(0);
+        return processGunData((iGun, index) -> {
+            var player = Minecraft.getInstance().player;
+            if (iGun.useInventoryAmmo(currentGunItem) && player != null && player.getMainHandItem() == currentGunItem)
+                return ClientAmmoCount.getCached(player, currentGunItem, iGun);
+            return iGun.getCurrentAmmoCount(currentGunItem);
+        }).orElse(0);
     }
 
     /**
@@ -169,11 +177,20 @@ public class GunAnimationStateContext extends ItemAnimationStateContext {
 
     /**
      * 检查玩家身上（或者虚拟备弹）是否有弹药可以消耗，通常用于循环换弹的打断。
-     * 创造模式的玩家会直接返回 true
+     * 有效枪栈的无限换弹或创造模式直接返回 true；未绑定或已空的枪栈返回 false。
      *
-     * @return 玩家身上（或者虚拟备弹）是否有弹药可以消耗
+     * @return 当前枪械是否可继续装填
      */
     public boolean hasAmmoToConsume() {
+        // A context can be queried while its item is being replaced or has been emptied.
+        if (iGun == null || currentGunItem == null || currentGunItem.isEmpty()) {
+            return false;
+        }
+        // The gameplay reload helpers do not consult a reserve for infinite reloads.
+        // Match that decision so loop animations don't retreat while rounds are loading.
+        if (gunData != null && gunData.getReloadData() != null && gunData.getReloadData().isInfinite()) {
+            return true;
+        }
         if (!processRemoteGunOperator(IGunOperator::needCheckAmmo).orElse(true)) {
             return true;
         }
@@ -471,13 +488,10 @@ public class GunAnimationStateContext extends ItemAnimationStateContext {
                     shellRender.addShell(velocity);
                 }
 
-                var lod = display.getLodModel();
-                if (lod != null) {
-                    ShellRender lodShell = lod.getLeft().getShellRender(index);
-                    if (lodShell != null) {
-                        lodShell.addShell(velocity);
-                    }
-                }
+                display.forEachReadyExternalModel(rig -> {
+                    var shell = rig.getShellRender(index);
+                    if (shell != null) shell.addShell(velocity);
+                });
             }
         }
     }

@@ -1,6 +1,5 @@
 package com.tacz.guns.api.item.gun;
 
-import net.minecraft.util.Prediction;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import com.tacz.guns.api.TimelessAPI;
@@ -8,14 +7,14 @@ import com.tacz.guns.api.entity.ReloadState;
 import com.tacz.guns.api.item.*;
 import com.tacz.guns.api.item.ammo.AmmoSourceRegistry;
 import com.tacz.guns.api.item.attachment.AttachmentType;
-import com.tacz.guns.api.item.builder.AmmoItemBuilder;
 import com.tacz.guns.api.item.builder.GunItemBuilder;
+import com.tacz.guns.util.DefaultGunAttachments;
 import com.tacz.guns.entity.shooter.ShooterDataHolder;
 import com.tacz.guns.inventory.tooltip.GunTooltip;
 import com.tacz.guns.resource.index.CommonGunIndex;
 import com.tacz.guns.resource.pojo.data.gun.FeedType;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
-import com.tacz.guns.util.AllowAttachmentTagMatcher;
+import com.tacz.guns.util.SlotAdapterHelper;
 import com.tacz.guns.util.AttachmentDataUtils;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
@@ -28,6 +27,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import javax.annotation.Nonnull;
+import com.tacz.guns.util.ContentPackOrder;
 import java.util.*;
 import java.util.function.Supplier;
 
@@ -37,7 +37,7 @@ public abstract class AbstractGunItem extends Item implements IGun, IAnimationIt
     }
 
     private static Comparator<Map.Entry<Identifier, CommonGunIndex>> idNameSort() {
-        return Comparator.comparingInt(m -> m.getValue().getSort());
+        return ContentPackOrder.byPackThenSort(CommonGunIndex::getSort);
     }
 
     /**
@@ -75,6 +75,17 @@ public abstract class AbstractGunItem extends Item implements IGun, IAnimationIt
      * 尝试打断换弹时调用
      */
     public abstract void interruptReload(ShooterDataHolder dataHolder, ItemStack gunItem, LivingEntity shooter);
+
+    public void unloadAmmo(ShooterDataHolder dataHolder, ItemStack gunItem, LivingEntity shooter) {
+        unloadAmmo(gunItem, shooter, true, -1);
+    }
+
+    /** Settlement only; Lua calls this overload without recursively invoking unload_ammo. */
+    public int unloadAmmo(ItemStack gunItem, LivingEntity shooter, boolean chamber, int amount) {
+        return TimelessAPI.getCommonGunIndex(getGunId(gunItem))
+                .map(index -> com.tacz.guns.util.GunAmmoUnloadHelper.unloadAmmo(shooter, gunItem, this, index, chamber, amount))
+                .orElse(0);
+    }
 
     /**
      * 切换开火模式时调用
@@ -149,61 +160,16 @@ public abstract class AbstractGunItem extends Item implements IGun, IAnimationIt
     }
 
     /**
-     * 将枪内的弹药全部退至背包（如果背包满了会丢到地上）。不会退枪膛内的弹药。
-     * 目前，仅更换弹匣配件时调用。
+     * 更换扩容弹匣时返还弹匣内子弹，不触及枪膛。创造/燃料规则沿用原实现；
+     * 背包和地面都拒绝接收的弹药留在枪内，而不是无条件清零。
      *
      * @param player  玩家
      * @param gunItem 枪械物品
      */
     @Override
     public void dropAllAmmo(Player player, ItemStack gunItem) {
-        // 背包直读时不调用退弹
-        if (useInventoryAmmo(gunItem)) {
-            return;
-        }
-        int ammoCount = getCurrentAmmoCount(gunItem);
-        if (ammoCount <= 0) {
-            return;
-        }
-        Identifier gunId = getGunId(gunItem);
-        TimelessAPI.getCommonGunIndex(gunId).ifPresent(index -> {
-            // 如果使用的是虚拟备弹，返还至虚拟备弹
-            if (useDummyAmmo(gunItem)) {
-                setCurrentAmmoCount(gunItem, 0);
-                // 燃料罐类型的换弹不返还
-                if (index.getGunData().getReloadData().getType().equals(FeedType.FUEL)) {
-                    return;
-                }
-                addDummyAmmoAmount(gunItem, ammoCount);
-                return;
-            }
-
-            Identifier ammoId = index.getGunData().getAmmoId();
-            // 创造模式类型的换弹，只填满子弹总数，不进行任何卸载弹药逻辑
-            if (player.isCreative()) {
-                int maxAmmCount = AttachmentDataUtils.getAmmoCountWithAttachment(gunItem, index.getGunData());
-                setCurrentAmmoCount(gunItem, maxAmmCount);
-                return;
-            }
-            // 燃料罐类型的只清空不返还
-            if (index.getGunData().getReloadData().getType().equals(FeedType.FUEL)) {
-                setCurrentAmmoCount(gunItem, 0);
-                return;
-            }
-            TimelessAPI.getCommonAmmoIndex(ammoId).ifPresent(ammoIndex -> {
-                int stackSize = ammoIndex.getStackSize();
-                int tmpAmmoCount = ammoCount;
-                int roundCount = tmpAmmoCount / (stackSize + 1);
-                for (int i = 0; i <= roundCount; i++) {
-                    int count = Math.min(tmpAmmoCount, stackSize);
-                    ItemStack ammoItem = AmmoItemBuilder.create().setId(ammoId).setCount(count).build();
-                    // 26.3: placeItemBackInInventory 增加 Prediction 形参（服务端发起的回弹）。
-                        player.getInventory().placeItemBackInInventory(ammoItem, Prediction.SERVER_ONLY);
-                    tmpAmmoCount -= stackSize;
-                }
-                setCurrentAmmoCount(gunItem, 0);
-            });
-        });
+        TimelessAPI.getCommonGunIndex(getGunId(gunItem)).ifPresent(index ->
+                com.tacz.guns.util.GunAmmoUnloadHelper.unloadMagazineForAttachmentChange(player, gunItem, this, index));
     }
 
     /**
@@ -239,6 +205,7 @@ public abstract class AbstractGunItem extends Item implements IGun, IAnimationIt
      * @return 找到的弹药(物品)数量
      */
     public int findAndExtractDummyAmmo(ItemStack gunItem, int needAmmoCount) {
+        if (needAmmoCount <= 0) return 0;
         int dummyAmmoCount = getDummyAmmoAmount(gunItem);
         int extractCount = Math.min(dummyAmmoCount, needAmmoCount);
         addDummyAmmoAmount(gunItem, -extractCount);
@@ -253,9 +220,7 @@ public abstract class AbstractGunItem extends Item implements IGun, IAnimationIt
         IAttachment iAttachment = IAttachment.getIAttachmentOrNull(attachmentItem);
         IGun iGun = IGun.getIGunOrNull(gun);
         if (iGun != null && iAttachment != null) {
-            Identifier gunId = iGun.getGunId(gun);
-            Identifier attachmentId = iAttachment.getAttachmentId(attachmentItem);
-            return AllowAttachmentTagMatcher.match(gunId, attachmentId);
+            return SlotAdapterHelper.allowsAttachment(gun, iAttachment.getType(attachmentItem), iAttachment.getAttachmentId(attachmentItem));
         }
         return false;
     }
@@ -311,6 +276,7 @@ public abstract class AbstractGunItem extends Item implements IGun, IAnimationIt
             if (key.equals(indexType)) {
                 ItemStack itemStack = GunItemBuilder.create()
                         .setId(entry.getKey())
+                        .putAllVirtualAttachment(DefaultGunAttachments.defaults(entry.getKey()))
                         .setFireMode(gunData.getFireModeSet().get(0))
                         .setAmmoCount(gunData.getAmmoAmount())
                         .setHeatData(gunData.hasHeatData())

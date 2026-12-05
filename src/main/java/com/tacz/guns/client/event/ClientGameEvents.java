@@ -6,8 +6,10 @@ import com.tacz.guns.api.client.event.RenderItemInHandBobEvent;
 import com.tacz.guns.api.client.event.SwapItemWithOffHand;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.tacz.guns.api.event.common.EntityKillByGunEvent;
-import com.tacz.guns.api.event.common.GunFireEvent;
+import com.tacz.guns.api.event.common.GunFirePostEvent;
 import com.tacz.guns.client.animation.screen.RefitTransform;
+import com.tacz.guns.client.gui.overlay.DisplayCaseLockHint;
+import com.tacz.guns.client.renderer.crosshair.GunCrosshair;
 import com.tacz.guns.client.input.AimKey;
 import com.tacz.guns.client.input.ConfigKey;
 import com.tacz.guns.client.input.CrawlKey;
@@ -29,6 +31,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
+import com.tacz.guns.client.input.GunInputHandler;
+import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
@@ -51,6 +55,8 @@ public final class ClientGameEvents {
     @SubscribeEvent
     public static void onClientTickPre(ClientTickEvent.Pre event) {
         Minecraft mc = Minecraft.getInstance();
+        // 1.2.0：只有客户端入口驱动 GunTime 的暂停标记（姊妹线 START_CLIENT_TICK）。
+        ClientGunTimeLifecycle.tick(mc);
         InventoryEvent.onPlayerChangeSelect(mc, false);
         RefreshClonePlayerDataEvent.onClientTick(mc);
         TickAnimationEvent.tickAnimation(mc);
@@ -64,13 +70,19 @@ public final class ClientGameEvents {
         InventoryEvent.onPlayerChangeSelect(mc, true);
         TickAnimationEvent.tickAnimation(mc);
         AimKey.onAimHoldingPreInput(mc);
+        DisplayCaseLockHint.tick(mc);
         AimKey.cancelAim(mc);
+        // 1.2.0：原版在失焦/开界面时会清空按键映射而不补发松开事件。
+        CrawlKey.cancelLostHold(mc);
         ShootKey.autoShoot(mc, true);
         SoundPlayManager.onClientTick(mc);
         // 26.3：瞄具自定义管线预热（防光影下首次开镜 NPE，见 ScopePipelinePrewarm）。
         ScopePipelinePrewarm.tick(mc);
         // 26.3：枪包同步后的 JEI/REI 轻量重启（RecipeViewerReloadBridge，同帧合并）。
         com.tacz.guns.client.compat.RecipeViewerReloadBridge.tick(mc);
+        // A missed external try/finally must not suppress gun submissions indefinitely.
+        // A tick can contain multiple frames, so callers still need to release explicitly.
+        com.tacz.guns.compat.ysm.YsmCompat.clearExternalGunRender();
     }
 
     @SubscribeEvent
@@ -94,26 +106,27 @@ public final class ClientGameEvents {
         }
     }
 
+    // 1.2.0：键盘/鼠标边沿统一由 GunInputHandler 分发（每个边沿只触发一次），
+    // 不再逐键位各挂一个监听。
     @SubscribeEvent
     public static void onKey(InputEvent.Key event) {
-        ConfigKey.onOpenConfig(event);
-        CrawlKey.onCrawlPress(event);
-        FireSelectKey.onFireSelectKeyPress(event);
-        InspectKey.onInspectPress(event);
-        InteractKey.onInteractKeyPress(event);
-        MeleeKey.onMeleeKeyPress(event);
-        RefitKey.onRefitPress(event);
-        ReloadKey.onReloadPress(event);
-        ZoomKey.onZoomKeyPress(event);
+        GunInputHandler.onKey(event);
     }
 
     @SubscribeEvent
     public static void onMouse(InputEvent.MouseButton.Post event) {
-        AimKey.onAimPress(event);
-        FireSelectKey.onFireSelectMousePress(event);
-        InteractKey.onInteractMousePress(event);
-        MeleeKey.onMeleeMousePress(event);
-        ZoomKey.onZoomMousePress(event);
+        GunInputHandler.onMouseButtonPost(event);
+    }
+
+    @SubscribeEvent
+    public static void onMousePre(InputEvent.MouseButton.Pre event) {
+        GunInputHandler.onMouseButtonPre(event);
+    }
+
+    /** 1.2.0：展示柜/挂板选中格描边的提取阶段。 */
+    @SubscribeEvent
+    public static void onExtractBlockOutline(ExtractBlockOutlineRenderStateEvent event) {
+        DisplayRackHighlight.onExtractBlockOutline(event);
     }
 
     @SubscribeEvent
@@ -148,10 +161,16 @@ public final class ClientGameEvents {
         FirstPersonRenderGunEvent.cancelItemInHandViewBobbing(event);
     }
 
+    /**
+     * 1.2.0：相机后坐、第一人称开火时间戳与准星散布包络都改挂击发后事件
+     * （姊妹线在 TaCZFabricClient 里把原先的击发前监听换成了 GunFirePostEvent）。
+     * 击发前事件不再做任何事：后事件只在真正击发后发布，无需再判 isCanceled。
+     */
     @SubscribeEvent
-    public static void onGunFire(GunFireEvent event) {
-        CameraSetupEvent.initialCameraRecoil(event);
-        FirstPersonRenderGunEvent.onGunFire(event);
+    public static void onGunFirePost(GunFirePostEvent event) {
+        CameraSetupEvent.initialCameraRecoilPost(event);
+        FirstPersonRenderGunEvent.onGunFirePost(event);
+        GunCrosshair.onLocalFire(event);
     }
 
     @SubscribeEvent
@@ -174,6 +193,9 @@ public final class ClientGameEvents {
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         InventoryEvent.onPlayerLoggedOut(event);
         CommonNetworkCacheEvent.onClientPlayerLoggingOut(event);
+        com.tacz.guns.compat.ysm.YsmCompat.clearExternalGunRender();
+        // 1.2.0：断开即作废瞄具镜片资源（姊妹线 LOGGING_OUT 里的同一句）。
+        com.tacz.guns.client.render.scope.ScopePipRenderer.invalidateLensResources();
     }
 
     @SubscribeEvent
