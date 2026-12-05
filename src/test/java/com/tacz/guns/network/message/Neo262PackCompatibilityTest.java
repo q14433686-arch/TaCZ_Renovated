@@ -9,7 +9,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 class Neo262PackCompatibilityTest {
-    private static final Identifier ID = Identifier.parse("fixture:配件".replace("配件", "part"));
+    private static final Identifier ID = Identifier.parse("fixture:part");
     @Test void establishedChannelNamesAreNotReusedForOrdinalBodies() {
         assertEquals("tacz:server_sync_gun_pack_part_v1", ServerMessageSyncGunPackPart.Neo262V1.TYPE.id().toString());
         assertEquals("tacz:server_sync_gun_pack_part_v2", ServerMessageSyncGunPackPartV2.TYPE.id().toString());
@@ -25,6 +25,13 @@ class Neo262PackCompatibilityTest {
         var cache = Map.of(DataType.GUN_DATA, Map.of(ID, "{\"builtin_attachments\":{\"scope\":[\"fixture:a\"]}}"));
         assertFalse(GunPackSyncSchema.supportsV1(cache));
         assertTrue(GunPackSyncSchema.supportsV2(cache));
+    }
+    @Test void escapedOemKeyCannotBypassSenderSchemaNegotiation() {
+        // Construct the backslash at runtime: Java resolves Unicode escapes before lexing.
+        String key = "builtin_" + (char) 92 + "u0061ttachments";
+        var cache = Map.of(DataType.GUN_DATA, Map.of(ID, "{\"" + key + "\":{\"scope\":[\"fixture:a\"]}}"));
+        assertTrue(ServerMessageSyncGunPackPart.prepare(cache).extended());
+        assertNull(ServerMessageSyncGunPackPart.prepare(cache).legacy());
     }
     @Test void eachOriginalChannelKeepsItsNameBasedBody() throws Exception {
         var cache = Map.of(DataType.GUN_DATA, Map.of(ID, "{}"));

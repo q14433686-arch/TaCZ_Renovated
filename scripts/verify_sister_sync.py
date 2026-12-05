@@ -97,7 +97,7 @@ class SisterSyncWiring(unittest.TestCase):
         self.assertIn("entity instanceof IGunOperator operator", source)
 
     def test_ysm_gun_handoff_is_opt_in_and_before_actual_submit(self):
-        source = code("src/main/java/com/tacz/guns/mixin/client/FirstPersonHandsAndItemsRendererMixin.java")
+        source = code("src/main/java/com/tacz/guns/mixin/client/ItemInHandRendererRenderMixin.java")
         guard = source.index("YsmCompat.isGunItem(renderStack) && YsmCompat.isExternalGunRenderActive()")
         self.assertLess(source.index("geoRenderer.getModel(renderStack) == null"), guard)
         self.assertLess(guard, source.index("geoRenderer.renderFirstPerson("))
@@ -131,7 +131,7 @@ class SisterSyncWiring(unittest.TestCase):
         self.assertIn("getCommonGunIndex(Identifier gunId)", code("src/main/java/com/tacz/guns/api/TimelessAPI.java"))
 
     def test_iris_hand_switch_preserves_the_baseline_item_phase_gate_by_default(self):
-        source = code("src/main/java/com/tacz/guns/mixin/client/FirstPersonHandsAndItemsRendererMixin.java")
+        source = code("src/main/java/com/tacz/guns/mixin/client/ItemInHandRendererRenderMixin.java")
         pos = source.index("RenderConfig.IRIS_HAND_PHASE_SPLIT_FIX == null")
         end = source.index("geoRenderer.renderFirstPerson(", pos)
         guard = source[pos:end]

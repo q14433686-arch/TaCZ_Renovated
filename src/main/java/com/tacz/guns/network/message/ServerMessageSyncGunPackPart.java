@@ -82,7 +82,6 @@ public record ServerMessageSyncGunPackPart(GunPackSync.Part part) implements Cus
     }
 
     private static boolean usesNewBuiltinFormat(String json) {
-        if (!json.contains("builtin_attachments")) return false;
         var root = com.google.gson.JsonParser.parseString(json);
         if (!root.isJsonObject()) return false;
         var options = root.getAsJsonObject().get("builtin_attachments");
