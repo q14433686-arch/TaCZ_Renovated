@@ -1,4 +1,4 @@
-commit: 29f80294a7aef1f9de9fd39c1a5bddd1f32aab8b
+commit: c8913cd2945aabe321b3bca977553e92f756f5fc
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
 Calculating task graph as no cached configuration is available for tasks: compileJava
@@ -34,15 +34,6 @@ import net.minecraft.client.resources.model.geometry.ItemQuads;
                            ^
   symbol:   method createItemStackToDrop(ItemStack,boolean,boolean)
   location: variable player of type ServerPlayer
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/RenderHelper.java:104: error: no suitable method found for submitModelPart(arm == Hum[...]ftArm,PoseStack,RenderType,int,int,<null>,int)
-                collector.order(1).submitModelPart(arm == HumanoidArm.RIGHT ? model.rightArm : model.leftArm,
-                                  ^
-    method OrderedSubmitNodeCollector.submitModelPart(ModelPart,PoseStack,RenderType,int,int,@org.jspecify.annotations.Nullable TextureAtlasSprite) is not applicable
-      (actual and formal argument lists differ in length)
-    method OrderedSubmitNodeCollector.submitModelPart(ModelPart,PoseStack,RenderType,int,int,@org.jspecify.annotations.Nullable TextureAtlasSprite,int,@org.jspecify.annotations.Nullable CrumblingOverlay) is not applicable
-      (actual and formal argument lists differ in length)
-    method OrderedSubmitNodeCollector.submitModelPart(ModelPart,PoseStack,RenderType,int,int,@org.jspecify.annotations.Nullable TextureAtlasSprite,int,@org.jspecify.annotations.Nullable CrumblingOverlay,int) is not applicable
-      (actual and formal argument lists differ in length)
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/convert/UniversalPackConverter.java:384: error: cannot find symbol
             ConversionValidation.validate(Recipe.DIRECT_CODEC, items.ops(), ConversionValidation.recipeCopy(recipe, plan), plan, "$");
                                                 ^
@@ -61,21 +52,11 @@ import net.minecraft.client.resources.model.geometry.ItemQuads;
   location: variable model of type Submit<S>
   where S is a type-variable:
     S extends Object declared in method <S>copy(Submit<S>,RenderType)
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipelinePrewarm.java:69: error: cannot find symbol
-        cn.sh1rocu.tacz.compat.meshloader.render.PolyMeshGpuRenderer.prewarmCompiledPipelines();
-                                                                    ^
-  symbol:   method prewarmCompiledPipelines()
-  location: class PolyMeshGpuRenderer
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipelinePrewarm.java:89: error: cannot find symbol
             var compiled = RenderSystem.getCompiledPipeline(pipeline);
                                        ^
   symbol:   method getCompiledPipeline(RenderPipeline)
   location: class RenderSystem
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/DroppedGunSprite.java:54: error: cannot find symbol
-        card.rotation(Minecraft.getInstance().gameRenderer.mainCamera().rotation());
-            ^
-  symbol:   method rotation(Quaternionf)
-  location: variable card of type PoseStack
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/block/RackPreviewCollector.java:45: error: method does not override or implement a method from a supertype
     @Override public <S> void submitModel(Model<? super S> model, S state, PoseStack pose, RenderType type, int light, int overlay,
     ^
@@ -88,10 +69,10 @@ Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
-15 errors
+12 errors
 
 > Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/compile_java-1796473894405.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/compile_java-1796474045458.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/problems/problems-report.html
 
@@ -100,15 +81,6 @@ FAILURE: Build failed with an exception.
 * What went wrong:
 Execution failed for task ':compileJava'.
 > Compilation failed; see the compiler output below.
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/RenderHelper.java:104: error: no suitable method found for submitModelPart(arm == Hum[...]ftArm,PoseStack,RenderType,int,int,<null>,int)
-                  collector.order(1).submitModelPart(arm == HumanoidArm.RIGHT ? model.rightArm : model.leftArm,
-                                    ^
-      method OrderedSubmitNodeCollector.submitModelPart(ModelPart,PoseStack,RenderType,int,int,@org.jspecify.annotations.Nullable TextureAtlasSprite) is not applicable
-        (actual and formal argument lists differ in length)
-      method OrderedSubmitNodeCollector.submitModelPart(ModelPart,PoseStack,RenderType,int,int,@org.jspecify.annotations.Nullable TextureAtlasSprite,int,@org.jspecify.annotations.Nullable CrumblingOverlay) is not applicable
-        (actual and formal argument lists differ in length)
-      method OrderedSubmitNodeCollector.submitModelPart(ModelPart,PoseStack,RenderType,int,int,@org.jspecify.annotations.Nullable TextureAtlasSprite,int,@org.jspecify.annotations.Nullable CrumblingOverlay,int) is not applicable
-        (actual and formal argument lists differ in length)
   Note: Recompile with -Xlint:deprecation for details.
   /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/block/RackPreviewCollector.java:9: error: cannot find symbol
   import net.minecraft.client.renderer.texture.UvMapping;
@@ -159,27 +131,17 @@ Execution failed for task ':compileJava'.
     location: variable model of type Submit<S>
     where S is a type-variable:
       S extends Object declared in method <S>copy(Submit<S>,RenderType)
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipelinePrewarm.java:69: error: cannot find symbol
-          cn.sh1rocu.tacz.compat.meshloader.render.PolyMeshGpuRenderer.prewarmCompiledPipelines();
-                                                                      ^
-    symbol:   method prewarmCompiledPipelines()
-    location: class PolyMeshGpuRenderer
   /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipelinePrewarm.java:89: error: cannot find symbol
               var compiled = RenderSystem.getCompiledPipeline(pipeline);
                                          ^
     symbol:   method getCompiledPipeline(RenderPipeline)
     location: class RenderSystem
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/DroppedGunSprite.java:54: error: cannot find symbol
-          card.rotation(Minecraft.getInstance().gameRenderer.mainCamera().rotation());
-              ^
-    symbol:   method rotation(Quaternionf)
-    location: variable card of type PoseStack
   /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/block/RackPreviewCollector.java:56: error: cannot find symbol
           public VertexConsumer setUv3(float u,float v) { out.setUv3(u,v); return this; }
                                                              ^
     symbol:   method setUv3(float,float)
     location: record component out of type VertexConsumer
-  15 errors
+  12 errors
 
 * Try:
 > Check your code and dependencies to fix the compilation error(s)
@@ -221,15 +183,6 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compile
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
 Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/RenderHelper.java:104: error: no suitable method found for submitModelPart(arm == Hum[...]ftArm,PoseStack,RenderType,int,int,<null>,int)
-                collector.order(1).submitModelPart(arm == HumanoidArm.RIGHT ? model.rightArm : model.leftArm,
-                                  ^
-    method OrderedSubmitNodeCollector.submitModelPart(ModelPart,PoseStack,RenderType,int,int,@org.jspecify.annotations.Nullable TextureAtlasSprite) is not applicable
-      (actual and formal argument lists differ in length)
-    method OrderedSubmitNodeCollector.submitModelPart(ModelPart,PoseStack,RenderType,int,int,@org.jspecify.annotations.Nullable TextureAtlasSprite,int,@org.jspecify.annotations.Nullable CrumblingOverlay) is not applicable
-      (actual and formal argument lists differ in length)
-    method OrderedSubmitNodeCollector.submitModelPart(ModelPart,PoseStack,RenderType,int,int,@org.jspecify.annotations.Nullable TextureAtlasSprite,int,@org.jspecify.annotations.Nullable CrumblingOverlay,int) is not applicable
-      (actual and formal argument lists differ in length)
 Note: Recompile with -Xlint:deprecation for details.
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/block/RackPreviewCollector.java:9: error: cannot find symbol
 import net.minecraft.client.renderer.texture.UvMapping;
@@ -280,27 +233,17 @@ Note: Some input files use unchecked or unsafe operations.
   location: variable model of type Submit<S>
   where S is a type-variable:
     S extends Object declared in method <S>copy(Submit<S>,RenderType)
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipelinePrewarm.java:69: error: cannot find symbol
-        cn.sh1rocu.tacz.compat.meshloader.render.PolyMeshGpuRenderer.prewarmCompiledPipelines();
-                                                                    ^
-  symbol:   method prewarmCompiledPipelines()
-  location: class PolyMeshGpuRenderer
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipelinePrewarm.java:89: error: cannot find symbol
             var compiled = RenderSystem.getCompiledPipeline(pipeline);
                                        ^
   symbol:   method getCompiledPipeline(RenderPipeline)
   location: class RenderSystem
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/DroppedGunSprite.java:54: error: cannot find symbol
-        card.rotation(Minecraft.getInstance().gameRenderer.mainCamera().rotation());
-            ^
-  symbol:   method rotation(Quaternionf)
-  location: variable card of type PoseStack
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/block/RackPreviewCollector.java:56: error: cannot find symbol
         public VertexConsumer setUv3(float u,float v) { out.setUv3(u,v); return this; }
                                                            ^
   symbol:   method setUv3(float,float)
   location: record component out of type VertexConsumer
-15 errors
+12 errors
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:89)
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:50)
 	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
@@ -435,7 +378,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 16s
+BUILD FAILED in 17s
 2 actionable tasks: 1 executed, 1 up-to-date
 Configuration cache entry stored.
 
