@@ -562,6 +562,8 @@ tasks.register("compileSisterClientActionsTest", JavaCompile) {
             "src/main/java/com/tacz/guns/client/gameplay/ClientActionTasks.java",
             "src/main/java/com/tacz/guns/client/gameplay/ClientAmmoCount.java",
             "src/main/java/com/tacz/guns/client/gameplay/LocalPlayerDataHolder.java",
+            // 【26.3 移植】HUD 后坐包络随 LocalPlayerDataHolder 一起被引用，补进本任务源集。
+            "src/main/java/com/tacz/guns/client/gameplay/ShotEnvelope.java",
             "src/main/java/com/tacz/guns/client/gameplay/LocalPlayerDraw.java",
             "src/main/java/com/tacz/guns/client/gameplay/LocalPlayerAim.java",
             "src/main/java/com/tacz/guns/client/gameplay/LocalPlayerBolt.java",
@@ -636,6 +638,11 @@ tasks.register("compileSisterClientAnimationTest", JavaCompile) {
             "src/main/java/com/tacz/guns/util/TaczThreads.java",
             "src/main/java/com/tacz/guns/util/math/PerlinNoise.java",
             "src/main/java/com/tacz/guns/util/math/SecondOrderDynamics.java",
+            // 【26.3 移植】暂停感知时钟统一到 GunTime 后，动画源集与粒子事件类都要一起编译；
+            // 该任务 classpath 为空，漏一个就整块变成 error type。
+            "src/main/java/com/tacz/guns/util/time/GunTime.java",
+            "src/main/java/com/tacz/guns/api/client/animation/AnimationParticleEvent.java",
+            "src/main/java/com/tacz/guns/api/client/animation/ObjectAnimationParticleChannel.java",
             "tests/sister-client-actions/stubs/com/tacz/guns/util/time/ClientGunTime.java")
     source fileTree(dir: "tests/sister-client-animation", include: "**/*.java")
     classpath = files()
