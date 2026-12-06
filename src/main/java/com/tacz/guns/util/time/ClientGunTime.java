@@ -47,4 +47,18 @@ public final class ClientGunTime {
     public static void resetEpoch() {
         GunTime.resetEpoch();
     }
+
+    /**
+     * 【保留旧符号】26.2 既有调用点（如 {@code ClientGunTimeLifecycle#onClone}）用本方法在
+     * 本地玩家克隆时丢弃过期的延迟工作，但**不得改动暂停状态**。
+     *
+     * <p>旧实现是 {@code CLOCK.invalidateEpoch()}，即只递增 epoch；26.3 的 {@link GunTime}
+     * 把「重置」拆成 {@link GunTime#resetEpoch()}（先取消暂停再递增）与
+     * {@link GunTime#nextEpoch()} 的普通递增。<b>这里必须映射到后者</b>：映射到
+     * {@code resetEpoch} 会在玩家克隆（死亡重生、切维度）时偷偷解除暂停，
+     * 与 26.2 行为不同。两者差异见 {@code docs/records/PHASE_A_SEMANTIC_PORT_20261206.md}。</p>
+     */
+    public static void invalidateEpoch() {
+        GunTime.nextEpoch();
+    }
 }

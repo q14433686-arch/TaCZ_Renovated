@@ -13,6 +13,8 @@ public final class GunTime {
     public static long epoch() { return CLOCK.generation(); }
     public static void setPaused(boolean value) { CLOCK.pause(value); }
     public static void resetEpoch() { CLOCK.nextEpoch(); }
+    /** 【26.2 增补】只递增 epoch、**不动暂停状态**（26.3 的 resetEpoch 会先取消暂停）。 */
+    public static void nextEpoch() { CLOCK.nextEpoch(); }
     public static boolean isWithin(long timestamp, long durationMillis) {
         long elapsed = nowMillis() - timestamp;
         return timestamp >= 0 && elapsed >= 0 && elapsed < durationMillis;

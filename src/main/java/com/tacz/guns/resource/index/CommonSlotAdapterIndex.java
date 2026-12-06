@@ -12,13 +12,6 @@ import net.minecraft.util.Mth;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * A pack-defined adapter for one gun slot.
- *
- * <p>{@code allowed_attachments} entries are either concrete attachment IDs or {@code #tag}
- * references resolved through the synced attachment tags. Anything malformed is ignored
- * rather than trusted, so a broken entry can never widen a slot for every attachment.</p>
- */
 public class CommonSlotAdapterIndex {
     private SlotAdapterData data;
     private SlotAdapterIndexPOJO pojo;
@@ -40,12 +33,10 @@ public class CommonSlotAdapterIndex {
     private static void checkIndex(SlotAdapterIndexPOJO pojo, CommonSlotAdapterIndex index) {
         Preconditions.checkArgument(pojo != null, "index object file is empty");
         Preconditions.checkArgument(pojo.getDisplay() != null, "slot adapter display must be nonnull.");
-        Preconditions.checkArgument(pojo.getSlot() != null && pojo.getSlot() != AttachmentType.NONE,
-                "slot adapter slot must be a valid attachment type.");
+        Preconditions.checkArgument(pojo.getSlot() != null && pojo.getSlot() != AttachmentType.NONE, "slot adapter slot must be a valid attachment type.");
         index.sort = Mth.clamp(pojo.getSort(), 0, 65536);
         index.slot = pojo.getSlot();
-        Preconditions.checkArgument(pojo.getAllowedAttachments().stream().noneMatch(Objects::isNull),
-                "Invalid adapter target(s)");
+        Preconditions.checkArgument(pojo.getAllowedAttachments().stream().noneMatch(Objects::isNull), "Invalid adapter target(s)");
         index.allowedAttachments = List.copyOf(pojo.getAllowedAttachments());
     }
 
@@ -73,15 +64,14 @@ public class CommonSlotAdapterIndex {
         return slot;
     }
 
-    /** Raw entries as written by the pack; exposed so tooling can show what was declared. */
-    public List<String> getAllowedAttachments() {
-        return allowedAttachments;
-    }
-
     public boolean allowsAttachment(Identifier attachmentId) {
-        if (attachmentId == null) return false;
+        if (attachmentId == null) {
+            return false;
+        }
         for (String value : allowedAttachments) {
-            if (value == null) continue;
+            if (value == null) {
+                continue;
+            }
             if (value.startsWith("#")) {
                 Identifier tagId = Identifier.tryParse(value.substring(1));
                 if (tagId != null && AllowAttachmentTagMatcher.matchTag(tagId, attachmentId)) {

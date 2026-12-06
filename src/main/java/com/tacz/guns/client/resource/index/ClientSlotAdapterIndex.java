@@ -5,13 +5,10 @@ import com.tacz.guns.client.resource.ClientAssetsManager;
 import com.tacz.guns.resource.pojo.SlotAdapterIndexPOJO;
 import org.jetbrains.annotations.Nullable;
 
-/** Client view of one slot adapter; it only supplies presentation, never allow rules. */
 public final class ClientSlotAdapterIndex extends RefitOptionModel {
     public ClientSlotAdapterIndex(SlotAdapterIndexPOJO pojo) {
         super(pojo.getName(), ClientAssetsManager.INSTANCE.getSlotAdapterDisplay(pojo.getDisplay()));
     }
 
-    public @Nullable BedrockAttachmentModel getAdapterModel() {
-        return getModel();
-    }
+    public @Nullable BedrockAttachmentModel getAdapterModel() { return getModel(); }
 }

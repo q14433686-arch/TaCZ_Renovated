@@ -1,7 +1,6 @@
 package com.tacz.guns.api.client.animation;
 
 import com.google.common.collect.Maps;
-import com.tacz.guns.util.time.ClientGunTime;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -32,6 +31,15 @@ public class AnimationController {
         if (!prototypes.containsKey(name)) {
             prototypes.put(name, supplier.get());
         }
+    }
+
+    /** Resolve only locally authored prototype events; never consume a shared runner for a remote owner. */
+    public synchronized AnimationParticleEvent resolveParticleToken(String token) {
+        for(var animation:prototypes.values()){
+            var channel=animation.getParticleChannel();if(channel==null)continue;
+            for(var frame:channel.frames())for(var event:frame.events())if(event.token().equals(token))return event;
+        }
+        return null;
     }
 
     public boolean containPrototype(String name) {
@@ -136,6 +144,15 @@ public class AnimationController {
         }
     }
 
+    synchronized public java.util.List<AnimationParticleEvent> consumeParticleEvents() {
+        var result=new java.util.ArrayList<AnimationParticleEvent>();
+        for(var runner:currentRunners)if(runner!=null){
+            result.addAll(runner.consumeParticleEvents());
+            if(runner.getTransitionTo()!=null)result.addAll(runner.getTransitionTo().consumeParticleEvents());
+        }
+        return result.size()>256?java.util.List.copyOf(result.subList(0,256)):java.util.List.copyOf(result);
+    }
+
     synchronized public void updateSoundOnly() {
         for (int i = 0; i < currentRunners.size(); i++) {
             updateByTrack(i, true);
@@ -166,14 +183,10 @@ public class AnimationController {
             } else {
                 runner.getTransitionTo().update(blend);
             }
-            if (ClientGunTime.shouldTick() && !runner.isTransitioning()) {
+            if (!runner.isTransitioning()) {
                 currentRunners.set(track, runner.getTransitionTo());
                 runner = runner.getTransitionTo();
             }
-        }
-        // Rendering a paused frame may write the current pose, but must not advance the queue.
-        if (!ClientGunTime.shouldTick()) {
-            return;
         }
         // 如果动画结束，检查队列是否有下一个动画，有则播放
         if ((runner.isHolding() || runner.isStopped()) && !runner.isTransitioning()) {

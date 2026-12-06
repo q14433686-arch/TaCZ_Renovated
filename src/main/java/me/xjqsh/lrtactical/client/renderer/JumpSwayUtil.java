@@ -3,7 +3,6 @@ package me.xjqsh.lrtactical.client.renderer;
 import com.tacz.guns.client.model.BedrockAnimatedModel;
 import com.tacz.guns.client.model.bedrock.BedrockPart;
 import com.tacz.guns.util.math.SecondOrderDynamics;
-import com.tacz.guns.util.time.ClientGunTime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
@@ -61,22 +60,15 @@ public class JumpSwayUtil {
     private JumpSwayUtil() {
     }
 
-    public static void resetTimestamps() {
-        jumpingSwayProgress = 0;
-        lastOnGround = false;
-        jumpingTimeStamp = -1;
-        JUMPING_DYNAMICS.reset(0);
-    }
-
     public static void applyJumpingSway(BedrockAnimatedModel model, float partialTicks) {
         if (jumpingTimeStamp == -1) {
-            jumpingTimeStamp = ClientGunTime.nowMillis();
+            jumpingTimeStamp = System.currentTimeMillis();
         }
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null) {
             // 见类注释：上游的 lerp + 除以 partialTicks 相互抵消，且在 partialTicks==0 时产生 NaN
             float velocityY = (float) (player.getY() - player.yOld);
-            float elapsed = (ClientGunTime.nowMillis() - jumpingTimeStamp) / 1000F;
+            float elapsed = (System.currentTimeMillis() - jumpingTimeStamp) / 1000F;
             if (player.onGround()) {
                 if (!lastOnGround) {
                     // 刚落地：按下落速度决定冲击强度
@@ -95,7 +87,7 @@ public class JumpSwayUtil {
                 }
             }
         }
-        jumpingTimeStamp = ClientGunTime.nowMillis();
+        jumpingTimeStamp = System.currentTimeMillis();
 
         float ySway = JUMPING_DYNAMICS.update(JUMPING_Y_SWAY * jumpingSwayProgress);
         BedrockPart rootNode = model.getRootNode();

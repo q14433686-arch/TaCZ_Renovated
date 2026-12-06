@@ -11,13 +11,6 @@ import net.minecraft.util.Mth;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * A selectable variant of one or more attachment IDs.
- *
- * <p>Targets are an explicit ID list plus tag references, matching the fixed 1.2 donor. Both
- * are copied and null-checked so a malformed pack cannot make {@link #appliesTo} throw during
- * refit or rendering.</p>
- */
 public class CommonAttachmentVariantIndex {
     private VariantData data;
     private AttachmentVariantIndexPOJO pojo;
@@ -40,8 +33,7 @@ public class CommonAttachmentVariantIndex {
         Preconditions.checkArgument(pojo != null, "index object file is empty");
         Preconditions.checkArgument(pojo.getDisplay() != null, "attachment variant display must be nonnull.");
         index.sort = Mth.clamp(pojo.getSort(), 0, 65536);
-        Preconditions.checkArgument(pojo.getTargets().stream().noneMatch(Objects::isNull)
-                && pojo.getTargetTags().stream().noneMatch(Objects::isNull), "Invalid variant target(s)");
+        Preconditions.checkArgument(pojo.getTargets().stream().noneMatch(Objects::isNull) && pojo.getTargetTags().stream().noneMatch(Objects::isNull), "Invalid variant target(s)");
         index.targets = List.copyOf(pojo.getTargets());
         index.targetTags = List.copyOf(pojo.getTargetTags());
     }
@@ -75,8 +67,12 @@ public class CommonAttachmentVariantIndex {
     }
 
     public boolean appliesTo(Identifier attachmentId) {
-        if (attachmentId == null) return false;
-        if (targets.contains(attachmentId)) return true;
+        if (attachmentId == null) {
+            return false;
+        }
+        if (targets.contains(attachmentId)) {
+            return true;
+        }
         return targetTags.stream().anyMatch(tag -> AllowAttachmentTagMatcher.matchTag(tag, attachmentId));
     }
 }
