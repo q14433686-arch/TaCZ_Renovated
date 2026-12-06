@@ -638,11 +638,10 @@ tasks.register("compileSisterClientAnimationTest", JavaCompile) {
             "src/main/java/com/tacz/guns/util/TaczThreads.java",
             "src/main/java/com/tacz/guns/util/math/PerlinNoise.java",
             "src/main/java/com/tacz/guns/util/math/SecondOrderDynamics.java",
-            // 【26.3 移植】暂停感知时钟统一到 GunTime 后，动画源集与粒子事件类都要一起编译；
-            // 该任务 classpath 为空，漏一个就整块变成 error type。
+            // 【26.3 移植】暂停感知时钟统一到 GunTime 后，动画源集要一起编译 GunTime。
+            // 注意：本任务 classpath 为空，任何 import net.minecraft.* 的类都不能进这个源集
+            // （AnimationParticleEvent / ObjectAnimationParticleChannel 就属于后者）。
             "src/main/java/com/tacz/guns/util/time/GunTime.java",
-            "src/main/java/com/tacz/guns/api/client/animation/AnimationParticleEvent.java",
-            "src/main/java/com/tacz/guns/api/client/animation/ObjectAnimationParticleChannel.java",
             "tests/sister-client-actions/stubs/com/tacz/guns/util/time/ClientGunTime.java")
     source fileTree(dir: "tests/sister-client-animation", include: "**/*.java")
     classpath = files()
