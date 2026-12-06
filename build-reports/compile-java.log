@@ -1,4 +1,4 @@
-commit: 5986c6a2d2e2caf394500781b1ae4bb867c3116e
+commit: 970dfb042b1d320727565bcacfd7bd9d6f1f3810
 Downloading https://services.gradle.org/distributions/gradle-9.2.1-bin.zip
 ............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%.............100%
 
@@ -22,31 +22,31 @@ Creating Minecraft artifacts without recompilation.
 Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.29s
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.34s
 [1m*** Started working on [4mdownloadJson[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
   ↓ https://piston-meta.mojang.com/v1/packages/014ad484f47f238930708435310d64482631a969/26.2.json
- [1m[92m✓[0m Completed [4mdownloadJson[0m in 1.07s
-[1m*** Started working on [4mdownloadClient[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.11s
 [1m*** Started working on [4mdownloadServer[0m[0m
-  ↓ https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar
+[1m*** Started working on [4mdownloadClient[0m[0m
   ↓ https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.90s
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.03s
+  ↓ https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.79s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.90s
 [1m*** Started working on [4mpreProcessJar[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.16:fatjar
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 3.05s
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 2.92s
 [1m*** Started working on [4mbinaryPatch[0m[0m
   [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 4.10s
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.58s
 [1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
- [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.99s
+ [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.95s
 [1m*** Started working on [4mapplyDevTransforms[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 3.31s
-Total runtime: 16.54s
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 3.21s
+Total runtime: 14.84s
 
 
 > Task :compileJava
@@ -113,11 +113,6 @@ Total runtime: 16.54s
                                    ^
   symbol:   method isClippedBody(RenderType,Identifier)
   location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/papi/PapiManager.java:73: error: cannot find symbol
-                    ? ((AmmoCountPapi) provider).applyForLocalView(stack, localOwner)
-                                                ^
-  symbol:   method applyForLocalView(ItemStack,LocalPlayer)
-  location: class AmmoCountPapi
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/FunctionalBedrockPart.java:46: error: method does not override or implement a method from a supertype
     @Override
     ^
@@ -190,10 +185,10 @@ Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
-30 errors
+29 errors
 
 > Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796559186397.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796559288997.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/problems/problems-report.html
 
@@ -307,11 +302,6 @@ Execution failed for task ':compileJava'.
                                      ^
     symbol:   method isClippedBody(RenderType,Identifier)
     location: class ScopeBodyRenderTypes
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/papi/PapiManager.java:73: error: cannot find symbol
-                      ? ((AmmoCountPapi) provider).applyForLocalView(stack, localOwner)
-                                                  ^
-    symbol:   method applyForLocalView(ItemStack,LocalPlayer)
-    location: class AmmoCountPapi
   /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/FunctionalBedrockPart.java:62: error: cannot find symbol
               renderGeometry(poseStack, transformType, consumer, unshadedConsumer, cubePackedLight, overlay, red, green, blue, alpha);
               ^
@@ -342,7 +332,7 @@ Execution failed for task ':compileJava'.
                   ^
     symbol:   method rotate(Quaternionf)
     location: variable pose of type PoseStack
-  30 errors
+  29 errors
 
 * Try:
 > Check your code and dependencies to fix the compilation error(s)
@@ -489,11 +479,6 @@ Note: Some input files use unchecked or unsafe operations.
                                    ^
   symbol:   method isClippedBody(RenderType,Identifier)
   location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/papi/PapiManager.java:73: error: cannot find symbol
-                    ? ((AmmoCountPapi) provider).applyForLocalView(stack, localOwner)
-                                                ^
-  symbol:   method applyForLocalView(ItemStack,LocalPlayer)
-  location: class AmmoCountPapi
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/FunctionalBedrockPart.java:62: error: cannot find symbol
             renderGeometry(poseStack, transformType, consumer, unshadedConsumer, cubePackedLight, overlay, red, green, blue, alpha);
             ^
@@ -524,7 +509,7 @@ Note: Some input files use unchecked or unsafe operations.
                 ^
   symbol:   method rotate(Quaternionf)
   location: variable pose of type PoseStack
-30 errors
+29 errors
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:89)
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:50)
 	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
@@ -659,7 +644,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 1m 17s
+BUILD FAILED in 1m 9s
 2 actionable tasks: 2 executed
 Configuration cache entry stored.
 
