@@ -643,6 +643,10 @@ tasks.register("compileSisterClientAnimationTest", JavaCompile) {
             // （AnimationParticleEvent / ObjectAnimationParticleChannel 就属于后者）。
             "src/main/java/com/tacz/guns/util/time/GunTime.java",
             "tests/sister-client-actions/stubs/com/tacz/guns/util/time/ClientGunTime.java")
+    // 【26.3 移植】动画源集还要编「粒子事件令牌」两件（AnimationParticleEvent 及其通道容器）。
+    // 它们只依赖 Identifier，后者在 stubs/net/minecraft/resources 有最小替身。
+    source files("src/main/java/com/tacz/guns/api/client/animation/AnimationParticleEvent.java",
+            "src/main/java/com/tacz/guns/api/client/animation/ObjectAnimationParticleChannel.java")
     source fileTree(dir: "tests/sister-client-animation", include: "**/*.java")
     classpath = files()
     options.compilerArgs.add("-proc:none")
