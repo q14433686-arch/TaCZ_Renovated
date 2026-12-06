@@ -26,207 +26,80 @@ Creating Minecraft artifacts without recompilation.
 Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.37s
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.56s
 [1m*** Started working on [4mdownloadJson[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
   ↓ https://piston-meta.mojang.com/v1/packages/014ad484f47f238930708435310d64482631a969/26.2.json
- [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.16s
-[1m*** Started working on [4mdownloadServer[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.21s
 [1m*** Started working on [4mdownloadClient[0m[0m
+[1m*** Started working on [4mdownloadServer[0m[0m
   ↓ https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar
   ↓ https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar
 
+> Task :compileSisterAmmoComponentTest
 > Task :processResources
 > Task :compileMaterialAllocationTest
+
+> Task :createMinecraftArtifacts
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.96s
+
 > Task :compileSisterAmmoLegacyFixture
-
-> Task :materialAllocationTest
-Material allocation: 5000 exhaustive-reference cases passed
-
-> Task :compileSisterBuiltInLegacyFixture
-> Task :compileSisterAmmoComponentTest
 
 > Task :sisterAmmoComponentTest
 Production ammo-box accessor and component-copy tests passed against game stubs
 
-> Task :createMinecraftArtifacts
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.23s
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.51s
-[1m*** Started working on [4mpreProcessJar[0m[0m
- ↳ Running external tool net.neoforged.installertools:installertools:4.0.16:fatjar
-
 > Task :sisterAmmoLegacyBinaryTest
 Previously compiled ammo-source API fixture passed against production interfaces
+
+> Task :materialAllocationTest
+Material allocation: 5000 exhaustive-reference cases passed
 
 > Task :sisterAmmoProviderTest
 Production custom ammo provider selection and refund tests passed against stubs
 
+> Task :compileSisterBuiltInLegacyFixture
+
+> Task :compileSisterClientAnimationTest FAILED
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/AnimationParticleEvent.java:3: error: package net.minecraft.resources does not exist
+import net.minecraft.resources.Identifier;
+                              ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/AnimationParticleEvent.java:6: error: cannot find symbol
+public record AnimationParticleEvent(Identifier effect, String locator, String preEffectScript) {
+                                     ^
+  symbol:   class Identifier
+  location: class AnimationParticleEvent
+2 errors
+
+> Task :createMinecraftArtifacts
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 2.30s
+[1m*** Started working on [4mpreProcessJar[0m[0m
+ ↳ Running external tool net.neoforged.installertools:installertools:4.0.16:fatjar
+
 > Task :compileSisterClientActionsTest FAILED
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gameplay/LocalPlayerDataHolder.java:72: error: cannot find symbol
-    public final ShotEnvelope hudShotEnvelope = new ShotEnvelope();
-                 ^
-  symbol:   class ShotEnvelope
-  location: class LocalPlayerDataHolder
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gameplay/LocalPlayerDataHolder.java:72: error: cannot find symbol
-    public final ShotEnvelope hudShotEnvelope = new ShotEnvelope();
-                                                    ^
-  symbol:   class ShotEnvelope
-  location: class LocalPlayerDataHolder
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/papi/PapiManager.java:73: error: cannot find symbol
                     ? ((AmmoCountPapi) provider).applyForLocalView(stack, localOwner)
                                                 ^
   symbol:   method applyForLocalView(ItemStack,LocalPlayer)
   location: class AmmoCountPapi
-3 errors
-
-> Task :compileSisterClientAnimationTest FAILED
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/ObjectAnimationRunner.java:3: error: cannot find symbol
-import com.tacz.guns.util.time.GunTime;
-                              ^
-  symbol:   class GunTime
-  location: package com.tacz.guns.util.time
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/AnimationController.java:37: error: cannot find symbol
-    public synchronized AnimationParticleEvent resolveParticleToken(String token) {
-                        ^
-  symbol:   class AnimationParticleEvent
-  location: class AnimationController
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/AnimationController.java:147: error: cannot find symbol
-    synchronized public java.util.List<AnimationParticleEvent> consumeParticleEvents() {
-                                       ^
-  symbol:   class AnimationParticleEvent
-  location: class AnimationController
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/ObjectAnimation.java:20: error: cannot find symbol
-    private @Nullable ObjectAnimationParticleChannel particleChannel;
-                      ^
-  symbol:   class ObjectAnimationParticleChannel
-  location: class ObjectAnimation
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/ObjectAnimation.java:22: error: cannot find symbol
-    public @Nullable ObjectAnimationParticleChannel getParticleChannel(){return particleChannel;}
-                     ^
-  symbol:   class ObjectAnimationParticleChannel
-  location: class ObjectAnimation
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/ObjectAnimation.java:23: error: cannot find symbol
-    protected void setParticleChannel(ObjectAnimationParticleChannel channel){particleChannel=channel;maxEndTimeS=Math.max(maxEndTimeS,(float)channel.getEndTimeS());}
-                                      ^
-  symbol:   class ObjectAnimationParticleChannel
-  location: class ObjectAnimation
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/ObjectAnimationRunner.java:63: error: cannot find symbol
-    private final List<AnimationParticleEvent> pendingParticles = new ArrayList<>();
-                       ^
-  symbol:   class AnimationParticleEvent
-  location: class ObjectAnimationRunner
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/ObjectAnimationRunner.java:65: error: cannot find symbol
-    public List<AnimationParticleEvent> consumeParticleEvents(){var result=List.copyOf(pendingParticles);pendingParticles.clear();return result;}
-                ^
-  symbol:   class AnimationParticleEvent
-  location: class ObjectAnimationRunner
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/statemachine/AnimationStateMachine.java:3: error: cannot find symbol
-import com.tacz.guns.util.time.GunTime;
-                              ^
-  symbol:   class GunTime
-  location: package com.tacz.guns.util.time
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/math/PerlinNoise.java:3: error: cannot find symbol
-import com.tacz.guns.util.time.GunTime;
-                              ^
-  symbol:   class GunTime
-  location: package com.tacz.guns.util.time
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/AnimationController.java:148: error: cannot find symbol
-        var result=new java.util.ArrayList<AnimationParticleEvent>();
-                                           ^
-  symbol:   class AnimationParticleEvent
-  location: class AnimationController
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/ObjectAnimationRunner.java:76: error: cannot find symbol
-    private long lastUpdateEpoch = GunTime.epoch();
-                                   ^
-  symbol:   variable GunTime
-  location: class ObjectAnimationRunner
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/ObjectAnimationRunner.java:105: error: cannot find symbol
-            lastUpdateEpoch = GunTime.epoch();
-                              ^
-  symbol:   variable GunTime
-  location: class ObjectAnimationRunner
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/ObjectAnimationRunner.java:106: error: cannot find symbol
-            lastUpdateNs = GunTime.nowNanos();
-                           ^
-  symbol:   variable GunTime
-  location: class ObjectAnimationRunner
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/ObjectAnimationRunner.java:298: error: cannot find symbol
-        long epoch = GunTime.epoch();
-                     ^
-  symbol:   variable GunTime
-  location: class ObjectAnimationRunner
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/ObjectAnimationRunner.java:299: error: cannot find symbol
-        long now = GunTime.nowNanos();
-                   ^
-  symbol:   variable GunTime
-  location: class ObjectAnimationRunner
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/statemachine/AnimationStateMachine.java:39: error: cannot find symbol
-    protected long exitingEpoch = GunTime.epoch();
-                                  ^
-  symbol:   variable GunTime
-  location: class AnimationStateMachine<T>
-  where T is a type-variable:
-    T extends AnimationStateContext declared in class AnimationStateMachine
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/statemachine/AnimationStateMachine.java:163: error: cannot find symbol
-        this.exitingEpoch = GunTime.epoch();
-                            ^
-  symbol:   variable GunTime
-  location: class AnimationStateMachine<T>
-  where T is a type-variable:
-    T extends AnimationStateContext declared in class AnimationStateMachine
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/statemachine/AnimationStateMachine.java:164: error: cannot find symbol
-        this.exitingTime = GunTime.nowMillis() + keepTime;
-                           ^
-  symbol:   variable GunTime
-  location: class AnimationStateMachine<T>
-  where T is a type-variable:
-    T extends AnimationStateContext declared in class AnimationStateMachine
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/statemachine/AnimationStateMachine.java:174: error: cannot find symbol
-        return exitingEpoch == GunTime.epoch() ? exitingTime : -1;
-                               ^
-  symbol:   variable GunTime
-  location: class AnimationStateMachine<T>
-  where T is a type-variable:
-    T extends AnimationStateContext declared in class AnimationStateMachine
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/math/PerlinNoise.java:14: error: cannot find symbol
-    private long prevTime = GunTime.nowMillis();
-                            ^
-  symbol:   variable GunTime
-  location: class PerlinNoise
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/math/PerlinNoise.java:15: error: cannot find symbol
-    private long epoch = GunTime.epoch();
-                         ^
-  symbol:   variable GunTime
-  location: class PerlinNoise
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/math/PerlinNoise.java:43: error: cannot find symbol
-        long currentEpoch = GunTime.epoch();
-                            ^
-  symbol:   variable GunTime
-  location: class PerlinNoise
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/math/PerlinNoise.java:44: error: cannot find symbol
-        long now = GunTime.nowMillis();
-                   ^
-  symbol:   variable GunTime
-  location: class PerlinNoise
-24 errors
+1 error
 
 > Task :compileSisterAmmoRefitTest
 
 > Task :createMinecraftArtifacts
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 3.39s
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 4.32s
 [1m*** Started working on [4mbinaryPatch[0m[0m
   [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.38s
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.62s
 [1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
- [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.35s
+ [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.88s
 [1m*** Started working on [4mapplyDevTransforms[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.61s
-Total runtime: 14.80s
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 3.31s
+Total runtime: 18.44s
 
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_7-1796559054536.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_7-1796559184281.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/problems/problems-report.html
 
@@ -235,24 +108,207 @@ FAILURE: Build completed with 2 failures.
 1: Task failed with an exception.
 -----------
 * What went wrong:
+Execution failed for task ':compileSisterClientAnimationTest'.
+> Compilation failed; see the compiler output below.
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/AnimationParticleEvent.java:6: error: cannot find symbol
+  public record AnimationParticleEvent(Identifier effect, String locator, String preEffectScript) {
+                                       ^
+    symbol:   class Identifier
+    location: class AnimationParticleEvent
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/AnimationParticleEvent.java:3: error: package net.minecraft.resources does not exist
+  import net.minecraft.resources.Identifier;
+                                ^
+  2 errors
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to generate a Build Scan (powered by Develocity).
+
+* Exception is:
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileSisterClientAnimationTest'.
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:135)
+	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:133)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:121)
+	at org.gradle.api.internal.tasks.execution.ProblemsTaskPathTrackingTaskExecuter.execute(ProblemsTaskPathTrackingTaskExecuter.java:41)
+	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+	at org.gradle.execution.plan.DefaultNodeExecutor.executeLocalTaskNode(DefaultNodeExecutor.java:55)
+	at org.gradle.execution.plan.DefaultNodeExecutor.execute(DefaultNodeExecutor.java:34)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:355)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:343)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:339)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:84)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:339)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:328)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
+Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/AnimationParticleEvent.java:6: error: cannot find symbol
+public record AnimationParticleEvent(Identifier effect, String locator, String preEffectScript) {
+                                     ^
+  symbol:   class Identifier
+  location: class AnimationParticleEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/AnimationParticleEvent.java:3: error: package net.minecraft.resources does not exist
+import net.minecraft.resources.Identifier;
+                              ^
+2 errors
+	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:89)
+	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:50)
+	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
+	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:52)
+	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:38)
+	at org.gradle.api.internal.tasks.compile.AnnotationProcessorDiscoveringCompiler.execute(AnnotationProcessorDiscoveringCompiler.java:52)
+	at org.gradle.api.internal.tasks.compile.AnnotationProcessorDiscoveringCompiler.execute(AnnotationProcessorDiscoveringCompiler.java:38)
+	at org.gradle.api.internal.tasks.compile.ModuleApplicationNameWritingCompiler.execute(ModuleApplicationNameWritingCompiler.java:46)
+	at org.gradle.api.internal.tasks.compile.ModuleApplicationNameWritingCompiler.execute(ModuleApplicationNameWritingCompiler.java:36)
+	at org.gradle.jvm.toolchain.internal.DefaultToolchainJavaCompiler.execute(DefaultToolchainJavaCompiler.java:57)
+	at org.gradle.api.tasks.compile.JavaCompile.lambda$createToolchainCompiler$3(JavaCompile.java:206)
+	at org.gradle.api.internal.tasks.compile.CleaningJavaCompiler.execute(CleaningJavaCompiler.java:53)
+	at org.gradle.api.internal.tasks.compile.incremental.IncrementalCompilerFactory.lambda$createRebuildAllCompiler$0(IncrementalCompilerFactory.java:55)
+	at org.gradle.api.internal.tasks.compile.incremental.SelectiveCompiler.execute(SelectiveCompiler.java:70)
+	at org.gradle.api.internal.tasks.compile.incremental.SelectiveCompiler.execute(SelectiveCompiler.java:44)
+	at org.gradle.api.internal.tasks.compile.incremental.IncrementalResultStoringCompiler.execute(IncrementalResultStoringCompiler.java:66)
+	at org.gradle.api.internal.tasks.compile.incremental.IncrementalResultStoringCompiler.execute(IncrementalResultStoringCompiler.java:52)
+	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler$1.call(CompileJavaBuildOperationReportingCompiler.java:64)
+	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler$1.call(CompileJavaBuildOperationReportingCompiler.java:48)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler.execute(CompileJavaBuildOperationReportingCompiler.java:48)
+	at org.gradle.api.tasks.compile.JavaCompile.performCompilation(JavaCompile.java:224)
+	at org.gradle.api.tasks.compile.JavaCompile.performIncrementalCompilation(JavaCompile.java:165)
+	at org.gradle.api.tasks.compile.JavaCompile.compile(JavaCompile.java:150)
+	at org.gradle.internal.reflect.JavaMethod.invoke(JavaMethod.java:125)
+	at org.gradle.api.internal.project.taskfactory.IncrementalTaskAction.doExecute(IncrementalTaskAction.java:45)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:51)
+	at org.gradle.api.internal.project.taskfactory.IncrementalTaskAction.execute(IncrementalTaskAction.java:26)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:29)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:252)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:29)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:26)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:47)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeAction(TaskExecution.java:237)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeActions(TaskExecution.java:220)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeWithPreviousOutputFiles(TaskExecution.java:203)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.execute(TaskExecution.java:170)
+	at org.gradle.internal.execution.steps.ExecuteStep.executeInternal(ExecuteStep.java:105)
+	at org.gradle.internal.execution.steps.ExecuteStep.access$000(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:59)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:56)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:56)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.CancelExecutionStep.execute(CancelExecutionStep.java:42)
+	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
+	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:50)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:28)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:68)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:38)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:61)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:26)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:69)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:46)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:39)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:28)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:189)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeAndStoreInCache(BuildCacheStep.java:145)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$executeWithCache$4(BuildCacheStep.java:101)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$executeWithCache$5(BuildCacheStep.java:101)
+	at org.gradle.internal.Try$Success.map(Try.java:170)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithCache(BuildCacheStep.java:85)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$0(BuildCacheStep.java:74)
+	at org.gradle.internal.Either$Left.fold(Either.java:116)
+	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:62)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:73)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:48)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:46)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:35)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:75)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:35)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:49)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:27)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:71)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:39)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:64)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:35)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:62)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:40)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:76)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:45)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.executeWithNonEmptySources(AbstractSkipEmptyWorkStep.java:136)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:66)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:38)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:36)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:23)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:75)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:41)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$execute$0(AssignMutableWorkspaceStep.java:35)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:297)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:31)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:22)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:44)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:31)
+	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:64)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:132)
+	... 30 more
+
+==============================================================================
+
+2: Task failed with an exception.
+-----------
+* What went wrong:
 Execution failed for task ':compileSisterClientActionsTest'.
 > Compilation failed; see the compiler output below.
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gameplay/LocalPlayerDataHolder.java:72: error: cannot find symbol
-      public final ShotEnvelope hudShotEnvelope = new ShotEnvelope();
-                   ^
-    symbol:   class ShotEnvelope
-    location: class LocalPlayerDataHolder
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gameplay/LocalPlayerDataHolder.java:72: error: cannot find symbol
-      public final ShotEnvelope hudShotEnvelope = new ShotEnvelope();
-                                                      ^
-    symbol:   class ShotEnvelope
-    location: class LocalPlayerDataHolder
   /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/papi/PapiManager.java:73: error: cannot find symbol
                       ? ((AmmoCountPapi) provider).applyForLocalView(stack, localOwner)
                                                   ^
     symbol:   method applyForLocalView(ItemStack,LocalPlayer)
     location: class AmmoCountPapi
-  3 errors
+  1 error
 
 * Try:
 > Check your code and dependencies to fix the compilation error(s)
@@ -322,461 +378,20 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compile
 	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.lambda$run$0(DefaultBuildController.java:198)
 	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:84)
 	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.run(DefaultBuildController.java:198)
-	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
-	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
-Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gameplay/LocalPlayerDataHolder.java:72: error: cannot find symbol
-    public final ShotEnvelope hudShotEnvelope = new ShotEnvelope();
-                 ^
-  symbol:   class ShotEnvelope
-  location: class LocalPlayerDataHolder
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gameplay/LocalPlayerDataHolder.java:72: error: cannot find symbol
-    public final ShotEnvelope hudShotEnvelope = new ShotEnvelope();
-                                                    ^
-  symbol:   class ShotEnvelope
-  location: class LocalPlayerDataHolder
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/papi/PapiManager.java:73: error: cannot find symbol
-                    ? ((AmmoCountPapi) provider).applyForLocalView(stack, localOwner)
-                                                ^
-  symbol:   method applyForLocalView(ItemStack,LocalPlayer)
-  location: class AmmoCountPapi
-3 errors
-	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:89)
-	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:50)
-	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
-	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:52)
-	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:38)
-	at org.gradle.api.internal.tasks.compile.AnnotationProcessorDiscoveringCompiler.execute(AnnotationProcessorDiscoveringCompiler.java:52)
-	at org.gradle.api.internal.tasks.compile.AnnotationProcessorDiscoveringCompiler.execute(AnnotationProcessorDiscoveringCompiler.java:38)
-	at org.gradle.api.internal.tasks.compile.ModuleApplicationNameWritingCompiler.execute(ModuleApplicationNameWritingCompiler.java:46)
-	at org.gradle.api.internal.tasks.compile.ModuleApplicationNameWritingCompiler.execute(ModuleApplicationNameWritingCompiler.java:36)
-	at org.gradle.jvm.toolchain.internal.DefaultToolchainJavaCompiler.execute(DefaultToolchainJavaCompiler.java:57)
-	at org.gradle.api.tasks.compile.JavaCompile.lambda$createToolchainCompiler$3(JavaCompile.java:206)
-	at org.gradle.api.internal.tasks.compile.CleaningJavaCompiler.execute(CleaningJavaCompiler.java:53)
-	at org.gradle.api.internal.tasks.compile.incremental.IncrementalCompilerFactory.lambda$createRebuildAllCompiler$0(IncrementalCompilerFactory.java:55)
-	at org.gradle.api.internal.tasks.compile.incremental.SelectiveCompiler.execute(SelectiveCompiler.java:70)
-	at org.gradle.api.internal.tasks.compile.incremental.SelectiveCompiler.execute(SelectiveCompiler.java:44)
-	at org.gradle.api.internal.tasks.compile.incremental.IncrementalResultStoringCompiler.execute(IncrementalResultStoringCompiler.java:66)
-	at org.gradle.api.internal.tasks.compile.incremental.IncrementalResultStoringCompiler.execute(IncrementalResultStoringCompiler.java:52)
-	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler$1.call(CompileJavaBuildOperationReportingCompiler.java:64)
-	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler$1.call(CompileJavaBuildOperationReportingCompiler.java:48)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
-	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler.execute(CompileJavaBuildOperationReportingCompiler.java:48)
-	at org.gradle.api.tasks.compile.JavaCompile.performCompilation(JavaCompile.java:224)
-	at org.gradle.api.tasks.compile.JavaCompile.performIncrementalCompilation(JavaCompile.java:165)
-	at org.gradle.api.tasks.compile.JavaCompile.compile(JavaCompile.java:150)
-	at org.gradle.internal.reflect.JavaMethod.invoke(JavaMethod.java:125)
-	at org.gradle.api.internal.project.taskfactory.IncrementalTaskAction.doExecute(IncrementalTaskAction.java:45)
-	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:51)
-	at org.gradle.api.internal.project.taskfactory.IncrementalTaskAction.execute(IncrementalTaskAction.java:26)
-	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:29)
-	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:252)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:29)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:26)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:47)
-	at org.gradle.api.internal.tasks.execution.TaskExecution.executeAction(TaskExecution.java:237)
-	at org.gradle.api.internal.tasks.execution.TaskExecution.executeActions(TaskExecution.java:220)
-	at org.gradle.api.internal.tasks.execution.TaskExecution.executeWithPreviousOutputFiles(TaskExecution.java:203)
-	at org.gradle.api.internal.tasks.execution.TaskExecution.execute(TaskExecution.java:170)
-	at org.gradle.internal.execution.steps.ExecuteStep.executeInternal(ExecuteStep.java:105)
-	at org.gradle.internal.execution.steps.ExecuteStep.access$000(ExecuteStep.java:44)
-	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:59)
-	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:56)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
-	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:56)
-	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:44)
-	at org.gradle.internal.execution.steps.CancelExecutionStep.execute(CancelExecutionStep.java:42)
-	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
-	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
-	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:50)
-	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:28)
-	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:68)
-	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:38)
-	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:61)
-	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:26)
-	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:69)
-	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:46)
-	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:39)
-	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:28)
-	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:189)
-	at org.gradle.internal.execution.steps.BuildCacheStep.executeAndStoreInCache(BuildCacheStep.java:145)
-	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$executeWithCache$4(BuildCacheStep.java:101)
-	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$executeWithCache$5(BuildCacheStep.java:101)
-	at org.gradle.internal.Try$Success.map(Try.java:170)
-	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithCache(BuildCacheStep.java:85)
-	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$0(BuildCacheStep.java:74)
-	at org.gradle.internal.Either$Left.fold(Either.java:116)
-	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:62)
-	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:73)
-	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:48)
-	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:46)
-	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:35)
-	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:75)
-	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:53)
-	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:53)
-	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:35)
-	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
-	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
-	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:49)
-	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:27)
-	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:71)
-	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:39)
-	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:64)
-	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:35)
-	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:62)
-	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:40)
-	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:76)
-	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:45)
-	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.executeWithNonEmptySources(AbstractSkipEmptyWorkStep.java:136)
-	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:66)
-	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:38)
-	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
-	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:36)
-	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:23)
-	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:75)
-	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:41)
-	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$execute$0(AssignMutableWorkspaceStep.java:35)
-	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:297)
-	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:31)
-	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:22)
-	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
-	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
-	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
-	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
-	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
-	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
-	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
-	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:44)
-	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:31)
-	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:64)
-	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:132)
-	... 61 more
-
-==============================================================================
-
-2: Task failed with an exception.
------------
-* What went wrong:
-Execution failed for task ':compileSisterClientAnimationTest'.
-> Compilation failed; see the compiler output below.
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/ObjectAnimationRunner.java:3: error: cannot find symbol
-  import com.tacz.guns.util.time.GunTime;
-                                ^
-    symbol:   class GunTime
-    location: package com.tacz.guns.util.time
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/AnimationController.java:37: error: cannot find symbol
-      public synchronized AnimationParticleEvent resolveParticleToken(String token) {
-                          ^
-    symbol:   class AnimationParticleEvent
-    location: class AnimationController
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/AnimationController.java:147: error: cannot find symbol
-      synchronized public java.util.List<AnimationParticleEvent> consumeParticleEvents() {
-                                         ^
-    symbol:   class AnimationParticleEvent
-    location: class AnimationController
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/ObjectAnimation.java:20: error: cannot find symbol
-      private @Nullable ObjectAnimationParticleChannel particleChannel;
-                        ^
-    symbol:   class ObjectAnimationParticleChannel
-    location: class ObjectAnimation
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/ObjectAnimation.java:22: error: cannot find symbol
-      public @Nullable ObjectAnimationParticleChannel getParticleChannel(){return particleChannel;}
-                       ^
-    symbol:   class ObjectAnimationParticleChannel
-    location: class ObjectAnimation
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/ObjectAnimation.java:23: error: cannot find symbol
-      protected void setParticleChannel(ObjectAnimationParticleChannel channel){particleChannel=channel;maxEndTimeS=Math.max(maxEndTimeS,(float)channel.getEndTimeS());}
-                                        ^
-    symbol:   class ObjectAnimationParticleChannel
-    location: class ObjectAnimation
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/ObjectAnimationRunner.java:63: error: cannot find symbol
-      private final List<AnimationParticleEvent> pendingParticles = new ArrayList<>();
-                         ^
-    symbol:   class AnimationParticleEvent
-    location: class ObjectAnimationRunner
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/ObjectAnimationRunner.java:65: error: cannot find symbol
-      public List<AnimationParticleEvent> consumeParticleEvents(){var result=List.copyOf(pendingParticles);pendingParticles.clear();return result;}
-                  ^
-    symbol:   class AnimationParticleEvent
-    location: class ObjectAnimationRunner
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/statemachine/AnimationStateMachine.java:3: error: cannot find symbol
-  import com.tacz.guns.util.time.GunTime;
-                                ^
-    symbol:   class GunTime
-    location: package com.tacz.guns.util.time
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/math/PerlinNoise.java:3: error: cannot find symbol
-  import com.tacz.guns.util.time.GunTime;
-                                ^
-    symbol:   class GunTime
-    location: package com.tacz.guns.util.time
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/AnimationController.java:148: error: cannot find symbol
-          var result=new java.util.ArrayList<AnimationParticleEvent>();
-                                             ^
-    symbol:   class AnimationParticleEvent
-    location: class AnimationController
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/ObjectAnimationRunner.java:76: error: cannot find symbol
-      private long lastUpdateEpoch = GunTime.epoch();
-                                     ^
-    symbol:   variable GunTime
-    location: class ObjectAnimationRunner
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/ObjectAnimationRunner.java:105: error: cannot find symbol
-              lastUpdateEpoch = GunTime.epoch();
-                                ^
-    symbol:   variable GunTime
-    location: class ObjectAnimationRunner
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/ObjectAnimationRunner.java:106: error: cannot find symbol
-              lastUpdateNs = GunTime.nowNanos();
-                             ^
-    symbol:   variable GunTime
-    location: class ObjectAnimationRunner
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/ObjectAnimationRunner.java:298: error: cannot find symbol
-          long epoch = GunTime.epoch();
-                       ^
-    symbol:   variable GunTime
-    location: class ObjectAnimationRunner
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/ObjectAnimationRunner.java:299: error: cannot find symbol
-          long now = GunTime.nowNanos();
-                     ^
-    symbol:   variable GunTime
-    location: class ObjectAnimationRunner
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/statemachine/AnimationStateMachine.java:39: error: cannot find symbol
-      protected long exitingEpoch = GunTime.epoch();
-                                    ^
-    symbol:   variable GunTime
-    location: class AnimationStateMachine<T>
-    where T is a type-variable:
-      T extends AnimationStateContext declared in class AnimationStateMachine
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/statemachine/AnimationStateMachine.java:163: error: cannot find symbol
-          this.exitingEpoch = GunTime.epoch();
-                              ^
-    symbol:   variable GunTime
-    location: class AnimationStateMachine<T>
-    where T is a type-variable:
-      T extends AnimationStateContext declared in class AnimationStateMachine
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/statemachine/AnimationStateMachine.java:164: error: cannot find symbol
-          this.exitingTime = GunTime.nowMillis() + keepTime;
-                             ^
-    symbol:   variable GunTime
-    location: class AnimationStateMachine<T>
-    where T is a type-variable:
-      T extends AnimationStateContext declared in class AnimationStateMachine
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/statemachine/AnimationStateMachine.java:174: error: cannot find symbol
-          return exitingEpoch == GunTime.epoch() ? exitingTime : -1;
-                                 ^
-    symbol:   variable GunTime
-    location: class AnimationStateMachine<T>
-    where T is a type-variable:
-      T extends AnimationStateContext declared in class AnimationStateMachine
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/math/PerlinNoise.java:14: error: cannot find symbol
-      private long prevTime = GunTime.nowMillis();
-                              ^
-    symbol:   variable GunTime
-    location: class PerlinNoise
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/math/PerlinNoise.java:15: error: cannot find symbol
-      private long epoch = GunTime.epoch();
-                           ^
-    symbol:   variable GunTime
-    location: class PerlinNoise
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/math/PerlinNoise.java:43: error: cannot find symbol
-          long currentEpoch = GunTime.epoch();
-                              ^
-    symbol:   variable GunTime
-    location: class PerlinNoise
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/math/PerlinNoise.java:44: error: cannot find symbol
-          long now = GunTime.nowMillis();
-                     ^
-    symbol:   variable GunTime
-    location: class PerlinNoise
-  24 errors
-
-* Try:
-> Check your code and dependencies to fix the compilation error(s)
-> Run with --scan to generate a Build Scan (powered by Develocity).
-
-* Exception is:
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileSisterClientAnimationTest'.
-	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:135)
-	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
-	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:133)
-	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:121)
-	at org.gradle.api.internal.tasks.execution.ProblemsTaskPathTrackingTaskExecuter.execute(ProblemsTaskPathTrackingTaskExecuter.java:41)
-	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
-	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
-	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
-	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
-	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
-	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
-	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
-	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
-	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
-	at org.gradle.execution.plan.DefaultNodeExecutor.executeLocalTaskNode(DefaultNodeExecutor.java:55)
-	at org.gradle.execution.plan.DefaultNodeExecutor.execute(DefaultNodeExecutor.java:34)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:355)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:343)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:339)
-	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:84)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:339)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:328)
-	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
-	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:545)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328)
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
 	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
 	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
 	at java.base/java.lang.Thread.run(Thread.java:1474)
 Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/ObjectAnimationRunner.java:3: error: cannot find symbol
-import com.tacz.guns.util.time.GunTime;
-                              ^
-  symbol:   class GunTime
-  location: package com.tacz.guns.util.time
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/AnimationController.java:37: error: cannot find symbol
-    public synchronized AnimationParticleEvent resolveParticleToken(String token) {
-                        ^
-  symbol:   class AnimationParticleEvent
-  location: class AnimationController
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/AnimationController.java:147: error: cannot find symbol
-    synchronized public java.util.List<AnimationParticleEvent> consumeParticleEvents() {
-                                       ^
-  symbol:   class AnimationParticleEvent
-  location: class AnimationController
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/ObjectAnimation.java:20: error: cannot find symbol
-    private @Nullable ObjectAnimationParticleChannel particleChannel;
-                      ^
-  symbol:   class ObjectAnimationParticleChannel
-  location: class ObjectAnimation
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/ObjectAnimation.java:22: error: cannot find symbol
-    public @Nullable ObjectAnimationParticleChannel getParticleChannel(){return particleChannel;}
-                     ^
-  symbol:   class ObjectAnimationParticleChannel
-  location: class ObjectAnimation
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/ObjectAnimation.java:23: error: cannot find symbol
-    protected void setParticleChannel(ObjectAnimationParticleChannel channel){particleChannel=channel;maxEndTimeS=Math.max(maxEndTimeS,(float)channel.getEndTimeS());}
-                                      ^
-  symbol:   class ObjectAnimationParticleChannel
-  location: class ObjectAnimation
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/ObjectAnimationRunner.java:63: error: cannot find symbol
-    private final List<AnimationParticleEvent> pendingParticles = new ArrayList<>();
-                       ^
-  symbol:   class AnimationParticleEvent
-  location: class ObjectAnimationRunner
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/ObjectAnimationRunner.java:65: error: cannot find symbol
-    public List<AnimationParticleEvent> consumeParticleEvents(){var result=List.copyOf(pendingParticles);pendingParticles.clear();return result;}
-                ^
-  symbol:   class AnimationParticleEvent
-  location: class ObjectAnimationRunner
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/statemachine/AnimationStateMachine.java:3: error: cannot find symbol
-import com.tacz.guns.util.time.GunTime;
-                              ^
-  symbol:   class GunTime
-  location: package com.tacz.guns.util.time
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/math/PerlinNoise.java:3: error: cannot find symbol
-import com.tacz.guns.util.time.GunTime;
-                              ^
-  symbol:   class GunTime
-  location: package com.tacz.guns.util.time
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/AnimationController.java:148: error: cannot find symbol
-        var result=new java.util.ArrayList<AnimationParticleEvent>();
-                                           ^
-  symbol:   class AnimationParticleEvent
-  location: class AnimationController
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/ObjectAnimationRunner.java:76: error: cannot find symbol
-    private long lastUpdateEpoch = GunTime.epoch();
-                                   ^
-  symbol:   variable GunTime
-  location: class ObjectAnimationRunner
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/ObjectAnimationRunner.java:105: error: cannot find symbol
-            lastUpdateEpoch = GunTime.epoch();
-                              ^
-  symbol:   variable GunTime
-  location: class ObjectAnimationRunner
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/ObjectAnimationRunner.java:106: error: cannot find symbol
-            lastUpdateNs = GunTime.nowNanos();
-                           ^
-  symbol:   variable GunTime
-  location: class ObjectAnimationRunner
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/ObjectAnimationRunner.java:298: error: cannot find symbol
-        long epoch = GunTime.epoch();
-                     ^
-  symbol:   variable GunTime
-  location: class ObjectAnimationRunner
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/ObjectAnimationRunner.java:299: error: cannot find symbol
-        long now = GunTime.nowNanos();
-                   ^
-  symbol:   variable GunTime
-  location: class ObjectAnimationRunner
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/statemachine/AnimationStateMachine.java:39: error: cannot find symbol
-    protected long exitingEpoch = GunTime.epoch();
-                                  ^
-  symbol:   variable GunTime
-  location: class AnimationStateMachine<T>
-  where T is a type-variable:
-    T extends AnimationStateContext declared in class AnimationStateMachine
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/statemachine/AnimationStateMachine.java:163: error: cannot find symbol
-        this.exitingEpoch = GunTime.epoch();
-                            ^
-  symbol:   variable GunTime
-  location: class AnimationStateMachine<T>
-  where T is a type-variable:
-    T extends AnimationStateContext declared in class AnimationStateMachine
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/statemachine/AnimationStateMachine.java:164: error: cannot find symbol
-        this.exitingTime = GunTime.nowMillis() + keepTime;
-                           ^
-  symbol:   variable GunTime
-  location: class AnimationStateMachine<T>
-  where T is a type-variable:
-    T extends AnimationStateContext declared in class AnimationStateMachine
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/statemachine/AnimationStateMachine.java:174: error: cannot find symbol
-        return exitingEpoch == GunTime.epoch() ? exitingTime : -1;
-                               ^
-  symbol:   variable GunTime
-  location: class AnimationStateMachine<T>
-  where T is a type-variable:
-    T extends AnimationStateContext declared in class AnimationStateMachine
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/math/PerlinNoise.java:14: error: cannot find symbol
-    private long prevTime = GunTime.nowMillis();
-                            ^
-  symbol:   variable GunTime
-  location: class PerlinNoise
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/math/PerlinNoise.java:15: error: cannot find symbol
-    private long epoch = GunTime.epoch();
-                         ^
-  symbol:   variable GunTime
-  location: class PerlinNoise
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/math/PerlinNoise.java:43: error: cannot find symbol
-        long currentEpoch = GunTime.epoch();
-                            ^
-  symbol:   variable GunTime
-  location: class PerlinNoise
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/math/PerlinNoise.java:44: error: cannot find symbol
-        long now = GunTime.nowMillis();
-                   ^
-  symbol:   variable GunTime
-  location: class PerlinNoise
-24 errors
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/papi/PapiManager.java:73: error: cannot find symbol
+                    ? ((AmmoCountPapi) provider).applyForLocalView(stack, localOwner)
+                                                ^
+  symbol:   method applyForLocalView(ItemStack,LocalPlayer)
+  location: class AmmoCountPapi
+1 error
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:89)
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:50)
 	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
@@ -930,6 +545,37 @@ import com.tacz.guns.util.time.GunTime;
 	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:328)
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at org.gradle.execution.plan.DefaultPlanExecutor.process(DefaultPlanExecutor.java:111)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.executeWithServices(DefaultTaskExecutionGraph.java:146)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.execute(DefaultTaskExecutionGraph.java:131)
+	at org.gradle.execution.SelectedTaskExecutionAction.execute(SelectedTaskExecutionAction.java:35)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:54)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:43)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor.execute(BuildOperationFiringBuildWorkerExecutor.java:40)
+	at org.gradle.internal.build.DefaultBuildLifecycleController.lambda$executeTasks$10(DefaultBuildLifecycleController.java:313)
+	at org.gradle.internal.model.StateTransitionController.doTransition(StateTransitionController.java:266)
+	at org.gradle.internal.model.StateTransitionController.lambda$tryTransition$8(StateTransitionController.java:177)
+	at org.gradle.internal.work.DefaultSynchronizer.withLock(DefaultSynchronizer.java:45)
+	at org.gradle.internal.model.StateTransitionController.tryTransition(StateTransitionController.java:177)
+	at org.gradle.internal.build.DefaultBuildLifecycleController.executeTasks(DefaultBuildLifecycleController.java:304)
+	at org.gradle.internal.build.DefaultBuildWorkGraphController$DefaultBuildWorkGraph.runWork(DefaultBuildWorkGraphController.java:220)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$withLocksAcquired$0(DefaultWorkerLeaseService.java:269)
+	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:42)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocksAcquired(DefaultWorkerLeaseService.java:267)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:259)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:127)
+	at org.gradle.composite.internal.DefaultBuildController.doRun(DefaultBuildController.java:181)
+	at org.gradle.composite.internal.DefaultBuildController.access$000(DefaultBuildController.java:50)
+	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.lambda$run$0(DefaultBuildController.java:198)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:84)
+	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.run(DefaultBuildController.java:198)
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
 
@@ -941,7 +587,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 1m 11s
+BUILD FAILED in 50s
 17 actionable tasks: 17 executed
 Configuration cache entry stored.
 
