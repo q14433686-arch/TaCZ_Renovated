@@ -2,12 +2,13 @@ package com.tacz.guns.client.model.papi;
 
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.item.IGun;
+import com.tacz.guns.client.gameplay.ClientAmmoCount;
 import com.tacz.guns.client.resource.index.ClientGunIndex;
+import net.minecraft.client.player.LocalPlayer;
+import org.jetbrains.annotations.Nullable;
 import com.tacz.guns.resource.pojo.data.gun.Bolt;
 import net.minecraft.resources.Identifier;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.ItemStack;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Function;
 
@@ -16,15 +17,17 @@ public class AmmoCountPapi implements Function<ItemStack, String> {
 
     @Override
     public String apply(ItemStack stack) {
+        // Public callers may pass a remote, world or arbitrary stack with no owner.
         return applyForLocalView(stack, null);
     }
 
     /**
-     * 【本线原有，勿在整份同步时删除】第一人称渲染器能拿到本地玩家，据此解析
-     * 「这份弹药数是谁在看的」。公开的 {@link #apply(ItemStack)} 拿不到本地玩家，
-     * 只能走通用路径；{@code PapiManager#getTextShow} 与本类同包，故用包级可见性。
+     * 本线原有语义（26.3 的 {@code apply} 会去猜「Minecraft.getInstance().player 手上是不是同一个对象」，
+     * 那不成立：第一人称渲染拿到的常是<b>复制过的</b> stack，身份比较必然落空，于是永远读成模型里的
+     * 弹匣数。本线改成「由调用方告诉我它是谁」，并且用 {@link ClientAmmoCount#magazine} 做
+     * 组件相等 + 本地持有的判定）。
      *
-     * @param localOwner 当前第一人称渲染的本地玩家；为 {@code null} 时退回通用路径
+     * @param localOwner 当前第一人称渲染的本地玩家；为 {@code null} 时退回通用路径（不猜归属）
      */
     String applyForLocalView(ItemStack stack, @Nullable LocalPlayer localOwner) {
         IGun iGun = IGun.getIGunOrNull(stack);
@@ -34,14 +37,12 @@ public class AmmoCountPapi implements Function<ItemStack, String> {
             if (gunIndex == null) {
                 return "";
             }
-            var data = gunIndex.getGunData();
-            if (data == null) return "";
-            var player = localOwner != null ? localOwner : net.minecraft.client.Minecraft.getInstance().player;
-            int ammoCount = iGun.useInventoryAmmo(stack) && player != null && player.getMainHandItem() == stack
-                    ? com.tacz.guns.client.gameplay.ClientAmmoCount.getCached(player, stack, iGun)
-                    : iGun.getCurrentAmmoCount(stack);
-            ammoCount += iGun.hasBulletInBarrel(stack) && data.getBolt() != Bolt.OPEN_BOLT ? 1 : 0;
-            return "" + ammoCount;
+            int magazine = localOwner == null
+                    ? iGun.getCurrentAmmoCount(stack)
+                    : ClientAmmoCount.magazine(localOwner, stack, iGun);
+            int chamber = iGun.hasBulletInBarrel(stack) && gunIndex.getGunData().getBolt() != Bolt.OPEN_BOLT ? 1 : 0;
+            // 26.3 用 int 相加，满弹匣 + 膛内一发会溢出成负数；先升宽再相加。
+            return Long.toString((long) Math.max(0, magazine) + chamber);
         }
         return "";
     }
