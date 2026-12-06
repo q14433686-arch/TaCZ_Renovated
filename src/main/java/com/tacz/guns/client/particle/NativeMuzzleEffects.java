@@ -27,7 +27,7 @@ import net.minecraft.util.context.ContextKey;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -87,17 +87,16 @@ public final class NativeMuzzleEffects {
     /**
      * 1.2.0 在姊妹线由 TaCZFabricClient 调 register() 挂 Fabric 的 GunFirePostEvent.EVENT 与
      * LevelRenderEvents.COLLECT_SUBMITS；本线改为静态订阅 NeoForge 的游戏总线事件
-     * （{@link RenderLevelStageEvent} 的 AFTER_PARTICLES 阶段即「收集 submit 节点」的等价时机）。
+     * （{@link SubmitCustomGeometryEvent} 即「收集 submit 节点」阶段）。
      */
-    // 【26.2 适配】26.2 没有 SubmitCustomGeometryEvent / LevelRenderState，相机位置改从
-    // event.getCamera() 取；与 26.3 相同的已知限制：本阶段仍读取可变运行时状态。
+    // TODO(26.3): move simulation/world reads into ExtractLevelRenderStateEvent. The submit
+    // event requires extracted state; see docs/records/SISTER_SYNC_120_263_20261203.md.
     @SubscribeEvent
-    public static void onRenderLevelStage(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
+    public static void onCollectSubmits(SubmitCustomGeometryEvent event) {
         synchronizeSession();
-        var camera = event.getCamera().getPosition();
-        submitSmoke(event.getSubmitNodeCollector(), camera);
-        SurfaceLights.submit(event.getSubmitNodeCollector(), camera);
+        var camera = event.getLevelRenderState().cameraRenderState;
+        submitSmoke(event.getSubmitNodeCollector(), camera.pos);
+        SurfaceLights.submit(event.getSubmitNodeCollector(), camera.pos);
     }
     public static void extracted(Entity entity, EntityRenderState state) {
         if (state != null) state.setRenderData(OWNER, entity.getId());

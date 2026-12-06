@@ -1,10 +1,9 @@
 package com.tacz.guns.client.render.light;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.QuadInstance;
 import com.tacz.guns.client.render.FlashMaterials;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -22,33 +21,15 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
-/** The rack frame is a chunk model, not the block entity that submits its contents. Snapshot
- * the selected multipart model, its real UV/alpha and dye during world extraction. */
+/** The rack frame is a *chunk model*, not the block entity that submits its contents. Use
+ * the selected multipart model, its real UV/alpha and dye (never the collision box as art). */
 public final class RackSurfaceLight {
     private static final Direction[] SIDES = Direction.values();
-    private record Vertex(float x, float y, float z, float u, float v) {}
-    private record Face(Direction direction, int color, List<Vertex> vertices) {}
-    private record Batch(Identifier atlas, List<Face> faces) {}
-    public static final class Snapshot {
-        private final List<Batch> batches;
-        private Snapshot(List<Batch> batches) { this.batches = List.copyOf(batches); }
-    }
-    private static final Snapshot EMPTY = new Snapshot(List.of());
+    private record Face(BakedQuad quad, int color) {}
 
-    /** BakedQuad is a record, but its Vector3fc references can still point at mutable vectors.
-     * Freeze positions and UVs rather than keeping the model's quad or sprite alive. */
-    private static Face freeze(BakedQuad quad, int color) {
-        var vertices = new ArrayList<Vertex>(4);
-        for (int i = 0; i < 4; ++i) {
-            var p = quad.position(i);
-            long uv = quad.packedUV(i);
-            vertices.add(new Vertex(p.x(), p.y(), p.z(), UVPair.unpackU(uv), UVPair.unpackV(uv)));
-        }
-        return new Face(quad.direction(), color, List.copyOf(vertices));
-    }
-
-    public static Snapshot extract(WorldFlashFrame.Sampler sampler, BlockState state, BlockPos pos, int dye, Vec3 camera) {
-        if (!sampler.admitRack(pos)) return EMPTY;
+    public static void submit(WorldFlashFrame frame, BlockState state, BlockPos pos, int dye, Vec3 camera,
+                              PoseStack pose, SubmitNodeCollector out) {
+        if (!frame.admitRack(pos)) return;
         var parts = new ArrayList<BlockStateModelPart>();
         var model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state);
         model.collectParts(RandomSource.create(state.getSeed(pos)), parts);
@@ -63,36 +44,26 @@ public final class RackSurfaceLight {
                 var face = quad.direction();
                 if ((camera.x-p.x)*face.getStepX()+(camera.y-p.y)*face.getStepY()+(camera.z-p.z)*face.getStepZ() <= 0) continue;
                 var air = pos.relative(face);
-                float ambient = 1 - .65f * sampler.level.getMaxLocalRawBrightness(air) / 15f;
-                int rgb = sampler.reflectedColor(p, face, pos, ambient);
+                float ambient = 1 - .65f * frame.level.getMaxLocalRawBrightness(air) / 15f;
+                int rgb = frame.reflectedColor(p, face, pos, ambient);
                 if (rgb == 0) continue;
                 int color = ARGB.multiply(0xff000000 | rgb, quad.materialInfo().isTinted() ? 0xff000000 | dye : -1);
-                batches.computeIfAbsent(quad.materialInfo().sprite().atlasLocation(), k -> new ArrayList<>()).add(freeze(quad, color));
+                batches.computeIfAbsent(quad.materialInfo().sprite().atlasLocation(), k -> new ArrayList<>()).add(new Face(quad,color));
             }
         }
-        var result = new ArrayList<Batch>(batches.size());
-        for (var batch : batches.entrySet()) result.add(new Batch(batch.getKey(), List.copyOf(batch.getValue())));
-        return new Snapshot(result);
-    }
-
-    public static void submit(Snapshot snapshot, WorldFlashFrame frame, PoseStack pose, SubmitNodeCollector out) {
-        for (var batch : snapshot.batches) {
-            out.submitCustomGeometry(pose, FlashMaterials.surface(batch.atlas), (entry, vertices) -> {
-                if (!frame.isCurrent()) return;
-                for (var face : batch.faces) {
-                    var side = face.direction;
-                    var lifted = entry.copy();
+        for (var batch : batches.entrySet()) {
+            var faces = batch.getValue();
+            out.submitCustomGeometry(pose, FlashMaterials.surface(batch.getKey()), (entry, vertices) -> {
+                var instance = new QuadInstance();
+                instance.setLightCoords(LightCoordsUtil.FULL_BRIGHT);
+                instance.setOverlayCoords(OverlayTexture.NO_OVERLAY);
+                for (var f : faces) {
+                    var side=f.quad.direction(); var lifted=entry.copy();
                     lifted.pose().translate(.006f*side.getStepX(), .006f*side.getStepY(), .006f*side.getStepZ());
-                    for (var v : face.vertices) vertex(lifted, vertices, side, face.color, v);
+                    instance.setColor(f.color); vertices.putBakedQuad(lifted, f.quad, instance);
                 }
             });
         }
-    }
-
-    private static void vertex(PoseStack.Pose pose, VertexConsumer out, Direction side, int color, Vertex vertex) {
-        out.addVertex(pose.pose(), vertex.x, vertex.y, vertex.z)
-                .setColor(color).setUv(vertex.u, vertex.v).setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(pose, side.getStepX(), side.getStepY(), side.getStepZ());
     }
     private RackSurfaceLight() {}
 }

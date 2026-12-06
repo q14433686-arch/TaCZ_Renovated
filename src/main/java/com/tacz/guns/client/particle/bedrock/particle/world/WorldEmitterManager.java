@@ -15,7 +15,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import javax.annotation.Nullable;
@@ -26,7 +26,7 @@ import java.util.*;
  *
  * <p>1.2.0 在姊妹线由 TaCZFabricClient 调 {@code getInstance().register()} 挂 Fabric 的
  * ClientTickEvents.END_CLIENT_TICK / LevelRenderEvents.COLLECT_SUBMITS；本线改为静态订阅
- * NeoForge 的 {@link ClientTickEvent.Post} / {@link RenderLevelStageEvent}。</p>
+ * NeoForge 的 {@link ClientTickEvent.Post} / {@link SubmitCustomGeometryEvent}。</p>
  */
 @EventBusSubscriber(modid = GunMod.MOD_ID, value = Dist.CLIENT)
 public final class WorldEmitterManager {
@@ -88,18 +88,12 @@ public final class WorldEmitterManager {
         if(mc.level!=INSTANCE.level){INSTANCE.clear();INSTANCE.level=mc.level;}
         if(mc.level!=null&&!mc.isPaused())INSTANCE.tick();
     }
-    // 【已知限制】与 26.3 相同：submit/tick 阶段仍读取可变的 emitter 与 Molang 状态，
-    // 26.3 记录的 TODO（前移到 ExtractLevelRenderStateEvent）在本线没有对应事件，保持原样。
-    /**
-     * 【26.2 适配】26.3 用 {@code SubmitCustomGeometryEvent}（带 level render state）在 submit 阶段
-     * 提交几何；本线 26.2 仍是 {@code RenderLevelStageEvent} 的直接绘制流程，没有 level state，
-     * 相机位置从 {@code event.getCamera()} 取。语义等价：同一帧内、在世界几何之后。
-     */
+    // TODO(26.3): move simulation/world reads into ExtractLevelRenderStateEvent. The submit
+    // event requires extracted state; see docs/records/SISTER_SYNC_120_263_20261203.md.
     @SubscribeEvent
-    public static void onRenderLevelStage(RenderLevelStageEvent event){
-        if(event.getStage()!=RenderLevelStageEvent.Stage.AFTER_PARTICLES)return;
+    public static void onCollectSubmits(SubmitCustomGeometryEvent event){
         if(Minecraft.getInstance().level==INSTANCE.level)
-            INSTANCE.submit(event.getSubmitNodeCollector(),event.getCamera().getPosition());
+            INSTANCE.submit(event.getSubmitNodeCollector(),event.getLevelRenderState().cameraRenderState.pos);
     }
     public ParticleEmitterInstance addEmitter(ClientLevel world,Vec3 pos,Vec3 velocity,ParticleEffectDefinition definition){
         return addEmitter(world,new Matrix4f().translation((float)pos.x,(float)pos.y,(float)pos.z),velocity,definition,"");
@@ -184,7 +178,8 @@ public final class WorldEmitterManager {
                     emitter.bindCurves();
                     init.perRenderExpression().evaluate(emitter.getMolang().getContext());
                 }
-                // Freeze before the delayed geometry callback (see the known limitation above).
+                // Freeze before the delayed geometry callback. This method still runs in
+                // submit, not level extraction; mutable Molang/world reads above remain a TODO.
                 var p=snapshot(particle);
                 if(!Float.isFinite(p.x+p.y+p.z+p.width+p.height+p.a)||!p.alive)continue;
                 PoseStack pose=new PoseStack();pose.translate(-camera.x,-camera.y,-camera.z);

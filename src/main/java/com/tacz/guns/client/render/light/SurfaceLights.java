@@ -14,7 +14,6 @@ import me.xjqsh.lrtactical.entity.StunGrenadeEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundExplodePacket;
@@ -43,7 +42,6 @@ public final class SurfaceLights {
     private static final List<Pulse> pulses = new ArrayList<>(MAX_PULSES);
     private static final Map<Integer, Anchor> anchors = new HashMap<>();
     private static @Nullable ClientLevel level;
-    private static long sessionEpoch = Long.MIN_VALUE, generation;
     private static long buildTick;
     private static int builds, muzzleBuilds;
     private static long muzzleEvents, explosionEvents, stunEvents, projections, coincident;
@@ -54,9 +52,7 @@ public final class SurfaceLights {
 
     private record Ray(Vec3 origin, Vec3 delta) {}
     private record Anchor(Identifier gun, Identifier display, boolean first, long frame, Ray ray) {}
-    record Draw(List<SurfaceProjection.Patch> patches, int rgb, float strength, double bias) {
-        Draw { patches = List.copyOf(patches); }
-    }
+    record Draw(List<SurfaceProjection.Patch> patches, int rgb, float strength, double bias) {}
     private static final class Pulse {
         final Vec3 pos, eye, bias;
         final double range;
@@ -80,31 +76,12 @@ public final class SurfaceLights {
     }
 
     public static void clear() {
-        // Invalidates already-extracted frames as well as clearing the producer. This also
-        // covers a resource reload between extraction and the later draw callback.
-        generation++;
-        WorldFlashFrame.invalidateActiveSubmission();
-        level=null; sessionEpoch=Long.MIN_VALUE; pulses.clear(); anchors.clear();
-        buildTick=Long.MIN_VALUE; builds=muzzleBuilds=0;
-    }
-    /** Synchronize independently of the native muzzle renderer: a blast may arrive before
-     * that renderer has seen its first shot, and must not be discarded on its first submit. */
-    public static void synchronizeSession() {
-        var current = Minecraft.getInstance().level;
-        long epoch = GunTime.epoch();
-        if (current != level || epoch != sessionEpoch) {
-            clear(); level=current; sessionEpoch=epoch;
-        }
+        level=null; pulses.clear(); anchors.clear(); buildTick=Long.MIN_VALUE; builds=muzzleBuilds=0;
     }
     private static boolean ready() {
-        synchronizeSession();
+        var current = Minecraft.getInstance().level;
+        if (current != level) { clear(); level=current; }
         return level != null;
-    }
-    static long generation() { return generation; }
-    static boolean isCurrent(long expectedGeneration, long expectedEpoch) {
-        // Identity/epoch checks only: never query blocks, light or entities during submit.
-        return generation == expectedGeneration && sessionEpoch == expectedEpoch
-                && GunTime.epoch() == expectedEpoch && level != null && Minecraft.getInstance().level == level;
     }
     private static Vec3 camera() { return Minecraft.getInstance().gameRenderer.mainCamera().position(); }
 
@@ -176,9 +153,9 @@ public final class SurfaceLights {
     /** LR already sends one FLASH burst at the stun entity, before removal. Never use a blind
      * status on the camera, a trail particle, or all 12 individual sprites as light sources. */
     public static void stun(ClientboundLevelParticlesPacket packet) {
-        if (!RenderConfig.EXPLOSION_SURFACE_LIGHT.get() || packet.particle().getType()!=ParticleTypes.FLASH
-                || packet.count()!=StunGrenadeEntity.FLASH_PARTICLES || !ready()) return;
-        var pos=new Vec3(packet.x(),packet.y(),packet.z());
+        if (!RenderConfig.EXPLOSION_SURFACE_LIGHT.get() || packet.getParticle().getType()!=ParticleTypes.FLASH
+                || packet.getCount()!=StunGrenadeEntity.FLASH_PARTICLES || !ready()) return;
+        var pos=new Vec3(packet.getX(),packet.getY(),packet.getZ());
         if (!nearBlast(pos) || level.getEntitiesOfClass(StunGrenadeEntity.class,new AABB(pos,pos).inflate(1.5)).isEmpty()) return;
         stunEvents++;
         offer(new Pulse(pos,null,Vec3.ZERO,6,WHITE,.76f,45,175,-1,false));
@@ -219,14 +196,11 @@ public final class SurfaceLights {
         pulses.add(pulse);
     }
 
-    /** Build the pulse and terrain data during level extraction, using one clock sample for
-     * both terrain and receivers. The event's level must still be the active client level. */
-    static @Nullable WorldFlashFrame.Sampler prepare(ClientLevel extractingLevel, CameraRenderState cameraState) {
-        if (ScopePipRenderer.isInsideScopeLevelRender() || IrisCompat.isRenderShadow()
-                || !ready() || level != extractingLevel || pulses.isEmpty()) return null;
-        long expectedGeneration = generation, expectedEpoch = sessionEpoch;
-        Vec3 camera = cameraState.pos;
-        long now=GunTime.nowMillis(), tick=extractingLevel.getGameTime();
+    /** Take one clock sample for this main world submission, BEFORE vanilla consumes the
+     * extracted entity lights. Terrain and objects must see the same first and last frame. */
+    static @Nullable WorldFlashFrame prepare(Vec3 camera) {
+        if (pulses.isEmpty() || !ready() || ScopePipRenderer.isInsideScopeLevelRender() || IrisCompat.isRenderShadow()) return null;
+        long now=GunTime.nowMillis(), tick=level.getGameTime();
         if (tick!=buildTick) { buildTick=tick; builds=muzzleBuilds=0; }
         pulses.removeIf(p -> p.expired(now) || !(p.eye==null ? RenderConfig.EXPLOSION_SURFACE_LIGHT.get()
                 : RenderConfig.MUZZLE_SURFACE_LIGHT.get() && !RenderConfig.DEBUG_DISABLE_MUZZLE_FLASH.get()));
@@ -234,19 +208,20 @@ public final class SurfaceLights {
         var sources = new ArrayList<WorldFlashFrame.Source>(MAX_PULSES);
         var draws=new ArrayList<Draw>(MAX_PULSES);
         var mc=Minecraft.getInstance();
+        var state=mc.gameRenderer.gameRenderState().levelRenderState.cameraRenderState;
         // Terrain and emissive entities can have different subpixel jitter under Iris. A
         // .002-block normal offset disappears behind a jittered floor at grazing incidence.
         // Bound the clearance in BOTH screen pixels and blocks; never disable depth testing.
-        double pixelSlope=IrisCompat.hasActiveIrisPack() ? 2.0/(Math.max(1,mc.getWindow().getHeight())*Math.max(.1,Math.abs(cameraState.projectionMatrix.m11()))) : 0;
-        for (var p:List.copyOf(pulses)) {
+        double pixelSlope=IrisCompat.hasActiveIrisPack() ? 2.0/(Math.max(1,mc.getWindow().getHeight())*Math.max(.1,Math.abs(state.projectionMatrix.m11()))) : 0;
+        for (var p:pulses) {
             boolean firstBuild=p.patches==null;
             if ((firstBuild || (p.refreshCrater && tick>p.builtTick)) && builds<MAX_PULSES && (p.eye==null || muzzleBuilds<MAX_MUZZLES)) {
                 if (p.eye!=null) muzzleBuilds++;
                 builds++; projections++;
-                var origin=p.eye==null?p.pos:SurfaceProjection.visibleOrigin(extractingLevel,p.eye,p.pos);
-                var source = SurfaceProjection.airSide(extractingLevel, origin);
+                var origin=p.eye==null?p.pos:SurfaceProjection.visibleOrigin(level,p.eye,p.pos);
+                var source = SurfaceProjection.airSide(level, origin);
                 p.field = source == null ? null : new SpillField(source, p.bias, p.range);
-                p.patches=p.field==null ? List.of() : SurfaceProjection.scatter(extractingLevel,p.field,camera,
+                p.patches=p.field==null ? List.of() : SurfaceProjection.scatter(level,p.field,camera,
                         p.eye==null ? SurfaceProjection.BLAST_RAYS : SurfaceProjection.MUZZLE_RAYS);
                 p.builtTick=tick;
                 if (firstBuild) p.start=now; else p.refreshCrater=false; // never restart the envelope
@@ -260,8 +235,7 @@ public final class SurfaceLights {
                 draws.add(new Draw(p.patches,p.rgb,strength,bias));
             }
         }
-        if (sources.isEmpty() || !isCurrent(expectedGeneration, expectedEpoch)) return null;
-        return new WorldFlashFrame.Sampler(extractingLevel, sources, draws, expectedGeneration, expectedEpoch);
+        return sources.isEmpty() ? null : new WorldFlashFrame(level, sources, draws);
     }
 
     public static void submit(SubmitNodeCollector out, Vec3 camera) {
@@ -269,7 +243,6 @@ public final class SurfaceLights {
         if (frame == null || frame.draws.isEmpty()) return;
         var draws = frame.draws;
         out.submitCustomGeometry(new PoseStack(),FlashMaterials.surface(),(pose,vertices) -> {
-            if (!frame.isCurrent()) return;
             for (var draw:draws) for (var patch:draw.patches) patch.draw(pose,vertices,camera,draw.rgb,draw.strength,draw.bias);
         });
     }

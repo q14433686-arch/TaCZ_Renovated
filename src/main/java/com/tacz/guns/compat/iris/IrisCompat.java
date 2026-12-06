@@ -47,6 +47,15 @@ public final class IrisCompat {
         }
     }
 
+    /**
+     * 【26.3 移植】只认 Iris 本身的光影包状态，不走「有 shader mod 就当启用」的通用回退。
+     * 与 {@link #isUsingRenderPack()} 的差别只在 Sulkan：某些材质（自发光/闪光）宁可退回原版
+     * 也不要套 Iris 专用管线。
+     */
+    public static boolean hasActiveIrisPack() {
+        return ModList.get().isLoaded(CompatRegistry.IRIS) && isUsingRenderPack();
+    }
+
     public static synchronized boolean assignPipelineToIris(RenderPipeline pipeline,
                                                             String irisProgramName,
                                                             String debugName) {

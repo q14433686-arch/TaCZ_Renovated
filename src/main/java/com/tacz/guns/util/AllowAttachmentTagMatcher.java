@@ -3,17 +3,26 @@ package com.tacz.guns.util;
 import com.tacz.guns.resource.CommonAssetsManager;
 import net.minecraft.resources.Identifier;
 import org.apache.commons.lang3.tuple.Pair;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
-import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 
+/**
+ * Resolves gun allow-lists and attachment tags to concrete attachment ids.
+ *
+ * <p>Every root is expanded into a complete {@code Set<Identifier>} once and cached by root;
+ * expansion tracks visited tags, so a pack whose tags reference each other in a cycle
+ * terminates instead of recursing until the stack overflows. Partial child results are never
+ * cached, because a child's members depend on where the traversal started.</p>
+ */
 public final class AllowAttachmentTagMatcher {
     private static final String TAG_PREFIX = "#";
     private static volatile Cache cache = new Cache();
@@ -28,11 +37,16 @@ public final class AllowAttachmentTagMatcher {
     }
 
     public static boolean match(Identifier gunId, Identifier attachmentId) {
-        return cache.allowAttachmentCache().computeIfAbsent(gunId, AllowAttachmentTagMatcher::resolveAllowed).contains(attachmentId);
+        if (gunId == null || attachmentId == null) {
+            return false;
+        }
+        return cache.allowAttachmentCache().computeIfAbsent(gunId, AllowAttachmentTagMatcher::resolveAllowed)
+                .contains(attachmentId);
     }
 
+    /** Legacy pair-keyed entry point; kept so existing addons keep compiling. */
     public static boolean match0(Pair<Identifier, Identifier> record) {
-        return resolveAllowed(record.getLeft()).contains(record.getRight());
+        return match(record.getLeft(), record.getRight());
     }
 
     private static Set<Identifier> resolveAllowed(Identifier gunId) {
@@ -51,11 +65,16 @@ public final class AllowAttachmentTagMatcher {
      * @since 1.1.7
      */
     public static boolean matchTag(Identifier tag, Identifier attachmentId) {
-        return cache.tagMatchCache().computeIfAbsent(tag, AllowAttachmentTagMatcher::resolveTag).contains(attachmentId);
+        if (tag == null || attachmentId == null) {
+            return false;
+        }
+        return cache.tagMatchCache().computeIfAbsent(tag, AllowAttachmentTagMatcher::resolveTag)
+                .contains(attachmentId);
     }
 
+    /** Legacy pair-keyed entry point; kept so existing addons keep compiling. */
     public static boolean matchTag0(Pair<Identifier, Identifier> record) {
-        return resolveTag(record.getLeft()).contains(record.getRight());
+        return matchTag(record.getLeft(), record.getRight());
     }
 
     private static Set<Identifier> resolveTag(Identifier tag) {
@@ -63,9 +82,15 @@ public final class AllowAttachmentTagMatcher {
         return expand(provider.getAttachmentTags(tag), tag, provider::getAttachmentTags);
     }
 
-    /** Expand a complete root independently; caching partial child results is incorrect for cycles. */
-    static Set<Identifier> expand(Set<String> content, Identifier rootTag,
-                                        Function<Identifier, Set<String>> getTag) {
+    /**
+     * Expand a root into concrete attachment ids for slot-adapter and variant selection.
+     *
+     * <p>Kept independent per call: caching a partial child set would be wrong when pack tags
+     * contain cycles, and {@code rootTag} is pre-seeded as visited so a self-reference cannot
+     * re-enter the root.</p>
+     */
+    public static Set<Identifier> expand(@Nullable Set<String> content, @Nullable Identifier rootTag,
+                                         Function<Identifier, Set<String>> getTag) {
         if (content == null || content.isEmpty()) {
             return Set.of();
         }
@@ -83,6 +108,9 @@ public final class AllowAttachmentTagMatcher {
                 continue;
             }
             String entry = entries.next();
+            if (entry == null) {
+                continue;
+            }
             if (entry.startsWith(TAG_PREFIX)) {
                 Identifier tagId = Identifier.tryParse(entry.substring(TAG_PREFIX.length()));
                 if (tagId == null || !visited.add(tagId)) {
