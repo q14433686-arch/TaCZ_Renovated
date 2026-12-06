@@ -53,9 +53,10 @@ public class AnimationStateMachine<T extends AnimationStateContext> {
      * @see AnimationController#update()
      */
     public void update() {
-        if (context != null && currentStates != null) {
+        if (ClientGunTime.shouldTick() && context != null && currentStates != null) {
             currentStates.forEach(state -> state.update(context));
         }
+        // Still write the frozen animation pose for this render frame.
         animationController.update();
     }
 
@@ -67,7 +68,7 @@ public class AnimationStateMachine<T extends AnimationStateContext> {
      * @see AnimationController#updateSoundOnly()
      */
     public void visualUpdate() {
-        if (context != null && currentStates != null) {
+        if (ClientGunTime.shouldTick() && context != null && currentStates != null) {
             currentStates.forEach(state -> state.update(context));
         }
         animationController.updateSoundOnly();
@@ -171,6 +172,7 @@ public class AnimationStateMachine<T extends AnimationStateContext> {
      * @return 建议退出时间
      */
     public long getExitingTime() {
+        // A timestamp from a previous client session (epoch) means "no recommendation".
         return exitingEpoch == ClientGunTime.epoch() ? exitingTime : -1;
     }
 
