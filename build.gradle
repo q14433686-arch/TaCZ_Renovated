@@ -536,7 +536,9 @@ tasks.register("sisterAmmoTest", JavaExec) {
 // None of these launches a client or server. In particular the Mixin test transforms a mock target.
 def sisterTimeClasses = layout.buildDirectory.dir("classes/sisterTimeTest")
 tasks.register("compileSisterTimeTest", JavaCompile) {
-    source files("src/main/java/com/tacz/guns/util/time/ClientGunTime.java")
+    // 【26.3 移植】ClientGunTime 现在委托给 GunTime，两个类必须同源集编译。
+    source files("src/main/java/com/tacz/guns/util/time/GunTime.java",
+            "src/main/java/com/tacz/guns/util/time/ClientGunTime.java")
     source fileTree(dir: "tests/sister-time/src", include: "**/*.java")
     classpath = files()
     options.compilerArgs.add("-proc:none")
@@ -638,10 +640,8 @@ tasks.register("compileSisterClientAnimationTest", JavaCompile) {
             "src/main/java/com/tacz/guns/util/TaczThreads.java",
             "src/main/java/com/tacz/guns/util/math/PerlinNoise.java",
             "src/main/java/com/tacz/guns/util/math/SecondOrderDynamics.java",
-            // 【26.3 移植】暂停感知时钟统一到 GunTime 后，动画源集要一起编译 GunTime。
             // 注意：本任务 classpath 为空，任何 import net.minecraft.* 的类都不能进这个源集
             // （AnimationParticleEvent / ObjectAnimationParticleChannel 就属于后者）。
-            "src/main/java/com/tacz/guns/util/time/GunTime.java",
             "tests/sister-client-actions/stubs/com/tacz/guns/util/time/ClientGunTime.java")
     // 【26.3 移植】动画源集还要编「粒子事件令牌」两件（AnimationParticleEvent 及其通道容器）。
     // 它们只依赖 Identifier，后者在 stubs/net/minecraft/resources 有最小替身。
