@@ -26,11 +26,11 @@ Creating Minecraft artifacts without recompilation.
 Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.58s
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.45s
 [1m*** Started working on [4mdownloadJson[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
   ↓ https://piston-meta.mojang.com/v1/packages/014ad484f47f238930708435310d64482631a969/26.2.json
- [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.19s
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.23s
 [1m*** Started working on [4mdownloadServer[0m[0m
 [1m*** Started working on [4mdownloadClient[0m[0m
   ↓ https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar
@@ -38,46 +38,44 @@ Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/
 
 > Task :processResources
 > Task :compileMaterialAllocationTest
-> Task :compileSisterAmmoComponentTest
 > Task :compileSisterAmmoLegacyFixture
-
-> Task :sisterAmmoLegacyBinaryTest
-Previously compiled ammo-source API fixture passed against production interfaces
-
-> Task :sisterAmmoComponentTest
-Production ammo-box accessor and component-copy tests passed against game stubs
 
 > Task :materialAllocationTest
 Material allocation: 5000 exhaustive-reference cases passed
 
-> Task :sisterAmmoProviderTest
-Production custom ammo provider selection and refund tests passed against stubs
-
 > Task :compileSisterBuiltInLegacyFixture
+> Task :compileSisterAmmoComponentTest
+
+> Task :sisterAmmoComponentTest
+Production ammo-box accessor and component-copy tests passed against game stubs
 
 > Task :createMinecraftArtifacts
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.41s
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.77s
-[1m*** Started working on [4mpreProcessJar[0m[0m
- ↳ Running external tool net.neoforged.installertools:installertools:4.0.16:fatjar
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.74s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.97s
+
+> Task :sisterAmmoLegacyBinaryTest
+Previously compiled ammo-source API fixture passed against production interfaces
+
+> Task :sisterAmmoProviderTest
+Production custom ammo provider selection and refund tests passed against stubs
 
 > Task :compileSisterClientAnimationTest
 
 > Task :sisterClientAnimationPauseTest
 Production animation pause, transition, queue and epoch tests passed against stubs
 
+> Task :compileSisterAmmoRefitTest
+
 > Task :sisterClientMotionTest
 Production motion pause and reset tests passed with deterministic stepping
 
-> Task :compileSisterAmmoRefitTest
-> Task :compileSisterKeptItemTest
+> Task :sisterAmmoUnloadPayloadTest
+Production unload C2S payload validation and confirmation passed against server doubles
+
 > Task :compileSisterClientActionsTest
 
 > Task :sisterAmmoRefitTest
 Production physical/virtual refit packets, choice model, gun and ammo-source settlement tests passed against stubs
-
-> Task :sisterAmmoUnloadPayloadTest
-Production unload C2S payload validation and confirmation passed against server doubles
 
 > Task :sisterClientActionTasksTest
 ClientActionTasks deterministic queue and cancellation tests passed
@@ -88,35 +86,40 @@ Production quick-unload settlement and ammo-box tests passed against game stubs
 > Task :sisterClientAimGateTest
 Production client aim, reload and bolt gates passed against stubs
 
+> Task :createMinecraftArtifacts
+[1m*** Started working on [4mpreProcessJar[0m[0m
+ ↳ Running external tool net.neoforged.installertools:installertools:4.0.16:fatjar
+
 > Task :sisterClientDelayedTaskTest
 Production delayed-task, pause, clone and nested-tick tests passed against stubs
-
-> Task :sisterKeptItemTest
-Production kept-hand methods passed against game and Mixin stubs
-
-> Task :sisterClientUnloadTest
-Production client unload, timed lock, auto-reload and key routing passed against stubs
 
 > Task :sisterClientGameplayTest
 Production client shooting, drawing, pause, lifecycle and ammo tests passed against stubs
 
-> Task :compileSisterRenderTest
+> Task :sisterClientUnloadTest
+Production client unload, timed lock, auto-reload and key routing passed against stubs
+
+> Task :compileSisterKeptItemTest
+
+> Task :sisterKeptItemTest
+Production kept-hand methods passed against game and Mixin stubs
+
 > Task :compileSisterOemBuilderTest
+> Task :compileSisterRenderTest
 > Task :compileSisterRefitOptionsTest
-
-> Task :sisterRenderPolicyTest
-First-person FOV and screen-owned LOD scope passed
-
 > Task :compileSisterOemBuilderLegacyFixture
 
 > Task :sisterOemBuilderTest
 Production OEM default builders and marker tests passed against component stubs
 
+> Task :sisterOemBuilderLegacyTest
+Frozen legacy builder addon linked against the production builder
+
 > Task :sisterRefitOptionTest
 Refit option index and helper tests passed (63 checks)
 
-> Task :sisterOemBuilderLegacyTest
-Frozen legacy builder addon linked against the production builder
+> Task :sisterRenderPolicyTest
+First-person FOV and screen-owned LOD scope passed
 
 > Task :compileSisterTimeTest
 
@@ -125,137 +128,404 @@ ClientGunTime deterministic clock tests passed
 
 > Task :compileSisterUnloadSoundTest
 
-> Task :compileSisterServerTimeTest FAILED
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityAim.java:3: error: package com.tacz.guns.util.time does not exist
-import com.tacz.guns.util.time.GunTime;
-                              ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityBolt.java:3: error: package com.tacz.guns.util.time does not exist
-import com.tacz.guns.util.time.GunTime;
-                              ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityAim.java:77: error: cannot find symbol
-            data.aimingTimestamp = GunTime.nowMillis();
-                                   ^
-  symbol:   variable GunTime
-  location: class LivingEntityAim
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityAim.java:94: error: cannot find symbol
-        float alphaProgress = (GunTime.nowMillis() - data.aimingTimestamp + 1) / (aimTime * 1000);
-                               ^
-  symbol:   variable GunTime
-  location: class LivingEntityAim
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityAim.java:108: error: cannot find symbol
-        data.aimingTimestamp = GunTime.nowMillis();
-                               ^
-  symbol:   variable GunTime
-  location: class LivingEntityAim
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityAim.java:118: error: cannot find symbol
-            data.sprintTimestamp = GunTime.nowMillis();
-                                   ^
-  symbol:   variable GunTime
-  location: class LivingEntityAim
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityAim.java:131: error: cannot find symbol
-                data.sprintTimeS += (GunTime.nowMillis() - data.sprintTimestamp) / 1000f;
-                                     ^
-  symbol:   variable GunTime
-  location: class LivingEntityAim
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityAim.java:136: error: cannot find symbol
-                data.sprintTimeS -= (GunTime.nowMillis() - data.sprintTimestamp) / 1000f;
-                                     ^
-  symbol:   variable GunTime
-  location: class LivingEntityAim
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityAim.java:142: error: cannot find symbol
-        data.sprintTimestamp = GunTime.nowMillis();
-                               ^
-  symbol:   variable GunTime
-  location: class LivingEntityAim
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityBolt.java:84: error: cannot find symbol
-        data.boltTimestamp = GunTime.nowMillis();
-                             ^
-  symbol:   variable GunTime
-  location: class LivingEntityBolt
-10 errors
-
-> Task :compileSisterEntityTest
-
 > Task :sisterUnloadSoundTest
 Production unload sound selection and fallback passed with client audio doubles
 
+> Task :compileSisterEntityTest
+> Task :compileSisterServerTimeTest
+
+> Task :targetBlockEntitiesTest
+TargetBlockEntitiesTest: passed (stubbed world and codecs)
+
+> Task :sisterServerAimGateTest
+Production server aim, reload and bolt gates passed against stubs
+
+> Task :sisterServerAmmoChamberTest
+Production server closed-bolt ammo settlement passed against stubs
+
+> Task :sisterServerUnloadGateTest
+Production server quick-unload state and identity gates passed against stubs
+
+> Task :sisterServerTimeTest
+Production server shooting and timestamp-resync tests passed against stubs
+
+> Task :processTestResources NO-SOURCE
+
+> Task :targetProfileTest
+TargetOwnerProfilesTest: passed (stubbed profile API)
+
 > Task :createMinecraftArtifacts
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 4.67s
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 4.62s
 [1m*** Started working on [4mbinaryPatch[0m[0m
   [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.75s
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 4.70s
 [1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
- [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.36s
+ [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.62s
 [1m*** Started working on [4mapplyDevTransforms[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.72s
-Total runtime: 17.20s
 
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_7-1796571597448.json
+> Task :downloadAssets
+Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
+Downloading asset index 32
+Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
+  ↓ https://piston-meta.mojang.com/v1/packages/1405c113ce8cff182ae0b69e30ad90cc5d4f9b3c/32.json
+100/5059 downloads
+200/5059 downloads
+300/5059 downloads
+400/5059 downloads
+500/5059 downloads
+600/5059 downloads
+700/5059 downloads
+800/5059 downloads
+900/5059 downloads
+1000/5059 downloads
+1100/5059 downloads
+1200/5059 downloads
+1300/5059 downloads
+1400/5059 downloads
+1500/5059 downloads
+1600/5059 downloads
+1700/5059 downloads
+1800/5059 downloads
+1900/5059 downloads
+2000/5059 downloads
+2100/5059 downloads
+2200/5059 downloads
+2300/5059 downloads
+2400/5059 downloads
+2500/5059 downloads
+2600/5059 downloads
+2700/5059 downloads
+2800/5059 downloads
+2900/5059 downloads
+3000/5059 downloads
+3100/5059 downloads
+3200/5059 downloads
+3300/5059 downloads
+3400/5059 downloads
+3500/5059 downloads
+3600/5059 downloads
+3700/5059 downloads
+3800/5059 downloads
+3900/5059 downloads
+4000/5059 downloads
+4100/5059 downloads
+4200/5059 downloads
+4300/5059 downloads
+4400/5059 downloads
+4500/5059 downloads
+4600/5059 downloads
+4700/5059 downloads
+4800/5059 downloads
+4900/5059 downloads
+5000/5059 downloads
+Downloaded 5059 files with a total size of 462 MiB
+
+> Task :prepareNeoForgeTestFiles
+
+> Task :createMinecraftArtifacts
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.96s
+Total runtime: 18.60s
+
+
+> Task :compileCarryOnTransformTest
+Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/tests/carryon-transform/src/testservice/TestService.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :compileJava FAILED
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/BedrockAnimatedModel.java:94: error: cannot find symbol
+                && !com.tacz.guns.client.renderer.item.GunItemRendererWrapper.recoilDebugExpectedCleanOwner()) {
+                                                                             ^
+  symbol:   method recoilDebugExpectedCleanOwner()
+  location: class GunItemRendererWrapper
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/AmmoStorageBlockEntity.java:36: error: cannot find symbol
+        super(ModBlocks.AMMO_STORAGE_BE.get(), pos, state);
+                       ^
+  symbol:   variable AMMO_STORAGE_BE
+  location: class ModBlocks
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/network/GunPackSyncCodec.java:87: error: incompatible types: possible lossy conversion from long to int
+        int limit = Math.min(max, bounded.remaining() - Integer.BYTES);
+                            ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/manager/AttachmentDataManager.java:35: error: cannot find symbol
+            if (fields.has(key) || modifier.getOptionalFieldList().stream().anyMatch(fields::has)) {
+                                           ^
+  symbol:   method getOptionalFieldList()
+  location: variable modifier of type IAttachmentModifier<?,?>
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/command/sub/PegboardStressCommand.java:89: error: cannot find symbol
+        BlockState state = ModBlocks.GUN_PEGBOARD.defaultBlockState().setValue(GunPegboardBlock.FACING, facing);
+                                    ^
+  symbol:   variable GUN_PEGBOARD
+  location: class ModBlocks
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/components/CreativePackFilters.java:94: error: cannot find symbol
+        long reloadVersion = ClientAssetsManager.INSTANCE.getPackInfoReloadVersion();
+                                                         ^
+  symbol:   method getPackInfoReloadVersion()
+  location: variable INSTANCE of type ClientAssetsManager
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/FlashMaterials.java:28: error: cannot find symbol
+        if (!IrisCompat.hasActiveIrisPack()) return clipped ? ScopeBodyRenderTypes.swirlClipped(texture, uvOffset)
+                                                                                  ^
+  symbol:   method swirlClipped(Identifier,int)
+  location: class ScopeBodyRenderTypes
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeParticleClipping.java:18: error: cannot find symbol
+                && ScopeMaskRenderer.hadMaskLastFrame() && ScopeMaskRenderer.wasViewmodelClipMaskLastFrame()
+                                                                            ^
+  symbol:   method wasViewmodelClipMaskLastFrame()
+  location: class ScopeMaskRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeFinalOverlayState.java:141: error: cannot find symbol
+        if (transform == null || ScopePipRenderer.opaqueCameraMedium()) {
+                                                 ^
+  symbol:   method opaqueCameraMedium()
+  location: class ScopePipRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeFinalOverlayState.java:174: error: cannot find symbol
+                boolean coverage = ScopeBodyRenderTypes.usesReticleCoverage(draw.renderType());
+                                                       ^
+  symbol:   method usesReticleCoverage(RenderType)
+  location: class ScopeBodyRenderTypes
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeFinalOverlayState.java:176: error: cannot find symbol
+                    if (coverage) draw.snapshot().writeFilteredReticle(consumer, clip, main.width, main.height);
+                                                 ^
+  symbol:   method writeFilteredReticle(VertexConsumer,Matrix4f,int,int)
+  location: class BedrockRenderSnapshot
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/light/SurfaceLights.java:157: error: cannot find symbol
+                || packet.getCount()!=StunGrenadeEntity.FLASH_PARTICLES || !ready()) return;
+                                                       ^
+  symbol:   variable FLASH_PARTICLES
+  location: class StunGrenadeEntity
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/bedrock/IlluminatedMaterials.java:55: error: cannot find symbol
+        return ScopeBodyRenderTypes.isClippedBody(original, texture) ? Body.CLIPPED : null;
+                                   ^
+  symbol:   method isClippedBody(RenderType,Identifier)
+  location: class ScopeBodyRenderTypes
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/FunctionalBedrockPart.java:46: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/FunctionalBedrockPart.java:62: error: cannot find symbol
+            renderGeometry(poseStack, transformType, consumer, unshadedConsumer, cubePackedLight, overlay, red, green, blue, alpha);
+            ^
+  symbol:   method renderGeometry(PoseStack,ItemDisplayContext,VertexConsumer,VertexConsumer,int,int,float,float,float,float)
+  location: class FunctionalBedrockPart
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/EntityTrackingGunSoundInstance.java:23: error: no suitable constructor found for GunSoundInstance(SoundEvent,SoundSource,float,float,Entity,int,Identifier,boolean,boolean,boolean)
+        super(soundEvent, source, volume, pitch, entity, soundDistance, registryName, mono, false, useTaczSound);
+        ^
+    constructor GunSoundInstance.GunSoundInstance(SoundEvent,SoundSource,float,float,Entity,int,Identifier,boolean) is not applicable
+      (actual and formal argument lists differ in length)
+    constructor GunSoundInstance.GunSoundInstance(SoundEvent,SoundSource,float,float,Entity,int,Identifier,boolean,boolean) is not applicable
+      (actual and formal argument lists differ in length)
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/NativeMuzzleEffects.java:120: error: cannot find symbol
+            SurfaceLights.synchronizeSession();
+                         ^
+  symbol:   method synchronizeSession()
+  location: class SurfaceLights
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/NativeMuzzleEffects.java:159: error: cannot find symbol
+            int light = LegacyShotLight.level(flash, display.omitsMuzzleFlash(), index.getType(), explosion != null && explosion.isExplode(), MuzzleAttachment.of(stack), first);
+                                                            ^
+  symbol:   method omitsMuzzleFlash()
+  location: variable display of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/NativeMuzzleEffects.java:223: error: cannot find symbol
+        pose.rotate(com.mojang.math.Axis.ZP.rotationDegrees(shot.rotation));
+            ^
+  symbol:   method rotate(Quaternionf)
+  location: variable pose of type PoseStack
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/NativeMuzzleEffects.java:327: error: cannot find symbol
+            pose.rotate(rotation);
+                ^
+  symbol:   method rotate(Quaternionf)
+  location: variable pose of type PoseStack
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/NativeMuzzleEffects.java:328: error: cannot find symbol
+            pose.rotate(com.mojang.math.Axis.ZP.rotationDegrees(puff.rotation));
+                ^
+  symbol:   method rotate(Quaternionf)
+  location: variable pose of type PoseStack
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/RingBand.java:30: error: scissorStack has private access in GuiGraphicsExtractor
+        var scissor = gui.scissorStack.peek();
+                         ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/RingBand.java:30: error: ScissorStack.peek() is defined in an inaccessible class or interface
+        var scissor = gui.scissorStack.peek();
+                                      ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/RingBand.java:32: error: guiRenderState has private access in GuiGraphicsExtractor
+        if (bounds != null) gui.guiRenderState.addGuiElement(new RingBand(pose, ix, iy, ox, oy, color, scissor, bounds));
+                               ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/GunDisplayCaseBlock.java:43: error: GunDisplayCaseBlock is not abstract and does not override abstract method codec() in BaseEntityBlock
+public class GunDisplayCaseBlock extends BaseEntityBlock {
+       ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunPegboardBlockEntity.java:22: error: cannot find symbol
+    public GunPegboardBlockEntity(BlockPos pos, BlockState state) { super(ModBlocks.GUN_PEGBOARD_BE.get(), pos, state, SLOT_COUNT); }
+                                                                                   ^
+  symbol:   variable GUN_PEGBOARD_BE
+  location: class ModBlocks
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunDisplayCaseBlockEntity.java:12: error: cannot find symbol
+    public GunDisplayCaseBlockEntity(BlockPos pos, BlockState state) { super(ModBlocks.GUN_DISPLAY_CASE_BE.get(), pos, state, SLOTS_PER_FACE); }
+                                                                                      ^
+  symbol:   variable GUN_DISPLAY_CASE_BE
+  location: class ModBlocks
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/AmmoStorageBlock.java:39: error: AmmoStorageBlock is not abstract and does not override abstract method codec() in BaseEntityBlock
+public class AmmoStorageBlock extends BaseEntityBlock {
+       ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/GunPegboardBlock.java:37: error: GunPegboardBlock is not abstract and does not override abstract method codec() in BaseEntityBlock
+public class GunPegboardBlock extends BaseEntityBlock {
+       ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+29 errors
+
+> Task :compileWorkbenchRegression
+> Task :compileResourceLayersTest
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_7-1796571749289.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/problems/problems-report.html
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':compileSisterServerTimeTest'.
+Execution failed for task ':compileJava'.
 > Compilation failed; see the compiler output below.
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityAim.java:77: error: cannot find symbol
-              data.aimingTimestamp = GunTime.nowMillis();
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/EntityTrackingGunSoundInstance.java:23: error: no suitable constructor found for GunSoundInstance(SoundEvent,SoundSource,float,float,Entity,int,Identifier,boolean,boolean,boolean)
+          super(soundEvent, source, volume, pitch, entity, soundDistance, registryName, mono, false, useTaczSound);
+          ^
+      constructor GunSoundInstance.GunSoundInstance(SoundEvent,SoundSource,float,float,Entity,int,Identifier,boolean) is not applicable
+        (actual and formal argument lists differ in length)
+      constructor GunSoundInstance.GunSoundInstance(SoundEvent,SoundSource,float,float,Entity,int,Identifier,boolean,boolean) is not applicable
+        (actual and formal argument lists differ in length)
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/RingBand.java:30: error: ScissorStack.peek() is defined in an inaccessible class or interface
+          var scissor = gui.scissorStack.peek();
+                                        ^
+  Note: Recompile with -Xlint:deprecation for details.
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/GunDisplayCaseBlock.java:43: error: GunDisplayCaseBlock is not abstract and does not override abstract method codec() in BaseEntityBlock
+  public class GunDisplayCaseBlock extends BaseEntityBlock {
+         ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/AmmoStorageBlock.java:39: error: AmmoStorageBlock is not abstract and does not override abstract method codec() in BaseEntityBlock
+  public class AmmoStorageBlock extends BaseEntityBlock {
+         ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/GunPegboardBlock.java:37: error: GunPegboardBlock is not abstract and does not override abstract method codec() in BaseEntityBlock
+  public class GunPegboardBlock extends BaseEntityBlock {
+         ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/network/GunPackSyncCodec.java:87: error: incompatible types: possible lossy conversion from long to int
+          int limit = Math.min(max, bounded.remaining() - Integer.BYTES);
+                              ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/AmmoStorageBlockEntity.java:36: error: cannot find symbol
+          super(ModBlocks.AMMO_STORAGE_BE.get(), pos, state);
+                         ^
+    symbol:   variable AMMO_STORAGE_BE
+    location: class ModBlocks
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/command/sub/PegboardStressCommand.java:89: error: cannot find symbol
+          BlockState state = ModBlocks.GUN_PEGBOARD.defaultBlockState().setValue(GunPegboardBlock.FACING, facing);
+                                      ^
+    symbol:   variable GUN_PEGBOARD
+    location: class ModBlocks
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/light/SurfaceLights.java:157: error: cannot find symbol
+                  || packet.getCount()!=StunGrenadeEntity.FLASH_PARTICLES || !ready()) return;
+                                                         ^
+    symbol:   variable FLASH_PARTICLES
+    location: class StunGrenadeEntity
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunPegboardBlockEntity.java:22: error: cannot find symbol
+      public GunPegboardBlockEntity(BlockPos pos, BlockState state) { super(ModBlocks.GUN_PEGBOARD_BE.get(), pos, state, SLOT_COUNT); }
+                                                                                     ^
+    symbol:   variable GUN_PEGBOARD_BE
+    location: class ModBlocks
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunDisplayCaseBlockEntity.java:12: error: cannot find symbol
+      public GunDisplayCaseBlockEntity(BlockPos pos, BlockState state) { super(ModBlocks.GUN_DISPLAY_CASE_BE.get(), pos, state, SLOTS_PER_FACE); }
+                                                                                        ^
+    symbol:   variable GUN_DISPLAY_CASE_BE
+    location: class ModBlocks
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/RingBand.java:30: error: scissorStack has private access in GuiGraphicsExtractor
+          var scissor = gui.scissorStack.peek();
+                           ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/RingBand.java:32: error: guiRenderState has private access in GuiGraphicsExtractor
+          if (bounds != null) gui.guiRenderState.addGuiElement(new RingBand(pose, ix, iy, ox, oy, color, scissor, bounds));
+                                 ^
+  Note: Recompile with -Xlint:unchecked for details.
+  Note: Some input files use or override a deprecated API.
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/FunctionalBedrockPart.java:46: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  Note: Some input files use unchecked or unsafe operations.
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/BedrockAnimatedModel.java:94: error: cannot find symbol
+                  && !com.tacz.guns.client.renderer.item.GunItemRendererWrapper.recoilDebugExpectedCleanOwner()) {
+                                                                               ^
+    symbol:   method recoilDebugExpectedCleanOwner()
+    location: class GunItemRendererWrapper
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/manager/AttachmentDataManager.java:35: error: cannot find symbol
+              if (fields.has(key) || modifier.getOptionalFieldList().stream().anyMatch(fields::has)) {
+                                             ^
+    symbol:   method getOptionalFieldList()
+    location: variable modifier of type IAttachmentModifier<?,?>
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/components/CreativePackFilters.java:94: error: cannot find symbol
+          long reloadVersion = ClientAssetsManager.INSTANCE.getPackInfoReloadVersion();
+                                                           ^
+    symbol:   method getPackInfoReloadVersion()
+    location: variable INSTANCE of type ClientAssetsManager
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/FlashMaterials.java:28: error: cannot find symbol
+          if (!IrisCompat.hasActiveIrisPack()) return clipped ? ScopeBodyRenderTypes.swirlClipped(texture, uvOffset)
+                                                                                    ^
+    symbol:   method swirlClipped(Identifier,int)
+    location: class ScopeBodyRenderTypes
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeParticleClipping.java:18: error: cannot find symbol
+                  && ScopeMaskRenderer.hadMaskLastFrame() && ScopeMaskRenderer.wasViewmodelClipMaskLastFrame()
+                                                                              ^
+    symbol:   method wasViewmodelClipMaskLastFrame()
+    location: class ScopeMaskRenderer
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeFinalOverlayState.java:141: error: cannot find symbol
+          if (transform == null || ScopePipRenderer.opaqueCameraMedium()) {
+                                                   ^
+    symbol:   method opaqueCameraMedium()
+    location: class ScopePipRenderer
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeFinalOverlayState.java:174: error: cannot find symbol
+                  boolean coverage = ScopeBodyRenderTypes.usesReticleCoverage(draw.renderType());
+                                                         ^
+    symbol:   method usesReticleCoverage(RenderType)
+    location: class ScopeBodyRenderTypes
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeFinalOverlayState.java:176: error: cannot find symbol
+                      if (coverage) draw.snapshot().writeFilteredReticle(consumer, clip, main.width, main.height);
+                                                   ^
+    symbol:   method writeFilteredReticle(VertexConsumer,Matrix4f,int,int)
+    location: class BedrockRenderSnapshot
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/bedrock/IlluminatedMaterials.java:55: error: cannot find symbol
+          return ScopeBodyRenderTypes.isClippedBody(original, texture) ? Body.CLIPPED : null;
                                      ^
-    symbol:   variable GunTime
-    location: class LivingEntityAim
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityAim.java:94: error: cannot find symbol
-          float alphaProgress = (GunTime.nowMillis() - data.aimingTimestamp + 1) / (aimTime * 1000);
-                                 ^
-    symbol:   variable GunTime
-    location: class LivingEntityAim
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityAim.java:108: error: cannot find symbol
-          data.aimingTimestamp = GunTime.nowMillis();
-                                 ^
-    symbol:   variable GunTime
-    location: class LivingEntityAim
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityAim.java:118: error: cannot find symbol
-              data.sprintTimestamp = GunTime.nowMillis();
-                                     ^
-    symbol:   variable GunTime
-    location: class LivingEntityAim
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityAim.java:131: error: cannot find symbol
-                  data.sprintTimeS += (GunTime.nowMillis() - data.sprintTimestamp) / 1000f;
-                                       ^
-    symbol:   variable GunTime
-    location: class LivingEntityAim
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityAim.java:136: error: cannot find symbol
-                  data.sprintTimeS -= (GunTime.nowMillis() - data.sprintTimestamp) / 1000f;
-                                       ^
-    symbol:   variable GunTime
-    location: class LivingEntityAim
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityAim.java:142: error: cannot find symbol
-          data.sprintTimestamp = GunTime.nowMillis();
-                                 ^
-    symbol:   variable GunTime
-    location: class LivingEntityAim
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityBolt.java:84: error: cannot find symbol
-          data.boltTimestamp = GunTime.nowMillis();
-                               ^
-    symbol:   variable GunTime
-    location: class LivingEntityBolt
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityAim.java:3: error: package com.tacz.guns.util.time does not exist
-  import com.tacz.guns.util.time.GunTime;
-                                ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityBolt.java:3: error: package com.tacz.guns.util.time does not exist
-  import com.tacz.guns.util.time.GunTime;
-                                ^
-  10 errors
+    symbol:   method isClippedBody(RenderType,Identifier)
+    location: class ScopeBodyRenderTypes
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/FunctionalBedrockPart.java:62: error: cannot find symbol
+              renderGeometry(poseStack, transformType, consumer, unshadedConsumer, cubePackedLight, overlay, red, green, blue, alpha);
+              ^
+    symbol:   method renderGeometry(PoseStack,ItemDisplayContext,VertexConsumer,VertexConsumer,int,int,float,float,float,float)
+    location: class FunctionalBedrockPart
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/NativeMuzzleEffects.java:120: error: cannot find symbol
+              SurfaceLights.synchronizeSession();
+                           ^
+    symbol:   method synchronizeSession()
+    location: class SurfaceLights
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/NativeMuzzleEffects.java:159: error: cannot find symbol
+              int light = LegacyShotLight.level(flash, display.omitsMuzzleFlash(), index.getType(), explosion != null && explosion.isExplode(), MuzzleAttachment.of(stack), first);
+                                                              ^
+    symbol:   method omitsMuzzleFlash()
+    location: variable display of type GunDisplayInstance
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/NativeMuzzleEffects.java:223: error: cannot find symbol
+          pose.rotate(com.mojang.math.Axis.ZP.rotationDegrees(shot.rotation));
+              ^
+    symbol:   method rotate(Quaternionf)
+    location: variable pose of type PoseStack
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/NativeMuzzleEffects.java:327: error: cannot find symbol
+              pose.rotate(rotation);
+                  ^
+    symbol:   method rotate(Quaternionf)
+    location: variable pose of type PoseStack
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/NativeMuzzleEffects.java:328: error: cannot find symbol
+              pose.rotate(com.mojang.math.Axis.ZP.rotationDegrees(puff.rotation));
+                  ^
+    symbol:   method rotate(Quaternionf)
+    location: variable pose of type PoseStack
+  29 errors
 
 * Try:
 > Check your code and dependencies to fix the compilation error(s)
 > Run with --scan to generate a Build Scan (powered by Develocity).
 
 * Exception is:
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileSisterServerTimeTest'.
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileJava'.
 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:135)
 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:133)
@@ -290,53 +560,142 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compile
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
 Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityAim.java:77: error: cannot find symbol
-            data.aimingTimestamp = GunTime.nowMillis();
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/EntityTrackingGunSoundInstance.java:23: error: no suitable constructor found for GunSoundInstance(SoundEvent,SoundSource,float,float,Entity,int,Identifier,boolean,boolean,boolean)
+        super(soundEvent, source, volume, pitch, entity, soundDistance, registryName, mono, false, useTaczSound);
+        ^
+    constructor GunSoundInstance.GunSoundInstance(SoundEvent,SoundSource,float,float,Entity,int,Identifier,boolean) is not applicable
+      (actual and formal argument lists differ in length)
+    constructor GunSoundInstance.GunSoundInstance(SoundEvent,SoundSource,float,float,Entity,int,Identifier,boolean,boolean) is not applicable
+      (actual and formal argument lists differ in length)
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/RingBand.java:30: error: ScissorStack.peek() is defined in an inaccessible class or interface
+        var scissor = gui.scissorStack.peek();
+                                      ^
+Note: Recompile with -Xlint:deprecation for details.
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/GunDisplayCaseBlock.java:43: error: GunDisplayCaseBlock is not abstract and does not override abstract method codec() in BaseEntityBlock
+public class GunDisplayCaseBlock extends BaseEntityBlock {
+       ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/AmmoStorageBlock.java:39: error: AmmoStorageBlock is not abstract and does not override abstract method codec() in BaseEntityBlock
+public class AmmoStorageBlock extends BaseEntityBlock {
+       ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/GunPegboardBlock.java:37: error: GunPegboardBlock is not abstract and does not override abstract method codec() in BaseEntityBlock
+public class GunPegboardBlock extends BaseEntityBlock {
+       ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/network/GunPackSyncCodec.java:87: error: incompatible types: possible lossy conversion from long to int
+        int limit = Math.min(max, bounded.remaining() - Integer.BYTES);
+                            ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/AmmoStorageBlockEntity.java:36: error: cannot find symbol
+        super(ModBlocks.AMMO_STORAGE_BE.get(), pos, state);
+                       ^
+  symbol:   variable AMMO_STORAGE_BE
+  location: class ModBlocks
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/command/sub/PegboardStressCommand.java:89: error: cannot find symbol
+        BlockState state = ModBlocks.GUN_PEGBOARD.defaultBlockState().setValue(GunPegboardBlock.FACING, facing);
+                                    ^
+  symbol:   variable GUN_PEGBOARD
+  location: class ModBlocks
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/light/SurfaceLights.java:157: error: cannot find symbol
+                || packet.getCount()!=StunGrenadeEntity.FLASH_PARTICLES || !ready()) return;
+                                                       ^
+  symbol:   variable FLASH_PARTICLES
+  location: class StunGrenadeEntity
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunPegboardBlockEntity.java:22: error: cannot find symbol
+    public GunPegboardBlockEntity(BlockPos pos, BlockState state) { super(ModBlocks.GUN_PEGBOARD_BE.get(), pos, state, SLOT_COUNT); }
+                                                                                   ^
+  symbol:   variable GUN_PEGBOARD_BE
+  location: class ModBlocks
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunDisplayCaseBlockEntity.java:12: error: cannot find symbol
+    public GunDisplayCaseBlockEntity(BlockPos pos, BlockState state) { super(ModBlocks.GUN_DISPLAY_CASE_BE.get(), pos, state, SLOTS_PER_FACE); }
+                                                                                      ^
+  symbol:   variable GUN_DISPLAY_CASE_BE
+  location: class ModBlocks
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/RingBand.java:30: error: scissorStack has private access in GuiGraphicsExtractor
+        var scissor = gui.scissorStack.peek();
+                         ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/RingBand.java:32: error: guiRenderState has private access in GuiGraphicsExtractor
+        if (bounds != null) gui.guiRenderState.addGuiElement(new RingBand(pose, ix, iy, ox, oy, color, scissor, bounds));
+                               ^
+Note: Recompile with -Xlint:unchecked for details.
+Note: Some input files use or override a deprecated API.
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/FunctionalBedrockPart.java:46: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+Note: Some input files use unchecked or unsafe operations.
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/BedrockAnimatedModel.java:94: error: cannot find symbol
+                && !com.tacz.guns.client.renderer.item.GunItemRendererWrapper.recoilDebugExpectedCleanOwner()) {
+                                                                             ^
+  symbol:   method recoilDebugExpectedCleanOwner()
+  location: class GunItemRendererWrapper
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/manager/AttachmentDataManager.java:35: error: cannot find symbol
+            if (fields.has(key) || modifier.getOptionalFieldList().stream().anyMatch(fields::has)) {
+                                           ^
+  symbol:   method getOptionalFieldList()
+  location: variable modifier of type IAttachmentModifier<?,?>
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/components/CreativePackFilters.java:94: error: cannot find symbol
+        long reloadVersion = ClientAssetsManager.INSTANCE.getPackInfoReloadVersion();
+                                                         ^
+  symbol:   method getPackInfoReloadVersion()
+  location: variable INSTANCE of type ClientAssetsManager
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/FlashMaterials.java:28: error: cannot find symbol
+        if (!IrisCompat.hasActiveIrisPack()) return clipped ? ScopeBodyRenderTypes.swirlClipped(texture, uvOffset)
+                                                                                  ^
+  symbol:   method swirlClipped(Identifier,int)
+  location: class ScopeBodyRenderTypes
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeParticleClipping.java:18: error: cannot find symbol
+                && ScopeMaskRenderer.hadMaskLastFrame() && ScopeMaskRenderer.wasViewmodelClipMaskLastFrame()
+                                                                            ^
+  symbol:   method wasViewmodelClipMaskLastFrame()
+  location: class ScopeMaskRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeFinalOverlayState.java:141: error: cannot find symbol
+        if (transform == null || ScopePipRenderer.opaqueCameraMedium()) {
+                                                 ^
+  symbol:   method opaqueCameraMedium()
+  location: class ScopePipRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeFinalOverlayState.java:174: error: cannot find symbol
+                boolean coverage = ScopeBodyRenderTypes.usesReticleCoverage(draw.renderType());
+                                                       ^
+  symbol:   method usesReticleCoverage(RenderType)
+  location: class ScopeBodyRenderTypes
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeFinalOverlayState.java:176: error: cannot find symbol
+                    if (coverage) draw.snapshot().writeFilteredReticle(consumer, clip, main.width, main.height);
+                                                 ^
+  symbol:   method writeFilteredReticle(VertexConsumer,Matrix4f,int,int)
+  location: class BedrockRenderSnapshot
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/bedrock/IlluminatedMaterials.java:55: error: cannot find symbol
+        return ScopeBodyRenderTypes.isClippedBody(original, texture) ? Body.CLIPPED : null;
                                    ^
-  symbol:   variable GunTime
-  location: class LivingEntityAim
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityAim.java:94: error: cannot find symbol
-        float alphaProgress = (GunTime.nowMillis() - data.aimingTimestamp + 1) / (aimTime * 1000);
-                               ^
-  symbol:   variable GunTime
-  location: class LivingEntityAim
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityAim.java:108: error: cannot find symbol
-        data.aimingTimestamp = GunTime.nowMillis();
-                               ^
-  symbol:   variable GunTime
-  location: class LivingEntityAim
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityAim.java:118: error: cannot find symbol
-            data.sprintTimestamp = GunTime.nowMillis();
-                                   ^
-  symbol:   variable GunTime
-  location: class LivingEntityAim
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityAim.java:131: error: cannot find symbol
-                data.sprintTimeS += (GunTime.nowMillis() - data.sprintTimestamp) / 1000f;
-                                     ^
-  symbol:   variable GunTime
-  location: class LivingEntityAim
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityAim.java:136: error: cannot find symbol
-                data.sprintTimeS -= (GunTime.nowMillis() - data.sprintTimestamp) / 1000f;
-                                     ^
-  symbol:   variable GunTime
-  location: class LivingEntityAim
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityAim.java:142: error: cannot find symbol
-        data.sprintTimestamp = GunTime.nowMillis();
-                               ^
-  symbol:   variable GunTime
-  location: class LivingEntityAim
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityBolt.java:84: error: cannot find symbol
-        data.boltTimestamp = GunTime.nowMillis();
-                             ^
-  symbol:   variable GunTime
-  location: class LivingEntityBolt
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityAim.java:3: error: package com.tacz.guns.util.time does not exist
-import com.tacz.guns.util.time.GunTime;
-                              ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityBolt.java:3: error: package com.tacz.guns.util.time does not exist
-import com.tacz.guns.util.time.GunTime;
-                              ^
-10 errors
+  symbol:   method isClippedBody(RenderType,Identifier)
+  location: class ScopeBodyRenderTypes
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/FunctionalBedrockPart.java:62: error: cannot find symbol
+            renderGeometry(poseStack, transformType, consumer, unshadedConsumer, cubePackedLight, overlay, red, green, blue, alpha);
+            ^
+  symbol:   method renderGeometry(PoseStack,ItemDisplayContext,VertexConsumer,VertexConsumer,int,int,float,float,float,float)
+  location: class FunctionalBedrockPart
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/NativeMuzzleEffects.java:120: error: cannot find symbol
+            SurfaceLights.synchronizeSession();
+                         ^
+  symbol:   method synchronizeSession()
+  location: class SurfaceLights
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/NativeMuzzleEffects.java:159: error: cannot find symbol
+            int light = LegacyShotLight.level(flash, display.omitsMuzzleFlash(), index.getType(), explosion != null && explosion.isExplode(), MuzzleAttachment.of(stack), first);
+                                                            ^
+  symbol:   method omitsMuzzleFlash()
+  location: variable display of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/NativeMuzzleEffects.java:223: error: cannot find symbol
+        pose.rotate(com.mojang.math.Axis.ZP.rotationDegrees(shot.rotation));
+            ^
+  symbol:   method rotate(Quaternionf)
+  location: variable pose of type PoseStack
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/NativeMuzzleEffects.java:327: error: cannot find symbol
+            pose.rotate(rotation);
+                ^
+  symbol:   method rotate(Quaternionf)
+  location: variable pose of type PoseStack
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/NativeMuzzleEffects.java:328: error: cannot find symbol
+            pose.rotate(com.mojang.math.Axis.ZP.rotationDegrees(puff.rotation));
+                ^
+  symbol:   method rotate(Quaternionf)
+  location: variable pose of type PoseStack
+29 errors
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:89)
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:50)
 	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
@@ -471,8 +830,8 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 1m 12s
-43 actionable tasks: 43 executed
+BUILD FAILED in 1m 11s
+55 actionable tasks: 55 executed
 Configuration cache entry stored.
 
 == job status: failure ==
