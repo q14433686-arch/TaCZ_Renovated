@@ -1,4 +1,4 @@
-commit: 1e78bab1524fc11c5899f40519cb5f9fb4e2c0f6
+commit: 306412602a7ceb405e5c409c06bf9cba7e16fa00
 Downloading https://services.gradle.org/distributions/gradle-9.2.1-bin.zip
 ............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%.............100%
 
@@ -22,65 +22,361 @@ Creating Minecraft artifacts without recompilation.
 Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.29s
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.46s
 [1m*** Started working on [4mdownloadJson[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
   ↓ https://piston-meta.mojang.com/v1/packages/014ad484f47f238930708435310d64482631a969/26.2.json
- [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.11s
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.23s
 [1m*** Started working on [4mdownloadClient[0m[0m
 [1m*** Started working on [4mdownloadServer[0m[0m
   ↓ https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar
   ↓ https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.78s
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.93s
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.11s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.24s
 [1m*** Started working on [4mpreProcessJar[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.16:fatjar
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 3.03s
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 3.00s
 [1m*** Started working on [4mbinaryPatch[0m[0m
   [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 4.29s
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.86s
 [1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
- [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.87s
+ [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.89s
 [1m*** Started working on [4mapplyDevTransforms[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 3.22s
-Total runtime: 15.48s
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 3.33s
+Total runtime: 15.67s
 
 
 > Task :compileJava
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGunTimeLifecycle.java:58: error: cannot find symbol
-        ClientGunTime.invalidateEpoch();
-                     ^
-  symbol:   method invalidateEpoch()
-  location: class ClientGunTime
-Note: Some input files use or override a deprecated API.
-Note: Recompile with -Xlint:deprecation for details.
-Note: Some input files use unchecked or unsafe operations.
-Note: Recompile with -Xlint:unchecked for details.
-1 error
-
-> Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796553777972.json
-
-[Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/problems/problems-report.html
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':compileJava'.
-> Compilation failed; see the compiler output below.
-  Note: Recompile with -Xlint:deprecation for details.
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/AmmoStorageInteractionHelper.java:5: error: cannot find symbol
+import com.tacz.guns.block.entity.AmmoStorageBlockEntity;
+                                 ^
+  symbol:   class AmmoStorageBlockEntity
+  location: package com.tacz.guns.block.entity
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/AmmoStorageInteractionHelper.java:18: error: cannot find symbol
+    public static InteractionResult unloadAmmoBox(AmmoStorageBlockEntity storage, ItemStack boxStack, IAmmoBox ammoBox, Player player) {
+                                                  ^
+  symbol:   class AmmoStorageBlockEntity
+  location: class AmmoStorageInteractionHelper
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/modifier/ParameterizedCache.java:5: error: cannot find symbol
+import com.tacz.guns.resource.manager.AttachmentScriptManager;
+                                     ^
+  symbol:   class AttachmentScriptManager
+  location: package com.tacz.guns.resource.manager
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/pojo/data/attachment/Modifier.java:5: error: cannot find symbol
+import com.tacz.guns.resource.manager.AttachmentScriptManager;
+                                     ^
+  symbol:   class AttachmentScriptManager
+  location: package com.tacz.guns.resource.manager
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/pojo/data/attachment/Modifier.java:26: error: package AttachmentScriptManager does not exist
+    private transient AttachmentScriptManager.CompiledScript compiledFunction;
+                                             ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/pojo/data/attachment/Modifier.java:50: error: package AttachmentScriptManager does not exist
+    public AttachmentScriptManager.CompiledScript getCompiledFunction() {
+                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/modifier/ParameterizedCache.java:16: error: package AttachmentScriptManager does not exist
+    private final List<AttachmentScriptManager.CompiledScript> scripts;
+                                              ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/convert/GunPackConversionBatch.java:52: error: cannot find symbol
+    public static Summary convert(List<Path> sources, UniversalPackConverter converter, Path output,
+                                                      ^
+  symbol:   class UniversalPackConverter
+  location: class GunPackConversionBatch
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/convert/GunPackConversionBatch.java:46: error: package UniversalPackConverter does not exist
+    public record Outcome(Path source, UniversalPackConverter.Result result, Exception failure) { }
+                                                             ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/network/GunPackSyncCodec.java:84: error: cannot find symbol
+    private static void writeString(DataOutputStream out, GunPackSync.BoundedOutputStream bounded, String value, int max) throws IOException {
+                                                                     ^
+  symbol:   class BoundedOutputStream
+  location: class GunPackSync
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/GunPegboardItem.java:3: error: cannot find symbol
+import com.tacz.guns.block.GunPegboardBlock;
+                          ^
+  symbol:   class GunPegboardBlock
+  location: package com.tacz.guns.block
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/GunPegboardItem.java:4: error: cannot find symbol
+import com.tacz.guns.block.entity.GunPegboardBlockEntity;
+                                 ^
+  symbol:   class GunPegboardBlockEntity
+  location: package com.tacz.guns.block.entity
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/overlay/DisplayCaseLockHint.java:3: error: cannot find symbol
+import com.tacz.guns.block.GunDisplayCaseBlock;
+                          ^
+  symbol:   class GunDisplayCaseBlock
+  location: package com.tacz.guns.block
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/TuningColorPicker.java:3: error: cannot find symbol
+import com.tacz.guns.client.tuning.TuningValues;
+                                  ^
+  symbol:   class TuningValues
+  location: package com.tacz.guns.client.tuning
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/TuningColorPicker.java:4: error: cannot find symbol
+import com.tacz.guns.config.client.ViewTuningConfig;
+                                  ^
+  symbol:   class ViewTuningConfig
+  location: package com.tacz.guns.config.client
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/TuningColorPicker.java:20: error: cannot find symbol
+import static com.tacz.guns.client.gui.ViewTuningScreen.label;
+                                      ^
+  symbol:   class ViewTuningScreen
+  location: package com.tacz.guns.client.gui
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/TuningColorPicker.java:20: error: static import only from classes and interfaces
+import static com.tacz.guns.client.gui.ViewTuningScreen.label;
+^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/TuningColorPicker.java:28: error: package TuningValues does not exist
+    private final TuningValues.Draft draft;
+                              ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/TuningColorPicker.java:33: error: package TuningValues does not exist
+    TuningColorPicker(Font font, int x, int y, int width, TuningValues.Draft draft, Consumer<AbstractWidget> add,
+                                                                      ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/HudAssignments.java:6: error: cannot find symbol
+import com.tacz.guns.client.tuning.TuningProfiles;
+                                  ^
+  symbol:   class TuningProfiles
+  location: package com.tacz.guns.client.tuning
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningProfile.java:14: error: package TuningValues does not exist
+    private final TuningValues.Draft base = new TuningValues.Draft();
+                              ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningProfile.java:15: error: package TuningValues does not exist
+    private final Map<String, TuningValues.Draft> types = new TreeMap<>(), guns = new TreeMap<>();
+                                          ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningProfile.java:17: error: package TuningValues does not exist
+    public TuningValues.Draft base() { return base; }
+                       ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningProfile.java:21: error: cannot find symbol
+    public TuningValues hud(@Nullable String type, @Nullable String gun) {
+           ^
+  symbol:   class TuningValues
+  location: class TuningProfile
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningProfile.java:34: error: cannot find symbol
+    public void setHud(@Nullable String type, @Nullable String gun, TuningValues style) {
+                                                                    ^
+  symbol:   class TuningValues
+  location: class TuningProfile
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningProfile.java:40: error: cannot find symbol
+    public static TuningProfile seeded(TuningValues seed) {
+                                       ^
+  symbol:   class TuningValues
+  location: class TuningProfile
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningProfile.java:54: error: package TuningValues does not exist
+    private void copyRule(Map<String, TuningValues.Draft> map, String key, TuningValues.Draft value) {
+                                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningProfile.java:54: error: package TuningValues does not exist
+    private void copyRule(Map<String, TuningValues.Draft> map, String key, TuningValues.Draft value) {
+                                                                                       ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningProfile.java:70: error: package TuningValues does not exist
+    private static JsonObject encodeRules(Map<String, TuningValues.Draft> rules) {
+                                                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningProfile.java:87: error: package TuningValues does not exist
+    private void readRules(JsonElement element, Map<String, TuningValues.Draft> rules, boolean gun) {
+                                                                        ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/ViewmodelFlash.java:3: error: cannot find symbol
+import com.tacz.guns.client.particle.NativeMuzzleEffects;
+                                    ^
+  symbol:   class NativeMuzzleEffects
+  location: package com.tacz.guns.client.particle
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java:5: error: cannot find symbol
+import com.tacz.guns.client.render.FlashMaterials;
+                                  ^
+  symbol:   class FlashMaterials
+  location: package com.tacz.guns.client.render
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/ViewmodelPosition.java:3: error: package com.tacz.guns.config.client.ViewTuningConfig does not exist
+import com.tacz.guns.config.client.ViewTuningConfig.Axis;
+                                                   ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/ViewmodelPosition.java:22: error: cannot find symbol
+    private static float offset(TuningValues values, Axis axis) {
+                                ^
+  symbol:   class TuningValues
+  location: class ViewmodelPosition
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/ViewmodelPosition.java:22: error: cannot find symbol
+    private static float offset(TuningValues values, Axis axis) {
+                                                     ^
+  symbol:   class Axis
+  location: class ViewmodelPosition
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningShare.java:5: error: cannot find symbol
+import com.tacz.guns.config.client.ViewTuningConfig;
+                                  ^
+...[truncated 1573 lines total]...
+          ^
+    symbol:   variable ConversionValidation
+    location: class LegacyItemStackUpgrader
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/convert/PackConversionPlan.java:11: error: cannot find symbol
+      public final List<String> targetVersions = List.of("1.20.1", UniversalPackConverter.TARGET);
+                                                                   ^
+    symbol:   variable UniversalPackConverter
+    location: class PackConversionPlan
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/network/GunPackSyncCodec.java:32: error: cannot find symbol
+          var bounded = new GunPackSync.BoundedOutputStream(output, GunPackSync.MAX_SYNC_SIZE);
+                                       ^
+    symbol:   class BoundedOutputStream
+    location: class GunPackSync
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/command/sub/DebugCommand.java:22: error: cannot find symbol
+          debugCommand.then(PegboardStressCommand.get());
+                            ^
+    symbol:   variable PegboardStressCommand
+    location: class DebugCommand
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/util/GunPegboardItemConfigRead.java:32: error: cannot find symbol
+          handleConfigData(SyncConfig.GUN_PEGBOARD_WHITELIST_ITEMS.get(), WHITELIST);
+                                     ^
+    symbol:   variable GUN_PEGBOARD_WHITELIST_ITEMS
+    location: class SyncConfig
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/util/GunPegboardItemConfigRead.java:33: error: cannot find symbol
+          handleConfigData(SyncConfig.GUN_PEGBOARD_BLACKLIST_ITEMS.get(), BLACKLIST);
+                                     ^
+    symbol:   variable GUN_PEGBOARD_BLACKLIST_ITEMS
+    location: class SyncConfig
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/GunPegboardItem.java:47: error: cannot find symbol
+                  && context.getLevel().getBlockState(targetPos).getBlock() instanceof GunPegboardBlock;
+                                                                                       ^
+    symbol:   class GunPegboardBlock
+    location: class GunPegboardItem
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/GunPegboardItem.java:48: error: cannot find symbol
+          if (color < 0 && linking && context.getLevel().getBlockEntity(targetPos) instanceof GunPegboardBlockEntity target) {
+                                                                                              ^
+    symbol:   class GunPegboardBlockEntity
+    location: class GunPegboardItem
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/GunPegboardItem.java:53: error: cannot find symbol
+          if (!context.getLevel().isClientSide() && result.consumesAction() && context.getLevel().getBlockEntity(placedPos) instanceof GunPegboardBlockEntity pegboard
+                                                                                                                                       ^
+    symbol:   class GunPegboardBlockEntity
+    location: class GunPegboardItem
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/overlay/DisplayCaseLockHint.java:27: error: cannot find symbol
+          if (state.getBlock() instanceof GunDisplayCaseBlock) show(mc, state.getValue(GunDisplayCaseBlock.LOCKED));
+                                          ^
+    symbol:   class GunDisplayCaseBlock
+    location: class DisplayCaseLockHint
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/overlay/DisplayCaseLockHint.java:27: error: cannot find symbol
+          if (state.getBlock() instanceof GunDisplayCaseBlock) show(mc, state.getValue(GunDisplayCaseBlock.LOCKED));
+                                                                                       ^
+    symbol:   variable GunDisplayCaseBlock
+    location: class DisplayCaseLockHint
   Note: Recompile with -Xlint:unchecked for details.
   Note: Some input files use or override a deprecated API.
+  Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
   Note: Some input files use unchecked or unsafe operations.
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGunTimeLifecycle.java:58: error: cannot find symbol
-          ClientGunTime.invalidateEpoch();
-                       ^
-    symbol:   method invalidateEpoch()
-    location: class ClientGunTime
-  1 error
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/BedrockAnimatedModel.java:94: error: cannot find symbol
+                  && !com.tacz.guns.client.renderer.item.GunItemRendererWrapper.recoilDebugExpectedCleanOwner()) {
+                                                                               ^
+    symbol:   method recoilDebugExpectedCleanOwner()
+    location: class GunItemRendererWrapper
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/index/ClientAttachmentIndex.java:169: error: cannot find symbol
+              index.attachmentModel.setScopeLens(display.getScopeLens());
+                                   ^
+    symbol:   method setScopeLens(ScopeLensConfig)
+    location: variable attachmentModel of type BedrockAttachmentModel
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/manager/AttachmentDataManager.java:35: error: cannot find symbol
+              if (fields.has(key) || modifier.getOptionalFieldList().stream().anyMatch(fields::has)) {
+                                             ^
+    symbol:   method getOptionalFieldList()
+    location: variable modifier of type IAttachmentModifier<?,?>
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/ModernKineticGunScriptAPI.java:382: error: cannot find symbol
+          return dataHolder.getLastShootTimestampMillis();
+                           ^
+    symbol:   method getLastShootTimestampMillis()
+    location: variable dataHolder of type ShooterDataHolder
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/network/message/ClientMessageSyncBaseTimestamp.java:35: error: cannot find symbol
+              dataHolder.rebaseTimestamp(timestamp);
+                        ^
+    symbol:   method rebaseTimestamp(long)
+    location: variable dataHolder of type ShooterDataHolder
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/index/RefitOptionModel.java:33: error: cannot find symbol
+                      result.setScopeLens(display.getScopeLens());
+                            ^
+    symbol:   method setScopeLens(ScopeLensConfig)
+    location: variable result of type BedrockAttachmentModel
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/pojo/data/attachment/Modifier.java:26: error: package AttachmentScriptManager does not exist
+      private transient AttachmentScriptManager.CompiledScript compiledFunction;
+                                               ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/pojo/data/attachment/Modifier.java:50: error: package AttachmentScriptManager does not exist
+      public AttachmentScriptManager.CompiledScript getCompiledFunction() {
+                                    ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/modifier/ParameterizedCache.java:16: error: package AttachmentScriptManager does not exist
+      private final List<AttachmentScriptManager.CompiledScript> scripts;
+                                                ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/convert/GunPackConversionBatch.java:46: error: package UniversalPackConverter does not exist
+      public record Outcome(Path source, UniversalPackConverter.Result result, Exception failure) { }
+                                                               ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/TuningColorPicker.java:28: error: package TuningValues does not exist
+      private final TuningValues.Draft draft;
+                                ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/TuningColorPicker.java:33: error: package TuningValues does not exist
+      TuningColorPicker(Font font, int x, int y, int width, TuningValues.Draft draft, Consumer<AbstractWidget> add,
+                                                                        ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningProfile.java:14: error: package TuningValues does not exist
+      private final TuningValues.Draft base = new TuningValues.Draft();
+                                ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningProfile.java:15: error: package TuningValues does not exist
+      private final Map<String, TuningValues.Draft> types = new TreeMap<>(), guns = new TreeMap<>();
+                                            ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningProfile.java:17: error: package TuningValues does not exist
+      public TuningValues.Draft base() { return base; }
+                         ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningProfile.java:54: error: package TuningValues does not exist
+      private void copyRule(Map<String, TuningValues.Draft> map, String key, TuningValues.Draft value) {
+                                                    ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningProfile.java:54: error: package TuningValues does not exist
+      private void copyRule(Map<String, TuningValues.Draft> map, String key, TuningValues.Draft value) {
+                                                                                         ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningProfile.java:70: error: package TuningValues does not exist
+      private static JsonObject encodeRules(Map<String, TuningValues.Draft> rules) {
+                                                                    ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningProfile.java:87: error: package TuningValues does not exist
+      private void readRules(JsonElement element, Map<String, TuningValues.Draft> rules, boolean gun) {
+                                                                          ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/ViewmodelPosition.java:3: error: package com.tacz.guns.config.client.ViewTuningConfig does not exist
+  import com.tacz.guns.config.client.ViewTuningConfig.Axis;
+                                                     ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningShare.java:6: error: package com.tacz.guns.config.client.ViewTuningConfig does not exist
+  import com.tacz.guns.config.client.ViewTuningConfig.Axis;
+                                                     ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningShare.java:7: error: package com.tacz.guns.config.client.ViewTuningConfig does not exist
+  import com.tacz.guns.config.client.ViewTuningConfig.Dimension;
+                                                     ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningShare.java:8: error: package com.tacz.guns.config.client.ViewTuningConfig does not exist
+  import com.tacz.guns.config.client.ViewTuningConfig.Measure;
+                                                     ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningShare.java:9: error: package com.tacz.guns.config.client.ViewTuningConfig does not exist
+  import com.tacz.guns.config.client.ViewTuningConfig.Mode;
+                                                     ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningShare.java:10: error: package com.tacz.guns.config.client.ViewTuningConfig does not exist
+  import com.tacz.guns.config.client.ViewTuningConfig.Shape;
+                                                     ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningShare.java:11: error: package com.tacz.guns.config.client.ViewTuningConfig does not exist
+  import com.tacz.guns.config.client.ViewTuningConfig.TextureCenter;
+                                                     ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningShare.java:49: error: package TuningValues does not exist
+      public boolean decode(String clipboard, TuningValues.Draft target) {
+                                                          ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningShare.java:102: error: package TuningValues does not exist
+      private static void dimension(TuningValues.Draft target, Dimension d, String text, boolean legacy, int min1, int max1) {
+                                                ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/GunCrosshair.java:11: error: package com.tacz.guns.config.client.ViewTuningConfig does not exist
+  import com.tacz.guns.config.client.ViewTuningConfig.Dimension;
+                                                     ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/GunCrosshair.java:12: error: package com.tacz.guns.config.client.ViewTuningConfig does not exist
+  import com.tacz.guns.config.client.ViewTuningConfig.Measure;
+                                                     ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/GunCrosshair.java:13: error: package com.tacz.guns.config.client.ViewTuningConfig does not exist
+  import com.tacz.guns.config.client.ViewTuningConfig.Mode;
+                                                     ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/GunCrosshair.java:14: error: package com.tacz.guns.config.client.ViewTuningConfig does not exist
+  import com.tacz.guns.config.client.ViewTuningConfig.Shape;
+                                                     ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/GunCrosshair.java:15: error: package com.tacz.guns.config.client.ViewTuningConfig does not exist
+  import com.tacz.guns.config.client.ViewTuningConfig.TextureCenter;
+                                                     ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/modifier/ParameterizedCache.java:26: error: package AttachmentScriptManager does not exist
+          ImmutableList.Builder<AttachmentScriptManager.CompiledScript> builder = new ImmutableList.Builder<>();
+                                                       ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/modifier/ParameterizedCache.java:50: error: package AttachmentScriptManager does not exist
+          for (AttachmentScriptManager.CompiledScript function : scripts) {
+                                      ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/modifier/ParameterizedCache.java:60: error: package AttachmentScriptManager does not exist
+          for (AttachmentScriptManager.CompiledScript function : scripts) {
+                                      ^
+  100 errors
 
 * Try:
 > Check your code and dependencies to fix the compilation error(s)
@@ -122,16 +418,450 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compile
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
 Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/TuningColorPicker.java:20: error: static import only from classes and interfaces
+import static com.tacz.guns.client.gui.ViewTuningScreen.label;
+^
 Note: Recompile with -Xlint:deprecation for details.
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/overlay/DisplayCaseLockHint.java:27: error: incompatible types: inference variable T has incompatible upper bounds boolean,Comparable<T>
+        if (state.getBlock() instanceof GunDisplayCaseBlock) show(mc, state.getValue(GunDisplayCaseBlock.LOCKED));
+                                                                                    ^
+  where T is a type-variable:
+    T extends Comparable<T> declared in method <T>getValue(Property<T>)
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/AmmoStorageInteractionHelper.java:5: error: cannot find symbol
+import com.tacz.guns.block.entity.AmmoStorageBlockEntity;
+                                 ^
+  symbol:   class AmmoStorageBlockEntity
+  location: package com.tacz.guns.block.entity
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/AmmoStorageInteractionHelper.java:18: error: cannot find symbol
+    public static InteractionResult unloadAmmoBox(AmmoStorageBlockEntity storage, ItemStack boxStack, IAmmoBox ammoBox, Player player) {
+                                                  ^
+  symbol:   class AmmoStorageBlockEntity
+  location: class AmmoStorageInteractionHelper
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/modifier/ParameterizedCache.java:5: error: cannot find symbol
+import com.tacz.guns.resource.manager.AttachmentScriptManager;
+                                     ^
+  symbol:   class AttachmentScriptManager
+  location: package com.tacz.guns.resource.manager
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/pojo/data/attachment/Modifier.java:5: error: cannot find symbol
+import com.tacz.guns.resource.manager.AttachmentScriptManager;
+                                     ^
+  symbol:   class AttachmentScriptManager
+  location: package com.tacz.guns.resource.manager
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/convert/GunPackConversionBatch.java:52: error: cannot find symbol
+    public static Summary convert(List<Path> sources, UniversalPackConverter converter, Path output,
+                                                      ^
+  symbol:   class UniversalPackConverter
+  location: class GunPackConversionBatch
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/network/GunPackSyncCodec.java:84: error: cannot find symbol
+    private static void writeString(DataOutputStream out, GunPackSync.BoundedOutputStream bounded, String value, int max) throws IOException {
+                                                                     ^
+  symbol:   class BoundedOutputStream
+  location: class GunPackSync
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/GunPegboardItem.java:3: error: cannot find symbol
+import com.tacz.guns.block.GunPegboardBlock;
+                          ^
+  symbol:   class GunPegboardBlock
+  location: package com.tacz.guns.block
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/GunPegboardItem.java:4: error: cannot find symbol
+import com.tacz.guns.block.entity.GunPegboardBlockEntity;
+                                 ^
+  symbol:   class GunPegboardBlockEntity
+  location: package com.tacz.guns.block.entity
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/overlay/DisplayCaseLockHint.java:3: error: cannot find symbol
+import com.tacz.guns.block.GunDisplayCaseBlock;
+                          ^
+  symbol:   class GunDisplayCaseBlock
+  location: package com.tacz.guns.block
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/TuningColorPicker.java:3: error: cannot find symbol
+import com.tacz.guns.client.tuning.TuningValues;
+                                  ^
+  symbol:   class TuningValues
+  location: package com.tacz.guns.client.tuning
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/TuningColorPicker.java:4: error: cannot find symbol
+import com.tacz.guns.config.client.ViewTuningConfig;
+                                  ^
+  symbol:   class ViewTuningConfig
+  location: package com.tacz.guns.config.client
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/TuningColorPicker.java:20: error: cannot find symbol
+import static com.tacz.guns.client.gui.ViewTuningScreen.label;
+                                      ^
+  symbol:   class ViewTuningScreen
+  location: package com.tacz.guns.client.gui
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/HudAssignments.java:6: error: cannot find symbol
+import com.tacz.guns.client.tuning.TuningProfiles;
+                                  ^
+  symbol:   class TuningProfiles
+  location: package com.tacz.guns.client.tuning
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningProfile.java:21: error: cannot find symbol
+    public TuningValues hud(@Nullable String type, @Nullable String gun) {
+           ^
+  symbol:   class TuningValues
+  location: class TuningProfile
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningProfile.java:34: error: cannot find symbol
+    public void setHud(@Nullable String type, @Nullable String gun, TuningValues style) {
+                                                                    ^
+  symbol:   class TuningValues
+  location: class TuningProfile
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningProfile.java:40: error: cannot find symbol
+    public static TuningProfile seeded(TuningValues seed) {
+                                       ^
+  symbol:   class TuningValues
+  location: class TuningProfile
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/ViewmodelFlash.java:3: error: cannot find symbol
+import com.tacz.guns.client.particle.NativeMuzzleEffects;
+                                    ^
+  symbol:   class NativeMuzzleEffects
+  location: package com.tacz.guns.client.particle
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java:5: error: cannot find symbol
+import com.tacz.guns.client.render.FlashMaterials;
+                                  ^
+  symbol:   class FlashMaterials
+  location: package com.tacz.guns.client.render
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/ViewmodelPosition.java:22: error: cannot find symbol
+    private static float offset(TuningValues values, Axis axis) {
+                                ^
+  symbol:   class TuningValues
+  location: class ViewmodelPosition
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/ViewmodelPosition.java:22: error: cannot find symbol
+    private static float offset(TuningValues values, Axis axis) {
+                                                     ^
+  symbol:   class Axis
+  location: class ViewmodelPosition
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningShare.java:5: error: cannot find symbol
+import com.tacz.guns.config.client.ViewTuningConfig;
+                                  ^
+  symbol:   class ViewTuningConfig
+  location: package com.tacz.guns.config.client
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningShare.java:25: error: cannot find symbol
+    private static final Axis[] XYZ = {Axis.X, Axis.Y, Axis.Z};
+                         ^
+  symbol:   class Axis
+  location: class TuningShare
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningShare.java:27: error: cannot find symbol
+    public String encode(TuningValues values) {
+                         ^
+  symbol:   class TuningValues
+  location: class TuningShare
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningShare.java:46: error: cannot find symbol
+    private static String number(TuningValues values, Dimension d) { return String.format(Locale.ROOT, "%.2f", values.get(d.option)); }
+                                 ^
+  symbol:   class TuningValues
+  location: class TuningShare
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningShare.java:46: error: cannot find symbol
+    private static String number(TuningValues values, Dimension d) { return String.format(Locale.ROOT, "%.2f", values.get(d.option)); }
+                                                      ^
+  symbol:   class Dimension
+  location: class TuningShare
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningShare.java:102: error: cannot find symbol
+    private static void dimension(TuningValues.Draft target, Dimension d, String text, boolean legacy, int min1, int max1) {
+                                                             ^
+  symbol:   class Dimension
+  location: class TuningShare
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningShare.java:105: error: cannot find symbol
+    private static double decimal(Dimension d, String text) {
+                                  ^
+  symbol:   class Dimension
+  location: class TuningShare
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningShare.java:111: error: cannot find symbol
+    private static int measure(Measure m, String text) { return integer(text, m.min, m.max); }
+                               ^
+  symbol:   class Measure
+  location: class TuningShare
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningProfileStore.java:24: error: cannot find symbol
+    private final TuningValues legacy;
+                  ^
+  symbol:   class TuningValues
+  location: class TuningProfileStore
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningProfileStore.java:29: error: cannot find symbol
+    public TuningProfileStore(Path directory, TuningValues legacy) {
+                                              ^
+  symbol:   class TuningValues
+  location: class TuningProfileStore
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/GunCrosshair.java:5: error: cannot find symbol
+import com.tacz.guns.api.event.common.GunFirePostEvent;
+                                     ^
+  symbol:   class GunFirePostEvent
+  location: package com.tacz.guns.api.event.common
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/GunCrosshair.java:7: error: cannot find symbol
+import com.tacz.guns.client.tuning.TuningValues;
+                                  ^
+  symbol:   class TuningValues
+  location: package com.tacz.guns.client.tuning
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/GunCrosshair.java:8: error: cannot find symbol
+import com.tacz.guns.client.tuning.TuningProfiles;
+                                  ^
+  symbol:   class TuningProfiles
+  location: package com.tacz.guns.client.tuning
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/GunCrosshair.java:10: error: cannot find symbol
+import com.tacz.guns.config.client.ViewTuningConfig;
+                                  ^
+  symbol:   class ViewTuningConfig
+  location: package com.tacz.guns.config.client
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/GunCrosshair.java:26: error: cannot find symbol
+    public static void onLocalFire(GunFirePostEvent event) {
+                                   ^
+  symbol:   class GunFirePostEvent
+  location: class GunCrosshair
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/GunCrosshair.java:38: error: cannot find symbol
+    public static void draw(GuiGraphicsExtractor gui, float x, float y, TuningValues values) {
+                                                                        ^
+  symbol:   class TuningValues
+  location: class GunCrosshair
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/GunCrosshair.java:43: error: cannot find symbol
+    public static void draw(GuiGraphicsExtractor gui, float x, float y, TuningValues v, int fitRadius, float previewShot) {
+                                                                        ^
+  symbol:   class TuningValues
+  location: class GunCrosshair
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/GunCrosshair.java:67: error: cannot find symbol
+    private static float dim(TuningValues v, Dimension d) { return v.get(d.option).floatValue(); }
+                             ^
+  symbol:   class TuningValues
+  location: class GunCrosshair
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/GunCrosshair.java:67: error: cannot find symbol
+    private static float dim(TuningValues v, Dimension d) { return v.get(d.option).floatValue(); }
+                                             ^
+  symbol:   class Dimension
+  location: class GunCrosshair
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/GunCrosshair.java:69: error: cannot find symbol
+    private static void designer(GuiGraphicsExtractor gui, TuningValues v, float aspect, float spread, float reserve, boolean dynamic, int color, int fitRadius) {
+                                                           ^
+  symbol:   class TuningValues
+  location: class GunCrosshair
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/GunCrosshair.java:105: error: cannot find symbol
+    private static void image(GuiGraphicsExtractor gui, TuningValues v, float aspect, float spread, float reserve, boolean dynamic, int color, int fitRadius) {
+                                                        ^
+  symbol:   class TuningValues
+  location: class GunCrosshair
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/GunCrosshair.java:128: error: cannot find symbol
+    private static void lines(GuiGraphicsExtractor gui, Shape shape, float inner, float len, float vertical, float t, int color, boolean border) {
+                                                        ^
+  symbol:   class Shape
+  location: class GunCrosshair
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/GunCrosshair.java:174: error: cannot find symbol
+    private static void texture(GuiGraphicsExtractor gui, Identifier tex, float w, float h, TextureCenter center, int color) {
+                                                                                            ^
+  symbol:   class TextureCenter
+  location: class GunCrosshair
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/GunPegboardSlotHelper.java:3: error: cannot find symbol
+import com.tacz.guns.block.entity.GunPegboardBlockEntity;
+                                 ^
+  symbol:   class GunPegboardBlockEntity
+  location: package com.tacz.guns.block.entity
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/GunDisplayCaseSlotHelper.java:3: error: cannot find symbol
+import com.tacz.guns.block.entity.GunDisplayCaseBlockEntity;
+                                 ^
+  symbol:   class GunDisplayCaseBlockEntity
+  location: package com.tacz.guns.block.entity
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/DetonationLightMixin.java:3: error: cannot find symbol
+import com.tacz.guns.client.render.light.SurfaceLights;
+                                        ^
+  symbol:   class SurfaceLights
+  location: package com.tacz.guns.client.render.light
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ThermalEntityMixin.java:6: error: cannot find symbol
+import com.tacz.guns.client.render.scope.ScopeThermalCapture;
+                                        ^
+  symbol:   class ScopeThermalCapture
+  location: package com.tacz.guns.client.render.scope
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/BedrockAnimatedModel.java:93: error: cannot find symbol
+        if (com.tacz.guns.config.client.RenderConfig.RECOIL_DEBUG.get()
+                                                    ^
+  symbol:   variable RECOIL_DEBUG
+  location: class RenderConfig
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/pojo/data/gun/InaccuracyType.java:53: error: cannot find symbol
+        if (!livingEntity.onGround() && com.tacz.guns.config.sync.SyncConfig.USE_HIP_FIRE_INACCURACY_WHILE_AIRBORNE.get()) {
+                                                                            ^
+  symbol:   variable USE_HIP_FIRE_INACCURACY_WHILE_AIRBORNE
+  location: class SyncConfig
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/pojo/data/attachment/Modifier.java:46: error: cannot find symbol
+        compiledFunction = AttachmentScriptManager.compile(function);
+                           ^
+  symbol:   variable AttachmentScriptManager
+  location: class Modifier
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/convert/LegacyItemStackUpgrader.java:74: error: cannot find symbol
+        ConversionValidation.validate(net.minecraft.core.component.DataComponentPatch.CODEC, ops, components, report, path);
+        ^
+  symbol:   variable ConversionValidation
+  location: class LegacyItemStackUpgrader
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/convert/LegacyItemStackUpgrader.java:122: error: cannot find symbol
+        ConversionValidation.validate(ItemStack.CODEC, ops, json, report, path);
+        ^
+  symbol:   variable ConversionValidation
+  location: class LegacyItemStackUpgrader
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/convert/PackConversionPlan.java:11: error: cannot find symbol
+    public final List<String> targetVersions = List.of("1.20.1", UniversalPackConverter.TARGET);
+                                                                 ^
+  symbol:   variable UniversalPackConverter
+  location: class PackConversionPlan
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/network/GunPackSyncCodec.java:32: error: cannot find symbol
+        var bounded = new GunPackSync.BoundedOutputStream(output, GunPackSync.MAX_SYNC_SIZE);
+                                     ^
+  symbol:   class BoundedOutputStream
+  location: class GunPackSync
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/command/sub/DebugCommand.java:22: error: cannot find symbol
+        debugCommand.then(PegboardStressCommand.get());
+                          ^
+  symbol:   variable PegboardStressCommand
+  location: class DebugCommand
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/util/GunPegboardItemConfigRead.java:32: error: cannot find symbol
+        handleConfigData(SyncConfig.GUN_PEGBOARD_WHITELIST_ITEMS.get(), WHITELIST);
+                                   ^
+  symbol:   variable GUN_PEGBOARD_WHITELIST_ITEMS
+  location: class SyncConfig
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/util/GunPegboardItemConfigRead.java:33: error: cannot find symbol
+        handleConfigData(SyncConfig.GUN_PEGBOARD_BLACKLIST_ITEMS.get(), BLACKLIST);
+                                   ^
+  symbol:   variable GUN_PEGBOARD_BLACKLIST_ITEMS
+  location: class SyncConfig
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/GunPegboardItem.java:47: error: cannot find symbol
+                && context.getLevel().getBlockState(targetPos).getBlock() instanceof GunPegboardBlock;
+                                                                                     ^
+  symbol:   class GunPegboardBlock
+  location: class GunPegboardItem
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/GunPegboardItem.java:48: error: cannot find symbol
+        if (color < 0 && linking && context.getLevel().getBlockEntity(targetPos) instanceof GunPegboardBlockEntity target) {
+                                                                                            ^
+  symbol:   class GunPegboardBlockEntity
+  location: class GunPegboardItem
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/GunPegboardItem.java:53: error: cannot find symbol
+        if (!context.getLevel().isClientSide() && result.consumesAction() && context.getLevel().getBlockEntity(placedPos) instanceof GunPegboardBlockEntity pegboard
+                                                                                                                                     ^
+  symbol:   class GunPegboardBlockEntity
+  location: class GunPegboardItem
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/overlay/DisplayCaseLockHint.java:27: error: cannot find symbol
+        if (state.getBlock() instanceof GunDisplayCaseBlock) show(mc, state.getValue(GunDisplayCaseBlock.LOCKED));
+                                        ^
+  symbol:   class GunDisplayCaseBlock
+  location: class DisplayCaseLockHint
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/overlay/DisplayCaseLockHint.java:27: error: cannot find symbol
+        if (state.getBlock() instanceof GunDisplayCaseBlock) show(mc, state.getValue(GunDisplayCaseBlock.LOCKED));
+                                                                                     ^
+  symbol:   variable GunDisplayCaseBlock
+  location: class DisplayCaseLockHint
 Note: Recompile with -Xlint:unchecked for details.
 Note: Some input files use or override a deprecated API.
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
 Note: Some input files use unchecked or unsafe operations.
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGunTimeLifecycle.java:58: error: cannot find symbol
-        ClientGunTime.invalidateEpoch();
-                     ^
-  symbol:   method invalidateEpoch()
-  location: class ClientGunTime
-1 error
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/BedrockAnimatedModel.java:94: error: cannot find symbol
+                && !com.tacz.guns.client.renderer.item.GunItemRendererWrapper.recoilDebugExpectedCleanOwner()) {
+                                                                             ^
+  symbol:   method recoilDebugExpectedCleanOwner()
+  location: class GunItemRendererWrapper
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/index/ClientAttachmentIndex.java:169: error: cannot find symbol
+            index.attachmentModel.setScopeLens(display.getScopeLens());
+                                 ^
+  symbol:   method setScopeLens(ScopeLensConfig)
+  location: variable attachmentModel of type BedrockAttachmentModel
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/manager/AttachmentDataManager.java:35: error: cannot find symbol
+            if (fields.has(key) || modifier.getOptionalFieldList().stream().anyMatch(fields::has)) {
+                                           ^
+  symbol:   method getOptionalFieldList()
+  location: variable modifier of type IAttachmentModifier<?,?>
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/ModernKineticGunScriptAPI.java:382: error: cannot find symbol
+        return dataHolder.getLastShootTimestampMillis();
+                         ^
+  symbol:   method getLastShootTimestampMillis()
+  location: variable dataHolder of type ShooterDataHolder
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/network/message/ClientMessageSyncBaseTimestamp.java:35: error: cannot find symbol
+            dataHolder.rebaseTimestamp(timestamp);
+                      ^
+  symbol:   method rebaseTimestamp(long)
+  location: variable dataHolder of type ShooterDataHolder
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/index/RefitOptionModel.java:33: error: cannot find symbol
+                    result.setScopeLens(display.getScopeLens());
+                          ^
+  symbol:   method setScopeLens(ScopeLensConfig)
+  location: variable result of type BedrockAttachmentModel
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/pojo/data/attachment/Modifier.java:26: error: package AttachmentScriptManager does not exist
+    private transient AttachmentScriptManager.CompiledScript compiledFunction;
+                                             ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/pojo/data/attachment/Modifier.java:50: error: package AttachmentScriptManager does not exist
+    public AttachmentScriptManager.CompiledScript getCompiledFunction() {
+                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/modifier/ParameterizedCache.java:16: error: package AttachmentScriptManager does not exist
+    private final List<AttachmentScriptManager.CompiledScript> scripts;
+                                              ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/convert/GunPackConversionBatch.java:46: error: package UniversalPackConverter does not exist
+    public record Outcome(Path source, UniversalPackConverter.Result result, Exception failure) { }
+                                                             ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/TuningColorPicker.java:28: error: package TuningValues does not exist
+    private final TuningValues.Draft draft;
+                              ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/TuningColorPicker.java:33: error: package TuningValues does not exist
+    TuningColorPicker(Font font, int x, int y, int width, TuningValues.Draft draft, Consumer<AbstractWidget> add,
+                                                                      ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningProfile.java:14: error: package TuningValues does not exist
+    private final TuningValues.Draft base = new TuningValues.Draft();
+                              ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningProfile.java:15: error: package TuningValues does not exist
+    private final Map<String, TuningValues.Draft> types = new TreeMap<>(), guns = new TreeMap<>();
+                                          ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningProfile.java:17: error: package TuningValues does not exist
+    public TuningValues.Draft base() { return base; }
+                       ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningProfile.java:54: error: package TuningValues does not exist
+    private void copyRule(Map<String, TuningValues.Draft> map, String key, TuningValues.Draft value) {
+                                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningProfile.java:54: error: package TuningValues does not exist
+    private void copyRule(Map<String, TuningValues.Draft> map, String key, TuningValues.Draft value) {
+                                                                                       ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningProfile.java:70: error: package TuningValues does not exist
+    private static JsonObject encodeRules(Map<String, TuningValues.Draft> rules) {
+                                                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningProfile.java:87: error: package TuningValues does not exist
+    private void readRules(JsonElement element, Map<String, TuningValues.Draft> rules, boolean gun) {
+                                                                        ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/ViewmodelPosition.java:3: error: package com.tacz.guns.config.client.ViewTuningConfig does not exist
+import com.tacz.guns.config.client.ViewTuningConfig.Axis;
+                                                   ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningShare.java:6: error: package com.tacz.guns.config.client.ViewTuningConfig does not exist
+import com.tacz.guns.config.client.ViewTuningConfig.Axis;
+                                                   ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningShare.java:7: error: package com.tacz.guns.config.client.ViewTuningConfig does not exist
+import com.tacz.guns.config.client.ViewTuningConfig.Dimension;
+                                                   ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningShare.java:8: error: package com.tacz.guns.config.client.ViewTuningConfig does not exist
+import com.tacz.guns.config.client.ViewTuningConfig.Measure;
+                                                   ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningShare.java:9: error: package com.tacz.guns.config.client.ViewTuningConfig does not exist
+import com.tacz.guns.config.client.ViewTuningConfig.Mode;
+                                                   ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningShare.java:10: error: package com.tacz.guns.config.client.ViewTuningConfig does not exist
+import com.tacz.guns.config.client.ViewTuningConfig.Shape;
+                                                   ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningShare.java:11: error: package com.tacz.guns.config.client.ViewTuningConfig does not exist
+import com.tacz.guns.config.client.ViewTuningConfig.TextureCenter;
+                                                   ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningShare.java:49: error: package TuningValues does not exist
+    public boolean decode(String clipboard, TuningValues.Draft target) {
+                                                        ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/tuning/TuningShare.java:102: error: package TuningValues does not exist
+    private static void dimension(TuningValues.Draft target, Dimension d, String text, boolean legacy, int min1, int max1) {
+                                              ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/GunCrosshair.java:11: error: package com.tacz.guns.config.client.ViewTuningConfig does not exist
+import com.tacz.guns.config.client.ViewTuningConfig.Dimension;
+                                                   ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/GunCrosshair.java:12: error: package com.tacz.guns.config.client.ViewTuningConfig does not exist
+import com.tacz.guns.config.client.ViewTuningConfig.Measure;
+                                                   ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/GunCrosshair.java:13: error: package com.tacz.guns.config.client.ViewTuningConfig does not exist
+import com.tacz.guns.config.client.ViewTuningConfig.Mode;
+                                                   ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/GunCrosshair.java:14: error: package com.tacz.guns.config.client.ViewTuningConfig does not exist
+import com.tacz.guns.config.client.ViewTuningConfig.Shape;
+                                                   ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/GunCrosshair.java:15: error: package com.tacz.guns.config.client.ViewTuningConfig does not exist
+import com.tacz.guns.config.client.ViewTuningConfig.TextureCenter;
+                                                   ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/modifier/ParameterizedCache.java:26: error: package AttachmentScriptManager does not exist
+        ImmutableList.Builder<AttachmentScriptManager.CompiledScript> builder = new ImmutableList.Builder<>();
+                                                     ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/modifier/ParameterizedCache.java:50: error: package AttachmentScriptManager does not exist
+        for (AttachmentScriptManager.CompiledScript function : scripts) {
+                                    ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/modifier/ParameterizedCache.java:60: error: package AttachmentScriptManager does not exist
+        for (AttachmentScriptManager.CompiledScript function : scripts) {
+                                    ^
+100 errors
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:89)
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:50)
 	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
@@ -266,7 +996,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 1m 25s
+BUILD FAILED in 1m 9s
 2 actionable tasks: 2 executed
 Configuration cache entry stored.
 
