@@ -996,6 +996,10 @@ tasks.register("compileSisterServerTimeTest", JavaCompile) {
             "src/main/java/com/tacz/guns/entity/shooter/LivingEntityReload.java",
             "src/main/java/com/tacz/guns/entity/shooter/LivingEntityUnload.java",
             "src/main/java/com/tacz/guns/network/message/ClientMessageSyncBaseTimestamp.java")
+    // 【26.3 移植】本任务 classpath 为空，而源集里的实体代码（LivingEntityAim/Bolt）现在读
+    // 26.3 合并后的 GunTime，ClientGunTime 又反过来委托它 —— 两个无依赖的时钟类必须同源集编译。
+    // 用户侧的时钟桩（tests/sister-server-time/stubs）可以遮蔽同包同名类，故它们不进这个 fileTree。
+    source fileTree(dir: "src/main/java/com/tacz/guns/util/time", include: "*.java")
     source fileTree(dir: "tests/sister-server-time", include: "**/*.java")
     // 26.2 的库存 API：生产代码 import net.neoforged.neoforge.transfer.{,item,transaction}，
     // 这些桩必须进源集，否则 ResourceHandler 等符号全是 error type。
