@@ -43,5 +43,5 @@ python3 scripts/run_isolated_tests.py --fetch-junit-github
 
 ## 本次执行结果
 
-见 [`docs/records/PHASE_A_SEMANTIC_PORT_20261206.md`](../../docs/records/PHASE_A_SEMANTIC_PORT_20261206.md)：
+见 [`docs/records/BATCH2_SISTER_262_SYNC_20261206.md`](../../docs/records/BATCH2_SISTER_262_SYNC_20261206.md)：
 `molang` 11/11、`core` 1/1，均在 Java 25.0.5.1 上、0 跳过。**这不是完整构建，也不是实机测试。**
