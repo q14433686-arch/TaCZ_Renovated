@@ -41,7 +41,7 @@ public class ExplodeUtil {
                 float impact = (float) (1.0 - dist / (radius * 2.0));
                 if (impact <= 0) continue;
                 // 取消无敌帧，确保自定义伤害生效（与 tacAttackEntity 相同手法）
-                entity.invulnerableTime = 0;
+                DamageCooldownUtil.clear(entity);
                 entity.hurt(source, damage * impact);
             }
         }

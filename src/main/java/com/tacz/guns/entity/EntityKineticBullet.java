@@ -32,6 +32,7 @@ import com.tacz.guns.resource.pojo.data.gun.ExplosionData;
 import com.tacz.guns.resource.pojo.data.gun.ExtraDamage.DistanceDamagePair;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
 import com.tacz.guns.resource.pojo.data.gun.Ignite;
+import com.tacz.guns.util.DamageCooldownUtil;
 import com.tacz.guns.util.EntityUtil;
 import com.tacz.guns.util.ExplodeUtil;
 import com.tacz.guns.util.TacHitResult;
@@ -457,8 +458,8 @@ public class EntityKineticBullet extends Projectile implements IEntityWithComple
         }
         // 爆炸逻辑
         if (this.explosion) {
-            // 取消无敌时间
-            parts.core().invulnerableTime = 0;
+            // 取消无敌时间（收口到 DamageCooldownUtil，见该类注释的 26.2/26.3 差异）
+            DamageCooldownUtil.clear(parts.core());
             ExplodeUtil.createExplosion(this.getOwner(), this, this.explosionDamage, this.explosionRadius, this.explosionKnockback, this.explosionDestroyBlock, result.getLocation());
         }
         // 只对 LivingEntity 执行击杀判定
@@ -587,11 +588,11 @@ public class EntityKineticBullet extends Projectile implements IEntityWithComple
         float armorDamagePercent = Mth.clamp(this.armorIgnore, 0.0F, 1.0F);
         float normalDamagePercent = 1 - armorDamagePercent;
         // 取消无敌时间
-        parts.core().invulnerableTime = 0;
+        DamageCooldownUtil.clear(parts.core());
         // 普通伤害
         parts.hitPart().hurt(source1, damage * normalDamagePercent);
         // 取消无敌时间
-        parts.core().invulnerableTime = 0;
+        DamageCooldownUtil.clear(parts.core());
         // 穿甲伤害
         parts.hitPart().hurt(source2, damage * armorDamagePercent);
     }
