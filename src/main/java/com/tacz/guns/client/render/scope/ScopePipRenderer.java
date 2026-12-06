@@ -548,6 +548,9 @@ public final class ScopePipRenderer {
      */
     private static long frameIndex = 0;
 
+    /** 【26.3 / 姊妹 26.2 同步】每帧 extract 递增一次的帧号，供世界光源采样等做帧内去重。 */
+    public static long frameNumber() { return frameIndex; }
+
     /** 上一次真正跑完镜内那一遍的帧序号；从未跑过 = {@code Long.MIN_VALUE}。 */
     private static long lastScopePassFrame = Long.MIN_VALUE;
 

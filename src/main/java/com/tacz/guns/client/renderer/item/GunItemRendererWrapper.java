@@ -14,6 +14,7 @@ import com.tacz.guns.client.animation.screen.RefitTransform;
 import com.tacz.guns.client.animation.statemachine.GunAnimationConstant;
 import com.tacz.guns.client.animation.statemachine.GunAnimationStateContext;
 import com.tacz.guns.client.event.CameraSetupEvent;
+import com.tacz.guns.util.math.SecondOrderDynamics;
 import com.tacz.guns.client.event.FirstPersonRenderGunEvent;
 import com.tacz.guns.client.model.BedrockGunModel;
 import com.tacz.guns.client.model.SlotModel;
@@ -67,6 +68,12 @@ public class GunItemRendererWrapper extends AnimateGeoItemRenderer<BedrockGunMod
     private static final Matrix4f handBasePose = new Matrix4f();
 
     /**
+     * 【26.3 / 姊妹 26.2 同步】入口基座的<b>原始快照</b>：在锁视角修复改写基座之前留存。
+     * 世界粒子/枪口世界坐标的归一化只认这一份，否则会与 26.3 的发射器位置差一截。
+     */
+    private static final Matrix4f handBasePoseEntry = new Matrix4f();
+
+    /**
      * 当前手部 pass 中真正需要在最终 model-view 阶段抵消的相机基座旋转。
      * vanilla 为 Camera 的 view-to-world 旋转；Iris 接管的 hand pass 不预乘该基座，故为单位阵。
      *
@@ -75,6 +82,34 @@ public class GunItemRendererWrapper extends AnimateGeoItemRenderer<BedrockGunMod
      * 逆掉，会在偏航与俯仰组合时重新引入朝向相关平移。</p>
      */
     private static final Matrix3f handCameraRotation = new Matrix3f();
+
+    /**
+     * 【26.3 / 姊妹 26.2 同步】把抽帧得到的手部 locator 转成脱离手部 pass 的世界发射器矩阵：
+     * 入口基座归一化一次，再乘相机世界变换。不要用全局 ModelView —— Iris 下契约不同。
+     */
+    public static Matrix4f muzzleWorldPose(Matrix4f locator) {
+        var mc = Minecraft.getInstance();
+        var camera = mc.gameRenderer.mainCamera();
+        Matrix4f local = new Matrix4f(handBasePoseEntry).invert().mul(locator);
+        double ratio = Math.tan(Math.toRadians(CameraSetupEvent.ITEM_MODEL_FOV_DYNAMICS.get()) / 2)
+                / Math.tan(Math.toRadians(CameraSetupEvent.WORLD_FOV_DYNAMICS.get()) / 2);
+        if (Double.isFinite(ratio) && ratio > 0) local.m32((float)(local.m32()*ratio));
+        var pos = camera.position();
+        return new Matrix4f().translation((float)pos.x,(float)pos.y,(float)pos.z).rotate(camera.rotation()).mul(local);
+    }
+
+    /** Camera-relative muzzle transform. Include the attachment offset in the same hand/world basis. */
+    public static Matrix4f surfaceLocator(Matrix4f locator, boolean first) {
+        if (!first) return new Matrix4f(locator);
+        return new Matrix4f().rotation(Minecraft.getInstance().gameRenderer.mainCamera().rotation())
+                .scale(1, 1, 1 / muzzleWorldScale()).mul(new Matrix4f(handBasePoseEntry).invert()).mul(locator);
+    }
+
+    public static float muzzleWorldScale() {
+        double ratio = Math.tan(Math.toRadians(CameraSetupEvent.WORLD_FOV_DYNAMICS.get()) / 2)
+                / Math.tan(Math.toRadians(CameraSetupEvent.ITEM_MODEL_FOV_DYNAMICS.get()) / 2);
+        return Double.isFinite(ratio) && ratio > 0 ? (float)ratio : 1f;
+    }
 
     public static void copyHandCameraRotation(Matrix3f dst) {
         dst.set(handCameraRotation);
@@ -87,6 +122,7 @@ public class GunItemRendererWrapper extends AnimateGeoItemRenderer<BedrockGunMod
         }
         muzzleRenderOffset.zero();
         handBasePose.identity();
+        handBasePoseEntry.identity();
         handCameraRotation.identity();
         IS_MAIN_HAND_SUBMIT = false;
     }
@@ -242,6 +278,7 @@ public class GunItemRendererWrapper extends AnimateGeoItemRenderer<BedrockGunMod
             // 入口基座必须在 TACZ 自己施加任何旋转/位移前捕获。它与稍后枪口矩阵
             // 共享同一前缀，因此可用 B 的转置恢复纯视图空间位移。
             handBasePose.set(poseStack.last().pose());
+            handBasePoseEntry.set(poseStack.last().pose());
             // 约束位移只应剥离 GameRenderer 的相机基座，不能把同处入口矩阵中的
             // hurt/view bob 和手部延滞一并剥离。Iris hand pass 没有该预乘，保持单位阵。
             if (IrisCompat.isHandRendererActive()) {

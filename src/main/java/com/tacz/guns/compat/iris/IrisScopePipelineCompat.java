@@ -147,6 +147,56 @@ public final class IrisScopePipelineCompat {
      * <p>由 {@code GameRenderer#extract} 的 HEAD 调用 —— 那里在世界渲染<b>之前</b>，
      * 不在任何 render pass 内，也不在我们的镜内那一遍里。
      */
+    /** 瞄具那套管线的实例；还没建（或拿不到）时返回 null。仅供诊断/实验读取。 */
+    public static Object scopePipeline() {
+        if (!resolveHandles() || pipelinesMapField == null) {
+            return null;
+        }
+        Object id = scopeDimensionId();
+        if (id == null) {
+            return null;
+        }
+        try {
+            Object manager = getPipelineManager.invoke(null);
+            if (manager == null) {
+                return null;
+            }
+            Map<?, ?> pipelines = (Map<?, ?>) pipelinesMapField.get(manager);
+            return pipelines.get(id);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    /** 主管线实例；仅供诊断/实验读取。 */
+    public static Object mainPipeline() {
+        if (!resolveHandles()) {
+            return null;
+        }
+        try {
+            Object manager = getPipelineManager.invoke(null);
+            return manager == null ? null : getPipelineNullable.invoke(manager);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    /** 当前管线表里有多少套管线（诊断：正常应恒为 1 或 2）。 */
+    public static int pipelineMapSize() {
+        if (!resolveHandles() || pipelinesMapField == null) {
+            return -1;
+        }
+        try {
+            Object manager = getPipelineManager.invoke(null);
+            if (manager == null) {
+                return -1;
+            }
+            return ((Map<?, ?>) pipelinesMapField.get(manager)).size();
+        } catch (Throwable ignored) {
+            return -1;
+        }
+    }
+
     public static void prewarmIfNeeded() {
         if (!ModList.get().isLoaded("iris") || !IrisCompat.isUsingRenderPack()) {
             return;

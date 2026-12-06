@@ -50,6 +50,14 @@ public class GunData {
     @SerializedName("rpm")
     private int roundsPerMinute = 300;
 
+    /**
+     * 【26.3 移植】开枪对射手的后坐推力（"recoil_push"），与 {@link #recoil} 的视角跳动是两回事。
+     * 缺省为 null = 不推人，保持旧枪包行为。
+     */
+    @SerializedName("recoil_push")
+    @Nullable
+    private GunRecoilPushData recoilPushData;
+
     @SerializedName("bullet")
     private BulletData bulletData = new BulletData();
 
@@ -266,6 +274,10 @@ public class GunData {
 
     public float getCrawlRecoilMultiplier() {
         return crawlRecoilMultiplier;
+    }
+
+    public @Nullable GunRecoilPushData getRecoilPushData() {
+        return recoilPushData;
     }
 
     public GunRecoil getRecoil() {

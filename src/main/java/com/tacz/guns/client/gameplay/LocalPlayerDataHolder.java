@@ -65,8 +65,15 @@ public class LocalPlayerDataHolder {
         return cachedAmmo;
     }
 
+    /**
+     * 【26.3 / 姊妹 26.2 同步】HUD 准星的后坐包络。
+     * 切枪/会话结束时必须清掉，否则新枪的第一发会继承旧枪的展开量。
+     */
+    public final ShotEnvelope hudShotEnvelope = new ShotEnvelope();
+
     /** Cancel timers and invalidate any of their wakes already queued on the client thread. */
     public void cancelPendingActions() {
+        hudShotEnvelope.clear();
         shots.cancelAll();
         draws.cancelAll();
         drawFuture = null;

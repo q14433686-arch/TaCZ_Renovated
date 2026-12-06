@@ -1,6 +1,8 @@
 package com.tacz.guns.client.render.scope;
 
 import com.tacz.guns.client.model.bedrock.BedrockCube;
+import com.tacz.guns.client.resource.pojo.display.attachment.ScopeLensConfig;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
 import java.util.ArrayList;
@@ -81,11 +83,29 @@ public final class ScopeMaskGeometry {
         viewmodelClipEnabled = true;
     }
 
+    // 【26.3 / 姊妹 26.2 同步】本帧登记的目镜来自哪一个 display。
+    // 一次掩码可以包含多个渲染提交；绝不能把某个 display 的传感器套到别的目镜上
+    // （叠加层里的「只有准星」组也一样）。
+    private static @Nullable ScopeLensConfig lens;
+
+    /**
+     * 一次目镜提交收尾：{@code firstEntry} 是本次提交在 ENTRIES 里的起始下标。
+     * 本帧只有唯一来源时记住它，否则清空 —— 多来源时无从判断该用谁的参数。
+     */
+    public static void finishOcular(int firstEntry, @Nullable ScopeLensConfig profile) {
+        if (firstEntry == ENTRIES.size()) return;
+        if (firstEntry == 0) lens = profile;
+        else if (profile != lens) lens = null;
+    }
+
+    static @Nullable ScopeLensConfig lens() { return lens; }
+
     public static boolean isViewmodelClipEnabled() {
         return viewmodelClipEnabled;
     }
 
     public static void clear() {
+        lens = null;
         ENTRIES.clear();
         viewmodelClipEnabled = false;
     }

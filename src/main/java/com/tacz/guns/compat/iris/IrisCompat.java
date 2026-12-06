@@ -110,6 +110,44 @@ public final class IrisCompat {
         return assignPipelineToIris(pipeline, "HAND", debugName);
     }
 
+    /** Custom entity-vertex materials (particles and illuminated bones). Do not count these
+     * registrations towards optical mask readiness or reassign any vanilla pipeline.
+     * 【26.3 移植】与 assignPipelineToIris 同一套反射，但失败只记一条 warning。 */
+    public static void assignEntityPipeline(RenderPipeline pipeline, boolean hand, boolean emissive) {
+        tryAssignPipeline(pipeline, hand ? "HAND" : emissive ? "EMISSIVE_ENTITIES" : "ENTITIES");
+    }
+
+    /** Self-emitting colours use the pack's emissive program in either view. HAND is normally lit. */
+    public static void assignEmissivePipeline(RenderPipeline pipeline) {
+        tryAssignPipeline(pipeline, "EMISSIVE_ENTITIES");
+    }
+
+    public static void assignRackOutlinePipeline(RenderPipeline pipeline) {
+        tryAssignPipeline(pipeline, "LINES");
+    }
+
+    private static void tryAssignPipeline(RenderPipeline pipeline, String program) {
+        if (!ModList.get().isLoaded(CompatRegistry.IRIS)) return;
+        try {
+            if (!assignProgram(pipeline, program)) {
+                GunMod.LOGGER.warn("Iris cannot assign {} to {}", pipeline.getLocation(), program);
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            GunMod.LOGGER.warn("Cannot assign {} to Iris {}", pipeline.getLocation(), program, e);
+        }
+    }
+
+    private static boolean assignProgram(RenderPipeline pipeline, String program) throws ReflectiveOperationException {
+        Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
+        Object instance = api.getMethod("getInstance").invoke(null);
+        if ((Integer) api.getMethod("getMinorApiRevision").invoke(instance) < 3) return false;
+        Class<?> programs = Class.forName("net.irisshaders.iris.api.v0.IrisProgram");
+        @SuppressWarnings({"unchecked", "rawtypes"})
+        Object selected = Enum.valueOf((Class<? extends Enum>) programs.asSubclass(Enum.class), program);
+        api.getMethod("assignPipeline", RenderPipeline.class, programs).invoke(instance, pipeline, selected);
+        return true;
+    }
+
     /**
      * Iris on the OpenGL backend uses the optional uniform bridge. A Vulkan shader replacement
      * such as Sulkan has no verified equivalent API, so it takes the ordinary unmasked fallback.

@@ -67,6 +67,46 @@ public final class GunPackSync {
         }
     }
 
+    /**
+     * 【补基线缺口】{@code GunPackSyncCodec} 依赖的「先算、再写」有界输出流：
+     * {@link #remaining()} 必须在真正写入前就能被调用，写入超过上限直接抛 {@link IOException}，
+     * 避免先按最大上限分配 buffer 再被拒。
+     */
+    public static final class BoundedOutputStream extends java.io.FilterOutputStream {
+        private final long limit;
+        private long written;
+
+        public BoundedOutputStream(java.io.OutputStream out, long limit) {
+            super(out);
+            if (limit < 0) throw new IllegalArgumentException("negative limit: " + limit);
+            this.limit = limit;
+        }
+
+        /** 还能写多少字节（可能为 0）。 */
+        public long remaining() {
+            return Math.max(0L, limit - written);
+        }
+
+        @Override
+        public void write(int b) throws IOException {
+            check(1);
+            out.write(b);
+            written++;
+        }
+
+        @Override
+        public void write(byte[] b, int off, int len) throws IOException {
+            check(len);
+            out.write(b, off, len);
+            written += len;
+        }
+
+        private void check(int len) throws IOException {
+            if (len < 0) throw new IOException("negative write length");
+            if (len > remaining()) throw new IOException("Gun-pack snapshot exceeds " + limit + " bytes");
+        }
+    }
+
     /** 同时只接收一个同步快照；连接切换时需要清理。 */
     public static final class Receiver {
         private UUID transferId;

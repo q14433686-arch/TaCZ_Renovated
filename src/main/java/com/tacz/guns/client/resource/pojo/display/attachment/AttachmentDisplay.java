@@ -126,6 +126,14 @@ public class AttachmentDisplay implements IDisplay {
         return isSight;
     }
 
+    /** 【26.3】枪口闪光沿枪管方向的前移量（基岩单位），缺省或非法值为 0。 */
+    @SerializedName("muzzle_flash_offset")
+    private float muzzleFlashOffset;
+
+    public float getMuzzleFlashOffset() {
+        return Float.isFinite(muzzleFlashOffset) && muzzleFlashOffset >= 0 ? muzzleFlashOffset : 0;
+    }
+
     public float getFov() {
         return fov;
     }

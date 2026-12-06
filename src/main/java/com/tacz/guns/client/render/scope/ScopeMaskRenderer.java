@@ -18,6 +18,7 @@ import com.tacz.guns.api.DefaultAssets;
 import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.attachment.AttachmentType;
+import com.tacz.guns.client.resource.pojo.display.attachment.ScopeLensConfig;
 import com.tacz.guns.client.model.bedrock.BedrockCube;
 import com.tacz.guns.client.model.bedrock.BedrockCubeBox;
 import com.tacz.guns.compat.iris.IrisCompat;
@@ -28,6 +29,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 
@@ -294,7 +296,26 @@ public final class ScopeMaskRenderer {
      *
      * <p>刻意<b>不</b>放在手部 pass 里：Iris 一帧有两次手部 pass，放那儿会被第二次抹掉。
      */
+    static @Nullable ScopeLensConfig lensThisFrame, lensLastFrame;
+
+    /** 【26.3 / 姊妹 26.2 同步】本帧算出的目镜屏幕包围盒（NDC 空间）。 */
+    private static final float[] MASK_BOUNDS_NDC = new float[4];
+    private static boolean maskBoundsValid = false;
+
+    /** 本帧是否算出了可用的目镜包围盒。 */
+    public static boolean hasMaskBounds() {
+        return maskBoundsValid;
+    }
+
+    /** @return {@code {minX, minY, maxX, maxY}}，NDC 空间；仅在 {@link #hasMaskBounds()} 为真时有效 */
+    public static float[] maskBoundsNdc() {
+        return MASK_BOUNDS_NDC;
+    }
+
     public static void beginFrame() {
+        lensLastFrame = lensThisFrame;
+        lensThisFrame = null;
+        maskBoundsValid = false;
         maskDrawnLastFrame = maskDrawnThisFrame;
         maskDrawnThisFrame = false;
         viewmodelClipMaskThisFrame = false;
