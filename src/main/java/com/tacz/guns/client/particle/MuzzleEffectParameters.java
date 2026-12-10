@@ -47,6 +47,13 @@ public record MuzzleEffectParameters(
         return Float.isFinite(flashScale) && flashScale > 0;
     }
 
+    /** Raise only packed block light for the short hand-render flash; preserve sky and brighter ambient light. */
+    public static int raisePackedBlockLight(int packedLight, int requested) {
+        int block = (packedLight >>> 4) & 15;
+        int raised = Math.max(block, Math.min(Math.clamp(requested, 0, 15), Math.min(12, block + 10)));
+        return (packedLight & ~0xf0) | (raised << 4);
+    }
+
     void bindFlash(ParticleMolangEnvironment env) {
         env.setVariable("muzzle_scale", flashScale);
         env.setVariable("muzzle_speed", smokeSpeed);

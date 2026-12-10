@@ -69,6 +69,20 @@ public final class MuzzleParticleDispatcher {
         SHOTS.put(event.getShooter().getId(), new Shot(gun.getGunId(stack), gun.getGunDisplayId(stack), parameters));
     }
 
+    /** Keep the first-person gun/model bright for the short authored flash interval. */
+    public static int firstPersonPackedLight(ItemStack stack, int packedLight, int owner) {
+        prune(ClientGunTime.nowMillis());
+        Shot shot = SHOTS.get(owner);
+        long now = ClientGunTime.nowMillis();
+        if (shot == null || now < shot.born || now - shot.born > 50
+                || !shot.parameters.hasFlash() || shot.parameters.firstFlash() == null
+                || RenderConfig.DEBUG_DISABLE_MUZZLE_FLASH.get()) return packedLight;
+        IGun gun = IGun.getIGunOrNull(stack);
+        if (gun == null || !shot.gunId.equals(gun.getGunId(stack))
+                || !shot.displayId.equals(gun.getGunDisplayId(stack))) return packedLight;
+        return MuzzleEffectParameters.raisePackedBlockLight(packedLight, shot.parameters.flashLight());
+    }
+
     /** Called from the model's muzzle-locator extraction. Returns true when renew owns the locator. */
     public static boolean extract(ItemStack stack, IFunctionalSubmitter.ExtractionContext context, int owner) {
         prune(ClientGunTime.nowMillis());

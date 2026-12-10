@@ -45,6 +45,15 @@ class MuzzleDefinitionContractTest {
     }
 
     @Test
+    void flashLightRaisesOnlyTheBlockColumnWithoutDarkeningBrightScenes() {
+        int sky = 6 << 20;
+        assertEquals(sky | (10 << 4), MuzzleEffectParameters.raisePackedBlockLight(sky, 15));
+        assertEquals(sky | (12 << 4), MuzzleEffectParameters.raisePackedBlockLight(sky | (5 << 4), 15));
+        assertEquals(sky | (14 << 4), MuzzleEffectParameters.raisePackedBlockLight(sky | (14 << 4), 3));
+        assertEquals(sky | (3 << 4), MuzzleEffectParameters.raisePackedBlockLight(sky, 3));
+    }
+
+    @Test
     void attachmentModifiersReachActualEmitterBindingsAndGateOnlyTheirOwnEffects() {
         var tuned = shot("""
                 {"flash_hider":0,"smoke_hider":0.4,"smoke_count_scale":8,"smoke_speed_scale":2.5,
