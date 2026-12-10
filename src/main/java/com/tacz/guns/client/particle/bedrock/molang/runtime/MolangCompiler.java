@@ -41,6 +41,7 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 
 import java.lang.reflect.*;
+import java.lang.invoke.MethodHandles;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -274,9 +275,15 @@ public final class MolangCompiler {
             postCompile.accept(bytecode);
         }
 
-        // Load the class
-        final MolangClassLoader loader = new MolangClassLoader(classLoader);
-        final Class<?> compiledClass = loader.define(scriptClassName.replace('/', '.'), bytecode);
+        // Define the implementation in the compiler's own runtime package. Hidden classes
+        // avoid package/module splits caused by a separate child loader, and are reclaimable
+        // once the compiled function is no longer referenced.
+        final Class<?> compiledClass;
+        try {
+            compiledClass = MethodHandles.lookup().defineHiddenClass(bytecode, true).lookupClass();
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException("Couldn't define generated Molang class " + scriptClassName, e);
+        }
 
         // Find the constructor with the requirements
         final Class<?>[] constructorParameterTypes = new Class[requirements.size()];
@@ -321,16 +328,4 @@ public final class MolangCompiler {
         return methods;
     }
 
-    /**
-     * Custom ClassLoader for loading generated Molang classes.
-     */
-    private static final class MolangClassLoader extends ClassLoader {
-        MolangClassLoader(ClassLoader parent) {
-            super(parent);
-        }
-
-        Class<?> define(String name, byte[] bytes) {
-            return defineClass(name, bytes, 0, bytes.length);
-        }
-    }
 }
