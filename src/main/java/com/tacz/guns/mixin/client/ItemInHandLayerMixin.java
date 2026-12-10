@@ -54,7 +54,7 @@ public class ItemInHandLayerMixin {
 
     @Inject(method = "submitArmWithItem", at = @At(value = "HEAD"), cancellable = true)
     private void submitArmWithItemHead(ArmedEntityRenderState state, ItemStackRenderState itemState, ItemStack itemStack, HumanoidArm arm, PoseStack poseStack, SubmitNodeCollector collector, int packedLight, CallbackInfo ci) {
-        MuzzleFlashRender.setCurrentEntityOwner(state.id);
+        MuzzleFlashRender.setCurrentEntityOwner(state instanceof AvatarRenderState avatarState ? avatarState.id : -1);
         // 上游语义：渲染本地玩家时，开启自机抛壳/枪口火焰判定。
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null && state instanceof AvatarRenderState avatarState && avatarState.id == minecraft.player.getId()) {
