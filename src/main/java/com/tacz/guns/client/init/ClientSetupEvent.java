@@ -133,6 +133,7 @@ public class ClientSetupEvent {
     public static void onRegisterRenderPipelines(RegisterRenderPipelinesEvent event) {
         ScopeMaskRenderer.registerPipeline(event);
         ScopeBodyRenderTypes.registerPipelines(event);
+        com.tacz.guns.client.particle.bedrock.particle.world.SnowstormMaterials.registerPipelines(event);
         // 镜内文字的裁剪管线（本仓所有自定义管线一律在此登记）。
         ScopeTextRenderTypes.registerPipeline(event);
         // 镜内画中画的合成管线。注册失败只让 PIP 自我停用，不影响进游戏。
