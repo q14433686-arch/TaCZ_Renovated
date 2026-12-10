@@ -59,9 +59,11 @@ public final class WorldEmitterManager {
             PoseStack pose=new PoseStack();pose.last().pose().set(root.last().pose());pose.last().normal().set(root.last().normal());
             while(!chain.isEmpty())chain.pop().translateAndRotateAndScale(pose);
             if(a.locatorOffsetZ!=0)pose.translate(0,0,a.locatorOffsetZ);
-            Matrix4f world=first?com.tacz.guns.client.renderer.item.GunItemRendererWrapper.muzzleWorldPose(pose.last().pose())
-                :new Matrix4f(pose.last().pose()).translateLocal((float)Minecraft.getInstance().gameRenderer.mainCamera().position().x,
-                    (float)Minecraft.getInstance().gameRenderer.mainCamera().position().y,(float)Minecraft.getInstance().gameRenderer.mainCamera().position().z);
+            var camera = Minecraft.getInstance().gameRenderer.mainCamera();
+            Matrix4f world = first
+                    ? com.tacz.guns.client.renderer.item.GunItemRendererWrapper.muzzleWorldPose(pose.last().pose())
+                    : new Matrix4f().translation((float) camera.position().x, (float) camera.position().y, (float) camera.position().z)
+                    .rotate(camera.rotation()).mul(pose.last().pose());
             a.emitter.setEmitterTransform(first?new Matrix4f(pose.last().pose()):world,world);
             if(first)submitEmitter(collector,a,Vec3.ZERO,true,light);
         }
@@ -72,7 +74,7 @@ public final class WorldEmitterManager {
     public int particleCount(){return active.stream().mapToInt(e->e.emitter.getParticleCount()).sum();}
     public long spawned(){return spawned;}
     public long rendered(){return rendered;}
-    public void clear(){SnowstormMaterials.clearTextures();active.clear();pending.clear();eventBudget=0;level=null;com.tacz.guns.client.particle.RemoteAnimationParticles.clear();}
+    public void clear(){SnowstormMaterials.clearTextures();active.clear();pending.clear();eventBudget=0;level=null;}
     public void register(){
         if(registered)return;registered=true;
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
@@ -146,7 +148,7 @@ public final class WorldEmitterManager {
     }
     private void submitEmitter(SubmitNodeCollector collector,Active a,Vec3 camera,boolean hand,int inheritedLight){
             var emitter=a.emitter;var definition=emitter.getDefinition();var desc=definition.getDescription();
-            boolean clipped=a.first && com.tacz.guns.client.render.scope.ScopeParticleClipping.ready(hand);
+            boolean clipped=a.first && com.tacz.guns.client.render.scope.ScopeBodyRenderTypes.maskReadyForViewmodel(hand);
             RenderType type=SnowstormMaterials.type(desc,clipped,hand);
             // Rotate the actual camera's world Y into view space; includes pitch and roll in all passes.
             var viewRotation = new Matrix4f().rotation(new org.joml.Quaternionf(Minecraft.getInstance().gameRenderer.mainCamera().rotation()).conjugate());

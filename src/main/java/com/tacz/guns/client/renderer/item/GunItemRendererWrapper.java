@@ -66,6 +66,21 @@ public class GunItemRendererWrapper extends AnimateGeoItemRenderer<BedrockGunMod
      */
     private static final Matrix4f handBasePose = new Matrix4f();
 
+    /** Converts an extracted first-person locator into a detached world-space emitter pose. */
+    public static Matrix4f muzzleWorldPose(Matrix4f locator) {
+        var mc = Minecraft.getInstance();
+        var camera = mc.gameRenderer.mainCamera();
+        Matrix4f local = new Matrix4f(handBasePose).invert().mul(locator);
+        double ratio = Math.tan(Math.toRadians(CameraSetupEvent.ITEM_MODEL_FOV_DYNAMICS.get()) / 2)
+                / Math.tan(Math.toRadians(CameraSetupEvent.WORLD_FOV_DYNAMICS.get()) / 2);
+        if (Double.isFinite(ratio) && ratio > 0) {
+            local.m32((float) (local.m32() * ratio));
+        }
+        var position = camera.position();
+        return new Matrix4f().translation((float) position.x, (float) position.y, (float) position.z)
+                .rotate(camera.rotation()).mul(local);
+    }
+
     /**
      * 当前手部 pass 中真正需要在最终 model-view 阶段抵消的相机基座旋转。
      * vanilla 为 Camera 的 view-to-world 旋转；Iris 接管的 hand pass 不预乘该基座，故为单位阵。
