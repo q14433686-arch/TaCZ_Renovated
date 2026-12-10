@@ -143,14 +143,16 @@ public class TaczPolyMeshGunModel extends BedrockGunModel {
             return;
         }
 
-        boolean gpu = PolyMeshGpuRenderer.shouldSubmitGpu() && ensureBaked(texture, light);
+        // Opaque VBOs bypass the collector. Only the ghost takes the tinted CPU snapshot path.
+        boolean preview = collector instanceof com.tacz.guns.client.renderer.block.RackPreviewCollector;
+        boolean gpu = !preview && PolyMeshGpuRenderer.shouldSubmitGpu() && ensureBaked(texture, light);
         // 世界语境（第三人称/掉落物/展示框/展示台）的 GPU 路径。两级闸门：
         // ① isWorldGpuContext —— 按 transformType 排除 GUI 系语境。热栏图标
         //    以 GUI 语境在 HUD 提取（没有 Screen！ScreenRenderTracker 拦不住），
         //    带着 GUI 投影的 pose 落进世界表就是关 PR #33 的「枪画进世界」；
         // ② shouldSubmitGpuWorld —— Screen 提取窗口/镜内/阴影/手部（提交侧防泄漏）。
         Map<String, PolyMeshGpuRenderer.BakedBone> worldBaked = null;
-        if (!gpu && isWorldGpuContext(transformType) && PolyMeshGpuRenderer.shouldSubmitGpuWorld()) {
+        if (!gpu && !preview && isWorldGpuContext(transformType) && PolyMeshGpuRenderer.shouldSubmitGpuWorld()) {
             worldBaked = ensureWorldBaked(light);
         }
 
@@ -263,18 +265,17 @@ public class TaczPolyMeshGunModel extends BedrockGunModel {
      * 这个 transformType 是不是「世界 GPU 表」可以收的语境。
      *
      * <ul>
-     *   <li>{@code GUI} / {@code GUI_LEFTHAND} / {@code GUI_RIGHTHAND} / {@code FIXED_GUI}*
-     *       一律不收 —— 热栏/背包图标在 HUD 提取阶段跑，<b>没有 Screen</b>，
-     *       {@code ScreenRenderTracker} 拦不住它，只能按语境挡；它们的 pose 是
-     *       正交投影，进世界表必画错；</li>
-     *   <li>{@code FIRST_PERSON} 系列永远轮不到这里（手部 pass 的 submit 由
-     *       {@code shouldSubmitGpuWorld} 的 inHandPass 闸门拒收），显式排除是防「第三人称
-     *       视角下手里那把枪」被两个语境各登记一次；</li>
-     *   <li>{@code FIXED} / {@code HEAD} 是双面语境（世界展示框/雕像 vs 枪匠桌 GUI 预览）：
-     *       Screen 内的预览由 {@code ScreenRenderTracker} 拦截，延迟的枪匠桌 PIP
-     *       则由 {@code com.tacz.guns.util.RenderDistance.isGuiRender()} 的精确绘制作用域拦截。
-     *       打开菜单期间的世界物品不受 GUI 作用域影响（1.2 之前这里是 500ms 时间戳窗口，
-     *       一开菜单整场景的高模枪都会跌回 collector）。</li>
+     *   <li>{@code GUI} 一律不收 —— 热栏/背包图标在 HUD 提取阶段跑，
+     *       <b>没有 Screen</b>，{@code ScreenRenderTracker} 拦不住它，
+     *       只能按语境挡；GUI 的 pose 是正交投影，进世界表必画错；</li>
+     *   <li>{@code FIXED}/{@code HEAD} 是双面语境（世界展示框/雕像 vs 枪匠桌
+     *       GUI 预览）：Screen 内的预览已被 {@code ScreenRenderTracker} 拦，
+     *       这里再按 {@code RenderDistance.isGuiRender()} 补一道 —— 它是精确作用域
+     *       （Screen 的 extract 窗口内，或枪匠桌预览 PIP 绘制期间；不再是旧的 100ms
+     *       时间戳窗口，见上游 1.2.0 的 ScreenItemVboContext 语义），所以枪匠桌开着时
+     *       世界里的展示框/雕像仍走世界 GPU 表；</li>
+     *   <li>第一人称语境永远轮不到这里 —— 手部 pass 里
+     *       {@code shouldSubmitGpuWorld} 的 isInHandPass 闸门直接拒收。</li>
      * </ul>
      */
     private static boolean isWorldGpuContext(ItemDisplayContext transformType) {
@@ -291,7 +292,7 @@ public class TaczPolyMeshGunModel extends BedrockGunModel {
         if (transformType == ItemDisplayContext.GUI
                 || transformType == ItemDisplayContext.FIXED
                 || transformType == ItemDisplayContext.HEAD) {
-            // FIXED/HEAD 是双面语境：既出现在枪匠桌 GUI 预览（100ms 时间戳内），
+            // FIXED/HEAD 是双面语境：既出现在枪匠桌 GUI 预览（精确作用域内），
             // 也出现在世界里的展示台雕像/物品展示框/背枪。只有世界侧允许按
             // 相机距离豁免——展示台上的高模枪正是走 FIXED 被 GUI 预算拦掉的。
             if (transformType != ItemDisplayContext.GUI
@@ -378,15 +379,11 @@ public class TaczPolyMeshGunModel extends BedrockGunModel {
             if (polyMeshModel.isTranslucentBone(boneName)) {
                 continue;
             }
-            // 发光骨骼恒满亮（block=15, sky=15）。
-            //
-            // 【有意不同步】姊妹侧这里调 IlluminatedLights.resolve(lightKey)：
-            // 她的 IlluminatedRealSky 开关让光影下 sky 列走环境真值（默认 false）。
-            // 本仓不搬那个旋钮 —— 默认关、无默认行为差异，且她的 A/B 把
-            // 「发光件继承日月亮度」症状追到了别的根因、开关没起效。
-            // 因此这里保持上游 TML 的硬编码满亮。等真有人复现「开了就好」再议。
+            // 光影下发光骨骼 sky 列走环境真值（IlluminatedRealSky，两层同一开关）。
+            // resolve 依赖 lightKey 的 sky 列 —— 烘焙缓存本就按 lightKey 分档，
+            // 每档各烘各的，缓存正确性不受影响。
             int boneLight = polyMeshModel.isIlluminatedBone(boneName)
-                    ? PolyMeshGpuRenderer.FULL_BRIGHT : lightKey;
+                    ? com.tacz.guns.util.IlluminatedLights.resolve(lightKey) : lightKey;
             PolyMeshGpuRenderer.BakedBone baked = PolyMeshGpuRenderer.bakeBone(entry.getValue(), boneLight);
             if (baked == null) {
                 allOk = false;
@@ -456,15 +453,11 @@ public class TaczPolyMeshGunModel extends BedrockGunModel {
             if (polyMeshModel.isTranslucentBone(boneName)) {
                 continue;
             }
-            // 发光骨骼恒满亮（block=15, sky=15）。
-            //
-            // 【有意不同步】姊妹侧这里调 IlluminatedLights.resolve(lightKey)：
-            // 她的 IlluminatedRealSky 开关让光影下 sky 列走环境真值（默认 false）。
-            // 本仓不搬那个旋钮 —— 默认关、无默认行为差异，且她的 A/B 把
-            // 「发光件继承日月亮度」症状追到了别的根因、开关没起效。
-            // 因此这里保持上游 TML 的硬编码满亮。等真有人复现「开了就好」再议。
+            // 光影下发光骨骼 sky 列走环境真值（IlluminatedRealSky，两层同一开关）。
+            // resolve 依赖 lightKey 的 sky 列 —— 烘焙缓存本就按 lightKey 分档，
+            // 每档各烘各的，缓存正确性不受影响。
             int boneLight = polyMeshModel.isIlluminatedBone(boneName)
-                    ? PolyMeshGpuRenderer.FULL_BRIGHT : lightKey;
+                    ? com.tacz.guns.util.IlluminatedLights.resolve(lightKey) : lightKey;
             PolyMeshGpuRenderer.BakedBone baked = PolyMeshGpuRenderer.bakeBone(entry.getValue(), boneLight);
             if (baked == null) {
                 allOk = false;
@@ -503,6 +496,14 @@ public class TaczPolyMeshGunModel extends BedrockGunModel {
             }
         }
         worldBakedByLight.clear();
+    }
+
+    /** Called on the render thread when this display is retired; submitted draws may still reference its buffers. */
+    public void retire() {
+        releaseWorldBaked();
+        bakedBones.values().forEach(PolyMeshGpuRenderer::releaseDeferred);
+        bakedBones.clear();
+        gpuBaked = false;
     }
 
     private void releaseBaked() {

@@ -78,6 +78,18 @@ public class NetworkHandler {
 
         registrar.playToServer(ClientMessageLaserColor.TYPE, ClientMessageLaserColor.STREAM_CODEC, ClientMessageLaserColor::handle);
 
+        // 1.2.0 新增：弹药库、动画粒子、弹丸命中、枪包警告、枪械动作通知。
+        // 弹药库与动画粒子为可选通道（旧端不发送/不接收，行为降级为无此功能）。
+        registrar.optional().playToServer(ClientMessageAmmoStorageClick.TYPE, ClientMessageAmmoStorageClick.STREAM_CODEC, ClientMessageAmmoStorageClick::handle);
+        registrar.optional().playToServer(ClientMessageAmmoStorageInteract.TYPE, ClientMessageAmmoStorageInteract.STREAM_CODEC, ClientMessageAmmoStorageInteract::handle);
+        registrar.optional().playToClient(ServerMessageAmmoStorageContents.TYPE, ServerMessageAmmoStorageContents.STREAM_CODEC, ServerMessageAmmoStorageContents::handle);
+        registrar.optional().playToServer(AnimationParticleMessages.Request.TYPE, AnimationParticleMessages.Request.CODEC, AnimationParticleMessages.Request::handle);
+        registrar.optional().playToClient(AnimationParticleMessages.Delivery.TYPE, AnimationParticleMessages.Delivery.CODEC, AnimationParticleMessages.Delivery::handle);
+        registrar.optional().playToClient(ServerMessageBulletHitBlock.TYPE, ServerMessageBulletHitBlock.STREAM_CODEC, ServerMessageBulletHitBlock::handle);
+        registrar.optional().playToClient(ServerMessageBulletHitBlock.Incendiary.TYPE, ServerMessageBulletHitBlock.Incendiary.CODEC, (msg, ctx) -> ServerMessageBulletHitBlock.handle(msg.hit(), ctx, true));
+        registrar.optional().playToClient(ServerMessagePackWarnings.TYPE, ServerMessagePackWarnings.CODEC, ServerMessagePackWarnings::handle);
+        registrar.optional().playToClient(ServerMessageGunActionPost.TYPE, ServerMessageGunActionPost.CODEC, ServerMessageGunActionPost::handle);
+
         final PayloadRegistrar handshakeRegistrar = event.registrar(VERSION).executesOn(HandlerThread.NETWORK);
         handshakeRegistrar.configurationToServer(Acknowledge.TYPE, Acknowledge.STREAM_CODEC, Acknowledge::handle);
         handshakeRegistrar.configurationToClient(ServerMessageSyncedEntityDataMapping.TYPE, ServerMessageSyncedEntityDataMapping.STREAM_CODEC, ServerMessageSyncedEntityDataMapping::handle);

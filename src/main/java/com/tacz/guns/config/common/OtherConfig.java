@@ -3,6 +3,7 @@ package com.tacz.guns.config.common;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 public class OtherConfig {
+    public static ModConfigSpec.BooleanValue HIDE_GUN_PACK_COMPATIBILITY_WARNING;
     public static ModConfigSpec.BooleanValue DEFAULT_PACK_DEBUG;
     public static ModConfigSpec.IntValue TARGET_SOUND_DISTANCE;
     public static ModConfigSpec.DoubleValue SERVER_HITBOX_OFFSET;
@@ -11,6 +12,10 @@ public class OtherConfig {
 
     public static void init(ModConfigSpec.Builder builder) {
         builder.push("other");
+        // 1.2.0：旧版本枪包需要转换提示的本地隐藏开关（客户端独占）。
+        HIDE_GUN_PACK_COMPATIBILITY_WARNING = builder
+                .comment("Hide warnings about gun packs that may need conversion for this Minecraft version.")
+                .define("HideGunPackCompatibilityWarning", false);
 
         builder.comment("Deprecated: now move to .minecraft/tacz/tacz-pre.toml or <your version>/tacz/tacz-pre.toml");
         builder.comment("When enabled, the reload command will not overwrite the default model file under config");

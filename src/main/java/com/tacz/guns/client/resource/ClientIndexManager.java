@@ -41,7 +41,16 @@ public class ClientIndexManager {
     public static final Map<Identifier, ClientAttachmentVariantIndex> ATTACHMENT_VARIANT_INDEX = Maps.newHashMap();
     public static final Map<Identifier, ClientSlotAdapterIndex> SLOT_ADAPTER_INDEX = Maps.newHashMap();
 
+    /**
+     * 资产代次令牌：异步烘焙线程只认这个计数器，绝不直接读渲染线程的 HashMap，
+     * 因此重载后迟到的旧任务无法被选中。
+     */
+    private static volatile long revision;
+    static long revision() { return revision; }
+
     public static void clear() {
+        GUN_DISPLAY.values().forEach(GunDisplayInstance::retireModels);
+        ++revision;
         GUN_DISPLAY.clear();
         GUN_INDEX.clear();
         AMMO_INDEX.clear();

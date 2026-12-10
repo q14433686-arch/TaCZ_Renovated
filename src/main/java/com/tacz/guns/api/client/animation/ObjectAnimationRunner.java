@@ -60,6 +60,37 @@ public class ObjectAnimationRunner {
      * 用于动画过渡，储存的是过渡起点动画需要恢复到原位的channel
      */
     protected ArrayList<ObjectAnimationChannel> recoverChannels;
+
+    /**
+     * 本 runner 本帧新触发的粒子事件（动画里的 particle_effects 关键帧）。
+     *
+     * <p>收集与消费分离：runner 只管在推进时把跨过的事件攒起来，
+     * 由 {@code AnimationController#consumeParticleEvents()} 每帧一次性取走，
+     * 这样「远程 owner 的共享 runner」不会被本地消费掉（见该方法的注释）。</p>
+     */
+    private final List<AnimationParticleEvent> pendingParticles = new ArrayList<>();
+    private boolean firstParticleUpdate = true;
+
+    public List<AnimationParticleEvent> consumeParticleEvents() {
+        var result = List.copyOf(pendingParticles);
+        pendingParticles.clear();
+        return result;
+    }
+
+    /**
+     * 本帧跨过了哪些粒子关键帧。
+     *
+     * @param elapsed 距上次推进的时间（纳秒）
+     */
+    private void collectParticles(long elapsed) {
+        var channel = animation.getParticleChannel();
+        if (channel != null && running && !isTransitioning && ClientGunTime.shouldTick()
+                && Minecraft.getInstance().player != null) {
+            channel.collect(progressNs / 1e9, elapsed / 1e9, animation.getMaxEndTimeS(),
+                    animation.playType == ObjectAnimation.PlayType.LOOP, firstParticleUpdate, pendingParticles);
+            firstParticleUpdate = false;
+        }
+    }
     private boolean running = false;
     private boolean pausing = false;
     private long lastUpdateNs;
@@ -109,11 +140,15 @@ public class ObjectAnimationRunner {
     }
 
     public void stop() {
+        pendingParticles.clear();
+        firstParticleUpdate = progressNs == 0;
         progressNs = (long) (animation.getMaxEndTimeS() * 1e9) + 2;
         running = false;
     }
 
     public void reset() {
+        pendingParticles.clear();
+        firstParticleUpdate = true;
         progressNs = 0;
     }
 
@@ -286,6 +321,7 @@ public class ObjectAnimationRunner {
     public void update(boolean blend) {
         long fromTimeNs = progressNs;
         long alphaProgress = elapsedSinceLastUpdate();
+        collectParticles(alphaProgress);
         boolean ticking = ClientGunTime.shouldTick();
         if (ticking) {
             updateProgress(alphaProgress);
@@ -316,6 +352,7 @@ public class ObjectAnimationRunner {
         if (!ClientGunTime.shouldTick()) {
             return;
         }
+        collectParticles(elapsed);
         updateProgress(elapsed);
         // Third-person/off-screen updates may use only the sound path for a long
         // time. They must still complete the transition so the controller can

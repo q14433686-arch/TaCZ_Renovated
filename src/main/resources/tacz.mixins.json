@@ -14,8 +14,8 @@
   "client": [
     "client.AbstractButtonMixin",
     "client.CameraMixin",
-    "client.GameRendererMixin",
     "client.FeatureRenderDispatcherMixin",
+    "client.GameRendererMixin",
     "client.ItemInHandLayerMixin",
     "client.ItemInHandRendererMixin",
     "client.LanguageMixin",
@@ -24,6 +24,7 @@
     "client.LevelRendererWorldPassMixin",
     "client.LocalPlayerMixin",
     "client.MinecraftGunSessionMixin",
+    "client.MinecraftInteractKeyMixin",
     "client.MinecraftUseRestartMixin",
     "client.MouseHandlerMixin",
     "client.PlayerModelMixin",

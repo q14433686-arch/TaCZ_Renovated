@@ -4,6 +4,7 @@ import com.mojang.blaze3d.pipeline.BindGroupLayout;
 import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.DepthStencilState;
+import com.mojang.blaze3d.platform.CompareOp;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.compat.iris.IrisCompat;
@@ -241,6 +242,54 @@ public final class ScopeBodyRenderTypes {
                     .build();
 
     /**
+     * 【后置分划覆盖率重采样】{@code RETICLE_COVERAGE} 版最终分划管线。
+     *
+     * <p>点采样会整个漏掉透明图集里被大幅缩小的笔划 —— 分划于是「一段有一段没有」。
+     * 这里改按像素积分预乘颜色与覆盖率，并把积分限制在<b>作者画的那一面</b>之内，
+     * 相邻 UV 岛不会被双线性渗色拉进来（每面覆盖坐标由 {@code scope_body.vsh}
+     * 从 UV1 高位解包得到）。</p>
+     */
+    private static RenderPipeline finalReticlePipeline(boolean emissive) {
+        var b = RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
+                .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "pipeline/scope_reticle_final_" + emissive))
+                .withVertexShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_body"))
+                .withFragmentShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_ring_final"))
+                .withShaderDefine("RETICLE_COVERAGE").withShaderDefine("SCOPE_MASK")
+                .withBindGroupLayout(BindGroupLayouts.SAMPLER1).withBindGroupLayout(MASK_SAMPLER_LAYOUT)
+                .withCull(false)
+                .withDepthStencilState(new DepthStencilState(
+                        com.mojang.blaze3d.platform.CompareOp.ALWAYS_PASS, false))
+                .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT));
+        if (emissive) {
+            b = b.withShaderDefine("EMISSIVE").withShaderDefine("NO_CARDINAL_LIGHTING");
+        } else {
+            b = b.withShaderDefine("PER_FACE_LIGHTING");
+        }
+        return b.build();
+    }
+
+    private static final RenderPipeline FINAL_RETICLE = finalReticlePipeline(false);
+    private static final RenderPipeline FINAL_RETICLE_EMISSIVE = finalReticlePipeline(true);
+    private static final Map<String, RenderType> FINAL_RETICLES = new HashMap<>();
+
+    static boolean usesReticleCoverage(RenderType type) {
+        return type.pipeline() == FINAL_RETICLE || type.pipeline() == FINAL_RETICLE_EMISSIVE;
+    }
+
+    /**
+     * 最终覆盖层里的分划：无雾、无掩码 discard 以外的任何裁切，覆盖率自采样。
+     *
+     * <p>刻意<b>不</b>注册给 Iris HAND 程序（与 {@link #RING_FINAL_PIPELINE} 同理）。</p>
+     */
+    public static RenderType finalReticle(Identifier texture, boolean emissive) {
+        return FINAL_RETICLES.computeIfAbsent(texture + ":" + emissive, key -> RenderType.create("tacz_final_reticle",
+                RenderSetup.builder(emissive ? FINAL_RETICLE_EMISSIVE : FINAL_RETICLE)
+                        .withTexture("Sampler0", texture)
+                        .withTexture(MASK_SAMPLER, ScopeMaskTextureHandle.ID)
+                        .useLightmap().useOverlay().createRenderSetup()));
+    }
+
+    /**
      * 第一人称视模（枪身/非瞄具配件）的「镜内 discard」总入口。
      *
      * <h2>它补的是哪个洞（目镜内未裁切枪体、配件 一案）</h2>
@@ -307,7 +356,7 @@ public final class ScopeBodyRenderTypes {
     private static final Map<Identifier, RenderType> EMISSIVE_CACHE = new HashMap<>();
     private static final Map<Identifier, RenderType> FLASH_TRANSLUCENT_CACHE = new HashMap<>();
     private static final Map<Identifier, RenderType> ARM_CACHE = new HashMap<>();
-    private static final Map<Identifier, RenderType> FLASH_SWIRL_CACHE = new HashMap<>();
+    private static final Map<SwirlKey, RenderType> FLASH_SWIRL_CACHE = new HashMap<>();
     private static final Map<Identifier, RenderType> RING_FINAL_CACHE = new HashMap<>();
 
     private ScopeBodyRenderTypes() {
@@ -329,6 +378,16 @@ public final class ScopeBodyRenderTypes {
      *
      * <p>等价于上游 {@code scope_body: stencilFunc(GL_EQUAL, 0)}。
      */
+    /**
+     * 该 RenderType 是否正是这条贴图的「镜身裁剪版」。
+     *
+     * <p>供 {@code IlluminatedMaterials} 等需要知道「当前绘制是否已在镜内 discard」
+     * 的调用方判定 —— 缓存命中即同一实例，等价性成立。</p>
+     */
+    public static boolean isClippedBody(RenderType type, Identifier texture) {
+        return BODY_CACHE.get(texture) == type;
+    }
+
     public static RenderType clipped(Identifier texture) {
         ensureIrisCompatibility();
         return BODY_CACHE.computeIfAbsent(texture,
@@ -434,17 +493,33 @@ public final class ScopeBodyRenderTypes {
      * <p>调用方须先过 {@link #maskReadyForViewmodel}。 </p>
      */
     public static RenderType flashSwirlClipped(Identifier texture) {
+        // 原生枪焰用固定零 UV 偏移；SBM 2.6.3 的 energy_swirl 才传 (1,1)。
+        // 二者共用管线但不共用错误的纹理矩阵 —— 这不是一个随时间滚动的参数。
+        return swirlClipped(texture, 0.0F);
+    }
+
+    /**
+     * 裁剪版 energy swirl，UV 偏移由调用方指定。
+     *
+     * <p>原生枪焰走 {@code offset = 0}，SBM 的 {@code energy_swirl} 走 {@code (1,1)}。
+     * 缓存键必须带上偏移，否则两种消费方会互相串味。</p>
+     */
+    public static RenderType swirlClipped(Identifier texture, float offset) {
         ensureIrisCompatibility();
-        return FLASH_SWIRL_CACHE.computeIfAbsent(texture,
-                tex -> RenderType.create("tacz_scope_flash_swirl_clipped",
+        return FLASH_SWIRL_CACHE.computeIfAbsent(new SwirlKey(texture, offset),
+                key -> RenderType.create("tacz_scope_flash_swirl_clipped",
                         RenderSetup.builder(FLASH_SWIRL_CLIPPED_PIPELINE)
-                                .withTexture("Sampler0", tex)
+                                .withTexture("Sampler0", key.texture())
                                 .withTexture(MASK_SAMPLER, ScopeMaskTextureHandle.ID)
-                                .setTextureTransform(new TextureTransform.OffsetTextureTransform(1.0F, 1.0F))
+                                .setTextureTransform(new TextureTransform.OffsetTextureTransform(key.offset(), key.offset()))
                                 .useLightmap()
                                 .useOverlay()
                                 .sortOnUpload()
                                 .createRenderSetup()));
+    }
+
+    /** {@link #swirlClipped} 的缓存键：贴图 + UV 偏移。 */
+    private record SwirlKey(Identifier texture, float offset) {
     }
 
     /**

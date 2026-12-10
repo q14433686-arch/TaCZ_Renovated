@@ -1,6 +1,8 @@
 package com.tacz.guns.client.render.scope;
 
 import com.tacz.guns.client.model.bedrock.BedrockCube;
+import com.tacz.guns.client.resource.pojo.display.attachment.ScopeLensConfig;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
 import java.util.ArrayList;
@@ -68,6 +70,24 @@ public final class ScopeMaskGeometry {
         ENTRIES.add(new Entry(pose, cubes));
     }
 
+    private static final List<Entry> RIMS = new ArrayList<>();
+
+    /**
+     * 目镜框几何（遮光环）单独一批。
+     *
+     * <p>它不参与掩码本体 —— 目镜框是实体件，永远不该被掩码裁掉；
+     * 单独收集是为了让「最终覆盖层」能按同一套模型矩阵重画它。</p>
+     */
+    public static void addRim(Matrix4f pose, List<BedrockCube> cubes) {
+        if (!cubes.isEmpty()) {
+            RIMS.add(new Entry(pose, cubes));
+        }
+    }
+
+    public static List<Entry> rims() {
+        return RIMS;
+    }
+
     public static List<Entry> entries() {
         return ENTRIES;
     }
@@ -85,8 +105,35 @@ public final class ScopeMaskGeometry {
         return viewmodelClipEnabled;
     }
 
+    // 同一次掩码可能包含多份提交。绝不允许把某个瞄具的镜片参数套到另一个目镜上
+    // （覆盖层里只有准星的那一组尤其如此）。
+    private static @Nullable ScopeLensConfig lens;
+
+    /**
+     * 收尾一次目镜提交：只有「本次掩码里唯一的那个目镜」才拥有镜片参数。
+     *
+     * @param firstEntry 本次提交开始前的条目数
+     * @param profile    本次提交的镜片参数（没有则 {@code null}）
+     */
+    public static void finishOcular(int firstEntry, @Nullable ScopeLensConfig profile) {
+        if (firstEntry == ENTRIES.size()) {
+            return;
+        }
+        if (firstEntry == 0) {
+            lens = profile;
+        } else if (profile != lens) {
+            lens = null;
+        }
+    }
+
+    static @Nullable ScopeLensConfig lens() {
+        return lens;
+    }
+
     public static void clear() {
+        lens = null;
         ENTRIES.clear();
+        RIMS.clear();
         viewmodelClipEnabled = false;
     }
 }

@@ -33,6 +33,18 @@ public class CraftingHelper {
         return getItemStack(json, readNBT, false);
     }
 
+    /** 1.2.0：把 ItemStack 编码成数据组件形式的 JSON，供配方结果序列化回写。 */
+    public static JsonElement encodeItemStack(ItemStack stack) {
+        var ops = RegistryOps.create(JsonOps.INSTANCE, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
+        return ItemStack.OPTIONAL_CODEC.encodeStart(ops, stack).getOrThrow();
+    }
+
+    /** 1.2.0：解析 {@code "components"} 段为数据组件补丁。 */
+    public static net.minecraft.core.component.DataComponentPatch parseComponents(JsonObject json) {
+        var ops = RegistryOps.create(JsonOps.INSTANCE, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
+        return net.minecraft.core.component.DataComponentPatch.CODEC.parse(ops, json).getOrThrow();
+    }
+
     public static Item getItem(String itemName, boolean disallowsAirInRecipe) {
         Identifier itemKey = Identifier.parse(itemName);
         if (!BuiltInRegistries.ITEM.containsKey(itemKey))

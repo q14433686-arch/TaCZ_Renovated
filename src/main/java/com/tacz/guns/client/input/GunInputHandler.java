@@ -1,0 +1,94 @@
+package com.tacz.guns.client.input;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
+import com.tacz.guns.api.item.IGun;
+import com.tacz.guns.client.gui.GunRefitScreen;
+import com.tacz.guns.client.gui.ViewTuningScreen;
+import com.tacz.guns.client.gui.overlay.DisplayCaseLockHint;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import java.util.List;
+import static com.tacz.guns.util.InputExtraCheck.isInGame;
+
+/** Both device events carry the native 26.2 physical key; dispatch each edge exactly once. */
+public final class GunInputHandler {
+    public static final KeyMapping UNLOAD_KEY = new KeyMapping("key.tacz.unload.desc", InputConstants.Type.KEYSYM,
+            InputConstants.UNKNOWN.getValue(), TaCZKeyCategory.TACZ);
+    public static final KeyMapping VIEW_TUNING_KEY = new KeyMapping("key.tacz.view_tuning.desc", InputConstants.Type.KEYSYM,
+            InputConstants.UNKNOWN.getValue(), TaCZKeyCategory.TACZ);
+    private record Binding(KeyMapping mapping, Runnable press) {}
+    private static final List<Binding> BINDINGS = List.of(
+            new Binding(AimKey.AIM_KEY, () -> AimKey.onAimControllerPress(true)),
+            new Binding(CrawlKey.CRAWL_KEY, () -> CrawlKey.onCrawlControllerPress(true)),
+            new Binding(ReloadKey.RELOAD_KEY, () -> ReloadKey.onReloadControllerPress(true)),
+            new Binding(InspectKey.INSPECT_KEY, () -> InspectKey.onInspectControllerPress(true)),
+            new Binding(FireSelectKey.FIRE_SELECT_KEY, FireSelectKey::doFireSelectLogic),
+            new Binding(MeleeKey.MELEE_KEY, MeleeKey::doMeleeLogic),
+            new Binding(ZoomKey.ZOOM_KEY, ZoomKey::doZoomLogic),
+            new Binding(InteractKey.INTERACT_KEY, () -> InteractKey.doInteractLogic(false)),
+            new Binding(RefitKey.REFIT_KEY, RefitKey::onRefitPress),
+            new Binding(ConfigKey.OPEN_CONFIG_KEY, ConfigKey::onOpenConfig),
+            new Binding(VIEW_TUNING_KEY, () -> ViewTuningScreen.open(null)));
+
+    /** 26.2：Fabric 的 KeyMappingHelper -> RegisterKeyMappingsEvent（IModBusEvent）。 */
+    public static void registerMappings(RegisterKeyMappingsEvent event) {
+        BINDINGS.forEach(b -> event.register(b.mapping));
+        event.register(UNLOAD_KEY);
+        event.register(ShootKey.SHOOT_KEY);
+    }
+
+    /** 26.2：Fabric 的事件回调 -> NeoForge 游戏总线监听。 */
+    public static void registerEvents() {
+        NeoForge.EVENT_BUS.addListener((InputEvent.Key e) ->
+                dispatch(InputConstants.Type.KEYSYM.getOrCreate(e.getKey()), e.getAction()));
+        NeoForge.EVENT_BUS.addListener((InputEvent.MouseButton.Post e) ->
+                dispatch(InputConstants.Type.MOUSE.getOrCreate(e.getButton()), e.getAction()));
+        NeoForge.EVENT_BUS.addListener((InputEvent.MouseButton.Pre e) -> {
+            if (e.getAction() == org.lwjgl.glfw.GLFW.GLFW_PRESS
+                    && closeRefit(InputConstants.Type.MOUSE.getOrCreate(e.getButton()))) {
+                e.setCanceled(true);
+            }
+        });
+    }
+
+    private static boolean matches(KeyMapping mapping, InputConstants.Key key) {
+        return !mapping.isUnbound() && mapping.matches(key);
+    }
+
+    private static boolean closeRefit(InputConstants.Key key) {
+        var mc = Minecraft.getInstance();
+        if (matches(RefitKey.REFIT_KEY, key) && mc.isWindowActive() && mc.gui.overlay() == null
+                && mc.gui.screen() instanceof GunRefitScreen screen) {
+            screen.onClose();
+            return true;
+        }
+        return false;
+    }
+
+    private static void dispatch(InputConstants.Key key, int action) {
+        if (action == org.lwjgl.glfw.GLFW.GLFW_RELEASE) {
+            if (matches(AimKey.AIM_KEY, key)) AimKey.onAimControllerPress(false);
+            if (matches(CrawlKey.CRAWL_KEY, key)) CrawlKey.releaseIfNotHeld();
+            return;
+        }
+        if (action != org.lwjgl.glfw.GLFW.GLFW_PRESS || closeRefit(key) || !isInGame()) return;
+        var mc = Minecraft.getInstance();
+        if (matches(mc.options.keyUse, key)) DisplayCaseLockHint.onEmptyHandUse(mc);
+        if (matches(UNLOAD_KEY, key) || (matches(ReloadKey.RELOAD_KEY, key)
+                && (InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), InputConstants.KEY_LALT) || InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), InputConstants.KEY_RALT)))) {
+            var player = Minecraft.getInstance().player;
+            if (player != null && !player.isSpectator() && IGun.mainHandHoldGun(player))
+                IClientPlayerGunOperator.fromLocalPlayer(player).unloadAmmo();
+            return; // Do not fall through to reload, even if unloading was rejected.
+        }
+        for (Binding binding : BINDINGS) {
+            if (!isInGame()) break; // An earlier binding may have opened a GUI.
+            if (matches(binding.mapping, key)) binding.press.run();
+        }
+    }
+    private GunInputHandler() {}
+}

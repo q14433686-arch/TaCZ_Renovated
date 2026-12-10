@@ -34,6 +34,11 @@ public final class IrisCompat {
         }
     }
 
+    /** Iris 已装且当前确实有光影包在跑 —— 「光影路径」的唯一总闸。 */
+    public static boolean hasActiveIrisPack() {
+        return ModList.get().isLoaded(CompatRegistry.IRIS) && isUsingRenderPack();
+    }
+
     public static boolean isUsingRenderPack() {
         if (!ModList.get().isLoaded(CompatRegistry.IRIS)) {
             return false;
@@ -99,6 +104,33 @@ public final class IrisCompat {
     /** Assigns a custom mask-aware pipeline to Iris' first-person HAND program. */
     public static boolean assignScopePipelineToHand(RenderPipeline pipeline, String debugName) {
         return assignPipelineToIris(pipeline, "HAND", debugName);
+    }
+
+    /**
+     * 自建 entity 顶点材质（粒子、发光骨骼）的 Iris 归类。
+     *
+     * <p>这些注册<b>刻意不</b>计入「瞄具掩码就绪」的计数，也不重指派任何 vanilla 管线 ——
+     * 它们只是让粒子/发光件在光影下落到正确的 gbuffer program 里。</p>
+     */
+    public static void assignEntityPipeline(RenderPipeline pipeline, boolean hand, boolean emissive) {
+        tryAssignPipeline(pipeline, hand ? "HAND" : emissive ? "EMISSIVE_ENTITIES" : "ENTITIES");
+    }
+
+    /** 自发光颜色在两种视角下都应走光影包的自发光 program；HAND 一般带光照，故不共用。 */
+    public static void assignEmissivePipeline(RenderPipeline pipeline) {
+        tryAssignPipeline(pipeline, "EMISSIVE_ENTITIES");
+    }
+
+    public static void assignRackOutlinePipeline(RenderPipeline pipeline) {
+        tryAssignPipeline(pipeline, "LINES");
+    }
+
+    /** 把管线指派给某个 Iris program；失败只告警一次，绝不抛给调用方。 */
+    private static void tryAssignPipeline(RenderPipeline pipeline, String program) {
+        if (!ModList.get().isLoaded(CompatRegistry.IRIS)) {
+            return;
+        }
+        assignPipelineToIris(pipeline, program, pipeline.getLocation().toString());
     }
 
     /**

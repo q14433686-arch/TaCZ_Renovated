@@ -75,6 +75,7 @@ public class ClientSetupEvent {
     @SubscribeEvent
     public static void onRegisterKeys(RegisterKeyMappingsEvent event) {
         event.registerCategory(TaCZKeyCategory.TACZ);
+        com.tacz.guns.client.input.GunInputHandler.registerMappings(event);
         event.register(InspectKey.INSPECT_KEY);
         event.register(ReloadKey.RELOAD_KEY);
         event.register(ReloadKey.UNLOAD_KEY);
@@ -155,6 +156,13 @@ public class ClientSetupEvent {
 
     public static void onClientSetup() {
         ThirdPersonManager.registerDefault();
+        // 1.2.0 新增：枪口特效提交、显示架描边、本机开火准星反馈。
+        com.tacz.guns.client.particle.NativeMuzzleEffects.register();
+        com.tacz.guns.client.event.DisplayRackHighlight.register();
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+                com.tacz.guns.client.renderer.crosshair.GunCrosshair::onLocalFire);
+        com.tacz.guns.client.event.PackCompatibilityNotice.register();
+        com.tacz.guns.client.input.GunInputHandler.registerEvents();
         FirstPersonAnimationCompat.init();
         ShoulderSurfingCompat.init();
         ControllableCompat.init();

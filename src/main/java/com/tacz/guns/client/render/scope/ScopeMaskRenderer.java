@@ -19,6 +19,7 @@ import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.attachment.AttachmentType;
 import com.tacz.guns.client.model.bedrock.BedrockCube;
+import com.tacz.guns.client.resource.pojo.display.attachment.ScopeLensConfig;
 import com.tacz.guns.client.model.bedrock.BedrockCubeBox;
 import com.tacz.guns.compat.iris.IrisCompat;
 import com.tacz.guns.config.client.RenderConfig;
@@ -29,6 +30,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 import org.joml.Vector4f;
 
 import java.util.Optional;
@@ -217,6 +219,52 @@ public final class ScopeMaskRenderer {
     /** 顶点暂存区。复用同一个，避免每帧分配。 */
     private static final ByteBufferBuilder SCRATCH = new ByteBufferBuilder(4096);
 
+    // ------------------------------------------------------------------
+    // 目镜屏幕包围盒（NDC）：合成期的硬件剪裁底线
+    // ------------------------------------------------------------------
+    /** 近平面伪影容忍上限：|NDC| 超过它就不并入包围盒，免得把盒子撑爆。 */
+    private static final float NDC_SANITY_LIMIT = 2.0f;
+    private static final float[] MASK_BOUNDS_NDC = new float[4];
+    private static boolean maskBoundsValid = false;
+
+    /** 本帧是否算出了可用的目镜屏幕包围盒。 */
+    public static boolean hasMaskBounds() {
+        return maskBoundsValid;
+    }
+
+    /** @return {@code {minX, minY, maxX, maxY}}，NDC 空间；仅在 {@link #hasMaskBounds()} 为真时有效 */
+    public static float[] maskBoundsNdc() {
+        return MASK_BOUNDS_NDC;
+    }
+
+    /** 把一个 NDC 点并入本帧包围盒。 */
+    private static void accumulateBounds(float ndcX, float ndcY) {
+        if (!maskBoundsValid) {
+            maskBoundsValid = true;
+            MASK_BOUNDS_NDC[0] = ndcX;
+            MASK_BOUNDS_NDC[1] = ndcY;
+            MASK_BOUNDS_NDC[2] = ndcX;
+            MASK_BOUNDS_NDC[3] = ndcY;
+            return;
+        }
+        MASK_BOUNDS_NDC[0] = Math.min(MASK_BOUNDS_NDC[0], ndcX);
+        MASK_BOUNDS_NDC[1] = Math.min(MASK_BOUNDS_NDC[1], ndcY);
+        MASK_BOUNDS_NDC[2] = Math.max(MASK_BOUNDS_NDC[2], ndcX);
+        MASK_BOUNDS_NDC[3] = Math.max(MASK_BOUNDS_NDC[3], ndcY);
+    }
+
+    /**
+     * 「上一帧画成的掩码是否也用于裁剪视模」的帧快照。
+     *
+     * <p>绘制期（executeSolid 之后）{@link ScopeMaskGeometry} 已被清空，问不到原始事实，
+     * 只能看这一位。语义与 {@code maskDrawnThisFrame} 一致：每帧开头复位、帧内单调。</p>
+     */
+    private static boolean viewmodelClipMaskLastFrame = false;
+
+    /** 本帧/上一帧「唯一目镜」的镜片参数；由 ScopeMaskGeometry.finishOcular 收尾时确定。 */
+    static ScopeLensConfig lensThisFrame, lensLastFrame;
+    public static boolean wasViewmodelClipMaskLastFrame() { return viewmodelClipMaskLastFrame; }
+
     private static boolean failed = false;
     private static boolean loggedSuccess = false;
     /** 「开着调试却没有任何目镜几何」只警告一次，避免刷屏。 */
@@ -295,9 +343,13 @@ public final class ScopeMaskRenderer {
      * <p>刻意<b>不</b>放在手部 pass 里：Iris 一帧有两次手部 pass，放那儿会被第二次抹掉。
      */
     public static void beginFrame() {
+        lensLastFrame = lensThisFrame;
+        lensThisFrame = null;
         maskDrawnLastFrame = maskDrawnThisFrame;
         maskDrawnThisFrame = false;
+        viewmodelClipMaskLastFrame = viewmodelClipMaskThisFrame;
         viewmodelClipMaskThisFrame = false;
+        maskBoundsValid = false;
         compositedThisFrame = false;
     }
 
@@ -414,6 +466,7 @@ public final class ScopeMaskRenderer {
             // 【绘制时快照】在 finally 清空之前记下：executeSolid 之后才画的
             // mesh 手部表只能靠这个快照知道「本帧画过允许裁视模的掩码」。
             viewmodelClipMaskThisFrame = ScopeMaskGeometry.isViewmodelClipEnabled();
+            lensThisFrame = ScopeMaskGeometry.lens();
         } catch (Exception e) {
             failed = true;
             GunMod.LOGGER.error("[TACZ Scope] Failed to render ocular mask; mask disabled.", e);
@@ -434,12 +487,9 @@ public final class ScopeMaskRenderer {
         }
         try (mesh) {
             MeshData.DrawState draw = mesh.drawState();
-            GpuBuffer vertexBuffer = null;
             try {
-                vertexBuffer = RenderSystem.getDevice().createBuffer(
-                        () -> "tacz_scope_mask_vertices",
-                        GpuBuffer.USAGE_VERTEX,
-                        mesh.vertexBuffer());
+                // 复用池化缓冲：每帧新建/归还最小块也是驱动侧开销（见 acquireVertexBuffer）。
+                GpuBuffer vertexBuffer = acquireVertexBuffer(mesh.vertexBuffer());
 
                 // 共享的四边形索引缓冲：把 QUADS 展开成三角形。
                 // 用 vanilla 现成的，不必自己生成索引。
@@ -501,13 +551,8 @@ public final class ScopeMaskRenderer {
                             draw.indexCount(), ScopeMaskGeometry.entries().size(),
                             hullFilledEntries, tracedEntries);
                 }
-            } finally {
-                if (vertexBuffer != null) {
-                    // 每帧新建、每帧释放。这里不做缓冲池 —— 目镜几何量极小
-                    // （单个瞄具几个 cube），过早优化只会增加生命周期出错的机会。
-                    vertexBuffer.close();
-                }
             }
+            // 不再在这里关闭顶点缓冲：它现在是池化复用的，生命周期跟本类走（见 close()）。
         }
     }
 
@@ -518,6 +563,60 @@ public final class ScopeMaskRenderer {
      * 与 {@code BedrockAttachmentModel#currentAimingProgress} 同源，
      * 都取自 {@code IClientPlayerGunOperator}。
      */
+    /** 复用的顶点缓冲；只在装不下时才重建。 */
+    @Nullable
+    private static GpuBuffer pooledVertexBuffer;
+    private static int pooledVertexCapacity;
+
+    /**
+     * 取一块装得下 {@code data} 的顶点缓冲，并把数据写进去。
+     *
+     * <h3>为什么改成复用（原来是每帧新建、每帧 close）</h3>
+     * 目镜几何确实很小（实测 144 个索引），但这段路径<b>每帧都跑</b>，
+     * 而且 Iris 下手部 pass 一帧有两次 —— 于是每帧要向驱动申请、又立刻归还
+     * 一到两块 GPU 缓冲。缓冲再小，申请/释放本身也是驱动侧的开销与碎片来源。
+     *
+     * <p>现在只在「现有的装不下」时才重建，稳态下每帧只剩一次
+     * {@code writeToBuffer}。容量只增不减：目镜几何的大小在一局里基本不变，
+     * 留着比反复缩容划算，而且省掉一类「刚缩完又要扩」的抖动。</p>
+     */
+    private static GpuBuffer acquireVertexBuffer(java.nio.ByteBuffer data) {
+        int needed = data.remaining();
+        if (pooledVertexBuffer == null || pooledVertexCapacity < needed) {
+            if (pooledVertexBuffer != null) {
+                pooledVertexBuffer.close();
+            }
+            pooledVertexBuffer = RenderSystem.getDevice().createBuffer(
+                    () -> "tacz_scope_mask_vertices",
+                    GpuBuffer.USAGE_VERTEX | GpuBuffer.USAGE_COPY_DST,
+                    data);
+            pooledVertexCapacity = needed;
+            return pooledVertexBuffer;
+        }
+        RenderSystem.getDevice().createCommandEncoder()
+                .writeToBuffer(pooledVertexBuffer.slice(0, needed), data);
+        return pooledVertexBuffer;
+    }
+
+    /**
+     * 释放本类持有的 GPU 资源。
+     *
+     * <p>目前没有调用方 —— 与 {@link ScopeMaskTarget} 一样，生命周期跟进程走。
+     * 留这个入口是为了万一有人在资源重载时想主动收缩。</p>
+     */
+    public static void close() {
+        if (pooledVertexBuffer != null) {
+            pooledVertexBuffer.close();
+            pooledVertexBuffer = null;
+        }
+        pooledVertexCapacity = 0;
+    }
+
+    /** 「本帧画成的掩码是否也用于裁剪视模」的当场事实（与帧快照 {@link #wasViewmodelClipMaskLastFrame()} 区分时机）。 */
+    public static boolean isViewmodelClipMaskThisFrame() {
+        return viewmodelClipMaskThisFrame;
+    }
+
     private static float currentAimingProgress() {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) {
@@ -548,6 +647,13 @@ public final class ScopeMaskRenderer {
     private static MeshData buildMesh() {
         BufferBuilder builder = new BufferBuilder(SCRATCH, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION);
         boolean hullFill = RenderConfig.SCOPE_MASK_HULL_FILL.get();
+        // 每帧重算目镜屏幕包围盒（供合成阶段开硬件剪裁）。
+        // 无论走凸包还是逐立方体描摹，都要算 —— 那道底线不能只在其中一条路上生效。
+        maskBoundsValid = false;
+        var projection = ScopeProjection.current();
+        if (projection != null) {
+            computeMaskBounds(projection);
+        }
         for (ScopeMaskGeometry.Entry entry : ScopeMaskGeometry.entries()) {
             if (hullFill && writeHullFill(builder, entry.pose(), entry.cubes())) {
                 hullFilledEntries++;
@@ -884,6 +990,42 @@ public final class ScopeMaskRenderer {
                 Vector4f v = new Vector4f(x, y, z, 1.0F);
                 v.mul(pose);
                 builder.addVertex(v.x(), v.y(), v.z());
+            }
+        }
+    }
+
+    /**
+     * NDC 包围盒必须与掩码本体用<b>同一份投影</b>。
+     *
+     * <p>投影取自 {@link ScopeProjection#current()}（渲染线程 CPU 镜像，不做 UBO 回读 ——
+     * 开光影后回读必然抛异常）。镜像缺失时本帧不产生包围盒，
+     * {@link #hasMaskBounds()} 为假，合成阶段退回「只靠着色器 discard」的软约束，
+     * 行为退回未引入硬件剪裁的已验证状态。</p>
+     */
+    private static void computeMaskBounds(Matrix4fc proj) {
+        Vector4f tmp = new Vector4f();
+        for (ScopeMaskGeometry.Entry entry : ScopeMaskGeometry.entries()) {
+            for (BedrockCube cube : entry.cubes()) {
+                for (var polygon : cube.getPolygons()) {
+                    if (polygon == null) {
+                        continue;
+                    }
+                    for (var vertex : polygon.vertices) {
+                        tmp.set(vertex.pos.x() / 16.0F, vertex.pos.y() / 16.0F, vertex.pos.z() / 16.0F, 1.0F);
+                        tmp.mul(entry.pose());
+                        tmp.mul(proj);
+                        if (tmp.w <= 1.0e-6f) {
+                            continue;
+                        }
+                        float ndcX = tmp.x() / tmp.w;
+                        float ndcY = tmp.y() / tmp.w;
+                        if (!Float.isFinite(ndcX) || !Float.isFinite(ndcY)
+                                || Math.abs(ndcX) > NDC_SANITY_LIMIT || Math.abs(ndcY) > NDC_SANITY_LIMIT) {
+                            continue;
+                        }
+                        accumulateBounds(ndcX, ndcY);
+                    }
+                }
             }
         }
     }

@@ -1,22 +1,12 @@
 #version 330
 
-// 物理目镜框（遮光环）的「最终覆盖」片元着色器。
+// TACZ 光影后置目镜框片元 —— 26.2 的 assets/minecraft/shaders/core/entity.fsh
+// 去掉 apply_fog() 的版本；最终分划额外按原面 UV 采样覆盖率。
 //
-// 它是 core/scope_body.fsh 去掉两样东西之后的形态：
-//   1. 整段 SCOPE_MASK —— 目镜框是实体件，永远不该被掩码裁掉
-//      （案例⑨ / 邻链 commit 0b7c4cd 的取证：上游 1.21.1 以 stencilFunc(ALWAYS) 画它）；
-//   2. apply_fog —— 这一遍画在【光影包所有 composite/final pass 之后】，
-//      雾早就在光影管线里算过了，再叠一次就是二次加雾。
-//
-// 除此之外与 scope_body.fsh（= vanilla entity.fsh）逐行一致：
-// 顶点数据、lightmap、overlay 全都照常，只是最终颜色不再过雾。
-//
-// 机制随 1.21.11 邻链的 scope_ring_final.fsh 移植（她的 commit 2710c7c
-// 「render reticle after Iris final composite」）；那条分支用同一招解决
-// 「遮光环被光影包的后置 pass 盖掉」，本仓的同源形态是「遮光环被镜内画中画的
-// 合成盖掉」—— 光影下合成跑在 LevelRenderer#render 之后，也就是画在手部之后。
-//
-// 顶点着色器直接复用 core/scope_body（与 vanilla entity.vsh 逐字节相同）。
+// 为什么去雾：这条管线画在 Iris 全部 composite/final pass 与 PIP 合成【之后】，
+// 是纯前景层。此刻 Fog uniform 块里挂的是世界那套雾参数，套上去目镜框会被
+// 距离雾染色（1.21.11 母本 scope_ring_final.fsh 同一结论）。
+// 顶点数据、lightmap、overlay 全部保持原版语义。
 
 #moj_import <minecraft:dynamictransforms.glsl>
 
@@ -45,14 +35,51 @@ in vec4 overlayColor;
 
 in vec2 texCoord0;
 
+#ifdef RETICLE_COVERAGE
+in vec2 reticleFace;
+
+// A point sample can miss every stroke of a minified transparent atlas tile. Integrate
+// premultiplied colour AND coverage over the pixel, restricted to this authored face.
+vec4 coveredInk() {
+    vec2 dx = dFdx(texCoord0), dy = dFdy(texCoord0);
+    vec2 sx = dFdx(reticleFace), sy = dFdy(reticleFace);
+    vec2 edge = 0.5 * (abs(sx) + abs(sy));
+    vec2 texels = (abs(dx) + abs(dy)) * vec2(textureSize(Sampler0, 0));
+    if (all(greaterThan(reticleFace, edge)) && all(lessThan(reticleFace, 1.0-edge)) && max(texels.x,texels.y) <= 1.0)
+        return textureLod(Sampler0, texCoord0, 0.0);
+    vec4 sum = vec4(0.0);
+    for (int j=0; j<4; ++j) for (int i=0; i<4; ++i) {
+        vec2 offset = (vec2(i,j)+0.5)*0.25-0.5;
+        vec2 face = reticleFace + offset.x*sx + offset.y*sy;
+        if (any(lessThan(face, vec2(0.0))) || any(greaterThanEqual(face, vec2(1.0)))) continue;
+        vec4 sampleColor = textureLod(Sampler0, texCoord0 + offset.x*dx + offset.y*dy, 0.0);
+        sum += vec4(sampleColor.rgb * sampleColor.a, sampleColor.a);
+    }
+    return vec4(sum.rgb / max(sum.a, 1e-6), sum.a / 16.0);
+}
+#endif
+
 out vec4 fragColor;
 
+#ifdef SCOPE_MASK
+uniform sampler2D ScopeMaskSampler;
+#endif
 void main() {
+#ifdef RETICLE_COVERAGE
+    vec4 color = coveredInk(); // evaluate derivatives before any nonuniform discard
+    if (color.a == 0.0) discard;
+#endif
+#ifdef SCOPE_MASK
+    if (texture(ScopeMaskSampler, gl_FragCoord.xy / vec2(textureSize(ScopeMaskSampler, 0))).r < 0.5) discard;
+#endif
+#ifndef RETICLE_COVERAGE
     vec4 color = texture(Sampler0, texCoord0);
 #ifdef ALPHA_CUTOUT
     if (color.a < ALPHA_CUTOUT) {
         discard;
     }
+#endif
+
 #endif
 
 #ifdef PER_FACE_LIGHTING
@@ -76,6 +103,5 @@ void main() {
     color *= lightMapColor;
 #endif
 
-    // 没有 apply_fog：见文件头。
     fragColor = color;
 }

@@ -66,6 +66,8 @@ public enum ClientAssetsManager {
             .registerTypeAdapter(SoundEffectKeyframes.class, new SoundEffectKeyframesSerializer())
             .create();
 
+    // 1.2.0：ADS（开镜）预设，供 GunDisplayInstance 解析 ads 预设
+    private JsonDataManager<AdsPreset> adsPresets;
     private DisplayManager<GunDisplay> gunDisplay;
     private DisplayManager<AmmoDisplay> ammoDisplay;
     private DisplayManager<AttachmentDisplay> attachmentDisplay;
@@ -86,6 +88,7 @@ public enum ClientAssetsManager {
     public void reloadAndRegister(AddClientReloadListenersEvent event) {
         if (listeners == null) {
             listeners = new ArrayList<>();
+            adsPresets = remember(new JsonDataManager<>(AdsPreset.class, GSON, "ads_presets", "AdsPresetLoader"));
             gunDisplay = remember(new DisplayManager<>(GunDisplay.class, GSON, "display/guns", "GunDisplayLoader"));
             ammoDisplay = remember(new DisplayManager<>(AmmoDisplay.class, GSON, "display/ammo", "AmmoDisplayLoader"));
             attachmentDisplay = remember(new DisplayManager<>(AttachmentDisplay.class, GSON, "display/attachments", "AttachmentDisplayLoader"));
@@ -146,6 +149,11 @@ public enum ClientAssetsManager {
     }
 
     @Nullable
+    @Nullable
+    public AdsPreset getAdsPreset(Identifier id) {
+        return adsPresets == null ? null : adsPresets.getData(id);
+    }
+
     public GunDisplay getGunDisplay(Identifier id) {
         return gunDisplay.getData(id);
     }

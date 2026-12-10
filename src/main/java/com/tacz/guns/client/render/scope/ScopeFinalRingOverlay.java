@@ -172,15 +172,44 @@ public final class ScopeFinalRingOverlay {
      * @param texture  该瞄具的贴图；为 {@code null} 时无法构造最终覆盖用的 RenderType，放弃排队
      */
     public static void queue(BedrockRenderSnapshot snapshot, @Nullable Identifier texture) {
-        if (snapshot.isEmpty() || texture == null) {
+        if (texture == null) {
             return;
         }
-        PENDING.add(new RingDraw(snapshot, texture));
+        queueWithType(snapshot, ScopeBodyRenderTypes.ringFinal(texture));
         if (!loggedQueued) {
             loggedQueued = true;
             GunMod.LOGGER.info("[TACZ Scope] Queued the physical ocular ring for the post-composite overlay "
                     + "(Iris owns the lens, so the PIP composite runs after the hand pass).");
         }
+    }
+
+    /**
+     * 以<b>指定</b> RenderType 把几何排进最终覆盖层。
+     *
+     * <p>分划（准星）与物理目镜框的着色器不同：分划要按像素积分覆盖率
+     * （{@code RETICLE_COVERAGE}），目镜框只要无雾实体着色。共用同一条排队/合成时序，
+     * 但类型由调用方给出。</p>
+     */
+    public static void queueWithType(BedrockRenderSnapshot snapshot, RenderType renderType) {
+        if (snapshot.isEmpty() || renderType == null) {
+            return;
+        }
+        PENDING.add(new RingDraw(snapshot, renderType));
+        if (!loggedQueued) {
+            loggedQueued = true;
+            GunMod.LOGGER.info("[TACZ Scope] Queued geometry for the post-composite overlay "
+                    + "(Iris owns the lens, so the PIP composite runs after the hand pass).");
+        }
+    }
+
+    /**
+     * 把分划排进最终覆盖层（光影 + PIP 合成路径）。
+     *
+     * <p>共线分划是前景墨迹：光影包的手部/TAA pass 会把亚像素笔划揉掉，
+     * 所以这里改用真实手持投影 + 反向孔径重画，而不是一张未掩码的 HUD 准星。</p>
+     */
+    public static void queueReticle(BedrockRenderSnapshot snapshot, RenderType renderType) {
+        queueWithType(snapshot, renderType);
     }
 
     /** @return 本帧是否有排队中的几何（供诊断） */
@@ -253,7 +282,7 @@ public final class ScopeFinalRingOverlay {
             OrderedSubmitNodeCollector collector = storage.order(FINAL_RING_ORDER);
             for (RingDraw draw : rings) {
                 collector.submitCustomGeometry(new PoseStack(),
-                        ScopeBodyRenderTypes.ringFinal(draw.texture()),
+                        draw.renderType(),
                         (entryPose, consumer) -> draw.snapshot().write(consumer));
             }
             if (!texts.isEmpty()) {
@@ -297,7 +326,7 @@ public final class ScopeFinalRingOverlay {
         }
     }
 
-    private record RingDraw(BedrockRenderSnapshot snapshot, Identifier texture) {
+    private record RingDraw(BedrockRenderSnapshot snapshot, @Nullable RenderType renderType) {
     }
 
     private record TextDraw(PoseStack pose, float x, float y, FormattedCharSequence text,

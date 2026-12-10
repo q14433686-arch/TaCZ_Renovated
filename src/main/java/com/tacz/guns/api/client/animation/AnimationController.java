@@ -34,6 +34,29 @@ public class AnimationController {
         }
     }
 
+    /**
+     * 把「远程 owner 发来的粒子 token」解析成本地作者编写的粒子事件。
+     *
+     * <p>只在<b>本地原型</b>里查：绝不为远程 owner 消费共享 runner ——
+     * 那会把同一份动画的事件从真正拥有它的那个实体身上取走。</p>
+     */
+    public synchronized AnimationParticleEvent resolveParticleToken(String token) {
+        for (var animation : prototypes.values()) {
+            var channel = animation.getParticleChannel();
+            if (channel == null) {
+                continue;
+            }
+            for (var frame : channel.frames()) {
+                for (var event : frame.events()) {
+                    if (event.token().equals(token)) {
+                        return event;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
     public boolean containPrototype(String name) {
         return prototypes.containsKey(name);
     }
@@ -134,6 +157,25 @@ public class AnimationController {
                 updateByTrack(i, false);
             }
         }
+    }
+
+    /**
+     * 一次性取走本帧所有 runner（含正在过渡的目标）新触发的粒子事件。
+     *
+     * <p>每帧的批量上限 256 是防御性的：异常数据可能让一个关键帧区间内的事件
+     * 被反复重放，设个上限就不会把整帧的粒子预算吃光。</p>
+     */
+    synchronized public java.util.List<AnimationParticleEvent> consumeParticleEvents() {
+        var result = new java.util.ArrayList<AnimationParticleEvent>();
+        for (var runner : currentRunners) {
+            if (runner != null) {
+                result.addAll(runner.consumeParticleEvents());
+                if (runner.getTransitionTo() != null) {
+                    result.addAll(runner.getTransitionTo().consumeParticleEvents());
+                }
+            }
+        }
+        return result.size() > 256 ? java.util.List.copyOf(result.subList(0, 256)) : java.util.List.copyOf(result);
     }
 
     synchronized public void updateSoundOnly() {

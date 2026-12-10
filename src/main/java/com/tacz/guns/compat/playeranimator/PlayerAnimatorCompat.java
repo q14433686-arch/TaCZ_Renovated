@@ -81,6 +81,15 @@ public final class PlayerAnimatorCompat {
         }
     }
 
+    /**
+     * 每 tick 的三人物动画判定入口（由 {@code InnerThirdPersonManager} 调用）。
+     *
+     * @return true 表示本次渲染已由 PAL 接管，调用方不要再走原版动画
+     */
+    public static boolean updatePlayerLayers(LivingEntity entity) {
+        return installed && entity instanceof AbstractClientPlayer player && PalAnimationManager.update(player);
+    }
+
     public static void stopAllAnimation(LivingEntity livingEntity) {
         stopAllAnimation(livingEntity, 8);
     }

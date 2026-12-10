@@ -15,6 +15,8 @@ public class ConvertCommand {
     public static LiteralArgumentBuilder<CommandSourceStack> get() {
         LiteralArgumentBuilder<CommandSourceStack> reload = Commands.literal(CONVERT_NAME);
         reload.executes(ConvertCommand::convert);
+        // 1.2.0：通用转换（任意来源目录 → tacz 结构），带进度与冲突报告。
+        reload.then(UniversalConvertCommand.get());
         return reload;
     }
 

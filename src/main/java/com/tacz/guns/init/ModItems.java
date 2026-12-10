@@ -4,6 +4,8 @@ import com.tacz.guns.GunMod;
 import com.tacz.guns.api.item.gun.GunItemManager;
 import com.tacz.guns.item.AmmoBoxItem;
 import com.tacz.guns.item.AmmoItem;
+import com.tacz.guns.item.AmmoStorageBlockItem;
+import com.tacz.guns.item.GunPegboardItem;
 import com.tacz.guns.item.AttachmentItem;
 import com.tacz.guns.item.DefaultTableItem;
 import com.tacz.guns.item.GunSmithTableItem;
@@ -46,6 +48,21 @@ public class ModItems {
             ITEMS.registerSimpleBlockItem("statue", ModBlocks.STATUE);
     public static final DeferredItem<AmmoBoxItem> AMMO_BOX =
             ITEMS.registerItem("ammo_box", AmmoBoxItem::new);
+
+    // ---- 1.2.0 展示柜 / 挂板 / 弹药储罐 ----
+    public static final DeferredItem<BlockItem> GUN_DISPLAY_CASE =
+            ITEMS.registerItem("gun_display_case", props -> new BlockItem(ModBlocks.GUN_DISPLAY_CASE.get(), props));
+    public static final DeferredItem<GunPegboardItem> GUN_PEGBOARD =
+            ITEMS.registerItem("gun_pegboard", props -> new GunPegboardItem(ModBlocks.GUN_PEGBOARD.get(), props));
+    public static final DeferredItem<GunPegboardItem> GLOW_GUN_PEGBOARD =
+            ITEMS.registerItem("glow_gun_pegboard", props -> new GunPegboardItem(ModBlocks.GLOW_GUN_PEGBOARD.get(), props));
+    public static final DeferredItem<AmmoStorageBlockItem> AMMO_STORAGE =
+            ITEMS.registerItem("ammo_storage", props -> new AmmoStorageBlockItem(ModBlocks.AMMO_STORAGE.get(), props.stacksTo(1)));
+    public static final DeferredItem<AmmoStorageBlockItem> AMMO_STORAGE_GOLD =
+            ITEMS.registerItem("ammo_storage_gold", props -> new AmmoStorageBlockItem(ModBlocks.AMMO_STORAGE_GOLD.get(), props.stacksTo(1)));
+    public static final DeferredItem<AmmoStorageBlockItem> AMMO_STORAGE_DIAMOND =
+            ITEMS.registerItem("ammo_storage_diamond", props -> new AmmoStorageBlockItem(ModBlocks.AMMO_STORAGE_DIAMOND.get(), props.stacksTo(1)));
+
     public static final DeferredItem<TargetMinecartItem> TARGET_MINECART =
             ITEMS.registerItem("target_minecart", TargetMinecartItem::new);
 

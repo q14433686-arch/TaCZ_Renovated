@@ -83,6 +83,39 @@ public final class PalAnimationManager {
         playNamed(player, display, PlayerAnimatorCompat.ROTATION_ANIMATION, AnimationName.EMPTY, true);
     }
 
+    // 同一个玩家一帧内可能被抽取多次（背包、手持、PIP），或者因视锥外一次都不抽。
+    // 所以「选哪段动画」每实体 tick 只决定一次；PAL 自己推进时钟。
+    private static final class Update { int tick = Integer.MIN_VALUE; boolean playing; }
+    private static final Map<AbstractClientPlayer, Update> updates = new WeakHashMap<>();
+
+    /**
+     * 每 tick 决定一次第三人物动画要不要播、播哪一组。
+     *
+     * @return 本帧是否正在播放 TACZ 的第三人物动画（调用方据此决定是否接管姿势）
+     */
+    public static boolean update(AbstractClientPlayer player) {
+        if (player.tickCount <= 0) {
+            return false;
+        }
+        var state = updates.computeIfAbsent(player, unused -> new Update());
+        if (state.tick == player.tickCount || Minecraft.getInstance().isPaused()) {
+            return state.playing;
+        }
+        state.tick = player.tickCount;
+        var stack = player.getMainHandItem();
+        var display = !skipLocalFirstPerson(player) && stack.getItem() instanceof IGun
+                && player.getPose() != Pose.SLEEPING && !player.onClimbable() && !player.isSwimming()
+                && player.getPose() != Pose.FALL_FLYING
+                ? TimelessAPI.getGunDisplay(stack).orElse(null) : null;
+        state.playing = display != null && hasAnimations(display);
+        if (state.playing) {
+            play(player, display, player.walkAnimation.speed());
+        } else {
+            stopAll(player, 8);
+        }
+        return state.playing;
+    }
+
     public static void stopAll(AbstractClientPlayer player, int fadeTicks) {
         discardProneTransitionOnStand(player);
         stop(player, PlayerAnimatorCompat.LOWER_ANIMATION, fadeTicks);

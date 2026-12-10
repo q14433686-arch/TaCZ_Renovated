@@ -17,8 +17,15 @@ public class ClientPreventGunClick {
         if (player == null) {
             return;
         }
-        // 当交互键按下时，允许交互
-        if (InteractKey.INTERACT_KEY.isDown()) {
+        // 当交互键按下时，允许交互。
+        //
+        // 另有两种「本次 use 其实是我们自己发起/经由同一物理键发起」的情形也必须放行：
+        //   1. isDispatchingUse() —— InteractKey 里那次同步的 startUseItem；
+        //   2. sharesUseBinding(event.getKeyMapping()) —— 互动键与使用键绑在同一个物理键上，
+        //      手柄或玩家重绑时键盘的 down 标志不一定被置起，只看 isDown() 会误拦。
+        if (InteractKey.INTERACT_KEY.isDown()
+                || event.isUseItem() && (InteractKey.isDispatchingUse()
+                        || InteractKey.sharesUseBinding(event.getKeyMapping()))) {
             return;
         }
         // 只要主手有枪，那么禁止交互
