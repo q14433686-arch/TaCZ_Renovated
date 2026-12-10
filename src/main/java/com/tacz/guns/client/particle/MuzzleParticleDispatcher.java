@@ -73,13 +73,19 @@ public final class MuzzleParticleDispatcher {
     public static int firstPersonPackedLight(ItemStack stack, int packedLight, int owner) {
         prune(ClientGunTime.nowMillis());
         Shot shot = SHOTS.get(owner);
-        long now = ClientGunTime.nowMillis();
-        if (shot == null || now < shot.born || now - shot.born > 50
-                || !shot.parameters.hasFlash() || shot.parameters.firstFlash() == null) return packedLight;
+        if (shot == null) return packedLight;
         IGun gun = IGun.getIGunOrNull(stack);
-        if (gun == null || !shot.gunId.equals(gun.getGunId(stack))
-                || !shot.displayId.equals(gun.getGunDisplayId(stack))) return packedLight;
+        if (gun == null) return packedLight;
+        long now = ClientGunTime.nowMillis();
+        if (!shouldLightFirstPerson(shot.born, now, shot.parameters,
+                shot.gunId.equals(gun.getGunId(stack)), shot.displayId.equals(gun.getGunDisplayId(stack)))) return packedLight;
         return MuzzleEffectParameters.raisePackedBlockLight(packedLight, shot.parameters.flashLight());
+    }
+
+    static boolean shouldLightFirstPerson(long born, long now, MuzzleEffectParameters parameters,
+                                          boolean matchingGun, boolean matchingDisplay) {
+        return now >= born && now - born <= 50 && parameters.hasFlash() && parameters.firstFlash() != null
+                && matchingGun && matchingDisplay;
     }
 
     /** Called from the model's muzzle-locator extraction. Returns true when renew owns the locator. */

@@ -45,6 +45,19 @@ class MuzzleDefinitionContractTest {
     }
 
     @Test
+    void firstPersonFlashLightIsBoundToTheShotWindowAndMatchingEffect() {
+        var parameters = new MuzzleEffectParameters(null, null, null, null, 0, 15, true, 1, 1, 15, null);
+        assertTrue(MuzzleParticleDispatcher.shouldLightFirstPerson(100, 100, parameters, true, true));
+        assertTrue(MuzzleParticleDispatcher.shouldLightFirstPerson(100, 150, parameters, true, true));
+        assertFalse(MuzzleParticleDispatcher.shouldLightFirstPerson(100, 151, parameters, true, true));
+        assertFalse(MuzzleParticleDispatcher.shouldLightFirstPerson(101, 100, parameters, true, true));
+        assertFalse(MuzzleParticleDispatcher.shouldLightFirstPerson(100, 110, parameters, false, true));
+        assertFalse(MuzzleParticleDispatcher.shouldLightFirstPerson(100, 110, parameters, true, false));
+        assertFalse(MuzzleParticleDispatcher.shouldLightFirstPerson(100, 110,
+                new MuzzleEffectParameters(null, null, null, null, 0, 15, true, 0, 1, 15, null), true, true));
+    }
+
+    @Test
     void flashLightRaisesOnlyTheBlockColumnWithoutDarkeningBrightScenes() {
         int sky = 6 << 20;
         assertEquals(sky | (10 << 4), MuzzleEffectParameters.raisePackedBlockLight(sky, 15));
