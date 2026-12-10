@@ -7,8 +7,9 @@ License: LGPL-3.0, reproduced in SimpleBedrockModel-LGPL-3.0.txt, together with 
 
 The relocated Molang compiler and particle data/runtime code in
 `src/main/java/com/tacz/guns/client/particle/bedrock/` is derived from that revision.
-Changes: package relocation, Minecraft 26.3 Identifier naming, Fabric resource/lifecycle
-integration, scoped runtime ownership and bounded resource/event work. The host renderer
-and event adapters are maintained in this repository. No default gun-pack artwork was copied.
+Changes in the source port: package relocation, Minecraft Identifier naming, lifecycle
+integration, scoped runtime ownership and bounded resource/event work. This NeoForge port
+adapts the client tick hook to NeoForge; the host renderer and remaining event adapters are
+maintained in this repository. No default gun-pack artwork was copied as part of the source port.
 Source for these modifications is distributed with this repository under its GPL-3.0 license;
 the original library's LGPL notices and rights are preserved.
