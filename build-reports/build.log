@@ -26,118 +26,116 @@ Creating Minecraft artifacts without recompilation.
 Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.40s
+
+> Task :processResources
+
+> Task :createMinecraftArtifacts
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.57s
 [1m*** Started working on [4mdownloadJson[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
   ↓ https://piston-meta.mojang.com/v1/packages/b8e468c898065999058a254550f4bfd8266ffa89/26.2.json
- [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.13s
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.16s
 [1m*** Started working on [4mdownloadServer[0m[0m
-  ↓ https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar
 [1m*** Started working on [4mdownloadClient[0m[0m
+  ↓ https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar
   ↓ https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar
-
-> Task :compileSisterAmmoComponentTest
-> Task :processResources
-> Task :compileMaterialAllocationTest
-
-> Task :sisterAmmoComponentTest
-Production ammo-box accessor and component-copy tests passed against game stubs
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.88s
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.17s
+[1m*** Started working on [4mpreProcessJar[0m[0m
+ ↳ Running external tool net.neoforged.installertools:installertools:4.0.16:fatjar
 
 > Task :compileSisterAmmoLegacyFixture
-
-> Task :sisterAmmoProviderTest
-Production custom ammo provider selection and refund tests passed against stubs
-
-> Task :sisterAmmoLegacyBinaryTest
-Previously compiled ammo-source API fixture passed against production interfaces
+> Task :compileMaterialAllocationTest
 
 > Task :materialAllocationTest
 Material allocation: 5000 exhaustive-reference cases passed
 
 > Task :compileSisterBuiltInLegacyFixture
+> Task :compileSisterAmmoComponentTest
 
-> Task :createMinecraftArtifacts
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.37s
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.96s
-[1m*** Started working on [4mpreProcessJar[0m[0m
- ↳ Running external tool net.neoforged.installertools:installertools:4.0.16:fatjar
+> Task :sisterAmmoComponentTest
+Production ammo-box accessor and component-copy tests passed against game stubs
+
+> Task :sisterAmmoLegacyBinaryTest
+Previously compiled ammo-source API fixture passed against production interfaces
+
+> Task :sisterAmmoProviderTest
+Production custom ammo provider selection and refund tests passed against stubs
 
 > Task :compileSisterClientAnimationTest
+> Task :compileSisterAmmoRefitTest
 
 > Task :sisterClientAnimationPauseTest
 Production animation pause, transition, queue and epoch tests passed against stubs
 
-> Task :sisterClientMotionTest
-Production motion pause and reset tests passed with deterministic stepping
-
-> Task :compileSisterAmmoRefitTest
-> Task :compileSisterKeptItemTest
-
 > Task :sisterAmmoUnloadPayloadTest
 Production unload C2S payload validation and confirmation passed against server doubles
-
-> Task :compileSisterClientActionsTest
 
 > Task :sisterAmmoRefitTest
 Production physical/virtual refit packets, choice model, gun and ammo-source settlement tests passed against stubs
 
+> Task :compileSisterClientActionsTest
+
 > Task :sisterAmmoUnloadSettlementTest
 Production quick-unload settlement and ammo-box tests passed against game stubs
+
+> Task :sisterClientMotionTest
+Production motion pause and reset tests passed with deterministic stepping
 
 > Task :sisterClientActionTasksTest
 ClientActionTasks deterministic queue and cancellation tests passed
 
-> Task :sisterClientDelayedTaskTest
-Production delayed-task, pause, clone and nested-tick tests passed against stubs
-
 > Task :sisterClientAimGateTest
 Production client aim, reload and bolt gates passed against stubs
 
-> Task :sisterKeptItemTest
-Production kept-hand methods passed against game and Mixin stubs
-
-> Task :sisterClientUnloadTest
-Production client unload, timed lock, auto-reload and key routing passed against stubs
+> Task :sisterClientDelayedTaskTest
+Production delayed-task, pause, clone and nested-tick tests passed against stubs
 
 > Task :sisterClientGameplayTest
 Production client shooting, drawing, pause, lifecycle and ammo tests passed against stubs
 
+> Task :sisterClientUnloadTest
+Production client unload, timed lock, auto-reload and key routing passed against stubs
+
+> Task :compileSisterKeptItemTest
+
+> Task :sisterKeptItemTest
+Production kept-hand methods passed against game and Mixin stubs
+
+> Task :compileSisterRefitOptionsTest
 > Task :compileSisterRenderTest
-> Task :compileSisterOemBuilderTest
 
 > Task :sisterRenderPolicyTest
 First-person FOV and screen-owned LOD scope passed
+
+> Task :compileSisterOemBuilderTest
+
+> Task :sisterRefitOptionTest
+Refit option index and helper tests passed (63 checks)
 
 > Task :compileSisterOemBuilderLegacyFixture
 
 > Task :sisterOemBuilderTest
 Production OEM default builders and marker tests passed against component stubs
 
-> Task :compileSisterRefitOptionsTest
-
 > Task :sisterOemBuilderLegacyTest
 Frozen legacy builder addon linked against the production builder
 
 > Task :compileSisterTimeTest
 
-> Task :sisterRefitOptionTest
-Refit option index and helper tests passed (63 checks)
-
 > Task :sisterTimeTest
 ClientGunTime deterministic clock tests passed
 
 > Task :compileSisterUnloadSoundTest
-> Task :compileSisterEntityTest
 > Task :compileSisterServerTimeTest
+
+> Task :sisterUnloadSoundTest
+Production unload sound selection and fallback passed with client audio doubles
 
 > Task :sisterServerAimGateTest
 Production server aim, reload and bolt gates passed against stubs
 
-> Task :targetBlockEntitiesTest
-TargetBlockEntitiesTest: passed (stubbed world and codecs)
-
-> Task :sisterUnloadSoundTest
-Production unload sound selection and fallback passed with client audio doubles
+> Task :compileSisterEntityTest
 
 > Task :sisterServerAmmoChamberTest
 Production server closed-bolt ammo settlement passed against stubs
@@ -145,25 +143,29 @@ Production server closed-bolt ammo settlement passed against stubs
 > Task :sisterServerTimeTest
 Production server shooting and timestamp-resync tests passed against stubs
 
-> Task :targetProfileTest
-TargetOwnerProfilesTest: passed (stubbed profile API)
-
 > Task :sisterServerUnloadGateTest
 Production server quick-unload state and identity gates passed against stubs
 
+> Task :targetProfileTest
+TargetOwnerProfilesTest: passed (stubbed profile API)
+
 > Task :processTestResources NO-SOURCE
 
+> Task :targetBlockEntitiesTest
+TargetBlockEntitiesTest: passed (stubbed world and codecs)
+
 > Task :createMinecraftArtifacts
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 4.84s
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 6.75s
 [1m*** Started working on [4mbinaryPatch[0m[0m
   [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 4.00s
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 5.34s
 [1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
- [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.83s
+ [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 3.59s
 [1m*** Started working on [4mapplyDevTransforms[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 3.98s
 
 > Task :downloadAssets
 Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
@@ -225,16 +227,15 @@ Downloaded 5059 files with a total size of 462 MiB
 > Task :prepareNeoForgeTestFiles
 
 > Task :createMinecraftArtifacts
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.91s
-Total runtime: 18.03s
+Total runtime: 23.17s
 
 
 > Task :compileCarryOnTransformTest
 Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/tests/carryon-transform/src/testservice/TestService.java uses or overrides a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 
-> Task :compileResourceLayersTest
 > Task :compileWorkbenchRegression
+> Task :compileResourceLayersTest
 
 > Task :compileJava
 Note: Some input files use or override a deprecated API.
@@ -250,13 +251,13 @@ Carry On pickup handler regression passed (no mixin transformer/game)
 > Task :carryOnTransformTest
 Mixin transformer mock pickup test passed (no NeoForge or Carry On runtime)
 
-> Task :compileGunPackSyncTest
-
 > Task :gunPackLayersTest
 Gun-pack layer, filter, recipe and language tests passed
 
 > Task :gunPackVersionPredicateTest
 Gun-pack version predicates passed
+
+> Task :compileGunPackSyncTest
 
 > Task :gunPackSyncTest
 Gun-pack sync framing and snapshot tests passed
@@ -266,9 +267,9 @@ Gun-pack sync framing and snapshot tests passed
 > Task :sisterAmmoTest
 Sister ammo block and entity regression tests passed
 
-> Task :compileSisterAnimationTest
-> Task :compileGunPackWireTest
 > Task :compileSisterAimDataTest
+> Task :compileGunPackWireTest
+> Task :compileSisterAnimationTest
 
 > Task :sisterAimDataTest
 Production GunData aim flags passed real Gson round trips and truth tables
@@ -277,11 +278,11 @@ Production GunData aim flags passed real Gson round trips and truth tables
 Sister animation and face geometry regression tests passed
 
 > Task :gunPackWireTest
-[18:30:56] [main/INFO]: Prepared gun-pack sync: 88 bytes -> 92 bytes in 1 v2 part(s); v1_parts=1 legacy_v1=true
-[18:30:56] [main/INFO]: Prepared gun-pack sync: 32821 bytes -> 120 bytes in 1 v2 part(s); v1_parts=1 legacy_v1=false
-[18:30:56] [main/INFO]: Prepared gun-pack sync: 1102045 bytes -> 1523 bytes in 1 v2 part(s); v1_parts=1 legacy_v1=false
-[18:30:56] [main/INFO]: Prepared gun-pack sync: 86 bytes -> 91 bytes in 1 v2 part(s); v1_parts=0 legacy_v1=false
-[18:30:56] [main/INFO]: Prepared gun-pack sync: 326 bytes -> 195 bytes in 1 v2 part(s); v1_parts=0 legacy_v1=false
+[18:34:01] [main/INFO]: Prepared gun-pack sync: 88 bytes -> 92 bytes in 1 v2 part(s); v1_parts=1 legacy_v1=true
+[18:34:01] [main/INFO]: Prepared gun-pack sync: 32821 bytes -> 120 bytes in 1 v2 part(s); v1_parts=1 legacy_v1=false
+[18:34:01] [main/INFO]: Prepared gun-pack sync: 1102045 bytes -> 1524 bytes in 1 v2 part(s); v1_parts=1 legacy_v1=false
+[18:34:01] [main/INFO]: Prepared gun-pack sync: 86 bytes -> 91 bytes in 1 v2 part(s); v1_parts=0 legacy_v1=false
+[18:34:01] [main/INFO]: Prepared gun-pack sync: 326 bytes -> 195 bytes in 1 v2 part(s); v1_parts=0 legacy_v1=false
 NeoForge gun-pack payload wire codec tests passed
 
 > Task :jar
@@ -290,37 +291,34 @@ NeoForge gun-pack payload wire codec tests passed
 > Task :sisterBuiltInAttachmentDataTest
 Production GunData OEM forms, shipped legacy data and writable display view passed real Gson
 
-> Task :compileSisterSessionTransformTest
-Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/tests/carryon-transform/src/testservice/TestService.java uses or overrides a deprecated API.
-Note: Recompile with -Xlint:deprecation for details.
-
-> Task :compileSisterClientPayloadTest
-
 > Task :sisterBuiltInLegacyBinaryTest
 Old compiled built-in-display addon linked to the production GunData API
 
-> Task :compileSisterLuaAmmoTest
+> Task :compileSisterClientPayloadTest
 
-> Task :sisterSessionTransformTest
-Minecraft teardown Mixin transformation test passed against a mock target
-
-> Task :sisterClientPayloadTest
-Production payload, sync receiver, schema rejection and reconfiguration-session tests passed against stubs
+> Task :compileSisterSessionTransformTest
+Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/tests/carryon-transform/src/testservice/TestService.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
 
 > Task :compileSisterUnloadMixinTest
 Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/tests/carryon-transform/src/testservice/TestService.java uses or overrides a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 
-> Task :compileSisterUnloadResourceTest
+> Task :compileSisterLuaAmmoTest
 
-> Task :sisterLuaAmmoTest
-Production ScriptAPI + LuaJ: 35 default gun data entries conserved supplied rounds against game/source doubles
+> Task :sisterClientPayloadTest
+Production payload, sync receiver, schema rejection and reconfiguration-session tests passed against stubs
+
+> Task :sisterSessionTransformTest
+Minecraft teardown Mixin transformation test passed against a mock target
 
 > Task :sisterUnloadMixinTest
 Production LocalPlayer unload Mixin transformed a mock inherited operator and dispatched correctly
 
-> Task :sisterUnloadResourceTest
-Production server/client unload-capability sync passed real Gson and LuaJ against resource doubles
+> Task :workbenchRecipeValidationTest
+Workbench recipe validation and sync regression passed
+
+> Task :compileSisterUnloadResourceTest
 
 > Task :compileTestJava
 Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/integration/OemItemComponentTest.java uses or overrides a deprecated API.
@@ -328,29 +326,39 @@ Note: Recompile with -Xlint:deprecation for details.
 
 > Task :testClasses
 
-> Task :workbenchRecipeValidationTest
-Workbench recipe validation and sync regression passed
+> Task :sisterLuaAmmoTest
+Production ScriptAPI + LuaJ: 35 default gun data entries conserved supplied rounds against game/source doubles
+
+> Task :sisterUnloadResourceTest
+Production server/client unload-capability sync passed real Gson and LuaJ against resource doubles
 
 > Task :test
 
 DefaultParticleDefinitionsTest > shippedRenewFlashAndSmokeDefinitionsParseAndCompileMolang() FAILED
-    java.nio.file.NoSuchFileException: src/main/resources/assets/tacz/custom/tacz_default_gun/assets/tacz/particle_definitions/muzzle_flash.particle.json
-        at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92)
-        at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106)
-        at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111)
-        at java.base/sun.nio.fs.UnixFileSystemProvider.newFileChannel(UnixFileSystemProvider.java:213)
-        at java.base/sun.nio.fs.UnixFileSystemProvider.newByteChannel(UnixFileSystemProvider.java:244)
-        at java.base/java.nio.file.Files.newByteChannel(Files.java:357)
-        at java.base/java.nio.file.Files.newByteChannel(Files.java:399)
-        at java.base/java.nio.file.Files.readAllBytes(Files.java:2973)
-        at java.base/java.nio.file.Files.readString(Files.java:3043)
-        at java.base/java.nio.file.Files.readString(Files.java:3006)
-        at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.client.particle.bedrock.particle.data.DefaultParticleDefinitionsTest.shippedRenewFlashAndSmokeDefinitionsParseAndCompileMolang(DefaultParticleDefinitionsTest.java:22)
+    java.lang.IllegalStateException: Couldn't find constructor with parameters []
+        at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.client.particle.bedrock.molang.runtime.MolangCompiler.compileBytecode(MolangCompiler.java:293)
+        at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.client.particle.bedrock.molang.runtime.MolangCompiler.compile(MolangCompiler.java:80)
+        at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.client.particle.bedrock.molang.MochaEngineImpl.compile(MochaEngineImpl.java:186)
+        at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.client.particle.bedrock.molang.MochaEngine.compile(MochaEngine.java:253)
+        at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.client.particle.bedrock.common.molang.MolangEngineHelper.compileExpression(MolangEngineHelper.java:90)
+        at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.client.particle.bedrock.particle.runtime.ParticleMolangEnvironment.compile(ParticleMolangEnvironment.java:78)
+        at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.client.particle.bedrock.particle.data.component.rate.EmitterRateInstant.fromJson(EmitterRateInstant.java:29)
+        at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.client.particle.bedrock.particle.data.ParticleComponentRegistry.deserialize(ParticleComponentRegistry.java:109)
+        at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.client.particle.bedrock.particle.data.ParticleEffectDeserializer.parseComponents(ParticleEffectDeserializer.java:83)
+        at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.client.particle.bedrock.particle.data.ParticleEffectDeserializer.parse(ParticleEffectDeserializer.java:40)
+        at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.client.particle.bedrock.particle.data.DefaultParticleDefinitionsTest.shippedRenewFlashAndSmokeDefinitionsParseAndCompileMolang(DefaultParticleDefinitionsTest.java:34)
+
+        Caused by:
+        java.lang.NoSuchMethodException: com.tacz.guns.client.particle.bedrock.molang.runtime.MolangFunctionImpl_MolangExpression_evaluate_1a2613c1aa8_79c.<init>()
+            at java.base/java.lang.Class.getConstructor0(Class.java:3187)
+            at java.base/java.lang.Class.getDeclaredConstructor(Class.java:2491)
+            at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.client.particle.bedrock.molang.runtime.MolangCompiler.compileBytecode(MolangCompiler.java:291)
+            ... 10 more
 
 7 tests completed, 1 failed
 
 > Task :test FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_7-1796927369893.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_7-1796927541091.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/problems/problems-report.html
 
@@ -396,37 +404,6 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':test'.
 	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:328)
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
-	at org.gradle.execution.plan.DefaultPlanExecutor.process(DefaultPlanExecutor.java:111)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.executeWithServices(DefaultTaskExecutionGraph.java:146)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.execute(DefaultTaskExecutionGraph.java:131)
-	at org.gradle.execution.SelectedTaskExecutionAction.execute(SelectedTaskExecutionAction.java:35)
-	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:54)
-	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:43)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
-	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor.execute(BuildOperationFiringBuildWorkerExecutor.java:40)
-	at org.gradle.internal.build.DefaultBuildLifecycleController.lambda$executeTasks$10(DefaultBuildLifecycleController.java:313)
-	at org.gradle.internal.model.StateTransitionController.doTransition(StateTransitionController.java:266)
-	at org.gradle.internal.model.StateTransitionController.lambda$tryTransition$8(StateTransitionController.java:177)
-	at org.gradle.internal.work.DefaultSynchronizer.withLock(DefaultSynchronizer.java:45)
-	at org.gradle.internal.model.StateTransitionController.tryTransition(StateTransitionController.java:177)
-	at org.gradle.internal.build.DefaultBuildLifecycleController.executeTasks(DefaultBuildLifecycleController.java:304)
-	at org.gradle.internal.build.DefaultBuildWorkGraphController$DefaultBuildWorkGraph.runWork(DefaultBuildWorkGraphController.java:220)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$withLocksAcquired$0(DefaultWorkerLeaseService.java:269)
-	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:42)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocksAcquired(DefaultWorkerLeaseService.java:267)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:259)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:127)
-	at org.gradle.composite.internal.DefaultBuildController.doRun(DefaultBuildController.java:181)
-	at org.gradle.composite.internal.DefaultBuildController.access$000(DefaultBuildController.java:50)
-	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.lambda$run$0(DefaultBuildController.java:198)
-	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:84)
-	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.run(DefaultBuildController.java:198)
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
 Caused by: org.gradle.api.internal.exceptions.MarkedVerificationException: There were failing tests. See the report at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/tests/test/index.html
@@ -528,7 +505,7 @@ Caused by: org.gradle.api.internal.exceptions.MarkedVerificationException: There
 	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:31)
 	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:64)
 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:132)
-	... 61 more
+	... 30 more
 
 
 Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
@@ -537,7 +514,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 1m 50s
+BUILD FAILED in 2m 18s
 85 actionable tasks: 85 executed
 Configuration cache entry stored.
 
