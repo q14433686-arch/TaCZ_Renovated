@@ -10,7 +10,7 @@
 
 | 域 | 证据（本线现状） | 用户可见影响 / 下一步 |
 |---|---|---|
-| Snowstorm / Molang 枪口粒子 | 首轮发现本线只有旧式 `MuzzleFlashRender` 和 `MuzzleFlash(texture, scale)`；默认枪包却含 `muzzle_flash.particle.json`、`muzzle_flash_smoke.particle.json` 与 `type: renew` 配置。已移植姊妹线保留 LGPL 通知的 Bedrock/Molang runtime 数据层（136 Java 文件），接入 NeoForge 客户端资源重载与 `ClientTickEvent.Post`；`MuzzleFlash` / `AttachmentData` 的 renew、粒子 ID、倍率和烟雾方向 schema 已加入；已加 billboard、schema 和 JSON 资源测试。 | **仍为部分适配**：`WorldEmitterManager` 尚未接入 `GunFireEvent` 创建粒子、level/hand 的正式 submit pass 尚未接线，当前材质映射仅借用本线现存的实体/瞄具裁剪类型，发光/加法与光照语义未完整复刻；真实客户端渲染验证未做。不得宣称枪口粒子等价完成。最新代码需 CI 复验；后续接入开火和 immutable submit，落实参数/附件语义与材质后再实测。 |
+| Snowstorm / Molang 枪口粒子 | 已移植姊妹线保留 LGPL 通知的 Bedrock/Molang runtime 数据层（136 Java 文件），接入 NeoForge 资源重载与客户端 tick；新增 renew 配置、枪口附件倍率/方向解析；客户端 `GunFireEvent`（LOWEST 且未取消）建立 shot，再由模型 muzzle locator 创建粒子；`SubmitCustomGeometryEvent` 接 level immutable submit，第一人称 flash 走手持模型 submit；新增并注册 add/emissive 管线。`9534e12` build、compile-check、consistency CI 全通过，当前粒子 JSON/schema 测试通过。 | **仍为部分适配**：没有实机验证；`flash_light_level` 尚未接入动态照明；取消后续最低优先级事件、不同实体类型/视角切换、动画粒子触发与烟雾生命周期仍需审计；材质管线虽已对齐基础混合/裁剪语义，Iris/其他 shader 下行为和最终视觉等价未证。继续补运行时边界测试及 multiplayer/资源包验收，不得称全量等价。 |
 | 命中附加粒子 | 本线不存在 `HitSurfaceParticleSpawner` 与 `NativeMuzzleEffects` 所依赖的 Bedrock 粒子运行时；本线 `BulletHoleParticle` / `AmmoParticleSpawner` 不能证明等价覆盖姊妹线的表面碎屑与 display 粒子。 | 对照枪械/弹药显示配置、距离和开关逐项移植；验证基础方块碎屑与弹孔 decal 相互独立。 |
 | 弹药储存方块与展示系统 | 本线 `src/main/java` 没有 `AmmoStorageBlock` / 对应菜单、方块实体、交互和网络实现；也未见姊妹线 1.2 新增的枪械展示柜/挂板储存逻辑对应实现。 | 这些是实际玩法功能，不是只有 UI 的差异。需以 NeoForge `ResourceHandler<ItemResource>` / 事务实现，包含升级、存档、掉落、客户端可选集成和双端验证。 |
 | 账号级视图调校 | 本线没有姊妹线 `ViewTuningScreen`、`TuningProfileStore`、`TuningShare` 等账号配置界面/档案系统对应类。 | 需先确认本线既有按键/位置配置边界，移植账号切换隔离、保存/取消、分享码和 HUD 语义；不能用全局设置替代账号隔离。 |

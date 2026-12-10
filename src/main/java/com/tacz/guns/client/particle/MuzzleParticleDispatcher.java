@@ -50,6 +50,7 @@ public final class MuzzleParticleDispatcher {
     }
 
     public static void onShot(GunFireEvent event) {
+        prune(ClientGunTime.nowMillis());
         if (!event.getLogicalSide().isClient()) return;
         var minecraft = Minecraft.getInstance();
         if (minecraft.level == null || event.getShooter().level() != minecraft.level) return;
@@ -70,6 +71,7 @@ public final class MuzzleParticleDispatcher {
 
     /** Called from the model's muzzle-locator extraction. Returns true when renew owns the locator. */
     public static boolean extract(ItemStack stack, IFunctionalSubmitter.ExtractionContext context, int owner) {
+        prune(ClientGunTime.nowMillis());
         GunDisplayInstance display = com.tacz.guns.api.TimelessAPI.getGunDisplay(stack).orElse(null);
         MuzzleFlash muzzleFlash = display == null ? null : display.getMuzzleFlash();
         if (muzzleFlash == null || !muzzleFlash.isRenew()) return false;
@@ -149,6 +151,10 @@ public final class MuzzleParticleDispatcher {
         copy.last().pose().set(source.last().pose());
         copy.last().normal().set(source.last().normal());
         return copy;
+    }
+
+    private static void prune(long now) {
+        SHOTS.values().removeIf(shot -> now < shot.born || now - shot.born > SHOT_WINDOW_MS);
     }
 
     public static void clear() {
