@@ -20,7 +20,7 @@
 | WP-262-4 可选兼容 | 26.2 坐标重钉、Carry On 2.11、FPM/NEA dormant bridge、Punchy 让出 mixin、矩阵文档 | `COMPATIBILITY.md` 全部游戏内项目 |
 | WP-262-LR | 26.1.2 R1 的 109 Java LR 层、资源、四处接线；粒子/药效/mixin/item-model 对齐 26.2 | LR 单机、专服、多人、内容包专项 |
 | WP-262-5 发布准备 | README/CHANGELOG/LICENSES/状态文档 | **发布 jar 与源码包被上述构建/实测闸门阻塞** |
-| WP-262-6 1.2.0 移植 | **部分**：已落枪包覆盖层/分片同步、弹药源与卸弹、变体与适配器、OEM、计时、默认包和离线夹具；Snowstorm/Molang runtime 已移植并接通 renew 开火创建、NeoForge immutable submit 与基础 add/emissive pipeline；生成 Molang 函数改用 hidden class 加载后，CI build、compile-check、consistency 均通过；新增 headless 烟雾模拟契约测试，直接执行已发货定义并验证附件倍率、方向锥体和世界空间粒子（不覆盖客户端枪口提取、collector/GPU/Iris）。弹药储存/展示系统、账号视图调校未移植；粒子实机/Iris/多人表现与瞄具末期差异待审 | 完成等价移植差距项；之后再跑 clean build、L0–L4、GL/Iris/联机与默认包验收 |
+| WP-262-6 1.2.0 移植 | **部分**：已落枪包覆盖层/分片同步、弹药源与卸弹、变体与适配器、OEM、计时、默认包和离线夹具；Snowstorm/Molang runtime 已移植并接通 renew 开火创建、NeoForge immutable submit 与基础 add/emissive pipeline；生成 Molang 函数改用 hidden class 加载后，CI build、compile-check、consistency 均通过；新增 headless 烟雾模拟契约测试，直接执行已发货定义并验证附件倍率、方向锥体和世界空间粒子；`flash_light_level` 目前只做同枪 50ms 窗口内的第一人称枪模 packed block-light 提亮，不投射周围世界动态光。测试不覆盖客户端枪口提取、collector/GPU/Iris。弹药储存/展示系统、账号视图调校未移植；粒子实机/Iris/多人表现与瞄具末期差异待审 | 完成等价移植差距项；之后再跑 clean build、L0–L4、GL/Iris/联机与默认包验收 |
 
 基础证据：`docs/investigations/WP262_0_EVIDENCE.md` 至 `docs/investigations/WP262_5_EVIDENCE.md`。LR 前滚证据：
 `docs/records/LR_R1_SYNC_26_2_20260822.md`。
