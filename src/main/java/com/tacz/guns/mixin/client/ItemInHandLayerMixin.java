@@ -46,6 +46,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class ItemInHandLayerMixin {
     @Inject(method = "submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/ArmedEntityRenderState;FF)V", at = @At(value = "TAIL"))
     private void submitTail(PoseStack poseStack, SubmitNodeCollector collector, int packedLight, ArmedEntityRenderState state, float p_117185_, float p_117186_, CallbackInfo ci) {
+        MuzzleFlashRender.setCurrentEntityOwner(-1);
         MuzzleFlashRender.isSelf = false;
         ShellRender.isSelf = false;
         HumanoidOffhandRender.renderGun(state, poseStack, collector, packedLight);
@@ -53,6 +54,7 @@ public class ItemInHandLayerMixin {
 
     @Inject(method = "submitArmWithItem", at = @At(value = "HEAD"), cancellable = true)
     private void submitArmWithItemHead(ArmedEntityRenderState state, ItemStackRenderState itemState, ItemStack itemStack, HumanoidArm arm, PoseStack poseStack, SubmitNodeCollector collector, int packedLight, CallbackInfo ci) {
+        MuzzleFlashRender.setCurrentEntityOwner(state.id);
         // 上游语义：渲染本地玩家时，开启自机抛壳/枪口火焰判定。
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null && state instanceof AvatarRenderState avatarState && avatarState.id == minecraft.player.getId()) {

@@ -3,6 +3,7 @@ package com.tacz.guns.client.particle.bedrock.particle.data;
 import com.google.gson.Gson;
 import com.tacz.guns.client.resource.pojo.display.gun.MuzzleFlash;
 import com.tacz.guns.resource.pojo.data.attachment.AttachmentData;
+import com.tacz.guns.client.particle.MuzzleEffectParameters;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -27,6 +28,23 @@ class MuzzleFlashSchemaTest {
         assertEquals(1f, defaults.getInitialSpeedScale());
         assertEquals(0f, defaults.getSmokeScale());
         assertEquals(0f, defaults.getSmokeParticleCount());
+    }
+
+    @Test
+    void effectParametersCombineDisplayDefaultsAndAttachmentMultipliers() {
+        var flash = GSON.fromJson("""
+                {"type":"renew","scale":1.5,"initial_speed_scale":2,"smoke_particle_count":12,"smoke_scale":0.8}
+                """, MuzzleFlash.class);
+        var attachment = GSON.fromJson("""
+                {"flash_hider":0.5,"smoke_hider":0.25,"smoke_speed_scale":1.5,"smoke_count_scale":2}
+                """, AttachmentData.class);
+        var parameters = MuzzleEffectParameters.resolve(flash, attachment, false);
+        assertNotNull(parameters);
+        assertEquals(0.75f, parameters.flashScale());
+        assertEquals(0.2f, parameters.smokeSize());
+        assertEquals(3f, parameters.smokeSpeed());
+        assertEquals(24f, parameters.smokeCount());
+        assertTrue(parameters.smokeEnabled());
     }
 
     @Test

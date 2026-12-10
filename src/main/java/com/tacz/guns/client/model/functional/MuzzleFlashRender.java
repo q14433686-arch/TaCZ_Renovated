@@ -26,7 +26,12 @@ public class MuzzleFlashRender implements IFunctionalSubmitter {
      */
     private static final long TIME_RANGE = 50;
     public static boolean isSelf = false;
+    private static int currentEntityOwner = -1;
     private static long shootTimeStamp = -1;
+
+    public static void setCurrentEntityOwner(int owner) {
+        currentEntityOwner = owner;
+    }
     private static boolean muzzleFlashStartMark = false;
     private static float muzzleFlashRandomRotate = 0;
 
@@ -54,6 +59,13 @@ public class MuzzleFlashRender implements IFunctionalSubmitter {
     @Override
     @SuppressWarnings("unchecked")
     public void extract(ExtractionContext context) {
+        ItemStack currentGunItem = bedrockGunModel.getCurrentGunItem();
+        boolean firstPerson = context.displayContext() != null && context.displayContext().firstPerson();
+        int owner = firstPerson && net.minecraft.client.Minecraft.getInstance().player != null
+                ? net.minecraft.client.Minecraft.getInstance().player.getId() : currentEntityOwner;
+        if (com.tacz.guns.client.particle.MuzzleParticleDispatcher.extract(currentGunItem, context, owner)) {
+            return;
+        }
         if (IrisCompat.isRenderShadow() || !isSelf) {
             return;
         }
@@ -62,7 +74,6 @@ public class MuzzleFlashRender implements IFunctionalSubmitter {
             return;
         }
 
-        ItemStack currentGunItem = bedrockGunModel.getCurrentGunItem();
         GunDisplayInstance display = TimelessAPI.getGunDisplay(currentGunItem).orElse(null);
         if (display == null || display.getMuzzleFlash() == null) {
             return;

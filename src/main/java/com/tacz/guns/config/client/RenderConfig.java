@@ -5,6 +5,8 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 public class RenderConfig {
     public static ModConfigSpec.BooleanValue ENABLE_LASER_FADE_OUT;
+    /** Toggle Snowstorm muzzle smoke when resource-defined renew muzzle effects are active. */
+    public static ModConfigSpec.BooleanValue RENDER_MUZZLE_SMOKE;
     public static ModConfigSpec.IntValue GUN_LOD_RENDER_DISTANCE;
     public static ModConfigSpec.IntValue BULLET_HOLE_PARTICLE_LIFE;
     public static ModConfigSpec.DoubleValue BULLET_HOLE_PARTICLE_FADE_THRESHOLD;
@@ -145,6 +147,8 @@ public class RenderConfig {
 
         builder.comment("Whether or not apply fadeout effect on the laser beam. Close this may improve laser performance under some shaders.");
         ENABLE_LASER_FADE_OUT = builder.define("EnableLaserFadeOut", true);
+        RENDER_MUZZLE_SMOKE = builder.comment("Render Snowstorm smoke for renew muzzle effects. Disable if translucent smoke causes shader-pack issues.")
+                .define("RenderMuzzleSmoke", true);
 
         builder.comment("How far to display the lod model, 0 means always display");
         GUN_LOD_RENDER_DISTANCE = builder.defineInRange("GunLodRenderDistance", 0, 0, Integer.MAX_VALUE);

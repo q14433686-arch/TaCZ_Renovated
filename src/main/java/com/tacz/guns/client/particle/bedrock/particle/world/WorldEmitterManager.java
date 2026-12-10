@@ -39,7 +39,7 @@ public final class WorldEmitterManager {
     /** A null locator tracks ownership/lifetime but leaves the emission transform fixed. */
     public void bindAnimated(ParticleEmitterInstance emitter,int owner,net.minecraft.resources.Identifier gun,@Nullable String locator,
                              boolean first,Matrix4f hand,Matrix4f world,float locatorOffsetZ){
-        for(var a:pending)if(a.emitter==emitter){
+        for(var a:all())if(a.emitter==emitter){
             a.locatorOffsetZ=locatorOffsetZ;
             a.owner=owner;a.gun=gun;a.locator=locator;a.first=first;
             emitter.getMolang().bindEntity(level.getEntity(owner));
@@ -74,7 +74,7 @@ public final class WorldEmitterManager {
     public int particleCount(){return active.stream().mapToInt(e->e.emitter.getParticleCount()).sum();}
     public long spawned(){return spawned;}
     public long rendered(){return rendered;}
-    public void clear(){SnowstormMaterials.clearTextures();active.clear();pending.clear();eventBudget=0;level=null;}
+    public void clear(){SnowstormMaterials.clearTextures();active.clear();pending.clear();eventBudget=0;level=null;com.tacz.guns.client.particle.MuzzleParticleDispatcher.clear();}
     public void register(){
         if(registered)return;registered=true;
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
@@ -143,6 +143,26 @@ public final class WorldEmitterManager {
         }
         active.removeIf(a->a.emitter.isFinished());
     }
+    /** Submit all world-space particles from NeoForge's global immutable-geometry hook. */
+    public void submitLevelParticles(SubmitNodeCollector collector, Vec3 cameraPos) {
+        for (var a : List.copyOf(active)) {
+            if (!a.first) submitEmitter(collector, a, cameraPos, false, 15728880);
+        }
+    }
+
+    /** Submit one first-person emitter alongside the gun's immutable hand submit task. */
+    public void submitBoundEmitter(ParticleEmitterInstance emitter, SubmitNodeCollector collector,
+                                   boolean firstPerson, int inheritedLight) {
+        for (var a : List.copyOf(all())) {
+            if (a.emitter == emitter && a.first == firstPerson) {
+                var camera = Minecraft.getInstance().gameRenderer.mainCamera().position();
+                Vec3 cameraPos = firstPerson ? Vec3.ZERO : new Vec3(camera.x, camera.y, camera.z);
+                submitEmitter(collector, a, cameraPos, firstPerson, inheritedLight);
+                return;
+            }
+        }
+    }
+
     private void submit(SubmitNodeCollector collector,Vec3 camera){
         for(var a:active)submitEmitter(collector,a,camera,false,15728880);
     }
