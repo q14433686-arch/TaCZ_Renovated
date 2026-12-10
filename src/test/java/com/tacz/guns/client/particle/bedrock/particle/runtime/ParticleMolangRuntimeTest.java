@@ -8,6 +8,6 @@ class ParticleMolangRuntimeTest {
     @Test
     void compilesAndEvaluatesAConstantExpression() {
         var environment = new ParticleMolangEnvironment();
-        assertEquals(1.0, environment.eval("1"), 1.0e-9);
+        assertEquals(1.0, environment.compile("1").evaluate(environment.getContext()), 1.0e-9);
     }
 }

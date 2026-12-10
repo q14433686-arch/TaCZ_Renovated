@@ -1,6 +1,7 @@
 package com.tacz.guns.client.particle.bedrock.particle.data;
 
 import com.google.gson.JsonParser;
+import com.tacz.guns.client.particle.bedrock.particle.runtime.ParticleMolangEnvironment;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Files;
@@ -41,5 +42,12 @@ class DefaultParticleDefinitionsTest {
             assertTrue(components.has("minecraft:particle_lifetime_expression"));
             assertTrue(components.has("minecraft:particle_appearance_billboard"));
         }
+
+        var parser = new ParticleEffectDeserializer();
+        var environment = new ParticleMolangEnvironment();
+        var parsedFlash = parser.parse(JsonParser.parseString(Files.readString(root.resolve("muzzle_flash.particle.json"))), environment);
+        var parsedSmoke = parser.parse(JsonParser.parseString(Files.readString(root.resolve("muzzle_flash_smoke.particle.json"))), environment);
+        assertEquals("tacz:muzzle_flash", parsedFlash.getIdentifier().toString());
+        assertEquals("tacz:muzzle_flash_smoke", parsedSmoke.getIdentifier().toString());
     }
 }
