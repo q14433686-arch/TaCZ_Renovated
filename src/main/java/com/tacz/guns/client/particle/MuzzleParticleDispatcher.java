@@ -75,8 +75,7 @@ public final class MuzzleParticleDispatcher {
         Shot shot = SHOTS.get(owner);
         long now = ClientGunTime.nowMillis();
         if (shot == null || now < shot.born || now - shot.born > 50
-                || !shot.parameters.hasFlash() || shot.parameters.firstFlash() == null
-                || RenderConfig.DEBUG_DISABLE_MUZZLE_FLASH.get()) return packedLight;
+                || !shot.parameters.hasFlash() || shot.parameters.firstFlash() == null) return packedLight;
         IGun gun = IGun.getIGunOrNull(stack);
         if (gun == null || !shot.gunId.equals(gun.getGunId(stack))
                 || !shot.displayId.equals(gun.getGunDisplayId(stack))) return packedLight;
