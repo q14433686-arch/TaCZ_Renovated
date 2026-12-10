@@ -13,14 +13,26 @@ import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.*;
 
 class DefaultParticleDefinitionsTest {
-    private static final Path ROOT = Path.of("src/main/resources/assets/tacz/custom/tacz_default_gun/assets/tacz/particle_definitions");
+    private static final Path RESOURCE_DIRECTORY = Path.of("src/main/resources/assets/tacz/custom/tacz_default_gun/assets/tacz/particle_definitions");
+
+    private static Path resourceDirectory() {
+        Path candidate = Path.of(System.getProperty("user.dir")).toAbsolutePath();
+        for (int depth = 0; depth < 8 && candidate != null; depth++, candidate = candidate.getParent()) {
+            Path resources = candidate.resolve(RESOURCE_DIRECTORY);
+            if (Files.isDirectory(resources)) {
+                return resources;
+            }
+        }
+        throw new AssertionError("Cannot locate shipped particle definitions from " + System.getProperty("user.dir"));
+    }
 
     @Test
     void shippedRenewFlashAndSmokeDefinitionsParseAndCompileMolang() throws Exception {
         var parser = new ParticleEffectDeserializer();
         var molang = new ParticleMolangEnvironment();
-        var flash = parser.parse(JsonParser.parseString(Files.readString(ROOT.resolve("muzzle_flash.particle.json"))), molang);
-        var smoke = parser.parse(JsonParser.parseString(Files.readString(ROOT.resolve("muzzle_flash_smoke.particle.json"))), molang);
+        Path root = resourceDirectory();
+        var flash = parser.parse(JsonParser.parseString(Files.readString(root.resolve("muzzle_flash.particle.json"))), molang);
+        var smoke = parser.parse(JsonParser.parseString(Files.readString(root.resolve("muzzle_flash_smoke.particle.json"))), molang);
 
         assertEquals(Identifier.fromNamespaceAndPath("tacz", "muzzle_flash"), flash.getIdentifier());
         assertEquals(Identifier.fromNamespaceAndPath("tacz", "muzzle_flash_smoke"), smoke.getIdentifier());
