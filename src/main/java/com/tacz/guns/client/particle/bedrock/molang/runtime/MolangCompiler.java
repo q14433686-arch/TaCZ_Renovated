@@ -291,7 +291,10 @@ public final class MolangCompiler {
             constructor = compiledClass.getDeclaredConstructor(constructorParameterTypes);
         } catch (final NoSuchMethodException e) {
             throw new IllegalStateException("Couldn't find constructor with parameters " + requirements.keySet()
-                    + "; declared constructors: " + java.util.Arrays.toString(compiledClass.getDeclaredConstructors()), e);
+                    + "; class modifiers=" + java.lang.reflect.Modifier.toString(compiledClass.getModifiers())
+                    + ", interface=" + compiledClass.isInterface()
+                    + ", declared methods=" + java.util.Arrays.toString(compiledClass.getDeclaredMethods())
+                    + ", declared constructors=" + java.util.Arrays.toString(compiledClass.getDeclaredConstructors()), e);
         }
         final Object instance;
         try {
