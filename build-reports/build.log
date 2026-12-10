@@ -26,46 +26,54 @@ Creating Minecraft artifacts without recompilation.
 Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.47s
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.49s
 [1m*** Started working on [4mdownloadJson[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
   ↓ https://piston-meta.mojang.com/v1/packages/b8e468c898065999058a254550f4bfd8266ffa89/26.2.json
- [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.14s
-[1m*** Started working on [4mdownloadServer[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.20s
 [1m*** Started working on [4mdownloadClient[0m[0m
-  ↓ https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar
+[1m*** Started working on [4mdownloadServer[0m[0m
   ↓ https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar
+  ↓ https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar
 
 > Task :processResources
-> Task :compileSisterAmmoLegacyFixture
 > Task :compileMaterialAllocationTest
+> Task :compileSisterAmmoComponentTest
+> Task :compileSisterAmmoLegacyFixture
 
 > Task :materialAllocationTest
 Material allocation: 5000 exhaustive-reference cases passed
 
-> Task :compileSisterBuiltInLegacyFixture
-> Task :compileSisterAmmoComponentTest
+> Task :sisterAmmoLegacyBinaryTest
+Previously compiled ammo-source API fixture passed against production interfaces
 
 > Task :sisterAmmoComponentTest
 Production ammo-box accessor and component-copy tests passed against game stubs
 
-> Task :sisterAmmoLegacyBinaryTest
-Previously compiled ammo-source API fixture passed against production interfaces
-
-> Task :createMinecraftArtifacts
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.50s
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.66s
-[1m*** Started working on [4mpreProcessJar[0m[0m
- ↳ Running external tool net.neoforged.installertools:installertools:4.0.16:fatjar
-
 > Task :sisterAmmoProviderTest
 Production custom ammo provider selection and refund tests passed against stubs
 
+> Task :compileSisterBuiltInLegacyFixture
+
+> Task :createMinecraftArtifacts
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.77s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 2.01s
+[1m*** Started working on [4mpreProcessJar[0m[0m
+ ↳ Running external tool net.neoforged.installertools:installertools:4.0.16:fatjar
+
 > Task :compileSisterClientAnimationTest
-> Task :compileSisterAmmoRefitTest
 
 > Task :sisterClientAnimationPauseTest
 Production animation pause, transition, queue and epoch tests passed against stubs
+
+> Task :sisterClientMotionTest
+Production motion pause and reset tests passed with deterministic stepping
+
+> Task :compileSisterKeptItemTest
+> Task :compileSisterAmmoRefitTest
+
+> Task :sisterKeptItemTest
+Production kept-hand methods passed against game and Mixin stubs
 
 > Task :sisterAmmoUnloadPayloadTest
 Production unload C2S payload validation and confirmation passed against server doubles
@@ -73,67 +81,58 @@ Production unload C2S payload validation and confirmation passed against server 
 > Task :sisterAmmoRefitTest
 Production physical/virtual refit packets, choice model, gun and ammo-source settlement tests passed against stubs
 
-> Task :compileSisterClientActionsTest
-
-> Task :sisterClientMotionTest
-Production motion pause and reset tests passed with deterministic stepping
-
 > Task :sisterAmmoUnloadSettlementTest
 Production quick-unload settlement and ammo-box tests passed against game stubs
+
+> Task :compileSisterClientActionsTest
 
 > Task :sisterClientActionTasksTest
 ClientActionTasks deterministic queue and cancellation tests passed
 
-> Task :sisterClientDelayedTaskTest
-Production delayed-task, pause, clone and nested-tick tests passed against stubs
+> Task :compileSisterOemBuilderTest
+> Task :compileSisterRefitOptionsTest
 
 > Task :sisterClientAimGateTest
 Production client aim, reload and bolt gates passed against stubs
 
-> Task :sisterClientGameplayTest
-Production client shooting, drawing, pause, lifecycle and ammo tests passed against stubs
+> Task :sisterClientDelayedTaskTest
+Production delayed-task, pause, clone and nested-tick tests passed against stubs
 
 > Task :sisterClientUnloadTest
 Production client unload, timed lock, auto-reload and key routing passed against stubs
 
-> Task :compileSisterKeptItemTest
-
-> Task :sisterKeptItemTest
-Production kept-hand methods passed against game and Mixin stubs
-
-> Task :compileSisterRenderTest
-> Task :compileSisterOemBuilderTest
-
-> Task :sisterRenderPolicyTest
-First-person FOV and screen-owned LOD scope passed
-
 > Task :compileSisterOemBuilderLegacyFixture
-> Task :compileSisterRefitOptionsTest
-
-> Task :sisterOemBuilderLegacyTest
-Frozen legacy builder addon linked against the production builder
 
 > Task :sisterOemBuilderTest
 Production OEM default builders and marker tests passed against component stubs
 
+> Task :sisterClientGameplayTest
+Production client shooting, drawing, pause, lifecycle and ammo tests passed against stubs
+
+> Task :sisterOemBuilderLegacyTest
+Frozen legacy builder addon linked against the production builder
+
 > Task :sisterRefitOptionTest
 Refit option index and helper tests passed (63 checks)
 
+> Task :compileSisterRenderTest
 > Task :compileSisterTimeTest
+
+> Task :sisterRenderPolicyTest
+First-person FOV and screen-owned LOD scope passed
 
 > Task :sisterTimeTest
 ClientGunTime deterministic clock tests passed
 
 > Task :compileSisterUnloadSoundTest
+> Task :compileSisterEntityTest
+> Task :compileSisterServerTimeTest
 
 > Task :sisterUnloadSoundTest
 Production unload sound selection and fallback passed with client audio doubles
 
-> Task :compileSisterServerTimeTest
-> Task :compileSisterEntityTest
-
-> Task :sisterServerAmmoChamberTest
-Production server closed-bolt ammo settlement passed against stubs
+> Task :targetBlockEntitiesTest
+TargetBlockEntitiesTest: passed (stubbed world and codecs)
 
 > Task :sisterServerAimGateTest
 Production server aim, reload and bolt gates passed against stubs
@@ -141,28 +140,31 @@ Production server aim, reload and bolt gates passed against stubs
 > Task :sisterServerUnloadGateTest
 Production server quick-unload state and identity gates passed against stubs
 
+> Task :sisterServerAmmoChamberTest
+Production server closed-bolt ammo settlement passed against stubs
+
 > Task :sisterServerTimeTest
 Production server shooting and timestamp-resync tests passed against stubs
+
+> Task :processTestResources NO-SOURCE
 
 > Task :targetProfileTest
 TargetOwnerProfilesTest: passed (stubbed profile API)
 
-> Task :processTestResources NO-SOURCE
-
-> Task :targetBlockEntitiesTest
-TargetBlockEntitiesTest: passed (stubbed world and codecs)
-
 > Task :createMinecraftArtifacts
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 4.26s
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 4.98s
 [1m*** Started working on [4mbinaryPatch[0m[0m
   [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.06s
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.15s
 [1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
- [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.80s
+ [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 3.13s
 [1m*** Started working on [4mapplyDevTransforms[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 3.07s
+Total runtime: 18.13s
+
 
 > Task :downloadAssets
 Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
@@ -221,13 +223,6 @@ Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
 5000/5059 downloads
 Downloaded 5059 files with a total size of 462 MiB
 
-> Task :prepareNeoForgeTestFiles
-
-> Task :createMinecraftArtifacts
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.79s
-Total runtime: 16.07s
-
-
 > Task :compileCarryOnTransformTest
 Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/tests/carryon-transform/src/testservice/TestService.java uses or overrides a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
@@ -241,21 +236,21 @@ Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
 
 > Task :compileWorkbenchRegression
-> Task :classes
 
 > Task :carryOnPickupTest
 Carry On pickup handler regression passed (no mixin transformer/game)
+
+> Task :classes
+> Task :compileGunPackSyncTest
+
+> Task :gunPackLayersTest
+Gun-pack layer, filter, recipe and language tests passed
 
 > Task :carryOnTransformTest
 Mixin transformer mock pickup test passed (no NeoForge or Carry On runtime)
 
 > Task :gunPackVersionPredicateTest
 Gun-pack version predicates passed
-
-> Task :gunPackLayersTest
-Gun-pack layer, filter, recipe and language tests passed
-
-> Task :compileGunPackSyncTest
 
 > Task :gunPackSyncTest
 Gun-pack sync framing and snapshot tests passed
@@ -272,33 +267,36 @@ Sister ammo block and entity regression tests passed
 > Task :sisterAimDataTest
 Production GunData aim flags passed real Gson round trips and truth tables
 
-> Task :jar
-> Task :assemble
+> Task :sisterAnimationTest
+Sister animation and face geometry regression tests passed
 
 > Task :gunPackWireTest
-[20:10:05] [main/INFO]: Prepared gun-pack sync: 88 bytes -> 92 bytes in 1 v2 part(s); v1_parts=1 legacy_v1=true
-[20:10:05] [main/INFO]: Prepared gun-pack sync: 32821 bytes -> 120 bytes in 1 v2 part(s); v1_parts=1 legacy_v1=false
-[20:10:05] [main/INFO]: Prepared gun-pack sync: 1102045 bytes -> 1524 bytes in 1 v2 part(s); v1_parts=1 legacy_v1=false
-[20:10:05] [main/INFO]: Prepared gun-pack sync: 86 bytes -> 91 bytes in 1 v2 part(s); v1_parts=0 legacy_v1=false
-[20:10:05] [main/INFO]: Prepared gun-pack sync: 326 bytes -> 195 bytes in 1 v2 part(s); v1_parts=0 legacy_v1=false
+[20:12:20] [main/INFO]: Prepared gun-pack sync: 88 bytes -> 92 bytes in 1 v2 part(s); v1_parts=1 legacy_v1=true
+[20:12:20] [main/INFO]: Prepared gun-pack sync: 32821 bytes -> 120 bytes in 1 v2 part(s); v1_parts=1 legacy_v1=false
+[20:12:21] [main/INFO]: Prepared gun-pack sync: 1102045 bytes -> 1524 bytes in 1 v2 part(s); v1_parts=1 legacy_v1=false
+[20:12:21] [main/INFO]: Prepared gun-pack sync: 86 bytes -> 91 bytes in 1 v2 part(s); v1_parts=0 legacy_v1=false
+[20:12:21] [main/INFO]: Prepared gun-pack sync: 326 bytes -> 192 bytes in 1 v2 part(s); v1_parts=0 legacy_v1=false
 NeoForge gun-pack payload wire codec tests passed
+
+> Task :jar
+> Task :assemble
 
 > Task :sisterBuiltInAttachmentDataTest
 Production GunData OEM forms, shipped legacy data and writable display view passed real Gson
 
-> Task :sisterAnimationTest
-Sister animation and face geometry regression tests passed
-
-> Task :compileSisterClientPayloadTest
-
 > Task :sisterBuiltInLegacyBinaryTest
 Old compiled built-in-display addon linked to the production GunData API
+
+> Task :compileSisterClientPayloadTest
+> Task :compileSisterLuaAmmoTest
 
 > Task :compileSisterSessionTransformTest
 Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/tests/carryon-transform/src/testservice/TestService.java uses or overrides a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 
-> Task :compileSisterLuaAmmoTest
+> Task :compileSisterUnloadMixinTest
+Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/tests/carryon-transform/src/testservice/TestService.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
 
 > Task :sisterClientPayloadTest
 Production payload, sync receiver, schema rejection and reconfiguration-session tests passed against stubs
@@ -306,225 +304,36 @@ Production payload, sync receiver, schema rejection and reconfiguration-session 
 > Task :sisterSessionTransformTest
 Minecraft teardown Mixin transformation test passed against a mock target
 
-> Task :compileSisterUnloadMixinTest
-Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/tests/carryon-transform/src/testservice/TestService.java uses or overrides a deprecated API.
-Note: Recompile with -Xlint:deprecation for details.
+> Task :sisterUnloadMixinTest
+Production LocalPlayer unload Mixin transformed a mock inherited operator and dispatched correctly
 
+> Task :prepareNeoForgeTestFiles
 > Task :compileSisterUnloadResourceTest
-
-> Task :sisterUnloadResourceTest
-Production server/client unload-capability sync passed real Gson and LuaJ against resource doubles
 
 > Task :sisterLuaAmmoTest
 Production ScriptAPI + LuaJ: 35 default gun data entries conserved supplied rounds against game/source doubles
 
-> Task :sisterUnloadMixinTest
-Production LocalPlayer unload Mixin transformed a mock inherited operator and dispatched correctly
-
 > Task :workbenchRecipeValidationTest
 Workbench recipe validation and sync regression passed
+
+> Task :sisterUnloadResourceTest
+Production server/client unload-capability sync passed real Gson and LuaJ against resource doubles
 
 > Task :compileTestJava
 Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/integration/OemItemComponentTest.java uses or overrides a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 
 > Task :testClasses
-
 > Task :test
 
-MuzzleDefinitionContractTest > attachmentModifiersReachActualEmitterBindingsAndGateOnlyTheirOwnEffects() FAILED
-    org.opentest4j.AssertionFailedError: expected: <22.5> but was: <3.75>
-        at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
-        at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
-        at app//org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
-        at app//org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:118)
-        at app//org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:113)
-        at app//org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:860)
-        at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.client.particle.MuzzleDefinitionContractTest.attachmentModifiersReachActualEmitterBindingsAndGateOnlyTheirOwnEffects(MuzzleDefinitionContractTest.java:56)
+> Task :verifyOemComponentTestResults
+Verified NeoForge OEM component tests: [virtualMarkerSurvivesActualNestedItemCodecsAndTagEdits(), virtualRefitRequestUsesTheRealNetworkCodec(), realCreativeAndRecipeBuildersUseDefaultsButPhysicalRecipeWins()]
 
-12 tests completed, 1 failed
-
-> Task :test FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_7-1796933330964.json
+> Task :check
+> Task :build
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_7-1796933466724.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/problems/problems-report.html
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':test'.
-> There were failing tests. See the report at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/tests/test/index.html
-
-* Try:
-> Run with --scan to generate a Build Scan (powered by Develocity).
-
-* Exception is:
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':test'.
-	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:135)
-	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
-	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:133)
-	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:121)
-	at org.gradle.api.internal.tasks.execution.ProblemsTaskPathTrackingTaskExecuter.execute(ProblemsTaskPathTrackingTaskExecuter.java:41)
-	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
-	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
-	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
-	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
-	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
-	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
-	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
-	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
-	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
-	at org.gradle.execution.plan.DefaultNodeExecutor.executeLocalTaskNode(DefaultNodeExecutor.java:55)
-	at org.gradle.execution.plan.DefaultNodeExecutor.execute(DefaultNodeExecutor.java:34)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:355)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:343)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:339)
-	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:84)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:339)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:328)
-	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
-	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
-	at org.gradle.execution.plan.DefaultPlanExecutor.process(DefaultPlanExecutor.java:111)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.executeWithServices(DefaultTaskExecutionGraph.java:146)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.execute(DefaultTaskExecutionGraph.java:131)
-	at org.gradle.execution.SelectedTaskExecutionAction.execute(SelectedTaskExecutionAction.java:35)
-	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:54)
-	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:43)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
-	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor.execute(BuildOperationFiringBuildWorkerExecutor.java:40)
-	at org.gradle.internal.build.DefaultBuildLifecycleController.lambda$executeTasks$10(DefaultBuildLifecycleController.java:313)
-	at org.gradle.internal.model.StateTransitionController.doTransition(StateTransitionController.java:266)
-	at org.gradle.internal.model.StateTransitionController.lambda$tryTransition$8(StateTransitionController.java:177)
-	at org.gradle.internal.work.DefaultSynchronizer.withLock(DefaultSynchronizer.java:45)
-	at org.gradle.internal.model.StateTransitionController.tryTransition(StateTransitionController.java:177)
-	at org.gradle.internal.build.DefaultBuildLifecycleController.executeTasks(DefaultBuildLifecycleController.java:304)
-	at org.gradle.internal.build.DefaultBuildWorkGraphController$DefaultBuildWorkGraph.runWork(DefaultBuildWorkGraphController.java:220)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$withLocksAcquired$0(DefaultWorkerLeaseService.java:269)
-	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:42)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocksAcquired(DefaultWorkerLeaseService.java:267)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:259)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:127)
-	at org.gradle.composite.internal.DefaultBuildController.doRun(DefaultBuildController.java:181)
-	at org.gradle.composite.internal.DefaultBuildController.access$000(DefaultBuildController.java:50)
-	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.lambda$run$0(DefaultBuildController.java:198)
-	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:84)
-	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.run(DefaultBuildController.java:198)
-	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
-	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
-Caused by: org.gradle.api.internal.exceptions.MarkedVerificationException: There were failing tests. See the report at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/tests/test/index.html
-	at org.gradle.api.tasks.testing.AbstractTestTask.handleTestFailures(AbstractTestTask.java:703)
-	at org.gradle.api.tasks.testing.AbstractTestTask.handleCollectedResults(AbstractTestTask.java:535)
-	at org.gradle.api.tasks.testing.AbstractTestTask.executeTests(AbstractTestTask.java:527)
-	at org.gradle.api.tasks.testing.Test.executeTests(Test.java:714)
-	at org.gradle.internal.reflect.JavaMethod.invoke(JavaMethod.java:125)
-	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.doExecute(StandardTaskAction.java:58)
-	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:51)
-	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:29)
-	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:252)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:29)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:26)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:47)
-	at org.gradle.api.internal.tasks.execution.TaskExecution.executeAction(TaskExecution.java:237)
-	at org.gradle.api.internal.tasks.execution.TaskExecution.executeActions(TaskExecution.java:220)
-	at org.gradle.api.internal.tasks.execution.TaskExecution.executeWithPreviousOutputFiles(TaskExecution.java:203)
-	at org.gradle.api.internal.tasks.execution.TaskExecution.execute(TaskExecution.java:170)
-	at org.gradle.internal.execution.steps.ExecuteStep.executeInternal(ExecuteStep.java:105)
-	at org.gradle.internal.execution.steps.ExecuteStep.access$000(ExecuteStep.java:44)
-	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:59)
-	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:56)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
-	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:56)
-	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:44)
-	at org.gradle.internal.execution.steps.CancelExecutionStep.execute(CancelExecutionStep.java:42)
-	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
-	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
-	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:50)
-	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:28)
-	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:68)
-	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:38)
-	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:61)
-	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:26)
-	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:69)
-	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:46)
-	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:39)
-	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:28)
-	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:189)
-	at org.gradle.internal.execution.steps.BuildCacheStep.executeAndStoreInCache(BuildCacheStep.java:145)
-	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$executeWithCache$4(BuildCacheStep.java:101)
-	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$executeWithCache$5(BuildCacheStep.java:101)
-	at org.gradle.internal.Try$Success.map(Try.java:170)
-	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithCache(BuildCacheStep.java:85)
-	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$0(BuildCacheStep.java:74)
-	at org.gradle.internal.Either$Left.fold(Either.java:116)
-	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:62)
-	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:73)
-	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:48)
-	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:46)
-	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:35)
-	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:75)
-	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:53)
-	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:53)
-	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:35)
-	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
-	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
-	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:49)
-	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:27)
-	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:71)
-	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:39)
-	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:64)
-	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:35)
-	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:62)
-	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:40)
-	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:76)
-	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:45)
-	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.executeWithNonEmptySources(AbstractSkipEmptyWorkStep.java:136)
-	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:66)
-	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:38)
-	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
-	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:36)
-	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:23)
-	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:75)
-	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:41)
-	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$execute$0(AssignMutableWorkspaceStep.java:35)
-	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:297)
-	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:31)
-	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:22)
-	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
-	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
-	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
-	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
-	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
-	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
-	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
-	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:44)
-	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:31)
-	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:64)
-	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:132)
-	... 61 more
-
 
 Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
 
@@ -532,8 +341,8 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 1m 36s
-85 actionable tasks: 85 executed
+BUILD SUCCESSFUL in 1m 38s
+86 actionable tasks: 86 executed
 Configuration cache entry stored.
 
-== job status: failure ==
+== job status: success ==
