@@ -1,6 +1,6 @@
 package com.tacz.guns.util.math;
 
-import com.tacz.guns.util.time.GunTime;
+import com.tacz.guns.util.time.ClientGunTime;
 
 import java.util.Random;
 
@@ -11,8 +11,8 @@ public class PerlinNoise {
     private final long periodMs;
     private float prevNum;
     private float num;
-    private long prevTime = GunTime.nowMillis();
-    private long epoch = GunTime.epoch();
+    private long prevTime = ClientGunTime.nowMillis();
+    private long epoch = ClientGunTime.epoch();
     private boolean reverse = false;
 
     public PerlinNoise(float rangeDown, float rangeUp, long periodMs) {
@@ -40,8 +40,8 @@ public class PerlinNoise {
     }
 
     public float getValue() {
-        long currentEpoch = GunTime.epoch();
-        long now = GunTime.nowMillis();
+        long currentEpoch = ClientGunTime.epoch();
+        long now = ClientGunTime.nowMillis();
         if (epoch != currentEpoch || now < prevTime) {
             epoch = currentEpoch;
             prevTime = now;

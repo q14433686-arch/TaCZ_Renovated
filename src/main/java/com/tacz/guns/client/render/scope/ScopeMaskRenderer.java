@@ -487,7 +487,7 @@ public final class ScopeMaskRenderer {
         }
         try (mesh) {
             MeshData.DrawState draw = mesh.drawState();
-            try {
+            {
                 // 复用池化缓冲：每帧新建/归还最小块也是驱动侧开销（见 acquireVertexBuffer）。
                 GpuBuffer vertexBuffer = acquireVertexBuffer(mesh.vertexBuffer());
 
@@ -553,6 +553,8 @@ public final class ScopeMaskRenderer {
                 }
             }
             // 不再在这里关闭顶点缓冲：它现在是池化复用的，生命周期跟本类走（见 close()）。
+            // 上面是一个裸块（原 try），没有 catch/finally：异常直接上抛给 drawMask 的调用者，
+            // 由 beginFrame 的 failed 标志处理；池化缓冲不在这里关闭。
         }
     }
 
