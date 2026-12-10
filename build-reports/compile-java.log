@@ -1,4 +1,4 @@
-commit: 1282654c40c1410da91e23cdee5f3b6f9846fa4f
+commit: d55800d50a77af6fb7dec0d7612604e8df8d1513
 Downloading https://services.gradle.org/distributions/gradle-9.2.1-bin.zip
 ............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%.............100%
 
@@ -22,53 +22,289 @@ Creating Minecraft artifacts without recompilation.
 Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.30s
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.28s
 [1m*** Started working on [4mdownloadJson[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
   ↓ https://piston-meta.mojang.com/v1/packages/b8e468c898065999058a254550f4bfd8266ffa89/26.2.json
- [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.15s
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.13s
 [1m*** Started working on [4mdownloadServer[0m[0m
 [1m*** Started working on [4mdownloadClient[0m[0m
-  ↓ https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar
   ↓ https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.76s
+  ↓ https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.85s
  [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.98s
 [1m*** Started working on [4mpreProcessJar[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.16:fatjar
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 2.98s
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 3.01s
 [1m*** Started working on [4mbinaryPatch[0m[0m
   [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.64s
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.74s
 [1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
- [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.95s
+ [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.87s
 [1m*** Started working on [4mapplyDevTransforms[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 3.25s
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 3.28s
 Total runtime: 14.96s
 
 
 > Task :compileJava
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeMaskRenderer.java:490: error: 'try' without 'catch', 'finally' or resource declarations
-            try {
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/manager/AttachmentScriptManager.java:10: error: cannot find symbol
+import org.luaj.vm2.lib.jse.JseStringLib;
+                           ^
+  symbol:   class JseStringLib
+  location: package org.luaj.vm2.lib.jse
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/GunPegboardColors.java:7: error: cannot find symbol
+import net.minecraft.world.level.BlockAndTintGetter;
+                                ^
+  symbol:   class BlockAndTintGetter
+  location: package net.minecraft.world.level
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeFinalRingOverlay.java:329: error: cannot find symbol
+    private record RingDraw(BedrockRenderSnapshot snapshot, @Nullable RenderType renderType) {
+                                                                      ^
+  symbol:   class RenderType
+  location: class RingDraw
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeFinalRingOverlay.java:193: error: cannot find symbol
+    public static void queueWithType(BedrockRenderSnapshot snapshot, RenderType renderType) {
+                                                                     ^
+  symbol:   class RenderType
+  location: class ScopeFinalRingOverlay
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeFinalRingOverlay.java:211: error: cannot find symbol
+    public static void queueReticle(BedrockRenderSnapshot snapshot, RenderType renderType) {
+                                                                    ^
+  symbol:   class RenderType
+  location: class ScopeFinalRingOverlay
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/ClientAssetsManager.java:70: error: cannot find symbol
+    private JsonDataManager<AdsPreset> adsPresets;
+                            ^
+  symbol:   class AdsPreset
+  location: class ClientAssetsManager
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/ClientAssetsManager.java:153: error: cannot find symbol
+    public AdsPreset getAdsPreset(Identifier id) {
+           ^
+  symbol:   class AdsPreset
+  location: class ClientAssetsManager
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeMaskRenderer.java:569: error: cannot find symbol
+    @Nullable
+     ^
+  symbol:   class Nullable
+  location: class ScopeMaskRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/ClientAssetsManager.java:152: error: Nullable is not a repeatable annotation interface
+    @Nullable
+    ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/BedrockAttachmentModel.java:152: error: cannot find symbol
+        if (!ClientConfig.isLoaded() || !RenderConfig.ENABLE_OCULAR_INFLATE.get()) return 0;
+                         ^
+  symbol:   method isLoaded()
+  location: class ClientConfig
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/entity/StunGrenadeEntity.java:82: error: incompatible types: DeferredItem<ThrowableItem> cannot be converted to Item
+        return me.xjqsh.lrtactical.init.ModItems.THROWABLE;
+                                                ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/GunSmithTableRecipe.java:121: error: cannot find symbol
+            input.resolve(registryAccess);
+                 ^
+  symbol:   method resolve(RegistryAccess)
+  location: variable input of type GunSmithTableIngredient
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/AmmoStorageUpgradeRecipe.java:31: error: incompatible types: bad type in conditional expression
+        this.to = diamond ? ModItems.AMMO_STORAGE_DIAMOND : ModItems.AMMO_STORAGE_GOLD;
+                                    ^
+    DeferredItem<AmmoStorageBlockItem> cannot be converted to Item
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/AmmoStorageUpgradeRecipe.java:31: error: incompatible types: bad type in conditional expression
+        this.to = diamond ? ModItems.AMMO_STORAGE_DIAMOND : ModItems.AMMO_STORAGE_GOLD;
+                                                                    ^
+    DeferredItem<AmmoStorageBlockItem> cannot be converted to Item
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/AmmoStorageUpgradeRecipe.java:64: error: incompatible types: DeferredHolder<RecipeSerializer<?>,RecipeSerializer<AmmoStorageUpgradeRecipe>> cannot be converted to RecipeSerializer<AmmoStorageUpgradeRecipe>
+    public RecipeSerializer<AmmoStorageUpgradeRecipe> getSerializer() { return ModRecipe.AMMO_STORAGE_UPGRADE; }
+                                                                                        ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/manager/AttachmentScriptManager.java:49: error: cannot find symbol
+        globals.load(new JseStringLib());
+                         ^
+  symbol:   class JseStringLib
+  location: class AttachmentScriptManager
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/particles/BulletHoleOption.java:87: error: incompatible types: DeferredHolder<ParticleType<?>,ParticleType<BulletHoleOption>> cannot be converted to ParticleType<?>
+        return ModParticles.BULLET_HOLE;
+                           ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/AmmoStorageBlockItem.java:42: error: incomparable types: Block and DeferredBlock<Block>
+        if (getBlock() == ModBlocks.AMMO_STORAGE_GOLD) {
+                       ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/AmmoStorageBlockItem.java:45: error: incomparable types: Block and DeferredBlock<Block>
+        if (getBlock() == ModBlocks.AMMO_STORAGE_DIAMOND) {
+                       ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/AmmoStorageBlockItem.java:64: error: incomparable types: BlockEntityType<CAP#1> and DeferredHolder<BlockEntityType<?>,BlockEntityType<AmmoStorageBlockEntity>>
+            if (data == null || data.type() != ModBlocks.AMMO_STORAGE_BE) return Optional.empty();
+                                            ^
+  where CAP#1 is a fresh type-variable:
+    CAP#1 extends BlockEntity from capture of ?
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/ModernKineticGunScriptAPI.java:382: error: cannot find symbol
+        return dataHolder.getLastShootTimestampMillis();
+                         ^
+  symbol:   method getLastShootTimestampMillis()
+  location: variable dataHolder of type ShooterDataHolder
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/pojo/data/block/TabConfig.java:66: error: cannot find symbol
+            new TabConfig(TabConfig.TAB_MISC, "tacz.type.misc.name", () -> ModItems.GUN_SMITH_TABLE.getDefaultInstance())
+                                                                                                   ^
+  symbol:   method getDefaultInstance()
+  location: variable GUN_SMITH_TABLE of type DeferredItem<GunSmithTableItem>
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/TargetBlock.java:95: error: method createTickerHelper in class BaseEntityBlock cannot be applied to given types;
+        return state.getValue(HALF).equals(DoubleBlockHalf.LOWER) && level.isClientSide() ? createTickerHelper(blockEntityType, ModBlocks.TARGET_BE, TargetBlockEntity::clientTick) : null;
+                                                                                            ^
+  required: BlockEntityType<A>,BlockEntityType<E>,BlockEntityTicker<? super E>
+  found:    BlockEntityType<T>,DeferredHolder<BlockEntityType<?>,BlockEntityType<TargetBlockEntity>>,TargetBloc[...]tTick
+  reason: cannot infer type-variable(s) E,A
+    (argument mismatch; DeferredHolder<BlockEntityType<?>,BlockEntityType<TargetBlockEntity>> cannot be converted to BlockEntityType<E>)
+  where A,E,T are type-variables:
+    A extends BlockEntity declared in method <E,A>createTickerHelper(BlockEntityType<A>,BlockEntityType<E>,@org.jspecify.annotations.Nullable BlockEntityTicker<? super E>)
+    E extends BlockEntity declared in method <E,A>createTickerHelper(BlockEntityType<A>,BlockEntityType<E>,@org.jspecify.annotations.Nullable BlockEntityTicker<? super E>)
+    T extends BlockEntity declared in method <T>getTicker(Level,BlockState,BlockEntityType<T>)
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:44: error: cannot infer type arguments for BlockEntityType<>
+    public static final BlockEntityType<TargetBlockEntity> TYPE = new BlockEntityType<>(TargetBlockEntity::new, Set.of(ModBlocks.TARGET));
+                                                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:332: error: no suitable method found for playSound(<null>,BlockPos,DeferredHolder<SoundEvent,SoundEvent>,SoundSource,float,float)
+            level.playSound(null, blockPos, ModSounds.TARGET_HIT, SoundSource.BLOCKS, volume, this.level.getRandom().nextFloat() * 0.1F + 0.9F);
+                 ^
+    method Level.playSound(@org.jspecify.annotations.Nullable Entity,BlockPos,SoundEvent,SoundSource,float,float) is not applicable
+      (argument mismatch; DeferredHolder<SoundEvent,SoundEvent> cannot be converted to SoundEvent)
+    method Level.playSound(@org.jspecify.annotations.Nullable Entity,double,double,double,SoundEvent,SoundSource) is not applicable
+      (argument mismatch; BlockPos cannot be converted to double)
+    method Level.playSound(@org.jspecify.annotations.Nullable Entity,Entity,SoundEvent,SoundSource,float,float) is not applicable
+      (argument mismatch; BlockPos cannot be converted to Entity)
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/StatueBlock.java:62: error: method createTickerHelper in class BaseEntityBlock cannot be applied to given types;
+        return state.getValue(HALF).equals(DoubleBlockHalf.LOWER) && level.isClientSide() ? createTickerHelper(blockEntityType, ModBlocks.STATUE_BE, StatueBlockEntity::clientTick) : null;
+                                                                                            ^
+  required: BlockEntityType<A>,BlockEntityType<E>,BlockEntityTicker<? super E>
+  found:    BlockEntityType<T>,DeferredHolder<BlockEntityType<?>,BlockEntityType<StatueBlockEntity>>,StatueBloc[...]tTick
+  reason: cannot infer type-variable(s) E,A
+    (argument mismatch; DeferredHolder<BlockEntityType<?>,BlockEntityType<StatueBlockEntity>> cannot be converted to BlockEntityType<E>)
+  where A,E,T are type-variables:
+    A extends BlockEntity declared in method <E,A>createTickerHelper(BlockEntityType<A>,BlockEntityType<E>,@org.jspecify.annotations.Nullable BlockEntityTicker<? super E>)
+    E extends BlockEntity declared in method <E,A>createTickerHelper(BlockEntityType<A>,BlockEntityType<E>,@org.jspecify.annotations.Nullable BlockEntityTicker<? super E>)
+    T extends BlockEntity declared in method <T>getTicker(Level,BlockState,BlockEntityType<T>)
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/StatueBlockEntity.java:43: error: cannot infer type arguments for BlockEntityType<>
+    public static final BlockEntityType<StatueBlockEntity> TYPE = new BlockEntityType<>(StatueBlockEntity::new, Set.of(ModBlocks.STATUE));
+                                                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/DisplayRackBlockEntity.java:98: error: cannot find symbol
+        data.getOptionalByteArray("Rotations").ifPresent(bytes -> {
             ^
-1 error
-
-> Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796921831495.json
-
-[Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/problems/problems-report.html
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':compileJava'.
-> Compilation failed; see the compiler output below.
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeMaskRenderer.java:490: error: 'try' without 'catch', 'finally' or resource declarations
-              try {
-              ^
-  1 error
+  symbol:   method getOptionalByteArray(String)
+  location: variable data of type ValueInput
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/DisplayRackBlockEntity.java:111: error: cannot find symbol
+        data.putByteArray("Rotations", rotations.clone());
+            ^
+  symbol:   method putByteArray(String,byte[])
+  location: variable data of type ValueOutput
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityShoot.java:167: error: cannot find symbol
+        data.recordShot(timestamp);
+            ^
+  symbol:   method recordShot(long)
+  location: variable data of type ShooterDataHolder
+...[truncated 1789 lines total]...
+    location: variable bullet of type EntityKineticBullet
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/entity/EntityBulletRenderer.java:166: error: cannot find symbol
+                      var rotation = bullet.getFirstPersonCameraRotation();
+                                           ^
+    symbol:   method getFirstPersonCameraRotation()
+    location: variable bullet of type EntityKineticBullet
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipRenderer.java:440: error: cannot find symbol
+                      IrisScopePipelineCompat.releaseScopePipelineIfPresent();
+                                             ^
+    symbol:   method releaseScopePipelineIfPresent()
+    location: class IrisScopePipelineCompat
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/ClientAssetsManager.java:152: error: Nullable is not a repeatable annotation interface
+      @Nullable
+      ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/RingBand.java:30: error: ScissorStack.peek() is defined in an inaccessible class or interface
+          var scissor = gui.scissorStack.peek();
+                                        ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/AmmoStorageBlockItem.java:42: error: incomparable types: Block and DeferredBlock<Block>
+          if (getBlock() == ModBlocks.AMMO_STORAGE_GOLD) {
+                         ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/AmmoStorageBlockItem.java:45: error: incomparable types: Block and DeferredBlock<Block>
+          if (getBlock() == ModBlocks.AMMO_STORAGE_DIAMOND) {
+                         ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/AmmoStorageBlockItem.java:64: error: incomparable types: BlockEntityType<CAP#1> and DeferredHolder<BlockEntityType<?>,BlockEntityType<AmmoStorageBlockEntity>>
+              if (data == null || data.type() != ModBlocks.AMMO_STORAGE_BE) return Optional.empty();
+                                              ^
+    where CAP#1 is a fresh type-variable:
+      CAP#1 extends BlockEntity from capture of ?
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/HitSurfaceParticleSpawner.java:98: error: incomparable types: ParticleType<CAP#1> and DeferredHolder<ParticleType<?>,ParticleType<BulletHoleOption>>
+          if (options == null || options.getType() == ModParticles.BULLET_HOLE || maxCount <= 0) {
+                                                   ^
+    where CAP#1 is a fresh type-variable:
+      CAP#1 extends ParticleOptions from capture of ?
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/entity/StunGrenadeEntity.java:82: error: incompatible types: DeferredItem<ThrowableItem> cannot be converted to Item
+          return me.xjqsh.lrtactical.init.ModItems.THROWABLE;
+                                                  ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/AmmoStorageUpgradeRecipe.java:31: error: incompatible types: bad type in conditional expression
+          this.to = diamond ? ModItems.AMMO_STORAGE_DIAMOND : ModItems.AMMO_STORAGE_GOLD;
+                                      ^
+      DeferredItem<AmmoStorageBlockItem> cannot be converted to Item
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/AmmoStorageUpgradeRecipe.java:31: error: incompatible types: bad type in conditional expression
+          this.to = diamond ? ModItems.AMMO_STORAGE_DIAMOND : ModItems.AMMO_STORAGE_GOLD;
+                                                                      ^
+      DeferredItem<AmmoStorageBlockItem> cannot be converted to Item
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/AmmoStorageUpgradeRecipe.java:64: error: incompatible types: DeferredHolder<RecipeSerializer<?>,RecipeSerializer<AmmoStorageUpgradeRecipe>> cannot be converted to RecipeSerializer<AmmoStorageUpgradeRecipe>
+      public RecipeSerializer<AmmoStorageUpgradeRecipe> getSerializer() { return ModRecipe.AMMO_STORAGE_UPGRADE; }
+                                                                                          ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/particles/BulletHoleOption.java:87: error: incompatible types: DeferredHolder<ParticleType<?>,ParticleType<BulletHoleOption>> cannot be converted to ParticleType<?>
+          return ModParticles.BULLET_HOLE;
+                             ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/convert/UniversalPackConverter.java:592: error: incompatible types: String cannot be converted to JsonElement
+                  condition.add("value", item);
+                                         ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/manager/TableRecipeManager.java:121: error: incompatible types: DeferredHolder<RecipeType<?>,RecipeType<GunSmithTableRecipe>> cannot be converted to RecipeType<?>
+          Identifier id = BuiltInRegistries.RECIPE_TYPE.getKey(ModRecipe.GUN_SMITH_TABLE_CRAFTING);
+                                                                        ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/input/GunInputHandler.java:29: error: incompatible types: invalid method reference
+              new Binding(FireSelectKey.FIRE_SELECT_KEY, FireSelectKey::doFireSelectLogic),
+                                                         ^
+      doFireSelectLogic() has private access in FireSelectKey
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/input/GunInputHandler.java:30: error: incompatible types: invalid method reference
+              new Binding(MeleeKey.MELEE_KEY, MeleeKey::doMeleeLogic),
+                                              ^
+      doMeleeLogic() has private access in MeleeKey
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/input/GunInputHandler.java:31: error: incompatible types: invalid method reference
+              new Binding(ZoomKey.ZOOM_KEY, ZoomKey::doZoomLogic),
+                                            ^
+      doZoomLogic() has private access in ZoomKey
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/input/GunInputHandler.java:33: error: incompatible types: invalid method reference
+              new Binding(RefitKey.REFIT_KEY, RefitKey::onRefitPress),
+                                              ^
+      method onRefitPress in class RefitKey cannot be applied to given types
+        required: Key
+        found:    no arguments
+        reason: actual and formal argument lists differ in length
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/input/GunInputHandler.java:34: error: incompatible types: invalid method reference
+              new Binding(ConfigKey.OPEN_CONFIG_KEY, ConfigKey::onOpenConfig),
+                                                     ^
+      method onOpenConfig in class ConfigKey cannot be applied to given types
+        required: Key
+        found:    no arguments
+        reason: actual and formal argument lists differ in length
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/CommonNetworkCacheEvent.java:34: error: non-static variable clientBaseTimestamp cannot be referenced from a static context
+          LocalPlayerDataHolder.clientBaseTimestamp = -1L;
+                               ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gameplay/LocalPlayerShoot.java:355: error: non-static variable clientBaseTimestamp cannot be referenced from a static context
+              if (LocalPlayerDataHolder.clientBaseTimestamp < 0) {
+                                       ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gameplay/LocalPlayerShoot.java:361: error: non-static variable clientBaseTimestamp cannot be referenced from a static context
+              long wireTimestamp = System.currentTimeMillis() - LocalPlayerDataHolder.clientBaseTimestamp;
+                                                                                     ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/network/ClientPacketHandlers.java:406: error: non-static variable clientBaseTimestamp cannot be referenced from a static context
+          LocalPlayerDataHolder.clientBaseTimestamp = System.currentTimeMillis();
+                               ^
+  Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/GunPegboardColors.java:32: error: cannot find symbol
+              public int colorInWorld(BlockState state, BlockAndTintGetter view, BlockPos pos) {
+                                                        ^
+    symbol: class BlockAndTintGetter
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:44: error: cannot infer type arguments for BlockEntityType<>
+      public static final BlockEntityType<TargetBlockEntity> TYPE = new BlockEntityType<>(TargetBlockEntity::new, Set.of(ModBlocks.TARGET));
+                                                                    ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/StatueBlockEntity.java:43: error: cannot infer type arguments for BlockEntityType<>
+      public static final BlockEntityType<StatueBlockEntity> TYPE = new BlockEntityType<>(StatueBlockEntity::new, Set.of(ModBlocks.STATUE));
+                                                                    ^
+  100 errors
 
 * Try:
 > Check your code and dependencies to fix the compilation error(s)
@@ -110,10 +346,522 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compile
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
 Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeMaskRenderer.java:490: error: 'try' without 'catch', 'finally' or resource declarations
-            try {
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/TargetBlock.java:95: error: method createTickerHelper in class BaseEntityBlock cannot be applied to given types;
+        return state.getValue(HALF).equals(DoubleBlockHalf.LOWER) && level.isClientSide() ? createTickerHelper(blockEntityType, ModBlocks.TARGET_BE, TargetBlockEntity::clientTick) : null;
+                                                                                            ^
+  required: BlockEntityType<A>,BlockEntityType<E>,BlockEntityTicker<? super E>
+  found:    BlockEntityType<T>,DeferredHolder<BlockEntityType<?>,BlockEntityType<TargetBlockEntity>>,TargetBloc[...]tTick
+  reason: cannot infer type-variable(s) E,A
+    (argument mismatch; DeferredHolder<BlockEntityType<?>,BlockEntityType<TargetBlockEntity>> cannot be converted to BlockEntityType<E>)
+  where A,E,T are type-variables:
+    A extends BlockEntity declared in method <E,A>createTickerHelper(BlockEntityType<A>,BlockEntityType<E>,@org.jspecify.annotations.Nullable BlockEntityTicker<? super E>)
+    E extends BlockEntity declared in method <E,A>createTickerHelper(BlockEntityType<A>,BlockEntityType<E>,@org.jspecify.annotations.Nullable BlockEntityTicker<? super E>)
+    T extends BlockEntity declared in method <T>getTicker(Level,BlockState,BlockEntityType<T>)
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/StatueBlock.java:62: error: method createTickerHelper in class BaseEntityBlock cannot be applied to given types;
+        return state.getValue(HALF).equals(DoubleBlockHalf.LOWER) && level.isClientSide() ? createTickerHelper(blockEntityType, ModBlocks.STATUE_BE, StatueBlockEntity::clientTick) : null;
+                                                                                            ^
+  required: BlockEntityType<A>,BlockEntityType<E>,BlockEntityTicker<? super E>
+  found:    BlockEntityType<T>,DeferredHolder<BlockEntityType<?>,BlockEntityType<StatueBlockEntity>>,StatueBloc[...]tTick
+  reason: cannot infer type-variable(s) E,A
+    (argument mismatch; DeferredHolder<BlockEntityType<?>,BlockEntityType<StatueBlockEntity>> cannot be converted to BlockEntityType<E>)
+  where A,E,T are type-variables:
+    A extends BlockEntity declared in method <E,A>createTickerHelper(BlockEntityType<A>,BlockEntityType<E>,@org.jspecify.annotations.Nullable BlockEntityTicker<? super E>)
+    E extends BlockEntity declared in method <E,A>createTickerHelper(BlockEntityType<A>,BlockEntityType<E>,@org.jspecify.annotations.Nullable BlockEntityTicker<? super E>)
+    T extends BlockEntity declared in method <T>getTicker(Level,BlockState,BlockEntityType<T>)
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/CommonAssetsManager.java:192: error: constructor TableRecipeManager in class TableRecipeManager cannot be applied to given types;
+        tableRecipe = registerNetwork(new TableRecipeManager(), register);
+                                      ^
+  required: Predicate<Identifier>
+  found:    no arguments
+  reason: actual and formal argument lists differ in length
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/TextShowRender.java:86: error: method submit in class ScopeTextSubmitter cannot be applied to given types;
+            if (clip && com.tacz.guns.client.render.scope.ScopeTextSubmitter.submit(
+                                                                            ^
+  required: SubmitNodeCollector,PoseStack,float,float,FormattedCharSequence,boolean,int,int,boolean
+  found:    SubmitNodeCollector,PoseStack,int,float,FormattedCharSequence,boolean,int,int
+  reason: actual and formal argument lists differ in length
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:332: error: no suitable method found for playSound(<null>,BlockPos,DeferredHolder<SoundEvent,SoundEvent>,SoundSource,float,float)
+            level.playSound(null, blockPos, ModSounds.TARGET_HIT, SoundSource.BLOCKS, volume, this.level.getRandom().nextFloat() * 0.1F + 0.9F);
+                 ^
+    method Level.playSound(@org.jspecify.annotations.Nullable Entity,BlockPos,SoundEvent,SoundSource,float,float) is not applicable
+      (argument mismatch; DeferredHolder<SoundEvent,SoundEvent> cannot be converted to SoundEvent)
+    method Level.playSound(@org.jspecify.annotations.Nullable Entity,double,double,double,SoundEvent,SoundSource) is not applicable
+      (argument mismatch; BlockPos cannot be converted to double)
+    method Level.playSound(@org.jspecify.annotations.Nullable Entity,Entity,SoundEvent,SoundSource,float,float) is not applicable
+      (argument mismatch; BlockPos cannot be converted to Entity)
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/jei/GunModPlugin.java:97: error: no suitable method found for registerSubtypeInterpreter(DeferredItem<AmmoItem>,ISubtypeInterpreter<ItemStack>)
+        registration.registerSubtypeInterpreter(ModItems.AMMO, GunModSubtype.getAmmoSubtype());
+                    ^
+    method ISubtypeRegistration.<B,I>registerSubtypeInterpreter(IIngredientTypeWithSubtypes<B,I>,B,ISubtypeInterpreter<I>) is not applicable
+      (cannot infer type-variable(s) B,I
+        (actual and formal argument lists differ in length))
+    method ISubtypeRegistration.registerSubtypeInterpreter(Item,ISubtypeInterpreter<ItemStack>) is not applicable
+      (argument mismatch; DeferredItem<AmmoItem> cannot be converted to Item)
+  where B,I are type-variables:
+    B extends Object declared in method <B,I>registerSubtypeInterpreter(IIngredientTypeWithSubtypes<B,I>,B,ISubtypeInterpreter<I>)
+    I extends Object declared in method <B,I>registerSubtypeInterpreter(IIngredientTypeWithSubtypes<B,I>,B,ISubtypeInterpreter<I>)
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/jei/GunModPlugin.java:98: error: no suitable method found for registerSubtypeInterpreter(DeferredItem<AttachmentItem>,ISubtypeInterpreter<ItemStack>)
+        registration.registerSubtypeInterpreter(ModItems.ATTACHMENT, GunModSubtype.getAttachmentSubtype());
+                    ^
+    method ISubtypeRegistration.<B,I>registerSubtypeInterpreter(IIngredientTypeWithSubtypes<B,I>,B,ISubtypeInterpreter<I>) is not applicable
+      (cannot infer type-variable(s) B,I
+        (actual and formal argument lists differ in length))
+    method ISubtypeRegistration.registerSubtypeInterpreter(Item,ISubtypeInterpreter<ItemStack>) is not applicable
+      (argument mismatch; DeferredItem<AttachmentItem> cannot be converted to Item)
+  where B,I are type-variables:
+    B extends Object declared in method <B,I>registerSubtypeInterpreter(IIngredientTypeWithSubtypes<B,I>,B,ISubtypeInterpreter<I>)
+    I extends Object declared in method <B,I>registerSubtypeInterpreter(IIngredientTypeWithSubtypes<B,I>,B,ISubtypeInterpreter<I>)
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/jei/GunModPlugin.java:99: error: no suitable method found for registerSubtypeInterpreter(DeferredItem<AmmoBoxItem>,ISubtypeInterpreter<ItemStack>)
+        registration.registerSubtypeInterpreter(ModItems.AMMO_BOX, GunModSubtype.getAmmoBoxSubtype());
+                    ^
+    method ISubtypeRegistration.<B,I>registerSubtypeInterpreter(IIngredientTypeWithSubtypes<B,I>,B,ISubtypeInterpreter<I>) is not applicable
+      (cannot infer type-variable(s) B,I
+        (actual and formal argument lists differ in length))
+    method ISubtypeRegistration.registerSubtypeInterpreter(Item,ISubtypeInterpreter<ItemStack>) is not applicable
+      (argument mismatch; DeferredItem<AmmoBoxItem> cannot be converted to Item)
+  where B,I are type-variables:
+    B extends Object declared in method <B,I>registerSubtypeInterpreter(IIngredientTypeWithSubtypes<B,I>,B,ISubtypeInterpreter<I>)
+    I extends Object declared in method <B,I>registerSubtypeInterpreter(IIngredientTypeWithSubtypes<B,I>,B,ISubtypeInterpreter<I>)
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/jei/GunModPlugin.java:100: error: no suitable method found for registerSubtypeInterpreter(DeferredItem<GunSmithTableItem>,ISubtypeInterpreter<ItemStack>)
+        registration.registerSubtypeInterpreter(ModItems.WORKBENCH_111, GunModSubtype.getTableSubType());
+                    ^
+    method ISubtypeRegistration.<B,I>registerSubtypeInterpreter(IIngredientTypeWithSubtypes<B,I>,B,ISubtypeInterpreter<I>) is not applicable
+      (cannot infer type-variable(s) B,I
+        (actual and formal argument lists differ in length))
+    method ISubtypeRegistration.registerSubtypeInterpreter(Item,ISubtypeInterpreter<ItemStack>) is not applicable
+      (argument mismatch; DeferredItem<GunSmithTableItem> cannot be converted to Item)
+  where B,I are type-variables:
+    B extends Object declared in method <B,I>registerSubtypeInterpreter(IIngredientTypeWithSubtypes<B,I>,B,ISubtypeInterpreter<I>)
+    I extends Object declared in method <B,I>registerSubtypeInterpreter(IIngredientTypeWithSubtypes<B,I>,B,ISubtypeInterpreter<I>)
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/jei/GunModPlugin.java:101: error: no suitable method found for registerSubtypeInterpreter(DeferredItem<GunSmithTableItem>,ISubtypeInterpreter<ItemStack>)
+        registration.registerSubtypeInterpreter(ModItems.WORKBENCH_121, GunModSubtype.getTableSubType());
+                    ^
+    method ISubtypeRegistration.<B,I>registerSubtypeInterpreter(IIngredientTypeWithSubtypes<B,I>,B,ISubtypeInterpreter<I>) is not applicable
+      (cannot infer type-variable(s) B,I
+        (actual and formal argument lists differ in length))
+    method ISubtypeRegistration.registerSubtypeInterpreter(Item,ISubtypeInterpreter<ItemStack>) is not applicable
+      (argument mismatch; DeferredItem<GunSmithTableItem> cannot be converted to Item)
+  where B,I are type-variables:
+    B extends Object declared in method <B,I>registerSubtypeInterpreter(IIngredientTypeWithSubtypes<B,I>,B,ISubtypeInterpreter<I>)
+    I extends Object declared in method <B,I>registerSubtypeInterpreter(IIngredientTypeWithSubtypes<B,I>,B,ISubtypeInterpreter<I>)
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/jei/GunModPlugin.java:102: error: no suitable method found for registerSubtypeInterpreter(DeferredItem<GunSmithTableItem>,ISubtypeInterpreter<ItemStack>)
+        registration.registerSubtypeInterpreter(ModItems.WORKBENCH_211, GunModSubtype.getTableSubType());
+                    ^
+    method ISubtypeRegistration.<B,I>registerSubtypeInterpreter(IIngredientTypeWithSubtypes<B,I>,B,ISubtypeInterpreter<I>) is not applicable
+      (cannot infer type-variable(s) B,I
+        (actual and formal argument lists differ in length))
+    method ISubtypeRegistration.registerSubtypeInterpreter(Item,ISubtypeInterpreter<ItemStack>) is not applicable
+      (argument mismatch; DeferredItem<GunSmithTableItem> cannot be converted to Item)
+  where B,I are type-variables:
+    B extends Object declared in method <B,I>registerSubtypeInterpreter(IIngredientTypeWithSubtypes<B,I>,B,ISubtypeInterpreter<I>)
+    I extends Object declared in method <B,I>registerSubtypeInterpreter(IIngredientTypeWithSubtypes<B,I>,B,ISubtypeInterpreter<I>)
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/GunRefitScreen.java:219: error: no suitable constructor found for InventoryAttachmentSlot(int,int,ItemStack,(b)->reque[...]ck()))
+                this.addRenderableWidget(new InventoryAttachmentSlot(startX, y, entry.stack(), b ->
+                                         ^
+    constructor InventoryAttachmentSlot.InventoryAttachmentSlot(int,int,int,Inventory,OnPress) is not applicable
+      (actual and formal argument lists differ in length)
+    constructor InventoryAttachmentSlot.InventoryAttachmentSlot(int,int,ItemStack,Inventory,OnPress) is not applicable
+      (actual and formal argument lists differ in length)
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ModEntitiesRender.java:29: error: method registerBlockEntityRenderer in class RegisterRenderers cannot be applied to given types;
+        event.<GunDisplayCaseBlockEntity, DisplayRackRenderer<GunDisplayCaseBlockEntity>>registerBlockEntityRenderer(
+             ^
+  reason: explicit type argument DisplayRackRenderer<GunDisplayCaseBlockEntity> does not conform to declared bound(s) BlockEntityRenderState
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ModEntitiesRender.java:31: error: method registerBlockEntityRenderer in class RegisterRenderers cannot be applied to given types;
+        event.<GunPegboardBlockEntity, DisplayRackRenderer<GunPegboardBlockEntity>>registerBlockEntityRenderer(
+             ^
+  reason: explicit type argument DisplayRackRenderer<GunPegboardBlockEntity> does not conform to declared bound(s) BlockEntityRenderState
+Note: Recompile with -Xlint:deprecation for details.
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/manager/AttachmentScriptManager.java:10: error: cannot find symbol
+import org.luaj.vm2.lib.jse.JseStringLib;
+                           ^
+  symbol:   class JseStringLib
+  location: package org.luaj.vm2.lib.jse
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/GunPegboardColors.java:7: error: cannot find symbol
+import net.minecraft.world.level.BlockAndTintGetter;
+                                ^
+  symbol:   class BlockAndTintGetter
+  location: package net.minecraft.world.level
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeFinalRingOverlay.java:329: error: cannot find symbol
+    private record RingDraw(BedrockRenderSnapshot snapshot, @Nullable RenderType renderType) {
+                                                                      ^
+  symbol:   class RenderType
+  location: class RingDraw
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeFinalRingOverlay.java:193: error: cannot find symbol
+    public static void queueWithType(BedrockRenderSnapshot snapshot, RenderType renderType) {
+                                                                     ^
+  symbol:   class RenderType
+  location: class ScopeFinalRingOverlay
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeFinalRingOverlay.java:211: error: cannot find symbol
+    public static void queueReticle(BedrockRenderSnapshot snapshot, RenderType renderType) {
+                                                                    ^
+  symbol:   class RenderType
+  location: class ScopeFinalRingOverlay
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/ClientAssetsManager.java:70: error: cannot find symbol
+    private JsonDataManager<AdsPreset> adsPresets;
+                            ^
+  symbol:   class AdsPreset
+  location: class ClientAssetsManager
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/ClientAssetsManager.java:153: error: cannot find symbol
+    public AdsPreset getAdsPreset(Identifier id) {
+           ^
+  symbol:   class AdsPreset
+  location: class ClientAssetsManager
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeMaskRenderer.java:569: error: cannot find symbol
+    @Nullable
+     ^
+  symbol:   class Nullable
+  location: class ScopeMaskRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/manager/AttachmentScriptManager.java:49: error: cannot find symbol
+        globals.load(new JseStringLib());
+                         ^
+  symbol:   class JseStringLib
+  location: class AttachmentScriptManager
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/cloth/client/RenderClothConfig.java:226: error: cannot find symbol
+        render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.mesh_poly_mirror_reverse_winding"), MeshyConfig.POLY_MIRROR_REVERSE_WINDING.get())
+                                                                                                                                                         ^
+  symbol:   variable POLY_MIRROR_REVERSE_WINDING
+  location: class MeshyConfig
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/cloth/client/RenderClothConfig.java:228: error: cannot find symbol
+                .setSaveConsumer(MeshyConfig.POLY_MIRROR_REVERSE_WINDING::set).build());
+                                            ^
+  symbol:   variable POLY_MIRROR_REVERSE_WINDING
+  location: class MeshyConfig
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/cloth/client/RenderClothConfig.java:230: error: cannot find symbol
+        render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.mesh_poly_prefer_pack_normals"), MeshyConfig.POLY_PREFER_PACK_NORMALS.get())
+                                                                                                                                                      ^
+  symbol:   variable POLY_PREFER_PACK_NORMALS
+  location: class MeshyConfig
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/cloth/client/RenderClothConfig.java:232: error: cannot find symbol
+                .setSaveConsumer(MeshyConfig.POLY_PREFER_PACK_NORMALS::set).build());
+                                            ^
+  symbol:   variable POLY_PREFER_PACK_NORMALS
+  location: class MeshyConfig
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/cloth/client/RenderClothConfig.java:234: error: cannot find symbol
+        render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.mesh_poly_invert_normals"), MeshyConfig.POLY_INVERT_NORMALS.get())
+                                                                                                                                                 ^
+  symbol:   variable POLY_INVERT_NORMALS
+  location: class MeshyConfig
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/cloth/client/RenderClothConfig.java:236: error: cannot find symbol
+                .setSaveConsumer(MeshyConfig.POLY_INVERT_NORMALS::set).build());
+                                            ^
+  symbol:   variable POLY_INVERT_NORMALS
+  location: class MeshyConfig
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/TaczDynamicItemModel.java:156: error: cannot find symbol
+        Identifier sprite = DroppedGunSprite.select(stack, displayContext, owner);
+                            ^
+  symbol:   variable DroppedGunSprite
+  location: class TaczDynamicItemModel
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/TaczDynamicItemModel.java:159: error: cannot find symbol
+            layer.setupSpecialModel(DroppedGunSprite.INSTANCE, sprite);
+                                    ^
+  symbol:   variable DroppedGunSprite
+  location: class TaczDynamicItemModel
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipRenderer.java:1125: error: cannot find symbol
+        ScopePipResourceProbe.onScopePassBegin();
+        ^
+  symbol:   variable ScopePipResourceProbe
+  location: class ScopePipRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipRenderer.java:1263: error: cannot find symbol
+            ScopePipResourceProbe.onScopePassEnd();
             ^
-1 error
+  symbol:   variable ScopePipResourceProbe
+  location: class ScopePipRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gameplay/LocalPlayerShoot.java:303: error: cannot find symbol
+        data.shots.start(data.scheduler, client, delay, poll, () -> {
+                             ^
+  symbol:   variable scheduler
+  location: variable data of type LocalPlayerDataHolder
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gameplay/LocalPlayerDraw.java:86: error: cannot find symbol
+            data.drawFuture = data.draws.start(data.scheduler, client,
+                                                   ^
+  symbol:   variable scheduler
+  location: variable data of type LocalPlayerDataHolder
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gameplay/LocalPlayerDraw.java:158: error: cannot find symbol
+        data.clientBoltStarting = false;
+            ^
+  symbol:   variable clientBoltStarting
+  location: variable data of type LocalPlayerDataHolder
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gameplay/LocalPlayerBolt.java:59: error: cannot find symbol
+        data.clientBoltStarting = true;
+            ^
+  symbol:   variable clientBoltStarting
+  location: variable data of type LocalPlayerDataHolder
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gameplay/LocalPlayerBolt.java:104: error: cannot find symbol
+            data.clientBoltStarting = false;
+                ^
+  symbol:   variable clientBoltStarting
+  location: variable data of type LocalPlayerDataHolder
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gameplay/LocalPlayerBolt.java:112: error: cannot find symbol
+                data.clientBoltStarting = false;
+                    ^
+  symbol:   variable clientBoltStarting
+  location: variable data of type LocalPlayerDataHolder
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gameplay/LocalPlayerAim.java:81: error: cannot find symbol
+                data.clientBoltStarting || operator.getSynIsBolting());
+                    ^
+  symbol:   variable clientBoltStarting
+  location: variable data of type LocalPlayerDataHolder
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gameplay/LocalPlayerUnload.java:99: error: cannot find symbol
+                || data.isCharging || data.isBolting || data.clientBoltStarting || data.clientReloadStarting
+                                                            ^
+  symbol:   variable clientBoltStarting
+  location: variable data of type LocalPlayerDataHolder
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/ClientAssetsManager.java:91: error: cannot find symbol
+            adsPresets = remember(new JsonDataManager<>(AdsPreset.class, GSON, "ads_presets", "AdsPresetLoader"));
+                                                        ^
+  symbol:   class AdsPreset
+  location: class ClientAssetsManager
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/network/message/ServerMessageSyncGunPack.java:22: error: cannot find symbol
+        ByteBufCodecs.map(HashMap::new, ByteBufCodecs.fromCodec(DataType.CODEC),
+                                                                        ^
+  symbol:   variable CODEC
+  location: class DataType
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/TaczDynamicItemModel.java:133: error: ID_MAPPER has private access in ItemModels
+        ItemModels.ID_MAPPER.put(TYPE_ID, Unbaked.MAP_CODEC);
+                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/RingBand.java:30: error: scissorStack has private access in GuiGraphicsExtractor
+        var scissor = gui.scissorStack.peek();
+                         ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/RingBand.java:32: error: guiRenderState has private access in GuiGraphicsExtractor
+        if (bounds != null) gui.guiRenderState.addGuiElement(new RingBand(pose, ix, iy, ox, oy, color, scissor, bounds));
+                               ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/HitSurfaceParticleSpawner.java:188: error: setAlpha(float) has protected access in SingleQuadParticle
+            if (particle.getAlpha() != null) quad.setAlpha(particle.getAlpha());
+                                                 ^
+Note: Recompile with -Xlint:unchecked for details.
+Note: Some input files use or override a deprecated API.
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/manager/AttachmentsTagManager.java:111: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/manager/CommonDataManager.java:63: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+Note: Some input files use unchecked or unsafe operations.
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/BedrockAttachmentModel.java:152: error: cannot find symbol
+        if (!ClientConfig.isLoaded() || !RenderConfig.ENABLE_OCULAR_INFLATE.get()) return 0;
+                         ^
+  symbol:   method isLoaded()
+  location: class ClientConfig
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/GunSmithTableRecipe.java:121: error: cannot find symbol
+            input.resolve(registryAccess);
+                 ^
+  symbol:   method resolve(RegistryAccess)
+  location: variable input of type GunSmithTableIngredient
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/ModernKineticGunScriptAPI.java:382: error: cannot find symbol
+        return dataHolder.getLastShootTimestampMillis();
+                         ^
+  symbol:   method getLastShootTimestampMillis()
+  location: variable dataHolder of type ShooterDataHolder
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/pojo/data/block/TabConfig.java:66: error: cannot find symbol
+            new TabConfig(TabConfig.TAB_MISC, "tacz.type.misc.name", () -> ModItems.GUN_SMITH_TABLE.getDefaultInstance())
+                                                                                                   ^
+  symbol:   method getDefaultInstance()
+  location: variable GUN_SMITH_TABLE of type DeferredItem<GunSmithTableItem>
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/DisplayRackBlockEntity.java:98: error: cannot find symbol
+        data.getOptionalByteArray("Rotations").ifPresent(bytes -> {
+            ^
+  symbol:   method getOptionalByteArray(String)
+  location: variable data of type ValueInput
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/DisplayRackBlockEntity.java:111: error: cannot find symbol
+        data.putByteArray("Rotations", rotations.clone());
+            ^
+  symbol:   method putByteArray(String,byte[])
+  location: variable data of type ValueOutput
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityShoot.java:167: error: cannot find symbol
+        data.recordShot(timestamp);
+            ^
+  symbol:   method recordShot(long)
+  location: variable data of type ShooterDataHolder
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityShoot.java:226: error: cannot find symbol
+        if (!data.hasRecordedShot()) {
+                 ^
+  symbol:   method hasRecordedShot()
+  location: variable data of type ShooterDataHolder
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityShoot.java:241: error: cannot find symbol
+        if (data.hasRecordedShot()) {
+                ^
+  symbol:   method hasRecordedShot()
+  location: variable data of type ShooterDataHolder
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityShoot.java:242: error: cannot find symbol
+            return System.currentTimeMillis() - data.getShootTimestampMillis();
+                                                    ^
+  symbol:   method getShootTimestampMillis()
+  location: variable data of type ShooterDataHolder
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/LivingEntityShoot.java:291: error: cannot find symbol
+        long interval = data.elapsedSinceShot(timestamp);
+                            ^
+  symbol:   method elapsedSinceShot(long)
+  location: variable data of type ShooterDataHolder
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/command/sub/PegboardStressCommand.java:89: error: cannot find symbol
+        BlockState state = ModBlocks.GUN_PEGBOARD.defaultBlockState().setValue(GunPegboardBlock.FACING, facing);
+                                                 ^
+  symbol:   method defaultBlockState()
+  location: variable GUN_PEGBOARD of type DeferredBlock<Block>
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/command/sub/UniversalConvertCommand.java:85: error: cannot find symbol
+        ModList.get().getMods().forEach(mod -> versions.put(mod.getModInfo().getModId(), mod.getModInfo().getVersion().toString()));
+                                                               ^
+  symbol:   method getModInfo()
+  location: variable mod of type IModInfo
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/command/sub/UniversalConvertCommand.java:85: error: cannot find symbol
+        ModList.get().getMods().forEach(mod -> versions.put(mod.getModInfo().getModId(), mod.getModInfo().getVersion().toString()));
+                                                                                            ^
+  symbol:   method getModInfo()
+  location: variable mod of type IModInfo
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/jei/GunSmithTableTransferHandler.java:22: error: cannot find symbol
+        if (menu.selectFromViewer(recipe.getId(), commit)) return null;
+                ^
+  symbol:   method selectFromViewer(Identifier,boolean)
+  location: variable menu of type GunSmithTableMenu
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/jei/category/GunAmmoQueryCategory.java:31: error: cannot find symbol
+        this.iconDraw = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK, ModCreativeTabs.GUN_RIFLE_TAB.getIconItem());
+                                                                                                                 ^
+  symbol:   method getIconItem()
+  location: variable GUN_RIFLE_TAB of type DeferredHolder<CreativeModeTab,CreativeModeTab>
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/jei/category/AmmoQueryCategory.java:31: error: cannot find symbol
+        this.iconDraw = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK, ModCreativeTabs.AMMO_TAB.getIconItem());
+                                                                                                            ^
+  symbol:   method getIconItem()
+  location: variable AMMO_TAB of type DeferredHolder<CreativeModeTab,CreativeModeTab>
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/jei/category/GunAttachmentQueryCategory.java:33: error: cannot find symbol
+        this.iconDraw = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK, ModCreativeTabs.GUN_RIFLE_TAB.getIconItem());
+                                                                                                                 ^
+  symbol:   method getIconItem()
+  location: variable GUN_RIFLE_TAB of type DeferredHolder<CreativeModeTab,CreativeModeTab>
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/manager/AttachmentDataManager.java:35: error: cannot find symbol
+            if (fields.has(key) || modifier.getOptionalFieldList().stream().anyMatch(fields::has)) {
+                                           ^
+  symbol:   method getOptionalFieldList()
+  location: variable modifier of type IAttachmentModifier<?,?>
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/components/CreativePackFilters.java:94: error: cannot find symbol
+        long reloadVersion = ClientAssetsManager.INSTANCE.getPackInfoReloadVersion();
+                                                         ^
+  symbol:   method getPackInfoReloadVersion()
+  location: variable INSTANCE of type ClientAssetsManager
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/GunRefitScreen.java:145: error: cannot find symbol
+                    if (tooltipWidget instanceof InventoryAttachmentSlot slot && slot.isVirtual()) {
+                                                                                     ^
+  symbol:   method isVirtual()
+  location: variable slot of type InventoryAttachmentSlot
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/FirstPersonRenderGunEvent.java:429: error: cannot find symbol
+        GunItemRendererWrapper.copyHandCameraRotation(cameraR);
+                              ^
+  symbol:   method copyHandCameraRotation(Matrix3f)
+  location: class GunItemRendererWrapper
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGunTimeLifecycle.java:107: error: cannot find symbol
+        GunItemRendererWrapper.clearSessionState();
+                              ^
+  symbol:   method clearSessionState()
+  location: class GunItemRendererWrapper
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/entity/EntityBulletRenderer.java:158: error: cannot find symbol
+                        bullet.setFirstPersonCameraRotation(camera.rotation());
+                              ^
+  symbol:   method setFirstPersonCameraRotation(Quaternionf)
+  location: variable bullet of type EntityKineticBullet
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/entity/EntityBulletRenderer.java:166: error: cannot find symbol
+                    var rotation = bullet.getFirstPersonCameraRotation();
+                                         ^
+  symbol:   method getFirstPersonCameraRotation()
+  location: variable bullet of type EntityKineticBullet
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipRenderer.java:440: error: cannot find symbol
+                    IrisScopePipelineCompat.releaseScopePipelineIfPresent();
+                                           ^
+  symbol:   method releaseScopePipelineIfPresent()
+  location: class IrisScopePipelineCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/ClientAssetsManager.java:152: error: Nullable is not a repeatable annotation interface
+    @Nullable
+    ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/RingBand.java:30: error: ScissorStack.peek() is defined in an inaccessible class or interface
+        var scissor = gui.scissorStack.peek();
+                                      ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/AmmoStorageBlockItem.java:42: error: incomparable types: Block and DeferredBlock<Block>
+        if (getBlock() == ModBlocks.AMMO_STORAGE_GOLD) {
+                       ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/AmmoStorageBlockItem.java:45: error: incomparable types: Block and DeferredBlock<Block>
+        if (getBlock() == ModBlocks.AMMO_STORAGE_DIAMOND) {
+                       ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/AmmoStorageBlockItem.java:64: error: incomparable types: BlockEntityType<CAP#1> and DeferredHolder<BlockEntityType<?>,BlockEntityType<AmmoStorageBlockEntity>>
+            if (data == null || data.type() != ModBlocks.AMMO_STORAGE_BE) return Optional.empty();
+                                            ^
+  where CAP#1 is a fresh type-variable:
+    CAP#1 extends BlockEntity from capture of ?
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/HitSurfaceParticleSpawner.java:98: error: incomparable types: ParticleType<CAP#1> and DeferredHolder<ParticleType<?>,ParticleType<BulletHoleOption>>
+        if (options == null || options.getType() == ModParticles.BULLET_HOLE || maxCount <= 0) {
+                                                 ^
+  where CAP#1 is a fresh type-variable:
+    CAP#1 extends ParticleOptions from capture of ?
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/entity/StunGrenadeEntity.java:82: error: incompatible types: DeferredItem<ThrowableItem> cannot be converted to Item
+        return me.xjqsh.lrtactical.init.ModItems.THROWABLE;
+                                                ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/AmmoStorageUpgradeRecipe.java:31: error: incompatible types: bad type in conditional expression
+        this.to = diamond ? ModItems.AMMO_STORAGE_DIAMOND : ModItems.AMMO_STORAGE_GOLD;
+                                    ^
+    DeferredItem<AmmoStorageBlockItem> cannot be converted to Item
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/AmmoStorageUpgradeRecipe.java:31: error: incompatible types: bad type in conditional expression
+        this.to = diamond ? ModItems.AMMO_STORAGE_DIAMOND : ModItems.AMMO_STORAGE_GOLD;
+                                                                    ^
+    DeferredItem<AmmoStorageBlockItem> cannot be converted to Item
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/AmmoStorageUpgradeRecipe.java:64: error: incompatible types: DeferredHolder<RecipeSerializer<?>,RecipeSerializer<AmmoStorageUpgradeRecipe>> cannot be converted to RecipeSerializer<AmmoStorageUpgradeRecipe>
+    public RecipeSerializer<AmmoStorageUpgradeRecipe> getSerializer() { return ModRecipe.AMMO_STORAGE_UPGRADE; }
+                                                                                        ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/particles/BulletHoleOption.java:87: error: incompatible types: DeferredHolder<ParticleType<?>,ParticleType<BulletHoleOption>> cannot be converted to ParticleType<?>
+        return ModParticles.BULLET_HOLE;
+                           ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/convert/UniversalPackConverter.java:592: error: incompatible types: String cannot be converted to JsonElement
+                condition.add("value", item);
+                                       ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/manager/TableRecipeManager.java:121: error: incompatible types: DeferredHolder<RecipeType<?>,RecipeType<GunSmithTableRecipe>> cannot be converted to RecipeType<?>
+        Identifier id = BuiltInRegistries.RECIPE_TYPE.getKey(ModRecipe.GUN_SMITH_TABLE_CRAFTING);
+                                                                      ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/input/GunInputHandler.java:29: error: incompatible types: invalid method reference
+            new Binding(FireSelectKey.FIRE_SELECT_KEY, FireSelectKey::doFireSelectLogic),
+                                                       ^
+    doFireSelectLogic() has private access in FireSelectKey
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/input/GunInputHandler.java:30: error: incompatible types: invalid method reference
+            new Binding(MeleeKey.MELEE_KEY, MeleeKey::doMeleeLogic),
+                                            ^
+    doMeleeLogic() has private access in MeleeKey
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/input/GunInputHandler.java:31: error: incompatible types: invalid method reference
+            new Binding(ZoomKey.ZOOM_KEY, ZoomKey::doZoomLogic),
+                                          ^
+    doZoomLogic() has private access in ZoomKey
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/input/GunInputHandler.java:33: error: incompatible types: invalid method reference
+            new Binding(RefitKey.REFIT_KEY, RefitKey::onRefitPress),
+                                            ^
+    method onRefitPress in class RefitKey cannot be applied to given types
+      required: Key
+      found:    no arguments
+      reason: actual and formal argument lists differ in length
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/input/GunInputHandler.java:34: error: incompatible types: invalid method reference
+            new Binding(ConfigKey.OPEN_CONFIG_KEY, ConfigKey::onOpenConfig),
+                                                   ^
+    method onOpenConfig in class ConfigKey cannot be applied to given types
+      required: Key
+      found:    no arguments
+      reason: actual and formal argument lists differ in length
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/CommonNetworkCacheEvent.java:34: error: non-static variable clientBaseTimestamp cannot be referenced from a static context
+        LocalPlayerDataHolder.clientBaseTimestamp = -1L;
+                             ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gameplay/LocalPlayerShoot.java:355: error: non-static variable clientBaseTimestamp cannot be referenced from a static context
+            if (LocalPlayerDataHolder.clientBaseTimestamp < 0) {
+                                     ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gameplay/LocalPlayerShoot.java:361: error: non-static variable clientBaseTimestamp cannot be referenced from a static context
+            long wireTimestamp = System.currentTimeMillis() - LocalPlayerDataHolder.clientBaseTimestamp;
+                                                                                   ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/network/ClientPacketHandlers.java:406: error: non-static variable clientBaseTimestamp cannot be referenced from a static context
+        LocalPlayerDataHolder.clientBaseTimestamp = System.currentTimeMillis();
+                             ^
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/GunPegboardColors.java:32: error: cannot find symbol
+            public int colorInWorld(BlockState state, BlockAndTintGetter view, BlockPos pos) {
+                                                      ^
+  symbol: class BlockAndTintGetter
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:44: error: cannot infer type arguments for BlockEntityType<>
+    public static final BlockEntityType<TargetBlockEntity> TYPE = new BlockEntityType<>(TargetBlockEntity::new, Set.of(ModBlocks.TARGET));
+                                                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/StatueBlockEntity.java:43: error: cannot infer type arguments for BlockEntityType<>
+    public static final BlockEntityType<StatueBlockEntity> TYPE = new BlockEntityType<>(StatueBlockEntity::new, Set.of(ModBlocks.STATUE));
+                                                                  ^
+100 errors
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:89)
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:50)
 	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
@@ -248,7 +996,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 1m 3s
+BUILD FAILED in 1m 14s
 2 actionable tasks: 2 executed
 Configuration cache entry stored.
 
