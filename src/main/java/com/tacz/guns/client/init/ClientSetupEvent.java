@@ -163,6 +163,7 @@ public class ClientSetupEvent {
         ImmediatelyFastCompat.init();
         // 内置 TacZ Mesh Loader：注册 model_type=mesh。
         TaczMeshyIntegration.onClientSetup();
+        com.tacz.guns.client.particle.bedrock.particle.world.WorldEmitterManager.getInstance().register();
     }
 
     public static void registerItemRenderers() {

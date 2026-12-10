@@ -7,7 +7,7 @@
 记录历史矩阵；发布封口的验证状态以 CHANGELOG / docs/records 为准，本文未把
 未跑项标为 PASS。
 
-> 最后更新：2026-10-27（1.2.0 全量移植）。本文只记录诚实状态；README 不作为逐包进度日志。
+> 最后更新：2026-12-10（1.2.0 完整性复核；部分移植 / OPEN）。本文只记录诚实状态；README 不作为逐包进度日志。
 
 ## 26.2 工作包
 
@@ -20,7 +20,7 @@
 | WP-262-4 可选兼容 | 26.2 坐标重钉、Carry On 2.11、FPM/NEA dormant bridge、Punchy 让出 mixin、矩阵文档 | `COMPATIBILITY.md` 全部游戏内项目 |
 | WP-262-LR | 26.1.2 R1 的 109 Java LR 层、资源、四处接线；粒子/药效/mixin/item-model 对齐 26.2 | LR 单机、专服、多人、内容包专项 |
 | WP-262-5 发布准备 | README/CHANGELOG/LICENSES/状态文档 | **发布 jar 与源码包被上述构建/实测闸门阻塞** |
-| WP-262-6 1.2.0 移植 | 供体 1.2.0 全量语义（枪包覆盖层/分片同步、弹药源与卸弹、变体与适配器、OEM、计时、默认包）+ 30 组离线夹具 | 1.2.0 R1 的 clean build、L0–L4、GL/Iris/联机、默认包实机 |
+| WP-262-6 1.2.0 移植 | **部分**：已落枪包覆盖层/分片同步、弹药源与卸弹、变体与适配器、OEM、计时、默认包和离线夹具；姊妹 1.2.0 的粒子运行时、储存/展示系统、账号视图调校未移植；瞄具末期差异待审 | 完成等价移植差距项；之后再跑 clean build、L0–L4、GL/Iris/联机与默认包验收 |
 
 基础证据：`docs/investigations/WP262_0_EVIDENCE.md` 至 `docs/investigations/WP262_5_EVIDENCE.md`。LR 前滚证据：
 `docs/records/LR_R1_SYNC_26_2_20260822.md`。
@@ -36,14 +36,15 @@
 
 ## 版本基线
 
-- **26.2 1.2.0 R1（当前工作树，未发布，2026-10-27）**：全量移植姊妹 Fabric 26.2 线的
-  1.2.0（供体 `1b4af9f`→`67c05f32`，成品 `1.2.0+fabric.26.2.R1`）。Mod 自身版本由
-  `1.1.8` 升到 `1.2.0`；枪包 `dependencies.tacz` 自此按 1.2.0 比较，并按 MC 版本分层。
-  实际改动量（相对 R3-hotfix4）：Java 161 文件 +7,385/−1,112、resources 140 文件
-  +2,683/−172、默认枪包 3,322→4,184 文件、测试夹具 30 组。**NeoForge 26.2 的库存层
-  与 GUI 层做了再适配**（`ResourceHandler`/`VanillaContainerWrapper`/`Transaction`、
-  `GuiGraphicsExtractor`），不是照搬供体的 1.21.11 写法。逐项对照、保留/不搬清单与未测
-  矩阵见 `docs/records/SISTER_120_PORT_262_20261027.md`。
+- **26.2 1.2.0 R1（当前工作树，未发布，部分移植）**：2026-10-27 初始移植批次对照姊妹 Fabric
+  26.2 线 `1.2.0+fabric.26.2.R1`。Mod 自身版本由 `1.1.8` 升到 `1.2.0`；枪包
+  `dependencies.tacz` 自此按 1.2.0 比较，并按 MC 版本分层。初始批次改动量（相对 R3-hotfix4）：
+  Java 161 文件 +7,385/−1,112、resources 140 文件 +2,683/−172、测试夹具 30 组。
+  **2026-12-10 复核撤回“全量移植”结论**：新增粒子运行时、弹药储存/展示、账号级视图调校等缺口，
+  以及瞄具末期差异未判定；当前确切差距见 `docs/records/SISTER_120_PARITY_GAPS_20261210.md`。
+  原始 NeoForge 再适配记录（`ResourceHandler`/`VanillaContainerWrapper`/`Transaction`、
+  `GuiGraphicsExtractor`）仍有效，但不等于完整功能覆盖。历史批次的枪包文件数记为 4,184；
+  当前跟踪目录为 4,185，差异仍待资源清单解释。历史移植细节见 `docs/records/SISTER_120_PORT_262_20261027.md`。
 - **26.2 R3-hotfix4（2026-10-27 发布）**：R3-hotfix3 + 方块与标靶修复（工作台掉落交回
   战利品表并修正 B 型创造模式判据、雕像持枪改由 `preRemoveSideEffects` 掉落、标靶主人改用
   `ResolvableProfile` + 异步 `PlayerSkinRenderCache`），同步自本仓库 1.21.11 线 `c3dd078`；

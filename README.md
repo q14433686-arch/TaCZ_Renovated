@@ -23,7 +23,7 @@
 
 | MC / Loader | 线 | 当前状态 |
 |---|---|---|
-| **26.2 / NeoForge（本仓库，`26.2` 分支）** | [`26.2`](https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.2) | `R1` / `R1-hotfix` / `R2` / `R3` / `R3-hotfix` / `R3-hotfix4` 已发布；当前源码为 **1.2.0 R1**（`1.2.0+neoforge.26.2.R1`：全量移植姊妹项目 1.2.0 —— 枪包覆盖层与分片同步、自定义弹药源与快捷卸弹、附件变体与槽适配器、OEM 虚拟件、暂停感知计时、1.2 默认包 —— 见 [CHANGELOG](CHANGELOG.md)） |
+| **26.2 / NeoForge（本仓库，`26.2` 分支）** | [`26.2`](https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.2) | `R1` / `R1-hotfix` / `R2` / `R3` / `R3-hotfix` / `R3-hotfix4` 已发布；当前源码为 **1.2.0 R1**（`1.2.0+neoforge.26.2.R1`：已移植枪包覆盖层与分片同步、自定义弹药源与快捷卸弹、附件变体与槽适配器、OEM 虚拟件、暂停感知计时及部分默认包更新；与姊妹 1.2.0 的全量等价移植仍未完成，详见 [CHANGELOG](CHANGELOG.md) 和[差距审计](docs/records/SISTER_120_PARITY_GAPS_20261210.md)） |
 | 26.1.2 / NeoForge | [`26.1.2`](https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.1.2) | `R1` / `R1-hotfix` 已发布 |
 | 1.21.11 / NeoForge | [`1.21.11`](https://github.com/q14433686-arch/TaCZ_Renovated/tree/1.21.11) | `R1` / `R1-hotfix` 已发布 |
 | Fabric 姊妹项目 | [`q14433686-arch/TaCZ_Refabricated_Unofficial`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial) | 1.21.11 Fabric 主线 + 26.2 Fabric 工作线（本仓库游戏语义权威线） |

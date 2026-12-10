@@ -38,6 +38,7 @@ FML 的模块类加载器看不到这些本地库，会在 `GunMod` 构造期触
 | `libs/luaj-jse-3.0.1.jar`（`org.luaj.vm2`） | 枪包 Lua 脚本（开火/换弹/动画状态机） | MIT（LuaJ） |
 | `libs/commons-math3-3.6.1.jar` | 后坐力样条插值 | Apache-2.0 |
 | SimpleBedrockModel v1（源码 vendored） | 基岩版几何渲染 | GPL-3.0 ← [`MCModderAnchor/SimpleBedrockModel`](https://github.com/MCModderAnchor/SimpleBedrockModel) |
+| SimpleBedrockModel particle/Molang runtime（源码移植） | Snowstorm/Molang 枪口与命中粒子支持 | LGPL-3.0，来源、修订和改动说明见 [`LICENSES/SimpleBedrockModel.NOTICE.md`](LICENSES/SimpleBedrockModel.NOTICE.md) 与随附许可证文本 |
 
 ## 可选 compile-only / 运行时兼容
 

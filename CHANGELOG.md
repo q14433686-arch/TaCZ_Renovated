@@ -5,9 +5,10 @@
 
 ## 1.2.0+neoforge.26.2.R1 — 2026-10-27（未发布）
 
-**全量移植姊妹 Fabric 26.2 线的 1.2.0 行为**（供体区间 `1b4af9f`→`67c05f32`，成品
-`1.2.0+fabric.26.2.R1`）。Mod 自身版本随供体从 `1.1.8` 升到 `1.2.0`；`+` build metadata
-仍是 `neoforge.26.2.R1`，未创建 release、未上传 JAR。
+**本线 1.2.0 的部分移植批次**（对照姊妹 Fabric 26.2 线 `1.2.0+fabric.26.2.R1`）。Mod 自身版本
+已从 `1.1.8` 升到 `1.2.0`；`+` build metadata 仍是 `neoforge.26.2.R1`，未创建 release、未上传 JAR。
+2026-12-10 复核确认此前“全量移植”表述不准确：姊妹线的 Snowstorm/Molang 枪口粒子、弹药储存/展示系统、账号级视图调校等行为仍缺实现；瞄具/热像末期差异也未完成等价判定。详见
+[`SISTER_120_PARITY_GAPS_20261210.md`](docs/records/SISTER_120_PARITY_GAPS_20261210.md)。
 
 > **验收口径**：本轮只有 GitHub Actions 的编译/门禁结论，**没有**实机、专服、联机或
 > GPU 验证。逐项对照与未测清单见 [1.2.0 移植记录](docs/records/SISTER_120_PORT_262_20261027.md)。
@@ -54,7 +55,7 @@
 
 ### 默认枪包
 
-- `assets/tacz/custom/tacz_default_gun` 从 **3,322 → 4,184** 个文件（新增 862、更新 733）：
+- `assets/tacz/custom/tacz_default_gun` 从 **3,322 → 4,185** 个文件（新增 862、更新 733）：
   5 个增高座（slot adapter）与 2 个适配器标签、36 个 allow 列表引用、1 个 DeltaPoint
   附件变体、配套模型/贴图/显示与 `index`/`data` 侧 JSON，以及 1.2 的脚本、动画、音效、
   进度与配方刷新。**本线独有的 8 个文件保留**（rpk 三个音效、两个 `_n` 贴图、三个

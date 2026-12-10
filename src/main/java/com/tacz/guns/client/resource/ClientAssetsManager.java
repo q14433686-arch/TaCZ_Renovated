@@ -10,6 +10,7 @@ import com.tacz.guns.api.vmlib.LuaLibrary;
 import com.tacz.guns.client.resource.manager.DisplayManager;
 import com.tacz.guns.client.resource.manager.GltfManager;
 import com.tacz.guns.client.resource.manager.PackInfoManager;
+import com.tacz.guns.client.particle.bedrock.particle.resource.ParticleDefinitionLoader;
 import com.tacz.guns.client.resource.pojo.CommonTransformObject;
 import com.tacz.guns.client.resource.pojo.PackInfo;
 import com.tacz.guns.client.resource.pojo.animation.bedrock.AnimationKeyframes;
@@ -102,6 +103,7 @@ public enum ClientAssetsManager {
             gltfAnimation = remember(new GltfManager());
             scriptManager = remember(new ScriptManager(new FileToIdConverter("scripts", ".lua"), libList));
             packInfo = remember(new PackInfoManager());
+            remember(ParticleDefinitionLoader.getInstance());
             remember(new ClientIndexReloadListener());
         }
         if (!registered) {
