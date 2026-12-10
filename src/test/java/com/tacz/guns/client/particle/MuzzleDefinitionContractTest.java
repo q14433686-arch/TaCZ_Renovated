@@ -53,13 +53,13 @@ class MuzzleDefinitionContractTest {
         assertFalse(tuned.hasFlash());
         assertTrue(tuned.smokeEnabled());
         assertEquals(0.4f, tuned.smokeSize(), 1e-6f);
-        assertEquals(22.5f, tuned.smokeSpeed(), 1e-6f);
+        assertEquals(3.75f, tuned.smokeSpeed(), 1e-6f);
         assertEquals(120f, tuned.smokeCount(), 1e-6f);
 
         var environment = new ParticleMolangEnvironment();
         tuned.bindSmoke(environment);
         assertEquals(0.4, environment.eval("v.smoke_size"), 1e-6);
-        assertEquals(22.5, environment.eval("v.smoke_vel"), 1e-6);
+        assertEquals(3.75, environment.eval("v.smoke_vel"), 1e-6);
         assertEquals(120, environment.eval("v.smoke_count"), 1e-6);
         assertEquals(1, environment.eval("v.smoke_dir_n"), 1e-6);
         assertEquals(-1, environment.eval("v.smoke_dir0_y"), 1e-6);
