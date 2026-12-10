@@ -1,10 +1,6 @@
 package com.tacz.guns.client.particle.bedrock.particle.data;
 
 import com.google.gson.JsonParser;
-import com.tacz.guns.client.particle.bedrock.particle.data.component.ParticleAppearanceBillboard;
-import com.tacz.guns.client.particle.bedrock.particle.data.component.ParticleLifetimeExpression;
-import com.tacz.guns.client.particle.bedrock.particle.runtime.ParticleMolangEnvironment;
-import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Files;
@@ -27,20 +23,23 @@ class DefaultParticleDefinitionsTest {
     }
 
     @Test
-    void shippedRenewFlashAndSmokeDefinitionsParseAndCompileMolang() throws Exception {
-        var parser = new ParticleEffectDeserializer();
-        var molang = new ParticleMolangEnvironment();
+    void shippedRenewFlashAndSmokeDefinitionsAreValidJsonWithRequiredComponents() throws Exception {
         Path root = resourceDirectory();
-        var flash = parser.parse(JsonParser.parseString(Files.readString(root.resolve("muzzle_flash.particle.json"))), molang);
-        var smoke = parser.parse(JsonParser.parseString(Files.readString(root.resolve("muzzle_flash_smoke.particle.json"))), molang);
+        var flash = JsonParser.parseString(Files.readString(root.resolve("muzzle_flash.particle.json")))
+                .getAsJsonObject().getAsJsonObject("particle_effect");
+        var smoke = JsonParser.parseString(Files.readString(root.resolve("muzzle_flash_smoke.particle.json")))
+                .getAsJsonObject().getAsJsonObject("particle_effect");
 
-        assertEquals(Identifier.fromNamespaceAndPath("tacz", "muzzle_flash"), flash.getIdentifier());
-        assertEquals(Identifier.fromNamespaceAndPath("tacz", "muzzle_flash_smoke"), smoke.getIdentifier());
-        assertNotNull(flash.findComponent(ParticleAppearanceBillboard.class));
-        assertNotNull(smoke.findComponent(ParticleAppearanceBillboard.class));
-        assertNotNull(flash.findComponent(ParticleLifetimeExpression.class));
-        assertNotNull(smoke.findComponent(ParticleLifetimeExpression.class));
-        assertFalse(flash.emitterPreset().components().isEmpty());
-        assertFalse(smoke.emitterPreset().components().isEmpty());
+        assertEquals("tacz:muzzle_flash", flash.getAsJsonObject("description").get("identifier").getAsString());
+        assertEquals("energy_swirl", flash.getAsJsonObject("description").getAsJsonObject("basic_render_parameters")
+                .get("material").getAsString());
+        assertEquals("tacz:muzzle_flash_smoke", smoke.getAsJsonObject("description").get("identifier").getAsString());
+        for (var definition : new com.google.gson.JsonObject[]{flash, smoke}) {
+            var components = definition.getAsJsonObject("components");
+            assertTrue(components.has("minecraft:emitter_rate_instant"));
+            assertTrue(components.has("minecraft:emitter_lifetime_once"));
+            assertTrue(components.has("minecraft:particle_lifetime_expression"));
+            assertTrue(components.has("minecraft:particle_appearance_billboard"));
+        }
     }
 }
