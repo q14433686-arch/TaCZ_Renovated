@@ -82,9 +82,7 @@ public final class ClientPacketHandlers {
     public static void onGunFire(ServerMessageGunFire message) {
         LivingEntity living = living(message.shooterId);
         if (living != null) {
-            var event = new GunFireEvent(living, message.gunItemStack, LogicalSide.CLIENT);
-            NeoForge.EVENT_BUS.post(event);
-            if (!event.isCanceled()) com.tacz.guns.client.particle.MuzzleParticleDispatcher.onShot(event);
+            NeoForge.EVENT_BUS.post(new GunFireEvent(living, message.gunItemStack, LogicalSide.CLIENT));
         }
     }
 

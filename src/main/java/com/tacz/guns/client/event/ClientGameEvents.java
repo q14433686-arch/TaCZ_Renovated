@@ -24,6 +24,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientPauseChangeEvent;
@@ -174,6 +175,11 @@ public final class ClientGameEvents {
     public static void onGunFire(GunFireEvent event) {
         CameraSetupEvent.initialCameraRecoil(event);
         FirstPersonRenderGunEvent.onGunFire(event);
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void dispatchRenewMuzzleParticles(GunFireEvent event) {
+        if (!event.isCanceled()) com.tacz.guns.client.particle.MuzzleParticleDispatcher.onShot(event);
     }
 
     @SubscribeEvent

@@ -375,7 +375,6 @@ public class LocalPlayerShoot {
         var event = new GunFireEvent(player, mainHandItem, LogicalSide.CLIENT);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event);
         boolean fire = !event.isCanceled();
-        if (fire) com.tacz.guns.client.particle.MuzzleParticleDispatcher.onShot(event);
         if (fire) {
             // 动画和声音循环播放
             AnimationStateMachine<?> animationStateMachine = display.getAnimationStateMachine();
