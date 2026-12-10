@@ -46,7 +46,8 @@ class MuzzleDefinitionContractTest {
 
     @Test
     void firstPersonFlashLightIsBoundToTheShotWindowAndMatchingEffect() {
-        var parameters = new MuzzleEffectParameters(null, null, null, null, 0, 15, true, 1, 1, 15, null);
+        var parameters = new MuzzleEffectParameters(Identifier.parse("tacz:test_flash"), null,
+                null, null, 1, 15, true, 1, 1, 15, null);
         assertTrue(MuzzleParticleDispatcher.shouldLightFirstPerson(100, 100, parameters, true, true));
         assertTrue(MuzzleParticleDispatcher.shouldLightFirstPerson(100, 150, parameters, true, true));
         assertFalse(MuzzleParticleDispatcher.shouldLightFirstPerson(100, 151, parameters, true, true));
