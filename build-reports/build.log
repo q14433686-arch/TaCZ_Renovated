@@ -349,3 +349,5 @@ BUILD SUCCESSFUL in 1m 58s
 Configuration cache entry stored.
 
 == job status: success ==
+
+== job status: failure ==
