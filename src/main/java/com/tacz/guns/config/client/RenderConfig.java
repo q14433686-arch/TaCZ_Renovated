@@ -10,6 +10,9 @@ public class RenderConfig {
     public static ModConfigSpec.IntValue GUN_LOD_RENDER_DISTANCE;
     public static ModConfigSpec.IntValue BULLET_HOLE_PARTICLE_LIFE;
     public static ModConfigSpec.DoubleValue BULLET_HOLE_PARTICLE_FADE_THRESHOLD;
+    public static ModConfigSpec.BooleanValue HIT_PARTICLE_ENABLE;
+    public static ModConfigSpec.BooleanValue HIT_EXTRA_PARTICLE_ENABLE;
+    public static ModConfigSpec.IntValue HIT_PARTICLE_MAX_DISTANCE;
     public static ModConfigSpec.EnumValue<CrosshairType> CROSSHAIR_TYPE;
     public static ModConfigSpec.DoubleValue HIT_MARKET_START_POSITION;
     public static ModConfigSpec.BooleanValue HEAD_SHOT_DEBUG_HITBOX;
@@ -158,6 +161,10 @@ public class RenderConfig {
 
         builder.comment("The threshold for fading out when rendering bullet hole particles");
         BULLET_HOLE_PARTICLE_FADE_THRESHOLD = builder.defineInRange("BulletHoleParticleFadeThreshold", 0.98, 0, 1);
+
+        HIT_PARTICLE_ENABLE = builder.comment("Show block impact particles").define("HitParticleEnable", true);
+        HIT_EXTRA_PARTICLE_ENABLE = builder.comment("Whether or not to spawn display-configured extra hit particles. Disabling this keeps the basic block hit particles.").define("HitExtraParticleEnable", true);
+        HIT_PARTICLE_MAX_DISTANCE = builder.comment("The farthest distance to spawn extra hit particles, 0 means always spawn").defineInRange("HitParticleMaxDistance", 64, 0, Integer.MAX_VALUE);
 
         builder.comment("The crosshair when holding a gun");
         CROSSHAIR_TYPE = builder.defineEnum("CrosshairType", CrosshairType.DOT_1);

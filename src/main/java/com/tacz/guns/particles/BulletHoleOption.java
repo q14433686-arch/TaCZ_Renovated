@@ -17,13 +17,20 @@ public class BulletHoleOption implements ParticleOptions {
                     com.mojang.serialization.Codec.LONG.fieldOf("pos").forGetter(option -> option.pos.asLong()),
                     com.mojang.serialization.Codec.STRING.fieldOf("ammo_id").forGetter(option -> option.ammoId),
                     com.mojang.serialization.Codec.STRING.fieldOf("gun_id").forGetter(option -> option.gunId),
-                    com.mojang.serialization.Codec.STRING.optionalFieldOf("gun_display_id", DefaultAssets.DEFAULT_GUN_DISPLAY_ID.toString()).forGetter(option -> option.gunDisplayId)
+                    com.mojang.serialization.Codec.STRING.optionalFieldOf("gun_display_id", DefaultAssets.DEFAULT_GUN_DISPLAY_ID.toString()).forGetter(option -> option.gunDisplayId),
+                    com.mojang.serialization.Codec.BOOL.optionalFieldOf("incendiary", false).forGetter(option -> option.incendiary)
             ).apply(builder, BulletHoleOption::new));
 
     public static final StreamCodec<FriendlyByteBuf, BulletHoleOption> STREAM_CODEC = new StreamCodec<>() {
         @Override
         public BulletHoleOption decode(FriendlyByteBuf buffer) {
-            return new BulletHoleOption(buffer.readVarInt(), buffer.readLong(), buffer.readUtf(), buffer.readUtf(), buffer.readUtf());
+            int dir = buffer.readVarInt();
+            long pos = buffer.readLong();
+            String ammoId = buffer.readUtf();
+            String gunId = buffer.readUtf();
+            String gunDisplayId = buffer.readUtf();
+            boolean incendiary = buffer.readBoolean();
+            return new BulletHoleOption(Direction.values()[dir], BlockPos.of(pos), ammoId, gunId, gunDisplayId, incendiary);
         }
 
         @Override
@@ -33,6 +40,7 @@ public class BulletHoleOption implements ParticleOptions {
             buffer.writeUtf(option.ammoId);
             buffer.writeUtf(option.gunId);
             buffer.writeUtf(option.gunDisplayId);
+            buffer.writeBoolean(option.incendiary);
         }
     };
 
@@ -41,21 +49,27 @@ public class BulletHoleOption implements ParticleOptions {
     private final String ammoId;
     private final String gunId;
     private final String gunDisplayId;
+    private final boolean incendiary;
 
     public BulletHoleOption(int dir, long pos, String ammoId, String gunId, String gunDisplayId) {
-        this.direction = Direction.values()[dir];
-        this.pos = BlockPos.of(pos);
-        this.ammoId = ammoId;
-        this.gunId = gunId;
-        this.gunDisplayId = gunDisplayId;
+        this(dir, pos, ammoId, gunId, gunDisplayId, false);
+    }
+
+    public BulletHoleOption(int dir, long pos, String ammoId, String gunId, String gunDisplayId, boolean incendiary) {
+        this(Direction.values()[dir], BlockPos.of(pos), ammoId, gunId, gunDisplayId, incendiary);
     }
 
     public BulletHoleOption(Direction dir, BlockPos pos, String ammoId, String gunId, String gunDisplayId) {
+        this(dir, pos, ammoId, gunId, gunDisplayId, false);
+    }
+
+    public BulletHoleOption(Direction dir, BlockPos pos, String ammoId, String gunId, String gunDisplayId, boolean incendiary) {
         this.direction = dir;
         this.pos = pos;
         this.ammoId = ammoId;
         this.gunId = gunId;
         this.gunDisplayId = gunDisplayId;
+        this.incendiary = incendiary;
     }
 
     public Direction getDirection() {
@@ -76,6 +90,10 @@ public class BulletHoleOption implements ParticleOptions {
 
     public String getGunDisplayId() {
         return gunDisplayId;
+    }
+
+    public boolean isIncendiary() {
+        return incendiary;
     }
 
     @Override

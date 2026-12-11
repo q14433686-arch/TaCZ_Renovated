@@ -22,6 +22,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -324,5 +325,19 @@ public class ClientAmmoIndex {
 
     public AmmoTransform getTransform() {
         return transform;
+    }
+
+    @Nullable
+    public List<HitSurfaceParticle> getHitSurfaceParticles() {
+        return display.getHitSurfaceParticles();
+    }
+
+    @Nullable
+    public Integer getHitBlockParticleCount() {
+        return display.getHitBlockParticleCount();
+    }
+
+    public boolean isBulletHoleEnabled() {
+        return display.isBulletHoleEnabled();
     }
 }
