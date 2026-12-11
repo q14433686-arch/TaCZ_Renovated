@@ -26,42 +26,38 @@ Creating Minecraft artifacts without recompilation.
 Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.50s
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.49s
 [1m*** Started working on [4mdownloadJson[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
   ↓ https://piston-meta.mojang.com/v1/packages/b8e468c898065999058a254550f4bfd8266ffa89/26.2.json
- [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.29s
-[1m*** Started working on [4mdownloadClient[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.28s
 [1m*** Started working on [4mdownloadServer[0m[0m
+[1m*** Started working on [4mdownloadClient[0m[0m
+  ↓ https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar
+  ↓ https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar
 
 > Task :processResources
 > Task :compileMaterialAllocationTest
-> Task :compileSisterAmmoLegacyFixture
-
-> Task :materialAllocationTest
-Material allocation: 5000 exhaustive-reference cases passed
-
-> Task :compileSisterBuiltInLegacyFixture
 > Task :compileSisterAmmoComponentTest
-
-> Task :sisterAmmoComponentTest
-Production ammo-box accessor and component-copy tests passed against game stubs
+> Task :compileSisterAmmoLegacyFixture
 
 > Task :sisterAmmoLegacyBinaryTest
 Previously compiled ammo-source API fixture passed against production interfaces
 
+> Task :materialAllocationTest
+Material allocation: 5000 exhaustive-reference cases passed
+
 > Task :sisterAmmoProviderTest
 Production custom ammo provider selection and refund tests passed against stubs
 
-> Task :compileSisterClientAnimationTest
+> Task :sisterAmmoComponentTest
+Production ammo-box accessor and component-copy tests passed against game stubs
 
 > Task :createMinecraftArtifacts
-  ↓ https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar
-  ↓ https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.75s
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.89s
-[1m*** Started working on [4mpreProcessJar[0m[0m
- ↳ Running external tool net.neoforged.installertools:installertools:4.0.16:fatjar
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 2.13s
+
+> Task :compileSisterBuiltInLegacyFixture
+> Task :compileSisterClientAnimationTest
 
 > Task :sisterClientAnimationPauseTest
 Production animation pause, transition, queue and epoch tests passed against stubs
@@ -69,30 +65,40 @@ Production animation pause, transition, queue and epoch tests passed against stu
 > Task :sisterClientMotionTest
 Production motion pause and reset tests passed with deterministic stepping
 
-> Task :compileSisterAmmoRefitTest
-> Task :compileSisterClientActionsTest
+> Task :createMinecraftArtifacts
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 2.38s
+[1m*** Started working on [4mpreProcessJar[0m[0m
+ ↳ Running external tool net.neoforged.installertools:installertools:4.0.16:fatjar
+
 > Task :compileSisterKeptItemTest
 
-> Task :sisterAmmoUnloadPayloadTest
-Production unload C2S payload validation and confirmation passed against server doubles
+> Task :sisterKeptItemTest
+Production kept-hand methods passed against game and Mixin stubs
 
-> Task :sisterAmmoUnloadSettlementTest
-Production quick-unload settlement and ammo-box tests passed against game stubs
-
-> Task :sisterAmmoRefitTest
-Production physical/virtual refit packets, choice model, gun and ammo-source settlement tests passed against stubs
-
-> Task :sisterClientAimGateTest
-Production client aim, reload and bolt gates passed against stubs
+> Task :compileSisterClientActionsTest
+> Task :compileSisterAmmoRefitTest
 
 > Task :sisterClientActionTasksTest
 ClientActionTasks deterministic queue and cancellation tests passed
 
+> Task :compileSisterOemBuilderTest
+
+> Task :sisterAmmoUnloadPayloadTest
+Production unload C2S payload validation and confirmation passed against server doubles
+
+> Task :sisterClientAimGateTest
+Production client aim, reload and bolt gates passed against stubs
+
+> Task :sisterAmmoRefitTest
+Production physical/virtual refit packets, choice model, gun and ammo-source settlement tests passed against stubs
+
+> Task :sisterAmmoUnloadSettlementTest
+Production quick-unload settlement and ammo-box tests passed against game stubs
+
 > Task :sisterClientDelayedTaskTest
 Production delayed-task, pause, clone and nested-tick tests passed against stubs
 
-> Task :sisterKeptItemTest
-Production kept-hand methods passed against game and Mixin stubs
+> Task :compileSisterOemBuilderLegacyFixture
 
 > Task :sisterClientUnloadTest
 Production client unload, timed lock, auto-reload and key routing passed against stubs
@@ -100,41 +106,32 @@ Production client unload, timed lock, auto-reload and key routing passed against
 > Task :sisterClientGameplayTest
 Production client shooting, drawing, pause, lifecycle and ammo tests passed against stubs
 
-> Task :compileSisterRenderTest
-> Task :compileSisterOemBuilderTest
-
-> Task :sisterRenderPolicyTest
-First-person FOV and screen-owned LOD scope passed
-
-> Task :compileSisterOemBuilderLegacyFixture
-> Task :compileSisterRefitOptionsTest
+> Task :sisterOemBuilderLegacyTest
+Frozen legacy builder addon linked against the production builder
 
 > Task :sisterOemBuilderTest
 Production OEM default builders and marker tests passed against component stubs
 
-> Task :sisterOemBuilderLegacyTest
-Frozen legacy builder addon linked against the production builder
+> Task :compileSisterRenderTest
+
+> Task :sisterRenderPolicyTest
+First-person FOV and screen-owned LOD scope passed
 
 > Task :compileSisterTimeTest
-
-> Task :sisterRefitOptionTest
-Refit option index and helper tests passed (63 checks)
 
 > Task :sisterTimeTest
 ClientGunTime deterministic clock tests passed
 
-> Task :compileSisterUnloadSoundTest
-> Task :compileSisterEntityTest
+> Task :compileSisterRefitOptionsTest
 > Task :compileSisterServerTimeTest
 
-> Task :targetBlockEntitiesTest
-TargetBlockEntitiesTest: passed (stubbed world and codecs)
-
-> Task :sisterUnloadSoundTest
-Production unload sound selection and fallback passed with client audio doubles
+> Task :sisterRefitOptionTest
+Refit option index and helper tests passed (63 checks)
 
 > Task :sisterServerAimGateTest
 Production server aim, reload and bolt gates passed against stubs
+
+> Task :compileSisterUnloadSoundTest
 
 > Task :sisterServerAmmoChamberTest
 Production server closed-bolt ammo settlement passed against stubs
@@ -145,24 +142,31 @@ Production server quick-unload state and identity gates passed against stubs
 > Task :sisterServerTimeTest
 Production server shooting and timestamp-resync tests passed against stubs
 
+> Task :sisterUnloadSoundTest
+Production unload sound selection and fallback passed with client audio doubles
+
 > Task :processTestResources NO-SOURCE
+> Task :compileSisterEntityTest
 
 > Task :targetProfileTest
 TargetOwnerProfilesTest: passed (stubbed profile API)
 
+> Task :targetBlockEntitiesTest
+TargetBlockEntitiesTest: passed (stubbed world and codecs)
+
 > Task :createMinecraftArtifacts
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 4.07s
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 6.55s
 [1m*** Started working on [4mbinaryPatch[0m[0m
   [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.63s
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 5.02s
 [1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
- [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.60s
+ [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 3.29s
 [1m*** Started working on [4mapplyDevTransforms[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.66s
-Total runtime: 16.59s
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 3.75s
+Total runtime: 23.03s
 
 
 > Task :downloadAssets
@@ -227,18 +231,27 @@ Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/tests/carryon-transform/sr
 Note: Recompile with -Xlint:deprecation for details.
 
 > Task :compileJava FAILED
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/HitSurfaceParticleSpawner.java:188: error: setAlpha(float) has protected access in SingleQuadParticle
-            if (particle.getAlpha() != null) quad.setAlpha(particle.getAlpha());
-                                                 ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/HitSurfaceParticleSpawner.java:189: error: alpha has protected access in SingleQuadParticle
+            if (alpha != null) quad.alpha = alpha;
+                                   ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/HitSurfaceParticleSpawner.java:192: error: rCol has protected access in SingleQuadParticle
+                quad.rCol = rgb[0];
+                    ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/HitSurfaceParticleSpawner.java:193: error: gCol has protected access in SingleQuadParticle
+                quad.gCol = rgb[1];
+                    ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/HitSurfaceParticleSpawner.java:194: error: bCol has protected access in SingleQuadParticle
+                quad.bCol = rgb[2];
+                    ^
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
-1 error
+4 errors
 
-> Task :compileWorkbenchRegression
 > Task :compileResourceLayersTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_7-1796993004546.json
+> Task :compileWorkbenchRegression
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_7-1796993244923.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/problems/problems-report.html
 
@@ -248,13 +261,22 @@ FAILURE: Build failed with an exception.
 Execution failed for task ':compileJava'.
 > Compilation failed; see the compiler output below.
   Note: Recompile with -Xlint:deprecation for details.
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/HitSurfaceParticleSpawner.java:188: error: setAlpha(float) has protected access in SingleQuadParticle
-              if (particle.getAlpha() != null) quad.setAlpha(particle.getAlpha());
-                                                   ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/HitSurfaceParticleSpawner.java:189: error: alpha has protected access in SingleQuadParticle
+              if (alpha != null) quad.alpha = alpha;
+                                     ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/HitSurfaceParticleSpawner.java:192: error: rCol has protected access in SingleQuadParticle
+                  quad.rCol = rgb[0];
+                      ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/HitSurfaceParticleSpawner.java:193: error: gCol has protected access in SingleQuadParticle
+                  quad.gCol = rgb[1];
+                      ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/HitSurfaceParticleSpawner.java:194: error: bCol has protected access in SingleQuadParticle
+                  quad.bCol = rgb[2];
+                      ^
   Note: Recompile with -Xlint:unchecked for details.
   Note: Some input files use or override a deprecated API.
   Note: Some input files use unchecked or unsafe operations.
-  1 error
+  4 errors
 
 * Try:
 > Check your code and dependencies to fix the compilation error(s)
@@ -297,13 +319,22 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compile
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
 Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
 Note: Recompile with -Xlint:deprecation for details.
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/HitSurfaceParticleSpawner.java:188: error: setAlpha(float) has protected access in SingleQuadParticle
-            if (particle.getAlpha() != null) quad.setAlpha(particle.getAlpha());
-                                                 ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/HitSurfaceParticleSpawner.java:189: error: alpha has protected access in SingleQuadParticle
+            if (alpha != null) quad.alpha = alpha;
+                                   ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/HitSurfaceParticleSpawner.java:192: error: rCol has protected access in SingleQuadParticle
+                quad.rCol = rgb[0];
+                    ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/HitSurfaceParticleSpawner.java:193: error: gCol has protected access in SingleQuadParticle
+                quad.gCol = rgb[1];
+                    ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/HitSurfaceParticleSpawner.java:194: error: bCol has protected access in SingleQuadParticle
+                quad.bCol = rgb[2];
+                    ^
 Note: Recompile with -Xlint:unchecked for details.
 Note: Some input files use or override a deprecated API.
 Note: Some input files use unchecked or unsafe operations.
-1 error
+4 errors
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:89)
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:50)
 	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
@@ -438,7 +469,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 1m 17s
+BUILD FAILED in 1m 34s
 54 actionable tasks: 54 executed
 Configuration cache entry stored.
 
