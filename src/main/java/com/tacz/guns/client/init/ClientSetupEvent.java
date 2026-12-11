@@ -35,6 +35,7 @@ import com.tacz.guns.client.render.scope.ScopePipRenderer;
 import com.tacz.guns.client.render.scope.ScopeTextRenderTypes;
 import com.tacz.guns.client.resource.ClientAssetsManager;
 import com.tacz.guns.client.tooltip.ClientAmmoBoxTooltip;
+import com.tacz.guns.client.tooltip.ClientAmmoStorageTooltip;
 import com.tacz.guns.client.tooltip.ClientAttachmentItemTooltip;
 import com.tacz.guns.client.tooltip.ClientBlockItemTooltip;
 import com.tacz.guns.client.tooltip.ClientGunTooltip;
@@ -47,6 +48,7 @@ import com.tacz.guns.compat.shouldersurfing.ShoulderSurfingCompat;
 import com.tacz.guns.compat.zoomify.ZoomifyCompat;
 import com.tacz.guns.init.ModItems;
 import com.tacz.guns.inventory.tooltip.AmmoBoxTooltip;
+import com.tacz.guns.inventory.tooltip.AmmoStorageTooltip;
 import com.tacz.guns.inventory.tooltip.AttachmentItemTooltip;
 import com.tacz.guns.inventory.tooltip.BlockItemTooltip;
 import com.tacz.guns.inventory.tooltip.GunTooltip;
@@ -95,6 +97,7 @@ public class ClientSetupEvent {
         event.register(AmmoBoxTooltip.class, ClientAmmoBoxTooltip::new);
         event.register(AttachmentItemTooltip.class, ClientAttachmentItemTooltip::new);
         event.register(BlockItemTooltip.class, ClientBlockItemTooltip::new);
+        event.register(AmmoStorageTooltip.class, ClientAmmoStorageTooltip::new);
     }
 
     @SubscribeEvent

@@ -18,6 +18,8 @@ import com.tacz.guns.client.gui.GunSmithTableScreen;
 import com.tacz.guns.client.resource.ClientIndexManager;
 import com.tacz.guns.client.sound.SoundPlayManager;
 import com.tacz.guns.network.message.ClientMessageSyncBaseTimestamp;
+import com.tacz.guns.inventory.AmmoStorageMenu;
+import com.tacz.guns.network.message.ServerMessageAmmoStorageContents;
 import com.tacz.guns.network.message.ServerMessageCraft;
 import com.tacz.guns.network.message.ServerMessageLevelUp;
 import com.tacz.guns.network.message.ServerMessageGunUnload;
@@ -168,6 +170,14 @@ public final class ClientPacketHandlers {
     public static void onCraft(ServerMessageCraft message) {
         if (Minecraft.getInstance().gui.screen() instanceof GunSmithTableScreen screen) {
             screen.updateIngredientCount();
+        }
+    }
+
+    public static void onAmmoStorageContents(ServerMessageAmmoStorageContents message) {
+        var player = Minecraft.getInstance().player;
+        if (player != null && player.containerMenu instanceof AmmoStorageMenu menu
+                && menu.containerId == message.containerId()) {
+            menu.setContents(message.capacityStacks(), message.usedStacks(), message.entries());
         }
     }
 

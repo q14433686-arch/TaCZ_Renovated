@@ -3,7 +3,10 @@ package com.tacz.guns.client.input;
 import net.neoforged.neoforge.client.event.InputEvent;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.tacz.guns.api.item.IGun;
+import com.tacz.guns.block.AmmoStorageBlock;
 import com.tacz.guns.config.util.InteractKeyConfigRead;
+import com.tacz.guns.network.NetworkHandler;
+import com.tacz.guns.network.message.ClientMessageAmmoStorageInteract;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -13,6 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.neoforged.neoforge.common.extensions.ICommonPacketListener;
 import org.lwjgl.glfw.GLFW;
 
 import static com.tacz.guns.util.InputExtraCheck.isInGame;
@@ -86,6 +90,18 @@ public class InteractKey {
     private static void interactBlock(BlockHitResult blockHitResult, LocalPlayer player, Minecraft mc) {
         BlockPos blockPos = blockHitResult.getBlockPos();
         BlockState block = player.level().getBlockState(blockPos);
+        if (block.getBlock() instanceof AmmoStorageBlock) {
+            // Ammo pickup rides the interact key and never falls through to the vanilla use
+            // path (the storage menu would open instead). Optional channel: an older
+            // NeoForge server never sees this payload.
+            Object connection = mc.getConnection();
+            if (!(connection instanceof ICommonPacketListener listener)
+                    || !listener.hasChannel(ClientMessageAmmoStorageInteract.TYPE)) {
+                return;
+            }
+            NetworkHandler.sendToServer(new ClientMessageAmmoStorageInteract(blockPos));
+            return;
+        }
         if (InteractKeyConfigRead.canInteractBlock(block)) {
             mc.startUseItem();
         }

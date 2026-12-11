@@ -58,6 +58,7 @@ public class GunMod {
 
         modEventBus.addListener(ModItems::onCommonSetup);
         modEventBus.addListener(NetworkHandler::register);
+        modEventBus.addListener(CapabilityRegistry::onRegisterCapabilities);
         modEventBus.addListener(NetworkHandler::registerConfigurationTasks);
         modEventBus.addListener(CommonRegistry::onSetupEvent);
         modEventBus.addListener(CommonRegistry::onLoadComplete);
