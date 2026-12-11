@@ -35,7 +35,8 @@ export TACZ_SMOKE=1
 ./gradlew --version >/dev/null 2>&1
 
 # setsid so the whole Gradle/Java process group can be killed cleanly.
-setsid ./gradlew runClient --console=plain --stacktrace >"$LOG" 2>&1 &
+# ci-central.init.gradle avoids transient Maven Central 429s in CI (same mechanism as the 26.3 line).
+setsid ./gradlew runClient --console=plain --stacktrace --init-script scripts/ci-central.init.gradle >"$LOG" 2>&1 &
 runner_pid=$!
 
 ok=0

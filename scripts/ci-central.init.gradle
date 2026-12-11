@@ -1,0 +1,43 @@
+// Only used by GitHub Actions (see docs/ci). Keep the project's normal repository order and
+// content filters; redirect an actual Maven Central entry, not other mod repositories.
+// A single Central 429 (including for a transitive parent or annotation) otherwise disables that
+// repository for the rest of the Gradle invocation. No coordinate or metadata substitutions.
+// Same mechanism as the 26.3 line's scripts/ci-central.init.gradle (that repo hit the same 429).
+// The ASM block below keeps org.ow2.asm metadata pinned to the Central POM whichever repository
+// is listed first, mirroring the 26.3 file.
+import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+
+def centralMirror = URI.create('https://maven-central.storage-download.googleapis.com/maven2/')
+def configureRepositories = { repos ->
+    repos.withType(MavenArtifactRepository).configureEach { repo ->
+        def url = repo.url
+        if (url?.scheme == 'https' && url.host in ['repo.maven.apache.org', 'repo1.maven.org'] &&
+                url.path in ['/maven2', '/maven2/']) {
+            repo.setUrl(centralMirror)
+        }
+    }
+}
+
+// ASM may also be claimed by another repository; pin its POM and parent to the Central POM
+// so the same artifact is resolved regardless of which repo is listed first. Nothing else is
+// promoted ahead of the project's repos.
+def preferAsm = { repos ->
+    repos.maven {
+        name = 'CiAsmMetadata'
+        url = centralMirror
+        content {
+            includeGroup 'org.ow2.asm'
+            includeModule 'org.ow2', 'ow2'
+        }
+    }
+}
+
+gradle.beforeSettings { settings ->
+    configureRepositories(settings.pluginManagement.repositories)
+    preferAsm(settings.pluginManagement.repositories)
+}
+gradle.beforeProject { project ->
+    configureRepositories(project.buildscript.repositories)
+    configureRepositories(project.repositories)
+    preferAsm(project.repositories)
+}

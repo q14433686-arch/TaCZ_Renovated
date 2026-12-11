@@ -15,6 +15,7 @@ remote 拒（`refusing to allow a GitHub App to create or update workflow … wi
 | `compile-check.yml` | 已更新 | 旧版 | **待上线**：本次给 `paths-ignore` 加了 `docs/**` 与 `**/*.md` |
 | `changelog.yml` | 已新增 | **不存在** | **待上线**：新建，收尾用 CHANGELOG 草稿生成器 |
 | `client-smoke.yml` | 已新增 | **不存在** | **待上线**：新建，26.3 线 headless 客户端验证思路在本线的 boot smoke 落地稿 |
+| `build.yml` | 已新增 | 旧版 | **待上线**：Full build 步骤加 `--init-script scripts/ci-central.init.gradle`（避免 Maven Central 429 中断构建） |
 
 ## client-smoke.yml 上线后怎么用
 
@@ -24,6 +25,19 @@ remote 拒（`refusing to allow a GitHub App to create or update workflow … wi
 3. 失败 / 超时时日志（`tacz-client.log`）上传为 artifact，详见 `docs/records/CLIENT_SMOKE_CI_20261211.md`。
 
 **未上线前的后果**：boot smoke 不产生任何 CI 信号；本线仍以 compile-check / build / consistency 为唯一实机验证手段。
+
+## build.yml 待上线的改动（单行差）
+
+只改 Full build 步骤的 gradle 调用：
+
+```diff
+- ./gradlew build --console=plain --stacktrace --no-daemon 2>&1 | tee build-reports/build.log
++ ./gradlew build --console=plain --stacktrace --no-daemon --init-script scripts/ci-central.init.gradle 2>&1 | tee build-reports/build.log
+```
+
+`scripts/ci-central.init.gradle` 把真正走 Maven Central 的仓库 URL 切到 Google Cloud Storage 镜像
+（`maven-central.storage-download.googleapis.com`）—— 与 26.3 线同机制，避免单个 Central 429 把
+整个 invocation 标记为 repo unresponsive。完整文件为本目录快照 `build.yml`。
 
 ## compile-check.yml 待上线的改动
 
