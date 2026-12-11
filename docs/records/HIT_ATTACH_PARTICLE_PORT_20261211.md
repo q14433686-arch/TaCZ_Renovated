@@ -32,4 +32,7 @@ Fabric API / `DeferredHolder` 注册表表面不照搬）。
 ## 验证
 
 - `git log` 与 `check_release_consistency.sh --strict` 通过（本批末）
-- 编译/测试在沙箱无 JDK，留 CI；本批末记录 CI 结果。
+- 本批 CI（`.github/workflows/build.yml` 与 `compile-check.yml`）：**全绿**
+  （compile-check success、build success、consistency success；`:test` JUnit 测试套件包含本批
+  `HitSurfaceParticleTest` 并在 build 中通过）
+- 沙箱无 JDK，编译/测试以 CI 为准；本批未经实机/专服/双端/GL/GPU 验收。
