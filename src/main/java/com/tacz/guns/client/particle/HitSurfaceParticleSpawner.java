@@ -185,11 +185,14 @@ public final class HitSurfaceParticleSpawner {
         result.setLifetime(particle.getLifeTime());
         String color = particle.getColor();
         if (result instanceof SingleQuadParticle quad) {
-            if (particle.getAlpha() != null) quad.setAlpha(particle.getAlpha());
-        }
-        if (result instanceof SingleQuadParticle quad && StringUtils.isNotBlank(color)) {
-            float[] rgb = ColorHex.colorTextToRbgFloatArray(color);
-            quad.setColor(rgb[0], rgb[1], rgb[2]);
+            Float alpha = particle.getAlpha();
+            if (alpha != null) quad.alpha = alpha;
+            if (StringUtils.isNotBlank(color)) {
+                float[] rgb = ColorHex.colorTextToRbgFloatArray(color);
+                quad.rCol = rgb[0];
+                quad.gCol = rgb[1];
+                quad.bCol = rgb[2];
+            }
         }
         Float scale = particle.getScale();
         if (scale != null && scale > 0 && !usesScaleInParticleOptions(particle)) {
