@@ -5,6 +5,11 @@
 
 ## 1.2.0+neoforge.26.3.R1 — 2026-12-03（未发布 · 姊妹线 1.2.0 同步）
 
+后续跟进姊妹 `31ebae52`：适配 Iris 新旧 hand singleton，给 thermal 的裸 GL 加
+后端/上下文门禁，并将 scope target 重建提前到帧起始。替身隔离测试 215 项通过，另有
+5 项已知合成 XFAIL；**不是完整 Iris 1.12 移植或 GPU 验收**。WorldShader 桥、混合材质
+phase 和热成像仍未解决，开镜/开火可能仍崩溃或裁切失效，详见[跟进记录](docs/records/SISTER_IRIS_112_FOLLOWUP_20261203.md)。
+
 以 NeoForge 26.3 R1-hotfix3 源码为基础，同步 Refabricated 26.3 `820a1065` 的
 1.2.0 游戏功能与默认枪包；保留 NeoForge 注册、事件、配置、渲染和网络入口。
 这是未发布源码候选；[`1cdf554` CI](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47155627278)
@@ -51,7 +56,7 @@
   旧运行的日志管道曾错误掩盖 Gradle 退出码并上传 jar，**不要使用该旧 artifact**；
   管道已修正并增加失败码测试，失败时不再上传。`df0f1df` CI 核对了 jar 版本、mixin、
   默认包、许可证及嵌入依赖；内容核对不代表许可证合规审核或实际启动通过。
-  当前可复现隔离测试中真实 JUnit 通过 190 项，另有 5 个合成重入问题以预期失败单独报告；
+  前一轮可复现隔离测试中真实 JUnit 通过 190 项，另有 5 个合成重入问题以预期失败单独报告；
   默认退出 0 不表示这五项已修复。隔离结果不代表完整 Gradle/NeoForge 测试或实机验证。见[测试说明](tests/isolated/README.md)和
   [本轮同步记录](docs/records/SISTER_SYNC_120_263_20261203.md)。
 

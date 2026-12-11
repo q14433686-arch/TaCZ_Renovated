@@ -140,6 +140,22 @@ class SisterSyncWiring(unittest.TestCase):
         config = read("src/main/java/com/tacz/guns/config/client/RenderConfig.java")
         self.assertRegex(config, r'(?s)IRIS_HAND_PHASE_SPLIT_FIX = builder.*?\.define\("IrisHandPhaseSplitFix", true\)')
 
+    def test_scope_target_resize_is_scheduled_before_frame_preparation(self):
+        renderer = body("src/main/java/com/tacz/guns/client/render/scope/ScopeMaskRenderer.java",
+                        "public static void beginFrame()", "public static boolean hasMaskThisFrame()")
+        self.assertIn("boolean previousMaskAvailable = ScopeMaskTarget.beginFrame()", renderer)
+        self.assertIn("lensLastFrame = previousMaskAvailable ? lensThisFrame : null", renderer)
+        self.assertIn("maskDrawnLastFrame = previousMaskAvailable && maskDrawnThisFrame", renderer)
+        self.assertIn("viewmodelClipMaskLastFrame = previousMaskAvailable && viewmodelClipMaskThisFrame", renderer)
+        game = code("src/main/java/com/tacz/guns/mixin/client/GameRendererMixin.java")
+        self.assertRegex(game, r'@Inject\(method = "extract", at = @At\("HEAD"\)\)\s*'
+                               r'private void tacz\$beginScopeFrame\([^)]*\)\s*\{[^}]*ScopeMaskRenderer\.beginFrame\(\)')
+        target = body("src/main/java/com/tacz/guns/client/render/scope/ScopeMaskTarget.java",
+                      "public static TextureTarget getOrCreate()", "private static TextureTarget replaceTarget(")
+        self.assertRegex(target, r'if\s*\(target != null\)\s*\{\s*return target;\s*\}')
+        self.assertIn("ScopeMaskTextureHandle.retarget(next)",
+                      code("src/main/java/com/tacz/guns/client/render/scope/ScopeMaskTarget.java"))
+
     def test_scope_policy_consumes_sight_switch_and_both_mask_bits(self):
         source = code("src/main/java/com/tacz/guns/client/model/BedrockAttachmentModel.java")
         for term in ("RenderConfig.SCOPE_SIGHT_CLIP_FIX.get()", "!activeGroupIsScope()",

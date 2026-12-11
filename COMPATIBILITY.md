@@ -14,6 +14,12 @@ TML / PIP 专项说明见根 README §2 与 [`docs/MESH_LOADER.md`](docs/MESH_LO
 
 ## 26.3 当前候选增量
 
+- **Iris 1.12 / Vulkan：仅部分候选防护，未验收**。已适配新旧 hand singleton、
+  限制 thermal 裸 GL 到有当前上下文的 OpenGL，并提前处理 scope mask target resize。
+  新 WorldShader 裁剪桥与共享混合材质的正确 phase 尚未实现；开镜、开火或粒子仍可能
+  触发 attachment 崩溃或裁切失效。实际 NeoForge 构件、GPU、首帧和资源生命周期均未验证。
+  详见[增量记录](docs/records/SISTER_IRIS_112_FOLLOWUP_20261203.md)。
+
 - **Iris 热成像已知问题（未修复）**：用户报告使用 Iris 1.11.7 与 Complementary Reimagined r5.9.3 时，史莱姆正面发暗；经典和 PIP 均受影响。本轮未验证的候选已撤回，原实现的遮挡安全也未完成游戏内验证；详见[调查记录](docs/investigations/THERMAL_IRIS_SLIME_20261203.md)。
 
 - **1.2.0 同步**：JEI observer 与 REI 定向刷新、Iris/vanilla scope/PIP、粒子及

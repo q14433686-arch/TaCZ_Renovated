@@ -320,13 +320,17 @@ public final class ScopeMaskRenderer {
      * 放那儿会被第二次抹掉，见 {@link #maskDrawnThisFrame} 的注释。</p>
      */
     public static void beginFrame() {
-        lensLastFrame = lensThisFrame;
+        // Rebuild/retarget before RenderType.prepare() snapshots the view for this frame.
+        // A new texture has no previous-frame mask. Do not let world particles or PIP
+        // treat the old frame's flags as proof that the new view contains those pixels.
+        boolean previousMaskAvailable = ScopeMaskTarget.beginFrame();
+        lensLastFrame = previousMaskAvailable ? lensThisFrame : null;
         lensThisFrame = null;
-        maskDrawnLastFrame = maskDrawnThisFrame;
+        maskDrawnLastFrame = previousMaskAvailable && maskDrawnThisFrame;
         maskDrawnThisFrame = false;
         maskBoundsValid = false;
         compositedThisFrame = false;
-        viewmodelClipMaskLastFrame = viewmodelClipMaskThisFrame;
+        viewmodelClipMaskLastFrame = previousMaskAvailable && viewmodelClipMaskThisFrame;
         viewmodelClipMaskThisFrame = false;
     }
 

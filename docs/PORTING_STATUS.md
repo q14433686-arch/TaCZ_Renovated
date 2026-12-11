@@ -2,7 +2,15 @@
 
 目标版本：Minecraft **26.3** + NeoForge **26.3.0.51-beta**（beta 钉选；2026-10-05 自 .7 重钉，上游 FML 破坏性变更）。
 当前源码版本：**1.2.0+neoforge.26.3.R1**（未发布候选）。
-在 NeoForge 26.3 R1-hotfix3 基线上同步 Refabricated 26.3 `820a1065` 的 1.2.0 游戏
+
+**2026-12-03 Iris 1.12 跟进**：已对照姊妹 `31ebae52`，接入新旧 hand singleton
+读取、thermal 裸 GL 后端/上下文防护和 scope target 帧起始重建候选；新增隔离测试
+为 **215 通过 + 5 个已知 XFAIL**。WorldShader 裁剪桥、带混合材质的 Iris phase 拆分
+与热成像修复未完成，Iris 1.12 下开镜/开火可能仍崩溃或裁切失效；resize、GPU 和实际
+NeoForge 发行 ABI 均未实测。**这是部分跟进，不是 Iris 1.12/Vulkan 支持通过或发布**。
+来源、取舍与待验矩阵见[后续记录](records/SISTER_IRIS_112_FOLLOWUP_20261203.md)。
+
+以下为此前同步和历史 CI 证据：在 NeoForge 26.3 R1-hotfix3 基线上同步 Refabricated 26.3 `820a1065` 的 1.2.0 游戏
 语义和默认枪包。沙箱 `./gradlew test` 因 Gradle 9.2.1 下载 SSL EOF 中断；
 GitHub Actions 对提交 `e72b7f0` 的 `compileJava` 已通过；`3f98706` 的完整 build
 在 NeoForge JUnit 启动时因进度触发器晚于注册表冻结而失败。注册事件与官方临时测试

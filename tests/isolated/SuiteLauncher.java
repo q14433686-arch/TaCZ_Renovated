@@ -47,9 +47,14 @@ public final class SuiteLauncher {
     private static final long EXPECTED_YSM_TESTS = 9;
     private static final List<String> API = List.of(
             "com.tacz.guns.compat.ysm.ProductionGunApiContractTest",
-            "com.tacz.guns.compat.iris.IrisHandPhaseContractTest"
+            "com.tacz.guns.compat.iris.IrisHandPhaseContractTest",
+            "com.tacz.guns.compat.iris.IrisThermalDepthBiasContractTest"
     );
-    private static final long EXPECTED_API_TESTS = 9;
+    private static final long EXPECTED_API_TESTS = 21;
+    private static final String IRIS_LAZY_CLASS = "com.tacz.guns.compat.iris.IrisLazyHandIntegrationTest";
+    private static final long EXPECTED_IRIS_LAZY_TESTS = 5;
+    private static final String SCOPE_CLASS = "com.tacz.guns.client.render.scope.ScopeMaskLifecycleContractTest";
+    private static final long EXPECTED_SCOPE_TESTS = 8;
     private static final List<String> MOLANG = List.of(
             "com.tacz.guns.client.particle.ParticleMolangContractTest",
             "com.tacz.guns.client.particle.ParticleMolangRuntimeTest"
@@ -68,17 +73,21 @@ public final class SuiteLauncher {
 
     public static void main(String[] args) {
         if (args.length != 1 || !(args[0].equals("core") || args[0].equals("known")
-                || args[0].equals("ysm") || args[0].equals("api") || args[0].equals("molang") || args[0].equals("light"))) {
-            System.err.println("Usage: SuiteLauncher core|known|ysm|api|molang|light");
+                || args[0].equals("ysm") || args[0].equals("api") || args[0].equals("iris-lazy")
+                || args[0].equals("scope") || args[0].equals("molang") || args[0].equals("light"))) {
+            System.err.println("Usage: SuiteLauncher core|known|ysm|api|iris-lazy|scope|molang|light");
             System.exit(2);
         }
         boolean known = args[0].equals("known");
         boolean ysm = args[0].equals("ysm");
         boolean api = args[0].equals("api");
+        boolean irisLazy = args[0].equals("iris-lazy");
+        boolean scope = args[0].equals("scope");
         boolean molang = args[0].equals("molang");
         boolean light = args[0].equals("light");
         var classes = known ? List.of(ISSUE_CLASS) : ysm ? List.of(YSM_CLASS)
-                : api ? API : molang ? MOLANG : light ? List.of(LIGHT_CLASS) : CORE;
+                : api ? API : irisLazy ? List.of(IRIS_LAZY_CLASS) : scope ? List.of(SCOPE_CLASS)
+                : molang ? MOLANG : light ? List.of(LIGHT_CLASS) : CORE;
         var builder = LauncherDiscoveryRequestBuilder.request();
         for (String name : classes) builder.selectors(DiscoverySelectors.selectClass(name));
         LauncherDiscoveryRequest request = builder.build();
@@ -101,10 +110,11 @@ public final class SuiteLauncher {
             summary.printTo(new PrintWriter(System.out, true));
             summary.printFailuresTo(new PrintWriter(System.err, true));
             long expected = ysm ? EXPECTED_YSM_TESTS : api ? EXPECTED_API_TESTS
+                    : irisLazy ? EXPECTED_IRIS_LAZY_TESTS : scope ? EXPECTED_SCOPE_TESTS
                     : molang ? EXPECTED_MOLANG_TESTS : light ? EXPECTED_LIGHT_TESTS : EXPECTED_CORE_TESTS;
             if (summary.getTestsFoundCount() != expected) {
                 System.err.printf("Expected %d %s tests, discovered %d; review changes and update the manifest count.%n",
-                        expected, ysm ? "YSM fixture" : api ? "production API" : molang ? "Molang fixture" : light ? "light fixture" : "core", summary.getTestsFoundCount());
+                        expected, args[0], summary.getTestsFoundCount());
                 System.exit(1);
             }
             if (summary.getTestsStartedCount() != summary.getTestsFoundCount()

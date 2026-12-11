@@ -42,11 +42,20 @@ public final class ScopeMaskTextureHandle extends AbstractTexture {
     private ScopeMaskTextureHandle() {
     }
 
+    /** Update the registered wrapper before any render type snapshots it for the new frame. */
+    static void retarget(com.mojang.blaze3d.pipeline.RenderTarget target) {
+        if (instance != null) {
+            instance.texture = target.getColorTexture();
+            instance.textureView = target.getColorTextureView();
+        }
+    }
+
     /**
      * 让 {@link #ID} 指向当前掩码 target 的纹理。每帧调用（幂等）。
      *
-     * <p>必须在掩码绘制<b>之后</b>、镜身绘制<b>之前</b>调用，
-     * 这样镜身采样到的才是当帧的掩码。
+     * <p>调用可发生在 submit 阶段、掩码绘制之前：此处同步的是 view，
+     * 不是像素快照。prepareFrame 会保存该 view，随后掩码写入同一张纹理，
+     * 再由已准备的镜身 draw 采样。重建必须在这些快照产生之前完成。
      *
      * @return 绑定成功返回 true；掩码不可用时返回 false（调用方据此回退到普通渲染）
      */

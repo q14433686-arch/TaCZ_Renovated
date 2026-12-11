@@ -3,9 +3,11 @@ package com.tacz.guns.client.render.scope;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.tacz.guns.GunMod;
 import net.minecraft.client.Minecraft;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector4f;
 
 /**
  * 瞄具「目镜掩码」的离屏渲染目标。
@@ -60,44 +62,90 @@ public final class ScopeMaskTarget {
     }
 
     /**
-     * 取（必要时创建/重建）掩码 target。
+     * Called at the start of GameRenderer.extract, before this frame's render types
+     * are prepared. PreparedRenderType snapshots the view, so retargeting after
+     * prepareFrame is too late. Avoid allocating until a scope has needed a target.
      *
-     * <p>窗口尺寸变化时会重建 —— {@code RenderTarget#resize} 存在，
-     * 但重建更简单且这里每帧只比较两个 int，开销可忽略。</p>
-     *
-     * @return 可用的 target；失败或尺寸非法时返回 {@code null}
+     * @return whether the preceding frame's mask pixels are still in the current
+     *         target. A replacement is cleared, not a copy of the old mask.
+     */
+    public static boolean beginFrame() {
+        if (failed || target == null) {
+            return false;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        int w = Math.max(1, (int) (mc.getWindow().getWidth() * SCALE));
+        int h = Math.max(1, (int) (mc.getWindow().getHeight() * SCALE));
+        if (w != lastWidth || h != lastHeight) {
+            replaceTarget(w, h);
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Returns this frame's target, lazily creating the first one if needed. A resize
+     * observed after beginFrame is deferred until the next frame: replacing it here
+     * would invalidate views already captured by prepareFrame. The mask may therefore
+     * use the preceding dimensions for one frame if the window changes mid-frame.
      */
     @Nullable
     public static TextureTarget getOrCreate() {
         if (failed) {
             return null;
         }
+        if (target != null) {
+            return target;
+        }
         Minecraft mc = Minecraft.getInstance();
-        // 注意用帧缓冲的物理像素尺寸，不是 GUI 缩放后的尺寸。
         int w = Math.max(1, (int) (mc.getWindow().getWidth() * SCALE));
         int h = Math.max(1, (int) (mc.getWindow().getHeight() * SCALE));
+        return replaceTarget(w, h);
+    }
+
+    @Nullable
+    private static TextureTarget replaceTarget(int w, int h) {
+        TextureTarget next = null;
         try {
-            if (target == null || w != lastWidth || h != lastHeight) {
-                if (target != null) {
-                    target.destroyBuffers();
-                }
-                // 掩码只关心「这个像素有没有被目镜盖到」，不需要深度。
-                // 少一张深度纹理也省显存。
-                // 26.3: TextureTarget 的形参从 (label,w,h,boolean useDepth,GpuFormat colorFormat)
-                // 变成 (label,w,h,GpuFormat colorFormat,GpuFormat depthFormat)——
-                // 顺序对调，且「不要深度」由 depthFormat=null 表达（对齐 vanilla MainTarget
-                // 的 super("Main", RGBA8_UNORM, D32_FLOAT) 写法）。
-                target = new TextureTarget("tacz_scope_mask", w, h, GpuFormat.RGBA8_UNORM, null);
-                lastWidth = w;
-                lastHeight = h;
+            // Prepare a complete, defined replacement before changing the registered
+            // handle. New GPU texture contents are not guaranteed to start at zero.
+            next = new TextureTarget("tacz_scope_mask", w, h, GpuFormat.RGBA8_UNORM, null);
+            if (next.getColorTexture() == null || next.getColorTextureView() == null) {
+                throw new IllegalStateException("Scope mask color texture or view is missing");
             }
-            return target;
+            RenderSystem.getDevice().createCommandEncoder().clearColorTexture(
+                    next.getColorTexture(), new Vector4f(0f, 0f, 0f, 1f));
         } catch (Exception e) {
             failed = true;
+            // Do not close the previous target here: a registered handle or a queued
+            // render type may still reference it. Hide it from new mask selections and
+            // retain this one allocation until the owner can safely close it.
+            if (next != null) {
+                try {
+                    next.destroyBuffers();
+                } catch (Exception cleanupFailure) {
+                    e.addSuppressed(cleanupFailure);
+                }
+            }
             GunMod.LOGGER.error("[TACZ Scope] Failed to create scope mask target; feature disabled.", e);
-            close();
             return null;
         }
+
+        TextureTarget previous = target;
+        target = next;
+        lastWidth = w;
+        lastHeight = h;
+        ScopeMaskTextureHandle.retarget(next);
+        if (previous != null) {
+            try {
+                previous.destroyBuffers();
+            } catch (Exception e) {
+                // Never tear down the new registered view in response to a failure
+                // while retiring the old one. The old resources may remain allocated.
+                GunMod.LOGGER.warn("[TACZ Scope] Could not fully release the previous mask target.", e);
+            }
+        }
+        return next;
     }
 
     /** 当前 target 是否可用（供调试叠加层判断要不要画）。 */
@@ -107,10 +155,13 @@ public final class ScopeMaskTarget {
 
     @Nullable
     public static RenderTarget current() {
-        return target;
+        return failed ? null : target;
     }
 
-    /** 资源释放。目前没有接到任何生命周期回调上，留作后续 Step 使用。 */
+    /**
+     * 资源释放。目前没有接到任何生命周期回调上，留作后续 Step 使用。
+     * The caller must ensure no registered or prepared draw can use this view afterwards.
+     */
     public static void close() {
         if (target != null) {
             try {

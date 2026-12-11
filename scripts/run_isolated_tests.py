@@ -497,6 +497,7 @@ def main() -> int:
             "src/main/java/com/tacz/guns/api/client/gameplay/IClientPlayerGunOperator.java",
             "src/main/java/com/tacz/guns/compat/ysm/YsmCompat.java",
             "src/main/java/com/tacz/guns/compat/iris/IrisCompat.java",
+            "src/main/java/com/tacz/guns/compat/iris/IrisThermalDepthBias.java",
             "src/main/java/com/tacz/guns/compat/shader/ShaderCompat.java",
         ]]
         api_sources += [p for p in fixtures if p.relative_to(fixture_root).as_posix() not in replaced_fixtures]
@@ -509,6 +510,41 @@ def main() -> int:
         api_classpath = os.pathsep.join([str(api_classes), classpath])
         run([java, "-ea", "-Xmx512m", "-cp", api_classpath, "SuiteLauncher", "api"],
             display="JUnit: production gun/operator and shader contracts against isolated fixtures")
+        # Iris 1.11 and 1.12 have mutually exclusive fields under the SAME class
+        # name. Compile/run a second JVM with a lazy singleton instead of INSTANCE;
+        # this exercises the complete production facade without stale static state.
+        lazy_classes = temp_path / "iris-lazy-classes"
+        lazy_classes.mkdir()
+        legacy_hand = ISOLATED / "api-fixtures/net/irisshaders/iris/pathways/HandRenderer.java"
+        legacy_test = ISOLATED / "api-tests/com/tacz/guns/compat/iris/IrisHandPhaseContractTest.java"
+        if legacy_hand not in api_sources or legacy_test not in api_sources:
+            raise TestSetupError("Legacy Iris fixture/test missing from the API source manifest.")
+        lazy_sources = [p for p in api_sources if p not in (legacy_hand, legacy_test)]
+        lazy_sources += sorted((ISOLATED / "api-lazy-fixtures").rglob("*.java"))
+        lazy_sources += sorted((ISOLATED / "api-lazy-tests").rglob("*.java"))
+        run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
+                        "-cp", classpath, "-d", str(lazy_classes), *map(str, lazy_sources)], timeout=180,
+            display=f"Java 25 compiler: Iris lazy-singleton fixture, {len(lazy_sources)} selected sources")
+        lazy_classpath = os.pathsep.join([str(lazy_classes), classpath])
+        run([java, "-ea", "-Xmx512m", "-cp", lazy_classpath, "SuiteLauncher", "iris-lazy"],
+            display="JUnit: production hand phase facade against lazy Iris stand-in")
+        # The target and wrapper own lifecycle state but do not require a real GPU
+        # for ordering tests. Minecraft, texture views and the renderer are stand-ins.
+        scope_classes = temp_path / "scope-classes"
+        scope_classes.mkdir()
+        scope_sources = [ROOT / name for name in (
+            "src/main/java/com/tacz/guns/client/render/scope/ScopeMaskTarget.java",
+            "src/main/java/com/tacz/guns/client/render/scope/ScopeMaskTextureHandle.java",
+        )]
+        scope_sources += sorted((ISOLATED / "scope-fixtures").rglob("*.java"))
+        scope_sources += sorted((ISOLATED / "scope-tests").rglob("*.java"))
+        scope_sources += [ISOLATED / "ysm-fixtures/org/jetbrains/annotations/Nullable.java", ISOLATED / "SuiteLauncher.java"]
+        run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
+                        "-cp", classpath, "-d", str(scope_classes), *map(str, scope_sources)], timeout=180,
+            display=f"Java 25 compiler: scope target/handle lifecycle, {len(scope_sources)} selected sources")
+        scope_classpath = os.pathsep.join([str(scope_classes), classpath])
+        run([java, "-ea", "-Xmx512m", "-cp", scope_classpath, "SuiteLauncher", "scope"],
+            display="JUnit: scope target and snapshotted texture-view lifecycle")
         # Compile the actual relocated Molang implementation and particle context,
         # using upstream IEvaluationContext source (not the MAE release jar) and
         # tiny entity/annotation fixtures; no Minecraft renderer is loaded.
