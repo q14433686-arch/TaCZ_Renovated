@@ -34,7 +34,11 @@ public class DisplayRackEventHooks {
         InteractionResult result = DisplayRackInteractions.attack(event.getEntity(), event.getLevel(),
                 event.getHand(), event.getPos(), event.getFace());
         if (result == InteractionResult.SUCCESS || result == InteractionResult.CONSUME) {
-            event.setCancellationResult(result);
+            // 26.2 LeftClickBlock carries no cancellation result (unlike RightClickBlock);
+            // setCanceled(true) flips useBlock/useItem to TriState.FALSE - the same full
+            // block of this click that PreventGunClick relies on - so the vanilla
+            // START_DESTROY_BLOCK never fires after the rack item was removed. Sister's
+            // Fabric CONSUME return had exactly this effect.
             event.setCanceled(true);
         }
     }

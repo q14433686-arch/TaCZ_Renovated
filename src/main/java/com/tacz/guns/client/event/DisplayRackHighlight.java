@@ -66,7 +66,7 @@ public final class DisplayRackHighlight {
         if (cells.isEmpty()) return;
         // The picked rack is already visibility/range checked by vanilla's block pick.
         var pose = event.getPoseStack();
-        var camera = mc.gameRenderer.getMainCamera().getPosition();
+        var camera = mc.gameRenderer.mainCamera().position();
         pose.pushPose();
         pose.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
         var out = event.getSubmitNodeCollector().order(1);
