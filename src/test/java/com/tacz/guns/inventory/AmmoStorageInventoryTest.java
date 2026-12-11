@@ -6,7 +6,7 @@ import com.tacz.guns.network.message.ServerMessageAmmoStorageContents;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.RegistryOps;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
