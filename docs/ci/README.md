@@ -14,6 +14,16 @@ remote 拒（`refusing to allow a GitHub App to create or update workflow … wi
 |---|---|---|---|
 | `compile-check.yml` | 已更新 | 旧版 | **待上线**：本次给 `paths-ignore` 加了 `docs/**` 与 `**/*.md` |
 | `changelog.yml` | 已新增 | **不存在** | **待上线**：新建，收尾用 CHANGELOG 草稿生成器 |
+| `client-smoke.yml` | 已新增 | **不存在** | **待上线**：新建，26.3 线 headless 客户端验证思路在本线的 boot smoke 落地稿 |
+
+## client-smoke.yml 上线后怎么用
+
+1. Actions → `client smoke` → `Run workflow`（或在 `arena/**` / `26.2` 分支上 push 且 `src/**`、`build.gradle`、`scripts/**` 变化时自动触发）；
+2. 脚本内跑 `./gradlew runClient`，在 Xvfb + 软件 GL 下启动真实客户端，`TACZ_SMOKE=1` 门控的
+   `ClientSmokeRunner` 写 `PORT_SMOKE_CLIENT: complete` 标记后判 PASS；
+3. 失败 / 超时时日志（`tacz-client.log`）上传为 artifact，详见 `docs/records/CLIENT_SMOKE_CI_20261211.md`。
+
+**未上线前的后果**：boot smoke 不产生任何 CI 信号；本线仍以 compile-check / build / consistency 为唯一实机验证手段。
 
 ## compile-check.yml 待上线的改动
 

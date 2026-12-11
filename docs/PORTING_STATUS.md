@@ -7,7 +7,13 @@
 记录历史矩阵；发布封口的验证状态以 CHANGELOG / docs/records 为准，本文未把
 未跑项标为 PASS。
 
-> 最后更新：2026-12-10（1.2.0 完整性复核；部分移植 / OPEN）。本文只记录诚实状态；README 不作为逐包进度日志。
+> 最后更新：2026-12-11（26.3 线 headless 客户端验证思路的本线落地稿；部分移植 / OPEN）。本文只记录诚实状态；README 不作为逐包进度日志。
+
+实机手段新增（2026-12-11）：`docs/ci/client-smoke.yml`（待上线，见 docs/ci/README.md）+
+`scripts/install_client_smoke_deps.sh` + `scripts/run_client_smoke.sh` +
+`src/main/java/com/tacz/guns/client/event/ClientSmokeRunner.java`——26.3 线 headless 客户端验证思路的本线落地稿，
+boot 级烟测（真实客户端在 Xvfb + 软件 GL 下启动、mod 加载、setup 完成、渲染帧、`PORT_SMOKE_CLIENT: complete` 标记）。
+**这不是世界 join / GPU / 粒子 / scope / 联机的 PASS**，详见 `docs/records/CLIENT_SMOKE_CI_20261211.md`。
 
 ## 26.2 工作包
 

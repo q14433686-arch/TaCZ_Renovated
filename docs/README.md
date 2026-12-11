@@ -1,6 +1,6 @@
 # TaCZ: Renovated 26.2 文档索引
 
-当前版本：`1.1.8+neoforge.26.2.R2`（R2 候选，待发布命令）。
+当前版本：`1.2.0+neoforge.26.2.R1`（未发布；R3-hotfix4 已发布，见 `PORTING_STATUS.md`）。
 
 一条总纪律：**不要把冻结记录当成当前状态，也不要把工作包过程写回根 README。**
 当前口径以“开发与发布”这一节为准；带日期的文件是档案，原则上写完不改结论。
@@ -72,6 +72,7 @@
   门禁全绿、以及移植过程中被门禁抓到并修掉的 6 个问题（供体缺变体索引、BOM、断言与本线代码
   不同步、1.21.11 专属夹具等）。
 - `SISTER_120_PARITY_GAPS_20261210.md` —— 复核并撤回“姊妹 1.2.0 已全量移植”的历史结论；列出当前确认缺失的运行时/玩法功能、静态证据、已跑本地门禁与全量完成条件。
+- `CLIENT_SMOKE_CI_20261211.md` —— 26.3 线 headless 客户端验证思路在本线的落地稿记录：boot 级 smoke 边界、依赖装配脚本、client-smoke 工作流暂存、以及明确的未验证范围（world join / GPU / 粒子 / scope 仍未实机，不得写 PASS）。
 - `SYNC_SIBLING_0105E43_20260901.md` —— 对 1.21.11 姊妹线的等价移植对照；
 - `BUG_MESHGUNBODY_SCOPE_CLIP_RERENDER_20260902.md` —— 「高模枪身开镜不被孔径裁切」
   的根因时序、误判与回滚、帧快照修法全记录；
@@ -102,6 +103,7 @@ Fabric 分支，加载器表面不同不代表游戏语义不同 —— 回单�
 |---|---|---|
 | `compile-check.yml` | 编译验证闭环；日志经 Contents API 写回 `build-reports/compile-java.log` | 改动待上线（跳过纯文档提交） |
 | `changelog.yml` | **收尾用**：按提交前缀生成 CHANGELOG 条目草稿（见下） | **待上线**（`.github/workflows/` 下还没有） |
+| `client-smoke.yml` | **实机手段（boot smoke）**：26.3 线 headless 客户端验证思路的本线落地稿——客户端在 Xvfb + 软件 GL 下启动、mod 加载、setup 完成、渲染若干帧，`PORT_SMOKE_CLIENT: complete` 标记判 PASS | **待上线**；详见下方 `CLIENT_SMOKE_CI_20261211.md` |
 
 ## 收尾流程（每版必做）
 

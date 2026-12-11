@@ -1,0 +1,80 @@
+name: client smoke
+
+# ---------------------------------------------------------------------------
+# 【TaCZ_Renovated（NeoForge）26.2 线 · 待上线稿】
+# 代拟：26.3 线 scripts/run_client_smoke.sh 的 headless 客户端烟测思路在本线的落地稿。
+# 目标：把 26.3 线那样的"真机启动客户端 → 断言日志标记 → 上传证据"流程搬到本仓，
+# 作为本线进 GPU / 实机验证前的第一层实机手段。
+#
+# 上线方式与其它待上线稿一致：沙箱 token 没有 workflows 权限，本文件只放进 docs/ci/，
+# 由项目成员在网页端（或本地有权限的仓库）移入 .github/workflows/ 后生效。
+#
+# 与 26.3 版的差异（本线是 NeoForge，不是 Fabric）：
+#   * 任务名 `runClient`（moddev），不是 `runClientGameTest`（Loom）—— 不存在 fabric client
+#     gametest API，因此这里只做 **boot smoke**：客户端启动成功、mod 加载、客户端 setup 完成、
+#     setup 之后会渲染若干帧，并由 TACZ_SMOKE=1 门控的 ClientSmokeRunner 写出 PORT_SMOKE_CLIENT
+#     标记；
+#   * 不做 world join / screenshot / GPU render 断言 —— 那需要 26.3 线那套 Fabric client gametest
+#     harness（worldBuilder / waitFor / takeScreenshot），本线没有，不硬搬；
+#   * deps 里没有 libflite1（26.3 用它给加载界面文本朗读做准备，本线 boot smoke 不需要）；
+#   * 每轮 gradle 下载耗时可能超过 5 分钟，所以脚本内部按 6 秒轮询日志并在拿到标记后直接
+#     杀掉进程组，避免整条流程吃满 timeout。
+#
+# 结论口径：本 workflow 是"实机手段"的**入门形态**，不是世界/枪口/粒子/scope 的实机 PASS。
+# 详见 docs/records/CLIENT_SMOKE_CI_20261211.md。
+# ---------------------------------------------------------------------------
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: ['arena/**', '26.2']
+    paths: &smoke-paths
+      - 'src/**'
+      - 'build.gradle'
+      - 'scripts/install_client_smoke_deps.sh'
+      - 'scripts/run_client_smoke.sh'
+      - 'docs/ci/client-smoke.yml'
+      - '.github/workflows/client-smoke.yml'
+  pull_request:
+    paths: *smoke-paths
+  workflow_dispatch:
+
+concurrency:
+  group: client-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  client-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install headless client smoke deps
+        run: bash scripts/install_client_smoke_deps.sh
+
+      - name: Boot the real client under Xvfb and grep the verdict markers
+        env:
+          SDL_VIDEO_DRIVER: x11
+          LIBGL_ALWAYS_SOFTWARE: 'true'
+          ALSOFT_DRIVERS: 'null'
+          TACZ_SMOKE: '1'
+        run: xvfb-run -a bash scripts/run_client_smoke.sh
+
+      - name: Upload client log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: client-smoke-${{ github.sha }}
+          retention-days: 14
+          path: ${{ runner.temp }}/tacz-client.log
+          if-no-files-found: warn
