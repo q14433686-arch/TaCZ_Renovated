@@ -54,11 +54,18 @@ class AmmoStorageInventoryTest {
     }
 
     private static ItemStack gold() {
-        ItemStack stack = new ItemStack(Items.GOLD_INGOT);
-        // The headless bootstrap binds EMPTY default components; without MAX_STACK_SIZE the
-        // vanilla getMaxStackSize() falls back to 1 (NeoForge IItemExtension
-        // getOrDefault(MAX_STACK_SIZE, 1)), which would collapse moveToInventory's per-slot
-        // limit. Real in-game stacks carry the component (64) by default.
+        return new ItemStack(Items.GOLD_INGOT);
+    }
+
+    /**
+     * The headless bootstrap binds EMPTY default components, so a plain stack's
+     * {@code getMaxStackSize()} falls back to 1 (NeoForge IItemExtension
+     * {@code getOrDefault(MAX_STACK_SIZE, 1)}) and would collapse moveToInventory's
+     * per-slot limit. Real in-game stacks carry the component (64) by default; only the
+     * vanilla-limit test needs it, while codec roundtrips compare component-free samples.
+     */
+    private static ItemStack goldWithMaxStack() {
+        ItemStack stack = gold();
         stack.set(net.minecraft.core.component.DataComponents.MAX_STACK_SIZE, 64);
         return stack;
     }
@@ -126,9 +133,11 @@ class AmmoStorageInventoryTest {
     @Test
     void moveToInventoryOnlyMovesWhatFits() {
         AmmoStorageInventory inv = inventory(4, null);
-        inv.insert(goldWithCount(200), false);
+        ItemStack storable = goldWithMaxStack();
+        storable.setCount(200);
+        inv.insert(storable, false);
         ArrayContainer target = new ArrayContainer(9);
-        int moved = inv.moveToInventory(target, 9, gold(), 100);
+        int moved = inv.moveToInventory(target, 9, goldWithMaxStack(), 100);
         assertEquals(100, moved);
         assertEquals(64, target.getItem(8).getCount(), "vanilla stack limit applies per slot");
         assertEquals(36, target.getItem(7).getCount(), "the remainder lands in the next free slot");
@@ -296,7 +305,14 @@ class AmmoStorageInventoryTest {
             assertEquals(216, decoded.capacityStacks());
             assertEquals(20, decoded.usedStacks());
             assertEquals(1, decoded.entries().size());
-            assertEquals(entry, decoded.entries().get(0), "entry identity, sample, counts all survive the wire");
+            var decodedEntry = decoded.entries().get(0);
+            assertEquals(entry.id(), decodedEntry.id(), "entry identity survives the wire");
+            assertEquals(entry.count(), decodedEntry.count(), "stock count survives the wire");
+            assertEquals(entry.remainingCapacity(), decodedEntry.remainingCapacity(), "capacity survives the wire");
+            assertEquals(entry.sample().getItem(), decodedEntry.sample().getItem(), "sample item survives the wire");
+            assertEquals(entry.sample().getCount(), decodedEntry.sample().getCount(), "sample stack size survives the wire");
+            assertEquals(entry.sample().getComponents(), decodedEntry.sample().getComponents(),
+                    "sample components survive the wire");
             assertEquals(0, buffer.readableBytes());
         } finally {
             buffer.release();
