@@ -1,6 +1,6 @@
 # TaCZ: Renovated 26.3 / 26.2 兼容矩阵
 
-当前候选：`1.2.0+neoforge.26.3.R1`（未发布；中间提交已通过 CI，最终提交及实机验收须单独核验）。
+当前候选：`1.2.0+neoforge.26.3.R1`（未发布；代码提交 `47e96ec` 已通过 CI，实机验收未完成）。
 下方既有逐 Mod 表格仍是 **26.2 线历史快照**，不表示 26.3 可安装性或兼容性通过。
 TML / PIP 专项说明见根 README §2 与 [`docs/MESH_LOADER.md`](docs/MESH_LOADER.md)。
 
@@ -23,7 +23,7 @@ TML / PIP 专项说明见根 README §2 与 [`docs/MESH_LOADER.md`](docs/MESH_LO
 - **Iris 热成像已知问题（未修复）**：用户报告使用 Iris 1.11.7 与 Complementary Reimagined r5.9.3 时，史莱姆正面发暗；经典和 PIP 均受影响。本轮未验证的候选已撤回，原实现的遮挡安全也未完成游戏内验证；详见[调查记录](docs/investigations/THERMAL_IRIS_SLIME_20261203.md)。
 
 - **1.2.0 同步**：JEI observer 与 REI 定向刷新、Iris/vanilla scope/PIP、粒子及
-  非玩家弹药 capability 已随本轮中间提交通过 CI 编译，仍未实机验证。双查看器回退会避免触发全局资源重载；
+  非玩家弹药 capability 已随本轮代码提交通过 CI 编译，仍未实机验证。双查看器回退会避免触发全局资源重载；
   JEI 钩子不可用时条目可能陈旧。CI 已解析并编译 pin 的 REI 坐标，但未验证运行时 ABI。
   详见 [同步记录](docs/records/SISTER_SYNC_120_263_20261203.md)。
 - **YSM**：TaCZ 状态门面和可选显式渲染握手已接线；已核 ModernYSM 源码自行反射原 API，
