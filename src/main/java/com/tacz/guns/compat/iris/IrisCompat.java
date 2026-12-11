@@ -11,8 +11,8 @@ import org.jetbrains.annotations.Nullable;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.IdentityHashMap;
+import java.util.Map;
 
 /**
  * Iris / Sulkan 光影兼容入口（全部经反射，避免硬依赖）。
@@ -34,12 +34,9 @@ import java.util.Set;
  * </ul>
  */
 public final class IrisCompat {
-    /** 本线 ShaderCompat#assignPipeline 用的去重表：同一条管线只 assign 一次。 */
-    private static final Set<RenderPipeline> ASSIGNED_SCOPE_PIPELINES = new HashSet<>();
+    /** Only successful assignments are owned. Identity matches Iris' pipeline keys. */
+    private static final Map<RenderPipeline, String> ASSIGNED_PIPELINES = new IdentityHashMap<>();
     private static boolean loggedScopePipelineFailure;
-    private static boolean scopePipelinesAssigned = false;
-    private static int scopePipelineAssignSuccesses = 0;
-    private static boolean loggedScopePipelineAssign = false;
 
     private IrisCompat() {
     }
@@ -72,14 +69,20 @@ public final class IrisCompat {
         if (!ModList.get().isLoaded(CompatRegistry.IRIS)) {
             return false;
         }
-        if (ASSIGNED_SCOPE_PIPELINES.contains(pipeline)) {
+        String assigned = ASSIGNED_PIPELINES.get(pipeline);
+        if (assigned != null) {
+            if (!assigned.equals(irisProgramName)) {
+                GunMod.LOGGER.warn("[TACZ Iris] {} is already assigned to {}, not {}.",
+                        debugName, assigned, irisProgramName);
+                return false;
+            }
             return true;
         }
         try {
             if (!assignProgram(pipeline, irisProgramName)) {
                 return false;
             }
-            ASSIGNED_SCOPE_PIPELINES.add(pipeline);
+            ASSIGNED_PIPELINES.put(pipeline, irisProgramName);
             GunMod.LOGGER.info("[TACZ Iris] Assigned {} to the Iris {} program.", debugName, irisProgramName);
             return true;
         } catch (Throwable t) {
@@ -247,31 +250,15 @@ public final class IrisCompat {
      * 这里使用反射避免对 Iris 硬依赖。</p>
      */
     public static boolean assignScopePipelineToHand(RenderPipeline pipeline, String debugName) {
-        if (!ModList.get().isLoaded(CompatRegistry.IRIS)) {
-            return false;
-        }
-        try {
-            if (!assignProgram(pipeline, "HAND")) return false;
-            scopePipelineAssignSuccesses++;
-            scopePipelinesAssigned = scopePipelineAssignSuccesses >= 2;
-            if (!loggedScopePipelineAssign) {
-                loggedScopePipelineAssign = true;
-                GunMod.LOGGER.info("[TACZ Scope] Assigned custom scope pipelines to Iris HAND program (latest: {}).", debugName);
-            }
-            return true;
-        } catch (Throwable t) {
-            String msg = t.getMessage();
-            Throwable cause = t.getCause();
-            if ((msg != null && msg.contains("already assigned")) || (cause != null && cause.getMessage() != null && cause.getMessage().contains("already assigned"))) {
-                // Pipeline is already assigned to HAND by Iris, which is expected for vanilla pipelines.
-                return true;
-            }
-            if (!loggedScopePipelineAssign) {
-                loggedScopePipelineAssign = true;
-                GunMod.LOGGER.warn("[TACZ Scope] Failed to assign custom scope pipelines to Iris; scope mask will fall back under shaders.", t);
-            }
-            return false;
-        }
+        // An "already assigned" exception does not establish which program another
+        // caller chose. Only our own successful assignment is considered owned.
+        return assignPipelineToIris(pipeline, "HAND", debugName);
+    }
+
+    /** Used only by the Iris 1.12 pass hook; never remap vanilla or foreign assignments. */
+    public static synchronized boolean ownsHandAssignment(RenderPipeline pipeline) {
+        String program = ASSIGNED_PIPELINES.get(pipeline);
+        return "HAND".equals(program) || "HAND_TRANSLUCENT".equals(program);
     }
 
     /** Custom entity-vertex materials (particles and illuminated bones). Do not count these
@@ -290,12 +277,7 @@ public final class IrisCompat {
     }
 
     private static void tryAssignPipeline(RenderPipeline pipeline, String program) {
-        if (!ModList.get().isLoaded(CompatRegistry.IRIS)) return;
-        try {
-            if (!assignProgram(pipeline, program)) GunMod.LOGGER.warn("Iris cannot assign {} to {}", pipeline.getLocation(), program);
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            GunMod.LOGGER.warn("Cannot assign {} to Iris {}", pipeline.getLocation(), program, e);
-        }
+        assignPipelineToIris(pipeline, program, String.valueOf(pipeline.getLocation()));
     }
 
     private static boolean assignProgram(RenderPipeline pipeline, String program) throws ReflectiveOperationException {

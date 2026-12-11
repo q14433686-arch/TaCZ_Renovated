@@ -9,6 +9,8 @@
     "IrisGlCommandEncoderMixin",
     "IrisFrontendRenderPassMixin",
     "IrisExtendedShaderMixin",
+    "IrisWorldShaderMixin",
+    "IrisWorldPhaseMixin",
     "IrisScopeDimensionMixin",
     "IrisShadowResolutionMixin"
   ],

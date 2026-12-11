@@ -2,6 +2,8 @@ package com.tacz.guns.mixin.client.iris;
 
 import net.neoforged.fml.loading.FMLLoader;
 import org.objectweb.asm.tree.ClassNode;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
@@ -14,6 +16,8 @@ import java.util.Set;
  * {@code ModList.get()} is not initialized yet when mixin plugins run.
  */
 public final class IrisCompatMixinPlugin implements IMixinConfigPlugin {
+    private static final Logger LOGGER = LoggerFactory.getLogger("tacz");
+
     @Override
     public void onLoad(String mixinPackage) {
     }
@@ -25,7 +29,22 @@ public final class IrisCompatMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        return FMLLoader.getCurrent().getLoadingModList().getModFileById("iris") != null;
+        var iris = FMLLoader.getCurrent().getLoadingModList().getModFileById("iris");
+        if (iris == null) return false;
+        if (!mixinClassName.endsWith(".IrisWorldShaderMixin")
+                && !mixinClassName.endsWith(".IrisWorldPhaseMixin")) return true;
+        // Read the discovered mod file, not a class loader that might not yet see
+        // NeoForge's game layer. Do not load Iris classes while mixins are being selected.
+        try {
+            var contents = iris.getFile().getContents();
+            boolean current = contents.containsFile("net/irisshaders/iris/targets/WorldRenderTargets.class")
+                    && contents.containsFile("net/irisshaders/iris/pipeline/transform/WorldShaderTransformer.class");
+            LOGGER.info("[TACZ Iris] World renderer hook {}: apply={}", mixinClassName, current);
+            return current;
+        } catch (RuntimeException failure) {
+            LOGGER.warn("[TACZ Iris] Cannot inspect the Iris mod file; skipping the 1.12 renderer hooks.", failure);
+            return false;
+        }
     }
 
     @Override

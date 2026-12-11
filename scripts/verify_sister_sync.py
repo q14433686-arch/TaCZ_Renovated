@@ -140,6 +140,47 @@ class SisterSyncWiring(unittest.TestCase):
         config = read("src/main/java/com/tacz/guns/config/client/RenderConfig.java")
         self.assertRegex(config, r'(?s)IRIS_HAND_PHASE_SPLIT_FIX = builder.*?\.define\("IrisHandPhaseSplitFix", true\)')
 
+    def test_iris_world_hooks_are_version_gated_and_paired(self):
+        config = json.loads(read("src/main/resources/tacz.iris.mixins.json"))
+        self.assertIn("IrisWorldShaderMixin", config["client"])
+        self.assertIn("IrisWorldPhaseMixin", config["client"])
+        plugin = code("src/main/java/com/tacz/guns/mixin/client/iris/IrisCompatMixinPlugin.java")
+        for term in ("getLoadingModList().getModFileById(\"iris\")", "getContents()",
+                     "targets/WorldRenderTargets.class", "pipeline/transform/WorldShaderTransformer.class"):
+            self.assertIn(term, plugin)
+        shader = code("src/main/java/com/tacz/guns/mixin/client/iris/IrisWorldShaderMixin.java")
+        self.assertIn("WorldShaderTransformer;patchMatrices(Ljava/util/Map;Z)Ljava/util/Map;", shader)
+        self.assertIn("ProgramSamplers;finish()V", shader)
+        self.assertEqual(2, shader.count("require = 1"))
+        self.assertLess(shader.index("tacz$scopeBinding.register(samplers)"), shader.index("original.call(samplers)"))
+        self.assertIn("if (binding == null) return sources", shader)
+        self.assertNotIn("beginDraw(", shader)
+        self.assertNotIn("endDraw(", shader)
+
+    def test_iris_world_phase_uses_actual_pass_and_owned_assignments_only(self):
+        phase = code("src/main/java/com/tacz/guns/mixin/client/iris/IrisWorldPhaseMixin.java")
+        self.assertIn("WorldRenderTargets$Phase;)Lnet/irisshaders/iris/pipeline/programs/ShaderKey;", phase)
+        self.assertIn("Object key = original.call(iris, source, phase)", phase)
+        self.assertIn('"tacz".equals(source.getLocation().getNamespace())', phase)
+        self.assertIn("IrisCompat.ownsHandAssignment(source)", phase)
+        self.assertIn("IrisWorldPhase.select(owned, phase, key)", phase)
+        self.assertIn("require = 1", phase)
+        compat = code("src/main/java/com/tacz/guns/compat/iris/IrisCompat.java")
+        self.assertIn("new IdentityHashMap<>()", compat)
+        self.assertIn("ASSIGNED_PIPELINES.put(pipeline, irisProgramName)", compat)
+        self.assertIn('return "HAND".equals(program) || "HAND_TRANSLUCENT".equals(program)', compat)
+
+    def test_world_sampler_failure_cannot_silently_fall_back_to_albedo(self):
+        bridge = code("src/main/java/com/tacz/guns/compat/iris/IrisWorldShaderScopeMask.java")
+        self.assertIn('field(shader, "drawResources")', bridge)
+        self.assertIn('getMethod("getWhitePixel")', bridge)
+        self.assertIn("view.getWidth(0) == 1 && view.getHeight(0) == 1", bridge)
+        self.assertIn("throw new IllegalStateException(\"Cannot register Iris WorldShader scope samplers", bridge)
+        self.assertIn("!registered.containsKey(IrisWorldScopeSource.RETICLE)", bridge)
+        self.assertIn("ScopeMaskTarget.current()", bridge)
+        self.assertNotIn("clearColorTexture", bridge)
+        self.assertNotIn("ThreadLocal", bridge)
+
     def test_scope_target_resize_is_scheduled_before_frame_preparation(self):
         renderer = body("src/main/java/com/tacz/guns/client/render/scope/ScopeMaskRenderer.java",
                         "public static void beginFrame()", "public static boolean hasMaskThisFrame()")

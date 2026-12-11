@@ -497,6 +497,8 @@ def main() -> int:
             "src/main/java/com/tacz/guns/api/client/gameplay/IClientPlayerGunOperator.java",
             "src/main/java/com/tacz/guns/compat/ysm/YsmCompat.java",
             "src/main/java/com/tacz/guns/compat/iris/IrisCompat.java",
+            "src/main/java/com/tacz/guns/compat/iris/IrisWorldPhase.java",
+            "src/main/java/com/tacz/guns/compat/iris/IrisWorldScopeSource.java",
             "src/main/java/com/tacz/guns/compat/iris/IrisThermalDepthBias.java",
             "src/main/java/com/tacz/guns/compat/shader/ShaderCompat.java",
         ]]
@@ -528,6 +530,23 @@ def main() -> int:
         lazy_classpath = os.pathsep.join([str(lazy_classes), classpath])
         run([java, "-ea", "-Xmx512m", "-cp", lazy_classpath, "SuiteLauncher", "iris-lazy"],
             display="JUnit: production hand phase facade against lazy Iris stand-in")
+        # Compile the real WorldShader source/binding logic against fake Iris
+        # descriptors and texture views, separately from the legacy Iris fixture.
+        world_classes = temp_path / "iris-world-classes"
+        world_classes.mkdir()
+        world_sources = [ROOT / name for name in (
+            "src/main/java/com/tacz/guns/compat/iris/IrisWorldScopeSource.java",
+            "src/main/java/com/tacz/guns/compat/iris/IrisWorldShaderScopeMask.java",
+        )]
+        world_sources += sorted((ISOLATED / "iris-world-fixtures").rglob("*.java"))
+        world_sources += sorted((ISOLATED / "iris-world-tests").rglob("*.java"))
+        world_sources.append(ISOLATED / "SuiteLauncher.java")
+        run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
+                        "-cp", classpath, "-d", str(world_classes), *map(str, world_sources)], timeout=180,
+            display=f"Java 25 compiler: WorldShader mask bridge, {len(world_sources)} selected sources")
+        world_classpath = os.pathsep.join([str(world_classes), classpath])
+        run([java, "-ea", "-Xmx512m", "-cp", world_classpath, "SuiteLauncher", "iris-world"],
+            display="JUnit: WorldShader per-draw sampler bindings against isolated fixtures")
         # The target and wrapper own lifecycle state but do not require a real GPU
         # for ordering tests. Minecraft, texture views and the renderer are stand-ins.
         scope_classes = temp_path / "scope-classes"
