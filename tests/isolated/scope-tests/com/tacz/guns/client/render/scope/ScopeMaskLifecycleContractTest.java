@@ -20,15 +20,19 @@ class ScopeMaskLifecycleContractTest {
         ScopeMaskTarget.close();
         resetField(ScopeMaskTarget.class, "failed", false);
         resetField(ScopeMaskTextureHandle.class, "instance", null);
-        resetField(ScopeMaskTextureHandle.class, "registered", false);
         mc.getTextureManager().reset();
         mc.getWindow().width = 800;
         mc.getWindow().height = 600;
         TextureTarget.allocations = 0;
         TextureTarget.failNext = false;
+        TextureTarget.failAfterTextureAllocation = false;
+        TextureTarget.omitNextView = false;
+        TextureTarget.throwOnNextViewRead = 0;
+        TextureTarget.lastPartiallyAllocatedTexture = null;
         TextureTarget.lastCreated = null;
         RenderSystem.clears = 0;
         RenderSystem.failNextClear = false;
+        RenderSystem.activeRenderPass = false;
     }
 
     private static void resetField(Class<?> owner, String name, Object value) throws Exception {
@@ -180,5 +184,118 @@ class ScopeMaskLifecycleContractTest {
         assertNotSame(first, next);
         assertSame(next.getColorTextureView(), preparedSnapshot());
         assertEquals(1, mc.getTextureManager().registrations);
+    }
+
+    @Test
+    void externalReleaseAndMissingLookupCanBeRepairedWithoutClosingTheBorrowedView() {
+        TextureTarget target = ScopeMaskTarget.getOrCreate();
+        assertTrue(ScopeMaskTextureHandle.syncToMaskTarget());
+        var manager = mc.getTextureManager();
+        var wrapper = manager.getTexture(ScopeMaskTextureHandle.ID);
+        var view = wrapper.getTextureView();
+        manager.release(ScopeMaskTextureHandle.ID);
+        assertFalse(view.closed, "the wrapper borrows the target's view");
+        // MC's missing lookup registers a different, initialized SimpleTexture.
+        var fallback = manager.getTexture(ScopeMaskTextureHandle.ID);
+        var fallbackView = fallback.getTextureView();
+        assertNotSame(wrapper, fallback);
+        assertTrue(ScopeMaskTextureHandle.syncToMaskTarget());
+        assertSame(wrapper, manager.getTexture(ScopeMaskTextureHandle.ID));
+        assertSame(target.getColorTextureView(), preparedSnapshot());
+        assertTrue(fallbackView.closed, "register closes the replaced fallback");
+        assertFalse(view.closed);
+    }
+
+    @Test
+    void firstRegistrationFailureBeforePutCanBeRetried() {
+        TextureTarget target = ScopeMaskTarget.getOrCreate();
+        var manager = mc.getTextureManager();
+        manager.failBeforeRegistration = true;
+        assertFalse(ScopeMaskTextureHandle.syncToMaskTarget());
+        assertFalse(target.getColorTextureView().closed);
+        var fallback = manager.getTexture(ScopeMaskTextureHandle.ID);
+        var fallbackView = fallback.getTextureView();
+        assertTrue(ScopeMaskTextureHandle.syncToMaskTarget());
+        assertSame(target.getColorTextureView(), preparedSnapshot());
+        assertTrue(fallbackView.closed);
+    }
+
+    @Test
+    void registrationFailureAfterPutIsRetriedWithoutClosingTheTarget() {
+        TextureTarget target = ScopeMaskTarget.getOrCreate();
+        var manager = mc.getTextureManager();
+        manager.failAfterRegistration = true;
+        assertFalse(ScopeMaskTextureHandle.syncToMaskTarget());
+        assertSame(target.getColorTextureView(), preparedSnapshot());
+        assertTrue(ScopeMaskTextureHandle.syncToMaskTarget());
+        assertSame(target.getColorTextureView(), preparedSnapshot());
+        assertFalse(target.getColorTextureView().closed);
+    }
+
+    @Test
+    void replacementCapturesAValidatedViewBeforePublishingIt() {
+        TextureTarget first = ScopeMaskTarget.getOrCreate();
+        assertTrue(ScopeMaskTextureHandle.syncToMaskTarget());
+        var previous = preparedSnapshot();
+        mc.getWindow().width++;
+        // A second getter call during publication fails in this instrumented fixture.
+        TextureTarget.throwOnNextViewRead = 2;
+        assertDoesNotThrow(ScopeMaskTarget::beginFrame);
+        assertNotSame(first, ScopeMaskTarget.current());
+        assertTrue(previous.closed);
+        // Use the wrapper; querying the instrumented target again is intentionally unsafe.
+        assertFalse(preparedSnapshot().closed);
+    }
+
+    @Test
+    void missingReplacementViewDisablesSelectionAndLeavesOldViewAlive() {
+        TextureTarget first = ScopeMaskTarget.getOrCreate();
+        assertTrue(ScopeMaskTextureHandle.syncToMaskTarget());
+        var old = preparedSnapshot();
+        mc.getWindow().width++;
+        TextureTarget.omitNextView = true;
+        assertFalse(ScopeMaskTarget.beginFrame());
+        assertFalse(old.closed);
+        assertSame(old, preparedSnapshot());
+        assertFalse(ScopeMaskTarget.isAvailable());
+        assertNotSame(first, TextureTarget.lastCreated);
+        assertNull(TextureTarget.lastCreated.getColorTexture());
+    }
+
+    @Test
+    void firstCreationInsideAnActivePassFailsClosedAndCleansCompletedTarget() {
+        RenderSystem.activeRenderPass = true;
+        assertNull(ScopeMaskTarget.getOrCreate());
+        assertFalse(ScopeMaskTarget.isAvailable());
+        assertNull(TextureTarget.lastCreated.getColorTexture());
+        assertNull(TextureTarget.lastCreated.getColorTextureView());
+        assertEquals(0, RenderSystem.clears);
+        RenderSystem.activeRenderPass = false;
+        assertNull(ScopeMaskTarget.getOrCreate(), "the failure latch prevents repeated render errors");
+    }
+
+    @Test
+    void lostTargetViewCannotBeReportedAsAUsableRegisteredMask() {
+        TextureTarget target = ScopeMaskTarget.getOrCreate();
+        assertTrue(ScopeMaskTextureHandle.syncToMaskTarget());
+        GpuTextureView old = preparedSnapshot();
+        // Simulate an unexpected external destruction of the publicly exposed target.
+        target.destroyBuffers();
+        assertTrue(old.closed);
+        assertFalse(ScopeMaskTextureHandle.syncToMaskTarget(),
+                "do not select new clipped draws when the target no longer has a view");
+    }
+
+    @Test
+    void constructorFailureAfterPartialAllocationDocumentsUnrecoverableFixtureResource() {
+        // Java does not assign 'next' when a constructor throws. A real texture allocated
+        // before a failing view creation could therefore leak; this is an observed limitation,
+        // not a passing claim about GPU cleanup or a substitute for an integration test.
+        TextureTarget.failAfterTextureAllocation = true;
+        assertNull(ScopeMaskTarget.getOrCreate());
+        assertFalse(ScopeMaskTarget.isAvailable());
+        assertNotNull(TextureTarget.lastPartiallyAllocatedTexture);
+        assertFalse(TextureTarget.lastPartiallyAllocatedTexture.closed);
+        TextureTarget.lastPartiallyAllocatedTexture.close(); // fixture cleanup only
     }
 }

@@ -153,7 +153,7 @@ class SisterSyncWiring(unittest.TestCase):
         target = body("src/main/java/com/tacz/guns/client/render/scope/ScopeMaskTarget.java",
                       "public static TextureTarget getOrCreate()", "private static TextureTarget replaceTarget(")
         self.assertRegex(target, r'if\s*\(target != null\)\s*\{\s*return target;\s*\}')
-        self.assertIn("ScopeMaskTextureHandle.retarget(next)",
+        self.assertIn("ScopeMaskTextureHandle.retarget(color, view)",
                       code("src/main/java/com/tacz/guns/client/render/scope/ScopeMaskTarget.java"))
 
     def test_scope_policy_consumes_sight_switch_and_both_mask_bits(self):

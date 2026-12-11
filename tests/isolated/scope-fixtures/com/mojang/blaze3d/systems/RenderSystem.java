@@ -8,6 +8,7 @@ import org.joml.Vector4f;
 /** Tracks clear requests but does not allocate a device or execute GPU commands. */
 public final class RenderSystem {
     public static boolean failNextClear;
+    public static boolean activeRenderPass;
     public static int clears;
     private static final SamplerCache CACHE = new SamplerCache();
     private static final Device DEVICE = new Device();
@@ -21,6 +22,8 @@ public final class RenderSystem {
     }
     public static final class Encoder {
         public void clearColorTexture(GpuTexture texture, Vector4f color) {
+            if (activeRenderPass) throw new IllegalStateException("cannot clear during a render pass");
+            if (texture == null || texture.closed) throw new IllegalStateException("invalid texture");
             if (failNextClear) {
                 failNextClear = false;
                 throw new IllegalStateException("fixture clear failure");

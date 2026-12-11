@@ -54,7 +54,7 @@ public final class SuiteLauncher {
     private static final String IRIS_LAZY_CLASS = "com.tacz.guns.compat.iris.IrisLazyHandIntegrationTest";
     private static final long EXPECTED_IRIS_LAZY_TESTS = 5;
     private static final String SCOPE_CLASS = "com.tacz.guns.client.render.scope.ScopeMaskLifecycleContractTest";
-    private static final long EXPECTED_SCOPE_TESTS = 8;
+    private static final long EXPECTED_SCOPE_TESTS = 16;
     private static final List<String> MOLANG = List.of(
             "com.tacz.guns.client.particle.ParticleMolangContractTest",
             "com.tacz.guns.client.particle.ParticleMolangRuntimeTest"

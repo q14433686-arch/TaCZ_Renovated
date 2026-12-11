@@ -4,6 +4,8 @@ import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.tacz.guns.GunMod;
 import net.minecraft.client.Minecraft;
 import org.jetbrains.annotations.Nullable;
@@ -110,11 +112,16 @@ public final class ScopeMaskTarget {
             // Prepare a complete, defined replacement before changing the registered
             // handle. New GPU texture contents are not guaranteed to start at zero.
             next = new TextureTarget("tacz_scope_mask", w, h, GpuFormat.RGBA8_UNORM, null);
-            if (next.getColorTexture() == null || next.getColorTextureView() == null) {
+            GpuTexture color = next.getColorTexture();
+            GpuTextureView view = next.getColorTextureView();
+            if (color == null || view == null) {
                 throw new IllegalStateException("Scope mask color texture or view is missing");
             }
             RenderSystem.getDevice().createCommandEncoder().clearColorTexture(
-                    next.getColorTexture(), new Vector4f(0f, 0f, 0f, 1f));
+                    color, new Vector4f(0f, 0f, 0f, 1f));
+            // No fallible target getters during publication: a failure before this
+            // point leaves the old target and registered wrapper untouched.
+            ScopeMaskTextureHandle.retarget(color, view);
         } catch (Exception e) {
             failed = true;
             // Do not close the previous target here: a registered handle or a queued
@@ -135,7 +142,6 @@ public final class ScopeMaskTarget {
         target = next;
         lastWidth = w;
         lastHeight = h;
-        ScopeMaskTextureHandle.retarget(next);
         if (previous != null) {
             try {
                 previous.destroyBuffers();

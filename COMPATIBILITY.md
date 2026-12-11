@@ -1,6 +1,6 @@
 # TaCZ: Renovated 26.3 / 26.2 兼容矩阵
 
-当前候选：`1.2.0+neoforge.26.3.R1`（未发布；26.3 构建和实机验收待完成）。
+当前候选：`1.2.0+neoforge.26.3.R1`（未发布；中间提交已通过 CI，最终提交及实机验收须单独核验）。
 下方既有逐 Mod 表格仍是 **26.2 线历史快照**，不表示 26.3 可安装性或兼容性通过。
 TML / PIP 专项说明见根 README §2 与 [`docs/MESH_LOADER.md`](docs/MESH_LOADER.md)。
 
@@ -15,16 +15,16 @@ TML / PIP 专项说明见根 README §2 与 [`docs/MESH_LOADER.md`](docs/MESH_LO
 ## 26.3 当前候选增量
 
 - **Iris 1.12 / Vulkan：仅部分候选防护，未验收**。已适配新旧 hand singleton、
-  限制 thermal 裸 GL 到有当前上下文的 OpenGL，并提前处理 scope mask target resize。
+  仅在设备报告 OpenGL 且线程有 LWJGL capabilities 时允许 thermal 裸 GL，并提前处理 scope mask target resize；capabilities 不能证明 native 上下文正确。
   新 WorldShader 裁剪桥与共享混合材质的正确 phase 尚未实现；开镜、开火或粒子仍可能
-  触发 attachment 崩溃或裁切失效。实际 NeoForge 构件、GPU、首帧和资源生命周期均未验证。
+  触发 attachment 崩溃或裁切失效。实际 NeoForge + Iris 启动、GPU、首帧和资源生命周期均未验证。
   详见[增量记录](docs/records/SISTER_IRIS_112_FOLLOWUP_20261203.md)。
 
 - **Iris 热成像已知问题（未修复）**：用户报告使用 Iris 1.11.7 与 Complementary Reimagined r5.9.3 时，史莱姆正面发暗；经典和 PIP 均受影响。本轮未验证的候选已撤回，原实现的遮挡安全也未完成游戏内验证；详见[调查记录](docs/investigations/THERMAL_IRIS_SLIME_20261203.md)。
 
 - **1.2.0 同步**：JEI observer 与 REI 定向刷新、Iris/vanilla scope/PIP、粒子及
-  非玩家弹药 capability 均为未编译、未实测源码。双查看器回退会避免触发全局资源重载；
-  JEI 钩子不可用时条目可能陈旧。REI 26.3 源码含相关 API，但本环境未能验证 pin 的发布构件。
+  非玩家弹药 capability 已随本轮中间提交通过 CI 编译，仍未实机验证。双查看器回退会避免触发全局资源重载；
+  JEI 钩子不可用时条目可能陈旧。CI 已解析并编译 pin 的 REI 坐标，但未验证运行时 ABI。
   详见 [同步记录](docs/records/SISTER_SYNC_120_263_20261203.md)。
 - **YSM**：TaCZ 状态门面和可选显式渲染握手已接线；已核 ModernYSM 源码自行反射原 API，
   未证明调用握手。发布构件与跨模组实机均未验收，详见 [YSM 状态](docs/YSM_COMPAT.md)。
