@@ -79,6 +79,7 @@ public final class ClientGameEvents {
             return;
         }
         InventoryEvent.onPlayerChangeSelect(mc, true);
+        com.tacz.guns.client.gui.overlay.DisplayCaseLockHint.tick(mc);
         TickAnimationEvent.tickAnimation(mc);
         AimKey.onAimHoldingPreInput(mc);
         AimKey.cancelAim(mc);
@@ -118,6 +119,15 @@ public final class ClientGameEvents {
 
     @SubscribeEvent
     public static void onKey(InputEvent.Key event) {
+        // Sister GunInputHandler parity: an empty-hand use press on a display case pops the
+        // lock/unlock hint (vanilla suppresses the feedback when the press is consumed).
+        if (event.getAction() == org.lwjgl.glfw.GLFW.GLFW_PRESS) {
+            var mc = Minecraft.getInstance();
+            if (mc.player != null && !mc.player.isSpectator()
+                    && event.getKey() == mc.options.keyUse.getKey().getValue()) {
+                com.tacz.guns.client.gui.overlay.DisplayCaseLockHint.onEmptyHandUse(mc);
+            }
+        }
         ConfigKey.onOpenConfig(event);
         CrawlKey.onCrawlPress(event);
         FireSelectKey.onFireSelectKeyPress(event);

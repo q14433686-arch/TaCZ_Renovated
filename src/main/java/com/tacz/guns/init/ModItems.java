@@ -7,6 +7,7 @@ import com.tacz.guns.item.AmmoStorageBlockItem;
 import com.tacz.guns.item.AmmoItem;
 import com.tacz.guns.item.AttachmentItem;
 import com.tacz.guns.item.DefaultTableItem;
+import com.tacz.guns.item.GunPegboardItem;
 import com.tacz.guns.item.GunSmithTableItem;
 import com.tacz.guns.item.ModernKineticGunItem;
 import com.tacz.guns.item.TargetMinecartItem;
@@ -43,6 +44,15 @@ public class ModItems {
 
     public static final DeferredItem<BlockItem> TARGET =
             ITEMS.registerSimpleBlockItem("target", ModBlocks.TARGET);
+
+    // Sister gap-3 display case + gun pegboard items: plain BlockItem for the case,
+    // GunPegboardItem (dye component) for both pegboards.
+    public static final DeferredItem<BlockItem> GUN_DISPLAY_CASE =
+            ITEMS.registerSimpleBlockItem("gun_display_case", ModBlocks.GUN_DISPLAY_CASE);
+    public static final DeferredItem<GunPegboardItem> GUN_PEGBOARD =
+            ITEMS.registerItem("gun_pegboard", props -> new GunPegboardItem(ModBlocks.GUN_PEGBOARD.get(), props));
+    public static final DeferredItem<GunPegboardItem> GLOW_GUN_PEGBOARD =
+            ITEMS.registerItem("glow_gun_pegboard", props -> new GunPegboardItem(ModBlocks.GLOW_GUN_PEGBOARD.get(), props));
     public static final DeferredItem<BlockItem> STATUE =
             ITEMS.registerSimpleBlockItem("statue", ModBlocks.STATUE);
     public static final DeferredItem<AmmoBoxItem> AMMO_BOX =

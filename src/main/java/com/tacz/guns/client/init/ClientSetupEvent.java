@@ -108,6 +108,7 @@ public class ClientSetupEvent {
                 HeatBarOverlay.render(graphics, delta.getRealtimeDeltaTicks()));
         event.registerAboveAll(id("kill_amount"), (graphics, delta) ->
                 KillAmountOverlay.render(graphics, delta.getRealtimeDeltaTicks()));
+        event.registerAboveAll(id("display_case_lock_hint"), com.tacz.guns.client.gui.overlay.DisplayCaseLockHint::render);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, id("interact_key_text"), (graphics, delta) ->
                 InteractKeyTextOverlay.render(graphics, delta.getRealtimeDeltaTicks()));
         event.registerAboveAll(id("scope_mask_debug"), (graphics, delta) ->

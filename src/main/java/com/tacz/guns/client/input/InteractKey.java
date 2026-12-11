@@ -4,6 +4,8 @@ import net.neoforged.neoforge.client.event.InputEvent;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.block.AmmoStorageBlock;
+import com.tacz.guns.block.GunDisplayCaseBlock;
+import com.tacz.guns.client.gui.overlay.DisplayCaseLockHint;
 import com.tacz.guns.config.util.InteractKeyConfigRead;
 import com.tacz.guns.network.NetworkHandler;
 import com.tacz.guns.network.message.ClientMessageAmmoStorageInteract;
@@ -90,6 +92,12 @@ public class InteractKey {
     private static void interactBlock(BlockHitResult blockHitResult, LocalPlayer player, Minecraft mc) {
         BlockPos blockPos = blockHitResult.getBlockPos();
         BlockState block = player.level().getBlockState(blockPos);
+        // Sister parity: pressing the interact key on a LOCKED display case surfaces the
+        // lock hint instead of silently doing nothing; no return - the whitelist check below
+        // still runs exactly like the sister build.
+        if (block.getBlock() instanceof GunDisplayCaseBlock && block.getValue(GunDisplayCaseBlock.LOCKED)) {
+            DisplayCaseLockHint.show(mc, true);
+        }
         if (block.getBlock() instanceof AmmoStorageBlock) {
             // Ammo pickup rides the interact key and never falls through to the vanilla use
             // path (the storage menu would open instead). Optional channel: an older

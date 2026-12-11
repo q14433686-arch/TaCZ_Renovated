@@ -4,8 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.tacz.guns.block.entity.DisplayRackBlockEntity;
 import com.tacz.guns.block.entity.GunPegboardBlockEntity;
-import com.tacz.guns.client.render.light.RackSurfaceLight;
-import com.tacz.guns.client.render.light.WorldFlashFrame;
 import net.minecraft.world.level.block.state.BlockState;
 import com.tacz.guns.config.client.RenderConfig;
 import net.minecraft.client.Minecraft;
@@ -76,22 +74,19 @@ public class DisplayRackRenderer<T extends DisplayRackBlockEntity> implements Bl
     }
 
     @Override public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+        // Port note: sister's WorldFlashFrame/RackSurfaceLight muzzle-flash spill on rack
+        // surfaces is not ported (depends on the NativeMuzzleEffects flash layer that this
+        // line does not carry); RackPreviewCollector's 65% alpha/thermal preview wrapper is
+        // likewise dropped - previews submit through the regular collector.
         int light = state.glowing ? 15728880 : state.lightCoords;
-        var flash = WorldFlashFrame.current();
-        if (flash != null) RackSurfaceLight.submit(flash, state.modelState, state.blockPos, state.dye, camera.pos, pose, collector);
-        Direction previous = null;
         for (var slot : state.slots) {
-            if (flash != null && !state.glowing && slot.facing != previous) {
-                light = flash.rackSlotLight(state.lightCoords, state.blockPos, slot.facing);
-                previous = slot.facing;
-            }
             pose.pushPose();
             pose.translate(0.5, 0.5, 0.5);
             pose.mulPose(Axis.YP.rotationDegrees(180 - slot.facing.get2DDataValue() * 90));
             pose.translate((slot.index % 4 + 0.5) / 4 - 0.5, (slot.index / 4 + 0.5) / 4 - 0.5, 0.25);
             pose.mulPose(Axis.ZP.rotationDegrees(slot.rotation * 45));
             pose.scale(0.5f, 0.5f, 0.5f);
-            slot.item.submit(pose, slot.preview ? new RackPreviewCollector(collector) : collector, light, OverlayTexture.NO_OVERLAY, 0);
+            slot.item.submit(pose, collector, light, OverlayTexture.NO_OVERLAY, 0);
             pose.popPose();
         }
     }
