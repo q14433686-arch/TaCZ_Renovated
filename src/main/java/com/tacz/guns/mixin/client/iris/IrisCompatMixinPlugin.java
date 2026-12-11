@@ -1,5 +1,6 @@
 package com.tacz.guns.mixin.client.iris;
 
+import com.tacz.guns.compat.iris.IrisWorldHookSignatures;
 import net.neoforged.fml.loading.FMLLoader;
 import org.objectweb.asm.tree.ClassNode;
 import org.slf4j.Logger;
@@ -7,6 +8,7 @@ import org.slf4j.LoggerFactory;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Set;
 
@@ -17,6 +19,7 @@ import java.util.Set;
  */
 public final class IrisCompatMixinPlugin implements IMixinConfigPlugin {
     private static final Logger LOGGER = LoggerFactory.getLogger("tacz");
+    private Boolean worldHooksCompatible;
 
     @Override
     public void onLoad(String mixinPackage) {
@@ -32,19 +35,28 @@ public final class IrisCompatMixinPlugin implements IMixinConfigPlugin {
         var iris = FMLLoader.getCurrent().getLoadingModList().getModFileById("iris");
         if (iris == null) return false;
         if (!mixinClassName.endsWith(".IrisWorldShaderMixin")
-                && !mixinClassName.endsWith(".IrisWorldPhaseMixin")) return true;
+                && !mixinClassName.endsWith(".IrisWorldPhaseMixin")
+                && !mixinClassName.endsWith(".IrisWorldPrewarmMixin")) return true;
         // Read the discovered mod file, not a class loader that might not yet see
-        // NeoForge's game layer. Do not load Iris classes while mixins are being selected.
-        try {
-            var contents = iris.getFile().getContents();
-            boolean current = contents.containsFile("net/irisshaders/iris/targets/WorldRenderTargets.class")
-                    && contents.containsFile("net/irisshaders/iris/pipeline/transform/WorldShaderTransformer.class");
-            LOGGER.info("[TACZ Iris] World renderer hook {}: apply={}", mixinClassName, current);
-            return current;
-        } catch (RuntimeException failure) {
-            LOGGER.warn("[TACZ Iris] Cannot inspect the Iris mod file; skipping the 1.12 renderer hooks.", failure);
-            return false;
+        // NeoForge's game layer. Do not load Iris classes while mixins are selected.
+        // All three hooks are enabled as a unit; their explicit require=1 otherwise
+        // makes a renamed or moved injection point a critical transformation error.
+        if (worldHooksCompatible == null) {
+            try {
+                var contents = iris.getFile().getContents();
+                worldHooksCompatible = contents.containsFile("net/irisshaders/iris/targets/WorldRenderTargets.class")
+                        && contents.containsFile("net/irisshaders/iris/pipeline/transform/WorldShaderTransformer.class")
+                        && IrisWorldHookSignatures.matches(contents::readFile);
+                if (!worldHooksCompatible) {
+                    LOGGER.warn("[TACZ Iris] World renderer hook signatures do not match; skipping the 1.12 hooks.");
+                }
+            } catch (IOException | RuntimeException | LinkageError failure) {
+                worldHooksCompatible = false;
+                LOGGER.warn("[TACZ Iris] Cannot inspect the Iris mod file; skipping the 1.12 renderer hooks.", failure);
+            }
         }
+        LOGGER.info("[TACZ Iris] World renderer hook {}: apply={}", mixinClassName, worldHooksCompatible);
+        return worldHooksCompatible;
     }
 
     @Override

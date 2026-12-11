@@ -9,6 +9,7 @@ import net.irisshaders.iris.samplers.ProgramSamplers;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
@@ -65,6 +66,32 @@ class IrisWorldScopeBindingTest {
         assertSame(white, resolved(IrisWorldScopeSource.RETICLE));
     }
 
+    @Test void simulatedIrisFilteringDropsStaleBindingsNotDeclaredByTheNextPipeline() {
+        // The frontend map accumulates across draws. Fixed Iris 1.12's beforeDraw
+        // copies texture entries only when the current source pipeline declares
+        // them. This deliberately simulates that filter, not the actual Iris mixin.
+        Map<String, Object> frontend = new HashMap<>();
+        frontend.put("ScopeMaskSampler", bound());
+        frontend.put("ScopeMaskMode2Sampler", bound());
+        shader.drawResources = declaredTextures(frontend, Set.of("ScopeMaskSampler", "ScopeMaskMode2Sampler"));
+        assertSame(mask, resolved(IrisWorldScopeSource.MASK));
+        assertSame(mask, resolved(IrisWorldScopeSource.RETICLE));
+        shader.drawResources = declaredTextures(frontend, Set.of("ScopeMaskSampler"));
+        assertSame(mask, resolved(IrisWorldScopeSource.MASK));
+        assertSame(white, resolved(IrisWorldScopeSource.RETICLE));
+        shader.drawResources = declaredTextures(frontend, Set.of());
+        assertSame(white, resolved(IrisWorldScopeSource.MASK));
+        assertSame(white, resolved(IrisWorldScopeSource.RETICLE));
+    }
+
+    private static Map<String, Object> declaredTextures(Map<String, Object> frontend, Set<String> declared) {
+        var result = new HashMap<String, Object>();
+        frontend.forEach((name, value) -> {
+            if (!(value instanceof TextureViewAndSampler) || declared.contains(name)) result.put(name, value);
+        });
+        return result;
+    }
+
     @Test void ignoresMissingOrWrongTypedMarkersAndUnavailableFrames() {
         shader.drawResources = Map.of("ScopeMaskMode2Sampler", bound());
         assertSame(white, resolved(IrisWorldScopeSource.MASK));
@@ -77,17 +104,30 @@ class IrisWorldScopeBindingTest {
         assertSame(mask, resolved(IrisWorldScopeSource.MASK));
     }
 
-    @Test void usesCurrentLiveTargetRatherThanAStaleBoundView() {
+    @Test void refusesAStaleBindingRatherThanSubstitutingAnotherTarget() {
         var stale = mask;
         shader.drawResources = Map.of("ScopeMaskSampler", bound());
         stale.closed = true;
         var replacement = new GpuTextureView(1600, 900);
         ScopeMaskTarget.target = new RenderTarget(replacement);
+        // A prepared draw still refers to the old view; sampling the replacement
+        // would make that draw read resources it never bound.
+        assertSame(white, resolved(IrisWorldScopeSource.MASK));
+        shader.drawResources = Map.of("ScopeMaskSampler", new TextureViewAndSampler(replacement));
         assertSame(replacement, resolved(IrisWorldScopeSource.MASK));
         replacement.closed = true;
         assertSame(white, resolved(IrisWorldScopeSource.MASK));
         ScopeMaskTarget.target = null;
         assertSame(white, resolved(IrisWorldScopeSource.MASK));
+    }
+
+    @Test void refusesForeignMaskOrInconsistentReticleView() {
+        var foreign = new GpuTextureView(1200, 800);
+        shader.drawResources = Map.of("ScopeMaskSampler", new TextureViewAndSampler(foreign));
+        assertSame(white, resolved(IrisWorldScopeSource.MASK));
+        shader.drawResources = Map.of("ScopeMaskSampler", bound(), "ScopeMaskMode2Sampler", new TextureViewAndSampler(foreign));
+        assertSame(white, resolved(IrisWorldScopeSource.MASK));
+        assertSame(white, resolved(IrisWorldScopeSource.RETICLE));
     }
 
     @Test void rejectsClosedUnbindableOrOnePixelMasks() {
@@ -96,10 +136,14 @@ class IrisWorldScopeBindingTest {
         assertSame(white, resolved(IrisWorldScopeSource.MASK));
         mask.texture.closed = false; mask.texture.usage = 0;
         assertSame(white, resolved(IrisWorldScopeSource.MASK));
-        ScopeMaskTarget.target = new RenderTarget(new GpuTextureView(1, 1));
+        var onePixel = new GpuTextureView(1, 1);
+        ScopeMaskTarget.target = new RenderTarget(onePixel);
+        shader.drawResources = Map.of("ScopeMaskSampler", new TextureViewAndSampler(onePixel));
         assertSame(white, resolved(IrisWorldScopeSource.MASK));
-        ScopeMaskTarget.target = new RenderTarget(new GpuTextureView(1, 20));
-        assertNotSame(white, resolved(IrisWorldScopeSource.MASK));
+        var tall = new GpuTextureView(1, 20);
+        ScopeMaskTarget.target = new RenderTarget(tall);
+        shader.drawResources = Map.of("ScopeMaskSampler", new TextureViewAndSampler(tall));
+        assertSame(tall, resolved(IrisWorldScopeSource.MASK));
     }
 
     @Test void neverTreatsMissingClosedOrNonOnePixelSentinelAsSafe() {

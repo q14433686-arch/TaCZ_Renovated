@@ -67,7 +67,13 @@ public final class IrisWorldScopeSource {
         }
         if (fragment == null) return sources;
         String source = sources.get(fragment);
-        if (source == null || source.contains(MASK) || source.contains(RETICLE)) return sources;
+        if (source == null) return sources;
+        // Sampler uniforms are linked across stages. A collision in a vertex or
+        // geometry shader is just as unsafe as one in the fragment shader.
+        // Conservative substring checks intentionally include comments.
+        for (String stageSource : sources.values()) {
+            if (stageSource != null && (stageSource.contains(MASK) || stageSource.contains(RETICLE))) return sources;
+        }
         Site site = findMain(source);
         if (site == null) return sources;
         String patched = source.substring(0, site.start) + DECLARATIONS
@@ -78,32 +84,32 @@ public final class IrisWorldScopeSource {
     }
 
     private record Site(int start, int brace) {}
-    private record Token(String text, int start, int conditional, int depth) {}
+    private record Token(String text, int start, int depth) {}
 
-    /** Find exactly one unconditional top-level definition, ignoring comments/directives. */
+    /** Find one top-level definition in preprocessed source, ignoring comments/directives. */
     private static Site findMain(String source) {
+        // Backslash-newline is removed before GLSL comments are interpreted. Do
+        // not try to reproduce that preprocessing in this small scanner.
+        if (source.contains("\\\n") || source.contains("\\\r\n")) return null;
         List<Token> tokens = new ArrayList<>();
-        int n = source.length(), i = 0, lineStart = 0, conditional = 0, depth = 0;
+        int n = source.length(), i = 0, lineStart = 0, depth = 0;
         while (i < n) {
             char c = source.charAt(i);
             if (c == '\n') { lineStart = ++i; continue; }
             if (Character.isWhitespace(c)) { i++; continue; }
-            if (c == '#' && source.substring(lineStart, i).isBlank()) {
-                int end = i;
-                do {
-                    int newline = source.indexOf('\n', end);
-                    if (newline < 0) { end = n; break; }
-                    end = newline + 1;
-                    int before = newline - 1;
-                    if (before >= i && source.charAt(before) == '\r') before--;
-                    if (before < i || source.charAt(before) != '\\') break;
-                } while (end < n);
+            if (c == '#') {
+                // Iris' pack transform has already expanded conditionals and macros.
+                // Leaving one here could rewrite the identifiers we inject. Also reject
+                // directives preceded by a comment rather than misclassifying them.
+                if (!source.substring(lineStart, i).isBlank()) return null;
+                int newline = source.indexOf('\n', i);
+                int end = newline < 0 ? n : newline + 1;
                 String directive = source.substring(i + 1, end).stripLeading();
                 String word = directive.split("[^A-Za-z_]", 2)[0];
-                if (word.equals("if") || word.equals("ifdef") || word.equals("ifndef")) conditional++;
-                else if (word.equals("endif") && --conditional < 0) return null;
-                int lastNewline = source.lastIndexOf('\n', end - 1);
-                if (lastNewline >= i) lineStart = lastNewline + 1;
+                if (!(word.equals("version") || word.equals("extension") || word.equals("line") || word.equals("pragma"))) {
+                    return null;
+                }
+                if (newline >= 0) lineStart = end;
                 i = end;
                 continue;
             }
@@ -131,7 +137,7 @@ public final class IrisWorldScopeSource {
                     else if (next == '\n') lineStart = i;
                 }
                 if (!closed) return null;
-                tokens.add(new Token("<literal>", start, conditional, depth));
+                tokens.add(new Token("<literal>", start, depth));
                 continue;
             }
             int start = i++;
@@ -139,11 +145,11 @@ public final class IrisWorldScopeSource {
                 while (i < n && (Character.isLetterOrDigit(source.charAt(i)) || source.charAt(i) == '_')) i++;
             }
             String text = source.substring(start, i);
-            tokens.add(new Token(text, start, conditional, depth));
+            tokens.add(new Token(text, start, depth));
             if (c == '{') depth++;
             else if (c == '}' && --depth < 0) return null;
         }
-        if (conditional != 0 || depth != 0) return null;
+        if (depth != 0) return null;
         Site found = null;
         for (int t = 0; t + 4 < tokens.size(); t++) {
             Token first = tokens.get(t);
@@ -153,7 +159,7 @@ public final class IrisWorldScopeSource {
             if (tokens.get(close).text.equals("void")) close++;
             if (close + 1 >= tokens.size() || !tokens.get(close).text.equals(")")
                     || !tokens.get(close + 1).text.equals("{")) continue;
-            if (first.conditional != 0 || tokens.get(close + 1).conditional != 0 || found != null) return null;
+            if (found != null) return null;
             found = new Site(first.start, tokens.get(close + 1).start);
         }
         return found;

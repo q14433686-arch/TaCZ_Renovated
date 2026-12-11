@@ -144,9 +144,11 @@ class SisterSyncWiring(unittest.TestCase):
         config = json.loads(read("src/main/resources/tacz.iris.mixins.json"))
         self.assertIn("IrisWorldShaderMixin", config["client"])
         self.assertIn("IrisWorldPhaseMixin", config["client"])
+        self.assertIn("IrisWorldPrewarmMixin", config["client"])
         plugin = code("src/main/java/com/tacz/guns/mixin/client/iris/IrisCompatMixinPlugin.java")
         for term in ("getLoadingModList().getModFileById(\"iris\")", "getContents()",
-                     "targets/WorldRenderTargets.class", "pipeline/transform/WorldShaderTransformer.class"):
+                     "targets/WorldRenderTargets.class", "pipeline/transform/WorldShaderTransformer.class",
+                     "IrisWorldHookSignatures.matches(contents::readFile)"):
             self.assertIn(term, plugin)
         shader = code("src/main/java/com/tacz/guns/mixin/client/iris/IrisWorldShaderMixin.java")
         self.assertIn("WorldShaderTransformer;patchMatrices(Ljava/util/Map;Z)Ljava/util/Map;", shader)
@@ -169,6 +171,33 @@ class SisterSyncWiring(unittest.TestCase):
         self.assertIn("new IdentityHashMap<>()", compat)
         self.assertIn("ASSIGNED_PIPELINES.put(pipeline, irisProgramName)", compat)
         self.assertIn('return "HAND".equals(program) || "HAND_TRANSLUCENT".equals(program)', compat)
+        prewarm = code("src/main/java/com/tacz/guns/mixin/client/iris/IrisWorldPrewarmMixin.java")
+        self.assertIn("forEachMapping(Lnet/irisshaders/iris/pipeline/IrisRenderingPipeline;Ljava/util/function/BiConsumer;)V", prewarm)
+        self.assertIn("IrisWorldPhase.withAlternates", prewarm)
+        self.assertIn("IrisCompat.ownsHandAssignment(pipeline)", prewarm)
+        self.assertIn("argsOnly = true", prewarm)
+        plugin = code("src/main/java/com/tacz/guns/mixin/client/iris/IrisCompatMixinPlugin.java")
+        self.assertIn(".IrisWorldPrewarmMixin", plugin)
+
+    def test_known_iris_hand_assignments_are_registered_before_level_render(self):
+        game = code("src/main/java/com/tacz/guns/mixin/client/GameRendererMixin.java")
+        frame = game[game.index('private void tacz$beginScopeFrame('):]
+        self.assertIn("if (minecraft.level != null)", frame)
+        self.assertLess(frame.index("ScopePipelinePrewarm.prepareIrisHandAssignments()"),
+                        frame.index("ScopePipRenderer.prewarmShaderPipelineIfNeeded()"))
+        warmup = code("src/main/java/com/tacz/guns/client/render/scope/ScopePipelinePrewarm.java")
+        for term in ("ModList.get().isLoaded(CompatRegistry.IRIS)", "IrisHandAssignmentWarmup.runIndependent(",
+                     "ScopeBodyRenderTypes::prepareIrisHandPipelines",
+                     "ScopeTextRenderTypes::prepareIrisHandPipelines",
+                     "IlluminatedMaterials::prepareIrisHandPipelines",
+                     "SnowstormMaterials::prepareIrisHandPipelines"):
+            self.assertIn(term, warmup)
+        lit = code("src/main/java/com/tacz/guns/client/model/bedrock/IlluminatedMaterials.java")
+        self.assertIn("for (Body body : Body.values())", lit)
+        self.assertIn("new Pass(body, true)", lit)
+        snow = code("src/main/java/com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java")
+        self.assertIn("new Pass(false, false, true)", snow)
+        self.assertIn("new Pass(false, true, true)", snow)
 
     def test_world_sampler_failure_cannot_silently_fall_back_to_albedo(self):
         bridge = code("src/main/java/com/tacz/guns/compat/iris/IrisWorldShaderScopeMask.java")

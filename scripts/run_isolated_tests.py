@@ -33,7 +33,7 @@ ARTIFACTS = {
     "junit-platform-launcher-1.12.2.jar": ("org/junit/platform/junit-platform-launcher/1.12.2", "f2f926a59d2d00c4093625112dfa79e66a6045d3419b510a247bbeb6025d3b3ce03c7d5bb487eb76e4f300f5d85411ba8453d106391d911bf8ce18747b70981f"),
     "opentest4j-1.3.0.jar": ("org/opentest4j/opentest4j/1.3.0", "78fc698a7871bb50305e3657893c10500595f043348d875f57bc39ca4a6a51eda3967b7c8c8a7ec3e8f85f2171bca4aa98823e912e416e87e81c6ba5b70a37c3"),
     "apiguardian-api-1.1.2.jar": ("org/apiguardian/apiguardian-api/1.1.2", "d7ccd0e7019f1a997de39d66dc0ad4efe150428fdd7f4c743c93884f1602a3e90135ad34baea96d5b6d925ad6c0c8487c8e78304f0a089a12383d4a62e2c9a61"),
-    "asm-9.7.1.jar": ("org/ow2/asm/asm/9.7.1", "4767b01603dad5c79cc1e2b5f3722f72b1059d928f184f446ba11badeb1b381b3a3a9a801cc43d25d396df950b09d19597c73173c411b1da890de808b94f1f50"),
+    "asm-9.9.1.jar": ("org/ow2/asm/asm/9.9.1", "bb43eaca8777c7b2b4bce9fc19f9be5742a736a23415e271643c3e14d3d82f565f6de0e29ebac570ce66b3921ece1ebd4de06abeb633ae28c17891de56973807"),
 }
 
 # Explicit list prevents the fixture classes from being mistaken for a full
@@ -498,6 +498,8 @@ def main() -> int:
             "src/main/java/com/tacz/guns/compat/ysm/YsmCompat.java",
             "src/main/java/com/tacz/guns/compat/iris/IrisCompat.java",
             "src/main/java/com/tacz/guns/compat/iris/IrisWorldPhase.java",
+            "src/main/java/com/tacz/guns/compat/iris/IrisHandAssignmentWarmup.java",
+            "src/main/java/com/tacz/guns/compat/iris/IrisWorldHookSignatures.java",
             "src/main/java/com/tacz/guns/compat/iris/IrisWorldScopeSource.java",
             "src/main/java/com/tacz/guns/compat/iris/IrisThermalDepthBias.java",
             "src/main/java/com/tacz/guns/compat/shader/ShaderCompat.java",
@@ -547,6 +549,37 @@ def main() -> int:
         world_classpath = os.pathsep.join([str(world_classes), classpath])
         run([java, "-ea", "-Xmx512m", "-cp", world_classpath, "SuiteLauncher", "iris-world"],
             display="JUnit: WorldShader per-draw sampler bindings against isolated fixtures")
+        # Compile the real early-assignment coordinator, material factories and
+        # reflection facade together. Pipeline builders, Iris and GPU are fakes.
+        material_classes = temp_path / "iris-material-classes"
+        material_classes.mkdir()
+        material_sources = [ROOT / name for name in (
+            "src/main/java/com/tacz/guns/client/render/scope/ScopePipelinePrewarm.java",
+            "src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java",
+            "src/main/java/com/tacz/guns/client/render/scope/ScopeTextRenderTypes.java",
+            "src/main/java/com/tacz/guns/client/model/bedrock/IlluminatedMaterials.java",
+            "src/main/java/com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java",
+            "src/main/java/com/tacz/guns/compat/iris/IrisCompat.java",
+            "src/main/java/com/tacz/guns/compat/iris/IrisHandAssignmentWarmup.java",
+        )]
+        material_sources += [ISOLATED / name for name in (
+            "api-fixtures/com/tacz/guns/init/CompatRegistry.java",
+            "api-fixtures/net/minecraft/client/renderer/SubmitNodeCollector.java",
+            "api-fixtures/net/irisshaders/iris/api/v0/IrisProgram.java",
+            "api-fixtures/javax/annotation/Nullable.java",
+            "ysm-fixtures/net/minecraft/world/item/ItemStack.java",
+            "ysm-fixtures/net/neoforged/fml/ModList.java",
+            "ysm-fixtures/org/jetbrains/annotations/Nullable.java",
+            "SuiteLauncher.java",
+        )]
+        material_sources += sorted((ISOLATED / "iris-material-fixtures").rglob("*.java"))
+        material_sources += sorted((ISOLATED / "iris-material-tests").rglob("*.java"))
+        run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
+                        "-cp", classpath, "-d", str(material_classes), *map(str, material_sources)], timeout=180,
+            display=f"Java 25 compiler: production HAND material registration, {len(material_sources)} selected sources")
+        material_classpath = os.pathsep.join([str(material_classes), classpath])
+        run([java, "-ea", "-Xmx512m", "-cp", material_classpath, "SuiteLauncher", "iris-material"],
+            display="JUnit: production material assignment and retry against isolated fixtures")
         # The target and wrapper own lifecycle state but do not require a real GPU
         # for ordering tests. Minecraft, texture views and the renderer are stand-ins.
         scope_classes = temp_path / "scope-classes"

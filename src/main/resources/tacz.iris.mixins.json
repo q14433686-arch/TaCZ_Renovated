@@ -11,6 +11,7 @@
     "IrisExtendedShaderMixin",
     "IrisWorldShaderMixin",
     "IrisWorldPhaseMixin",
+    "IrisWorldPrewarmMixin",
     "IrisScopeDimensionMixin",
     "IrisShadowResolutionMixin"
   ],

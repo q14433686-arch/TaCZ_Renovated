@@ -76,7 +76,7 @@ public final class ClientGameEvents {
         CrawlKey.cancelLostHold(mc);
         ShootKey.autoShoot(mc, true);
         SoundPlayManager.onClientTick(mc);
-        // 26.3：瞄具自定义管线预热（防光影下首次开镜 NPE，见 ScopePipelinePrewarm）。
+        // 26.3：触及 vanilla 管线缓存并处理延迟的编译请求；不代表 Iris/GPU 预热成功。
         ScopePipelinePrewarm.tick(mc);
         // 26.3：枪包同步后的 JEI/REI 轻量重启（RecipeViewerReloadBridge，同帧合并）。
         com.tacz.guns.client.compat.RecipeViewerReloadBridge.tick(mc);

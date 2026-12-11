@@ -158,30 +158,33 @@ public final class IrisWorldShaderScopeMask {
         }
 
         private GpuTextureView view(boolean reticle) {
-            int mode = mode();
-            if (mode != 0 && (!reticle || mode == 2)) {
-                try {
-                    RenderTarget target = ScopeMaskTarget.current();
-                    GpuTextureView mask = target == null ? null : target.getColorTextureView();
-                    if (usable(mask) && !sentinel(mask)) return mask;
-                } catch (RuntimeException ignored) {
-                    // No active, bindable current mask: use the explicit disabled sentinel.
-                }
-            }
+            GpuTextureView mask = boundMask(reticle);
+            if (mask != null) return mask;
             GpuTextureView pixel = white.getTextureView();
             if (!sentinel(pixel)) throw new IllegalStateException("Iris WorldShader scope sentinel was closed or changed size");
             return pixel;
         }
 
-        private int mode() {
+        private GpuTextureView boundMask(boolean reticle) {
             try {
-                if (!ScopeMaskRenderer.hasMaskThisFrame() && !ScopeMaskRenderer.hadMaskLastFrame()) return 0;
+                if (!ScopeMaskRenderer.hasMaskThisFrame() && !ScopeMaskRenderer.hadMaskLastFrame()) return null;
                 Object value = resources.get(shader);
-                if (!(value instanceof Map<?, ?> map) || !(map.get(DRAW_MASK) instanceof TextureViewAndSampler)) return 0;
-                if (map.containsKey(DRAW_RETICLE)) return map.get(DRAW_RETICLE) instanceof TextureViewAndSampler ? 2 : 0;
-                return 1;
+                if (!(value instanceof Map<?, ?> map)
+                        || !(map.get(DRAW_MASK) instanceof TextureViewAndSampler bound)) return null;
+                GpuTextureView mask = bound.view();
+                if (!usable(mask) || sentinel(mask)) return null;
+                if (map.containsKey(DRAW_RETICLE)) {
+                    if (!(map.get(DRAW_RETICLE) instanceof TextureViewAndSampler marker) || marker.view() != mask) return null;
+                } else if (reticle) {
+                    return null;
+                }
+                RenderTarget target = ScopeMaskTarget.current();
+                // Prepared draws retain the view bound when they were prepared. Do
+                // not substitute a later target after resize/re-registration: that
+                // draw did not bind it and could sample unrelated frame contents.
+                return target != null && target.getColorTextureView() == mask ? mask : null;
             } catch (IllegalAccessException | RuntimeException failure) {
-                return 0;
+                return null;
             }
         }
     }

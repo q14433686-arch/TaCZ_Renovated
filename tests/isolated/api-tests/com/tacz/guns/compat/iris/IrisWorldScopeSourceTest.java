@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Source transformation contract; this does not compile a real shader pack. */
 class IrisWorldScopeSourceTest {
-    enum Stage { VERTEX, FRAGMENT }
+    enum Stage { VERTEX, GEOMETRY, FRAGMENT }
     private static final String FRAGMENT = "#version 330\nvoid main() { gl_FragDepth = 0.5; }\n";
 
     private static Map<Stage, String> stages(String fragment) {
@@ -42,7 +42,7 @@ class IrisWorldScopeSourceTest {
     }
 
     @Test void ignoresCommentsPrototypesAndPreprocessorLines() {
-        String source = "#version 330\n#define FAKE void main() {\n"
+        String source = "#version 330\n#pragma optimize(on)\n#line 14\n"
                 + "// void main() { fake }\nvoid main();\n/* void main(){} */\n"
                 + "void /* comment */ main(void) { gl_FragDepth = 1.0; }\n";
         String out = IrisWorldScopeSource.patch(stages(source), "hand_cutout", false, true).get(Stage.FRAGMENT);
@@ -58,6 +58,29 @@ class IrisWorldScopeSourceTest {
             var input = stages(source);
             assertSame(input, IrisWorldScopeSource.patch(input, "hand_cutout", false, true), source);
         }
+    }
+
+    @Test void refusesConflictsInAnyStageIncludingAComment() {
+        for (Stage stage : new Stage[]{Stage.VERTEX, Stage.GEOMETRY}) {
+            for (String name : new String[]{IrisWorldScopeSource.MASK, IrisWorldScopeSource.RETICLE}) {
+                var input = stages(FRAGMENT);
+                input.put(stage, "// existing reference: " + name + "\nvoid main() {}\n");
+                assertSame(input, IrisWorldScopeSource.patch(input, "hand_cutout", false, true), stage + ": " + name);
+            }
+        }
+        var nullable = stages(FRAGMENT);
+        nullable.put(Stage.GEOMETRY, null);
+        assertNotSame(nullable, IrisWorldScopeSource.patch(nullable, "hand_cutout", false, true));
+    }
+
+    @Test void refusesUnexpandedMacrosAndUnrecognizedDirectives() {
+        for (String directive : new String[]{"#define texture fake", "#undef textureSize", "#if 1\n#endif",
+                "#unknown something", "/* comment */ #define texture fake"}) {
+            var input = stages("#version 330\n" + directive + "\nvoid main() {}\n");
+            assertSame(input, IrisWorldScopeSource.patch(input, "hand_cutout", false, true), directive);
+        }
+        var splicedComment = stages("#version 330\n// continued comment \\\nvoid main() {}\n");
+        assertSame(splicedComment, IrisWorldScopeSource.patch(splicedComment, "hand_cutout", false, true));
     }
 
     @Test void isIdempotentAndFailsClosedOnNameCollision() {

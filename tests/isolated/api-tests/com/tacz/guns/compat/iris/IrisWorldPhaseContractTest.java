@@ -2,6 +2,10 @@ package com.tacz.guns.compat.iris;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BiConsumer;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 /** Phase selection only: these stand-ins are not Iris or a render pass. */
@@ -52,6 +56,32 @@ class IrisWorldPhaseContractTest {
         assertSame(Key.HAND_CUTOUT, IrisWorldPhase.select(true, Phase.OPAQUE, Key.HAND_CUTOUT));
         assertSame(Partial.HAND_CUTOUT, IrisWorldPhase.select(true, Phase.TRANSLUCENT, Partial.HAND_CUTOUT));
         assertEquals("not-an-enum", IrisWorldPhase.select(true, Phase.OPAQUE, "not-an-enum"));
+    }
+
+    @Test void prewarmsTheCounterpartForOwnedMappingsButNotOtherPrograms() {
+        record Draw(String pipeline, Object key) {}
+        List<Draw> visited = new ArrayList<>();
+        BiConsumer<String, Object> wrapped = IrisWorldPhase.withAlternates(
+                (pipeline, key) -> visited.add(new Draw(pipeline, key)), "owned"::equals);
+        wrapped.accept("owned", Key.HAND_CUTOUT);
+        wrapped.accept("owned", Key.HAND_WATER_DIFFUSE);
+        wrapped.accept("owned", Key.ENTITIES_EYES_TRANS);
+        wrapped.accept("foreign", Key.HAND_CUTOUT);
+        wrapped.accept("owned", Partial.HAND_CUTOUT);
+        assertEquals(List.of(new Draw("owned", Key.HAND_CUTOUT), new Draw("owned", Key.HAND_TRANSLUCENT),
+                new Draw("owned", Key.HAND_WATER_DIFFUSE), new Draw("owned", Key.HAND_CUTOUT_DIFFUSE),
+                new Draw("owned", Key.ENTITIES_EYES_TRANS), new Draw("foreign", Key.HAND_CUTOUT),
+                new Draw("owned", Partial.HAND_CUTOUT)), visited);
+    }
+
+    @Test void prewarmPreservesConsumerFailures() {
+        List<Object> visited = new ArrayList<>();
+        BiConsumer<String, Object> wrapped = IrisWorldPhase.withAlternates((pipeline, key) -> {
+            visited.add(key);
+            if (key == Key.HAND_TRANSLUCENT) throw new IllegalStateException("compile failed");
+        }, "owned"::equals);
+        assertThrows(IllegalStateException.class, () -> wrapped.accept("owned", Key.HAND_CUTOUT));
+        assertEquals(List.of(Key.HAND_CUTOUT, Key.HAND_TRANSLUCENT), visited);
     }
 
     enum Partial { HAND_CUTOUT }

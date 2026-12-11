@@ -82,6 +82,19 @@ public final class IlluminatedMaterials {
         return RenderType.create("tacz_illuminated_body", setup.createRenderSetup());
     }
 
+    /** Construct finite HAND variants for early Iris registration.
+     * Textures and RenderTypes remain lazy; world/shadow assignments are unchanged. */
+    public static boolean prepareIrisHandPipelines() {
+        boolean assigned = true;
+        for (Body body : Body.values()) {
+            var pipeline = PIPELINES.computeIfAbsent(new Pass(body, true), IlluminatedMaterials::pipeline);
+            // pipeline() may have cached a pipeline after Iris returned false. Retry
+            // the same object; rebuilding would change its identity and Iris mapping.
+            assigned &= IrisCompat.assignScopePipelineToHand(pipeline, String.valueOf(pipeline.getLocation()));
+        }
+        return assigned;
+    }
+
     private static RenderPipeline pipeline(Pass pass) {
         boolean clipped = pass.body == Body.CLIPPED;
         String name = (clipped ? "scope_body_illuminated" : "illuminated_" + (pass.body == Body.TRANSLUCENT ? "translucent" : "cutout"))

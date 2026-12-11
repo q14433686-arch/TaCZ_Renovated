@@ -6,9 +6,11 @@
 ## 1.2.0+neoforge.26.3.R1 — 2026-12-03（未发布 · 姊妹线 1.2.0 同步）
 
 后续跟进姊妹 `31ebae52`：适配 Iris 新旧 hand singleton，给 thermal 的裸 GL 加
-后端/上下文门禁，并将 scope target 重建提前到帧起始；修正借用纹理登记丢失的恢复。
-替身隔离测试 223 项通过，另有 5 项已知合成 XFAIL；**不是完整 Iris 1.12 移植或 GPU 验收**。WorldShader 桥、混合材质
-phase 和热成像仍未解决，开镜/开火可能仍崩溃或裁切失效，详见[跟进记录](docs/records/SISTER_IRIS_112_FOLLOWUP_20261203.md)。
+后端/上下文门禁，并提前处理 scope target 重建和纹理登记。新增 Iris 1.12 WorldShader
+掩码桥、按实际 pass 选择自有 HAND phase 的候选，以及已知材质的提前登记与失败退避；
+注入前检查目标字节码形状。隔离测试 **270 项通过，另有 5 项已知合成 XFAIL**。
+**这不是 NeoForge/Iris 实机或 GPU 验收**：开镜、开火、粒子和重载仍可能崩溃或裁切失效；
+热成像问题未修复。范围和限制见[跟进记录](docs/records/SISTER_IRIS_112_FOLLOWUP_20261203.md)。
 
 以 NeoForge 26.3 R1-hotfix3 源码为基础，同步 Refabricated 26.3 `820a1065` 的
 1.2.0 游戏功能与默认枪包；保留 NeoForge 注册、事件、配置、渲染和网络入口。
@@ -111,10 +113,10 @@ phase 和热成像仍未解决，开镜/开火可能仍崩溃或裁切失效，�
 - **着色器方言**：shaderc + SPIR-V —— `#moj_import` → `#include`、varying 显式
   `layout(location = N)`、`#extension GL_ARB_separate_shader_objects`；
   掩码 UV 分母改 `textureSize(ScopeMaskSampler, 0)`（与 Iris 注入片段同款）。
-- **管线编译按需 + 异步**：新增 `ScopePipelinePrewarm`（客户端 tick 预热全部
-  自定义管线 + Iris `ImmediateState.bypass` 反射旁路），防光影下首次开镜
-  `getCompiledPipelineNullable` 返回 null 撞 Iris NPE（姊妹仓 2026-09-20 实机
-  崩溃日志；本仓未实测）。
+- **管线编译按需 + 异步**：新增 `ScopePipelinePrewarm`（客户端 tick 触及
+  自定义管线的 vanilla 编译缓存，配 Iris `ImmediateState.bypass` 反射旁路）。
+  动机是姊妹仓 2026-09-20 的首次开镜崩溃日志；固定 Iris 1.12 源码已有 null 检查，
+  不能以旧日志证明该版本同样空指针，也不能把 vanilla 缓存命中视为 Iris/GPU 预热成功。
 - **掩码颜色被雾污染**（姊妹仓 26.3 实机发现，vanilla 也受影响）：掩码 pass 显式
   绑 `FogMode.NONE` 空雾 UBO（`bindEmptyFog`，经新 `GameRendererProjectionAccessor`
   取 `fogRenderer`）。本仓未实测。

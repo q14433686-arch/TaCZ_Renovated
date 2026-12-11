@@ -1,6 +1,6 @@
 # TaCZ: Renovated 26.3 / 26.2 兼容矩阵
 
-当前候选：`1.2.0+neoforge.26.3.R1`（未发布；代码提交 `47e96ec` 已通过 CI，实机验收未完成）。
+当前候选：`1.2.0+neoforge.26.3.R1`（未发布；此前代码提交 `f36b875` 已通过 CI，不包含其后增量；实机验收未完成）。
 下方既有逐 Mod 表格仍是 **26.2 线历史快照**，不表示 26.3 可安装性或兼容性通过。
 TML / PIP 专项说明见根 README §2 与 [`docs/MESH_LOADER.md`](docs/MESH_LOADER.md)。
 
@@ -14,11 +14,12 @@ TML / PIP 专项说明见根 README §2 与 [`docs/MESH_LOADER.md`](docs/MESH_LO
 
 ## 26.3 当前候选增量
 
-- **Iris 1.12 / Vulkan：仅部分候选防护，未验收**。已适配新旧 hand singleton、
-  仅在设备报告 OpenGL 且线程有 LWJGL capabilities 时允许 thermal 裸 GL，并提前处理 scope mask target resize；capabilities 不能证明 native 上下文正确。
-  新 WorldShader 裁剪桥与共享混合材质的正确 phase 尚未实现；开镜、开火或粒子仍可能
-  触发 attachment 崩溃或裁切失效。实际 NeoForge + Iris 启动、GPU、首帧和资源生命周期均未验证。
-  详见[增量记录](docs/records/SISTER_IRIS_112_FOLLOWUP_20261203.md)。
+- **Iris 1.12 / Vulkan：兼容候选，未验收**。已适配新旧 hand singleton、限制 thermal
+  裸 GL 的后端/上下文、提前处理 scope target resize，并接入 WorldShader 掩码桥与自有
+  HAND 映射的实际 pass 选择候选；部分材质提前登记并有限退避重试。注入点不匹配时
+  跳过新钩子；源码、替身或模拟 mixin 测试都不能证明发行 ABI 或 GPU 行为。
+  开镜、开火或粒子仍可能触发 attachment 崩溃或裁切失效；NeoForge + Iris 启动、首帧、
+  OIT、重载及资源生命周期均未验证。详见[增量记录](docs/records/SISTER_IRIS_112_FOLLOWUP_20261203.md)。
 
 - **Iris 热成像已知问题（未修复）**：用户报告使用 Iris 1.11.7 与 Complementary Reimagined r5.9.3 时，史莱姆正面发暗；经典和 PIP 均受影响。本轮未验证的候选已撤回，原实现的遮挡安全也未完成游戏内验证；详见[调查记录](docs/investigations/THERMAL_IRIS_SLIME_20261203.md)。
 
