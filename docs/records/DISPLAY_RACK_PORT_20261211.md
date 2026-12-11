@@ -105,8 +105,22 @@
 
 - 门禁（本地，全绿）：`test_sync_guards.py`、`test_default_pack_refit_resources.py`、
   `verify_sister_recipe_sync.py`、`check_release_consistency.sh`。
-- CI：consistency 通过；compile-check / build 结果见分支 ci-log 提交
-  （最终修复提交 `24e0037`：BlockTintSources、LeftClickBlock 无 cancellationResult、`mainCamera().position()`）。
+- CI（最终绿提交 `d2a7aad`）：**consistency / compile-check / build 三工作流全部
+  success**；`build` 内 30 个 JUnit 全过（含本批与弹药箱批次的 13 个新契约测试）。
+  迭代中修复的 CI 面（均有 26.2 API 证据）：
+  1. `RegisterColorHandlersEvent.Block` 不存在 → `BlockTintSources` + 原版
+     `BlockTintSource`（`color`/`colorInWorld`，`net.minecraft.client.renderer.block
+     .BlockAndTintGetter`）；
+  2. `LeftClickBlock` 无 `setCancellationResult`（仅 EntityInteract/RightClickBlock/
+     RightClickItem 有）→ 只 `setCanceled(true)`（PreventGunClick 同款阻断）；
+  3. `gameRenderer.getMainCamera()` → `mainCamera().position()`
+     （WorldEmitterManager/MuzzleParticleDispatcher 先例）；
+  4. `compileSisterClientPayloadTest` 受限源集补桩（AmmoStorageMenu、
+     ServerMessageAmmoStorageContents、LocalPlayer.containerMenu）；
+  5. 测试修正：`getUsedStacks()` 语义为堆数（128 轮 = 2 堆）、满仓比较器信号 15、
+     EMPTY 组件引导下 `getMaxStackSize()` 回落为 1（补 `MAX_STACK_SIZE` 栈）、
+     ItemStack 流编码需要 `RegistryAccess.fromRegistryOfRegistries
+     (BuiltInRegistries.REGISTRY)`。
 - 未复跑 `tests/isolated`（其契约面不覆盖本批新文件）。
 
 ## 4. 未测清单（诚实记录）
