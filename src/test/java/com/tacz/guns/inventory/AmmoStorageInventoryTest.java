@@ -54,7 +54,13 @@ class AmmoStorageInventoryTest {
     }
 
     private static ItemStack gold() {
-        return new ItemStack(Items.GOLD_INGOT);
+        ItemStack stack = new ItemStack(Items.GOLD_INGOT);
+        // The headless bootstrap binds EMPTY default components; without MAX_STACK_SIZE the
+        // vanilla getMaxStackSize() falls back to 1 (NeoForge IItemExtension
+        // getOrDefault(MAX_STACK_SIZE, 1)), which would collapse moveToInventory's per-slot
+        // limit. Real in-game stacks carry the component (64) by default.
+        stack.set(net.minecraft.core.component.DataComponents.MAX_STACK_SIZE, 64);
+        return stack;
     }
 
     private static ItemStack goldWithCount(int count) {
@@ -77,11 +83,11 @@ class AmmoStorageInventoryTest {
         AtomicInteger changes = new AtomicInteger();
         AmmoStorageInventory inv = inventory(2, changes);
         assertEquals(128, inv.insert(goldWithCount(300), false), "2 stacks of 64 is the whole budget");
-        assertEquals(128, inv.getUsedStacks());
+        assertEquals(2, inv.getUsedStacks(), "128 rounds occupy 2 stacks at 64 per stack");
         assertEquals(0, inv.insert(goldWithCount(1), false), "capacity is exhausted");
         assertEquals(1, changes.get(), "one bulk insert that stored anything notifies exactly once");
         assertEquals(1, inv.getUsedTypes());
-        assertEquals(14, inv.getComparatorSignal(), "full handler reports a strong comparator signal");
+        assertEquals(15, inv.getComparatorSignal(), "full handler reports the vanilla strong signal (15)");
     }
 
     @Test
@@ -126,7 +132,7 @@ class AmmoStorageInventoryTest {
         assertEquals(100, moved);
         assertEquals(64, target.getItem(8).getCount(), "vanilla stack limit applies per slot");
         assertEquals(36, target.getItem(7).getCount(), "the remainder lands in the next free slot");
-        assertEquals(100, inv.getUsedStacks(), "only the moved amount left the storage");
+        assertEquals(2, inv.getUsedStacks(), "100 rounds moved out leave 2 stacks (200 - 100 = 100 rounds)");
     }
 
     // ------------------------------------------------------------------
@@ -279,7 +285,10 @@ class AmmoStorageInventoryTest {
     void contentsPayloadRoundTripsEntries() {
         var entry = new AmmoStorageEntry(5, gold(), 1234L, 56L);
         var message = new ServerMessageAmmoStorageContents(11, 216, 20, List.of(entry));
-        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
+        // ItemStack codecs resolve the item registry through the buf's RegistryAccess;
+        // EMPTY throws "Missing registry: minecraft:item" on encode.
+        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(),
+                RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
         try {
             ServerMessageAmmoStorageContents.STREAM_CODEC.encode(buffer, message);
             var decoded = ServerMessageAmmoStorageContents.STREAM_CODEC.decode(buffer);
