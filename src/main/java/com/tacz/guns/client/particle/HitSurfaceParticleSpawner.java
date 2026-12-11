@@ -8,6 +8,7 @@ import com.tacz.guns.init.ModParticles;
 import net.minecraft.client.particle.SingleQuadParticle;
 import com.tacz.guns.client.resource.pojo.display.ammo.HitSurfaceParticle;
 import com.tacz.guns.config.client.RenderConfig;
+import com.tacz.guns.mixin.client.SingleQuadParticleAccessor;
 import com.tacz.guns.util.ColorHex;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -186,12 +187,10 @@ public final class HitSurfaceParticleSpawner {
         String color = particle.getColor();
         if (result instanceof SingleQuadParticle quad) {
             Float alpha = particle.getAlpha();
-            if (alpha != null) quad.alpha = alpha;
+            if (alpha != null) ((SingleQuadParticleAccessor) quad).tacz$setAlpha(alpha);
             if (StringUtils.isNotBlank(color)) {
                 float[] rgb = ColorHex.colorTextToRbgFloatArray(color);
-                quad.rCol = rgb[0];
-                quad.gCol = rgb[1];
-                quad.bCol = rgb[2];
+                quad.setColor(rgb[0], rgb[1], rgb[2]);
             }
         }
         Float scale = particle.getScale();

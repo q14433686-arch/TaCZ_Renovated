@@ -32,6 +32,7 @@
     "client.ScreenAccessor",
     "client.ScreenExtractMixin",
     "client.SimpleFeatureRenderPhaseMixin",
+    "client.SingleQuadParticleAccessor",
     "client.SkyRendererMixin",
     "client.SoundManagerPreparationsMixin",
     "client.StairBlockAccessor",
