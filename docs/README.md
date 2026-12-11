@@ -104,6 +104,7 @@ Fabric 分支，加载器表面不同不代表游戏语义不同 —— 回单�
 | `compile-check.yml` | 编译验证闭环；日志经 Contents API 写回 `build-reports/compile-java.log` | 改动待上线（跳过纯文档提交） |
 | `changelog.yml` | **收尾用**：按提交前缀生成 CHANGELOG 条目草稿（见下） | **待上线**（`.github/workflows/` 下还没有） |
 | `client-smoke.yml` | **实机手段（boot smoke）**：26.3 线 headless 客户端验证思路的本线落地稿——客户端在 Xvfb + 软件 GL 下启动、mod 加载、setup 完成、渲染若干帧，`PORT_SMOKE_CLIENT: complete` 标记判 PASS | **待上线**；详见下方 `CLIENT_SMOKE_CI_20261211.md` |
+| `build.yml` | **构建稳定性**：Full build 步骤加 `--init-script scripts/ci-central.init.gradle`，避免 Maven Central 429 中断构建 | **待上线**；详见 `docs/ci/build.yml` |
 
 ## 收尾流程（每版必做）
 
