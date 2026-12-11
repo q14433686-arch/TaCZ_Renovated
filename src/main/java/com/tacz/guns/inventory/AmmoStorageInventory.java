@@ -27,7 +27,7 @@ import java.util.function.ToIntFunction;
  * providing rollback for in-transaction mutations, mirroring NeoForge's own
  * {@code ItemStackResourceHandler} pattern. Bulk menu/block APIs stay verbatim.
  */
-public class AmmoStorageInventory extends SnapshotJournal<Entry[]> implements ResourceHandler<ItemResource> {
+public class AmmoStorageInventory extends SnapshotJournal<AmmoStorageInventory.Entry[]> implements ResourceHandler<ItemResource> {
     private final Entry[] entries;
     private final IntSupplier capacityStacks;
     private final Predicate<ItemStack> validator;
@@ -391,7 +391,7 @@ public class AmmoStorageInventory extends SnapshotJournal<Entry[]> implements Re
     public record Content(ItemStack sample, long count) {
     }
 
-    private static final class Entry {
+    static final class Entry {
         private final ItemStack sample;
         private long count;
 

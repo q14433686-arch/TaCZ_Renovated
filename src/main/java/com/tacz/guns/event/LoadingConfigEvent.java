@@ -49,6 +49,7 @@ public class LoadingConfigEvent {
         if (CONFIG_NAME.equals(fileName)) {
             HeadShotAABBConfigRead.init();
             InteractKeyConfigRead.init();
+            com.tacz.guns.config.util.GunPegboardItemConfigRead.init();
         }
     }
 }

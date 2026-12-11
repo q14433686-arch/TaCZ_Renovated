@@ -29,9 +29,16 @@ public class SyncConfig {
     public static ModConfigSpec.ConfigValue<List<List<String>>> CLIENT_GUN_PACK_DOWNLOAD_URLS;
     // 禁用趴下战术动作
     public static ModConfigSpec.BooleanValue ENABLE_CRAWL;
+    // 挂板可摆放物品黑白名单（服务端权威，客户端仅展示）
+    public static ModConfigSpec.ConfigValue<List<String>> GUN_PEGBOARD_WHITELIST_ITEMS;
+    public static ModConfigSpec.ConfigValue<List<String>> GUN_PEGBOARD_BLACKLIST_ITEMS;
 
     public static void init(ModConfigSpec.Builder builder) {
         interactKey(builder);
+        builder.push("gun_pegboard");
+        GUN_PEGBOARD_WHITELIST_ITEMS = builder.comment("Extra item ids allowed on the gun pegboard, in addition to TACZ guns, attachments, ammo, and ammo boxes").define("GunPegboardWhitelistItems", Lists.newArrayList());
+        GUN_PEGBOARD_BLACKLIST_ITEMS = builder.comment("Item ids denied on the gun pegboard. This list takes priority over the default allowed TACZ item types and whitelist").define("GunPegboardBlacklistItems", Lists.newArrayList());
+        builder.pop();
         baseMultiplier(builder);
         misc(builder);
     }
