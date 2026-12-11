@@ -1,4 +1,4 @@
-commit: 1abc058909b369311cef78cafa9c744f14c5963b
+commit: a6e799cbc4890cb9558dd67297c3f74d7f8b2cd4
 Downloading https://services.gradle.org/distributions/gradle-9.2.1-bin.zip
 ............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%.............100%
 
@@ -22,110 +22,46 @@ Creating Minecraft artifacts without recompilation.
 Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.18s
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.31s
 [1m*** Started working on [4mdownloadJson[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
   ↓ https://piston-meta.mojang.com/v1/packages/b8e468c898065999058a254550f4bfd8266ffa89/26.2.json
- [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.06s
-[1m*** Started working on [4mdownloadClient[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.11s
 [1m*** Started working on [4mdownloadServer[0m[0m
+[1m*** Started working on [4mdownloadClient[0m[0m
   ↓ https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar
   ↓ https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.45s
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.66s
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.98s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.20s
 [1m*** Started working on [4mpreProcessJar[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.16:fatjar
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 1.98s
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 2.99s
 [1m*** Started working on [4mbinaryPatch[0m[0m
   [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 2.56s
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.95s
 [1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
- [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 1.89s
+ [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.88s
 [1m*** Started working on [4mapplyDevTransforms[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.05s
-Total runtime: 9.85s
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 3.22s
+Total runtime: 15.43s
 
 
 > Task :compileJava
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/AmmoStorageBlockEntity.java:23: error: cannot find symbol
-import net.neoforged.neoforge.transfer.resource.ItemResource;
-                                               ^
-  symbol:   class ItemResource
-  location: package net.neoforged.neoforge.transfer.resource
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/AmmoStorageBlockEntity.java:24: error: cannot find symbol
-import net.neoforged.neoforge.transfer.resource.ResourceHandler;
-                                               ^
-  symbol:   class ResourceHandler
-  location: package net.neoforged.neoforge.transfer.resource
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/AmmoStorageInventory.java:10: error: cannot find symbol
-import net.neoforged.neoforge.transfer.resource.ItemResource;
-                                               ^
-  symbol:   class ItemResource
-  location: package net.neoforged.neoforge.transfer.resource
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/AmmoStorageInventory.java:30: error: cannot find symbol
 public class AmmoStorageInventory extends SnapshotJournal<Entry[]> implements ResourceHandler<ItemResource> {
                                                           ^
   symbol: class Entry
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/AmmoStorageInventory.java:30: error: cannot find symbol
-public class AmmoStorageInventory extends SnapshotJournal<Entry[]> implements ResourceHandler<ItemResource> {
-                                                                                              ^
-  symbol: class ItemResource
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/AmmoStorageBlockEntity.java:121: error: cannot find symbol
-    public ResourceHandler<ItemResource> getItemStorage(@Nullable Direction side) {
-           ^
-  symbol:   class ResourceHandler
-  location: class AmmoStorageBlockEntity
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/AmmoStorageBlockEntity.java:121: error: cannot find symbol
-    public ResourceHandler<ItemResource> getItemStorage(@Nullable Direction side) {
-                           ^
-  symbol:   class ItemResource
-  location: class AmmoStorageBlockEntity
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/AmmoStorageInventory.java:243: error: cannot find symbol
-    public ItemResource getResource(int index) {
-           ^
-  symbol:   class ItemResource
-  location: class AmmoStorageInventory
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/AmmoStorageInventory.java:257: error: cannot find symbol
-    public long getCapacityAsLong(int index, ItemResource resource) {
-                                             ^
-  symbol:   class ItemResource
-  location: class AmmoStorageInventory
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/AmmoStorageInventory.java:274: error: cannot find symbol
-    public boolean isValid(int index, ItemResource resource) {
-                                      ^
-  symbol:   class ItemResource
-  location: class AmmoStorageInventory
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/AmmoStorageInventory.java:291: error: cannot find symbol
-    public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
-                                 ^
-  symbol:   class ItemResource
-  location: class AmmoStorageInventory
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/AmmoStorageInventory.java:313: error: cannot find symbol
-    public int extract(int index, ItemResource resource, int amount, TransactionContext transaction) {
-                                  ^
-  symbol:   class ItemResource
-  location: class AmmoStorageInventory
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/AmmoStorageInventory.java:246: error: cannot find symbol
-        return entry == null ? ItemResource.EMPTY : ItemResource.of(entry.sample);
-                               ^
-  symbol:   variable ItemResource
-  location: class AmmoStorageInventory
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/AmmoStorageInventory.java:246: error: cannot find symbol
-        return entry == null ? ItemResource.EMPTY : ItemResource.of(entry.sample);
-                                                    ^
-  symbol:   variable ItemResource
-  location: class AmmoStorageInventory
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
-14 errors
+1 error
 
 > Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796999319157.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796999716023.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/problems/problems-report.html
 
@@ -135,78 +71,14 @@ FAILURE: Build failed with an exception.
 Execution failed for task ':compileJava'.
 > Compilation failed; see the compiler output below.
   Note: Recompile with -Xlint:deprecation for details.
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/AmmoStorageBlockEntity.java:23: error: cannot find symbol
-  import net.neoforged.neoforge.transfer.resource.ItemResource;
-                                                 ^
-    symbol:   class ItemResource
-    location: package net.neoforged.neoforge.transfer.resource
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/AmmoStorageBlockEntity.java:24: error: cannot find symbol
-  import net.neoforged.neoforge.transfer.resource.ResourceHandler;
-                                                 ^
-    symbol:   class ResourceHandler
-    location: package net.neoforged.neoforge.transfer.resource
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/AmmoStorageInventory.java:10: error: cannot find symbol
-  import net.neoforged.neoforge.transfer.resource.ItemResource;
-                                                 ^
-    symbol:   class ItemResource
-    location: package net.neoforged.neoforge.transfer.resource
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/AmmoStorageBlockEntity.java:121: error: cannot find symbol
-      public ResourceHandler<ItemResource> getItemStorage(@Nullable Direction side) {
-             ^
-    symbol:   class ResourceHandler
-    location: class AmmoStorageBlockEntity
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/AmmoStorageBlockEntity.java:121: error: cannot find symbol
-      public ResourceHandler<ItemResource> getItemStorage(@Nullable Direction side) {
-                             ^
-    symbol:   class ItemResource
-    location: class AmmoStorageBlockEntity
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/AmmoStorageInventory.java:243: error: cannot find symbol
-      public ItemResource getResource(int index) {
-             ^
-    symbol:   class ItemResource
-    location: class AmmoStorageInventory
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/AmmoStorageInventory.java:257: error: cannot find symbol
-      public long getCapacityAsLong(int index, ItemResource resource) {
-                                               ^
-    symbol:   class ItemResource
-    location: class AmmoStorageInventory
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/AmmoStorageInventory.java:274: error: cannot find symbol
-      public boolean isValid(int index, ItemResource resource) {
-                                        ^
-    symbol:   class ItemResource
-    location: class AmmoStorageInventory
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/AmmoStorageInventory.java:291: error: cannot find symbol
-      public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
-                                   ^
-    symbol:   class ItemResource
-    location: class AmmoStorageInventory
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/AmmoStorageInventory.java:313: error: cannot find symbol
-      public int extract(int index, ItemResource resource, int amount, TransactionContext transaction) {
-                                    ^
-    symbol:   class ItemResource
-    location: class AmmoStorageInventory
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/AmmoStorageInventory.java:246: error: cannot find symbol
-          return entry == null ? ItemResource.EMPTY : ItemResource.of(entry.sample);
-                                 ^
-    symbol:   variable ItemResource
-    location: class AmmoStorageInventory
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/AmmoStorageInventory.java:246: error: cannot find symbol
-          return entry == null ? ItemResource.EMPTY : ItemResource.of(entry.sample);
-                                                      ^
-    symbol:   variable ItemResource
-    location: class AmmoStorageInventory
   Note: Recompile with -Xlint:unchecked for details.
   Note: Some input files use or override a deprecated API.
   /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/AmmoStorageInventory.java:30: error: cannot find symbol
   public class AmmoStorageInventory extends SnapshotJournal<Entry[]> implements ResourceHandler<ItemResource> {
                                                             ^
     symbol: class Entry
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/AmmoStorageInventory.java:30: error: cannot find symbol
-  public class AmmoStorageInventory extends SnapshotJournal<Entry[]> implements ResourceHandler<ItemResource> {
-                                                                                                ^
-    symbol: class ItemResource
   Note: Some input files use unchecked or unsafe operations.
-  14 errors
+  1 error
 
 * Try:
 > Check your code and dependencies to fix the compilation error(s)
@@ -249,78 +121,14 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compile
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
 Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
 Note: Recompile with -Xlint:deprecation for details.
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/AmmoStorageBlockEntity.java:23: error: cannot find symbol
-import net.neoforged.neoforge.transfer.resource.ItemResource;
-                                               ^
-  symbol:   class ItemResource
-  location: package net.neoforged.neoforge.transfer.resource
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/AmmoStorageBlockEntity.java:24: error: cannot find symbol
-import net.neoforged.neoforge.transfer.resource.ResourceHandler;
-                                               ^
-  symbol:   class ResourceHandler
-  location: package net.neoforged.neoforge.transfer.resource
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/AmmoStorageInventory.java:10: error: cannot find symbol
-import net.neoforged.neoforge.transfer.resource.ItemResource;
-                                               ^
-  symbol:   class ItemResource
-  location: package net.neoforged.neoforge.transfer.resource
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/AmmoStorageBlockEntity.java:121: error: cannot find symbol
-    public ResourceHandler<ItemResource> getItemStorage(@Nullable Direction side) {
-           ^
-  symbol:   class ResourceHandler
-  location: class AmmoStorageBlockEntity
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/AmmoStorageBlockEntity.java:121: error: cannot find symbol
-    public ResourceHandler<ItemResource> getItemStorage(@Nullable Direction side) {
-                           ^
-  symbol:   class ItemResource
-  location: class AmmoStorageBlockEntity
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/AmmoStorageInventory.java:243: error: cannot find symbol
-    public ItemResource getResource(int index) {
-           ^
-  symbol:   class ItemResource
-  location: class AmmoStorageInventory
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/AmmoStorageInventory.java:257: error: cannot find symbol
-    public long getCapacityAsLong(int index, ItemResource resource) {
-                                             ^
-  symbol:   class ItemResource
-  location: class AmmoStorageInventory
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/AmmoStorageInventory.java:274: error: cannot find symbol
-    public boolean isValid(int index, ItemResource resource) {
-                                      ^
-  symbol:   class ItemResource
-  location: class AmmoStorageInventory
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/AmmoStorageInventory.java:291: error: cannot find symbol
-    public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
-                                 ^
-  symbol:   class ItemResource
-  location: class AmmoStorageInventory
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/AmmoStorageInventory.java:313: error: cannot find symbol
-    public int extract(int index, ItemResource resource, int amount, TransactionContext transaction) {
-                                  ^
-  symbol:   class ItemResource
-  location: class AmmoStorageInventory
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/AmmoStorageInventory.java:246: error: cannot find symbol
-        return entry == null ? ItemResource.EMPTY : ItemResource.of(entry.sample);
-                               ^
-  symbol:   variable ItemResource
-  location: class AmmoStorageInventory
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/AmmoStorageInventory.java:246: error: cannot find symbol
-        return entry == null ? ItemResource.EMPTY : ItemResource.of(entry.sample);
-                                                    ^
-  symbol:   variable ItemResource
-  location: class AmmoStorageInventory
 Note: Recompile with -Xlint:unchecked for details.
 Note: Some input files use or override a deprecated API.
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/AmmoStorageInventory.java:30: error: cannot find symbol
 public class AmmoStorageInventory extends SnapshotJournal<Entry[]> implements ResourceHandler<ItemResource> {
                                                           ^
   symbol: class Entry
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/AmmoStorageInventory.java:30: error: cannot find symbol
-public class AmmoStorageInventory extends SnapshotJournal<Entry[]> implements ResourceHandler<ItemResource> {
-                                                                                              ^
-  symbol: class ItemResource
 Note: Some input files use unchecked or unsafe operations.
-14 errors
+1 error
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:89)
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:50)
 	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
@@ -455,7 +263,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 1m
+BUILD FAILED in 1m 12s
 2 actionable tasks: 2 executed
 Configuration cache entry stored.
 
