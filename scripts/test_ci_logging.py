@@ -39,6 +39,31 @@ class LoggedCommandTests(unittest.TestCase):
         result = subprocess.run(["bash", str(RUNNER)], capture_output=True)
         self.assertEqual(2, result.returncode)
 
+    def test_github_failure_annotation_escapes_output_and_preserves_status(self):
+        with tempfile.TemporaryDirectory() as directory:
+            log = Path(directory) / "test.log"
+            env = {**os.environ, "BUILD_COMMIT": "test-commit", "GITHUB_ACTIONS": "true"}
+            result = subprocess.run(
+                ["bash", str(RUNNER), str(log), "bash", "-c",
+                 "printf 'first 20%%\\n::warning::not-a-command\\n'; exit 7"],
+                env=env, text=True, capture_output=True,
+            )
+            self.assertEqual(7, result.returncode)
+            self.assertIn("first 20%\n::warning::not-a-command\n", log.read_text())
+            self.assertIn("::error title=Command failed (exit 7) - log tail::", result.stderr)
+            self.assertIn("first 20%25%0A::warning::not-a-command", result.stderr)
+            self.assertEqual(1, len(result.stderr.splitlines()))
+
+    def test_github_success_does_not_emit_an_error_annotation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            env = {**os.environ, "GITHUB_ACTIONS": "true"}
+            result = subprocess.run(
+                ["bash", str(RUNNER), str(Path(directory) / "ok.log"), "printf", "fine\\n"],
+                env=env, text=True, capture_output=True,
+            )
+            self.assertEqual(0, result.returncode)
+            self.assertNotIn("::error", result.stderr)
+
 
 class WorkflowLogPolicyTests(unittest.TestCase):
     def test_report_commit_opt_out_does_not_disable_ci_triggers(self):
