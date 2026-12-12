@@ -1,4 +1,4 @@
-commit: ad4fe6ef965e313ee0a00d79eeac2d8d553259be
+commit: 5717c0b9ede55ce119a691a78c2c636c8892533f
 Downloading https://services.gradle.org/distributions/gradle-9.2.1-bin.zip
 ............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%.............100%
 
@@ -28,15 +28,15 @@ Creating Minecraft artifacts without recompilation.
 Loaded 135 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.59s
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.40s
 [1m*** Started working on [4mdownloadJson[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
   ↓ https://piston-meta.mojang.com/v1/packages/a49f7d618fe9028d0a983d6dc24c8194b0e5dfb7/26.3.json
- [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.19s
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.13s
 [1m*** Started working on [4mdownloadClient[0m[0m
 [1m*** Started working on [4mdownloadServer[0m[0m
-  ↓ https://piston-data.mojang.com/v1/objects/e877b6a07acd633fb3bb475002175cec036e7b87/client.jar
   ↓ https://piston-data.mojang.com/v1/objects/33680f5f2ac32864d6d7cf5e56a705fdb3e05f4c/server.jar
+  ↓ https://piston-data.mojang.com/v1/objects/e877b6a07acd633fb3bb475002175cec036e7b87/client.jar
 
 > Task :processResources
 
@@ -94,32 +94,30 @@ Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
 4700/5149 downloads
 4800/5149 downloads
 4900/5149 downloads
-
-> Task :createMinecraftArtifacts
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.58s
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.81s
-[1m*** Started working on [4mpreProcessJar[0m[0m
- ↳ Running external tool net.neoforged.installertools:installertools:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 4.49s
-[1m*** Started working on [4mbinaryPatch[0m[0m
-  [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
-  ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
- ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 4.34s
-[1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
- [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 3.35s
-[1m*** Started working on [4mapplyDevTransforms[0m[0m
- ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 3.76s
-Total runtime: 19.91s
-
-
-> Task :downloadAssets
 5000/5149 downloads
 5100/5149 downloads
 Downloaded 5149 files with a total size of 465 MiB
 
 > Task :prepareNeoForgeTestFiles
+
+> Task :createMinecraftArtifacts
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.88s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.95s
+[1m*** Started working on [4mpreProcessJar[0m[0m
+ ↳ Running external tool net.neoforged.installertools:installertools:4.0.17:fatjar
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 3.33s
+[1m*** Started working on [4mbinaryPatch[0m[0m
+  [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
+  ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
+ ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.83s
+[1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
+ [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.49s
+[1m*** Started working on [4mapplyDevTransforms[0m[0m
+ ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.89s
+Total runtime: 15.10s
+
 
 > Task :compileJava
 Note: Some input files use or override a deprecated API.
@@ -135,7 +133,7 @@ Note: Recompile with -Xlint:unchecked for details.
 > Task :test
 > Task :check
 > Task :build
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle_build-1797047818725.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle_build-1797091172116.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/problems/problems-report.html
 
@@ -145,7 +143,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 2m 9s
+BUILD SUCCESSFUL in 1m 38s
 12 actionable tasks: 12 executed
 Configuration cache entry stored.
 
@@ -165,6 +163,8 @@ com.tacz.guns.client.particle.ParticleMolangRuntimeTest: tests=3, failures=0, er
 com.tacz.guns.client.particle.bedrock.particle.render.BillboardAxesTest: tests=1, failures=0, errors=0, skipped=0
 com.tacz.guns.client.render.light.SpillFieldTest: tests=2, failures=0, errors=0, skipped=0
 com.tacz.guns.client.render.scope.ScopeHullFilterTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.render.scope.ScopeThermalConfigTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.client.render.scope.ScopeThermalPipelineTest: tests=2, failures=0, errors=0, skipped=0
 com.tacz.guns.client.renderer.PlayerFeedbackTest: tests=2, failures=0, errors=0, skipped=0
 com.tacz.guns.client.renderer.crosshair.GunSpreadTest: tests=2, failures=0, errors=0, skipped=0
 com.tacz.guns.client.renderer.item.FirstPersonRenderMathTest: tests=2, failures=0, errors=0, skipped=0
@@ -176,15 +176,19 @@ com.tacz.guns.client.resource.RangefinderTest: tests=4, failures=0, errors=0, sk
 com.tacz.guns.client.resource.ScopeLensConfigTest: tests=3, failures=0, errors=0, skipped=0
 com.tacz.guns.client.resource.SoundDataTest: tests=1, failures=0, errors=0, skipped=0
 com.tacz.guns.config.util.InteractKeyBoatTagTest: tests=3, failures=0, errors=0, skipped=0
+com.tacz.guns.entity.sync.core.DataHolderCapabilityProviderTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.entity.sync.core.DataHolderPersistenceTest: tests=6, failures=0, errors=0, skipped=0
 com.tacz.guns.event.EntityTeleportTargetTest: tests=1, failures=0, errors=0, skipped=0
 com.tacz.guns.event.GunSoundAngerTest: tests=1, failures=0, errors=0, skipped=0
 com.tacz.guns.init.BulletResistanceAliasTest: tests=2, failures=0, errors=0, skipped=0
 com.tacz.guns.item.MagazineCapacityTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.loot.GunPackLootModifierTest: tests=2, failures=0, errors=0, skipped=0
 com.tacz.guns.network.message.GunPackSyncTest: tests=6, failures=0, errors=0, skipped=0
 com.tacz.guns.resource.GunPackInvalidPathTest: tests=8, failures=0, errors=0, skipped=0
 com.tacz.guns.resource.GunPackOverlayTest: tests=7, failures=0, errors=0, skipped=0
 com.tacz.guns.resource.GunPackVersionsTest: tests=3, failures=0, errors=0, skipped=0
 com.tacz.guns.resource.WorkbenchFilterTest: tests=5, failures=0, errors=0, skipped=0
+com.tacz.guns.resource.convert.UniversalPackConverterConditionsTest: tests=8, failures=0, errors=0, skipped=0
 com.tacz.guns.resource.manager.AttachmentScriptManagerTest: tests=8, failures=0, errors=0, skipped=0
 com.tacz.guns.resource.manager.TableRecipeConditionsTest: tests=6, failures=0, errors=0, skipped=0
 com.tacz.guns.resource.manager.TableRecipeReloadIntegrationTest: tests=1, failures=0, errors=0, skipped=0
@@ -195,16 +199,16 @@ com.tacz.guns.util.ExportFingerprintTest: tests=1, failures=0, errors=0, skipped
 com.tacz.guns.util.GunAttachmentChangeTest: tests=8, failures=0, errors=0, skipped=0
 com.tacz.guns.util.RenderDistanceTest: tests=1, failures=0, errors=0, skipped=0
 com.tacz.guns.util.time.GunTimeTest: tests=1, failures=0, errors=0, skipped=0
-TOTAL tests=129, failures=0, errors=0, skipped=0
+TOTAL tests=149, failures=0, errors=0, skipped=0
 mod metadata: tacz 1.2.0+neoforge.26.3.R1; Minecraft and NeoForge ranges verified
-mixin configs: 8; compiled mixin entries: 65; AT, atlas and reserved package verified
+mixin configs: 8; compiled mixin entries: 65; AT, atlas, loot modifier, thermal shaders/classes, optional controller bridge and reserved package verified
 default gunpack: 4176 files match checkout byte-for-byte
 license texts/notices: 5 match checkout (legal review still required)
   Jar-in-Jar: com.maydaymemory:mae {'range': '[1.1.4]', 'artifactVersion': '1.1.4'} -> META-INF/jarjar/mae-1.1.4.jar
   Jar-in-Jar: :org.apache.commons.math3 {'range': '[fd0c86e5c39e021e2db7d6237bd2e6a3]', 'artifactVersion': 'fd0c86e5c39e021e2db7d6237bd2e6a3'} -> META-INF/jarjar/commons-math3-3.6.1.jar
   Jar-in-Jar: :org.luaj.vm2 {'range': '[98560063297a53cbc96b80c57c1d18e1]', 'artifactVersion': '98560063297a53cbc96b80c57c1d18e1'} -> META-INF/jarjar/luaj-jse-3.0.1.jar
 Jar-in-Jar metadata, 3 MAE classes and local module manifests/sentinels verified; runtime ABI not tested
-jar SHA-256: 14787db8e537cb40e03a891c5224eedb20a0df3b0498742a109a44a1251e05ec  tacz-1.2.0+neoforge.26.3.R1.jar
+jar SHA-256: b7d7dfc897b42895e3701a3da18cb70d7c8d4dfade68505758136d2789553134  tacz-1.2.0+neoforge.26.3.R1.jar
 Archive audit passed; this is not a Minecraft launch, GPU, compatibility or license-compliance test.
 
 == full-build step outcome: success ==
