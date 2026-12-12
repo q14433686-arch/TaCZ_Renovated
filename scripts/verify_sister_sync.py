@@ -77,6 +77,20 @@ class SisterSyncWiring(unittest.TestCase):
         self.assertIn("living.getAttribute(ModAttributes.BULLET_RESISTANCE)",
                       code("src/main/java/com/tacz/guns/event/EntityDamageEvent.java"))
 
+    def test_workbench_conditions_use_neoforge_reload_context_and_selected_source(self):
+        assets = code("src/main/java/com/tacz/guns/resource/CommonAssetsManager.java")
+        self.assertIn("event.getConditionContext()", assets)
+        self.assertIn("registries.createSerializationContext", assets)
+        self.assertIn("ICondition.conditionsMatched(conditionOps, json)", assets)
+        self.assertIn(".orElse(false)", assets)
+        manager = code("src/main/java/com/tacz/guns/resource/manager/TableRecipeManager.java")
+        self.assertLess(manager.index("merged.putAll(current)"), manager.index("conditionsAllow(entry.getKey()"))
+        self.assertIn("current.containsKey(entry.getKey())", manager)
+        self.assertIn("ConditionalOps.DEFAULT_CONDITIONS_KEY", manager)
+        self.assertIn("ConditionalOps.CONDITIONAL_VALUE_KEY", manager)
+        self.assertIn("legacyConditionsMatch.test(element)", manager)
+        self.assertIn("dataMap.containsKey(id)", manager)
+
     def test_generated_molang_package_is_reserved_for_child_loader(self):
         compiler = code("src/main/java/com/tacz/guns/client/particle/bedrock/molang/runtime/MolangCompiler.java")
         generated = "com/tacz/guns/client/particle/bedrock/molang/generated"

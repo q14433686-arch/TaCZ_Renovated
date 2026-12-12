@@ -671,6 +671,7 @@ def main() -> int:
             "src/main/java/com/tacz/guns/client/model/listener/camera/CameraRotateListener.java",
             "src/main/java/com/tacz/guns/compat/iris/IrisScopePipelineCompat.java",
             "src/main/java/com/tacz/guns/init/ModAttributes.java",
+            "src/main/java/com/tacz/guns/resource/manager/TableRecipeManager.java",
             "src/main/java/com/tacz/guns/util/InputExtraCheck.java",
         )]
         mesh_sources += sorted((ISOLATED / "mesh-fixtures").rglob("*.java"))
@@ -743,7 +744,8 @@ def main() -> int:
         travel_fixture.write_text(travel_template, encoding="utf-8")
         mesh_sources += [mesh_fixture, shell_fixture, preview_fixture, recoil_fixture, minecart_fixture, names_fixture,
                          travel_fixture, ISOLATED / "fixtures/javax/annotation/Nullable.java",
-                         ISOLATED / "api-fixtures/javax/annotation/Nonnull.java", ISOLATED / "SuiteLauncher.java"]
+                         ISOLATED / "api-fixtures/javax/annotation/Nonnull.java",
+                         ISOLATED / "ysm-fixtures/org/jetbrains/annotations/NotNull.java", ISOLATED / "SuiteLauncher.java"]
         run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
                         "-cp", classpath, "-d", str(mesh_classes), *map(str, mesh_sources)], timeout=180,
             display=f"Java 25 compiler: {len(mesh_sources)} mesh production/extract/fixture/test sources")
