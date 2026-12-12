@@ -11,10 +11,10 @@
 转换条件，恢复可选 Controllable 源码桥；同步数据现改为实体 attachment，接入显式
 存档键及有限旧数据导入；为此前没有调用点的枪包战利品注入接入 NeoForge modifier。
 旧档迁移并非完整跨加载器转换，未知键可能丢失；详见
-[后续记录](records/SISTER_263_AUDIT_FOLLOWUP_20261203.md)。本地隔离默认 459 项通过，
-显式启用自编 Gson 的 converter 替身后 467 项通过，另有 5 个既有 XFAIL。
-`00795a2` 的 CI build/compile/consistency 成功，正式 JUnit 150/150、jar 内容核对通过；
-后续空值比较修补尚待该改动自己的 CI，真实战利品、存档/事件、多人和 GPU 仍需分别核验。
+[后续记录](records/SISTER_263_AUDIT_FOLLOWUP_20261203.md)。本地隔离默认 463 项通过，
+显式启用自编 Gson 的 converter 替身后 471 项通过，另有 5 个既有 XFAIL。
+`5079fdf` 的 CI build/compile/consistency 成功，正式 JUnit 151/151、jar 内容核对通过；
+后续握手异步处理尚待该改动自己的 CI，真实战利品、存档/事件、多人和 GPU 仍需核验。
 
 **2026-12-03 Iris 1.12 早期跟进**：已对照姊妹 `31ebae52`，接入 hand singleton、
 thermal 裸 GL 防护、scope target 生命周期、WorldShader 掩码桥和自有 HAND 管线的实际

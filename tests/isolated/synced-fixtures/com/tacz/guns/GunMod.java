@@ -8,5 +8,7 @@ public final class GunMod {
         public final List<String> warnings = new ArrayList<>();
         public void warn(String message, Object... args) { warnings.add(message); }
         public void info(Object marker, String message, Object... args) { }
+        public void debug(String message, Object... args) { }
+        public void error(String message, Object... args) { }
     }
 }

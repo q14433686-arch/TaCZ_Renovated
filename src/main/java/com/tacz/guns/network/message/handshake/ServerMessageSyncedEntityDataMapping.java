@@ -17,7 +17,6 @@ import org.apache.logging.log4j.MarkerManager;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
-import java.util.concurrent.CountDownLatch;
 
 public class ServerMessageSyncedEntityDataMapping extends LoginIndexHolder implements IMessage {
     public static final CustomPacketPayload.Type<ServerMessageSyncedEntityDataMapping> TYPE = new CustomPacketPayload.Type<>(
@@ -70,19 +69,21 @@ public class ServerMessageSyncedEntityDataMapping extends LoginIndexHolder imple
     @Override
     public void handle(IPayloadContext context) {
         GunMod.LOGGER.debug("Received synced key mappings from server");
-        CountDownLatch block = new CountDownLatch(1);
+        // The configuration handler runs on the network thread. Never wait for the
+        // main thread here: disconnect may itself need that network event loop.
         context.enqueueWork(() -> {
-            if (!SyncedEntityData.instance().updateMappings(this.keyMap)) {
-                context.connection().disconnect(Component.literal("Connection closed - [TacZ] Received unknown synced data keys."));
+            try {
+                if (!SyncedEntityData.instance().updateMappings(this.keyMap)) {
+                    context.connection().disconnect(Component.literal("Connection closed - [TacZ] Received unknown synced data keys."));
+                    return;
+                }
+                // The server can finish its configuration task only after mappings exist.
+                context.reply(Acknowledge.INSTANCE);
+            } catch (RuntimeException ex) {
+                GunMod.LOGGER.error("Failed to apply or acknowledge synced data mappings", ex);
+                context.connection().disconnect(Component.literal("Connection closed - [TacZ] Failed to apply synced data mappings."));
             }
-            block.countDown();
         });
-        try {
-            block.await();
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
-        context.reply(Acknowledge.INSTANCE);
     }
 
     public Map<Identifier, List<Pair<Identifier, Integer>>> getKeyMap() {

@@ -592,6 +592,14 @@ def main() -> int:
         # stub; collection and platform APIs remain deliberately small substitutes.
         registry_classes = temp_path / "registry-classes"
         registry_classes.mkdir()
+        handshake_marker = "/* PRODUCTION_METHOD */"
+        handshake_template = (ISOLATED / "registry-templates/ServerMessageSyncedEntityDataMappingExtract.java.template").read_text(encoding="utf-8")
+        if handshake_template.count(handshake_marker) != 1:
+            raise TestSetupError("Expected exactly one handshake handler fixture marker.")
+        handshake_source = ROOT / "src/main/java/com/tacz/guns/network/message/handshake/ServerMessageSyncedEntityDataMapping.java"
+        handshake_extract = temp_path / "registry-extract/com/tacz/guns/network/message/handshake/ServerMessageSyncedEntityDataMappingExtract.java"
+        handshake_extract.parent.mkdir(parents=True)
+        handshake_extract.write_text(handshake_template.replace(handshake_marker, extract_method(handshake_source, "handle")), encoding="utf-8")
         registry_sources = [ROOT / f"src/main/java/com/tacz/guns/entity/sync/core/{name}.java" for name in (
             "DataEntry", "DataHolder", "DataHolderCapabilityProvider", "DataHolderPersistence",
             "IDataSerializer", "SyncedClassKey", "SyncedDataKey", "SyncedEntityData",
@@ -601,13 +609,16 @@ def main() -> int:
                              != "com/tacz/guns/entity/sync/core/SyncedEntityData.java"]
         registry_sources += sorted((ISOLATED / "registry-fixtures").rglob("*.java"))
         registry_sources += sorted((ISOLATED / "registry-tests").rglob("*.java"))
-        registry_sources += [ISOLATED / "fixtures/javax/annotation/Nullable.java", ISOLATED / "SuiteLauncher.java"]
+        registry_sources += sorted((ISOLATED / "handshake-tests").rglob("*.java"))
+        registry_sources += [ISOLATED / "fixtures/javax/annotation/Nullable.java", handshake_extract, ISOLATED / "SuiteLauncher.java"]
         run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
                         "-cp", classpath, "-d", str(registry_classes), *map(str, registry_sources)], timeout=180,
             display=f"Java 25 compiler: complete synced-data registry and fixtures ({len(registry_sources)} sources)")
         registry_classpath = os.pathsep.join([str(registry_classes), classpath])
         run([java, "-ea", "-Xmx512m", "-cp", registry_classpath, "SuiteLauncher", "registry"],
             display="JUnit: class/data-key registration, mapping and persistence against fixtures")
+        run([java, "-ea", "-Xmx512m", "-cp", registry_classpath, "SuiteLauncher", "handshake"],
+            display="JUnit: extracted handshake handler against a queued scheduler and connection fixtures")
         # The NeoForge loot modifier and current subtable method against a separate
         # lightweight loader/registry/stack model (not real datapack loading).
         loot_classes = temp_path / "loot-classes"
