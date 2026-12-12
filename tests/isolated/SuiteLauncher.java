@@ -89,9 +89,10 @@ public final class SuiteLauncher {
             "com.tacz.guns.client.gui.GunPreviewScissorContractTest",
             "com.tacz.guns.compat.iris.ScopePipelinePrewarmContractTest",
             "com.tacz.guns.item.ItemNameContractTest",
-            "com.tacz.guns.event.DimensionTravelContractTest"
+            "com.tacz.guns.event.DimensionTravelContractTest",
+            "com.tacz.guns.init.AttributeRegistryContractTest"
     );
-    private static final long EXPECTED_SYNC_TESTS = 38;
+    private static final long EXPECTED_SYNC_TESTS = 40;
     private static final String ISSUE_CLASS = "com.tacz.guns.item.ReloadKnownIssuesTest";
     private static final Set<String> EXPECTED_ISSUES = Set.of(
             "reentrantSourceFillsIntCounterAndRejectsRefund",

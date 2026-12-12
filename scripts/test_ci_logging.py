@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Exercise CI log capture without requiring Gradle, GitHub or network access."""
 from pathlib import Path
+import json
 import os
+import re
 import subprocess
 import tempfile
 import unittest
@@ -72,6 +74,26 @@ class LoggedCommandTests(unittest.TestCase):
             self.assertLess(len(result.stderr), 4000)
             self.assertEqual(1, len(result.stderr.splitlines()))
 
+    def test_github_failure_includes_the_last_nested_cause(self):
+        with tempfile.TemporaryDirectory() as directory:
+            log = Path(directory) / "test.log"
+            env = {**os.environ, "GITHUB_ACTIONS": "true"}
+            command = (
+                "import sys; print('FAILURE: Build failed'); "
+                "print('Caused by: generic wrapper\\n' * 20); "
+                "print('stacktrace line\\n' * 2000); "
+                "print('Caused by: java.lang.ClassNotFoundException: specific root cause'); "
+                "print('end stack line\\n' * 1000); sys.exit(3)"
+            )
+            result = subprocess.run(
+                ["bash", str(RUNNER), str(log), "python3", "-c", command],
+                env=env, text=True, capture_output=True,
+            )
+            self.assertEqual(3, result.returncode)
+            self.assertIn("Caused by: java.lang.ClassNotFoundException: specific root cause", result.stderr)
+            self.assertLess(len(result.stderr), 4000)
+            self.assertEqual(1, len(result.stderr.splitlines()))
+
     def test_github_success_does_not_emit_an_error_annotation(self):
         with tempfile.TemporaryDirectory() as directory:
             env = {**os.environ, "GITHUB_ACTIONS": "true"}
@@ -84,6 +106,21 @@ class LoggedCommandTests(unittest.TestCase):
 
 
 class WorkflowLogPolicyTests(unittest.TestCase):
+    def test_junit_test_packages_do_not_overlap_reserved_mixin_namespaces(self):
+        mixin_packages = set()
+        resources = ROOT / "src/main/resources"
+        for config in resources.glob("*mixins*.json"):
+            mixin_package = json.loads(config.read_text(encoding="utf-8")).get("package")
+            if mixin_package:
+                mixin_packages.add(mixin_package)
+        self.assertIn("com.tacz.guns.mixin", mixin_packages)
+        violations = []
+        for java_file in (ROOT / "src/test/java").rglob("*.java"):
+            match = re.search(r"(?m)^\s*package\s+([\w.]+)\s*;", java_file.read_text(encoding="utf-8"))
+            if match and any(match.group(1) == p or match.group(1).startswith(p + ".") for p in mixin_packages):
+                violations.append(str(java_file.relative_to(ROOT)))
+        self.assertEqual([], violations, "JUnit classes cannot load in an active Mixin-owned namespace")
+
     def test_report_commit_opt_out_does_not_disable_ci_triggers(self):
         policies = {
             "build.yml": ("Publish isolated diagnostics", "Push full build log back via contents API"),

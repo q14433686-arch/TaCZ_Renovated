@@ -63,6 +63,20 @@ class SisterSyncWiring(unittest.TestCase):
         config = json.loads(read("src/main/resources/tacz.mixins.json"))
         self.assertIn("common.EntityMixin", config["mixins"])
 
+    def test_sister_bullet_resistance_id_aliases_the_existing_attribute(self):
+        attributes = code("src/main/java/com/tacz/guns/init/ModAttributes.java")
+        self.assertIn('"bullet_resistance"', attributes)
+        self.assertIn('ATTRIBUTES.addAlias(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, '
+                      '"tacz.bullet_resistance"),', attributes)
+        self.assertIn("BULLET_RESISTANCE.getId()", attributes)
+        gun_mod = code("src/main/java/com/tacz/guns/GunMod.java")
+        self.assertIn("ModAttributes.ATTRIBUTES.register(modEventBus)", gun_mod)
+        self.assertIn("CommonRegistry::registerAttributes", gun_mod)
+        self.assertIn("event.add(type, ModAttributes.BULLET_RESISTANCE)",
+                      code("src/main/java/com/tacz/guns/init/CommonRegistry.java"))
+        self.assertIn("living.getAttribute(ModAttributes.BULLET_RESISTANCE)",
+                      code("src/main/java/com/tacz/guns/event/EntityDamageEvent.java"))
+
     def test_generated_molang_package_is_reserved_for_child_loader(self):
         compiler = code("src/main/java/com/tacz/guns/client/particle/bedrock/molang/runtime/MolangCompiler.java")
         generated = "com/tacz/guns/client/particle/bedrock/molang/generated"

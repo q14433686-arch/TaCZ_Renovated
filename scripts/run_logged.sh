@@ -21,8 +21,9 @@ if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
   if [ "$(wc -c < "$LOG")" -le 2600 ]; then
     details=$(cat -- "$LOG")
   else
+    causes=$(grep -E '^[[:space:]]*Caused by:' "$LOG" | tail -n 4 | tail -c 900 || true)
     highlights=$(grep -E -m 8 -A 3 '(^FAILURE:|^\* What went wrong:|(^|[[:space:]])error:|^> Task .* FAILED|(^|[[:space:]])Caused by:|(^|[[:space:]])(Could not|Execution failed))' "$LOG" | head -c 1800 || true)
-    details="${highlights:+$highlights$'\n'}[log tail]$(tail -c 600 -- "$LOG")"
+    details="${causes:+[nested causes]$'\n'$causes$'\n'}${highlights:+$highlights$'\n'}[log tail]$(tail -c 600 -- "$LOG")"
   fi
   details=${details//'%'/'%25'}
   details=${details//$'\r'/'%0D'}

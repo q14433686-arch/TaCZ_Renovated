@@ -670,6 +670,7 @@ def main() -> int:
             "src/main/java/com/tacz/guns/api/client/animation/AnimationListener.java",
             "src/main/java/com/tacz/guns/client/model/listener/camera/CameraRotateListener.java",
             "src/main/java/com/tacz/guns/compat/iris/IrisScopePipelineCompat.java",
+            "src/main/java/com/tacz/guns/init/ModAttributes.java",
             "src/main/java/com/tacz/guns/util/InputExtraCheck.java",
         )]
         mesh_sources += sorted((ISOLATED / "mesh-fixtures").rglob("*.java"))

@@ -1,4 +1,4 @@
-package com.tacz.guns.mixin;
+package com.tacz.guns.event;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
