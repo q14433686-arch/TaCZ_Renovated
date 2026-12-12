@@ -114,6 +114,11 @@ Cloth Config；未装时该入口给下载提示；两处改的是同一份配�
 枪械工作台 GUI 里的瞄具预览是独立的 `PictureInPictureRenderer`（GUI 内静态预览），
 与游戏内管线无关。
 
+**热成像光影补偿（实验性）**默认关闭。可在 `config/tacz-client.toml` 的 `[render]`
+中设置 `ScopeThermalExperimentalDepthCompensation = true`，或在安装 Cloth Config 后
+从 TACZ「渲染」页开启。它可能改善热像缺面，但也可能让遮挡物后的热源透出；关闭可
+回到原有路径（原有 OpenGL 偏移仍在）。真实游戏和 GPU 尚未验收，详见[风险与测试](docs/records/THERMAL_EXPERIMENT_OPT_IN_20261203.md)。
+
 ## 3. 安装
 
 1. 下载 jar（CurseForge，或自行从源码构建，§6）放入 `mods/`。

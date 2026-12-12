@@ -13,6 +13,15 @@ import zipfile
 ROOT = Path(__file__).resolve().parent.parent
 GUNPACK = "assets/tacz/custom/tacz_default_gun/"
 GENERATED = "com/tacz/guns/client/particle/bedrock/molang/generated/"
+THERMAL_SHADERS = (
+    "assets/tacz/shaders/core/scope_body.vsh",
+    "assets/tacz/shaders/core/thermal_coverage.vsh",
+    "assets/tacz/shaders/core/thermal_coverage.fsh",
+)
+THERMAL_CLASSES = (
+    "com/tacz/guns/client/render/scope/ScopeThermalMaterial.class",
+    "com/tacz/guns/client/render/scope/ScopeThermalMaterial$Experimental.class",
+)
 LICENSES = (
     "MaydayAnimationEngine-MIT.txt",
     "SimpleBedrockModel-LGPL-3.0.txt",
@@ -101,14 +110,17 @@ def audit(jar: Path, root: Path = ROOT) -> None:
             if plugin:
                 plugin_path = plugin.replace(".", "/") + ".class"
                 require(plugin_path in files, f"missing mixin plugin: {plugin_path}")
-        for path in ("META-INF/accesstransformer.cfg", "assets/minecraft/atlases/gui.json"):
+        for path in ("META-INF/accesstransformer.cfg", "assets/minecraft/atlases/gui.json", *THERMAL_SHADERS):
             require(read_entry(archive, path) == (resources / path).read_bytes(), f"missing or changed resource: {path}")
+        for path in THERMAL_CLASSES:
+            require(path in files, f"missing thermal material class: {path}")
         require("com/tacz/guns/GunMod.class" in files, "missing mod entry class")
         require("com/tacz/guns/client/particle/bedrock/molang/runtime/MolangCompiler.class" in files,
                 "missing Molang compiler")
         require(not any(name.startswith(GENERATED) and name.endswith(".class") for name in files),
                 "generated Molang package contains static classes and would be protected by FML")
-        print(f"mixin configs: {len(mixins)}; compiled mixin entries: {mixin_classes}; AT, atlas and reserved package verified")
+        print(f"mixin configs: {len(mixins)}; compiled mixin entries: {mixin_classes}; "
+              "AT, atlas, thermal shaders/classes and reserved package verified")
 
         source_dir = resources / GUNPACK
         source_files = {GUNPACK + path.relative_to(source_dir).as_posix(): path

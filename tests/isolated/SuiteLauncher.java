@@ -64,6 +64,8 @@ public final class SuiteLauncher {
     private static final long EXPECTED_IRIS_MATERIAL_TESTS = 6;
     private static final String SCOPE_CLASS = "com.tacz.guns.client.render.scope.ScopeMaskLifecycleContractTest";
     private static final long EXPECTED_SCOPE_TESTS = 16;
+    private static final String THERMAL_CLASS = "com.tacz.guns.client.render.scope.ScopeThermalMaterialContractTest";
+    private static final long EXPECTED_THERMAL_TESTS = 13;
     private static final List<String> MOLANG = List.of(
             "com.tacz.guns.client.particle.ParticleMolangContractTest",
             "com.tacz.guns.client.particle.ParticleMolangRuntimeTest"
@@ -107,8 +109,8 @@ public final class SuiteLauncher {
         if (args.length != 1 || !(args[0].equals("core") || args[0].equals("known")
                 || args[0].equals("ysm") || args[0].equals("api") || args[0].equals("iris-lazy")
                 || args[0].equals("iris-world") || args[0].equals("iris-material") || args[0].equals("scope")
-                || args[0].equals("molang") || args[0].equals("light") || args[0].equals("mesh") || args[0].equals("sync"))) {
-            System.err.println("Usage: SuiteLauncher core|known|ysm|api|iris-lazy|iris-world|iris-material|scope|molang|light|mesh|sync");
+                || args[0].equals("thermal") || args[0].equals("molang") || args[0].equals("light") || args[0].equals("mesh") || args[0].equals("sync"))) {
+            System.err.println("Usage: SuiteLauncher core|known|ysm|api|iris-lazy|iris-world|iris-material|scope|thermal|molang|light|mesh|sync");
             System.exit(2);
         }
         boolean known = args[0].equals("known");
@@ -118,6 +120,7 @@ public final class SuiteLauncher {
         boolean irisWorld = args[0].equals("iris-world");
         boolean irisMaterial = args[0].equals("iris-material");
         boolean scope = args[0].equals("scope");
+        boolean thermal = args[0].equals("thermal");
         boolean molang = args[0].equals("molang");
         boolean light = args[0].equals("light");
         boolean mesh = args[0].equals("mesh");
@@ -125,7 +128,7 @@ public final class SuiteLauncher {
         var classes = known ? List.of(ISSUE_CLASS) : ysm ? List.of(YSM_CLASS)
                 : api ? API : irisLazy ? List.of(IRIS_LAZY_CLASS) : irisWorld ? List.of(IRIS_WORLD_CLASS)
                 : irisMaterial ? List.of(IRIS_MATERIAL_CLASS) : scope ? List.of(SCOPE_CLASS)
-                : molang ? MOLANG : light ? LIGHT : mesh ? MESH : sync ? SYNC : CORE;
+                : thermal ? List.of(THERMAL_CLASS) : molang ? MOLANG : light ? LIGHT : mesh ? MESH : sync ? SYNC : CORE;
         var builder = LauncherDiscoveryRequestBuilder.request();
         for (String name : classes) builder.selectors(DiscoverySelectors.selectClass(name));
         LauncherDiscoveryRequest request = builder.build();
@@ -150,7 +153,7 @@ public final class SuiteLauncher {
             long expected = ysm ? EXPECTED_YSM_TESTS : api ? EXPECTED_API_TESTS
                     : irisLazy ? EXPECTED_IRIS_LAZY_TESTS : irisWorld ? EXPECTED_IRIS_WORLD_TESTS
                     : irisMaterial ? EXPECTED_IRIS_MATERIAL_TESTS : scope ? EXPECTED_SCOPE_TESTS
-                    : molang ? EXPECTED_MOLANG_TESTS : light ? EXPECTED_LIGHT_TESTS
+                    : thermal ? EXPECTED_THERMAL_TESTS : molang ? EXPECTED_MOLANG_TESTS : light ? EXPECTED_LIGHT_TESTS
                     : mesh ? EXPECTED_MESH_TESTS : sync ? EXPECTED_SYNC_TESTS : EXPECTED_CORE_TESTS;
             if (summary.getTestsFoundCount() != expected) {
                 System.err.printf("Expected %d %s tests, discovered %d; review changes and update the manifest count.%n",

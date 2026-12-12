@@ -25,6 +25,8 @@ public class RenderConfig {
     public static ModConfigSpec.BooleanValue SCOPE_MASK_ENABLE;
     public static ModConfigSpec.BooleanValue EXPERIMENTAL_SCOPE_LENS;
     public static ModConfigSpec.BooleanValue SCOPE_THERMAL_ENABLE;
+    /** Opt-in shader-pack depth tolerance; it can reveal heat behind occluders. */
+    public static ModConfigSpec.BooleanValue SCOPE_THERMAL_EXPERIMENTAL_DEPTH_COMPENSATION;
     public static ModConfigSpec.BooleanValue ENABLE_OCULAR_INFLATE;
     public static ModConfigSpec.DoubleValue OCULAR_INFLATE;
     /** Iris 瞄具掩码注入策略。HAND_ONLY 只碰手部程序和裁剪自发光所用的实体程序；ALL 旧行为（全注）；OFF 全关（光影下不裁剪，仅对照实验）。默认 HAND_ONLY。 */
@@ -324,6 +326,13 @@ public class RenderConfig {
                 .define("EnableExperimentalScopeLens", true);
         SCOPE_THERMAL_ENABLE = builder.comment("Allow thermal imaging for attachments whose display selects a thermal vision mode. Disabling this uses their normal optical lens and skips thermal entity capture. Requires EnableExperimentalScopeLens.")
                 .define("EnableScopeThermal", true);
+        SCOPE_THERMAL_EXPERIMENTAL_DEPTH_COMPENSATION = builder
+                .comment("EXPERIMENTAL, DEFAULT OFF: compensate thermal entity depth under detected shader packs.",
+                        "May improve missing faces, but can show heat through nearby, thin, or distant occluders.",
+                        "Applies to textured models when Iris reports a pack or Sulkan is present; slime/chicken receive additional compensation.",
+                        "Affects classic and PIP thermal capture. Turning it off restores the existing path;",
+                        "the older OpenGL polygon offset under shader packs remains unchanged.")
+                .define("ScopeThermalExperimentalDepthCompensation", false);
         IRIS_SCOPE_MASK_INJECTION = builder
                 .comment("Which Iris shader programs receive the TACZ scope-mask clip branch.",
                         "HAND_ONLY (default): hand programs and the emissive entity variant used by clipped flashes; terrain and shadow programs are untouched.",

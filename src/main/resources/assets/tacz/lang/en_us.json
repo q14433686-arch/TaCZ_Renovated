@@ -433,6 +433,8 @@
   "config.tacz.client.render.scope_lens_enable.desc": "Enable lens effects configured by each attachment display inside existing scope windows.",
   "config.tacz.client.render.scope_thermal_enable": "Scope thermal imaging",
   "config.tacz.client.render.scope_thermal_enable.desc": "Allow thermal imaging on attachments configured for it. Disabling this uses their optical lens and skips thermal capture. Requires scope lens effects.",
+  "config.tacz.client.render.scope_thermal_experimental_depth_compensation": "Thermal shader-pack compensation (experimental)",
+  "config.tacz.client.render.scope_thermal_experimental_depth_compensation.desc": "Default off. May make missing thermal faces visible under shader packs, but heat can show through occluders, especially at long distances. Disabling restores the existing path, including its older OpenGL offset.",
   "commands.tacz.debug.pegboard.no_guns": "[TACZ] No loaded guns can be created",
   "commands.tacz.debug.pegboard.blocked": "[TACZ] Cannot place pegboards: %s is occupied, unloaded, or outside build height",
   "commands.tacz.debug.pegboard.failed": "[TACZ] Created %s guns, but failed to place a pegboard at %s",

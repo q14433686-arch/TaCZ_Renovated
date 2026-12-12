@@ -44,6 +44,10 @@ neo_version_range=[26.3.0.51-beta,)
             self.resource(path, ("notice " + name).encode())
         self.resource("META-INF/accesstransformer.cfg", b"public example\n")
         self.resource("assets/minecraft/atlases/gui.json", b'{"sources": []}')
+        for shader in auditor.THERMAL_SHADERS:
+            self.resource(shader, ("synthetic shader " + shader).encode())
+        for class_name in auditor.THERMAL_CLASSES:
+            self.entries[class_name] = b"thermal material class"
         self.resource(auditor.GUNPACK + "README.txt", b"gunpack")
         self.resource(auditor.GUNPACK + "a/file.json", b"{}")
         self.resource("tacz.mixins.json", json.dumps({
@@ -142,6 +146,24 @@ versionRange="[26.3.0.51-beta,)"
         entries[auditor.GENERATED + "Static.class"] = b"class"
         with self.assertRaisesRegex(auditor.AuditError, "generated Molang package"):
             self.run_audit(entries)
+
+    def test_thermal_shaders_and_material_classes_must_be_packaged_unchanged(self):
+        for path in auditor.THERMAL_SHADERS:
+            for action in ("missing", "changed"):
+                with self.subTest(path=path, action=action):
+                    entries = self.entries.copy()
+                    if action == "missing":
+                        del entries[path]
+                    else:
+                        entries[path] = b"altered shader"
+                    with self.assertRaisesRegex(auditor.AuditError, "missing archive entry|changed resource"):
+                        self.run_audit(entries)
+        for path in auditor.THERMAL_CLASSES:
+            with self.subTest(path=path):
+                entries = self.entries.copy()
+                del entries[path]
+                with self.assertRaisesRegex(auditor.AuditError, "missing thermal material class"):
+                    self.run_audit(entries)
 
     def test_mixin_class_and_plugin_must_be_packaged(self):
         for missing in ("example/mixin/Example.class", "example/Plugin.class"):

@@ -433,6 +433,8 @@
   "config.tacz.client.render.scope_lens_enable.desc": "在现有瞄准镜窗口内启用各配件 display 配置指定的镜片效果。",
   "config.tacz.client.render.scope_thermal_enable": "瞄准镜热成像",
   "config.tacz.client.render.scope_thermal_enable.desc": "允许配置了热成像的配件使用热成像。关闭后使用普通光学镜片，并停止热源捕获。需要开启镜片效果总开关。",
+  "config.tacz.client.render.scope_thermal_experimental_depth_compensation": "热成像光影深度补偿（实验性）",
+  "config.tacz.client.render.scope_thermal_experimental_depth_compensation.desc": "默认关闭。可能改善光影下热像缺面，但也可能让遮挡物后的热源透出，远距离尤其明显。关闭后回到原有路径，包括原有 OpenGL 偏移。",
   "commands.tacz.debug.pegboard.no_guns": "[TACZ] 没有可生成的已加载枪械",
   "commands.tacz.debug.pegboard.blocked": "[TACZ] 无法生成挂板：%s 已被占用、未加载或超出建造高度",
   "commands.tacz.debug.pegboard.failed": "[TACZ] 已生成 %s 把枪械，但在 %s 放置挂板时失败",

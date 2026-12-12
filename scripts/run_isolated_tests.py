@@ -430,6 +430,7 @@ def main() -> int:
         run([sys.executable, "scripts/verify_sister_sync.py"])
         run([sys.executable, "scripts/test_interact_key_tags.py"])
         run([sys.executable, "scripts/test_sister_inventory.py"])
+        run([sys.executable, "scripts/test_thermal_compensation_ui.py"])
     with tempfile.TemporaryDirectory(prefix="tacz-isolated-") as temp:
         temp_path = Path(temp)
         directory = args.junit_dir or (Path(os.environ["TACZ_JUNIT_DIR"]) if os.environ.get("TACZ_JUNIT_DIR") else None)
@@ -600,6 +601,25 @@ def main() -> int:
         scope_classpath = os.pathsep.join([str(scope_classes), classpath])
         run([java, "-ea", "-Xmx512m", "-cp", scope_classpath, "SuiteLauncher", "scope"],
             display="JUnit: scope target and snapshotted texture-view lifecycle")
+        # Exercise the complete production thermal material and accessors with
+        # separate in-memory render/config/device fixtures; this does not draw.
+        thermal_classes = temp_path / "thermal-classes"
+        thermal_classes.mkdir()
+        thermal_sources = [ROOT / name for name in (
+            "src/main/java/com/tacz/guns/client/render/scope/ScopeThermalMaterial.java",
+            "src/main/java/com/tacz/guns/mixin/client/ThermalRenderSetupAccessor.java",
+            "src/main/java/com/tacz/guns/mixin/client/ThermalRenderTypeAccessor.java",
+            "src/main/java/com/tacz/guns/mixin/client/ThermalTextureBindingAccessor.java",
+        )]
+        thermal_sources += sorted((ISOLATED / "thermal-fixtures").rglob("*.java"))
+        thermal_sources += sorted((ISOLATED / "thermal-tests").rglob("*.java"))
+        thermal_sources += [ISOLATED / "SuiteLauncher.java"]
+        run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
+                        "-cp", classpath, "-d", str(thermal_classes), *map(str, thermal_sources)], timeout=180,
+            display=f"Java 25 compiler: thermal material/accessors, {len(thermal_sources)} selected sources")
+        thermal_classpath = os.pathsep.join([str(thermal_classes), classpath])
+        run([java, "-ea", "-Xmx512m", "-cp", thermal_classpath, "SuiteLauncher", "thermal"],
+            display="JUnit: thermal material selection against isolated fixtures")
         # Compile the actual relocated Molang implementation and particle context,
         # using upstream IEvaluationContext source (not the MAE release jar) and
         # tiny entity/annotation fixtures; no Minecraft renderer is loaded.

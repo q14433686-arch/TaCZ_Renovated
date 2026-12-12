@@ -21,7 +21,7 @@ TML / PIP 专项说明见根 README §2 与 [`docs/MESH_LOADER.md`](docs/MESH_LO
   开镜、开火或粒子仍可能触发 attachment 崩溃或裁切失效；NeoForge + Iris 启动、首帧、
   OIT、重载及资源生命周期均未验证。详见[增量记录](docs/records/SISTER_IRIS_112_FOLLOWUP_20261203.md)。
 
-- **Iris 热成像已知问题（未修复）**：用户报告使用 Iris 1.11.7 与 Complementary Reimagined r5.9.3 时，史莱姆正面发暗；经典和 PIP 均受影响。本轮未验证的候选已撤回，原实现的遮挡安全也未完成游戏内验证；详见[调查记录](docs/investigations/THERMAL_IRIS_SLIME_20261203.md)。
+- **Iris 热成像已知问题（未验修复）**：用户报告使用 Iris 与 Complementary Reimagined r5.9.3 时，史莱姆正面发暗；经典和 PIP 均受影响。旧候选已撤回，后续有默认关闭的姊妹深度补偿实验选项，但合成测试发现遮挡反例；本 NeoForge 候选的真实画面与遮挡安全均未验证。见[旧调查](docs/investigations/THERMAL_IRIS_SLIME_20261203.md)和[实验记录](docs/records/THERMAL_EXPERIMENT_OPT_IN_20261203.md)。
 
 - **1.2.0 同步**：JEI observer 与 REI 定向刷新、Iris/vanilla scope/PIP、粒子及
   非玩家弹药 capability 已随本轮代码提交通过 CI 编译，仍未实机验证。双查看器回退会避免触发全局资源重载；

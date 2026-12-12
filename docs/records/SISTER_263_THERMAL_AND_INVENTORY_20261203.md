@@ -1,5 +1,7 @@
 # 姊妹线热像及生产差异复核（2026-12-03）
 
+> 后续：用户选择默认关闭的实验移植；其配置、已知遮挡风险及新测试见[实验选项记录](THERMAL_EXPERIMENT_OPT_IN_20261203.md)。下文的「未移植」是本复核时的历史状态，不描述后续候选。
+
 ## 结论与范围
 
 查询时 Fabric 姊妹 `26.3` HEAD 仍为 [`31ebae52ee49eabb89d0934503f70aa5e6caabba`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/31ebae52ee49eabb89d0934503f70aa5e6caabba)，与之前固定的比较树相同，**不是又出现了一个更新的 HEAD**。本线基线为 `5ede7c9825d1fe25488d149daa1630bb6c4de4a0`，再加本次白名单、测试和文档修改。本记录不是发布或真实游戏验收。

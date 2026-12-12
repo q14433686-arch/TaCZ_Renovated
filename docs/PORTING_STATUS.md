@@ -3,6 +3,10 @@
 目标版本：Minecraft **26.3** + NeoForge **26.3.0.51-beta**（beta 钉选；2026-10-05 自 .7 重钉，上游 FML 破坏性变更）。
 当前源码版本：**1.2.0+neoforge.26.3.R1**（未发布候选）。
 
+**热像实验后续**：姊妹深度补偿现有默认关闭的手动选项；开启可能改善缺面，也可能
+显示遮挡物后的热源。现有合成反例仍在，真实游戏/GPU 未验，不视为热像已修复；
+关闭时旧 GL 偏移路径仍保留。配置及证据见[实验记录](records/THERMAL_EXPERIMENT_OPT_IN_20261203.md)。
+
 **2026-12-03 Iris 1.12 跟进**：已对照姊妹 `31ebae52`，接入 hand singleton、
 thermal 裸 GL 防护、scope target 生命周期、WorldShader 掩码桥和自有 HAND 管线的实际
 pass 选择候选。已知材质提前登记、失败退避并检查注入目标形状；当前隔离套件为
@@ -133,7 +137,7 @@ Gradle 或游戏集成；详见[测试说明](../tests/isolated/README.md)。该
 
 ### 图形后端
 
-- **热成像已知问题（未修复）**：用户报告 Complementary Reimagined r5.9.3 下史莱姆正面发暗，经典与 PIP 均受影响。本轮候选因遮挡和同 ID 合批风险已撤回；原实现继续保留，但遮挡安全未完成游戏内验证。合成 Vulkan 反例不能直接外推到用户 OpenGL。详见[调查记录](investigations/THERMAL_IRIS_SLIME_20261203.md)。
+- **热成像已知问题（未验修复）**：用户报告 Complementary Reimagined r5.9.3 下史莱姆正面发暗，经典与 PIP 均受影响。旧候选因遮挡和同 ID 合批风险已撤回；后续另加默认关闭的姊妹补偿实验选项，存在独立的合成遮挡反例。真实游戏与 OpenGL/Vulkan 遮挡安全未验；详见[旧调查](investigations/THERMAL_IRIS_SLIME_20261203.md)与[新实验记录](records/THERMAL_EXPERIMENT_OPT_IN_20261203.md)。
 - OpenGL ocular mask：stage-boundary target / body-reticle-viewmodel clip 已接入，**未 GPU 实测**。
 - OpenGL + Iris 1.11.2：per-draw uniform bridge 已接入；2026-09-09 以
   `ShaderCreator#link` 内 fragment `createShader` 的 `@ModifyArgs` 取代旧的全程序/

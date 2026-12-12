@@ -5,6 +5,10 @@
 
 ## 1.2.0+neoforge.26.3.R1 — 2026-12-03（未发布 · 姊妹线 1.2.0 同步）
 
+- 增加**默认关闭**的姊妹线热像深度补偿实验开关，经典与 PIP 共用；可能改善光影下的
+  缺面，但也可能让遮挡物后的热源透出。仅做合成测试，真实游戏/GPU 未验；关闭后仍保留
+  原有 OpenGL 偏移路径。配置与已知风险见[记录](docs/records/THERMAL_EXPERIMENT_OPT_IN_20261203.md)。
+
 后续跟进姊妹 `31ebae52`：适配 Iris 新旧 hand singleton，给 thermal 的裸 GL 加
 后端/上下文门禁，并提前处理 scope target 重建和纹理登记。新增 Iris 1.12 WorldShader
 掩码桥、按实际 pass 选择自有 HAND phase 的候选，以及已知材质的提前登记与失败退避；
