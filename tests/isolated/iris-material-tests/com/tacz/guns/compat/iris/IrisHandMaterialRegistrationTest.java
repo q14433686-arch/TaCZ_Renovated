@@ -1,6 +1,8 @@
 package com.tacz.guns.compat.iris;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.tacz.guns.client.model.bedrock.IlluminatedMaterials;
 import com.tacz.guns.client.particle.bedrock.particle.world.SnowstormMaterials;
@@ -22,6 +24,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Production registration methods with fake Minecraft builders and a fake Iris API; no GPU or mixin. */
 class IrisHandMaterialRegistrationTest {
+    @Test void finalOcularRingPassesExistingDepthWithoutWritingIt() {
+        ScopeBodyRenderTypes.finalOcularRing(Identifier.parse("tacz:scope-test"));
+        var ring = RenderPipeline.CREATED.get("tacz:pipeline/scope_ring_final");
+        assertNotNull(ring);
+        assertEquals(new DepthStencilState(CompareOp.ALWAYS_PASS, false), ring.getDepthStencilState());
+    }
+
     @Test void retriesFailedLazyAndCachedAssignmentsWithoutChangingPipelineIdentity() throws Exception {
         resetFixtureState();
         var api = IrisApi.INSTANCE;

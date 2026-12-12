@@ -22,11 +22,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * 再按数据驱动索引列出内容包条目；近战/消耗品与投掷物共用一页。
  * 无内容包时接近空页是<b>正确行为</b>（本移植不打包原作美术）。
  *
- * <p>R1 教训备注：联机时本标签内容依赖 LR 索引网络同步；tacz 侧同步完成后的
- * 创造栏重建（ClientPacketHandlers.onSyncGunPack 的 tryRebuildTabContents +
- * refreshCreativeSearchTrees）会连带重建本页并重喂创造搜索索引——LR 无需自建
- * 重建/重索引逻辑，但 LR2-7 专服验收必须验证这一点（含搜索页能搜到本页投掷物，
- * 见 docs/records/CREATIVE_SEARCH_SYNC_FIX_262_20260903.md）。
+ * <p>本页依赖 LR 索引。TaCZ 与 LR 各自完成同步后都会触发公共的创造栏及搜索索引
+ * 重建，不依赖两个网络包的到达顺序；实际专服和搜索界面仍需验收。
  */
 public final class ModCreativeTabs {
     public static final DeferredRegister<CreativeModeTab> TABS =

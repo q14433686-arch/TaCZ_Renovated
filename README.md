@@ -145,9 +145,10 @@ Cloth Config；未装时该入口给下载提示；两处改的是同一份配�
 
 Cloth Config、PAL、JEI、REI、SSR、Iris、Carry On 等。REI（26.3.823 + Architectury
 22.0.3）与 Shoulder Surfing Reloaded（26.3-5.2.0+neoforge）源码已恢复参编；
-REI 钉选构件是否可解析与本候选的实际兼容性均待验证。**仍为「禁用」而非「修复」**：
-Controllable（上游暂无 26.3 构件，门面保留）；First-person Model /
-Not Enough Animations 同样无 26.3 文件，兼容桥保持 dormant。逐项坐标与核验状态：
+REI 钉选构件能否解析及实际兼容性仍待验证。Controllable `0.26.2+26.3` NeoForge
+的可选桥已恢复源码接线，运行时需玩家另装 Controllable 及其 Framework 依赖；
+构件解析、API 与手柄实机尚未验证。First-person Model /
+Not Enough Animations 无 26.3 文件，兼容桥保持 dormant。逐项坐标与核验状态：
 [COMPATIBILITY.md](COMPATIBILITY.md)。
 
 ## 6. 开发与验证

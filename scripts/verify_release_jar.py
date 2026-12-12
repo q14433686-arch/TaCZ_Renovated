@@ -22,6 +22,11 @@ THERMAL_CLASSES = (
     "com/tacz/guns/client/render/scope/ScopeThermalMaterial.class",
     "com/tacz/guns/client/render/scope/ScopeThermalMaterial$Experimental.class",
 )
+CONTROLLABLE_CLASSES = (
+    "com/tacz/guns/compat/controllable/ControllableCompat.class",
+    "com/tacz/guns/compat/controllable/ControllableInner.class",
+    "com/tacz/guns/compat/controllable/ControllableInner$1.class",
+)
 LICENSES = (
     "MaydayAnimationEngine-MIT.txt",
     "SimpleBedrockModel-LGPL-3.0.txt",
@@ -89,6 +94,13 @@ def audit(jar: Path, root: Path = ROOT) -> None:
             require(any(dep.get("modId") == mod_id and dep.get("type") == "required"
                         and dep.get("versionRange") == version for dep in dependencies),
                     f"missing required {mod_id} version range {version}")
+        for optional_mod in ("controllable", "framework"):
+            require(not any(dep.get("modId") == optional_mod and dep.get("type") == "required" for dep in dependencies),
+                    f"{optional_mod} must remain optional")
+        require(any(dep.get("modId") == "controllable" and dep.get("type") == "optional"
+                    and dep.get("versionRange") == "[0.26.2,)" and dep.get("side") == "CLIENT"
+                    and dep.get("ordering") == "AFTER" for dep in dependencies),
+                "missing optional client Controllable version/ordering gate")
         print(f"mod metadata: {props['mod_id']} {props['mod_version']}; Minecraft and NeoForge ranges verified")
 
         mixin_sources = {path.name: path for path in resources.glob("*mixins*.json")}
@@ -114,13 +126,17 @@ def audit(jar: Path, root: Path = ROOT) -> None:
             require(read_entry(archive, path) == (resources / path).read_bytes(), f"missing or changed resource: {path}")
         for path in THERMAL_CLASSES:
             require(path in files, f"missing thermal material class: {path}")
+        for path in CONTROLLABLE_CLASSES:
+            require(path in files, f"missing optional Controllable bridge class: {path}")
+        require(not any(name.startswith("com/mrcrayfish/controllable/") for name in files),
+                "Controllable classes must not be embedded in TaCZ")
         require("com/tacz/guns/GunMod.class" in files, "missing mod entry class")
         require("com/tacz/guns/client/particle/bedrock/molang/runtime/MolangCompiler.class" in files,
                 "missing Molang compiler")
         require(not any(name.startswith(GENERATED) and name.endswith(".class") for name in files),
                 "generated Molang package contains static classes and would be protected by FML")
         print(f"mixin configs: {len(mixins)}; compiled mixin entries: {mixin_classes}; "
-              "AT, atlas, thermal shaders/classes and reserved package verified")
+              "AT, atlas, thermal shaders/classes, optional controller bridge and reserved package verified")
 
         source_dir = resources / GUNPACK
         source_files = {GUNPACK + path.relative_to(source_dir).as_posix(): path

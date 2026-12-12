@@ -316,8 +316,10 @@ public final class ScopeBodyRenderTypes {
                     .withShaderDefine("PER_FACE_LIGHTING")
                     .withBindGroupLayout(BindGroupLayouts.SAMPLER1)
                     .withCull(false)
-                    // 26.3 必须显式声明 color target（理由同 buildPipeline）。
-                    // 这条同样是 ENTITY_CUTOUT 抄本，故仍用 DEFAULT。
+                    // The replay is a final foreground overlay after the Iris/PIP composite.
+                    // Do not let the world's remaining depth hide it or modify that depth.
+                    .withDepthStencilState(new DepthStencilState(
+                            com.mojang.renderpearl.api.pipeline.CompareOp.ALWAYS_PASS, false))
                     .withColorTargetState(ColorTargetState.DEFAULT)
                     .build();
 

@@ -43,6 +43,19 @@ public final class SuiteLauncher {
             "com.tacz.guns.item.BundledLuaReloadContractTest",
             "com.tacz.guns.resource.network.GunPackSyncContractTest"
     );
+    private static final List<String> LR = List.of(
+            "me.xjqsh.lrtactical.LrIntegrationContractTest",
+            "me.xjqsh.lrtactical.LrSyncContractTest",
+            "me.xjqsh.lrtactical.LrCapabilityLifecycleTest",
+            "me.xjqsh.lrtactical.SyncedDataHolderIdentityTest"
+    );
+    private static final long EXPECTED_LR_TESTS = 24;
+    private static final String CONVERTER_CLASS = "com.tacz.guns.resource.convert.UniversalPackConverterConditionsTest";
+    private static final long EXPECTED_CONVERTER_TESTS = 8;
+    private static final String REI_CLASS = "com.tacz.guns.compat.rei.display.GunSmithTableDisplayContractTest";
+    private static final long EXPECTED_REI_TESTS = 2;
+    private static final String CONTROLLABLE_CLASS = "com.tacz.guns.compat.controllable.ControllableContractTest";
+    private static final long EXPECTED_CONTROLLABLE_TESTS = 10;
     private static final String YSM_CLASS = "com.tacz.guns.compat.ysm.YsmCompatContractTest";
     private static final long EXPECTED_YSM_TESTS = 9;
     private static final List<String> API = List.of(
@@ -61,7 +74,7 @@ public final class SuiteLauncher {
     private static final String IRIS_WORLD_CLASS = "com.tacz.guns.compat.iris.IrisWorldScopeBindingTest";
     private static final long EXPECTED_IRIS_WORLD_TESTS = 10;
     private static final String IRIS_MATERIAL_CLASS = "com.tacz.guns.compat.iris.IrisHandMaterialRegistrationTest";
-    private static final long EXPECTED_IRIS_MATERIAL_TESTS = 6;
+    private static final long EXPECTED_IRIS_MATERIAL_TESTS = 7;
     private static final String SCOPE_CLASS = "com.tacz.guns.client.render.scope.ScopeMaskLifecycleContractTest";
     private static final long EXPECTED_SCOPE_TESTS = 16;
     private static final String THERMAL_CLASS = "com.tacz.guns.client.render.scope.ScopeThermalMaterialContractTest";
@@ -79,9 +92,10 @@ public final class SuiteLauncher {
     private static final List<String> MESH = List.of(
             "cn.sh1rocu.tacz.compat.meshloader.core.PolyMeshGeometryContractTest",
             "cn.sh1rocu.tacz.compat.meshloader.core.PolyMeshCacheContractTest",
+            "cn.sh1rocu.tacz.compat.meshloader.core.MeshReloadContractTest",
             "cn.sh1rocu.tacz.compat.meshloader.model.PolyMeshSubmissionContractTest"
     );
-    private static final long EXPECTED_MESH_TESTS = 20;
+    private static final long EXPECTED_MESH_TESTS = 24;
     private static final List<String> SYNC = List.of(
             "com.tacz.guns.client.model.ShellRegistryContractTest",
             "com.tacz.guns.client.model.InputContextContractTest",
@@ -109,11 +123,16 @@ public final class SuiteLauncher {
         if (args.length != 1 || !(args[0].equals("core") || args[0].equals("known")
                 || args[0].equals("ysm") || args[0].equals("api") || args[0].equals("iris-lazy")
                 || args[0].equals("iris-world") || args[0].equals("iris-material") || args[0].equals("scope")
-                || args[0].equals("thermal") || args[0].equals("molang") || args[0].equals("light") || args[0].equals("mesh") || args[0].equals("sync"))) {
-            System.err.println("Usage: SuiteLauncher core|known|ysm|api|iris-lazy|iris-world|iris-material|scope|thermal|molang|light|mesh|sync");
+                || args[0].equals("thermal") || args[0].equals("molang") || args[0].equals("light") || args[0].equals("mesh") || args[0].equals("sync")
+                || args[0].equals("controllable") || args[0].equals("rei") || args[0].equals("lr") || args[0].equals("converter"))) {
+            System.err.println("Usage: SuiteLauncher core|known|ysm|api|iris-lazy|iris-world|iris-material|scope|thermal|molang|light|mesh|sync|controllable|rei|lr|converter");
             System.exit(2);
         }
         boolean known = args[0].equals("known");
+        boolean converter = args[0].equals("converter");
+        boolean lr = args[0].equals("lr");
+        boolean rei = args[0].equals("rei");
+        boolean controllable = args[0].equals("controllable");
         boolean ysm = args[0].equals("ysm");
         boolean api = args[0].equals("api");
         boolean irisLazy = args[0].equals("iris-lazy");
@@ -125,7 +144,7 @@ public final class SuiteLauncher {
         boolean light = args[0].equals("light");
         boolean mesh = args[0].equals("mesh");
         boolean sync = args[0].equals("sync");
-        var classes = known ? List.of(ISSUE_CLASS) : ysm ? List.of(YSM_CLASS)
+        var classes = known ? List.of(ISSUE_CLASS) : converter ? List.of(CONVERTER_CLASS) : lr ? LR : rei ? List.of(REI_CLASS) : controllable ? List.of(CONTROLLABLE_CLASS) : ysm ? List.of(YSM_CLASS)
                 : api ? API : irisLazy ? List.of(IRIS_LAZY_CLASS) : irisWorld ? List.of(IRIS_WORLD_CLASS)
                 : irisMaterial ? List.of(IRIS_MATERIAL_CLASS) : scope ? List.of(SCOPE_CLASS)
                 : thermal ? List.of(THERMAL_CLASS) : molang ? MOLANG : light ? LIGHT : mesh ? MESH : sync ? SYNC : CORE;
@@ -150,7 +169,7 @@ public final class SuiteLauncher {
         if (!known) {
             summary.printTo(new PrintWriter(System.out, true));
             summary.printFailuresTo(new PrintWriter(System.err, true));
-            long expected = ysm ? EXPECTED_YSM_TESTS : api ? EXPECTED_API_TESTS
+            long expected = converter ? EXPECTED_CONVERTER_TESTS : lr ? EXPECTED_LR_TESTS : rei ? EXPECTED_REI_TESTS : controllable ? EXPECTED_CONTROLLABLE_TESTS : ysm ? EXPECTED_YSM_TESTS : api ? EXPECTED_API_TESTS
                     : irisLazy ? EXPECTED_IRIS_LAZY_TESTS : irisWorld ? EXPECTED_IRIS_WORLD_TESTS
                     : irisMaterial ? EXPECTED_IRIS_MATERIAL_TESTS : scope ? EXPECTED_SCOPE_TESTS
                     : thermal ? EXPECTED_THERMAL_TESTS : molang ? EXPECTED_MOLANG_TESTS : light ? EXPECTED_LIGHT_TESTS

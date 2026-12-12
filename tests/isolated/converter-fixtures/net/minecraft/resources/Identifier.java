@@ -1,0 +1,1 @@
+package net.minecraft.resources; public record Identifier(String value) { public static Identifier parse(String s){return new Identifier(s);} public static boolean isValidNamespace(String s){return s.matches("[a-z0-9_.-]+");} public String toString(){return value;} }

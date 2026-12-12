@@ -48,6 +48,8 @@ neo_version_range=[26.3.0.51-beta,)
             self.resource(shader, ("synthetic shader " + shader).encode())
         for class_name in auditor.THERMAL_CLASSES:
             self.entries[class_name] = b"thermal material class"
+        for class_name in auditor.CONTROLLABLE_CLASSES:
+            self.entries[class_name] = b"optional controller bridge class"
         self.resource(auditor.GUNPACK + "README.txt", b"gunpack")
         self.resource(auditor.GUNPACK + "a/file.json", b"{}")
         self.resource("tacz.mixins.json", json.dumps({
@@ -72,6 +74,12 @@ versionRange="[26.3]"
 modId="neoforge"
 type="required"
 versionRange="[26.3.0.51-beta,)"
+[[dependencies.tacz]]
+modId="controllable"
+type="optional"
+versionRange="[0.26.2,)"
+ordering="AFTER"
+side="CLIENT"
 ''',
         })
         mae = make_zip({f"com/maydaymemory/mae/basic/{name}.class": b"class"
@@ -163,6 +171,31 @@ versionRange="[26.3.0.51-beta,)"
                 entries = self.entries.copy()
                 del entries[path]
                 with self.assertRaisesRegex(auditor.AuditError, "missing thermal material class"):
+                    self.run_audit(entries)
+
+    def test_controller_bridge_is_present_but_mod_stays_external_and_optional(self):
+        for path in auditor.CONTROLLABLE_CLASSES:
+            with self.subTest(path=path):
+                entries = self.entries.copy()
+                del entries[path]
+                with self.assertRaisesRegex(auditor.AuditError, "missing optional Controllable bridge"):
+                    self.run_audit(entries)
+        entries = self.entries.copy()
+        entries["com/mrcrayfish/controllable/Controllable.class"] = b"bundled third-party class"
+        with self.assertRaisesRegex(auditor.AuditError, "must not be embedded"):
+            self.run_audit(entries)
+        entries = self.entries.copy()
+        entries["META-INF/neoforge.mods.toml"] = entries["META-INF/neoforge.mods.toml"].replace(
+            b'versionRange="[0.26.2,)"', b'versionRange="*"')
+        with self.assertRaisesRegex(auditor.AuditError, "optional client Controllable"):
+            self.run_audit(entries)
+        for mod_id in ("controllable", "framework"):
+            with self.subTest(required=mod_id):
+                entries = self.entries.copy()
+                entries["META-INF/neoforge.mods.toml"] += (
+                    f'\n[[dependencies.tacz]]\nmodId="{mod_id}"\ntype="required"\nversionRange="*"\n'
+                ).encode()
+                with self.assertRaisesRegex(auditor.AuditError, "must remain optional"):
                     self.run_audit(entries)
 
     def test_mixin_class_and_plugin_must_be_packaged(self):

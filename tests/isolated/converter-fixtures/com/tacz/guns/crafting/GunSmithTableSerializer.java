@@ -1,0 +1,1 @@
+package com.tacz.guns.crafting; public class GunSmithTableSerializer { public static final FakeCodec CODEC=new FakeCodec(); public static class FakeCodec { public Object codec(){return new Object();} } }

@@ -7,10 +7,15 @@
 显示遮挡物后的热源。现有合成反例仍在，真实游戏/GPU 未验，不视为热像已修复；
 关闭时旧 GL 偏移路径仍保留。配置及证据见[实验记录](records/THERMAL_EXPERIMENT_OPT_IN_20261203.md)。
 
-**2026-12-03 Iris 1.12 跟进**：已对照姊妹 `31ebae52`，接入 hand singleton、
+**2026-12-03 生产差异后续**：修补 LR 重载/连接和实体身份表、mesh 纹理重载、REI
+配方位置与转换条件，并恢复可选 Controllable 源码桥；本地隔离为默认 402 项通过，
+显式启用自编 Gson 的 converter 替身后 410 项通过，另有 5 个既有 XFAIL。正式构建、
+真实事件、多人和 GPU 仍需分别核验；未审完的差异及证据见[后续记录](records/SISTER_263_AUDIT_FOLLOWUP_20261203.md)。
+
+**2026-12-03 Iris 1.12 早期跟进**：已对照姊妹 `31ebae52`，接入 hand singleton、
 thermal 裸 GL 防护、scope target 生命周期、WorldShader 掩码桥和自有 HAND 管线的实际
-pass 选择候选。已知材质提前登记、失败退避并检查注入目标形状；当前隔离套件为
-**270 通过 + 5 个已知 XFAIL**。这是替身及源码级验证，热成像仍未修，开镜/开火
+pass 选择候选。已知材质提前登记、失败退避并检查注入目标形状；当时的隔离套件为
+**270 通过 + 5 个已知 XFAIL**，当前数量见上方后续记录。这是替身及源码级验证，热成像仍未修，开镜/开火
 可能仍崩溃或裁切失效；真实 Iris、NeoForge 发行 ABI、GPU 与资源生命周期均未实测。
 **这不是 Iris 1.12/Vulkan 支持通过或发布**。代码提交 `a6e5784` 的完整构建（含隔离
 测试及 jar 内容核对）、编译与一致性 CI 通过；来源、验证边界和待验矩阵见[后续记录](records/SISTER_IRIS_112_FOLLOWUP_20261203.md)。
@@ -57,7 +62,7 @@ Gradle 或游戏集成；详见[测试说明](../tests/isolated/README.md)。该
 | WP-263-3 高模 | PolyMeshGpuRenderer 26.3 化（externalPass / ExecuteInfo / 强制重绑） | 无光影 + 光影高模全矩阵 |
 | WP-263-4 Iris | mode 标记采样器判别、setupDraw/空形参注入、FrontendRenderPass 配对 | 光影下裁剪 / 首次开镜不崩 |
 | WP-263-5 数据与同步 | 战利品表 schema + 迁移层、配方 codec 延迟解析、sendRecipes、RecipeViewerReloadBridge、枪包 lang 保底（GunPackLangCompat，同步自姊妹仓 f52dab8e；**实机 PASS** 2026-09-30，`dc9e4b0`）；2026-10-27 增加多方块掉落、异常配方服务端/网络校验、旧客户端 JSON 过滤、Carry On 顺序静态门禁 | 工作台两半/创造模式/异常枪包配方/Carry On 实机回归；旧枪包进存档 / 专服 JEI |
-| WP-263-6 兼容门面 | REI 26.3.823 + Architectury 22.0.3 **恢复参编**（2026-09-30，同步姊妹 abfaeffd）；SSR 26.3-5.2.0+neoforge **恢复参编**（同步姊妹 146aa42e，plugin json 还原）；Controllable 仍禁用（上游无 26.3 构件，2026-09-30 复核） | REI 类别/查询/配方显示、SSR 准星与 adaptive aim 实机验证 |
+| WP-263-6 兼容门面 | REI 26.3.823 + Architectury 22.0.3 / SSR 26.3-5.2.0+neoforge 已恢复参编；Controllable `0.26.2+26.3` NeoForge 已恢复可选源码桥，官方发行 jar 编译与实际手柄兼容性仍须验证 | REI 类别/查询/配方显示、SSR 准星与 adaptive aim、Controllable 绑定/冲突/震动实机验证 |
 | WP-263-7 发布准备 | 2026-10-27 候选版本号 / README / CHANGELOG、版本一致性检查与静态门禁已更新并通过 | 当前候选构建、实机验收 + 发布闸门（RELEASE_CHECKLIST） |
 
 ### 26.3 后续修复（移植指南与姊妹仓之外）

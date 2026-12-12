@@ -1,68 +1,35 @@
 package me.xjqsh.lrtactical.init;
 
+import com.google.common.collect.MapMaker;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import me.xjqsh.lrtactical.capability.CustomItemCoolDowns;
 import net.minecraft.world.entity.player.Player;
 
-import java.util.Collections;
 import java.util.Map;
-import java.util.WeakHashMap;
 
 /**
- * 「按玩家挂载数据」的存取层 —— 三代实现的终点。
+ * Per-player transient LR cooldown and combat state.
  *
- * <h2>三代演进（说明为什么是现在这样）</h2>
- * <pre>
- * 1.20.1 Forge     : ICapabilityProvider + LazyOptional
- *                    player.getCapability(XxxProvider.CAPABILITY).ifPresent(Xxx::tick)
- * 1.21.1 NeoForge  : AttachmentType（两个 *Provider.java 被整个删除）
- *                    player.getData(ModCapabilities.CUSTOM_COOLDOWN).tick()
- * 26.2 本内置层   : WeakHashMap
- *                    ModCapabilities.coolDowns(player).tick()
- * </pre>
+ * <p>Separate client/server tables retain the established side separation. Every table
+ * uses weak identity keys: Minecraft entities compare by network ID, which can be reused
+ * across sides or by a replacement player. Guava's weak keys compare object identity.
  *
- * <h2>为什么保留 WeakHashMap</h2>
- * 26.1.2 R1 已用这套实现完成单机与专服验收；状态只包含瞬时冷却/连招，不需要持久化。
- * 26.2 前滚继续沿用该稳定语义，而不是仅为换用 attachment 引入新的生命周期变量。
- * TaCZ 侧 {@code DataHolderCapabilityProvider} 也使用 WeakHashMap，保持全仓一致。
- *
- * <p><b>WeakHashMap 的关键性质</b>：key 是玩家实体本身，实体被 GC 时条目自动消失，
- * 因此<b>不会内存泄漏</b>，也不需要在玩家登出时手动清理。
- *
- * <p><b>并发</b>：单人游戏下客户端与服务端线程共用这份静态 map，
- * 裸 {@code WeakHashMap} 在并发访问下可能自身结构损坏（死循环 / 丢数据），
- * 故必须包 {@code synchronizedMap} —— 与 TACZ 侧
- * {@code DataHolderCapabilityProvider} 的处理完全一致，是踩过坑之后的既定做法。
- *
- * <h2>【本轮修复】为什么必须按端分表</h2>
- * 字节码确认：26.2 的 {@code Entity#equals} 是<b>按实体网络 id 比较</b>
- * （{@code this.getId() == other.getId()}），{@code hashCode} 也只返回 {@code getId()}。
- * 而 {@code WeakHashMap} 用的正是 {@code equals}/{@code hashCode}。
- *
- * <p>单人游戏里客户端玩家与服务端玩家是<b>两个不同对象、但网络 id 相同</b>，
- * 因此在单一 map 里会<b>撞成同一个条目</b>。叠加下面新注册的 tick 驱动后，
- * 这份共享实例会<b>被两端各 tick 一次 = 每游戏刻自增 2</b>，
- * 冷却时间凭空缩短一半。分成两张表即可让两端各自持有独立实例，各被 tick 一次。
- *
- * <p>（不用「{@code IdentityHashMap} 语义的包装 key」是因为：包装对象若只被 map 自己
- * 弱引用，会立刻被回收；若被强引用又会连带钉住玩家实体，两头都不对。
- * 按端分表是同等效果下最简单、无生命周期陷阱的做法。）
- *
- * <h2>与 NeoForge 版的行为差异（有意为之）</h2>
- * NeoForge 的 attachment <b>会随实体存档持久化</b>；本实现<b>不持久化</b>。
- * 对这份数据而言这是<b>可接受且更合理</b>的：
- * 冷却是<b>瞬时运行时状态</b>，退出重进后本就应当清空。
+ * <p>Both values strongly reference their player, so weak keys alone cannot collect an
+ * entry. Normal server clone/logout and client leave/world changes remove old entries
+ * explicitly; exceptional paths that bypass these callbacks are not guaranteed to clean up.
+ * Values and their contents are not made thread-safe by the concurrent maps.
  */
 public final class ModCapabilities {
     /** 服务端侧的玩家冷却表。 */
     private static final Map<Player, CustomItemCoolDowns> SERVER_COOL_DOWNS =
-            Collections.synchronizedMap(new WeakHashMap<>());
+            new MapMaker().weakKeys().makeMap();
 
     /** 客户端侧的玩家冷却表。与服务端<b>必须分开</b>，理由见类注释。 */
     private static final Map<Player, CustomItemCoolDowns> CLIENT_COOL_DOWNS =
-            Collections.synchronizedMap(new WeakHashMap<>());
+            new MapMaker().weakKeys().makeMap();
 
     private ModCapabilities() {
     }
@@ -116,134 +83,94 @@ public final class ModCapabilities {
             combatProperties(event.getEntity()).tick();
         });
 
-        // 【死亡重生必须清表】否则近战/投掷物在死后整局失效，见 onRespawn 的完整分析。
-        // WP07 C 映射表：ServerPlayerEvents.AFTER_RESPAWN → PlayerEvent.PlayerRespawnEvent
-        // （NeoForge 事件无旧玩家引用——见 onRespawn 的 WP-LR2 适配说明）。
-        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerRespawnEvent event) -> {
-            if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer newPlayer) {
-                onRespawn(newPlayer);
+        // Clone exposes the old player, unlike PlayerRespawnEvent. The replacement gets
+        // its own identity-keyed state, so do not erase it if another listener populated it.
+        // This also runs for the End return path, matching the prior transient reset policy.
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.Clone event) -> {
+            if (event.getOriginal() instanceof net.minecraft.server.level.ServerPlayer oldPlayer) {
+                discardServerPlayer(oldPlayer);
+            }
+        });
+        // Both values retain their player, so a weak key alone cannot clean up on logout.
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> {
+            if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) {
+                discardServerPlayer(player);
+            }
+        });
+        // PlayerTickEvent also visits remote players. Their states need explicit
+        // cleanup when the client stops tracking them, not only when the local player changes.
+        NeoForge.EVENT_BUS.addListener((EntityLeaveLevelEvent event) -> {
+            if (event.getLevel().isClientSide() && event.getEntity() instanceof Player player) {
+                discardClientPlayer(player);
             }
         });
     }
 
-    /**
-     * 玩家死亡重生后，丢弃与旧玩家对象绑定的状态。
-     *
-     * <h2>为什么非清不可 —— 「死后刀具整局失效」的根因</h2>
-     * 字节码确认 {@code PlayerList#respawn} 的行为：
-     * <ol>
-     *   <li>{@code new ServerPlayer(...)} 创建<b>全新对象</b>（offset 45-63）；</li>
-     *   <li>{@code newPlayer.setId(oldPlayer.getId())} —— <b>沿用旧的网络 id</b>（offset 87-90）。</li>
-     * </ol>
-     *
-     * <p>而 {@code Entity#equals/hashCode} 是<b>按网络 id</b> 比较的
-     * （字节码确认，见类注释 9.3）。两者叠加就出事了：
-     * <ul>
-     *   <li>新玩家去查表，{@code computeIfAbsent} <b>命中旧条目</b>
-     *       —— 因为 id 相同、equals 判定为「同一个 key」；</li>
-     *   <li>拿到的 {@code CombatProperties} / {@code CustomItemCoolDowns}
-     *       内部 {@code entity} / {@code player} 字段仍指向<b>已死亡的旧对象</b>；</li>
-     *   <li>{@code tick()} 里读的是旧玩家的主手物品与背包槽位，
-     *       {@code coolDownTick} 也就<b>停在死亡那一刻的值不再递减</b>；</li>
-     *   <li>于是 {@code preAttack} 里 {@code if (coolDownTick > 0) return false;}
-     *       <b>永远为真</b> → 再也打不出任何攻击。</li>
-     * </ul>
-     *
-     * <p>这精确对应用户描述的三个现象：
-     * <b>①</b> 死后本局无法攻击实体、重击也没反应；
-     * <b>②</b> 小退/大退可恢复（玩家对象连同 id 一起重建，旧条目被 GC）；
-     * <b>③</b> 再次死亡又复现（同一条链路重演）。
-     *
-     * <p>与「一局只能用一次手雷」是<b>同一类问题</b>：状态计时器停摆导致冷却永不结束。
-     * 那次是根本没人调 {@code tick()}，这次是 {@code tick()} 调在了错误的对象上。
-     *
-     * <h2>为什么直接 remove 而不是迁移状态</h2>
-     * 冷却与连招都是<b>瞬时战斗状态</b>，死亡本就该清空 ——
-     * 玩家复活后理应能立刻攻击，而不是接着背负死前的冷却。
-     * 这也与 {@code ModCapabilities} 类注释里「不持久化」的既定取舍一致。
-     *
-     * <p>用 {@code oldPlayer} 和 {@code newPlayer} <b>都移除一次</b>：
-     * 两者 id 相同、equals 相等，理论上移除任一即可命中同一条目；
-     * 但显式写两次可防御「将来 Mojang 改成不复用 id」的情况 ——
-     * 那时旧条目会残留成内存垃圾（虽有 WeakHashMap 兜底，但不如显式清理明确）。
-     */
-    // WP-LR2 适配：NeoForge PlayerRespawnEvent 不提供旧玩家引用（WP07 C 映射表明示）。
-    // 本类 map 的 key 相等性按 Entity#equals = 网络 id（见上方分析），而
-    // PlayerList#respawn 让新玩家沿用旧 id —— 因此 remove(newPlayer) 必命中
-    // 旧玩家留下的同一条目，语义与 refab 的双重 remove 等价。
-    private static void onRespawn(net.minecraft.server.level.ServerPlayer newPlayer) {
+    private static void discardServerPlayer(Player player) {
         synchronized (SERVER_COOL_DOWNS) {
-            SERVER_COOL_DOWNS.remove(newPlayer);
+            SERVER_COOL_DOWNS.remove(player);
         }
         synchronized (SERVER_COMBAT) {
-            SERVER_COMBAT.remove(newPlayer);
+            SERVER_COMBAT.remove(player);
         }
     }
 
     /**
-     * 客户端侧的同一问题 —— 由 {@code LrClientEvents} 每 tick 调用。
-     *
-     * <h2>为什么这里用引用轮询</h2>
-     * 字节码确认 {@code ClientPacketListener#handleRespawn} 同样是
-     * 「{@code createPlayer(...)} 新建 {@code LocalPlayer}
-     * → {@code setId(oldPlayer.getId())} 沿用旧 id」（offset 264 / 319-322），
-     * 因此客户端表也会命中陈旧条目，症状与服务端一致。
-     *
-     * <p>但客户端<b>没有可用的重生事件</b>：本仓库
-     * {@code RefreshClonePlayerDataEvent} 的注释已载明，原先那个
-     * {@code ClientPacketListenerMixin} 注入的 {@code ClientLevel#addPlayer}
-     * 在 26.2 已不存在，{@code ClientPlayerNetworkEvent.CLONE} <b>永远不会触发</b>。
-     *
-     * <p>该类给出的替代方案是「每 tick 比对 {@code Minecraft#player} 引用」——
-     * 本方法<b>照抄这一已验证手法</b>，而不是另造轮子。
-     * 每 tick 一次引用比较，开销可忽略。
-     *
-     * @param current 当前的本地玩家，可能为 {@code null}（未进入世界）
+     * Called from the client tick to discard stale local and remote states after a
+     * player/world change. Individual client entity leaves are also handled above.
+     * @param current the local player, or null after leaving a world
      */
-    // WP-LR2：@Environment 系注解在 NeoForge 上一律移除（本仓纪律：注解不是保护）。仅客户端调用。
     public static void onClientPlayerTick(Player current) {
-        java.lang.ref.WeakReference<Player> ref = lastClientPlayer;
-        Player previous = ref == null ? null : ref.get();
-        if (current == previous) {
+        Player previous = lastClientPlayer;
+        net.minecraft.world.level.Level previousLevel = lastClientLevel;
+        net.minecraft.world.level.Level currentLevel = current == null ? null : current.level();
+        if (current == previous && currentLevel == previousLevel) {
             return;
         }
-        lastClientPlayer = new java.lang.ref.WeakReference<>(current);
-        if (previous == null) {
-            // 首次进入世界，没有旧状态需要清理
-            return;
+        lastClientPlayer = current;
+        lastClientLevel = currentLevel;
+        if (previous != null && (previous != current || previousLevel != currentLevel)) {
+            discardClientPlayer(previous);
         }
-        // 玩家实例被替换（重生 / 跨维度）：丢弃与旧对象绑定的客户端状态。
-        synchronized (CLIENT_COOL_DOWNS) {
-            CLIENT_COOL_DOWNS.remove(previous);
-            if (current != null) {
-                CLIENT_COOL_DOWNS.remove(current);
+        if (previousLevel != null && previousLevel != currentLevel) {
+            // Dropping a ClientLevel may not emit a leave for every remote player.
+            // Do not discard new-level states already installed before this tick.
+            synchronized (CLIENT_COOL_DOWNS) {
+                CLIENT_COOL_DOWNS.keySet().removeIf(player -> player.level() == previousLevel);
             }
+            synchronized (CLIENT_COMBAT) {
+                CLIENT_COMBAT.keySet().removeIf(player -> player.level() == previousLevel);
+            }
+        }
+    }
+
+    /** A late leave for an old player must not erase an equal-ID replacement. */
+    private static void discardClientPlayer(Player player) {
+        synchronized (CLIENT_COOL_DOWNS) {
+            CLIENT_COOL_DOWNS.remove(player);
         }
         synchronized (CLIENT_COMBAT) {
-            CLIENT_COMBAT.remove(previous);
-            if (current != null) {
-                CLIENT_COMBAT.remove(current);
-            }
+            CLIENT_COMBAT.remove(player);
         }
     }
 
     /**
-     * 上一次见到的本地玩家实例，用于检测「玩家对象被替换」。
-     *
-     * <p>用弱引用，避免退出世界后仍钉住旧的 {@code LocalPlayer}
-     * —— 与 {@code RefreshClonePlayerDataEvent} 的处理一致。
+     * Strongly retained only until the next client tick notices logout/replacement.
+     * A weak reference could disappear before that tick while remote-player values
+     * still retain the old level, hiding the world transition from the cleanup.
      */
-    private static java.lang.ref.WeakReference<Player> lastClientPlayer;
+    private static Player lastClientPlayer;
+    private static net.minecraft.world.level.Level lastClientLevel;
 
     // ---------------- 近战状态机 ----------------
 
     /** 服务端侧的近战状态。 */
     private static final Map<Player, me.xjqsh.lrtactical.capability.CombatProperties> SERVER_COMBAT =
-            Collections.synchronizedMap(new WeakHashMap<>());
+            new MapMaker().weakKeys().makeMap();
 
     /** 客户端侧的近战状态。同样<b>必须与服务端分开</b>，理由见类注释。 */
     private static final Map<Player, me.xjqsh.lrtactical.capability.CombatProperties> CLIENT_COMBAT =
-            Collections.synchronizedMap(new WeakHashMap<>());
+            new MapMaker().weakKeys().makeMap();
 
     /**
      * 等价于 NeoForge 的 {@code player.getData(COMBAT_PROPERTIES)}。

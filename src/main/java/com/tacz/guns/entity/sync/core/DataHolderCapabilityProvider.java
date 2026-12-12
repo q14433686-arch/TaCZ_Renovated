@@ -1,19 +1,18 @@
 package com.tacz.guns.entity.sync.core;
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
-import net.minecraft.resources.Identifier;
+import com.google.common.collect.MapMaker;
 import net.minecraft.world.entity.Entity;
 
-import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
-import java.util.WeakHashMap;
 
 public class DataHolderCapabilityProvider {
+    // Entity.equals/hashCode use the network ID. Client/server copies and respawn
+    // replacements can therefore compare equal while requiring independent state.
+    // Guava weakKeys() compares by identity and does not keep an entity alive by its key.
+    // A custom stored value that itself references the entity can still retain it.
     private static final Map<Entity, DataHolderCapabilityProvider> INSTANCES =
-            Collections.synchronizedMap(new WeakHashMap<>());
+            new MapMaker().weakKeys().makeMap();
 
     private final DataHolder holder = new DataHolder();
 

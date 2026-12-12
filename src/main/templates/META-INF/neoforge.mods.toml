@@ -127,6 +127,15 @@ file="META-INF/accesstransformer.cfg"
     ordering="NONE"
     side="CLIENT"
 
+# Compile-only bridge; when installed, reject older unverified Controllable APIs
+# and finish our client setup before its load-complete binding configuration.
+[[dependencies.${mod_id}]]
+    modId="controllable"
+    type="optional"
+    versionRange="[0.26.2,)"
+    ordering="AFTER"
+    side="CLIENT"
+
 [[dependencies.${mod_id}]]
     modId="punchy"
     type="optional"

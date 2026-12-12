@@ -438,9 +438,6 @@ public final class PolyMeshGpuRenderer {
         }
     }
 
-    /** 已在 pass 外触碰过（= 已完成懒加载上传）的贴图 id。资源重载时纹理对象重建，这里也一并清空。 */
-    private static final java.util.Set<Identifier> TOUCHED_TEXTURES = new java.util.HashSet<>();
-
     /**
      * 【2026-09-21 实机日志】在<b>提交时刻</b>（pass 尚未打开）把贴图摸一遍，触发懒加载上传。
      *
@@ -456,22 +453,22 @@ public final class PolyMeshGpuRenderer {
      * 提交阶段（submitHandsWithItems / 实体 submit）在 createRenderPass 之前，是安全点。</p>
      */
     public static void touchTexture(Identifier texture) {
-        if (texture == null || !TOUCHED_TEXTURES.add(texture)) {
+        if (texture == null || !PolyMeshTextureState.markTouched(texture)) {
             return;
         }
         try {
             Minecraft.getInstance().getTextureManager().getTexture(texture);
         } catch (Exception e) {
-            TOUCHED_TEXTURES.remove(texture);
-            if (LOGGED_TEXTURE_FAILURES.add(texture)) {
+            PolyMeshTextureState.forgetTouch(texture);
+            if (PolyMeshTextureState.markFailure(texture)) {
                 LOGGER.error("[TacZMeshLoader] Failed to preload texture {} at submit time (logged once)", texture, e);
             }
         }
     }
 
-    /** 资源重载后纹理对象全部重建，触碰缓存必须失效。 */
+    /** 开始新的资源重载世代；不假定原版重载一定逐个释放纹理。 */
     public static void onResourceReload() {
-        TOUCHED_TEXTURES.clear();
+        PolyMeshTextureState.onResourceReload();
     }
 
     public static void submitBone(Matrix4f bonePose, Identifier texture, BakedBone bone) {
@@ -1213,15 +1210,12 @@ public final class PolyMeshGpuRenderer {
         }
     }
 
-    /** 解析失败按纹理去重打日志（全 GPU 枪失败时逐帧重试，不去重会刷屏）。 */
-    private static final java.util.Set<Identifier> LOGGED_TEXTURE_FAILURES =
-            java.util.concurrent.ConcurrentHashMap.newKeySet();
-
     private static GpuTextureView resolveTextureView(Identifier texture) {
         try {
             return Minecraft.getInstance().getTextureManager().getTexture(texture).getTextureView();
         } catch (Exception e) {
-            if (LOGGED_TEXTURE_FAILURES.add(texture)) {
+            // Shared with submit-time preloading: log one failure per texture, not every frame.
+            if (PolyMeshTextureState.markFailure(texture)) {
                 LOGGER.error("[TacZMeshLoader] Failed to resolve texture view for {} (logged once)", texture, e);
             }
             return null;

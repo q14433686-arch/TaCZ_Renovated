@@ -21,6 +21,12 @@ python3 scripts/run_isolated_tests.py --fetch-junit-github --with-static
 python3 scripts/run_isolated_tests.py --junit-dir /path/to/junit-jars --with-static
 # 也可设置 TACZ_JUNIT_DIR。--java 和 --javac 可显式选择 JDK 25 可执行文件。
 
+# 可选 converter 契约：额外提供 Maven Central 的 gson-2.13.2.jar。
+# 运行器先按固定 SHA-256 验证 jar；不会自动下载 Gson。
+python3 scripts/run_isolated_tests.py --junit-dir /path/to/junit-jars \
+  --converter-gson-classpath /path/to/gson-2.13.2.jar --with-static
+# 也可明确传入 classes 目录，但无法验证其来源，会打印 unverified 警告。
+
 # 将已知问题也作为失败门禁：当前会以退出码 2 结束。
 python3 scripts/run_isolated_tests.py --junit-dir /path/to/junit-jars --fail-on-known-issues
 ```
@@ -35,38 +41,50 @@ PyPI 元数据的 SHA-256 与 npm 元数据的 integrity，但不是对这些元
 完整 JDK 发行包。正常环境建议使用完整 JDK。
 
 默认退出码 0 表示“通过项成功、且下列预期失败均被准确重现”，**不表示这些问题已修复**。
-十二个通过集合分别要求发现 `SuiteLauncher` 中登记的 131、9、52、5、10、6、16、13、11、34、20、54 项
-（共 361 项），且不能跳过或中止；各集合单独运行，其中 mesh 与其他同步集合共用一次替身编译。
+默认的 15 个通过集合分别要求发现 `SuiteLauncher` 中登记的 131、24、2、10、9、52、5、10、7、16、13、11、34、24、54 项
+（共 **402 项**）；显式提供 Gson 后再运行 8 项 converter 契约（合计 **410 项**）。
+各集合均不能跳过或中止；mesh 与其他同步集合共用一次替身编译。converter 的 Minecraft、
+NeoForge codec、升级器、overlay 解析器和服务器均是替身，不等于执行了真实转换链。
+官方 Gson 2.13.2 jar 的 SHA-256 必须为
+`dd0ce1b55a3ed2080cb70f9c655850cda86c206862310009dcb5e5c95265a5e0`；
+classes 目录只为显式试验保留，不检验内容，结果不能称为官方构件验证。
 有意改变数量时须审查并更新清单计数。已知问题与通过项分开执行：每项必须因带 `XFAIL:`
 的预期断言失败；跳过、其他异常或意外通过都返回 1，要求重新审查并将修复后的测试移入
 通过集合。`--fail-on-known-issues` 在已知问题存在时返回 2。`--with-static` 额外执行三个
 严格 block/recipe 检查、20 个变异/基线测试、30 个同步接线检查、6 个互动键标签
-合成契约、5 个姊妹路径清单工具单元测试、4 个热像 UI/shader 静态检查及严格版本一致性检查；13 个测试运行器自检每次执行。
+合成契约、5 个姊妹路径清单工具单元测试、4 个热像 UI/shader 静态检查及严格版本一致性检查；15 个测试运行器自检每次执行。
 标签契约不运行 Minecraft；`src/test` 下的真实 `TagLoader` 和 NeoForge 配置定义测试属于 Gradle 套件，不在隔离套件内。
 姊妹原始 shader 与生产实验 shader 的可选 Vulkan 探针及已知遮挡反例见
 [实验选项记录](../../docs/records/THERMAL_EXPERIMENT_OPT_IN_20261203.md)，不属于这个 JUnit 计数。
 
 ## 本次执行结果（2026-12-03 的源码候选快照）
 
-后续新增 13 项热像材质替身契约后，当前通过集合为 **361 项、另有 5 项既有 XFAIL**。
-这 13 项编译生产 `ScopeThermalMaterial` 和三个 accessor，检查开关/光影门禁、管线参数、
-两种裁剪范围、同纹理缓存、设备不可用回退、保留提交字段和风险日志；设备、Iris、
-配置、模型和 GPU 均为替身。`--production` Vulkan 探针中的 10 个合成遮挡 XFAIL
-另计，不能当作安全通过。下面的 348 数字保留为新增该组之前的历史快照。
+本次以 Java 25 运行时、独立 compiler 类、校验后的 JUnit 依赖及自编 Gson classes
+执行 `--with-static --converter-gson-classpath`：**410 项通过、0 跳过，另有 5 项既有 XFAIL**。
+其中默认集合 402 项，可选 converter 8 项；使用的是从固定 Gson 2.13.2 源码编译、
+带临时注解及版本常量的 classes，**不是已校验的官方 jar**。详情、源码对照与未验清单见
+[生产差异后续记录](../../docs/records/SISTER_263_AUDIT_FOLLOWUP_20261203.md)。
 
-下表记录包含本段文字的本轮候选代码和测试，不应归属于此前的 CI 快照。代码提交
-`7813960` 的 [CI 隔离任务、完整 build 和 jar 内容核查](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/48916154895)成功，
-包含玩家视角逐帧诊断与靶矿车销毁判断，但不包含此后补充的维度缓存测试、说明文字、物品名称修正与生物跨维度接线。最新的 `df82797` [CI](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/48922650850) 完整 JUnit 126/126，含下述无世界资源加载测试；CI 不证明真实游戏、专服或 Iris/GPU 集成。
+热像材质的 13 项编译生产 `ScopeThermalMaterial` 和三个 accessor，检查开关/光影门禁、
+管线参数、裁剪范围、同纹理缓存、设备不可用回退和风险日志；设备、Iris、配置、模型和 GPU
+均为替身。`--production` Vulkan 探针中的 10 个合成遮挡 XFAIL 另计，不能当作安全通过。
 
+下表描述当前隔离候选的测试边界。代码提交 `df82797` 的
+[历史 CI](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/48922650850) 正式 JUnit 126/126，
+但不覆盖此后修改，不能用来断言当前工作树或候选构件已通过正式构建。
 | 检查 | 结果和边界 |
 |---|---|
-| 通过集合 | **348 个 JUnit 测试通过，0 跳过**：主集合 131（含 42 个 `src/test` 方法）、YSM 9、生产 API/旧 Iris 与 ASM/GL 替身 52、惰性 Iris 替身 5、WorldShader binding 替身 10、HAND 材质登记替身 6、scope target/wrapper 替身 16、粒子 Molang 11、光照/展示柜 34、mesh 20、其他同步 54。最后两个集合共用编译、分 JVM 执行；测试对象与依赖替身的边界见下。 |
+| 通过集合 | **410 个 JUnit 测试通过，0 跳过**：主集合 131、LR/provider 24、REI 2、Controllable 10、YSM 9、生产 API/旧 Iris 52、惰性 Iris 5、WorldShader 10、HAND 材质 7、scope target 16、热像材质 13、Molang 11、光照 34、mesh 24、其他同步 54、可选 converter 8；未传 Gson 时为 402。最后两个同步/mesh 集合共用编译、分 JVM 执行；边界见下。 |
 | 物理弹药 / 事务 | 21 个新方法，包括嵌套事务、箱子回写失败、非玩家 capability、部分弹源、掉落拒绝、弹匣 129 发、燃料/创造/虚拟弹及 250 组固定种子的卸弹守恒场景。背包/物品/世界均是替身；新增的 ephemeral server provider 在隔离集里也是占位实现，并未启动服务器。 |
 | 配件 | 现有 8 个方法加 7 个新方法；包括 staging、副手与盔甲槽、toss 取消/实体拒绝、插入异常回滚及事务提交回调抛异常。事件和物品仍是替身，回调异常测试只是记录“提交后可能抛错”，不是重试安全保证。 |
 | 配件内联脚本 | 8 项直接编译生产 `AttachmentScriptManager`，使用仓库 LuaJ 3.0.1 和 logger 替身，覆盖标准库初始化、受限全局、错误回退及独立 globals；LuaJ 的字符串元表仍是 VM 级共享，不能视为完全安全沙箱。 |
 | 换弹、重生与 Lua | `ReloadContractTest` 24 项（含 1 项真实 Taurus 动画 Lua 与替身父状态机）、另有 25 项真实换弹 Lua 契约；从当前源码提取 21 个 script API 方法、`defaultReloadFinishing` 和动画 `hasAmmoToConsume`，并编译完整的 `PlayerRespawnEvent`。玩家、弹源、相机、组件和时钟均为替身。M870、M1897、Taurus、M4A1 的部分正常路径读取当前 JSON 的脚本名、容量、枪机与参数。 |
 | 光照 / 展示柜 | 30 项使用生产 `WorldFlashFrame`、`SurfaceLights`、`RackSurfaceLight`、`SpillField` 和 `DisplayRackRenderer`；覆盖 96 条对象射线、96 条 rack 射线、16 个 rack、遮挡、嵌套/PIP/shadow **模拟**、清理/代次及延迟快照。另外 4 项编译生产 `DisplayRackHighlight`，以替身交错提取、延后提交与变更柜体状态，检查每次回调捕获独立快照。世界、模型、事件、投影和 GPU 是替身；`NativeMuzzleEffects` 仅提取三个方法体。 |
-| Poly mesh | 20 项编译生产法线解析、CPU snapshot/提交门面、光照策略及 geo parse cache，并从实际 `TaczPolyMeshGunModel` 提取四个 GPU 缓存方法体；覆盖三个诊断开关默认值/重载、畸形法线、光照模式与环境光档同时变化、VBO 延迟释放决策及 CPU 镜片裁切 gate。资源、JSON、矩阵、collector 和 GPU buffer 是简化替身；矩阵替身不覆盖旋转/缩放，不能证明真实视觉或 GPU 生命周期。 |
+| Poly mesh | 24 项编译生产法线解析、CPU snapshot/提交门面、光照策略、geo parse cache 和实际重载监听器，从生产源码提取 GPU 缓存及纹理预触碰方法体；覆盖缓存清理、屏障和失败重试，以及诊断开关、畸形法线、光照、VBO 延迟释放和 CPU 镜片裁切 gate。资源、JSON、矩阵、collector、执行器和 GPU 均是替身；不能证明真实视觉或 GPU 生命周期。 |
+| Controllable | 10 项编译实际 facade、内部实现、枪械震动参数和射击模式；检查缺模组隔离、绑定注册、重绑定/断开/界面状态、配置和震动分支。控制器 API、事件仲裁、玩家及按键处理均为替身，不代表发行 jar ABI 或真实游戏兼容通过。 |
+| LR 与同步表 | 24 项编译 LR 生产类和提取的事件接线，模拟 reload 顺序、Lua 查询、来源连接、玩家替换/登出/旧世界清理及同网络 ID 的身份隔离。MapMaker 替身使用强身份键，不能验证真实 Guava 弱键回收、真实事件顺序或多人。 |
+| REI | 2 项编译生产配方 display，用替身检查配方位置 ID、类别和材料输入；不加载真实 REI。 |
+| 可选 converter | 8 项编译真实转换器及相关源码，用自编 Gson 和 codec、升级器、overlay、服务器替身执行合成包；检查 Fabric 根条件、Forge 条件改写及未知不透明数据的保留/告警，不覆盖真实目标 codec 或实际资源重载。 |
 | 抛壳 / 输入 / 相机 / 工作台 | 17 项：提取生产 shell 节点注册、相机后坐力应用及工作台 `renderLeftModel`，检查名称/索引、玩家旋转增量与诊断开关、外层 scissor 交集及完全不相交时不提交；编译生产输入门禁和相机监听器，检查 32 种输入上下文、缺鼠标及诊断异常回退。GUI、模型解析、玩家、曲线和动画数学均为替身，不是游戏输入或画面验收。 |
 | 靶矿车 | 3 项从生产方法提取 `shouldSourceDestroy`，对可控父类替身检查非爆炸委托、爆炸返回 false 及虚调用不影响其他矿车。相关回归先红后绿；不执行真实 `VehicleEntity.hurtServer`、伤害累积或游戏测试，也不证明对爆炸完全免疫。 |
 | 生物跨维度 | 4 项从当前生产类提取生物/玩家处理方法和 mixin 回调，检查返回的新实体、null/非生物/不持枪、玩家排除和玩家独立处理；实体、事件和 Mixin 回调均为替身，不执行真实传送或 Mixin。静态接线在旧代码上先失败后通过；这四项行为测试在修改后新增。另在临时 LaunchWrapper 中将生产 mixin 应用于合成目标并测成功/失败/取消/同维度，见[源码记录](../../docs/records/SISTER_263_DIFF_FOLLOWUP_20261203.md)，仍非 NeoForge 游戏测试。正式 JUnit 的描述符测试不属于此隔离集合；它在 `6b65cd7` CI 中通过，但不证明 Mixin 命中。 |
@@ -78,11 +96,11 @@ PyPI 元数据的 SHA-256 与 npm 元数据的 integrity，但不是对这些元
 | YSM / 生产 API | 实际 `YsmCompat` 对独立 MC/NeoForge 替身测 9 项；再将该门面与真正的 `IGun`、`IGunOperator`、`IClientPlayerGunOperator`、`ReloadState`、`FireMode` 一起编译并测 5 项（下层游戏/索引类型仍为替身），包括 `NoOp.unloadAmmo()` 和真实方法描述符。未加载 YSM 发布 jar，不能证明跨模组 ABI 或运行效果。 |
 | 光影阶段 / GL | `ShaderCompat` / `IrisCompat` 分 JVM 使用旧 `INSTANCE` 和惰性 `instance` 替身，测同帧阶段、透明性、创建/销毁重建和失败回退；12 项 `IrisThermalDepthBias` 替身测试覆盖未启用 pack、Vulkan、未知后端、无当前上下文、嵌套/异常/线程隔离及 OpenGL 状态恢复。GL 不是真正的 native/GPU 调用，capabilities 存在也不能证明 native context 正确。未加载 Iris 发布 jar，不验证 PIP 或真实 phase attachment。 |
 | Iris WorldShader / phase | 生产 GLSL scanner 对跨 stage 冲突、宏/续行和不明确 `main` 保守回退；生产 binding 对 10 项假纹理/假 Iris 测试检查 per-draw、失效/外部 view、marker 和登记失败。API 集合额外测 phase 枚举、时间退避与 ASM 合成 class 形状；Java 25 class 头的回归在旧 ASM 9.7.1 下先红、换为 9.9.1 后通过，仍不是实际 Iris class。三生产 mixin、plugin 和桥另用临时模拟加载器及合成目标做正负检查，不能证明目标发行 ABI 或 GPU。 |
-| Iris HAND 材质登记 | 6 项一起编译生产协调器、反射门面与四组材质登记，替身覆盖 12 个 HAND 管线的失败重试、其他组续跑、外部已有 assignment、对象身份和成功去重。两项先红后绿验证 extract 注册请求不直接触发 `touch()` 编译、异常后恢复及下个有效 tick 处理；编译器、Iris 和 GPU 仍为替身，不证明真实线程安全或首帧已预热。 |
+| Iris HAND 材质登记 | 7 项一起编译生产协调器、反射门面与四组材质登记，替身覆盖 12 个 HAND 管线的失败重试、其他组续跑、外部已有 assignment、对象身份和成功去重。两项先红后绿验证 extract 注册请求不直接触发 `touch()` 编译、异常后恢复及下个有效 tick 处理；编译器、Iris 和 GPU 仍为替身，不证明真实线程安全或首帧已预热。 |
 | Scope target 生命周期 | 16 项直接编译生产 `ScopeMaskTarget` / `ScopeMaskTextureHandle`，用替身纹理、view、窗口和更接近 MC 行为的注册表检查首次清零、帧中延迟 resize、下一帧替换、登记释放后恢复、前/后登记异常、缺失 view 回退、分配/清屏失败及旧资源销毁失败。三个回归先红后绿；活动 pass 内首次清屏会失败并禁用 mask。一个测试**刻意记录**构造中途失败可能留有未关闭的纹理，并非资源安全通过。帧起始钩子和上一帧标记复位由静态规则检查；未运行完整 `ScopeMaskRenderer`、真实 TextureManager、GPU 或异步命令，也未证明嵌套 extract / 跨帧借用安全。 |
 | 粒子 Molang | 67 个实际 Molang 源文件、粒子上下文和环境以真实 ASM、上游 MAE 接口源码及实体替身测 11 项。未加载 MAE 发布 jar，也未测试粒子渲染。 |
-| 已知问题 | **5 个预期断言失败**单独输出，见下表；不计入 348 个通过项。严格已知问题模式按预期返回退出码 2；另有 scope 构造中途潜在资源泄漏等未实机验证风险。 |
-| 静态与脚本检查 | 13 个运行器自检、20 个 block/recipe 变异/基线及 30 个同步接线检查通过；三个严格源码门禁、严格版本一致性通过。单独运行的 release-jar 审计脚本合成测试 11/11、CI 日志脚本与策略静态测试 12/12；这些不是当前真实 jar 的检查。 |
+| 已知问题 | **5 个预期断言失败**单独输出，见下表；不计入上述通过项。严格已知问题模式按预期返回退出码 2；另有 scope 构造中途潜在资源泄漏等未实机验证风险。 |
+| 静态与脚本检查 | 15 个运行器自检、20 个 block/recipe 变异/基线、30 个同步接线、6 个标签契约、5 个清单自检及 4 个热像静态检查通过；三个严格源码门禁、严格版本一致性通过。单独运行的 release-jar 审计脚本合成测试 13/13、CI 日志脚本与策略静态测试 12/12；这些不是当前真实 jar 的检查。 |
 
 CI 提交消息含 `[no-ci-log]` 时仅禁止 arena 推送任务把诊断日志写成新的分支提交，
 不会跳过 push 或 PR 检查；编译日志另作为 Actions artifact 保存，完整 build 与隔离

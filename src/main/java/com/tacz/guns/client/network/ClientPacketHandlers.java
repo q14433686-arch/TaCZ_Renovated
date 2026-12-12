@@ -307,9 +307,11 @@ public final class ClientPacketHandlers {
         // it restarts JEI with the freshly installed cache once the client thread ticks.
         com.tacz.guns.client.compat.RecipeViewerReloadBridge.requestReload();
 
-        // Creative tab contents are built before the integrated server sends the gun-pack cache.
-        // Rebuild them now so the tab receives initialized gun/ammo/attachment/workbench stacks
-        // instead of the bare registry items that have no data-pack id or dynamic model.
+        refreshCreativeTabContents();
+    }
+
+    /** Rebuild creative tabs and search indexes after TaCZ or LR installs its own pack data. */
+    public static void refreshCreativeTabContents() {
         Minecraft minecraft = Minecraft.getInstance();
         ClientPacketListener connection = minecraft.getConnection();
         if (minecraft.level != null && connection != null && minecraft.player != null) {

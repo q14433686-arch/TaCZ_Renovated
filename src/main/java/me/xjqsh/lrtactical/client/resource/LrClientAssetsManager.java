@@ -12,8 +12,8 @@ import me.xjqsh.lrtactical.client.resource.manager.ConsumableDisplayManager;
 import me.xjqsh.lrtactical.client.resource.manager.MeleeDisplayManager;
 import me.xjqsh.lrtactical.client.resource.manager.ThrowableDisplayManager;
 import org.joml.Vector3f;
-import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.resources.Identifier;
+import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -39,23 +39,10 @@ import java.util.Locale;
  * 因此 {@code lrtactical:} 命名空间下的 geo/animation/lua 会被一并收录、按需懒加载。
  * 再建一套只会重复占内存，还会与 TACZ 的缓存不一致。
  *
- * <h2>顺序依赖：必须排在 TACZ 之后（本移植的关键约束）</h2>
- * 上游用 NeoForge 的 {@code @SubscribeEvent(priority = EventPriority.LOW)} 保证
- * 「LRTactical 的 display 在 TACZ 的资源之后加载」，因为 {@code create()} 时
- * <b>同步地</b>要去 TACZ 那里取模型和动画 —— 顺序反了就会满屏
- * 「no corresponding model found」。
- *
- * <p>Fabric 没有 EventPriority，但 {@code IdentifiableResourceReloadListener} 提供了
- * <b>更精确</b>的机制：{@code getFabricDependencies()} 声明「我必须在这些 listener 之后跑」
- * （已核对 26.2 分支源码，该默认方法仍在，返回 {@code Collection<Identifier>}；
- * 接口本身已标 {@code @Deprecated}，官方推荐改用
- * {@code ResourceLoader#addListenerOrdering}，但<b>本仓库 TACZ 侧全线仍用这套</b>，
- * 混用两套排序机制反而无法互相约束，故保持一致）。
- *
- * <p><b>注意</b>：Fabric 的依赖声明是「软」的 —— 依赖项不存在时不报错，只是不产生约束。
- * 因此 id 拼错不会崩，而是<b>静默退化成不保证顺序</b>，表现为偶发的加载失败。
- * 故这里不手写字符串字面量，而是在 {@link #taczListenerId} 里复刻 TACZ
- * {@code JsonDataManager} 的 id 生成规则。
+ * <h2>顺序依赖：必须排在 TACZ 之后</h2>
+ * 三种 display 的 {@code create()} 同步读取 TACZ 模型、动画和脚本。姊妹线用
+ * Fabric 依赖声明；本线在同一 NeoForge 重载事件中先注册 TACZ，再为三个 LR
+ * listener 分别添加依赖边。NeoForge 会拒绝未知 id，避免顺序约束静默失效。
  */
 public enum LrClientAssetsManager {
     INSTANCE;
@@ -87,7 +74,7 @@ public enum LrClientAssetsManager {
      * bedrockAnimation = new LazyJsonDataManager&lt;&gt;(..., "BedrockAnimationLoader", ...)
      * scriptManager    = new ScriptManager(...)
      * </pre>
-     * 前两者的 Fabric id = {@code tacz:<marker 全小写>}；
+     * 前两者的 id = {@code tacz:<marker 全小写>}；
      * {@code ScriptManager} <b>不走这条规则</b>，它自建了
      * {@code public static final Identifier ID = ...("script_manager")}，见 {@link #TACZ_SCRIPT_ID}。
      */
@@ -112,32 +99,24 @@ public enum LrClientAssetsManager {
     @Nullable
     private ConsumableDisplayManager consumableDisplay;
 
-    /**
-     * 建立并注册两个 display listener。
-     *
-     * <p>调用点在 {@code TaCZFabricClient}，必须与 TACZ 自己的
-     * {@code ClientAssetsManager.INSTANCE.reloadAndRegister} 用<b>同一个</b>
-     * {@code ResourceManagerHelper.get(PackType.CLIENT_RESOURCES)} ——
-     * 跨 helper 的依赖声明不产生约束。
-     *
-     * <p>manager 只建一次（与 TACZ 的 {@code listeners == null} 守卫同理）：
-     * 重复 new 会让已经缓存的 display 全部丢失，而资源重载本身会调用
-     * {@code apply} 重新填充，无需换实例。
-     */
-    /**
-     * WP-LR2：Fabric IdentifiableResourceReloadListener → NeoForge
-     * {@code AddClientReloadListenersEvent#addListener(Identifier, PreparableReloadListener)}
-     * （PAL 兼容层同款迁移，records/WP05）。
-     */
-    public void reloadAndRegister(java.util.function.BiConsumer<Identifier, PreparableReloadListener> register) {
+    /** Register the three displays after TaCZ's listeners in the same reload event. */
+    public void reloadAndRegister(AddClientReloadListenersEvent event) {
         if (throwableDisplay == null) {
             throwableDisplay = new ThrowableDisplayManager(GSON);
             meleeDisplay = new MeleeDisplayManager(GSON);
             consumableDisplay = new ConsumableDisplayManager(GSON);
         }
-        register.accept(me.xjqsh.lrtactical.EquipmentMod.id("throwable_display"), throwableDisplay);
-        register.accept(me.xjqsh.lrtactical.EquipmentMod.id("melee_display"), meleeDisplay);
-        register.accept(me.xjqsh.lrtactical.EquipmentMod.id("consumable_display"), consumableDisplay);
+        var throwableId = me.xjqsh.lrtactical.EquipmentMod.id("throwable_display");
+        var meleeId = me.xjqsh.lrtactical.EquipmentMod.id("melee_display");
+        var consumableId = me.xjqsh.lrtactical.EquipmentMod.id("consumable_display");
+        event.addListener(throwableId, throwableDisplay);
+        event.addListener(meleeId, meleeDisplay);
+        event.addListener(consumableId, consumableDisplay);
+        for (Identifier prerequisite : taczAssetDependencies()) {
+            for (Identifier display : List.of(throwableId, meleeId, consumableId)) {
+                event.addDependency(prerequisite, display);
+            }
+        }
     }
 
     @Nullable
@@ -229,12 +208,7 @@ public enum LrClientAssetsManager {
         return match;
     }
 
-    /**
-     * 「必须排在这些 listener 之后」的完整清单，供两个 display manager 的
-     * {@code getFabricDependencies()} 直接返回。
-     *
-     * <p>集中在此定义，避免两个 manager 各写一份、日后只改其中一份而另一份静默失序。
-     */
+    /** The TaCZ model, animation and script listeners required by each LR display. */
     public static Collection<Identifier> taczAssetDependencies() {
         List<Identifier> deps = new ArrayList<>(TACZ_ASSET_MARKERS.length + 1);
         for (String marker : TACZ_ASSET_MARKERS) {

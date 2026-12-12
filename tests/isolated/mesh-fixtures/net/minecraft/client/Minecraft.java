@@ -25,6 +25,24 @@ public final class Minecraft {
     }
     public final Resources resources = new Resources();
     public Resources getResourceManager() { return resources; }
+    private final Textures textures = new Textures();
+    public Textures getTextureManager() { return textures; }
+
+    /** Synthetic residency and upload checks; not Minecraft's texture manager or GPU. */
+    public static final class Textures {
+        public final List<Identifier> lookups = new ArrayList<>();
+        public final Set<Identifier> resident = new HashSet<>();
+        public boolean failNext, passOpen;
+        public Object getTexture(Identifier id) {
+            lookups.add(id);
+            if (failNext) { failNext = false; throw new IllegalStateException("synthetic upload failure"); }
+            if (passOpen && !resident.contains(id)) throw new IllegalStateException("synthetic upload inside a pass");
+            resident.add(id);
+            return id;
+        }
+        public void release(Identifier id) { resident.remove(id); }
+        public void reset() { lookups.clear(); resident.clear(); failNext = false; passOpen = false; }
+    }
     public static final class Resources {
         public final Map<Identifier, Resource> data = new ConcurrentHashMap<>();
         public Optional<Resource> getResource(Identifier id) { return Optional.ofNullable(data.get(id)); }

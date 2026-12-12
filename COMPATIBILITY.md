@@ -57,8 +57,10 @@ TML / PIP 专项说明见根 README §2 与 [`docs/MESH_LOADER.md`](docs/MESH_LO
 > PORTING_STATUS「26.3 后续修复」）**：REI `26.3.823`（+Architectury `22.0.3`，
 > maven.shedaniel.me / maven.architectury.dev）与 SSR `26.3-5.2.0+neoforge`
 > （Modrinth maven）已恢复参编；Cloth `26.3.159`；JEI 维持 `31.0.0.5`
-> （jei-26.3-neoforge）。Controllable 仍禁用（上游无 26.3 构件）。下表为
-> 26.2 线的历史证据，供回溯。
+> （jei-26.3-neoforge）。后续发现 Controllable 已发布 `0.26.2+26.3` NeoForge 版：
+> 本线已恢复可选桥的源码接线，用户需自行安装 Controllable 和其所需 Framework
+> `0.13.27+26.3`；尚未实机验证手柄、绑定及震动。构件、API 和测试边界见
+> [审计跟进](docs/records/SISTER_263_AUDIT_FOLLOWUP_20261203.md)。下表为 26.2 历史证据。
 
 | Mod | 26.2 NeoForge 构建 | 本仓接入 | 当前状态 |
 |---|---|---|---|

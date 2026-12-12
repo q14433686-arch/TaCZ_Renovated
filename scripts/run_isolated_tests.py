@@ -19,6 +19,9 @@ import urllib.request
 ROOT = Path(__file__).resolve().parents[1]
 ISOLATED = ROOT / "tests/isolated"
 LUAJ = ROOT / "libs/luaj-jse-3.0.1.jar"
+# Maven Central gson 2.13.2; corroborated by JetBrains Kotlin and OpenSearch
+# dependency verification metadata. A user-supplied directory is explicitly unverified.
+GSON_SHA256 = "dd0ce1b55a3ed2080cb70f9c655850cda86c206862310009dcb5e5c95265a5e0"
 
 # Exact Maven Central artifacts. The six JUnit hashes were independently checked
 # against reproducible-central's junit-bom-5.12.2.buildinfo, the two support jars
@@ -152,6 +155,19 @@ def junit_jars(directory: Path, fetch: bool, github_mirror: bool = False) -> lis
         jars.append(path.resolve())
     print(f"Verified {len(jars)} pinned JUnit/support/ASM jars by SHA-512.", flush=True)
     return jars
+
+
+def converter_gson_path(path: Path) -> Path:
+    path = path.resolve()
+    if path.is_file():
+        if path.stat().st_size > 4 * 1024 * 1024 or hashlib.sha256(path.read_bytes()).hexdigest() != GSON_SHA256:
+            raise TestSetupError(f"Gson jar does not match the pinned Maven Central 2.13.2 SHA-256: {path}")
+        print("Verified supplied Gson 2.13.2 jar by SHA-256.", flush=True)
+    elif path.is_dir() and (path / "com/google/gson/stream/JsonReader.class").is_file():
+        print(f"WARNING: using explicitly supplied, unverified Gson classes directory: {path}", flush=True)
+    else:
+        raise TestSetupError(f"Expected a Gson 2.13.2 jar or compiled classes directory: {path}")
+    return path
 
 
 def extract_method(path: Path, name: str, return_type: str | None = None) -> str:
@@ -408,6 +424,8 @@ def main() -> int:
     parser.add_argument("--java", help="Java 25 executable; defaults to JAVA_HOME/bin/java or PATH")
     parser.add_argument("--javac", help="Java 25 compiler; defaults to JAVA_HOME/bin/javac or PATH")
     parser.add_argument("--javac-classpath", help="advanced: compiler module jars used with --java instead of javac")
+    parser.add_argument("--converter-gson-classpath", type=Path,
+                        help="also run converter fixture tests using the pinned Gson 2.13.2 jar or an explicitly unverified classes directory")
     parser.add_argument("--with-static", action="store_true", help="also run existing strict release/block guards and mutation tests")
     parser.add_argument("--fail-on-known-issues", action="store_true", help="exit 2 if the documented reentrant-provider issue probes still fail")
     args = parser.parse_args()
@@ -461,6 +479,104 @@ def main() -> int:
         runtime_classpath = os.pathsep.join([str(classes), classpath])
         run([java, "-ea", "-Xmx512m", "-cp", runtime_classpath, "SuiteLauncher", "core"], display="JUnit: passing contract suite")
         run([java, "-ea", "-Xmx512m", "-cp", runtime_classpath, "SuiteLauncher", "known"], display="JUnit: separately reported known-issue probes")
+        if args.converter_gson_classpath:
+            gson = converter_gson_path(args.converter_gson_classpath)
+            converter_classes = temp_path / "converter-classes"
+            converter_classes.mkdir()
+            converter_sources = [ROOT / name for name in [
+                "src/main/java/com/tacz/guns/resource/GunPackVersions.java",
+                "src/main/java/com/tacz/guns/resource/PackMeta.java",
+                "src/main/java/com/tacz/guns/resource/convert/GunPackInput.java",
+                "src/main/java/com/tacz/guns/resource/convert/PackConversionPlan.java",
+                "src/main/java/com/tacz/guns/resource/convert/PackConversionRules.java",
+                "src/main/java/com/tacz/guns/resource/convert/LootSchema26.java",
+                "src/main/java/com/tacz/guns/resource/convert/UniversalPackConverter.java",
+                "src/test/java/com/tacz/guns/resource/convert/UniversalPackConverterConditionsTest.java",
+                "tests/isolated/fixtures/net/minecraft/SharedConstants.java",
+                "tests/isolated/fixtures/net/neoforged/fml/ModList.java",
+                "tests/isolated/fixtures/net/neoforged/testframework/junit/EphemeralTestServerProvider.java",
+            ]]
+            converter_sources += sorted((ISOLATED / "converter-fixtures").rglob("*.java"))
+            converter_sources += [ISOLATED / "SuiteLauncher.java"]
+            converter_cp = os.pathsep.join([classpath, str(gson)])
+            run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
+                            "-cp", converter_cp, "-d", str(converter_classes), *map(str, converter_sources)], timeout=180,
+                display=f"Java 25 compiler: converter production classes and fixtures ({len(converter_sources)} sources)")
+            converter_runtime = os.pathsep.join([str(converter_classes), converter_cp, str(ROOT / "src/main/resources")])
+            run([java, "-ea", "-Xmx512m", "-cp", converter_runtime, "SuiteLauncher", "converter"],
+                display="JUnit: converter conditions against Gson and isolated loader/codec fixtures")
+        # Compile the real LR resource manager and animation context; extract the actual
+        # central reload-handler body into a tiny fixture to check its wiring as well.
+        lr_classes = temp_path / "lr-classes"
+        lr_classes.mkdir()
+        lr_marker = "/* PRODUCTION_METHODS */"
+        lr_template = (ISOLATED / "lr-templates/ClientSetupEventExtract.java.template").read_text(encoding="utf-8")
+        if lr_template.count(lr_marker) != 1:
+            raise TestSetupError("Expected exactly one LR reload fixture method marker.")
+        lr_method = extract_method(ROOT / "src/main/java/com/tacz/guns/client/init/ClientSetupEvent.java", "onClientResourceReload")
+        lr_extract = temp_path / "lr-extract/com/tacz/guns/client/init/ClientSetupEventExtract.java"
+        lr_extract.parent.mkdir(parents=True)
+        lr_extract.write_text(lr_template.replace(lr_marker, lr_method), encoding="utf-8")
+        tabs_template = (ISOLATED / "lr-templates/ClientPacketHandlers.java.template").read_text(encoding="utf-8")
+        if tabs_template.count(lr_marker) != 1:
+            raise TestSetupError("Expected exactly one creative-tab fixture method marker.")
+        tabs_method = extract_method(ROOT / "src/main/java/com/tacz/guns/client/network/ClientPacketHandlers.java", "refreshCreativeTabContents")
+        tabs_extract = temp_path / "lr-extract/com/tacz/guns/client/network/ClientPacketHandlers.java"
+        tabs_extract.parent.mkdir(parents=True)
+        tabs_extract.write_text(tabs_template.replace(lr_marker, tabs_method), encoding="utf-8")
+        lr_sources = [ROOT / path for path in [
+            "src/main/java/me/xjqsh/lrtactical/client/resource/LrClientAssetsManager.java",
+            "src/main/java/me/xjqsh/lrtactical/api/animation/BaseAnimationStateContext.java",
+            "src/main/java/me/xjqsh/lrtactical/api/animation/ConsumableAnimationStateContext.java",
+            "src/main/java/me/xjqsh/lrtactical/init/ModCapabilities.java",
+            "src/main/java/com/tacz/guns/entity/sync/core/DataHolderCapabilityProvider.java",
+            "src/main/java/com/tacz/guns/client/animation/statemachine/ItemAnimationStateContext.java",
+            "src/main/java/me/xjqsh/lrtactical/network/ServerMessageSyncLrPack.java",
+            "src/main/java/me/xjqsh/lrtactical/network/ServerMessageCustomCooldown.java",
+            "src/main/java/me/xjqsh/lrtactical/network/LrClientBridge.java",
+            "src/main/java/me/xjqsh/lrtactical/client/network/LrClientPacketHandlers.java",
+        ]]
+        lr_sources += sorted((ISOLATED / "lr-fixtures").rglob("*.java"))
+        lr_sources += sorted((ISOLATED / "lr-tests").rglob("*.java"))
+        lr_sources += [lr_extract, tabs_extract, ISOLATED / "SuiteLauncher.java"]
+        run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
+                        "-cp", classpath, "-d", str(lr_classes), *map(str, lr_sources)], timeout=180,
+            display=f"Java 25 compiler: LR production classes and extracted event wiring ({len(lr_sources)} sources)")
+        lr_classpath = os.pathsep.join([str(lr_classes), classpath])
+        run([java, "-ea", "-Xmx512m", "-cp", lr_classpath, "SuiteLauncher", "lr"],
+            display="JUnit: LR reload dependency graph and Lua context against fixtures")
+        # Compile the production REI display against a minimal, isolated API/recipe model.
+        rei_classes = temp_path / "rei-classes"
+        rei_classes.mkdir()
+        rei_sources = [ROOT / "src/main/java/com/tacz/guns/compat/rei/display/GunSmithTableDisplay.java"]
+        rei_sources += sorted((ISOLATED / "rei-fixtures").rglob("*.java"))
+        rei_sources += sorted((ISOLATED / "rei-tests").rglob("*.java"))
+        rei_sources += [ISOLATED / "SuiteLauncher.java"]
+        run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
+                        "-cp", classpath, "-d", str(rei_classes), *map(str, rei_sources)], timeout=180,
+            display=f"Java 25 compiler: REI workbench display and {len(rei_sources) - 1} fixture/test sources")
+        rei_classpath = os.pathsep.join([str(rei_classes), classpath])
+        run([java, "-ea", "-Xmx512m", "-cp", rei_classpath, "SuiteLauncher", "rei"],
+            display="JUnit: REI workbench display location and input slots against fixtures")
+        # The optional controller integration is compiled in a separate fixture world.
+        # Its API shapes are modeled, not the upstream release jar or game runtime.
+        controllable_classes = temp_path / "controllable-classes"
+        controllable_classes.mkdir()
+        controllable_sources = [ROOT / name for name in (
+            "src/main/java/com/tacz/guns/compat/controllable/ControllableCompat.java",
+            "src/main/java/com/tacz/guns/compat/controllable/ControllableInner.java",
+            "src/main/java/com/tacz/guns/api/item/gun/FireMode.java",
+            "src/main/java/com/tacz/guns/client/resource/pojo/display/gun/ControllableData.java",
+        )]
+        controllable_sources += sorted((ISOLATED / "controllable-fixtures").rglob("*.java"))
+        controllable_sources += sorted((ISOLATED / "controllable-tests").rglob("*.java"))
+        controllable_sources += [ISOLATED / "fixtures/javax/annotation/Nullable.java", ISOLATED / "SuiteLauncher.java"]
+        run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
+                        "-cp", classpath, "-d", str(controllable_classes), *map(str, controllable_sources)], timeout=180,
+            display=f"Java 25 compiler: Controllable integration and {len(controllable_sources) - 4} fixture/test sources")
+        controllable_classpath = os.pathsep.join([str(controllable_classes), classpath])
+        run([java, "-ea", "-Xmx512m", "-cp", controllable_classpath, "SuiteLauncher", "controllable"],
+            display="JUnit: controller facade, bindings and tick/rumble decisions against fixtures")
         # YSM's entity/operator fixtures intentionally conflict with the larger
         # inventory suite's stubs, so compile the actual facade in a separate world.
         ysm_classes = temp_path / "ysm-classes"
@@ -680,6 +796,8 @@ def main() -> int:
         mesh_classes = temp_path / "mesh-classes"
         mesh_classes.mkdir()
         mesh_sources = [ROOT / name for name in (
+            "src/main/java/cn/sh1rocu/tacz/compat/meshloader/TaczMeshyIntegration.java",
+            "src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshTextureState.java",
             "src/main/java/cn/sh1rocu/tacz/compat/meshloader/api/IPolyMeshBone.java",
             "src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java",
             "src/main/java/cn/sh1rocu/tacz/compat/meshloader/core/PolyMesh.java",
@@ -700,6 +818,15 @@ def main() -> int:
         mesh_sources += sorted((ISOLATED / "mesh-tests").rglob("*.java"))
         mesh_sources += sorted((ISOLATED / "sync-fixtures").rglob("*.java"))
         mesh_sources += sorted((ISOLATED / "sync-tests").rglob("*.java"))
+        # Only the texture preload and invalidation methods are real; render/GPU fields are fixtures.
+        gpu_template = (ISOLATED / "mesh-templates/PolyMeshGpuRenderer.java.template").read_text(encoding="utf-8")
+        if gpu_template.count(marker) != 1:
+            raise TestSetupError("Expected exactly one GPU texture fixture method marker.")
+        gpu_source = ROOT / "src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java"
+        gpu_methods = "\n".join(extract_method(gpu_source, name) for name in ("touchTexture", "onResourceReload"))
+        gpu_fixture = temp_path / "mesh-gpu-extract/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java"
+        gpu_fixture.parent.mkdir(parents=True)
+        gpu_fixture.write_text(gpu_template.replace(marker, gpu_methods), encoding="utf-8")
         mesh_template = (ISOLATED / "mesh-templates/MeshBakeFixture.java.template").read_text(encoding="utf-8")
         if mesh_template.count(marker) != 1:
             raise TestSetupError("Expected exactly one mesh bake fixture method marker.")
@@ -764,7 +891,7 @@ def main() -> int:
         travel_fixture = temp_path / "travel-extract/com/tacz/guns/event/DimensionTravelFixture.java"
         travel_fixture.parent.mkdir(parents=True)
         travel_fixture.write_text(travel_template, encoding="utf-8")
-        mesh_sources += [mesh_fixture, shell_fixture, preview_fixture, recoil_fixture, minecart_fixture, names_fixture,
+        mesh_sources += [gpu_fixture, mesh_fixture, shell_fixture, preview_fixture, recoil_fixture, minecart_fixture, names_fixture,
                          travel_fixture, ISOLATED / "fixtures/javax/annotation/Nullable.java",
                          ISOLATED / "api-fixtures/javax/annotation/Nonnull.java",
                          ISOLATED / "ysm-fixtures/org/jetbrains/annotations/NotNull.java", ISOLATED / "SuiteLauncher.java"]

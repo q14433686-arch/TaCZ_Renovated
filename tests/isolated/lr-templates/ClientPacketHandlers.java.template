@@ -1,0 +1,15 @@
+package com.tacz.guns.client.network;
+
+import me.xjqsh.lrtactical.resource.CommonAssetsManager;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.world.item.CreativeModeTabs;
+
+/** Actual tab-refresh method; the asynchronous search-tree implementation is a fixture. */
+public final class ClientPacketHandlers {
+    private static void refreshCreativeSearchTrees(ClientPacketListener connection, ClientLevel level) {
+        CommonAssetsManager.EVENTS.add("search");
+    }
+/* PRODUCTION_METHODS */
+}

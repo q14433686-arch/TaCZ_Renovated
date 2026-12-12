@@ -37,6 +37,18 @@ tasks.named('processResources').configure {
 }
 
 repositories {
+    // Official, signed 26.3 NeoForge release; compile API only, never embed the mod.
+    exclusiveContent {
+        forRepository {
+            ivy {
+                name = "MrCrayfishControllableReleases"
+                url = uri("https://github.com/MrCrayfish/Controllable/releases/download")
+                patternLayout { artifact('v[revision]/[artifact]-[revision]-signed.[ext]') }
+                metadataSources { artifact() }
+            }
+        }
+        filter { includeModule('mrcrayfish.release', 'controllable-neoforge') }
+    }
     mavenCentral()
     maven { url "https://jitpack.io" }
     // Modrinth maven: ZigyTheBird PAL publishes its merged Fabric+NeoForge jars here.
@@ -71,33 +83,6 @@ base {
 
 // Mojang ships Java 25 to end users in 26.2; the official 26.2 MDK keeps this toolchain.
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
-
-sourceSets {
-    main {
-        java {
-            // 26.3 work package: compile client animation/gltf APIs.
-            //
-            // [Restored integrations — inherited 26.3 coordinates; resolution unverified here]
-            //   REI 26.3.823 + Architectury 22.0.3 — maven.shedaniel.me / maven.architectury.dev
-            //     (REI 26.3 branch source declares platforms=fabric,neoforge; its
-            //      source does not prove these published artifacts are available).
-            //   Shoulder Surfing Reloaded 26.3-5.2.0+neoforge — Modrinth maven
-            //     (upstream tag 26.3-5.2.0: neoForgeCompatibleMinecraftVersions=26.3;
-            //      sister restored the fabric twin in 146aa42e).
-            // compat/rei/** 与 shouldersurfing IMPL 重新参编。
-            //
-            // [Still-disabled integrations — no 26.3 artifacts, re-verified 2026-09-30]
-            // Same policy as the Fabric sister 26.3 line: keep the facade classes,
-            // exclude only the IMPL sources that hard-depend on APIs we cannot
-            // compile against. This is a DISABLED state, not a fix; restore by
-            // re-adding the compileOnly coordinate in gradle.properties/build.gradle
-            // and dropping the matching exclude lines.
-            //   Controllable — latest 0.26.1+26.2, no 26.3 (Zoomify/ModMenu 同为
-            //   Fabric 生态依赖，与本 NeoForge 线无关).
-            exclude 'com/tacz/guns/compat/controllable/ControllableInner.java'
-        }
-    }
-}
 
 neoForge {
     // enable {} is the ModDevGradle 2.x settings object (ModdingVersionSettings).
@@ -275,17 +260,9 @@ dependencies {
         compileOnly "maven.modrinth:player-animation-library:${player_animation_lib_version}"
     }
 
-    // MrCrayfish's Controllable — DISABLED for 26.3: no 26.3 artifact (latest is
-    // 0.26.1+26.2, verified 2026-09-21 on github MrCrayfish/Controllable releases).
-    // ControllableInner is excluded in sourceSets; ControllableCompat is the disabled
-    // facade. Restore: set controllable_neoforge_file, uncomment the block below,
-    // drop the ControllableInner exclude.
-    // def localControllable = fileTree(dir: 'libs', include: 'controllable-neoforge*.jar')
-    // if (!localControllable.isEmpty()) {
-    //     compileOnly localControllable
-    // } else {
-    //     compileOnly "curse.maven:controllable-317269:${controllable_neoforge_file}"
-    // }
+    // Official NeoForge 26.3 build. Optional at runtime; the player supplies
+    // Controllable and its required Framework mod. Neither is bundled into TaCZ.
+    compileOnly "mrcrayfish.release:controllable-neoforge:${controllable_neoforge_version}"
 
     // Exopandora's Shoulder Surfing Reloaded — RESTORED for 26.3 (2026-09-30):
     // upstream tag 26.3-5.2.0 publishes a NeoForge build
