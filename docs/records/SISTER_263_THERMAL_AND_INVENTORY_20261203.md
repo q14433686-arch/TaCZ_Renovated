@@ -21,6 +21,8 @@
 
 共列出 731 条不同路径，SHA 栏的 `-` 表示该侧没有此路径。路径独有可能是加载器入口、换名或代码移动；同路径 blob 不同也可能仅是格式、注释或 NeoForge 改写。**不能把 731 当作 731 个遗漏**；反过来，blob 相同也不能证明运行语义相同。453 个不同 Java 文件与 168 个姊妹独有 Java 文件仍未全部逐文件完成人工语义审计，因此不能保证再无隐形遗漏。
 
+后续对上述 453 个路径中的 `resource/modifier/custom/` 13 个不同文件做了完整文本差异复核：将姊妹的两个 Fabric 环境注解 import 和 `@Environment(EnvType.CLIENT)` 归一为本线 NeoForge 对应写法，另移除本线 `InaccuracyModifier` 中未使用的 `JsonObject` import 后，13 个文件均逐字相同。未发现这 13 个文件内的其他源码差异；这不是专服类加载或配件计算实测，也不能用 `@OnlyIn` 单独证明双端安全。其他路径仍未全部审完。
+
 清单由 `scripts/inventory_sister_production.py` 从工作树生成；本次 target 列反映上述基线加本次标签修改。脚本要求未截断且 SHA 为固定提交的 Git tree JSON，对每个姊妹文件验 hash 后才比较，不访问网络。另有 5 个脚本单元测试。要重现可先在仓库外下载并解压固定提交、用 `gh api repos/q14433686-arch/TaCZ_Refabricated_Unofficial/git/trees/31ebae52ee49eabb89d0934503f70aa5e6caabba?recursive=1` 保存 JSON，再传 `--sister-dir`、`--tree-json` 和 `--output`；不要把大快照放进仓库。
 
 按 [姊妹从 `820a1065` 到 `31ebae52` 的 33 条增量路径](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/compare/820a1065e26a85703c21ee01ac5cfa8f5be9037f...31ebae52ee49eabb89d0934503f70aa5e6caabba)及之前已定点核查的功能，现有处置如下。表中「已适配」是代码路径层面的描述，不是实机 PASS：
