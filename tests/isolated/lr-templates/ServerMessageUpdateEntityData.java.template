@@ -1,0 +1,18 @@
+package com.tacz.guns.network.message;
+
+import com.tacz.guns.entity.sync.core.DataEntry;
+import net.minecraft.network.Connection;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import java.util.List;
+
+/** Packet shape is a fixture; the handler below is extracted from production. */
+public final class ServerMessageUpdateEntityData {
+    public final int entityId;
+    private final List<DataEntry> entries;
+    public ServerMessageUpdateEntityData(int entityId, List<DataEntry> entries) {
+        this.entityId = entityId;
+        this.entries = entries;
+    }
+    public List<DataEntry> getEntries() { return entries; }
+/* PRODUCTION_METHOD */
+}

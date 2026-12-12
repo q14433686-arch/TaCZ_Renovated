@@ -195,7 +195,9 @@ public final class ClientPacketHandlers {
         // a client-side progression or toast for this reserved compatibility payload.
     }
 
-    public static void onUpdateEntityData(ServerMessageUpdateEntityData message) {
+    public static void onUpdateEntityData(ServerMessageUpdateEntityData message, Connection source) {
+        // Custom payload work may run after disconnect or after switching servers.
+        if (!isCurrent(source)) return;
         Level level = Minecraft.getInstance().level;
         if (level == null) {
             return;
@@ -369,7 +371,8 @@ public final class ClientPacketHandlers {
         });
     }
 
-    public static void onSyncBaseTimestamp(ServerMessageSyncBaseTimestamp message) {
+    public static void onSyncBaseTimestamp(ServerMessageSyncBaseTimestamp message, Connection source) {
+        if (!isCurrent(source)) return;
         // 1.2.0：客户端基准时间戳与 clientShootTimestamp 同用 GunTime（姊妹线 updateBaseTimestamp）。
         LocalPlayerDataHolder.clientBaseTimestamp = com.tacz.guns.util.time.GunTime.nowMillis();
         // Notify the server to update its baseTimestamp too, preventing unbounded

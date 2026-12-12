@@ -1,6 +1,7 @@
 package com.tacz.guns.network.message;
 
 import com.tacz.guns.GunMod;
+import net.minecraft.network.Connection;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -25,7 +26,9 @@ public class ServerMessageSyncBaseTimestamp implements CustomPacketPayload {
 
 
     public static void handle(ServerMessageSyncBaseTimestamp message, IPayloadContext context) {
-        context.enqueueWork(() -> com.tacz.guns.network.ClientPacketBridge.invoke("onSyncBaseTimestamp", new Class[]{com.tacz.guns.network.message.ServerMessageSyncBaseTimestamp.class}, message));
+        Connection connection = context.connection();
+        context.enqueueWork(() -> com.tacz.guns.network.ClientPacketBridge.invoke("onSyncBaseTimestamp",
+                new Class[]{ServerMessageSyncBaseTimestamp.class, Connection.class}, message, connection));
     }
 
 }

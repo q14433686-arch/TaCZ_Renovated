@@ -47,9 +47,10 @@ public final class SuiteLauncher {
             "me.xjqsh.lrtactical.LrIntegrationContractTest",
             "me.xjqsh.lrtactical.LrSyncContractTest",
             "me.xjqsh.lrtactical.LrCapabilityLifecycleTest",
-            "me.xjqsh.lrtactical.SyncedDataHolderIdentityTest"
+            "me.xjqsh.lrtactical.SyncedDataHolderIdentityTest",
+            "com.tacz.guns.client.network.ClientPacketConnectionContractTest"
     );
-    private static final long EXPECTED_LR_TESTS = 24;
+    private static final long EXPECTED_LR_TESTS = 33;
     private static final String SYNCED_DATA_CLASS = "com.tacz.guns.entity.sync.core.DataHolderPersistenceContractTest";
     private static final long EXPECTED_SYNCED_DATA_TESTS = 38;
     private static final String LOOT_CLASS = "com.tacz.guns.loot.GunPackLootContractTest";

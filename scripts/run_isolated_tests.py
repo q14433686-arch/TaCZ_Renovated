@@ -518,12 +518,31 @@ def main() -> int:
         lr_extract.parent.mkdir(parents=True)
         lr_extract.write_text(lr_template.replace(lr_marker, lr_method), encoding="utf-8")
         tabs_template = (ISOLATED / "lr-templates/ClientPacketHandlers.java.template").read_text(encoding="utf-8")
-        if tabs_template.count(lr_marker) != 1:
-            raise TestSetupError("Expected exactly one creative-tab fixture method marker.")
-        tabs_method = extract_method(ROOT / "src/main/java/com/tacz/guns/client/network/ClientPacketHandlers.java", "refreshCreativeTabContents")
+        client_source = ROOT / "src/main/java/com/tacz/guns/client/network/ClientPacketHandlers.java"
+        client_methods = {
+            lr_marker: "refreshCreativeTabContents",
+            "/* PRODUCTION_CURRENT_CONNECTION */": "isCurrent",
+            "/* PRODUCTION_ENTITY_UPDATE */": "onUpdateEntityData",
+            "/* PRODUCTION_BASE_TIMESTAMP */": "onSyncBaseTimestamp",
+        }
+        for marker, name in client_methods.items():
+            if tabs_template.count(marker) != 1:
+                raise TestSetupError(f"Expected exactly one client handler fixture marker for {name}.")
+            tabs_template = tabs_template.replace(marker, extract_method(client_source, name))
         tabs_extract = temp_path / "lr-extract/com/tacz/guns/client/network/ClientPacketHandlers.java"
         tabs_extract.parent.mkdir(parents=True)
-        tabs_extract.write_text(tabs_template.replace(lr_marker, tabs_method), encoding="utf-8")
+        tabs_extract.write_text(tabs_template, encoding="utf-8")
+        packet_extracts = []
+        for packet in ("ServerMessageUpdateEntityData", "ServerMessageSyncBaseTimestamp"):
+            template = (ISOLATED / f"lr-templates/{packet}.java.template").read_text(encoding="utf-8")
+            marker = "/* PRODUCTION_METHOD */"
+            if template.count(marker) != 1:
+                raise TestSetupError(f"Expected exactly one {packet} handler fixture marker.")
+            method = extract_method(ROOT / f"src/main/java/com/tacz/guns/network/message/{packet}.java", "handle")
+            extracted = temp_path / f"lr-extract/com/tacz/guns/network/message/{packet}.java"
+            extracted.parent.mkdir(parents=True, exist_ok=True)
+            extracted.write_text(template.replace(marker, method), encoding="utf-8")
+            packet_extracts.append(extracted)
         lr_sources = [ROOT / path for path in [
             "src/main/java/me/xjqsh/lrtactical/client/resource/LrClientAssetsManager.java",
             "src/main/java/me/xjqsh/lrtactical/api/animation/BaseAnimationStateContext.java",
@@ -535,10 +554,11 @@ def main() -> int:
             "src/main/java/me/xjqsh/lrtactical/network/ServerMessageCustomCooldown.java",
             "src/main/java/me/xjqsh/lrtactical/network/LrClientBridge.java",
             "src/main/java/me/xjqsh/lrtactical/client/network/LrClientPacketHandlers.java",
+            "src/main/java/com/tacz/guns/network/ClientPacketBridge.java",
         ]]
         lr_sources += sorted((ISOLATED / "lr-fixtures").rglob("*.java"))
         lr_sources += sorted((ISOLATED / "lr-tests").rglob("*.java"))
-        lr_sources += [lr_extract, tabs_extract, ISOLATED / "SuiteLauncher.java"]
+        lr_sources += [lr_extract, tabs_extract, *packet_extracts, ISOLATED / "SuiteLauncher.java"]
         run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
                         "-cp", classpath, "-d", str(lr_classes), *map(str, lr_sources)], timeout=180,
             display=f"Java 25 compiler: LR production classes and extracted event wiring ({len(lr_sources)} sources)")
