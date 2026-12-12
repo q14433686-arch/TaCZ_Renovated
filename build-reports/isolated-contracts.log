@@ -1,8 +1,10 @@
-commit: ad4fe6ef965e313ee0a00d79eeac2d8d553259be
+commit: 5717c0b9ede55ce119a691a78c2c636c8892533f
 Java runtime: openjdk version "25.0.5.1" 2026-11-17 LTS
 Java compiler: javac 25.0.5.1
 + /usr/bin/python3 scripts/test_isolated_runner.py
 test_bad_download_hash_is_not_saved (__main__.IsolatedRunnerTests.test_bad_download_hash_is_not_saved) ... ok
+test_converter_classes_directory_is_explicitly_unverified (__main__.IsolatedRunnerTests.test_converter_classes_directory_is_explicitly_unverified) ... ok
+test_converter_gson_jar_requires_the_pinned_hash (__main__.IsolatedRunnerTests.test_converter_gson_jar_requires_the_pinned_hash) ... ok
 test_current_sources_can_be_extracted (__main__.IsolatedRunnerTests.test_current_sources_can_be_extracted) ... ok
 test_duplicate_or_missing_method_is_rejected (__main__.IsolatedRunnerTests.test_duplicate_or_missing_method_is_rejected) ... ok
 test_explicit_generic_return_type_is_required_and_exact (__main__.IsolatedRunnerTests.test_explicit_generic_return_type_is_required_and_exact) ... ok
@@ -17,7 +19,7 @@ test_verified_download_uses_only_the_fixed_maven_path (__main__.IsolatedRunnerTe
 test_wrong_hash_is_rejected_before_a_jar_can_be_used (__main__.IsolatedRunnerTests.test_wrong_hash_is_rejected_before_a_jar_can_be_used) ... ok
 
 ----------------------------------------------------------------------
-Ran 13 tests in 0.027s
+Ran 15 tests in 0.019s
 
 OK
 + bash scripts/check_release_consistency.sh --strict
@@ -65,7 +67,7 @@ test_unvalidated_recipe_json_is_not_synced_to_old_clients (__main__.BlockGuardMu
 test_wrong_creative_half_guard_is_rejected (__main__.BlockGuardMutationTests.test_wrong_creative_half_guard_is_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 20 tests in 0.997s
+Ran 20 tests in 0.655s
 
 OK
 + /usr/bin/python3 scripts/verify_sister_sync.py
@@ -75,6 +77,7 @@ test_common_item_names_do_not_reference_client_indexes (__main__.SisterSyncWirin
 test_criteria_use_registry_event_before_common_setup (__main__.SisterSyncWiring.test_criteria_use_registry_event_before_common_setup) ... ok
 test_current_ysm_reflection_api_surface_remains_present (__main__.SisterSyncWiring.test_current_ysm_reflection_api_surface_remains_present) ... ok
 test_generated_molang_package_is_reserved_for_child_loader (__main__.SisterSyncWiring.test_generated_molang_package_is_reserved_for_child_loader) ... ok
+test_gun_pack_loot_modifier_is_registered_and_packaged (__main__.SisterSyncWiring.test_gun_pack_loot_modifier_is_registered_and_packaged) ... ok
 test_iris_hand_switch_preserves_the_baseline_item_phase_gate_by_default (__main__.SisterSyncWiring.test_iris_hand_switch_preserves_the_baseline_item_phase_gate_by_default) ... ok
 test_iris_world_hooks_are_version_gated_and_paired (__main__.SisterSyncWiring.test_iris_world_hooks_are_version_gated_and_paired) ... ok
 test_iris_world_phase_uses_actual_pass_and_owned_assignments_only (__main__.SisterSyncWiring.test_iris_world_phase_uses_actual_pass_and_owned_assignments_only) ... ok
@@ -92,6 +95,7 @@ test_scope_shadow_help_does_not_promise_rebuild_on_dimension_change (__main__.Si
 test_scope_shadow_hook_reports_only_inside_the_prewarm_window (__main__.SisterSyncWiring.test_scope_shadow_hook_reports_only_inside_the_prewarm_window) ... ok
 test_scope_target_resize_is_scheduled_before_frame_preparation (__main__.SisterSyncWiring.test_scope_target_resize_is_scheduled_before_frame_preparation) ... ok
 test_sister_bullet_resistance_id_aliases_the_existing_attribute (__main__.SisterSyncWiring.test_sister_bullet_resistance_id_aliases_the_existing_attribute) ... ok
+test_synced_entity_persistence_attachment_and_legacy_hook_are_wired (__main__.SisterSyncWiring.test_synced_entity_persistence_attachment_and_legacy_hook_are_wired) ... ok
 test_unimplemented_experimental_and_sway_config_values_are_marked_inert (__main__.SisterSyncWiring.test_unimplemented_experimental_and_sway_config_values_are_marked_inert) ... ok
 test_vanilla_gui_atlas_alias_is_added_without_copying_game_art (__main__.SisterSyncWiring.test_vanilla_gui_atlas_alias_is_added_without_copying_game_art) ... ok
 test_workbench_conditions_use_neoforge_reload_context_and_selected_source (__main__.SisterSyncWiring.test_workbench_conditions_use_neoforge_reload_context_and_selected_source) ... ok
@@ -101,7 +105,7 @@ test_ysm_gun_handoff_is_opt_in_and_before_actual_submit (__main__.SisterSyncWiri
 test_ysm_mark_is_cleared_at_tick_and_logout (__main__.SisterSyncWiring.test_ysm_mark_is_cleared_at_tick_and_logout) ... ok
 
 ----------------------------------------------------------------------
-Ran 30 tests in 0.086s
+Ran 32 tests in 0.055s
 
 OK
 + /usr/bin/python3 scripts/test_interact_key_tags.py
@@ -124,7 +128,17 @@ test_relations_are_path_and_content_only (__main__.SisterInventoryTest.test_rela
 test_unexpected_mode_is_rejected (__main__.SisterInventoryTest.test_unexpected_mode_is_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 5 tests in 0.001s
+Ran 5 tests in 0.000s
+
+OK
++ /usr/bin/python3 scripts/test_thermal_compensation_ui.py
+test_all_three_locales_warn_about_occlusion_and_default (__main__.ThermalCompensationStaticTests.test_all_three_locales_warn_about_occlusion_and_default) ... ok
+test_both_scope_paths_still_use_the_common_capture (__main__.ThermalCompensationStaticTests.test_both_scope_paths_still_use_the_common_capture) ... ok
+test_cloth_toggle_is_default_off_and_saves_the_consumed_setting (__main__.ThermalCompensationStaticTests.test_cloth_toggle_is_default_off_and_saves_the_consumed_setting) ... ok
+test_production_shader_matches_pinned_sister_executable_lines (__main__.ThermalCompensationStaticTests.test_production_shader_matches_pinned_sister_executable_lines) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
 
 OK
 Fetching junit-jupiter-api-5.12.2.jar from Maven Central
@@ -143,7 +157,7 @@ Extracted the animation ammo decision with fixture camera/operator inputs.
 + Java 25 compiler: 122 explicitly selected sources -> temporary classes
 + JUnit: passing contract suite
 
-Test run finished after 1151 ms
+Test run finished after 936 ms
 [        25 containers found      ]
 [         0 containers skipped    ]
 [        25 containers started    ]
@@ -165,10 +179,95 @@ KNOWN OPEN ISSUES: 5 expected assertion failures (NOT passes):
   reentrantSourceDestroysGunAndRejectsRefund: XFAIL: a provider can destroy the target stack during debit and refuse refunds ==> expected: <1> but was: <0>
   reentrantSourceFillsIntCounterAndRejectsRefund: XFAIL: saturated int magazine cannot hold a reentrant debit and provider rejects refunds ==> expected: <2147483648> but was: <2147483647>
 These failures are reported separately; use the strict flag to fail the overall command.
++ Java 25 compiler: LR production classes and extracted event wiring (75 sources)
++ JUnit: LR reload dependency graph and Lua context against fixtures
+
+Test run finished after 160 ms
+[         5 containers found      ]
+[         0 containers skipped    ]
+[         5 containers started    ]
+[         0 containers aborted    ]
+[         5 containers successful ]
+[         0 containers failed     ]
+[        24 tests found           ]
+[         0 tests skipped         ]
+[        24 tests started         ]
+[         0 tests aborted         ]
+[        24 tests successful      ]
+[         0 tests failed          ]
+
++ Java 25 compiler: synced-data persistence, clone body and fixtures (43 sources)
++ JUnit: saved keys, legacy import, identity and clone against fixtures
+
+Test run finished after 99 ms
+[         2 containers found      ]
+[         0 containers skipped    ]
+[         2 containers started    ]
+[         0 containers aborted    ]
+[         2 containers successful ]
+[         0 containers failed     ]
+[        29 tests found           ]
+[         0 tests skipped         ]
+[        29 tests started         ]
+[         0 tests aborted         ]
+[        29 tests successful      ]
+[         0 tests failed          ]
+
++ Java 25 compiler: loot modifier, subtable body and fixtures (21 sources)
++ JUnit: gun pack loot modifier against loader and item fixtures
+
+Test run finished after 91 ms
+[         2 containers found      ]
+[         0 containers skipped    ]
+[         2 containers started    ]
+[         0 containers aborted    ]
+[         2 containers successful ]
+[         0 containers failed     ]
+[        10 tests found           ]
+[         0 tests skipped         ]
+[        10 tests started         ]
+[         0 tests aborted         ]
+[        10 tests successful      ]
+[         0 tests failed          ]
+
++ Java 25 compiler: REI workbench display and 10 fixture/test sources
++ JUnit: REI workbench display location and input slots against fixtures
+
+Test run finished after 68 ms
+[         2 containers found      ]
+[         0 containers skipped    ]
+[         2 containers started    ]
+[         0 containers aborted    ]
+[         2 containers successful ]
+[         0 containers failed     ]
+[         2 tests found           ]
+[         0 tests skipped         ]
+[         2 tests started         ]
+[         0 tests aborted         ]
+[         2 tests successful      ]
+[         0 tests failed          ]
+
++ Java 25 compiler: Controllable integration and 37 fixture/test sources
++ JUnit: controller facade, bindings and tick/rumble decisions against fixtures
+
+Test run finished after 94 ms
+[         2 containers found      ]
+[         0 containers skipped    ]
+[         2 containers started    ]
+[         0 containers aborted    ]
+[         2 containers successful ]
+[         0 containers failed     ]
+[        10 tests found           ]
+[         0 tests skipped         ]
+[        10 tests started         ]
+[         0 tests aborted         ]
+[        10 tests successful      ]
+[         0 tests failed          ]
+
 + Java 25 compiler: actual YSM facade and 20 fixture/test sources
 + JUnit: YSM facade against isolated fixtures
 
-Test run finished after 118 ms
+Test run finished after 84 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -185,7 +284,7 @@ Test run finished after 118 ms
 + Java 25 compiler: production gun/operator and shader APIs, 63 selected sources
 + JUnit: production gun/operator and shader contracts against isolated fixtures
 
-Test run finished after 236 ms
+Test run finished after 167 ms
 [         9 containers found      ]
 [         0 containers skipped    ]
 [         9 containers started    ]
@@ -202,7 +301,7 @@ Test run finished after 236 ms
 + Java 25 compiler: Iris lazy-singleton fixture, 63 selected sources
 + JUnit: production hand phase facade against lazy Iris stand-in
 
-Test run finished after 115 ms
+Test run finished after 87 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -219,7 +318,7 @@ Test run finished after 115 ms
 + Java 25 compiler: WorldShader mask bridge, 15 selected sources
 + JUnit: WorldShader per-draw sampler bindings against isolated fixtures
 
-Test run finished after 159 ms
+Test run finished after 93 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -236,24 +335,24 @@ Test run finished after 159 ms
 + Java 25 compiler: production HAND material registration, 50 selected sources
 + JUnit: production material assignment and retry against isolated fixtures
 
-Test run finished after 165 ms
+Test run finished after 124 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
 [         0 containers aborted    ]
 [         2 containers successful ]
 [         0 containers failed     ]
-[         6 tests found           ]
+[         7 tests found           ]
 [         0 tests skipped         ]
-[         6 tests started         ]
+[         7 tests started         ]
 [         0 tests aborted         ]
-[         6 tests successful      ]
+[         7 tests successful      ]
 [         0 tests failed          ]
 
 + Java 25 compiler: scope target/handle lifecycle, 20 selected sources
 + JUnit: scope target and snapshotted texture-view lifecycle
 
-Test run finished after 110 ms
+Test run finished after 96 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -267,12 +366,29 @@ Test run finished after 110 ms
 [        16 tests successful      ]
 [         0 tests failed          ]
 
++ Java 25 compiler: thermal material/accessors, 23 selected sources
++ JUnit: thermal material selection against isolated fixtures
+
+Test run finished after 87 ms
+[         2 containers found      ]
+[         0 containers skipped    ]
+[         2 containers started    ]
+[         0 containers aborted    ]
+[         2 containers successful ]
+[         0 containers failed     ]
+[        13 tests found           ]
+[         0 tests skipped         ]
+[        13 tests started         ]
+[         0 tests aborted         ]
+[        13 tests successful      ]
+[         0 tests failed          ]
+
 + Java 25 compiler: 82 Molang production/vendor/fixture/test sources
 Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
 + JUnit: actual particle Molang runtime against isolated entities
 
-Test run finished after 185 ms
+Test run finished after 145 ms
 [         3 containers found      ]
 [         0 containers skipped    ]
 [         3 containers started    ]
@@ -289,7 +405,7 @@ Test run finished after 185 ms
 + Java 25 compiler: 90 light production/fixture/test sources
 + JUnit: actual light extraction and rack submission against isolated fixtures
 
-Test run finished after 193 ms
+Test run finished after 128 ms
 [         3 containers found      ]
 [         0 containers skipped    ]
 [         3 containers started    ]
@@ -303,26 +419,26 @@ Test run finished after 193 ms
 [        34 tests successful      ]
 [         0 tests failed          ]
 
-+ Java 25 compiler: 99 mesh production/extract/fixture/test sources
++ Java 25 compiler: 105 mesh production/extract/fixture/test sources
 + JUnit: mesh normals, CPU submission and GPU bake decisions against fixtures
 
-Test run finished after 137 ms
-[         4 containers found      ]
+Test run finished after 169 ms
+[         5 containers found      ]
 [         0 containers skipped    ]
-[         4 containers started    ]
+[         5 containers started    ]
 [         0 containers aborted    ]
-[         4 containers successful ]
+[         5 containers successful ]
 [         0 containers failed     ]
-[        20 tests found           ]
+[        24 tests found           ]
 [         0 tests skipped         ]
-[        20 tests started         ]
+[        24 tests started         ]
 [         0 tests aborted         ]
-[        20 tests successful      ]
+[        24 tests successful      ]
 [         0 tests failed          ]
 
 + JUnit: shell, recoil, input, minecart, workbench scissor and Iris prewarm against fixtures
 
-Test run finished after 226 ms
+Test run finished after 161 ms
 [        12 containers found      ]
 [         0 containers skipped    ]
 [        12 containers started    ]
