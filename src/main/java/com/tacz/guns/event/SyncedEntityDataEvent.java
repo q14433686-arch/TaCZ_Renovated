@@ -45,6 +45,8 @@ public final class SyncedEntityDataEvent {
             DataHolder holder = SyncedEntityData.instance().getDataHolder(player);
             if (holder != null) {
                 List<DataEntry<?, ?>> entries = holder.gatherAll();
+                // Initial self-sync must obey the same mode gate as later tick updates.
+                entries.removeIf(entry -> !entry.getKey().syncMode().isSelf());
                 if (!entries.isEmpty()) {
                     PacketDistributor.sendToPlayer((ServerPlayer) player, new ServerMessageUpdateEntityData(player.getId(), entries));
                 }

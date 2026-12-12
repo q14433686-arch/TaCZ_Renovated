@@ -550,16 +550,20 @@ def main() -> int:
         synced_classes = temp_path / "synced-data-classes"
         synced_classes.mkdir()
         synced_template = (ISOLATED / "synced-templates/SyncedEntityDataEventExtract.java.template").read_text(encoding="utf-8")
-        synced_marker = "/* PRODUCTION_METHOD */"
-        tick_marker = "/* PRODUCTION_TICK_METHOD */"
-        if synced_template.count(synced_marker) != 1 or synced_template.count(tick_marker) != 1:
-            raise TestSetupError("Expected exactly one synced-data clone and tick fixture marker each.")
         event_source = ROOT / "src/main/java/com/tacz/guns/event/SyncedEntityDataEvent.java"
-        clone_method = extract_method(event_source, "onPlayerClone")
-        tick_method = extract_method(event_source, "onServerTick")
+        event_methods = {
+            "/* PRODUCTION_METHOD */": "onPlayerClone",
+            "/* PRODUCTION_TICK_METHOD */": "onServerTick",
+            "/* PRODUCTION_JOIN_METHOD */": "onPlayerJoinWorld",
+            "/* PRODUCTION_TRACK_METHOD */": "onStartTracking",
+        }
+        for marker, name in event_methods.items():
+            if synced_template.count(marker) != 1:
+                raise TestSetupError(f"Expected exactly one synced-data fixture marker for {name}.")
+            synced_template = synced_template.replace(marker, extract_method(event_source, name))
         clone_extract = temp_path / "synced-extract/com/tacz/guns/event/SyncedEntityDataEventExtract.java"
         clone_extract.parent.mkdir(parents=True)
-        clone_extract.write_text(synced_template.replace(synced_marker, clone_method).replace(tick_marker, tick_method), encoding="utf-8")
+        clone_extract.write_text(synced_template, encoding="utf-8")
         registry_template = (ISOLATED / "synced-templates/SyncedEntityDataRegistryExtract.java.template").read_text(encoding="utf-8")
         register_marker = "/* PRODUCTION_REGISTRATION_METHOD */"
         hierarchy_marker = "/* PRODUCTION_HIERARCHY_METHOD */"

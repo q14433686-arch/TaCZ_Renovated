@@ -51,7 +51,7 @@ public final class SuiteLauncher {
     );
     private static final long EXPECTED_LR_TESTS = 24;
     private static final String SYNCED_DATA_CLASS = "com.tacz.guns.entity.sync.core.DataHolderPersistenceContractTest";
-    private static final long EXPECTED_SYNCED_DATA_TESTS = 29;
+    private static final long EXPECTED_SYNCED_DATA_TESTS = 35;
     private static final String LOOT_CLASS = "com.tacz.guns.loot.GunPackLootContractTest";
     private static final long EXPECTED_LOOT_TESTS = 10;
     private static final String REGISTRY_CLASS = "com.tacz.guns.entity.sync.core.SyncedKeyRegistryContractTest";

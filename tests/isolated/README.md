@@ -41,8 +41,8 @@ PyPI 元数据的 SHA-256 与 npm 元数据的 integrity，但不是对这些元
 完整 JDK 发行包。正常环境建议使用完整 JDK。
 
 默认退出码 0 表示“通过项成功、且下列预期失败均被准确重现”，**不表示这些问题已修复**。
-默认的 18 个通过集合分别要求发现 `SuiteLauncher` 中登记的 131、24、29、9、10、2、10、9、52、5、10、7、16、13、11、34、24、54 项
-（共 **450 项**）；显式提供 Gson 后再运行 8 项 converter 契约（合计 **458 项**）。
+默认的 18 个通过集合分别要求发现 `SuiteLauncher` 中登记的 131、24、35、9、10、2、10、9、52、5、10、7、16、13、11、34、24、54 项
+（共 **456 项**）；显式提供 Gson 后再运行 8 项 converter 契约（合计 **464 项**）。
 各集合均不能跳过或中止；mesh 与其他同步集合共用一次替身编译。converter 的 Minecraft、
 NeoForge codec、升级器、overlay 解析器和服务器均是替身，不等于执行了真实转换链。
 官方 Gson 2.13.2 jar 的 SHA-256 必须为
@@ -60,8 +60,8 @@ classes 目录只为显式试验保留，不检验内容，结果不能称为官
 ## 本次执行结果（2026-12-03 的源码候选快照）
 
 本次以 Java 25 运行时、独立 compiler 类、校验后的 JUnit 依赖及自编 Gson classes
-执行 `--with-static --converter-gson-classpath`：**458 项通过、0 跳过，另有 5 项既有 XFAIL**。
-其中默认集合 450 项，可选 converter 8 项；使用的是从固定 Gson 2.13.2 源码编译、
+执行 `--with-static --converter-gson-classpath`：**464 项通过、0 跳过，另有 5 项既有 XFAIL**。
+其中默认集合 456 项，可选 converter 8 项；使用的是从固定 Gson 2.13.2 源码编译、
 带临时注解及版本常量的 classes，**不是已校验的官方 jar**。详情、源码对照与未验清单见
 [生产差异后续记录](../../docs/records/SISTER_263_AUDIT_FOLLOWUP_20261203.md)。
 
@@ -75,12 +75,12 @@ classes 目录只为显式试验保留，不检验内容，结果不能称为官
 持久化提交 `a4d621e` 的 [完整 build](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/48990267342)
 及战利品提交 `b0a5ab9` 的 [完整 build](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/48991552837)
 在解析 NeoForge 依赖时失败，两者的隔离任务通过，不是正式编译或游戏集成通过。
-之后 `5717c0b` 的[完整 build](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/48994690371)
-和 [compile-check](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/48994690488) 成功：
-真实依赖下 JUnit 149/149，实际 jar 内容核对通过；它不包括之后的注册表改动。
+之后 `75f2497` 的[完整 build](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/48995705321)
+和 [compile-check](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/48995705404) 成功：
+真实依赖下 JUnit 150/150，实际 jar 内容核对通过；它不包括之后的入世界模式过滤。
 | 检查 | 结果和边界 |
 |---|---|
-| 通过集合 | **458 个 JUnit 测试通过，0 跳过**：主集合 131、LR/provider 24、实体数据 29、同步键注册表 9、战利品 10、REI 2、Controllable 10、YSM 9、生产 API/旧 Iris 52、惰性 Iris 5、WorldShader 10、HAND 材质 7、scope target 16、热像材质 13、Molang 11、光照 34、mesh 24、其他同步 54、可选 converter 8；未传 Gson 时为 450。最后两个同步/mesh 集合共用编译、分 JVM 执行；边界见下。 |
+| 通过集合 | **464 个 JUnit 测试通过，0 跳过**：主集合 131、LR/provider 24、实体数据 35、同步键注册表 9、战利品 10、REI 2、Controllable 10、YSM 9、生产 API/旧 Iris 52、惰性 Iris 5、WorldShader 10、HAND 材质 7、scope target 16、热像材质 13、Molang 11、光照 34、mesh 24、其他同步 54、可选 converter 8；未传 Gson 时为 456。最后两个同步/mesh 集合共用编译、分 JVM 执行；边界见下。 |
 | 物理弹药 / 事务 | 21 个新方法，包括嵌套事务、箱子回写失败、非玩家 capability、部分弹源、掉落拒绝、弹匣 129 发、燃料/创造/虚拟弹及 250 组固定种子的卸弹守恒场景。背包/物品/世界均是替身；新增的 ephemeral server provider 在隔离集里也是占位实现，并未启动服务器。 |
 | 配件 | 现有 8 个方法加 7 个新方法；包括 staging、副手与盔甲槽、toss 取消/实体拒绝、插入异常回滚及事务提交回调抛异常。事件和物品仍是替身，回调异常测试只是记录“提交后可能抛错”，不是重试安全保证。 |
 | 配件内联脚本 | 8 项直接编译生产 `AttachmentScriptManager`，使用仓库 LuaJ 3.0.1 和 logger 替身，覆盖标准库初始化、受限全局、错误回退及独立 globals；LuaJ 的字符串元表仍是 VM 级共享，不能视为完全安全沙箱。 |
@@ -89,8 +89,8 @@ classes 目录只为显式试验保留，不检验内容，结果不能称为官
 | Poly mesh | 24 项编译生产法线解析、CPU snapshot/提交门面、光照策略、geo parse cache 和实际重载监听器，从生产源码提取 GPU 缓存及纹理预触碰方法体；覆盖缓存清理、屏障和失败重试，以及诊断开关、畸形法线、光照、VBO 延迟释放和 CPU 镜片裁切 gate。资源、JSON、矩阵、collector、执行器和 GPU 均是替身；不能证明真实视觉或 GPU 生命周期。 |
 | Controllable | 10 项编译实际 facade、内部实现、枪械震动参数和射击模式；检查缺模组隔离、绑定注册、重绑定/断开/界面状态、配置和震动分支。控制器 API、事件仲裁、玩家及按键处理均为替身，不代表发行 jar ABI 或真实游戏兼容通过。 |
 | LR 与同步表 | 24 项编译 LR 生产类和提取的事件接线，模拟 reload 顺序、Lua 查询、来源连接、玩家替换/登出/旧世界清理及同网络 ID 的身份隔离。LR 的 MapMaker 替身使用强身份键，provider 使用每个替身实体自己的 attachment；不能验证真实 Guava 弱键回收、真实事件顺序或多人。 |
-| 实体同步数据 | 29 项编译生产 holder、provider、NBT 序列化器，并提取 Clone、tick、class-key 登记和类型匹配方法；检查保存标记、坏 serializer、旧数据导入、同 ID、死亡过滤、待发队列和 `Entity` 基类。NBT codec、实体、注册表、attachment 和网络全是替身，Clone 值仍可能浅共享；不执行真实 mixin 或磁盘 I/O。`5717c0b` 另有 7 项正式测试使用真实 NBT/attachment、无世界实体和 headless 服务器通过，不属于此集合。 |
-| 同步键注册表 | 9 项直接编译完整生产 `SyncedEntityData`、holder 和 serializer，检查独立 class-key、相同实体类的不同 class ID、不同类冲突、映射、NBT 形状和未注册的等价 data-key。fastutil、NBT、NeoForge、实体和包仍是替身；反例 2/9→9/9。新增真实依赖下的注册表/NBT 正式测试待该改动的 CI。 |
+| 实体同步数据 | 35 项编译生产 holder、provider、NBT 序列化器，并提取 Clone、tick、入世界、开始追踪、class-key 登记和类型匹配方法；检查保存标记、坏 serializer、旧数据导入、同 ID、死亡过滤、待发队列、`Entity` 基类及四种同步模式。入世界模式反例 33/35→35/35；NBT codec、实体、注册表、attachment 和网络全是替身，Clone 值仍可能浅共享；不执行真实 mixin、磁盘 I/O 或联网。`75f2497` 另有 7 项正式测试使用真实 NBT/attachment、无世界实体和 headless 服务器通过，不属于此集合。 |
+| 同步键注册表 | 9 项直接编译完整生产 `SyncedEntityData`、holder 和 serializer，检查独立 class-key、相同实体类的不同 class ID、不同类冲突、映射、NBT 形状和未注册的等价 data-key。fastutil、NBT、NeoForge、实体和包仍是替身；反例 2/9→9/9。`75f2497` 另有 1 项真实 fastutil/注册表/NBT 正式测试通过；它暂时模拟注册期、不创建活实体或发送数据包。 |
 | 枪包战利品 | 10 项运行生产 global loot modifier、注入器和提取的子表方法，模拟目标 ID、管理器替换、未知表、数量分割、禁用物品和失败回退。loader、codec、上下文、物品与原版 stack splitter 均为替身；不加载真实数据包或开箱。`5717c0b` 的 2 项正式注册表/JSON codec 测试通过，不属于此集合。 |
 | REI | 2 项编译生产配方 display，用替身检查配方位置 ID、类别和材料输入；不加载真实 REI。 |
 | 可选 converter | 8 项编译真实转换器及相关源码，用自编 Gson 和 codec、升级器、overlay、服务器替身执行合成包；检查 Fabric 根条件、Forge 条件改写及未知不透明数据的保留/告警，不覆盖真实目标 codec 或实际资源重载。 |

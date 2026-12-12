@@ -8,6 +8,7 @@ import com.tacz.guns.network.message.ServerMessageUpdateEntityData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -16,8 +17,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-/** Clone and tick bodies are extracted verbatim from production for the isolated tests. */
+/** Event bodies are extracted verbatim from production for the isolated tests. */
 public final class SyncedEntityDataEventExtract {
     /* PRODUCTION_METHOD */
     /* PRODUCTION_TICK_METHOD */
+    /* PRODUCTION_JOIN_METHOD */
+    /* PRODUCTION_TRACK_METHOD */
 }

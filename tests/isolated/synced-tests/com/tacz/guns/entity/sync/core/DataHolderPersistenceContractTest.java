@@ -10,18 +10,24 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -65,6 +71,19 @@ class DataHolderPersistenceContractTest {
 
     private static DataHolder holder(Entity entity) {
         return DataHolderCapabilityProvider.get(entity).getDataHolder().orElseThrow();
+    }
+
+    private static SyncedDataKey<LivingEntity, Integer> modeKey(String name, SyncedDataKey.SyncMode mode) {
+        var key = SyncedDataKey.builder(SyncedClassKey.LIVING_ENTITY, INTS).id("test:" + name)
+                .defaultValueSupplier(() -> 0).syncMode(mode).build();
+        SyncedEntityData.instance().register(key);
+        return key;
+    }
+
+    private static Set<SyncedDataKey<?, ?>> sentKeys(PacketDistributor.Sent packet) {
+        Set<SyncedDataKey<?, ?>> keys = new HashSet<>();
+        packet.payload().entries().forEach(entry -> keys.add(entry.getKey()));
+        return keys;
     }
 
     private static CompoundTag entry(String classId, String dataId, Tag value) {
@@ -375,6 +394,91 @@ class DataHolderPersistenceContractTest {
         assertTrue(packets.stream().allMatch(packet -> packet.target() == replacement));
         assertTrue(packets.stream().allMatch(packet -> packet.payload().entries().size() == 1));
         assertTrue(packets.stream().allMatch(packet -> packet.payload().entries().getFirst().getKey().equals(saved)));
+        assertTrue(registry.getDirtyEntities().isEmpty());
+    }
+
+    @Test void playerJoinSendsOnlyAllAndSelfOnlyKeysToTheOwner() {
+        var player = new ServerPlayer(); player.id = 42;
+        var tracking = modeKey("tracking", SyncedDataKey.SyncMode.TRACKING_ONLY);
+        var self = modeKey("self", SyncedDataKey.SyncMode.SELF_ONLY);
+        var none = modeKey("none", SyncedDataKey.SyncMode.NONE);
+        holder(player).set(player, saved, 1);
+        holder(player).set(player, tracking, 2);
+        holder(player).set(player, self, 3);
+        holder(player).set(player, none, 4);
+        SyncedEntityDataEventExtract.onPlayerJoinWorld(new EntityJoinLevelEvent(player, player.level()));
+        assertEquals(1, PacketDistributor.sent.size());
+        var packet = PacketDistributor.sent.getFirst();
+        assertSame(player, packet.target());
+        assertEquals(42, packet.payload().entityId());
+        assertEquals(Set.of(saved, self), sentKeys(packet));
+    }
+
+    @Test void playerJoinWithOnlyTrackingOrNoneKeysSendsNothingToTheOwner() {
+        var player = new ServerPlayer();
+        var tracking = modeKey("tracking", SyncedDataKey.SyncMode.TRACKING_ONLY);
+        var none = modeKey("none", SyncedDataKey.SyncMode.NONE);
+        holder(player).set(player, tracking, 2);
+        holder(player).set(player, none, 4);
+        SyncedEntityDataEventExtract.onPlayerJoinWorld(new EntityJoinLevelEvent(player, player.level()));
+        assertTrue(PacketDistributor.sent.isEmpty());
+    }
+
+    @Test void playerJoinIgnoresClientWorldAndNonPlayerEntities() {
+        var player = new ServerPlayer(); player.level = new Level(true);
+        holder(player).set(player, saved, 1);
+        SyncedEntityDataEventExtract.onPlayerJoinWorld(new EntityJoinLevelEvent(player, player.level()));
+        var entity = new LivingEntity();
+        holder(entity).set(entity, saved, 2);
+        SyncedEntityDataEventExtract.onPlayerJoinWorld(new EntityJoinLevelEvent(entity, entity.level()));
+        assertTrue(PacketDistributor.sent.isEmpty());
+    }
+
+    @Test void startTrackingSendsOnlyAllAndTrackingOnlyKeys() {
+        var target = new LivingEntity(); target.id = 43;
+        var tracker = new ServerPlayer();
+        var tracking = modeKey("tracking", SyncedDataKey.SyncMode.TRACKING_ONLY);
+        var self = modeKey("self", SyncedDataKey.SyncMode.SELF_ONLY);
+        var none = modeKey("none", SyncedDataKey.SyncMode.NONE);
+        holder(target).set(target, saved, 1);
+        holder(target).set(target, tracking, 2);
+        holder(target).set(target, self, 3);
+        holder(target).set(target, none, 4);
+        SyncedEntityDataEventExtract.onStartTracking(new PlayerEvent.StartTracking(tracker, target));
+        assertEquals(1, PacketDistributor.sent.size());
+        var packet = PacketDistributor.sent.getFirst();
+        assertSame(tracker, packet.target());
+        assertEquals(43, packet.payload().entityId());
+        assertEquals(Set.of(saved, tracking), sentKeys(packet));
+    }
+
+    @Test void clientTrackingDoesNotSendAPacket() {
+        var target = new LivingEntity();
+        var tracker = new ServerPlayer(); tracker.level = new Level(true);
+        holder(target).set(target, saved, 1);
+        SyncedEntityDataEventExtract.onStartTracking(new PlayerEvent.StartTracking(tracker, target));
+        assertTrue(PacketDistributor.sent.isEmpty());
+    }
+
+    @Test void serverTickRespectsAllFourSyncModes() {
+        var player = new ServerPlayer();
+        var tracking = modeKey("tracking", SyncedDataKey.SyncMode.TRACKING_ONLY);
+        var self = modeKey("self", SyncedDataKey.SyncMode.SELF_ONLY);
+        var none = modeKey("none", SyncedDataKey.SyncMode.NONE);
+        var registry = SyncedEntityData.instance();
+        registry.set(player, saved, 1);
+        registry.set(player, tracking, 2);
+        registry.set(player, self, 3);
+        registry.set(player, none, 4);
+        SyncedEntityDataEventExtract.onServerTick(new net.neoforged.neoforge.event.tick.ServerTickEvent.Post());
+        assertEquals(2, PacketDistributor.sent.size());
+        var selfPacket = PacketDistributor.sent.stream().filter(packet -> packet.mode().equals("self")).findFirst().orElseThrow();
+        var trackingPacket = PacketDistributor.sent.stream().filter(packet -> packet.mode().equals("tracking")).findFirst().orElseThrow();
+        assertSame(player, selfPacket.target());
+        assertSame(player, trackingPacket.target());
+        assertEquals(Set.of(saved, self), sentKeys(selfPacket));
+        assertEquals(Set.of(saved, tracking), sentKeys(trackingPacket));
+        assertFalse(holder(player).isDirty());
         assertTrue(registry.getDirtyEntities().isEmpty());
     }
 
