@@ -114,6 +114,11 @@ Cloth Config；未装时该入口给下载提示；两处改的是同一份配�
 枪械工作台 GUI 里的瞄具预览是独立的 `PictureInPictureRenderer`（GUI 内静态预览），
 与游戏内管线无关。
 
+**热成像光影补偿（实验性）**默认关闭。可在 `config/tacz-client.toml` 的 `[render]`
+中设置 `ScopeThermalExperimentalDepthCompensation = true`，或在安装 Cloth Config 后
+从 TACZ「渲染」页开启。它可能改善热像缺面，但也可能让遮挡物后的热源透出；关闭可
+回到原有路径（原有 OpenGL 偏移仍在）。真实游戏和 GPU 尚未验收，详见[风险与测试](docs/records/THERMAL_EXPERIMENT_OPT_IN_20261203.md)。
+
 ## 3. 安装
 
 1. 下载 jar（CurseForge，或自行从源码构建，§6）放入 `mods/`。
@@ -140,9 +145,10 @@ Cloth Config；未装时该入口给下载提示；两处改的是同一份配�
 
 Cloth Config、PAL、JEI、REI、SSR、Iris、Carry On 等。REI（26.3.823 + Architectury
 22.0.3）与 Shoulder Surfing Reloaded（26.3-5.2.0+neoforge）源码已恢复参编；
-REI 钉选构件是否可解析与本候选的实际兼容性均待验证。**仍为「禁用」而非「修复」**：
-Controllable（上游暂无 26.3 构件，门面保留）；First-person Model /
-Not Enough Animations 同样无 26.3 文件，兼容桥保持 dormant。逐项坐标与核验状态：
+REI 钉选构件能否解析及实际兼容性仍待验证。Controllable `0.26.2+26.3` NeoForge
+的可选桥已恢复源码接线，运行时需玩家另装 Controllable 及其 Framework 依赖；
+构件解析、API 与手柄实机尚未验证。First-person Model /
+Not Enough Animations 无 26.3 文件，兼容桥保持 dormant。逐项坐标与核验状态：
 [COMPATIBILITY.md](COMPATIBILITY.md)。
 
 ## 6. 开发与验证

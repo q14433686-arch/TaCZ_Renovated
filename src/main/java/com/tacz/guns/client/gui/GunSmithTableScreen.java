@@ -845,6 +845,14 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
         // 上游用 RenderSystem.enableScissor 把预览限制在面板可视框内；26.2 交给 PIP 的 scissorArea。
         // 若外层已有 scissor（例如被别的容器裁剪），取交集，语义与 vanilla 一致。
         ScreenRectangle preview = new ScreenRectangle(startX, startY, width, height);
+        ScreenRectangle outer = graphics.peekScissorStack();
+        if (outer != null) {
+            preview = preview.intersection(outer);
+            if (preview == null) {
+                // null means no scissor to PIP, not an empty intersection.
+                return;
+            }
+        }
 
         graphics.submitPictureInPictureRenderState(new GunPreviewRenderState(
                 renderState,

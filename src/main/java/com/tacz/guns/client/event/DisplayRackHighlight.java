@@ -37,14 +37,11 @@ import java.util.List;
  * NeoForge 的对应物是 {@link ExtractBlockOutlineRenderStateEvent} +
  * {@code CustomBlockOutlineRenderer}：提取阶段算好格子（只读方块实体的不可变快照），
  * 渲染阶段用事件给的 collector 提交；返回 {@code false} 表示<b>不</b>吞掉原版方块描边
- * （与姊妹线恒返回 true 的语义一致）。提取与渲染同在渲染线程、同一帧内完成，
- * 因此用静态字段传递即可。
+ * （与姊妹线恒返回 true 的语义一致）。每个回调只捕获其自身的不可变格子快照：
+ * 即使另一次世界提取先发生，也不会覆盖尚未提交的描边。
  */
 public final class DisplayRackHighlight {
     private record Cell(AABB box, int color) {}
-
-    /** 渲染线程专用：本帧提取出的格子。 */
-    private static List<Cell> pendingCells = List.of();
 
     private static final RenderPipeline RACK_OUTLINE_PIPELINE = RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
             .withLocation(Identifier.parse("tacz:pipeline/rack_cell_outline"))
@@ -67,7 +64,6 @@ public final class DisplayRackHighlight {
 
     /** 提取阶段：只读方块实体，不在提交期读可变状态。 */
     public static void onExtractBlockOutline(ExtractBlockOutlineRenderStateEvent event) {
-        pendingCells = List.of();
         BlockHitResult hit = event.getHitResult();
         if (hit == null || hit.getType() != HitResult.Type.BLOCK) {
             return;
@@ -102,14 +98,13 @@ public final class DisplayRackHighlight {
         if (cells.isEmpty()) {
             return;
         }
-        pendingCells = List.copyOf(cells);
-        event.addCustomRenderer(DisplayRackHighlight::render);
+        List<Cell> snapshot = List.copyOf(cells);
+        event.addCustomRenderer((renderState, collector, pose, levelRenderState) ->
+                render(snapshot, renderState, collector, pose, levelRenderState));
     }
 
-    private static boolean render(BlockOutlineRenderState renderState, SubmitNodeCollector collector,
-                                  PoseStack pose, LevelRenderState levelRenderState) {
-        List<Cell> cells = pendingCells;
-        pendingCells = List.of();
+    private static boolean render(List<Cell> cells, BlockOutlineRenderState renderState,
+                                  SubmitNodeCollector collector, PoseStack pose, LevelRenderState levelRenderState) {
         if (!cells.isEmpty()) {
             var camera = levelRenderState.cameraRenderState.pos;
             var pos = renderState.pos();

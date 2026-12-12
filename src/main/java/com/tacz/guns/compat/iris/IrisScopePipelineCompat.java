@@ -3,6 +3,7 @@ package com.tacz.guns.compat.iris;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.compat.voxy.VoxyCompat;
 import com.tacz.guns.compat.voxy.VoxyScopePipelineCompat;
+import com.tacz.guns.config.client.RenderConfig;
 import net.neoforged.fml.ModList;
 
 import java.lang.reflect.Field;
@@ -65,6 +66,7 @@ public final class IrisScopePipelineCompat {
      * 才会决定<b>瞄具管线</b>那张阴影贴图的尺寸。窗口之外必须恢复原值。
      */
     private static volatile boolean buildingScopePipeline;
+    private static volatile boolean shadowHookRanDuringBuild;
     private static boolean loggedPrewarm;
 
     private IrisScopePipelineCompat() {
@@ -73,6 +75,22 @@ public final class IrisScopePipelineCompat {
     /** 供 {@code IrisShadowResolutionMixin} 查询。 */
     public static boolean isBuildingScopePipeline() {
         return buildingScopePipeline;
+    }
+
+    /** Records only an interception in the current scope-pipeline build window. */
+    public static void noteShadowResolutionIntercepted() {
+        if (buildingScopePipeline) {
+            shadowHookRanDuringBuild = true;
+        }
+    }
+
+    private static boolean reducedShadowScaleRequested() {
+        try {
+            return RenderConfig.SCOPE_PIP_SHADOW_SCALE != null
+                    && RenderConfig.SCOPE_PIP_SHADOW_SCALE.get() < 1.0d;
+        } catch (RuntimeException | LinkageError ignored) {
+            return false; // Diagnostics must not stop a pipeline from being restored.
+        }
     }
 
     /**
@@ -233,25 +251,57 @@ public final class IrisScopePipelineCompat {
                 return;
             }
             Object realDimension = getCurrentDimension.invoke(null);
-            // 打开窗口：把瞄具那套设成「当前管线」。第一次会真的编译，之后是缓存命中。
-            buildingScopePipeline = true;
-            try {
-                preparePipeline.invoke(manager, id);
-            } finally {
-                buildingScopePipeline = false;
+            if (realDimension == null) {
+                // Without a restoration target, do not change Iris' current pipeline.
+                return;
             }
+            boolean scopeWasAbsent = false;
             try {
-                // 【只能在这个窗口里建】Voxy 的 RenderPipelineFactory 取的正是
-                // 「当前管线」，错过这里就会绑到主管线上，等于白建。
-                if (needVoxyStack) {
-                    VoxyScopePipelineCompat.ensureBuilt(voxy);
+                if (pipelinesMapField != null && pipelinesMapField.get(manager) instanceof Map<?, ?> pipelines) {
+                    scopeWasAbsent = !pipelines.containsKey(id);
                 }
-            } catch (Throwable ignored) {
-                // Voxy 那侧失败只影响镜内有没有 LOD，不该拖累管线预热本身
+            } catch (ReflectiveOperationException | RuntimeException ignored) {
+                // An unknown cache state cannot establish whether a missing hook is meaningful.
+            }
+            shadowHookRanDuringBuild = false;
+            Throwable prewarmFailure = null;
+            try {
+                // preparePipeline can fail after changing Iris' current pipeline.
+                buildingScopePipeline = true;
+                try {
+                    preparePipeline.invoke(manager, id);
+                } finally {
+                    buildingScopePipeline = false;
+                }
+                if (scopeWasAbsent && !shadowHookRanDuringBuild && reducedShadowScaleRequested()) {
+                    GunMod.LOGGER.warn("[TACZ Scope] The shadow resolution hook did not run while the "
+                            + "scope pipeline was built; the requested shadow scale may not apply. "
+                            + "The pack may have no shadows, or Iris internals may have changed.");
+                }
+                try {
+                    // Voxy's second stack must be built while the scope pipeline is current.
+                    if (needVoxyStack) {
+                        VoxyScopePipelineCompat.ensureBuilt(voxy);
+                    }
+                } catch (Throwable ignored) {
+                    // A Voxy failure should not prevent restoration of the main pipeline.
+                }
+            } catch (Throwable failure) {
+                prewarmFailure = failure;
+                throw failure;
             } finally {
-                // 【必须】把当前管线指回主管线，否则这一帧的主画面会用瞄具那套渲染。
-                if (realDimension != null) {
+                // Also restore when scope prepare itself throws, after closing the hook window.
+                try {
                     preparePipeline.invoke(manager, realDimension);
+                } catch (Throwable restoreFailure) {
+                    GunMod.LOGGER.error("[TACZ Scope] Failed to restore the main Iris pipeline after "
+                            + "scope prewarm; the current pipeline may be incorrect.", restoreFailure);
+                    if (prewarmFailure == null) {
+                        throw restoreFailure;
+                    }
+                    if (prewarmFailure != restoreFailure) {
+                        prewarmFailure.addSuppressed(restoreFailure);
+                    }
                 }
             }
             prewarmedAgainst = mainPipeline;

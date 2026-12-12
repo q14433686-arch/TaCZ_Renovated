@@ -48,6 +48,17 @@ class IsolatedRunnerTests(unittest.TestCase):
         with self.assertRaises(suite.TestSetupError):
             suite.extract_method(path, "missing")
 
+    def test_explicit_generic_return_type_is_required_and_exact(self):
+        path = self.fixture('''class Example {
+    private Map<String, Box> cache(int key) { return null; }
+}
+''')
+        with self.assertRaises(suite.TestSetupError):
+            suite.extract_method(path, "cache")
+        with self.assertRaises(suite.TestSetupError):
+            suite.extract_method(path, "cache", "Map<String, Other>")
+        self.assertIn("return null;", suite.extract_method(path, "cache", "Map<String, Box>"))
+
     def test_unterminated_method_is_rejected(self):
         path = self.fixture("class Example {\n    public int target() {\n        if (true) { return 1; }\n")
         with self.assertRaises(suite.TestSetupError):
@@ -64,6 +75,28 @@ class IsolatedRunnerTests(unittest.TestCase):
             (Path(directory) / first).write_bytes(b"not the pinned JUnit jar")
             with self.assertRaisesRegex(suite.TestSetupError, "SHA-512 mismatch"):
                 suite.junit_jars(Path(directory), fetch=False)
+
+    def test_converter_gson_jar_requires_the_pinned_hash(self):
+        with tempfile.TemporaryDirectory() as directory:
+            jar = Path(directory) / "gson.jar"
+            jar.write_bytes(b"not the pinned Gson jar")
+            with self.assertRaisesRegex(suite.TestSetupError, "does not match"):
+                suite.converter_gson_path(jar)
+            digest = hashlib.sha256(jar.read_bytes()).hexdigest()
+            with mock.patch.object(suite, "GSON_SHA256", digest), mock.patch("builtins.print"):
+                self.assertEqual(jar.resolve(), suite.converter_gson_path(jar))
+
+    def test_converter_classes_directory_is_explicitly_unverified(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with self.assertRaises(suite.TestSetupError):
+                suite.converter_gson_path(root)
+            reader = root / "com/google/gson/stream/JsonReader.class"
+            reader.parent.mkdir(parents=True)
+            reader.write_bytes(b"test fixture, not a class")
+            with mock.patch("builtins.print") as output:
+                self.assertEqual(root.resolve(), suite.converter_gson_path(root))
+                self.assertIn("unverified", output.call_args.args[0])
 
     def test_verified_download_uses_only_the_fixed_maven_path(self):
         content = b"synthetic jar bytes for verifier test"

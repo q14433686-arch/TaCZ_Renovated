@@ -48,9 +48,10 @@ public record LootTableInjection(List<Identifier> lootTables, LootTable lootTabl
         return List.copyOf(lootTables);
     }
 
+    @SuppressWarnings("deprecation") // Avoid recursive global loot modifiers for the injected subtable.
     public List<ItemStack> createStacks(LootContext context) {
         List<ItemStack> stacks = new ArrayList<>();
-        lootTable.getRandomItemsRaw(context, stacks::add);
+        lootTable.getRandomItemsRaw(context, LootTable.createStackSplitter(context.getLevel(), stacks::add));
         return stacks;
     }
 

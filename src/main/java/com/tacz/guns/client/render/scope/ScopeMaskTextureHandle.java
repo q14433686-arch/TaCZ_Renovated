@@ -2,6 +2,9 @@ package com.tacz.guns.client.render.scope;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.tacz.guns.GunMod;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.AbstractTexture;
@@ -37,16 +40,24 @@ public final class ScopeMaskTextureHandle extends AbstractTexture {
     public static final Identifier ID = Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "scope_mask");
 
     private static ScopeMaskTextureHandle instance;
-    private static boolean registered = false;
 
     private ScopeMaskTextureHandle() {
+    }
+
+    /** Publish an already validated pair without invoking target getters during the swap. */
+    static void retarget(GpuTexture texture, GpuTextureView view) {
+        if (instance != null) {
+            instance.texture = texture;
+            instance.textureView = view;
+        }
     }
 
     /**
      * 让 {@link #ID} 指向当前掩码 target 的纹理。每帧调用（幂等）。
      *
-     * <p>必须在掩码绘制<b>之后</b>、镜身绘制<b>之前</b>调用，
-     * 这样镜身采样到的才是当帧的掩码。
+     * <p>调用可发生在 submit 阶段、掩码绘制之前：此处同步的是 view，
+     * 不是像素快照。prepareFrame 会保存该 view，随后掩码写入同一张纹理，
+     * 再由已准备的镜身 draw 采样。重建必须在这些快照产生之前完成。
      *
      * @return 绑定成功返回 true；掩码不可用时返回 false（调用方据此回退到普通渲染）
      */
@@ -56,21 +67,29 @@ public final class ScopeMaskTextureHandle extends AbstractTexture {
             return false;
         }
         try {
+            // Capture all inputs before touching an already-registered wrapper. A
+            // destroyed target must not be reported as ready with a null view.
+            GpuTexture color = target.getColorTexture();
+            GpuTextureView view = target.getColorTextureView();
+            if (color == null || view == null) {
+                throw new IllegalStateException("Scope mask color texture or view is missing");
+            }
+            // NEAREST：掩码是二值数据，线性过滤会在边缘产生 0.5 附近的中间值。
+            GpuSampler sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
+            if (sampler == null) {
+                throw new IllegalStateException("Scope mask sampler is missing");
+            }
             if (instance == null) {
                 instance = new ScopeMaskTextureHandle();
             }
-            // 每帧重新指向：窗口尺寸变化时 ScopeMaskTarget 会重建 target，
-            // 旧 view 随之失效，缓存住会拿到悬空引用。
-            instance.texture = target.getColorTexture();
-            instance.textureView = target.getColorTextureView();
-            // NEAREST：掩码是二值数据，线性过滤会在边缘产生 0.5 附近的中间值，
-            // 让 shader 里的 `> 0.5` 判定在边界抖动，视觉上是一圈毛边。
-            instance.sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
+            instance.texture = color;
+            instance.textureView = view;
+            instance.sampler = sampler;
 
-            if (!registered) {
-                Minecraft.getInstance().getTextureManager().register(ID, instance);
-                registered = true;
-            }
+            // TextureManager.release/close or another registration can remove/replace
+            // this entry without notifying us. register() is idempotent for the same
+            // object; reassert ownership instead of trusting a stale local boolean.
+            Minecraft.getInstance().getTextureManager().register(ID, instance);
             return true;
         } catch (Exception e) {
             GunMod.LOGGER.error("[TACZ Scope] Failed to expose mask texture; scope body clipping disabled.", e);

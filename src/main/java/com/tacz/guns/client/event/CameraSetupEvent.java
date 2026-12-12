@@ -255,13 +255,30 @@ public class CameraSetupEvent {
         double dYaw = 0;
         if (pitchSplineFunction != null && pitchSplineFunction.isValidPoint(timeTotal)) {
             double value = pitchSplineFunction.value(timeTotal);
-            player.setXRot(player.getXRot() - (float) (value - xRotO));
+            dPitch = value - xRotO;
+            player.setXRot(player.getXRot() - (float) dPitch);
             xRotO = value;
         }
         if (yawSplineFunction != null && yawSplineFunction.isValidPoint(timeTotal)) {
             double value = yawSplineFunction.value(timeTotal);
-            player.setYRot(player.getYRot() - (float) (value - yRotO));
+            dYaw = value - yRotO;
+            player.setYRot(player.getYRot() - (float) dYaw);
             yRotO = value;
+        }
+        if (dPitch != 0 || dYaw != 0) {
+            try {
+                if (RenderConfig.RECOIL_DEBUG != null && RenderConfig.RECOIL_DEBUG.get()) {
+                    GunMod.LOGGER.info(
+                            "[TACZ RecoilDebug] apply t={} dPitch={} dYaw={} player=({},{}) camEvent=({},{}) shader={} irisHand={}",
+                            timeTotal, fmt(dPitch), fmt(dYaw),
+                            fmt(player.getXRot()), fmt(Mth.wrapDegrees(player.getYRot())),
+                            fmt(event.getYaw()), fmt(event.getPitch()),
+                            com.tacz.guns.compat.iris.IrisCompat.isUsingRenderPack(),
+                            com.tacz.guns.compat.iris.IrisCompat.isHandRendererActive());
+                }
+            } catch (Throwable ignored) {
+                // Diagnostics must not interrupt the camera update.
+            }
         }
     }
 

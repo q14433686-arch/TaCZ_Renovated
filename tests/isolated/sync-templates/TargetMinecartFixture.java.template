@@ -1,0 +1,19 @@
+package com.tacz.guns.entity;
+
+/** Models only the superclass dispatch; this is not Minecraft's vehicle damage implementation. */
+class MinecartBaseFixture {
+    boolean result;
+    int calls;
+    protected boolean shouldSourceDestroy(DamageSource source) { calls++; return result; }
+    final boolean forceDestroy(DamageSource source) { return shouldSourceDestroy(source); }
+}
+final class DamageSource {
+    final boolean explosion;
+    DamageSource(boolean explosion) { this.explosion = explosion; }
+    boolean is(Object tag) { return explosion && tag == DamageTypeTags.IS_EXPLOSION; }
+}
+final class DamageTypeTags { static final Object IS_EXPLOSION = new Object(); }
+
+final class TargetMinecartFixture extends MinecartBaseFixture {
+    /* PRODUCTION METHODS */
+}

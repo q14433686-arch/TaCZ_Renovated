@@ -1,0 +1,490 @@
+commit: 57817a21d196ef313fe1d09ac1fd622140887452
+Java runtime: openjdk version "25.0.5.1" 2026-11-17 LTS
+Java compiler: javac 25.0.5.1
++ /usr/bin/python3 scripts/test_isolated_runner.py
+test_bad_download_hash_is_not_saved (__main__.IsolatedRunnerTests.test_bad_download_hash_is_not_saved) ... ok
+test_converter_classes_directory_is_explicitly_unverified (__main__.IsolatedRunnerTests.test_converter_classes_directory_is_explicitly_unverified) ... ok
+test_converter_gson_jar_requires_the_pinned_hash (__main__.IsolatedRunnerTests.test_converter_gson_jar_requires_the_pinned_hash) ... ok
+test_current_sources_can_be_extracted (__main__.IsolatedRunnerTests.test_current_sources_can_be_extracted) ... ok
+test_duplicate_or_missing_method_is_rejected (__main__.IsolatedRunnerTests.test_duplicate_or_missing_method_is_rejected) ... ok
+test_explicit_generic_return_type_is_required_and_exact (__main__.IsolatedRunnerTests.test_explicit_generic_return_type_is_required_and_exact) ... ok
+test_extractor_ignores_braces_in_comments_strings_and_characters (__main__.IsolatedRunnerTests.test_extractor_ignores_braces_in_comments_strings_and_characters) ... ok
+test_github_mirror_is_explicit_pinned_and_hash_checked (__main__.IsolatedRunnerTests.test_github_mirror_is_explicit_pinned_and_hash_checked) ... ok
+test_invalid_bundled_json_is_rejected (__main__.IsolatedRunnerTests.test_invalid_bundled_json_is_rejected) ... ok
+test_json_comments_do_not_change_strings_or_join_tokens (__main__.IsolatedRunnerTests.test_json_comments_do_not_change_strings_or_join_tokens) ... ok
+test_text_blocks_require_explicit_extractor_review (__main__.IsolatedRunnerTests.test_text_blocks_require_explicit_extractor_review) ... ok
+test_unterminated_json_block_comment_is_rejected (__main__.IsolatedRunnerTests.test_unterminated_json_block_comment_is_rejected) ... ok
+test_unterminated_method_is_rejected (__main__.IsolatedRunnerTests.test_unterminated_method_is_rejected) ... ok
+test_verified_download_uses_only_the_fixed_maven_path (__main__.IsolatedRunnerTests.test_verified_download_uses_only_the_fixed_maven_path) ... ok
+test_wrong_hash_is_rejected_before_a_jar_can_be_used (__main__.IsolatedRunnerTests.test_wrong_hash_is_rejected_before_a_jar_can_be_used) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.023s
+
+OK
++ bash scripts/check_release_consistency.sh --strict
+gradle.properties mod_version = 1.2.0+neoforge.26.3.R1
+---
+OK: README.md (3)
+OK: CHANGELOG.md (1)
+OK: docs/PORTING_STATUS.md (1)
+--- metadata placeholders
+OK: minecraft_version_range
+OK: mod_id
+OK: mod_license
+OK: mod_name
+OK: mod_version
+OK: neo_version
+OK: neo_version_range
+---
+Result: consistent.
++ /usr/bin/python3 scripts/verify_block_drops.py --strict
+26.3 multi-block loot wiring: OK (static checks only; runtime testing still required)
++ /usr/bin/python3 scripts/verify_block_entity_persistence.py --strict
+26.3 block-entity persistence/removal and target skins: OK (static checks only)
++ /usr/bin/python3 scripts/verify_workbench_recipes.py --strict
+26.3 workbench recipe validation and Carry On pickup guards: OK (static checks only)
++ /usr/bin/python3 scripts/test_block_guards.py
+test_carryon_redirect_requires_matching_companion_state (__main__.BlockGuardMutationTests.test_carryon_redirect_requires_matching_companion_state) ... ok
+test_carryon_redirection_must_not_precede_range_check (__main__.BlockGuardMutationTests.test_carryon_redirection_must_not_precede_range_check) ... ok
+test_current_sources_pass_all_static_suites (__main__.BlockGuardMutationTests.test_current_sources_pass_all_static_suites) ... ok
+test_explicit_empty_material_list_remains_valid (__main__.BlockGuardMutationTests.test_explicit_empty_material_list_remains_valid) ... ok
+test_invalid_recipe_from_older_server_is_rejected (__main__.BlockGuardMutationTests.test_invalid_recipe_from_older_server_is_rejected) ... ok
+test_legacy_owner_uuid_array_migration_is_required (__main__.BlockGuardMutationTests.test_legacy_owner_uuid_array_migration_is_required) ... ok
+test_missing_neoforge_parent_persistence_call_is_rejected (__main__.BlockGuardMutationTests.test_missing_neoforge_parent_persistence_call_is_rejected) ... ok
+test_missing_recipe_material_validation_is_rejected (__main__.BlockGuardMutationTests.test_missing_recipe_material_validation_is_rejected) ... ok
+test_old_loot_schema_key_is_rejected (__main__.BlockGuardMutationTests.test_old_loot_schema_key_is_rejected) ... ok
+test_orphan_companion_carryon_pickup_must_be_cancelled (__main__.BlockGuardMutationTests.test_orphan_companion_carryon_pickup_must_be_cancelled) ... ok
+test_rack_rotation_nbt_byte_array_is_required (__main__.BlockGuardMutationTests.test_rack_rotation_nbt_byte_array_is_required) ... ok
+test_recipe_api_and_crafting_paths_must_use_validation (__main__.BlockGuardMutationTests.test_recipe_api_and_crafting_paths_must_use_validation) ... ok
+test_recipe_materials_are_snapshotted_before_use (__main__.BlockGuardMutationTests.test_recipe_materials_are_snapshotted_before_use) ... ok
+test_recipe_viewers_must_use_shared_validated_path (__main__.BlockGuardMutationTests.test_recipe_viewers_must_use_shared_validated_path) ... ok
+test_selected_workbench_recipe_must_be_validated (__main__.BlockGuardMutationTests.test_selected_workbench_recipe_must_be_validated) ... ok
+test_shared_viewer_recipe_must_be_validated (__main__.BlockGuardMutationTests.test_shared_viewer_recipe_must_be_validated) ... ok
+test_stale_target_profile_callback_guard_is_rejected (__main__.BlockGuardMutationTests.test_stale_target_profile_callback_guard_is_rejected) ... ok
+test_synchronous_minecart_skin_lookup_is_rejected (__main__.BlockGuardMutationTests.test_synchronous_minecart_skin_lookup_is_rejected) ... ok
+test_unvalidated_recipe_json_is_not_synced_to_old_clients (__main__.BlockGuardMutationTests.test_unvalidated_recipe_json_is_not_synced_to_old_clients) ... ok
+test_wrong_creative_half_guard_is_rejected (__main__.BlockGuardMutationTests.test_wrong_creative_half_guard_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.490s
+
+OK
++ /usr/bin/python3 scripts/verify_sister_sync.py
+test_26_3_capability_and_gui_access_wiring (__main__.SisterSyncWiring.test_26_3_capability_and_gui_access_wiring) ... ok
+test_base_item_camera_debug_probe_is_gated_before_the_transform (__main__.SisterSyncWiring.test_base_item_camera_debug_probe_is_gated_before_the_transform) ... ok
+test_common_item_names_do_not_reference_client_indexes (__main__.SisterSyncWiring.test_common_item_names_do_not_reference_client_indexes) ... ok
+test_criteria_use_registry_event_before_common_setup (__main__.SisterSyncWiring.test_criteria_use_registry_event_before_common_setup) ... ok
+test_current_ysm_reflection_api_surface_remains_present (__main__.SisterSyncWiring.test_current_ysm_reflection_api_surface_remains_present) ... ok
+test_generated_molang_package_is_reserved_for_child_loader (__main__.SisterSyncWiring.test_generated_molang_package_is_reserved_for_child_loader) ... ok
+test_gun_pack_loot_modifier_is_registered_and_packaged (__main__.SisterSyncWiring.test_gun_pack_loot_modifier_is_registered_and_packaged) ... ok
+test_iris_hand_switch_preserves_the_baseline_item_phase_gate_by_default (__main__.SisterSyncWiring.test_iris_hand_switch_preserves_the_baseline_item_phase_gate_by_default) ... ok
+test_iris_world_hooks_are_version_gated_and_paired (__main__.SisterSyncWiring.test_iris_world_hooks_are_version_gated_and_paired) ... ok
+test_iris_world_phase_uses_actual_pass_and_owned_assignments_only (__main__.SisterSyncWiring.test_iris_world_phase_uses_actual_pass_and_owned_assignments_only) ... ok
+test_known_iris_hand_assignments_are_registered_before_level_render (__main__.SisterSyncWiring.test_known_iris_hand_assignments_are_registered_before_level_render) ... ok
+test_laser_debug_observes_actual_color_and_is_throttled (__main__.SisterSyncWiring.test_laser_debug_observes_actual_color_and_is_throttled) ... ok
+test_mesh_cache_is_invalidated_before_client_index_rebuild (__main__.SisterSyncWiring.test_mesh_cache_is_invalidated_before_client_index_rebuild) ... ok
+test_mesh_diagnostic_config_defaults_and_localization (__main__.SisterSyncWiring.test_mesh_diagnostic_config_defaults_and_localization) ... ok
+test_mesh_gun_and_additional_magazine_share_the_first_person_scope_gate (__main__.SisterSyncWiring.test_mesh_gun_and_additional_magazine_share_the_first_person_scope_gate) ... ok
+test_mob_dimension_refresh_runs_after_success_on_the_returned_entity (__main__.SisterSyncWiring.test_mob_dimension_refresh_runs_after_success_on_the_returned_entity) ... ok
+test_no_legacy_forge_imports_in_production_sources (__main__.SisterSyncWiring.test_no_legacy_forge_imports_in_production_sources) ... ok
+test_real_mae_uses_standard_compile_runtime_and_jarjar (__main__.SisterSyncWiring.test_real_mae_uses_standard_compile_runtime_and_jarjar) ... ok
+test_relocated_code_license_notice_is_packaged_from_matching_source (__main__.SisterSyncWiring.test_relocated_code_license_notice_is_packaged_from_matching_source) ... ok
+test_scope_policy_consumes_sight_switch_and_both_mask_bits (__main__.SisterSyncWiring.test_scope_policy_consumes_sight_switch_and_both_mask_bits) ... ok
+test_scope_shadow_help_does_not_promise_rebuild_on_dimension_change (__main__.SisterSyncWiring.test_scope_shadow_help_does_not_promise_rebuild_on_dimension_change) ... ok
+test_scope_shadow_hook_reports_only_inside_the_prewarm_window (__main__.SisterSyncWiring.test_scope_shadow_hook_reports_only_inside_the_prewarm_window) ... ok
+test_scope_target_resize_is_scheduled_before_frame_preparation (__main__.SisterSyncWiring.test_scope_target_resize_is_scheduled_before_frame_preparation) ... ok
+test_sister_bullet_resistance_id_aliases_the_existing_attribute (__main__.SisterSyncWiring.test_sister_bullet_resistance_id_aliases_the_existing_attribute) ... ok
+test_synced_entity_persistence_attachment_and_legacy_hook_are_wired (__main__.SisterSyncWiring.test_synced_entity_persistence_attachment_and_legacy_hook_are_wired) ... ok
+test_unimplemented_experimental_and_sway_config_values_are_marked_inert (__main__.SisterSyncWiring.test_unimplemented_experimental_and_sway_config_values_are_marked_inert) ... ok
+test_vanilla_gui_atlas_alias_is_added_without_copying_game_art (__main__.SisterSyncWiring.test_vanilla_gui_atlas_alias_is_added_without_copying_game_art) ... ok
+test_workbench_conditions_use_neoforge_reload_context_and_selected_source (__main__.SisterSyncWiring.test_workbench_conditions_use_neoforge_reload_context_and_selected_source) ... ok
+test_world_sampler_failure_cannot_silently_fall_back_to_albedo (__main__.SisterSyncWiring.test_world_sampler_failure_cannot_silently_fall_back_to_albedo) ... ok
+test_ysm_facade_uses_neoforge_and_exposes_expected_signals (__main__.SisterSyncWiring.test_ysm_facade_uses_neoforge_and_exposes_expected_signals) ... ok
+test_ysm_gun_handoff_is_opt_in_and_before_actual_submit (__main__.SisterSyncWiring.test_ysm_gun_handoff_is_opt_in_and_before_actual_submit) ... ok
+test_ysm_mark_is_cleared_at_tick_and_logout (__main__.SisterSyncWiring.test_ysm_mark_is_cleared_at_tick_and_logout) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 0.064s
+
+OK
++ /usr/bin/python3 scripts/test_interact_key_tags.py
+test_absent_optional_chest_does_not_discard_the_whitelist (__main__.InteractKeyBoatTagContract.test_absent_optional_chest_does_not_discard_the_whitelist) ... ok
+test_chest_boats_remain_allowlisted (__main__.InteractKeyBoatTagContract.test_chest_boats_remain_allowlisted) ... ok
+test_existing_non_boat_entries_and_merge_setting_remain (__main__.InteractKeyBoatTagContract.test_existing_non_boat_entries_and_merge_setting_remain) ... ok
+test_inherits_vanilla_and_modded_boat_tag_members (__main__.InteractKeyBoatTagContract.test_inherits_vanilla_and_modded_boat_tag_members) ... ok
+test_missing_required_boat_tag_is_not_silently_accepted (__main__.InteractKeyBoatTagContract.test_missing_required_boat_tag_is_not_silently_accepted) ... ok
+test_uses_a_tag_not_a_stale_copy_of_vanilla_boat_ids (__main__.InteractKeyBoatTagContract.test_uses_a_tag_not_a_stale_copy_of_vanilla_boat_ids) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+OK
++ /usr/bin/python3 scripts/test_sister_inventory.py
+test_git_blob_hash (__main__.SisterInventoryTest.test_git_blob_hash) ... ok
+test_missing_extra_and_changed_blobs_are_rejected (__main__.SisterInventoryTest.test_missing_extra_and_changed_blobs_are_rejected) ... ok
+test_pinned_tree_is_checked (__main__.SisterInventoryTest.test_pinned_tree_is_checked) ... ok
+test_relations_are_path_and_content_only (__main__.SisterInventoryTest.test_relations_are_path_and_content_only) ... ok
+test_unexpected_mode_is_rejected (__main__.SisterInventoryTest.test_unexpected_mode_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+OK
++ /usr/bin/python3 scripts/test_thermal_compensation_ui.py
+test_all_three_locales_warn_about_occlusion_and_default (__main__.ThermalCompensationStaticTests.test_all_three_locales_warn_about_occlusion_and_default) ... ok
+test_both_scope_paths_still_use_the_common_capture (__main__.ThermalCompensationStaticTests.test_both_scope_paths_still_use_the_common_capture) ... ok
+test_cloth_toggle_is_default_off_and_saves_the_consumed_setting (__main__.ThermalCompensationStaticTests.test_cloth_toggle_is_default_off_and_saves_the_consumed_setting) ... ok
+test_production_shader_matches_pinned_sister_executable_lines (__main__.ThermalCompensationStaticTests.test_production_shader_matches_pinned_sister_executable_lines) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.003s
+
+OK
+Fetching junit-jupiter-api-5.12.2.jar from Maven Central
+Fetching junit-jupiter-engine-5.12.2.jar from Maven Central
+Fetching junit-jupiter-params-5.12.2.jar from Maven Central
+Fetching junit-platform-commons-1.12.2.jar from Maven Central
+Fetching junit-platform-engine-1.12.2.jar from Maven Central
+Fetching junit-platform-launcher-1.12.2.jar from Maven Central
+Fetching opentest4j-1.3.0.jar from Maven Central
+Fetching apiguardian-api-1.1.2.jar from Maven Central
+Fetching asm-9.9.1.jar from Maven Central
+Verified 9 pinned JUnit/support/ASM jars by SHA-512.
+Extracted 21 reload API methods, defaultReloadFinishing and Lua globals from current sources.
+Prepared M870, M1897, Taurus and M4A1 fixture parameters from current bundled gun JSON (not the game loader).
+Extracted the animation ammo decision with fixture camera/operator inputs.
++ Java 25 compiler: 122 explicitly selected sources -> temporary classes
++ JUnit: passing contract suite
+
+Test run finished after 1032 ms
+[        25 containers found      ]
+[         0 containers skipped    ]
+[        25 containers started    ]
+[         0 containers aborted    ]
+[        25 containers successful ]
+[         0 containers failed     ]
+[       131 tests found           ]
+[         0 tests skipped         ]
+[       131 tests started         ]
+[         0 tests aborted         ]
+[       131 tests successful      ]
+[         0 tests failed          ]
+
++ JUnit: separately reported known-issue probes
+KNOWN OPEN ISSUES: 5 expected assertion failures (NOT passes):
+  reentrantDirectInventoryReloadLosesPaidOverflow: XFAIL: a direct inventory reload can discard a provider's paid overflow ==> expected: <5> but was: <2>
+  reentrantFuelSourceRemovesAllCapacityDuringDebit: XFAIL: fuel item is spent when a provider removes all capacity during debit ==> expected: <1> but was: <0>
+  reentrantFuelSourceRemovesAllCapacityDuringRespawnDebit: XFAIL: respawn fuel item is spent when a provider removes all capacity during debit ==> expected: <1> but was: <0>
+  reentrantSourceDestroysGunAndRejectsRefund: XFAIL: a provider can destroy the target stack during debit and refuse refunds ==> expected: <1> but was: <0>
+  reentrantSourceFillsIntCounterAndRejectsRefund: XFAIL: saturated int magazine cannot hold a reentrant debit and provider rejects refunds ==> expected: <2147483648> but was: <2147483647>
+These failures are reported separately; use the strict flag to fail the overall command.
++ Java 25 compiler: LR production classes and extracted event wiring (90 sources)
++ JUnit: LR reload dependency graph and Lua context against fixtures
+
+Test run finished after 204 ms
+[         6 containers found      ]
+[         0 containers skipped    ]
+[         6 containers started    ]
+[         0 containers aborted    ]
+[         6 containers successful ]
+[         0 containers failed     ]
+[        38 tests found           ]
+[         0 tests skipped         ]
+[        38 tests started         ]
+[         0 tests aborted         ]
+[        38 tests successful      ]
+[         0 tests failed          ]
+
++ Java 25 compiler: synced-data persistence, clone body and fixtures (44 sources)
++ JUnit: saved keys, legacy import, identity and clone against fixtures
+
+Test run finished after 137 ms
+[         2 containers found      ]
+[         0 containers skipped    ]
+[         2 containers started    ]
+[         0 containers aborted    ]
+[         2 containers successful ]
+[         0 containers failed     ]
+[        38 tests found           ]
+[         0 tests skipped         ]
+[        38 tests started         ]
+[         0 tests aborted         ]
+[        38 tests successful      ]
+[         0 tests failed          ]
+
++ Java 25 compiler: complete synced-data registry and fixtures (58 sources)
++ JUnit: class/data-key registration, mapping and persistence against fixtures
+
+Test run finished after 140 ms
+[         2 containers found      ]
+[         0 containers skipped    ]
+[         2 containers started    ]
+[         0 containers aborted    ]
+[         2 containers successful ]
+[         0 containers failed     ]
+[        16 tests found           ]
+[         0 tests skipped         ]
+[        16 tests started         ]
+[         0 tests aborted         ]
+[        16 tests successful      ]
+[         0 tests failed          ]
+
++ JUnit: extracted handshake handler against a queued scheduler and connection fixtures
+
+Test run finished after 137 ms
+[         2 containers found      ]
+[         0 containers skipped    ]
+[         2 containers started    ]
+[         0 containers aborted    ]
+[         2 containers successful ]
+[         0 containers failed     ]
+[        10 tests found           ]
+[         0 tests skipped         ]
+[        10 tests started         ]
+[         0 tests aborted         ]
+[        10 tests successful      ]
+[         0 tests failed          ]
+
++ Java 25 compiler: loot modifier, subtable body and fixtures (21 sources)
++ JUnit: gun pack loot modifier against loader and item fixtures
+
+Test run finished after 107 ms
+[         2 containers found      ]
+[         0 containers skipped    ]
+[         2 containers started    ]
+[         0 containers aborted    ]
+[         2 containers successful ]
+[         0 containers failed     ]
+[        10 tests found           ]
+[         0 tests skipped         ]
+[        10 tests started         ]
+[         0 tests aborted         ]
+[        10 tests successful      ]
+[         0 tests failed          ]
+
++ Java 25 compiler: REI workbench display and 10 fixture/test sources
++ JUnit: REI workbench display location and input slots against fixtures
+
+Test run finished after 80 ms
+[         2 containers found      ]
+[         0 containers skipped    ]
+[         2 containers started    ]
+[         0 containers aborted    ]
+[         2 containers successful ]
+[         0 containers failed     ]
+[         2 tests found           ]
+[         0 tests skipped         ]
+[         2 tests started         ]
+[         0 tests aborted         ]
+[         2 tests successful      ]
+[         0 tests failed          ]
+
++ Java 25 compiler: Controllable integration and 37 fixture/test sources
++ JUnit: controller facade, bindings and tick/rumble decisions against fixtures
+
+Test run finished after 99 ms
+[         2 containers found      ]
+[         0 containers skipped    ]
+[         2 containers started    ]
+[         0 containers aborted    ]
+[         2 containers successful ]
+[         0 containers failed     ]
+[        10 tests found           ]
+[         0 tests skipped         ]
+[        10 tests started         ]
+[         0 tests aborted         ]
+[        10 tests successful      ]
+[         0 tests failed          ]
+
++ Java 25 compiler: actual YSM facade and 20 fixture/test sources
++ JUnit: YSM facade against isolated fixtures
+
+Test run finished after 90 ms
+[         2 containers found      ]
+[         0 containers skipped    ]
+[         2 containers started    ]
+[         0 containers aborted    ]
+[         2 containers successful ]
+[         0 containers failed     ]
+[         9 tests found           ]
+[         0 tests skipped         ]
+[         9 tests started         ]
+[         0 tests aborted         ]
+[         9 tests successful      ]
+[         0 tests failed          ]
+
++ Java 25 compiler: production gun/operator and shader APIs, 63 selected sources
++ JUnit: production gun/operator and shader contracts against isolated fixtures
+
+Test run finished after 201 ms
+[         9 containers found      ]
+[         0 containers skipped    ]
+[         9 containers started    ]
+[         0 containers aborted    ]
+[         9 containers successful ]
+[         0 containers failed     ]
+[        52 tests found           ]
+[         0 tests skipped         ]
+[        52 tests started         ]
+[         0 tests aborted         ]
+[        52 tests successful      ]
+[         0 tests failed          ]
+
++ Java 25 compiler: Iris lazy-singleton fixture, 63 selected sources
++ JUnit: production hand phase facade against lazy Iris stand-in
+
+Test run finished after 81 ms
+[         2 containers found      ]
+[         0 containers skipped    ]
+[         2 containers started    ]
+[         0 containers aborted    ]
+[         2 containers successful ]
+[         0 containers failed     ]
+[         5 tests found           ]
+[         0 tests skipped         ]
+[         5 tests started         ]
+[         0 tests aborted         ]
+[         5 tests successful      ]
+[         0 tests failed          ]
+
++ Java 25 compiler: WorldShader mask bridge, 15 selected sources
++ JUnit: WorldShader per-draw sampler bindings against isolated fixtures
+
+Test run finished after 101 ms
+[         2 containers found      ]
+[         0 containers skipped    ]
+[         2 containers started    ]
+[         0 containers aborted    ]
+[         2 containers successful ]
+[         0 containers failed     ]
+[        10 tests found           ]
+[         0 tests skipped         ]
+[        10 tests started         ]
+[         0 tests aborted         ]
+[        10 tests successful      ]
+[         0 tests failed          ]
+
++ Java 25 compiler: production HAND material registration, 50 selected sources
++ JUnit: production material assignment and retry against isolated fixtures
+
+Test run finished after 139 ms
+[         2 containers found      ]
+[         0 containers skipped    ]
+[         2 containers started    ]
+[         0 containers aborted    ]
+[         2 containers successful ]
+[         0 containers failed     ]
+[         7 tests found           ]
+[         0 tests skipped         ]
+[         7 tests started         ]
+[         0 tests aborted         ]
+[         7 tests successful      ]
+[         0 tests failed          ]
+
++ Java 25 compiler: scope target/handle lifecycle, 20 selected sources
++ JUnit: scope target and snapshotted texture-view lifecycle
+
+Test run finished after 96 ms
+[         2 containers found      ]
+[         0 containers skipped    ]
+[         2 containers started    ]
+[         0 containers aborted    ]
+[         2 containers successful ]
+[         0 containers failed     ]
+[        16 tests found           ]
+[         0 tests skipped         ]
+[        16 tests started         ]
+[         0 tests aborted         ]
+[        16 tests successful      ]
+[         0 tests failed          ]
+
++ Java 25 compiler: thermal material/accessors, 23 selected sources
++ JUnit: thermal material selection against isolated fixtures
+
+Test run finished after 98 ms
+[         2 containers found      ]
+[         0 containers skipped    ]
+[         2 containers started    ]
+[         0 containers aborted    ]
+[         2 containers successful ]
+[         0 containers failed     ]
+[        13 tests found           ]
+[         0 tests skipped         ]
+[        13 tests started         ]
+[         0 tests aborted         ]
+[        13 tests successful      ]
+[         0 tests failed          ]
+
++ Java 25 compiler: 82 Molang production/vendor/fixture/test sources
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
++ JUnit: actual particle Molang runtime against isolated entities
+
+Test run finished after 177 ms
+[         3 containers found      ]
+[         0 containers skipped    ]
+[         3 containers started    ]
+[         0 containers aborted    ]
+[         3 containers successful ]
+[         0 containers failed     ]
+[        11 tests found           ]
+[         0 tests skipped         ]
+[        11 tests started         ]
+[         0 tests aborted         ]
+[        11 tests successful      ]
+[         0 tests failed          ]
+
++ Java 25 compiler: 90 light production/fixture/test sources
++ JUnit: actual light extraction and rack submission against isolated fixtures
+
+Test run finished after 181 ms
+[         3 containers found      ]
+[         0 containers skipped    ]
+[         3 containers started    ]
+[         0 containers aborted    ]
+[         3 containers successful ]
+[         0 containers failed     ]
+[        34 tests found           ]
+[         0 tests skipped         ]
+[        34 tests started         ]
+[         0 tests aborted         ]
+[        34 tests successful      ]
+[         0 tests failed          ]
+
++ Java 25 compiler: 105 mesh production/extract/fixture/test sources
++ JUnit: mesh normals, CPU submission and GPU bake decisions against fixtures
+
+Test run finished after 225 ms
+[         5 containers found      ]
+[         0 containers skipped    ]
+[         5 containers started    ]
+[         0 containers aborted    ]
+[         5 containers successful ]
+[         0 containers failed     ]
+[        24 tests found           ]
+[         0 tests skipped         ]
+[        24 tests started         ]
+[         0 tests aborted         ]
+[        24 tests successful      ]
+[         0 tests failed          ]
+
++ JUnit: shell, recoil, input, minecart, workbench scissor and Iris prewarm against fixtures
+
+Test run finished after 187 ms
+[        12 containers found      ]
+[         0 containers skipped    ]
+[        12 containers started    ]
+[         0 containers aborted    ]
+[        12 containers successful ]
+[         0 containers failed     ]
+[        54 tests found           ]
+[         0 tests skipped         ]
+[        54 tests started         ]
+[         0 tests aborted         ]
+[        54 tests successful      ]
+[         0 tests failed          ]
+
+Isolated suite completed; this is NOT a Gradle build or Minecraft/NeoForge integration test.
+
+== isolated-contracts step outcome: success ==

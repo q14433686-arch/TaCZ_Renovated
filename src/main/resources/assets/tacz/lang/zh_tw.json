@@ -301,6 +301,8 @@
   "config.tacz.client.render.scope_lens_enable.desc": "啟用由各配件所設定的成像效果，使其顯示於現有的瞄具成像內。",
   "config.tacz.client.render.scope_thermal_enable": "瞄具熱成像效果",
   "config.tacz.client.render.scope_thermal_enable.desc": "啟用瞄具的熱成像效果 (如果有的話)",
+  "config.tacz.client.render.scope_thermal_experimental_depth_compensation": "熱成像光影深度補償（實驗性）",
+  "config.tacz.client.render.scope_thermal_experimental_depth_compensation.desc": "預設關閉。可能改善光影下熱像缺面，但遮擋物後的熱源也可能透出，遠距離尤其明顯。關閉後回到原有路徑，包括原有 OpenGL 偏移。",
   "config.tacz.client.render.creative_pack_sidebar": "創造模式物品欄內容包側欄",
   "config.tacz.client.render.creative_pack_sidebar.desc": "是否顯示創造模式物品欄的TACZ內容包過濾器側欄，關閉此功能將清除內容包過濾器，僅顯示當前類別內的所有物品",
   "gui.tacz.creative_pack_filter.all": "全部物品",

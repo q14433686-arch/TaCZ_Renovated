@@ -38,6 +38,11 @@ public final class UniversalPackConverter {
     public static final String OVERLAY = "compat_26_3";
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     private static final int MAX_JSON_BYTES = 16 * 1024 * 1024;
+    // Known loader resources must be parseable; other data categories were previously
+    // copied opaquely and may belong to an unrelated mod or a custom gun-pack loader.
+    private static final Set<String> KNOWN_DATA_TYPES = Set.of(
+            "recipes", "recipe", "loot_tables", "loot_table", "tacz_loot_injectors", "tags",
+            "advancements", "advancement", "predicates", "predicate", "item_modifiers", "item_modifier");
     private static final Map<String, String> DIRECTORIES = Map.ofEntries(
             Map.entry("recipes", "recipe"), Map.entry("loot_tables", "loot_table"),
             Map.entry("advancements", "advancement"), Map.entry("predicates", "predicate"),
@@ -243,8 +248,8 @@ public final class UniversalPackConverter {
         String[] segments = name.split("/", 4);
         if (segments.length < 4) return;
         String local = segments[2] + "/" + segments[3];
-        if (name.startsWith("data/") && !Set.of("recipes", "loot_tables", "tacz_loot_injectors", "tags", "advancements", "predicates", "item_modifiers").contains(segments[2])
-                && !local.startsWith("data/blocks/")) return;
+        boolean opaqueData = name.startsWith("data/") && !KNOWN_DATA_TYPES.contains(segments[2])
+                && !local.startsWith("data/blocks/");
         JsonElement original;
         try (InputStream stream = source.open(); JsonReader reader = new JsonReader(new InputStreamReader(new ByteArrayInputStream(readLimited(stream)), StandardCharsets.UTF_8))) {
             reader.setStrictness(Strictness.LENIENT);
@@ -255,6 +260,24 @@ public final class UniversalPackConverter {
             } catch (IOException e) {
                 plan.warn(name, "$", "TRAILING_JSON_CONTENT", "Trailing source content preserved; only the first JSON value is used, as by the legacy loader");
             }
+        } catch (JsonParseException | DataSizeException e) {
+            if (!opaqueData) throw e;
+            // Preserve previously opaque custom files if they cannot be scanned, but
+            // make the missing condition check explicit rather than claiming safety.
+            plan.warn(name, "$", "CONDITION_SCAN_SKIPPED",
+                    "Opaque data copied unchanged; Fabric load conditions could not be checked: " + message(e));
+            return;
+        }
+        if (name.startsWith("data/")) {
+            // Fabric uses a different loader key and condition codec. NeoForge does not
+            // evaluate it: silently copying it can enable a gated resource. Check even
+            // data categories we otherwise preserve unchanged, before any early return.
+            if (original.isJsonObject() && original.getAsJsonObject().has("fabric:load_conditions")) {
+                throw fail("$.fabric:load_conditions", "FABRIC_CONDITION",
+                        "Fabric load conditions require manual migration to NeoForge");
+            }
+            if (!Set.of("recipes", "loot_tables", "tacz_loot_injectors", "tags", "advancements", "predicates", "item_modifiers").contains(segments[2])
+                    && !local.startsWith("data/blocks/")) return;
         }
         JsonElement converted = original.deepCopy();
         if (name.startsWith("data/")) {
@@ -316,12 +339,11 @@ public final class UniversalPackConverter {
     private void convertRecipe(JsonObject recipe, PackConversionPlan plan) {
         if (!recipe.has("type")) throw fail("$.type", "RECIPE_TYPE", "Recipe is missing its type");
         String type = recipe.get("type").getAsString();
-        // 1.20.1 Forge recipes also use the unprefixed conditions key. A vanilla recipe
-        // codec ignores that key, silently enabling the recipe unless it is translated here.
-        // Fabric 用同一个无前缀键，靠条目里的 type 前缀区分：fabric:* 归 Fabric，forge:*/无前缀归旧 Forge。
-        if (recipe.has(FABRIC_KEY)) {
+        // Legacy Forge recipes use the unprefixed key. Fabric's actual key is
+        // fabric:load_conditions and is rejected before reaching this method.
+        if (recipe.has(LEGACY_CONDITIONS_KEY)) {
             if (recipe.has("forge:conditions") || recipe.has(TARGET_KEY)) throw fail("$.conditions", "CONDITIONS", "Conflicting condition sets");
-            if (!isFabricConditionSet(recipe.get(FABRIC_KEY))) recipe.add("forge:conditions", recipe.remove(FABRIC_KEY));
+            recipe.add("forge:conditions", recipe.remove(LEGACY_CONDITIONS_KEY));
         }
         convertConditions(recipe, "$", plan);
         if (type.equals("tacz:gun_smith_table_crafting")) {
@@ -537,21 +559,12 @@ public final class UniversalPackConverter {
 
     /** 本线输出键：NeoForge 的 {@code neoforge:conditions}（数组）。 */
     private static final String TARGET_KEY = ConditionalOps.DEFAULT_CONDITIONS_KEY;
-    /** 无前缀键：Fabric 的 conditions（也是 1.20.1 Forge 配方的写法）。 */
-    private static final String FABRIC_KEY = "conditions";
-    private static final List<String> SOURCE_KEYS = List.of("forge:conditions", FABRIC_KEY);
-    private static final List<String> SOURCE_PREFIXES = List.of("neoforge:", "forge:", "fabric:");
+    /** Unprefixed key used by legacy Forge recipes; this is not Fabric's load-condition key. */
+    private static final String LEGACY_CONDITIONS_KEY = "conditions";
+    private static final List<String> SOURCE_KEYS = List.of("forge:conditions", LEGACY_CONDITIONS_KEY);
+    private static final List<String> SOURCE_PREFIXES = List.of("neoforge:", "forge:");
     private static final Set<String> SUPPORTED = Set.of(
-            "mod_loaded", "all_mods_loaded", "item_exists", "registry_contains", "tag_empty", "not", "or", "and", "true", "false");
-
-    private static boolean isFabricConditionSet(JsonElement conditions) {
-        if (!conditions.isJsonArray()) return false;
-        for (JsonElement condition : conditions.getAsJsonArray()) {
-            if (!condition.isJsonObject() || !condition.getAsJsonObject().has("type")
-                    || !condition.getAsJsonObject().get("type").getAsString().startsWith("fabric:")) return false;
-        }
-        return true;
-    }
+            "mod_loaded", "item_exists", "tag_empty", "not", "or", "and", "true", "false");
 
     private void convertConditions(JsonObject object, String path, PackConversionPlan plan) {
         if (object.has(TARGET_KEY)) {
@@ -589,7 +602,7 @@ public final class UniversalPackConverter {
         }
     }
 
-    /** 旧 Forge / NeoForge / Fabric 条件 → NeoForge 26.3 的 ICondition（type 前缀 neoforge:）。 */
+    /** Translate supported old Forge/NeoForge conditions to NeoForge 26.3 ICondition. */
     private void convertCondition(JsonObject condition, String path, PackConversionPlan plan) {
         String type = condition.get("type").getAsString();
         String name = localName(type);
@@ -604,45 +617,12 @@ public final class UniversalPackConverter {
                 rejectLoaderMod(modid, path);
                 condition.addProperty("type", "neoforge:mod_loaded"); // modid 原样保留
             }
-            case "all_mods_loaded" -> {
-                // Fabric：values 是 modid 数组 → AND(mod_loaded)
-                JsonArray values = condition.remove("values").getAsJsonArray();
-                JsonArray children = new JsonArray();
-                for (JsonElement value : values) {
-                    String modid = value.getAsString();
-                    rejectLoaderMod(modid, path);
-                    JsonObject child = new JsonObject();
-                    child.addProperty("type", "neoforge:mod_loaded");
-                    child.addProperty("modid", modid);
-                    children.add(child);
-                }
-                condition.addProperty("type", "neoforge:and");
-                condition.add("values", children);
-            }
             case "item_exists" -> {
                 String item = condition.get("item").getAsString();
                 condition.remove("item");
                 condition.addProperty("type", "neoforge:registered");
                 condition.addProperty("registry", "minecraft:item");
                 condition.addProperty("value", item);
-            }
-            case "registry_contains" -> {
-                // Fabric：registry + values → 只有物品注册表有等价物（registered）
-                String registry = condition.remove("registry").getAsString();
-                JsonArray values = condition.remove("values").getAsJsonArray();
-                if (!registry.equals("minecraft:item")) {
-                    throw fail(path, "CONDITION_ADAPTER", "No NeoForge equivalent for registry_contains on " + registry);
-                }
-                JsonArray children = new JsonArray();
-                for (JsonElement value : values) {
-                    JsonObject child = new JsonObject();
-                    child.addProperty("type", "neoforge:registered");
-                    child.addProperty("registry", "minecraft:item");
-                    child.addProperty("value", value.getAsString());
-                    children.add(child);
-                }
-                condition.addProperty("type", "neoforge:and");
-                condition.add("values", children);
             }
             // NeoForge 的 tag_empty 与旧 Forge 同名同义（registry 可选，默认物品注册表），可以直接保留。
             case "tag_empty" -> condition.addProperty("type", "neoforge:tag_empty");
@@ -860,8 +840,12 @@ public final class UniversalPackConverter {
 
     private static byte[] readLimited(InputStream source) throws IOException {
         byte[] bytes = source.readNBytes(MAX_JSON_BYTES + 1);
-        if (bytes.length > MAX_JSON_BYTES) throw new IOException("Data file exceeds 16 MiB conversion limit");
+        if (bytes.length > MAX_JSON_BYTES) throw new DataSizeException();
         return bytes;
+    }
+
+    private static final class DataSizeException extends IOException {
+        private DataSizeException() { super("Data file exceeds 16 MiB conversion limit"); }
     }
 
     private static void writePack(GunPackInput input, JsonObject meta, Map<String, byte[]> generated, Path output) throws IOException {

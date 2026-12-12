@@ -1,1 +1,1 @@
-package com.tacz.guns.compat.iris; public class IrisCompat { public static boolean shadow,pack; public static boolean isRenderShadow(){return shadow;} public static boolean hasActiveIrisPack(){return pack;} }
+package com.tacz.guns.compat.iris; public class IrisCompat { public static boolean shadow,pack; public static void assignRackOutlinePipeline(com.mojang.renderpearl.api.pipeline.RenderPipeline p){} public static boolean isRenderShadow(){return shadow;} public static boolean hasActiveIrisPack(){return pack;} }

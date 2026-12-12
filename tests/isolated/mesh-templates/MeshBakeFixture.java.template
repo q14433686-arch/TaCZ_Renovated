@@ -1,0 +1,32 @@
+package cn.sh1rocu.tacz.compat.meshloader.model;
+
+import cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig;
+import cn.sh1rocu.tacz.compat.meshloader.core.PolyMesh;
+import cn.sh1rocu.tacz.compat.meshloader.core.PolyMeshModel;
+import cn.sh1rocu.tacz.compat.meshloader.render.PolyMeshGpuRenderer;
+import net.minecraft.resources.Identifier;
+import org.slf4j.Logger;
+import java.util.*;
+
+/** Fake fields/GPU; the four methods at the marker are extracted from current production source. */
+final class MeshBakeFixture {
+    private static final Logger LOGGER = new Logger() {};
+    private final PolyMeshModel polyMeshModel;
+    private final Map<String, PolyMeshGpuRenderer.BakedBone> bakedBones = new HashMap<>();
+    private PolyMeshLightKey bakedLightKey;
+    private int bakedGeneration = -1;
+    private long lastRebakeMs;
+    private boolean gpuBaked;
+    private final LinkedHashMap<PolyMeshLightKey, Map<String, PolyMeshGpuRenderer.BakedBone>> worldBakedByLight =
+            new LinkedHashMap<>(8, 0.75f, true);
+    private int worldBakedGeneration = -1;
+
+    MeshBakeFixture(PolyMeshModel model) { polyMeshModel = model; }
+    boolean hand(int light) { return ensureBaked(Identifier.parse("test:gun"), light); }
+    Map<String, PolyMeshGpuRenderer.BakedBone> world(int light) { return ensureWorldBaked(light); }
+    PolyMeshGpuRenderer.BakedBone handBone(String name) { return bakedBones.get(name); }
+    void ageHand(long millis) { lastRebakeMs = System.currentTimeMillis() - millis; }
+    void release() { releaseBaked(); releaseWorldBaked(); }
+
+    /* PRODUCTION METHODS */
+}

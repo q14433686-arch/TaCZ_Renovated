@@ -1,0 +1,1 @@
+package net.minecraft.server; import net.minecraft.core.HolderLookup; public class MinecraftServer { public Reloadable reloadableRegistries() {return new Reloadable();} public static class Reloadable {public HolderLookup.Provider lookup(){return new HolderLookup.Provider(){};}} }

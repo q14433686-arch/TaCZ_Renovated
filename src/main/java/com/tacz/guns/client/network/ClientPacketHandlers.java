@@ -195,7 +195,9 @@ public final class ClientPacketHandlers {
         // a client-side progression or toast for this reserved compatibility payload.
     }
 
-    public static void onUpdateEntityData(ServerMessageUpdateEntityData message) {
+    public static void onUpdateEntityData(ServerMessageUpdateEntityData message, Connection source) {
+        // Custom payload work may run after disconnect or after switching servers.
+        if (!isCurrent(source)) return;
         Level level = Minecraft.getInstance().level;
         if (level == null) {
             return;
@@ -225,7 +227,8 @@ public final class ClientPacketHandlers {
                 message.ammo(), message.gun(), message.display(), incendiary), hit.x, hit.y, hit.z, 0, 0, 0);
     }
 
-    public static void onAmmoStorageContents(ServerMessageAmmoStorageContents message) {
+    public static void onAmmoStorageContents(ServerMessageAmmoStorageContents message, Connection source) {
+        if (!isCurrent(source)) return;
         var player = Minecraft.getInstance().player;
         if (player != null && player.containerMenu instanceof AmmoStorageMenu menu
                 && menu.containerId == message.containerId()) {
@@ -307,9 +310,11 @@ public final class ClientPacketHandlers {
         // it restarts JEI with the freshly installed cache once the client thread ticks.
         com.tacz.guns.client.compat.RecipeViewerReloadBridge.requestReload();
 
-        // Creative tab contents are built before the integrated server sends the gun-pack cache.
-        // Rebuild them now so the tab receives initialized gun/ammo/attachment/workbench stacks
-        // instead of the bare registry items that have no data-pack id or dynamic model.
+        refreshCreativeTabContents();
+    }
+
+    /** Rebuild creative tabs and search indexes after TaCZ or LR installs its own pack data. */
+    public static void refreshCreativeTabContents() {
         Minecraft minecraft = Minecraft.getInstance();
         ClientPacketListener connection = minecraft.getConnection();
         if (minecraft.level != null && connection != null && minecraft.player != null) {
@@ -367,7 +372,8 @@ public final class ClientPacketHandlers {
         });
     }
 
-    public static void onSyncBaseTimestamp(ServerMessageSyncBaseTimestamp message) {
+    public static void onSyncBaseTimestamp(ServerMessageSyncBaseTimestamp message, Connection source) {
+        if (!isCurrent(source)) return;
         // 1.2.0：客户端基准时间戳与 clientShootTimestamp 同用 GunTime（姊妹线 updateBaseTimestamp）。
         LocalPlayerDataHolder.clientBaseTimestamp = com.tacz.guns.util.time.GunTime.nowMillis();
         // Notify the server to update its baseTimestamp too, preventing unbounded

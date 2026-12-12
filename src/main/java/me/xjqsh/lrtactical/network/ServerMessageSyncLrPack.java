@@ -2,6 +2,7 @@ package me.xjqsh.lrtactical.network;
 
 import me.xjqsh.lrtactical.EquipmentMod;
 import me.xjqsh.lrtactical.resource.CommonAssetsManager;
+import net.minecraft.network.Connection;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -66,7 +67,8 @@ public class ServerMessageSyncLrPack implements CustomPacketPayload {
     }
 
     public static void handle(ServerMessageSyncLrPack message, IPayloadContext context) {
+        Connection source = context.connection();
         context.enqueueWork(() -> LrClientBridge.invoke("onSyncLrPack",
-                new Class[]{ServerMessageSyncLrPack.class}, message));
+                new Class[]{ServerMessageSyncLrPack.class, Connection.class}, message, source));
     }
 }

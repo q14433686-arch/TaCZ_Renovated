@@ -2,7 +2,29 @@
 
 目标版本：Minecraft **26.3** + NeoForge **26.3.0.51-beta**（beta 钉选；2026-10-05 自 .7 重钉，上游 FML 破坏性变更）。
 当前源码版本：**1.2.0+neoforge.26.3.R1**（未发布候选）。
-在 NeoForge 26.3 R1-hotfix3 基线上同步 Refabricated 26.3 `820a1065` 的 1.2.0 游戏
+
+**热像实验后续**：姊妹深度补偿现有默认关闭的手动选项；开启可能改善缺面，也可能
+显示遮挡物后的热源。现有合成反例仍在，真实游戏/GPU 未验，不视为热像已修复；
+关闭时旧 GL 偏移路径仍保留。配置及证据见[实验记录](records/THERMAL_EXPERIMENT_OPT_IN_20261203.md)。
+
+**2026-12-03 生产差异后续**：修补 LR 重载/连接、mesh 纹理重载、REI 配方位置与
+转换条件，恢复可选 Controllable 源码桥；同步数据现改为实体 attachment，接入显式
+存档键及有限旧数据导入；为此前没有调用点的枪包战利品注入接入 NeoForge modifier。
+旧档迁移并非完整跨加载器转换，未知键可能丢失；详见
+[后续记录](records/SISTER_263_AUDIT_FOLLOWUP_20261203.md)。本地隔离默认 490 项通过，
+显式启用自编 Gson 的 converter 替身后 498 项通过，另有 5 个既有 XFAIL。
+`57817a2` 的 CI build/compile/consistency 成功，正式 JUnit 154/154、jar 内容核对通过；
+客户端旧连接防护仍以替身测试为主，真实战利品、存档/事件、多人和 GPU 仍需核验。
+
+**2026-12-03 Iris 1.12 早期跟进**：已对照姊妹 `31ebae52`，接入 hand singleton、
+thermal 裸 GL 防护、scope target 生命周期、WorldShader 掩码桥和自有 HAND 管线的实际
+pass 选择候选。已知材质提前登记、失败退避并检查注入目标形状；当时的隔离套件为
+**270 通过 + 5 个已知 XFAIL**，当前数量见上方后续记录。这是替身及源码级验证，热成像仍未修，开镜/开火
+可能仍崩溃或裁切失效；真实 Iris、NeoForge 发行 ABI、GPU 与资源生命周期均未实测。
+**这不是 Iris 1.12/Vulkan 支持通过或发布**。代码提交 `a6e5784` 的完整构建（含隔离
+测试及 jar 内容核对）、编译与一致性 CI 通过；来源、验证边界和待验矩阵见[后续记录](records/SISTER_IRIS_112_FOLLOWUP_20261203.md)。
+
+以下为此前同步和历史 CI 证据：在 NeoForge 26.3 R1-hotfix3 基线上同步 Refabricated 26.3 `820a1065` 的 1.2.0 游戏
 语义和默认枪包。沙箱 `./gradlew test` 因 Gradle 9.2.1 下载 SSL EOF 中断；
 GitHub Actions 对提交 `e72b7f0` 的 `compileJava` 已通过；`3f98706` 的完整 build
 在 NeoForge JUnit 启动时因进度触发器晚于注册表冻结而失败。注册事件与官方临时测试
@@ -14,11 +36,10 @@ GitHub Actions 对提交 `e72b7f0` 的 `compileJava` 已通过；`3f98706` 的�
 上述检查在 CI 上传前执行，[同步记录](records/SISTER_SYNC_120_263_20261203.md)的 SHA-256
 对应此旧构建，不是下述枪包修正构件。旧运行因日志管道错误曾误报 build 步骤成功并上传 jar，
 **不要使用该[旧 artifact](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47135552222)**。
-2026-12-03 本轮候选工作树的替身隔离套件为 **190 项 JUnit 通过，另有 5 项合成重入 XFAIL**；
+2026-12-03 此前同步候选工作树的替身隔离套件为 **190 项 JUnit 通过，另有 5 项合成重入 XFAIL**；
 默认退出 0 只表示这些反例按预期重现，严格已知问题模式退出 2。隔离及静态验证不替代
-Gradle 或游戏集成；详见[测试说明](../tests/isolated/README.md)。截至该记录，本轮后续
-候选没有 Gradle 构建/正式 JUnit、专服、双客户端、GPU 或可选 Mod 实测结论；上述和下述
-CI 均是旧提交。实际提交的后续 CI 应按其 commit 和运行结果单独核验。
+Gradle 或游戏集成；详见[测试说明](../tests/isolated/README.md)。该历史记录撰写时后续
+候选尚未构建；本轮代码提交的 CI 和当前未验项目以本文顶部及[后续记录](records/SISTER_IRIS_112_FOLLOWUP_20261203.md)为准。
 用户日志中的进世界异常已定位到枪包的非法配方路径；新增跳过非法路径/namespace 的保护与回归测试。
 [`1cdf554` CI](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47155627278) 完整构建、
 正式 JUnit **116/116**（含新增资源路径测试 8/8）及 jar 内容核对通过；用户实例仍待验证。
@@ -45,7 +66,7 @@ CI 均是旧提交。实际提交的后续 CI 应按其 commit 和运行结果�
 | WP-263-3 高模 | PolyMeshGpuRenderer 26.3 化（externalPass / ExecuteInfo / 强制重绑） | 无光影 + 光影高模全矩阵 |
 | WP-263-4 Iris | mode 标记采样器判别、setupDraw/空形参注入、FrontendRenderPass 配对 | 光影下裁剪 / 首次开镜不崩 |
 | WP-263-5 数据与同步 | 战利品表 schema + 迁移层、配方 codec 延迟解析、sendRecipes、RecipeViewerReloadBridge、枪包 lang 保底（GunPackLangCompat，同步自姊妹仓 f52dab8e；**实机 PASS** 2026-09-30，`dc9e4b0`）；2026-10-27 增加多方块掉落、异常配方服务端/网络校验、旧客户端 JSON 过滤、Carry On 顺序静态门禁 | 工作台两半/创造模式/异常枪包配方/Carry On 实机回归；旧枪包进存档 / 专服 JEI |
-| WP-263-6 兼容门面 | REI 26.3.823 + Architectury 22.0.3 **恢复参编**（2026-09-30，同步姊妹 abfaeffd）；SSR 26.3-5.2.0+neoforge **恢复参编**（同步姊妹 146aa42e，plugin json 还原）；Controllable 仍禁用（上游无 26.3 构件，2026-09-30 复核） | REI 类别/查询/配方显示、SSR 准星与 adaptive aim 实机验证 |
+| WP-263-6 兼容门面 | REI 26.3.823 + Architectury 22.0.3 / SSR 26.3-5.2.0+neoforge 已恢复参编；Controllable `0.26.2+26.3` NeoForge 已恢复可选源码桥，官方发行 jar 编译与实际手柄兼容性仍须验证 | REI 类别/查询/配方显示、SSR 准星与 adaptive aim、Controllable 绑定/冲突/震动实机验证 |
 | WP-263-7 发布准备 | 2026-10-27 候选版本号 / README / CHANGELOG、版本一致性检查与静态门禁已更新并通过 | 当前候选构建、实机验收 + 发布闸门（RELEASE_CHECKLIST） |
 
 ### 26.3 后续修复（移植指南与姊妹仓之外）
@@ -86,7 +107,7 @@ CI 均是旧提交。实际提交的后续 CI 应按其 commit 和运行结果�
 
 ## 版本基线
 
-- **26.3 1.2.0 R1（当前源码候选，未发布）**：同步 1.2.0 游戏功能与枪包；`1cdf554` 的历史 CI 构建和正式 JUnit 通过，不覆盖 2026-12-03 后续候选；该快照尚无正式构建，全部实机矩阵待验。
+- **26.3 1.2.0 R1（当前源码候选，未发布）**：同步 1.2.0 游戏功能与枪包；代码提交 `a6e5784` 的 CI 构建、编译和一致性检查通过；全部实机矩阵待验。
 
 - **26.3 R1-hotfix3（本轮直接基线，未发布）**：在 26.3 R1 全量移植基础上，追加 2026-10-27
   工作台/雕像/标靶修复，以及后续异常配方 / Carry On 修复与静态门禁；静态检查 PASS，当前修改尚未编译或实机验收。
@@ -125,7 +146,7 @@ CI 均是旧提交。实际提交的后续 CI 应按其 commit 和运行结果�
 
 ### 图形后端
 
-- **热成像已知问题（未修复）**：用户报告 Complementary Reimagined r5.9.3 下史莱姆正面发暗，经典与 PIP 均受影响。本轮候选因遮挡和同 ID 合批风险已撤回；原实现继续保留，但遮挡安全未完成游戏内验证。合成 Vulkan 反例不能直接外推到用户 OpenGL。详见[调查记录](investigations/THERMAL_IRIS_SLIME_20261203.md)。
+- **热成像已知问题（未验修复）**：用户报告 Complementary Reimagined r5.9.3 下史莱姆正面发暗，经典与 PIP 均受影响。旧候选因遮挡和同 ID 合批风险已撤回；后续另加默认关闭的姊妹补偿实验选项，存在独立的合成遮挡反例。真实游戏与 OpenGL/Vulkan 遮挡安全未验；详见[旧调查](investigations/THERMAL_IRIS_SLIME_20261203.md)与[新实验记录](records/THERMAL_EXPERIMENT_OPT_IN_20261203.md)。
 - OpenGL ocular mask：stage-boundary target / body-reticle-viewmodel clip 已接入，**未 GPU 实测**。
 - OpenGL + Iris 1.11.2：per-draw uniform bridge 已接入；2026-09-09 以
   `ShaderCreator#link` 内 fragment `createShader` 的 `@ModifyArgs` 取代旧的全程序/

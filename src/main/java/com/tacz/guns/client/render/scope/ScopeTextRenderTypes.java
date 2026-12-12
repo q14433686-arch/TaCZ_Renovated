@@ -188,11 +188,13 @@ public final class ScopeTextRenderTypes {
      * 于是光影下文字与准星一样完全不裁。
      */
     private static void ensureIrisCompatibility() {
-        if (irisAssignmentAttempted) {
-            return;
-        }
+        if (!irisAssignmentAttempted) prepareIrisHandPipelines();
+    }
+
+    /** Also retries a failed lazy attempt; final-overlay text is intentionally excluded. */
+    public static boolean prepareIrisHandPipelines() {
         irisAssignmentAttempted = true;
-        com.tacz.guns.compat.iris.IrisCompat.assignScopePipelineToHand(CLIPPED_TEXT_PIPELINE, "scope_text_clipped");
+        return com.tacz.guns.compat.iris.IrisCompat.assignScopePipelineToHand(CLIPPED_TEXT_PIPELINE, "scope_text_clipped");
     }
 
     /** 按字体图集<b>页</b>缓存（键是壳 Identifier；一页一个 RenderType）。 */

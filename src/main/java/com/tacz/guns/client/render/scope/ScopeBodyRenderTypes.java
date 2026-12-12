@@ -316,8 +316,10 @@ public final class ScopeBodyRenderTypes {
                     .withShaderDefine("PER_FACE_LIGHTING")
                     .withBindGroupLayout(BindGroupLayouts.SAMPLER1)
                     .withCull(false)
-                    // 26.3 必须显式声明 color target（理由同 buildPipeline）。
-                    // 这条同样是 ENTITY_CUTOUT 抄本，故仍用 DEFAULT。
+                    // The replay is a final foreground overlay after the Iris/PIP composite.
+                    // Do not let the world's remaining depth hide it or modify that depth.
+                    .withDepthStencilState(new DepthStencilState(
+                            com.mojang.renderpearl.api.pipeline.CompareOp.ALWAYS_PASS, false))
                     .withColorTargetState(ColorTargetState.DEFAULT)
                     .build();
 
@@ -356,23 +358,23 @@ public final class ScopeBodyRenderTypes {
 
     private static boolean irisAssignmentAttempted = false;
 
-    /**
-     * 让 Iris 知道这两个自定义 pipeline 属于第一人称手部渲染。
-     *
-     * <p>调用方会在判断 shader fallback 之前先调用这里。静态初始化时也可以直接尝试，
-     * 但显式方法能保证未来若 class 加载时机变化，仍可在第一次使用前补做 assignment。</p>
-     */
+    /** The legacy lazy path tries once; the frame warmup can explicitly retry failures. */
     public static void ensureIrisCompatibility() {
-        if (irisAssignmentAttempted) {
-            return;
-        }
+        if (!irisAssignmentAttempted) prepareIrisHandPipelines();
+    }
+
+    /** Register all six mappings, including after a partial or failed lazy attempt. */
+    public static boolean prepareIrisHandPipelines() {
         irisAssignmentAttempted = true;
-        IrisCompat.assignScopePipelineToHand(CLIPPED_PIPELINE, "scope_body_clipped");
-        IrisCompat.assignScopePipelineToHand(RETICLE_PIPELINE, "scope_reticle_clipped");
-        IrisCompat.assignScopePipelineToHand(RETICLE_EMISSIVE_PIPELINE, "scope_reticle_emissive_clipped");
-        IrisCompat.assignScopePipelineToHand(EMISSIVE_PIPELINE, "scope_reticle_emissive");
-        IrisCompat.assignScopePipelineToHand(FLASH_TRANSLUCENT_CLIPPED_PIPELINE, "scope_flash_translucent_clipped");
-        IrisCompat.assignScopePipelineToHand(FLASH_SWIRL_CLIPPED_PIPELINE, "scope_flash_swirl_clipped");
+        // Do not short-circuit: the other pipelines should still be registered
+        // even when one mapping is unavailable. IrisCompat deduplicates our successes.
+        boolean assigned = IrisCompat.assignScopePipelineToHand(CLIPPED_PIPELINE, "scope_body_clipped");
+        assigned &= IrisCompat.assignScopePipelineToHand(RETICLE_PIPELINE, "scope_reticle_clipped");
+        assigned &= IrisCompat.assignScopePipelineToHand(RETICLE_EMISSIVE_PIPELINE, "scope_reticle_emissive_clipped");
+        assigned &= IrisCompat.assignScopePipelineToHand(EMISSIVE_PIPELINE, "scope_reticle_emissive");
+        assigned &= IrisCompat.assignScopePipelineToHand(FLASH_TRANSLUCENT_CLIPPED_PIPELINE, "scope_flash_translucent_clipped");
+        assigned &= IrisCompat.assignScopePipelineToHand(FLASH_SWIRL_CLIPPED_PIPELINE, "scope_flash_swirl_clipped");
+        return assigned;
     }
 
     /**

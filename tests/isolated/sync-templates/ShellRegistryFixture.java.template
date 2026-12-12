@@ -1,0 +1,17 @@
+package com.tacz.guns.client.model;
+import java.util.*;
+import java.util.function.Function;
+/** Only cacheShellOriginNodes is production; model, renderer, and registry are test doubles. */
+final class ShellRegistryFixture {
+    private static final String SHELL_ORIGIN_NODE="shell", SHELL_ORIGIN_NODE_PREFIX="shell_";
+    final Map<String,ModelRendererWrapper> modelMap=new HashMap<>();
+    final List<ShellRender> shellRenderList=new ArrayList<>();
+    final Map<String,Function<Object,ShellRender>> registrations=new HashMap<>();
+    static class Part { final String name; Part(String name){this.name=name;} }
+    static class ModelRendererWrapper { final Part part; ModelRendererWrapper(String name){part=new Part(name);} Part getModelRenderer(){return part;} }
+    record ShellRender(ShellRegistryFixture owner,String name,int index) {}
+    void setFunctionalRenderer(String name,Function<Object,ShellRender> f){registrations.put(name,f);}
+    void add(String key,String actualName){modelMap.put(key,new ModelRendererWrapper(actualName));}
+    void scan(){cacheShellOriginNodes();}
+    /* PRODUCTION METHODS */
+}

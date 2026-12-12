@@ -42,6 +42,18 @@ public final class SnowstormMaterials {
         };
     }
 
+    /** The two non-emissive HAND variants are finite; textures stay lazy.
+     * Emissive and un-clipped world variants retain their existing assignments. */
+    public static boolean prepareIrisHandPipelines() {
+        var hand = PIPELINES.computeIfAbsent(new Pass(false, false, true), SnowstormMaterials::pipeline);
+        var clipped = PIPELINES.computeIfAbsent(new Pass(false, true, true), SnowstormMaterials::pipeline);
+        // A previously created pipeline may have failed assignment. Retry the
+        // cached objects, rather than claiming success or changing their identities.
+        boolean assigned = IrisCompat.assignScopePipelineToHand(hand, String.valueOf(hand.getLocation()));
+        assigned &= IrisCompat.assignScopePipelineToHand(clipped, String.valueOf(clipped.getLocation()));
+        return assigned;
+    }
+
     private static RenderPipeline pipeline(Pass pass) {
         String name = "snowstorm_" + (pass.emissive ? "emissive" : "add") + (pass.clipped ? "_clipped" : pass.hand ? "_hand" : "_world");
         var shader = Identifier.parse(pass.clipped ? "tacz:core/scope_body" : "minecraft:core/entity");

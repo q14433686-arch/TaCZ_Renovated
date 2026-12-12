@@ -154,6 +154,9 @@ public enum ClientAssetsManager {
                 com.tacz.guns.client.particle.NativeMuzzleEffects.clear();
                 com.tacz.guns.client.model.bedrock.IlluminatedMaterials.clearTextures();
                 com.tacz.guns.client.render.FlashMaterials.clearTextures();
+                // Index reload may construct mesh models before the separate reload listener runs.
+                // Swap the geo cache first so F3+T cannot rebuild them with the previous settings.
+                cn.sh1rocu.tacz.compat.meshloader.core.PolyMeshSupport.invalidateParseCache();
                 ClientIndexManager.reload();
             }, gameExecutor);
         }

@@ -8,6 +8,7 @@ import com.tacz.guns.api.client.event.RenderItemInHandBobEvent;
 import com.tacz.guns.api.client.event.RenderLevelBobEvent;
 import com.tacz.guns.client.render.scope.ScopeMaskRenderer;
 import com.tacz.guns.client.render.scope.ScopePipRenderer;
+import com.tacz.guns.client.render.scope.ScopePipelinePrewarm;
 import com.tacz.guns.client.render.scope.ScopeFinalOverlayState;
 import com.tacz.guns.client.render.scope.ScopePipResourceProbe;
 import com.tacz.guns.client.render.scope.ScopePipTrace;
@@ -244,8 +245,12 @@ public abstract class GameRendererMixin {
         ScopePipResourceProbe.beginFrame();
         // poly_mesh GPU 绘制表：与掩码同点归零，一帧内单调累积、手部 pass 消费。
         PolyMeshGpuRenderer.beginFrame();
-        // 瞄具那套 Iris 管线在这里预热：extract 在世界渲染之前，不在任何 render pass 内，
-        // 也不在镜内那一遍里 —— 是做「编译整份 shaderpack」这种重活的唯一安全位置。
+        // Try to register known HAND assignments before this frame's world
+        // rendering and the PIP prewarm immediately below.
+        if (minecraft.level != null) ScopePipelinePrewarm.prepareIrisHandAssignments();
+        // Existing PIP prewarm precedes world rendering on the audited normal
+        // frame path. This ordering alone does not prove GPU/context safety for
+        // every loader, backend or third-party nested render path.
         ScopePipRenderer.prewarmShaderPipelineIfNeeded();
         ScopePipTrace.beginFrame();
     }

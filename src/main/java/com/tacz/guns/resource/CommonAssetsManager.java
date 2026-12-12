@@ -189,16 +189,24 @@ public class CommonAssetsManager implements ICommonResourceProvider {
         // 与其他模组的配方（实测原版 1585 条），不按 "type" 过滤会全部灌进
         // TableRecipe 的解析器刷屏，并被原样打进同步包。详见该类的注释。
         //
-        // 1.2.0：带 fabric:load_conditions 的配方只在「本次 reload 的配方注册表」里确实存在时
-        // 才进缓存。姊妹线取 AddReloadListenerEvent#getRegistryAccess()；NeoForge 侧对应
-        // ReloadableServerResources#getRegistryLookup()（同一份已带更新标签的加载期注册表）。
-        var recipeLookup = event.getServerResources().getRegistryLookup()
-                .lookup(net.minecraft.core.registries.Registries.RECIPE);
+        // Native recipe/ entries are present only when the dynamic registry accepted
+        // their conditions. Legacy recipes/ workbench entries are not remapped into
+        // that registry; evaluate their NeoForge conditions with this reload's staged
+        // tags, feature flags and registry lookup instead. The context is valid only
+        // while the reload listener is preparing/applying its data.
+        var registries = event.getServerResources().getRegistryLookup();
+        var recipeLookup = registries.lookup(net.minecraft.core.registries.Registries.RECIPE);
+        if (recipeLookup.isEmpty()) {
+            GunMod.LOGGER.error("Recipe registry unavailable during reload; conditional workbench recipes cannot be accepted from recipe/");
+        }
         java.util.function.Predicate<Identifier> registryAllows = id -> recipeLookup
                 .map(lookup -> lookup.get(net.minecraft.resources.ResourceKey.create(
                         net.minecraft.core.registries.Registries.RECIPE, id)).isPresent())
-                .orElse(true);
-        tableRecipe = registerNetwork(new TableRecipeManager(registryAllows), register);
+                .orElse(false);
+        var conditionOps = new net.neoforged.neoforge.common.conditions.ConditionalOps<>(
+                registries.createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE), event.getConditionContext());
+        tableRecipe = registerNetwork(new TableRecipeManager(registryAllows,
+                json -> net.neoforged.neoforge.common.conditions.ICondition.conditionsMatched(conditionOps, json)), register);
 
         register.accept((sharedState, backgroundExecutor, barrier, gameExecutor) ->
                 barrier.wait(null).thenRunAsync(() -> {

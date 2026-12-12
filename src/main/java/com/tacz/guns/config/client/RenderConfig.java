@@ -25,6 +25,8 @@ public class RenderConfig {
     public static ModConfigSpec.BooleanValue SCOPE_MASK_ENABLE;
     public static ModConfigSpec.BooleanValue EXPERIMENTAL_SCOPE_LENS;
     public static ModConfigSpec.BooleanValue SCOPE_THERMAL_ENABLE;
+    /** Opt-in shader-pack depth tolerance; it can reveal heat behind occluders. */
+    public static ModConfigSpec.BooleanValue SCOPE_THERMAL_EXPERIMENTAL_DEPTH_COMPENSATION;
     public static ModConfigSpec.BooleanValue ENABLE_OCULAR_INFLATE;
     public static ModConfigSpec.DoubleValue OCULAR_INFLATE;
     /** Iris 瞄具掩码注入策略。HAND_ONLY 只碰手部程序和裁剪自发光所用的实体程序；ALL 旧行为（全注）；OFF 全关（光影下不裁剪，仅对照实验）。默认 HAND_ONLY。 */
@@ -324,6 +326,13 @@ public class RenderConfig {
                 .define("EnableExperimentalScopeLens", true);
         SCOPE_THERMAL_ENABLE = builder.comment("Allow thermal imaging for attachments whose display selects a thermal vision mode. Disabling this uses their normal optical lens and skips thermal entity capture. Requires EnableExperimentalScopeLens.")
                 .define("EnableScopeThermal", true);
+        SCOPE_THERMAL_EXPERIMENTAL_DEPTH_COMPENSATION = builder
+                .comment("EXPERIMENTAL, DEFAULT OFF: compensate thermal entity depth under detected shader packs.",
+                        "May improve missing faces, but can show heat through nearby, thin, or distant occluders.",
+                        "Applies to textured models when Iris reports a pack or Sulkan is present; slime/chicken receive additional compensation.",
+                        "Affects classic and PIP thermal capture. Turning it off restores the existing path;",
+                        "the older OpenGL polygon offset under shader packs remains unchanged.")
+                .define("ScopeThermalExperimentalDepthCompensation", false);
         IRIS_SCOPE_MASK_INJECTION = builder
                 .comment("Which Iris shader programs receive the TACZ scope-mask clip branch.",
                         "HAND_ONLY (default): hand programs and the emissive entity variant used by clipped flashes; terrain and shadow programs are untouched.",
@@ -632,15 +641,15 @@ public class RenderConfig {
                 .comment("Shadow map resolution for the scope pass, as a fraction of the pack's own.",
                         "Only used with ScopePipRerender + ScopePipIsolatePipeline + a shader pack.",
                         "",
-                        "Iris renders shadows once per world render, so rendering the world twice draws",
-                        "the whole shadow map twice per frame -- often one of the most expensive things",
-                        "in a shader frame. Cost scales with AREA, so 0.5 cuts that pass' shadow work to",
-                        "about a quarter. Rounded down to a power of two, minimum 256.",
-                        "Only the lens is affected; the main view keeps the pack's full shadow map.",
-                        "  1.0 = same as the main view (no saving)",
-                        "  0.5 = default, ~1/4 the shadow cost for the scope pass",
-                        "  0.25 = ~1/16, visibly blockier shadows in the lens",
-                        "Takes effect when the scope pipeline is built, so restart or change dimension.")
+                        "A smaller map reduces the number of shadow texels, but the frame-time saving",
+                        "depends on the shader pack and scene. The target is rounded down to a power",
+                        "of two, with a minimum of 256, and is not applied if it would not be smaller.",
+                        "The isolated scope pass is targeted; the main view is not intentionally changed.",
+                        "  1.0 = use the pack's resolution",
+                        "  0.5 = default, 1/4 as many texels before rounding and clamping",
+                        "  0.25 = 1/16 as many texels before rounding and clamping",
+                        "When supported, the value is read when the scope pipeline is built; existing",
+                        "pipelines do not update until that scope pipeline is rebuilt.")
                 .defineInRange("ScopePipShadowScale", 0.5d, 0.25d, 1.0d);
         SCOPE_PIP_ISOLATE_PIPELINE = builder
                 .comment("Give the scope pass its own shader pipeline, so its temporal state cannot",

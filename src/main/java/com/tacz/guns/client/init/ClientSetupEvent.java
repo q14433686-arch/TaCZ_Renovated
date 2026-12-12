@@ -59,6 +59,7 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import me.xjqsh.lrtactical.client.init.ModEntitiesRender;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
@@ -165,9 +166,12 @@ public class ClientSetupEvent {
     public static void onClientResourceReload(AddClientReloadListenersEvent event) {
         PlayerAnimatorCompat.init();
         PlayerAnimatorCompat.registerReloadListener(event::addListener);
-        // 内置 TacZ Mesh Loader：资源重载即失效 geo 解析缓存。
+        // 内置 TacZ Mesh Loader：资源重载即失效 geo 解析缓存及 GPU 贴图预加载记录。
         TaczMeshyIntegration.registerReloadListener(event::addListener);
         ClientAssetsManager.INSTANCE.reloadAndRegister(event);
+        // LR display apply() resolves TaCZ assets synchronously. Register them in the same
+        // event only after their prerequisites exist, then add explicit dependency edges.
+        ModEntitiesRender.onAddClientReloadListeners(event);
     }
 
     @SubscribeEvent

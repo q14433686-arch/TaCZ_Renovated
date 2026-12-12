@@ -1,0 +1,52 @@
+package com.tacz.guns.event;
+
+/** Extracts the production callback and handlers; this does not load Mixin or Minecraft. */
+final class DimensionTravelFixture {
+    interface IGun {}
+    static class Gun implements IGun {}
+    static final class ItemStack {
+        private final Object item;
+        ItemStack(Object item) { this.item = item; }
+        Object getItem() { return item; }
+    }
+    static class Entity {}
+    static class LivingEntity extends Entity {
+        ItemStack mainHand = new ItemStack(new Object());
+        int initializations;
+        ItemStack getMainHandItem() { return mainHand; }
+        void equipGun() { mainHand = new ItemStack(new Gun()); }
+    }
+    static class Player extends LivingEntity {}
+    static final class ServerPlayer extends Player {}
+    static final class IGunOperator {
+        private final LivingEntity entity;
+        IGunOperator(LivingEntity entity) { this.entity = entity; }
+        static IGunOperator fromLivingEntity(LivingEntity entity) { return new IGunOperator(entity); }
+        void initialData() { entity.initializations++; }
+    }
+    static final class PlayerEvent {
+        static final class PlayerChangedDimensionEvent {
+            private final Player player;
+            PlayerChangedDimensionEvent(Player player) { this.player = player; }
+            Player getEntity() { return player; }
+        }
+    }
+    static final class ServerLevel {}
+    static final class TeleportTransition {}
+    static final class CallbackInfoReturnable<T> {
+        private final T result;
+        CallbackInfoReturnable(T result) { this.result = result; }
+        T getReturnValue() { return result; }
+    }
+    static final class TravelToDimensionEvent {
+        /* MOB METHOD */
+        /* PLAYER METHOD */
+    }
+
+    /* MIXIN CALLBACK */
+
+    void afterCrossDimensionReturn(Entity result) {
+        tacz$afterMobDimensionTravel(new ServerLevel(), new ServerLevel(), new TeleportTransition(),
+                new CallbackInfoReturnable<>(result));
+    }
+}

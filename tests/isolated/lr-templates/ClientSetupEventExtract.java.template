@@ -1,0 +1,12 @@
+package com.tacz.guns.client.init;
+
+import cn.sh1rocu.tacz.compat.meshloader.TaczMeshyIntegration;
+import com.tacz.guns.client.resource.ClientAssetsManager;
+import com.tacz.guns.compat.playeranimator.PlayerAnimatorCompat;
+import me.xjqsh.lrtactical.client.init.ModEntitiesRender;
+import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
+
+/** The body is extracted from the current production event handler by the isolated runner. */
+public final class ClientSetupEventExtract {
+/* PRODUCTION_METHODS */
+}

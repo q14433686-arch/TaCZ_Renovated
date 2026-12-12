@@ -8,9 +8,11 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.ModList;
 import org.jetbrains.annotations.Nullable;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
-import java.util.HashSet;
-import java.util.Set;
+import java.lang.reflect.Modifier;
+import java.util.IdentityHashMap;
+import java.util.Map;
 
 /**
  * Iris / Sulkan 光影兼容入口（全部经反射，避免硬依赖）。
@@ -32,12 +34,9 @@ import java.util.Set;
  * </ul>
  */
 public final class IrisCompat {
-    /** 本线 ShaderCompat#assignPipeline 用的去重表：同一条管线只 assign 一次。 */
-    private static final Set<RenderPipeline> ASSIGNED_SCOPE_PIPELINES = new HashSet<>();
+    /** Only successful assignments are owned. Identity matches Iris' pipeline keys. */
+    private static final Map<RenderPipeline, String> ASSIGNED_PIPELINES = new IdentityHashMap<>();
     private static boolean loggedScopePipelineFailure;
-    private static boolean scopePipelinesAssigned = false;
-    private static int scopePipelineAssignSuccesses = 0;
-    private static boolean loggedScopePipelineAssign = false;
 
     private IrisCompat() {
     }
@@ -70,14 +69,20 @@ public final class IrisCompat {
         if (!ModList.get().isLoaded(CompatRegistry.IRIS)) {
             return false;
         }
-        if (ASSIGNED_SCOPE_PIPELINES.contains(pipeline)) {
+        String assigned = ASSIGNED_PIPELINES.get(pipeline);
+        if (assigned != null) {
+            if (!assigned.equals(irisProgramName)) {
+                GunMod.LOGGER.warn("[TACZ Iris] {} is already assigned to {}, not {}.",
+                        debugName, assigned, irisProgramName);
+                return false;
+            }
             return true;
         }
         try {
             if (!assignProgram(pipeline, irisProgramName)) {
                 return false;
             }
-            ASSIGNED_SCOPE_PIPELINES.add(pipeline);
+            ASSIGNED_PIPELINES.put(pipeline, irisProgramName);
             GunMod.LOGGER.info("[TACZ Iris] Assigned {} to the Iris {} program.", debugName, irisProgramName);
             return true;
         } catch (Throwable t) {
@@ -104,10 +109,15 @@ public final class IrisCompat {
     private static Object irisApiInstance;
     @Nullable
     private static Method mIsShaderPackInUse;
+    /** Cache the field, not its value: Iris 1.12 closes and recreates its lazy instance. */
     @Nullable
-    private static Object handRendererInstance;
+    private static Field handRendererInstanceField;
     @Nullable
     private static Method mHandRendererIsActive;
+    @Nullable
+    private static Method mHandRendererIsRenderingSolid;
+    @Nullable
+    private static Method mHandRendererIsHandTranslucent;
 
     private static void resolveIrisHandles() {
         if (irisHandlesResolved) {
@@ -124,11 +134,57 @@ public final class IrisCompat {
         }
         try {
             Class<?> handRendererClass = Class.forName("net.irisshaders.iris.pathways.HandRenderer");
-            handRendererInstance = handRendererClass.getField("INSTANCE").get(null);
-            mHandRendererIsActive = handRendererClass.getMethod("isActive");
+            Field field;
+            try {
+                // Iris 1.11: public static final INSTANCE.
+                field = handRendererClass.getField("INSTANCE");
+            } catch (NoSuchFieldException oldFieldAbsent) {
+                // Iris 1.12: private static instance, null before creation and after closeInstance().
+                field = handRendererClass.getDeclaredField("instance");
+                if (!field.trySetAccessible()) {
+                    throw new IllegalAccessException("Iris HandRenderer.instance is not accessible");
+                }
+            }
+            if (!Modifier.isStatic(field.getModifiers()) || !handRendererClass.isAssignableFrom(field.getType())) {
+                throw new NoSuchFieldException("Iris HandRenderer singleton field has an unexpected type");
+            }
+            handRendererInstanceField = field;
+            // Resolve independently: a missing optional method must not disable the other queries.
+            mHandRendererIsActive = handMethod(handRendererClass, "isActive");
+            mHandRendererIsRenderingSolid = handMethod(handRendererClass, "isRenderingSolid");
+            mHandRendererIsHandTranslucent = handMethod(handRendererClass, "isHandTranslucent", ItemStack.class);
+            if ((mHandRendererIsActive == null || mHandRendererIsRenderingSolid == null
+                    || mHandRendererIsHandTranslucent == null) && ModList.get().isLoaded(CompatRegistry.IRIS)) {
+                GunMod.LOGGER.warn("[TACZ Iris] Some HandRenderer phase methods are unavailable; "
+                        + "hand-pass detection or filtering is degraded.");
+            }
+        } catch (Throwable failure) {
+            if (ModList.get().isLoaded(CompatRegistry.IRIS)) {
+                GunMod.LOGGER.warn("[TACZ Iris] Cannot resolve HandRenderer singleton; "
+                        + "hand-pass detection and filtering are degraded.", failure);
+            }
+        }
+    }
+
+    @Nullable
+    private static Method handMethod(Class<?> rendererClass, String name, Class<?>... parameters) {
+        try {
+            return rendererClass.getMethod(name, parameters);
+        } catch (ReflectiveOperationException | SecurityException ignored) {
+            return null;
+        }
+    }
+
+    /** Never call the lazy getInstance(): merely observing a phase must not construct GPU resources. */
+    @Nullable
+    private static Object currentHandRenderer() {
+        if (handRendererInstanceField == null) {
+            return null;
+        }
+        try {
+            return handRendererInstanceField.get(null);
         } catch (Throwable ignored) {
-            handRendererInstance = null;
-            mHandRendererIsActive = null;
+            return null;
         }
     }
 
@@ -194,31 +250,15 @@ public final class IrisCompat {
      * 这里使用反射避免对 Iris 硬依赖。</p>
      */
     public static boolean assignScopePipelineToHand(RenderPipeline pipeline, String debugName) {
-        if (!ModList.get().isLoaded(CompatRegistry.IRIS)) {
-            return false;
-        }
-        try {
-            if (!assignProgram(pipeline, "HAND")) return false;
-            scopePipelineAssignSuccesses++;
-            scopePipelinesAssigned = scopePipelineAssignSuccesses >= 2;
-            if (!loggedScopePipelineAssign) {
-                loggedScopePipelineAssign = true;
-                GunMod.LOGGER.info("[TACZ Scope] Assigned custom scope pipelines to Iris HAND program (latest: {}).", debugName);
-            }
-            return true;
-        } catch (Throwable t) {
-            String msg = t.getMessage();
-            Throwable cause = t.getCause();
-            if ((msg != null && msg.contains("already assigned")) || (cause != null && cause.getMessage() != null && cause.getMessage().contains("already assigned"))) {
-                // Pipeline is already assigned to HAND by Iris, which is expected for vanilla pipelines.
-                return true;
-            }
-            if (!loggedScopePipelineAssign) {
-                loggedScopePipelineAssign = true;
-                GunMod.LOGGER.warn("[TACZ Scope] Failed to assign custom scope pipelines to Iris; scope mask will fall back under shaders.", t);
-            }
-            return false;
-        }
+        // An "already assigned" exception does not establish which program another
+        // caller chose. Only our own successful assignment is considered owned.
+        return assignPipelineToIris(pipeline, "HAND", debugName);
+    }
+
+    /** Used only by the Iris 1.12 pass hook; never remap vanilla or foreign assignments. */
+    public static synchronized boolean ownsHandAssignment(RenderPipeline pipeline) {
+        String program = ASSIGNED_PIPELINES.get(pipeline);
+        return "HAND".equals(program) || "HAND_TRANSLUCENT".equals(program);
     }
 
     /** Custom entity-vertex materials (particles and illuminated bones). Do not count these
@@ -237,12 +277,7 @@ public final class IrisCompat {
     }
 
     private static void tryAssignPipeline(RenderPipeline pipeline, String program) {
-        if (!ModList.get().isLoaded(CompatRegistry.IRIS)) return;
-        try {
-            if (!assignProgram(pipeline, program)) GunMod.LOGGER.warn("Iris cannot assign {} to {}", pipeline.getLocation(), program);
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            GunMod.LOGGER.warn("Cannot assign {} to Iris {}", pipeline.getLocation(), program, e);
-        }
+        assignPipelineToIris(pipeline, program, String.valueOf(pipeline.getLocation()));
     }
 
     private static boolean assignProgram(RenderPipeline pipeline, String program) throws ReflectiveOperationException {
@@ -306,58 +341,30 @@ public final class IrisCompat {
             return false;
         }
         resolveIrisHandles();
-        if (handRendererInstance == null || mHandRendererIsActive == null) {
+        Object handRenderer = currentHandRenderer();
+        if (handRenderer == null || mHandRendererIsActive == null) {
             return false;
         }
         try {
-            // 刻意不做帧内缓存：这个值在一帧【内部】就会翻转
-            // （Iris 的 HandRenderer 一帧进出两次），缓存了必错。
-            return (Boolean) mHandRendererIsActive.invoke(handRendererInstance);
+            // The phase changes within a frame, so neither it nor the instance is frame-cached.
+            return (Boolean) mHandRendererIsActive.invoke(handRenderer);
         } catch (Throwable ignored) {
             return false;
         }
     }
-    /** {@code HandRenderer.isRenderingSolid} 的句柄；实例复用上面缓存的 {@link #handRendererInstance}。 */
-    @Nullable
-    private static Method handIsRenderingSolidMethod;
-    private static boolean handRenderingSolidResolved;
 
     /**
-     * @return 当前是否处于 Iris 手部渲染的<b>实心</b>那一遍（{@code false} = 半透明那一遍）。
-     *
-     * <p>用来区分两次 {@code renderAllFeatures}：Iris 的 {@code HandRenderer} 一帧跑两遍手部，
-     * 而镜内画中画只能在<b>半透明</b>那遍成立 —— 只有它跑在
-     * {@code beginTranslucents() → deferredRenderer.renderAll()} 之后，
-     * {@code colortex0} 里才有已着色的场景。详见 {@code IrisHandTranslucentMixin}。</p>
-     *
-     * <p><b>句柄必须缓存。</b>本方法由 {@code IrisScopeMaskState.applyToGlRenderPass}
-     * 逐 draw call 调用，每次都 {@code Class.forName} + {@code getMethod} 会在热路径上
-     * 反复走反射查表并产生垃圾。这里解析一次（成功或失败都只试一次），之后只剩一次
-     * {@code invoke}。</p>
+     * @return whether Iris is in its solid hand pass; true on an unavailable renderer/method.
+     * The conservative fallback avoids sampling a scene that may not be ready yet.
      */
     public static boolean isHandRenderingSolid() {
-        if (!handRenderingSolidResolved) {
-            handRenderingSolidResolved = true;
-            // 实例复用共享缓存，这里只解析自己那一个方法句柄。
-            //
-            // 早前这里自己又解析了一遍实例，并在失败分支里把 handRendererInstance 置空 ——
-            // 那是共享字段，一旦被置空，isHandRendererActive() 也跟着失效，
-            // 手部 pass 判定就此错到底。共享状态只能由它的属主写。
-            resolveIrisHandles();
-            try {
-                handIsRenderingSolidMethod = Class.forName("net.irisshaders.iris.pathways.HandRenderer")
-                        .getMethod("isRenderingSolid");
-            } catch (Throwable ignored) {
-                handIsRenderingSolidMethod = null;
-            }
-        }
-        if (handRendererInstance == null || handIsRenderingSolidMethod == null) {
-            // 解析不到就当作「在实心那遍」—— 保守值，让镜身退回纯 discard（透视 1×），
-            // 而不是去采样一张可能还没着色的 colortex0（那就是黑镜片）。
+        resolveIrisHandles();
+        Object handRenderer = currentHandRenderer();
+        if (handRenderer == null || mHandRendererIsRenderingSolid == null) {
             return true;
         }
         try {
-            return (Boolean) handIsRenderingSolidMethod.invoke(handRendererInstance);
+            return (Boolean) mHandRendererIsRenderingSolid.invoke(handRenderer);
         } catch (Throwable ignored) {
             return true;
         }
@@ -372,16 +379,19 @@ public final class IrisCompat {
         if (!ModList.get().isLoaded(CompatRegistry.IRIS) || !isUsingRenderPack()) {
             return true;
         }
+        resolveIrisHandles();
+        // Read once for this decision, so all three calls use the same live generation.
+        Object instance = currentHandRenderer();
+        if (instance == null || mHandRendererIsActive == null || mHandRendererIsRenderingSolid == null
+                || mHandRendererIsHandTranslucent == null) {
+            return true;
+        }
         try {
-            Class<?> handRendererClass = Class.forName("net.irisshaders.iris.pathways.HandRenderer");
-            Object instance = handRendererClass.getField("INSTANCE").get(null);
-            boolean active = (Boolean) handRendererClass.getMethod("isActive").invoke(instance);
-            if (!active) {
+            if (!(Boolean) mHandRendererIsActive.invoke(instance)) {
                 return true;
             }
-            boolean renderingSolid = (Boolean) handRendererClass.getMethod("isRenderingSolid").invoke(instance);
-            boolean itemTranslucent = (Boolean) handRendererClass.getMethod("isHandTranslucent", ItemStack.class)
-                    .invoke(instance, stack);
+            boolean renderingSolid = (Boolean) mHandRendererIsRenderingSolid.invoke(instance);
+            boolean itemTranslucent = (Boolean) mHandRendererIsHandTranslucent.invoke(instance, stack);
             return renderingSolid != itemTranslucent;
         } catch (Throwable ignored) {
             return true;

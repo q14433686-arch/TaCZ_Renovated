@@ -19,6 +19,9 @@ import urllib.request
 ROOT = Path(__file__).resolve().parents[1]
 ISOLATED = ROOT / "tests/isolated"
 LUAJ = ROOT / "libs/luaj-jse-3.0.1.jar"
+# Maven Central gson 2.13.2; corroborated by JetBrains Kotlin and OpenSearch
+# dependency verification metadata. A user-supplied directory is explicitly unverified.
+GSON_SHA256 = "dd0ce1b55a3ed2080cb70f9c655850cda86c206862310009dcb5e5c95265a5e0"
 
 # Exact Maven Central artifacts. The six JUnit hashes were independently checked
 # against reproducible-central's junit-bom-5.12.2.buildinfo, the two support jars
@@ -33,7 +36,7 @@ ARTIFACTS = {
     "junit-platform-launcher-1.12.2.jar": ("org/junit/platform/junit-platform-launcher/1.12.2", "f2f926a59d2d00c4093625112dfa79e66a6045d3419b510a247bbeb6025d3b3ce03c7d5bb487eb76e4f300f5d85411ba8453d106391d911bf8ce18747b70981f"),
     "opentest4j-1.3.0.jar": ("org/opentest4j/opentest4j/1.3.0", "78fc698a7871bb50305e3657893c10500595f043348d875f57bc39ca4a6a51eda3967b7c8c8a7ec3e8f85f2171bca4aa98823e912e416e87e81c6ba5b70a37c3"),
     "apiguardian-api-1.1.2.jar": ("org/apiguardian/apiguardian-api/1.1.2", "d7ccd0e7019f1a997de39d66dc0ad4efe150428fdd7f4c743c93884f1602a3e90135ad34baea96d5b6d925ad6c0c8487c8e78304f0a089a12383d4a62e2c9a61"),
-    "asm-9.7.1.jar": ("org/ow2/asm/asm/9.7.1", "4767b01603dad5c79cc1e2b5f3722f72b1059d928f184f446ba11badeb1b381b3a3a9a801cc43d25d396df950b09d19597c73173c411b1da890de808b94f1f50"),
+    "asm-9.9.1.jar": ("org/ow2/asm/asm/9.9.1", "bb43eaca8777c7b2b4bce9fc19f9be5742a736a23415e271643c3e14d3d82f565f6de0e29ebac570ce66b3921ece1ebd4de06abeb633ae28c17891de56973807"),
 }
 
 # Explicit list prevents the fixture classes from being mistaken for a full
@@ -154,11 +157,25 @@ def junit_jars(directory: Path, fetch: bool, github_mirror: bool = False) -> lis
     return jars
 
 
-def extract_method(path: Path, name: str) -> str:
+def converter_gson_path(path: Path) -> Path:
+    path = path.resolve()
+    if path.is_file():
+        if path.stat().st_size > 4 * 1024 * 1024 or hashlib.sha256(path.read_bytes()).hexdigest() != GSON_SHA256:
+            raise TestSetupError(f"Gson jar does not match the pinned Maven Central 2.13.2 SHA-256: {path}")
+        print("Verified supplied Gson 2.13.2 jar by SHA-256.", flush=True)
+    elif path.is_dir() and (path / "com/google/gson/stream/JsonReader.class").is_file():
+        print(f"WARNING: using explicitly supplied, unverified Gson classes directory: {path}", flush=True)
+    else:
+        raise TestSetupError(f"Expected a Gson 2.13.2 jar or compiled classes directory: {path}")
+    return path
+
+
+def extract_method(path: Path, name: str, return_type: str | None = None) -> str:
     """Copy one current Java method, ignoring braces in comments/strings; fail closed on drift."""
     source = path.read_text(encoding="utf-8")
+    returns = re.escape(return_type) if return_type is not None else r"(?:boolean|int|void|Globals)"
     pattern = re.compile(
-        r"(?m)^    (?:public|protected|private)\s+(?:static\s+)?(?:boolean|int|void|Globals)\s+"
+        r"(?m)^    (?:public|protected|private)\s+(?:static\s+)?" + returns + r"\s+"
         + re.escape(name) + r"\([^\n]*\)\s*\{"
     )
     matches = list(pattern.finditer(source))
@@ -407,6 +424,8 @@ def main() -> int:
     parser.add_argument("--java", help="Java 25 executable; defaults to JAVA_HOME/bin/java or PATH")
     parser.add_argument("--javac", help="Java 25 compiler; defaults to JAVA_HOME/bin/javac or PATH")
     parser.add_argument("--javac-classpath", help="advanced: compiler module jars used with --java instead of javac")
+    parser.add_argument("--converter-gson-classpath", type=Path,
+                        help="also run converter fixture tests using the pinned Gson 2.13.2 jar or an explicitly unverified classes directory")
     parser.add_argument("--with-static", action="store_true", help="also run existing strict release/block guards and mutation tests")
     parser.add_argument("--fail-on-known-issues", action="store_true", help="exit 2 if the documented reentrant-provider issue probes still fail")
     args = parser.parse_args()
@@ -427,6 +446,9 @@ def main() -> int:
             run([sys.executable, f"scripts/{name}", "--strict"])
         run([sys.executable, "scripts/test_block_guards.py"])
         run([sys.executable, "scripts/verify_sister_sync.py"])
+        run([sys.executable, "scripts/test_interact_key_tags.py"])
+        run([sys.executable, "scripts/test_sister_inventory.py"])
+        run([sys.executable, "scripts/test_thermal_compensation_ui.py"])
     with tempfile.TemporaryDirectory(prefix="tacz-isolated-") as temp:
         temp_path = Path(temp)
         directory = args.junit_dir or (Path(os.environ["TACZ_JUNIT_DIR"]) if os.environ.get("TACZ_JUNIT_DIR") else None)
@@ -457,6 +479,228 @@ def main() -> int:
         runtime_classpath = os.pathsep.join([str(classes), classpath])
         run([java, "-ea", "-Xmx512m", "-cp", runtime_classpath, "SuiteLauncher", "core"], display="JUnit: passing contract suite")
         run([java, "-ea", "-Xmx512m", "-cp", runtime_classpath, "SuiteLauncher", "known"], display="JUnit: separately reported known-issue probes")
+        if args.converter_gson_classpath:
+            gson = converter_gson_path(args.converter_gson_classpath)
+            converter_classes = temp_path / "converter-classes"
+            converter_classes.mkdir()
+            converter_sources = [ROOT / name for name in [
+                "src/main/java/com/tacz/guns/resource/GunPackVersions.java",
+                "src/main/java/com/tacz/guns/resource/PackMeta.java",
+                "src/main/java/com/tacz/guns/resource/convert/GunPackInput.java",
+                "src/main/java/com/tacz/guns/resource/convert/PackConversionPlan.java",
+                "src/main/java/com/tacz/guns/resource/convert/PackConversionRules.java",
+                "src/main/java/com/tacz/guns/resource/convert/LootSchema26.java",
+                "src/main/java/com/tacz/guns/resource/convert/UniversalPackConverter.java",
+                "src/test/java/com/tacz/guns/resource/convert/UniversalPackConverterConditionsTest.java",
+                "tests/isolated/fixtures/net/minecraft/SharedConstants.java",
+                "tests/isolated/fixtures/net/neoforged/fml/ModList.java",
+                "tests/isolated/fixtures/net/neoforged/testframework/junit/EphemeralTestServerProvider.java",
+            ]]
+            converter_sources += sorted((ISOLATED / "converter-fixtures").rglob("*.java"))
+            converter_sources += [ISOLATED / "SuiteLauncher.java"]
+            converter_cp = os.pathsep.join([classpath, str(gson)])
+            run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
+                            "-cp", converter_cp, "-d", str(converter_classes), *map(str, converter_sources)], timeout=180,
+                display=f"Java 25 compiler: converter production classes and fixtures ({len(converter_sources)} sources)")
+            converter_runtime = os.pathsep.join([str(converter_classes), converter_cp, str(ROOT / "src/main/resources")])
+            run([java, "-ea", "-Xmx512m", "-cp", converter_runtime, "SuiteLauncher", "converter"],
+                display="JUnit: converter conditions against Gson and isolated loader/codec fixtures")
+        # Compile the real LR resource manager and animation context; extract the actual
+        # central reload-handler body into a tiny fixture to check its wiring as well.
+        lr_classes = temp_path / "lr-classes"
+        lr_classes.mkdir()
+        lr_marker = "/* PRODUCTION_METHODS */"
+        lr_template = (ISOLATED / "lr-templates/ClientSetupEventExtract.java.template").read_text(encoding="utf-8")
+        if lr_template.count(lr_marker) != 1:
+            raise TestSetupError("Expected exactly one LR reload fixture method marker.")
+        lr_method = extract_method(ROOT / "src/main/java/com/tacz/guns/client/init/ClientSetupEvent.java", "onClientResourceReload")
+        lr_extract = temp_path / "lr-extract/com/tacz/guns/client/init/ClientSetupEventExtract.java"
+        lr_extract.parent.mkdir(parents=True)
+        lr_extract.write_text(lr_template.replace(lr_marker, lr_method), encoding="utf-8")
+        tabs_template = (ISOLATED / "lr-templates/ClientPacketHandlers.java.template").read_text(encoding="utf-8")
+        client_source = ROOT / "src/main/java/com/tacz/guns/client/network/ClientPacketHandlers.java"
+        client_methods = {
+            lr_marker: "refreshCreativeTabContents",
+            "/* PRODUCTION_CURRENT_CONNECTION */": "isCurrent",
+            "/* PRODUCTION_ENTITY_UPDATE */": "onUpdateEntityData",
+            "/* PRODUCTION_BASE_TIMESTAMP */": "onSyncBaseTimestamp",
+            "/* PRODUCTION_AMMO_CONTENTS */": "onAmmoStorageContents",
+        }
+        for marker, name in client_methods.items():
+            if tabs_template.count(marker) != 1:
+                raise TestSetupError(f"Expected exactly one client handler fixture marker for {name}.")
+            tabs_template = tabs_template.replace(marker, extract_method(client_source, name))
+        tabs_extract = temp_path / "lr-extract/com/tacz/guns/client/network/ClientPacketHandlers.java"
+        tabs_extract.parent.mkdir(parents=True)
+        tabs_extract.write_text(tabs_template, encoding="utf-8")
+        packet_extracts = []
+        for packet in ("ServerMessageUpdateEntityData", "ServerMessageSyncBaseTimestamp", "ServerMessageAmmoStorageContents"):
+            template = (ISOLATED / f"lr-templates/{packet}.java.template").read_text(encoding="utf-8")
+            marker = "/* PRODUCTION_METHOD */"
+            if template.count(marker) != 1:
+                raise TestSetupError(f"Expected exactly one {packet} handler fixture marker.")
+            method = extract_method(ROOT / f"src/main/java/com/tacz/guns/network/message/{packet}.java", "handle")
+            extracted = temp_path / f"lr-extract/com/tacz/guns/network/message/{packet}.java"
+            extracted.parent.mkdir(parents=True, exist_ok=True)
+            extracted.write_text(template.replace(marker, method), encoding="utf-8")
+            packet_extracts.append(extracted)
+        lr_sources = [ROOT / path for path in [
+            "src/main/java/me/xjqsh/lrtactical/client/resource/LrClientAssetsManager.java",
+            "src/main/java/me/xjqsh/lrtactical/api/animation/BaseAnimationStateContext.java",
+            "src/main/java/me/xjqsh/lrtactical/api/animation/ConsumableAnimationStateContext.java",
+            "src/main/java/me/xjqsh/lrtactical/init/ModCapabilities.java",
+            "src/main/java/com/tacz/guns/entity/sync/core/DataHolderCapabilityProvider.java",
+            "src/main/java/com/tacz/guns/client/animation/statemachine/ItemAnimationStateContext.java",
+            "src/main/java/me/xjqsh/lrtactical/network/ServerMessageSyncLrPack.java",
+            "src/main/java/me/xjqsh/lrtactical/network/ServerMessageCustomCooldown.java",
+            "src/main/java/me/xjqsh/lrtactical/network/LrClientBridge.java",
+            "src/main/java/me/xjqsh/lrtactical/client/network/LrClientPacketHandlers.java",
+            "src/main/java/com/tacz/guns/network/ClientPacketBridge.java",
+        ]]
+        lr_sources += sorted((ISOLATED / "lr-fixtures").rglob("*.java"))
+        lr_sources += sorted((ISOLATED / "lr-tests").rglob("*.java"))
+        lr_sources += [lr_extract, tabs_extract, *packet_extracts, ISOLATED / "SuiteLauncher.java"]
+        run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
+                        "-cp", classpath, "-d", str(lr_classes), *map(str, lr_sources)], timeout=180,
+            display=f"Java 25 compiler: LR production classes and extracted event wiring ({len(lr_sources)} sources)")
+        lr_classpath = os.pathsep.join([str(lr_classes), classpath])
+        run([java, "-ea", "-Xmx512m", "-cp", lr_classpath, "SuiteLauncher", "lr"],
+            display="JUnit: LR reload dependency graph and Lua context against fixtures")
+        # Synced-data persistence uses separate NBT/attachment fixtures, so its actual
+        # holder and serializer do not share the LR suite's intentionally tiny stub.
+        synced_classes = temp_path / "synced-data-classes"
+        synced_classes.mkdir()
+        synced_template = (ISOLATED / "synced-templates/SyncedEntityDataEventExtract.java.template").read_text(encoding="utf-8")
+        event_source = ROOT / "src/main/java/com/tacz/guns/event/SyncedEntityDataEvent.java"
+        event_methods = {
+            "/* PRODUCTION_METHOD */": "onPlayerClone",
+            "/* PRODUCTION_TICK_METHOD */": "onServerTick",
+            "/* PRODUCTION_JOIN_METHOD */": "onPlayerJoinWorld",
+            "/* PRODUCTION_TRACK_METHOD */": "onStartTracking",
+        }
+        for marker, name in event_methods.items():
+            if synced_template.count(marker) != 1:
+                raise TestSetupError(f"Expected exactly one synced-data fixture marker for {name}.")
+            synced_template = synced_template.replace(marker, extract_method(event_source, name))
+        clone_extract = temp_path / "synced-extract/com/tacz/guns/event/SyncedEntityDataEventExtract.java"
+        clone_extract.parent.mkdir(parents=True)
+        clone_extract.write_text(synced_template, encoding="utf-8")
+        registry_template = (ISOLATED / "synced-templates/SyncedEntityDataRegistryExtract.java.template").read_text(encoding="utf-8")
+        register_marker = "/* PRODUCTION_REGISTRATION_METHOD */"
+        hierarchy_marker = "/* PRODUCTION_HIERARCHY_METHOD */"
+        if registry_template.count(register_marker) != 1 or registry_template.count(hierarchy_marker) != 1:
+            raise TestSetupError("Expected exactly one synced-data registration and hierarchy fixture marker each.")
+        registry_source = ROOT / "src/main/java/com/tacz/guns/entity/sync/core/SyncedEntityData.java"
+        register_method = extract_method(registry_source, "registerClassKey", "<E extends Entity> void")
+        hierarchy_method = extract_method(registry_source, "hasSyncedDataKey")
+        registry_extract = temp_path / "synced-extract/com/tacz/guns/entity/sync/core/SyncedEntityDataRegistryExtract.java"
+        registry_extract.parent.mkdir(parents=True)
+        registry_extract.write_text(registry_template.replace(register_marker, register_method).replace(hierarchy_marker, hierarchy_method), encoding="utf-8")
+        synced_sources = [ROOT / f"src/main/java/com/tacz/guns/entity/sync/core/{name}.java" for name in (
+            "DataEntry", "DataHolder", "DataHolderCapabilityProvider", "DataHolderPersistence",
+            "IDataSerializer", "SyncedClassKey", "SyncedDataKey",
+        )]
+        synced_sources += sorted((ISOLATED / "synced-fixtures").rglob("*.java"))
+        synced_sources += sorted((ISOLATED / "synced-tests").rglob("*.java"))
+        synced_sources += [ISOLATED / "fixtures/javax/annotation/Nullable.java", clone_extract, registry_extract, ISOLATED / "SuiteLauncher.java"]
+        run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
+                        "-cp", classpath, "-d", str(synced_classes), *map(str, synced_sources)], timeout=180,
+            display=f"Java 25 compiler: synced-data persistence, clone body and fixtures ({len(synced_sources)} sources)")
+        synced_classpath = os.pathsep.join([str(synced_classes), classpath])
+        run([java, "-ea", "-Xmx512m", "-cp", synced_classpath, "SuiteLauncher", "synced-data"],
+            display="JUnit: saved keys, legacy import, identity and clone against fixtures")
+        # Compile the full production registry separately from the synced-data registry
+        # stub; collection and platform APIs remain deliberately small substitutes.
+        registry_classes = temp_path / "registry-classes"
+        registry_classes.mkdir()
+        handshake_marker, decode_marker = "/* PRODUCTION_METHOD */", "/* PRODUCTION_DECODE */"
+        handshake_template = (ISOLATED / "registry-templates/ServerMessageSyncedEntityDataMappingExtract.java.template").read_text(encoding="utf-8")
+        if handshake_template.count(handshake_marker) != 1 or handshake_template.count(decode_marker) != 1:
+            raise TestSetupError("Expected exactly one handshake handler and decoder fixture marker.")
+        handshake_source = ROOT / "src/main/java/com/tacz/guns/network/message/handshake/ServerMessageSyncedEntityDataMapping.java"
+        decode = extract_method(handshake_source, "decode", "ServerMessageSyncedEntityDataMapping")
+        if decode.count("ServerMessageSyncedEntityDataMapping") != 2:
+            raise TestSetupError("Handshake decoder changed; review its class-name substitution.")
+        decode = decode.replace("ServerMessageSyncedEntityDataMapping", "ServerMessageSyncedEntityDataMappingExtract")
+        handshake_extract = temp_path / "registry-extract/com/tacz/guns/network/message/handshake/ServerMessageSyncedEntityDataMappingExtract.java"
+        handshake_extract.parent.mkdir(parents=True)
+        handshake_extract.write_text(handshake_template.replace(handshake_marker, extract_method(handshake_source, "handle"))
+                                     .replace(decode_marker, decode), encoding="utf-8")
+        registry_sources = [ROOT / f"src/main/java/com/tacz/guns/entity/sync/core/{name}.java" for name in (
+            "DataEntry", "DataHolder", "DataHolderCapabilityProvider", "DataHolderPersistence",
+            "IDataSerializer", "SyncedClassKey", "SyncedDataKey", "SyncedEntityData",
+        )]
+        registry_sources += [p for p in sorted((ISOLATED / "synced-fixtures").rglob("*.java"))
+                             if p.relative_to(ISOLATED / "synced-fixtures").as_posix() not in {
+                                 "com/tacz/guns/entity/sync/core/SyncedEntityData.java",
+                                 "net/minecraft/network/FriendlyByteBuf.java",
+                             }]
+        registry_sources += sorted((ISOLATED / "registry-fixtures").rglob("*.java"))
+        registry_sources += sorted((ISOLATED / "registry-tests").rglob("*.java"))
+        registry_sources += sorted((ISOLATED / "handshake-tests").rglob("*.java"))
+        registry_sources += [ISOLATED / "fixtures/javax/annotation/Nullable.java", handshake_extract, ISOLATED / "SuiteLauncher.java"]
+        run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
+                        "-cp", classpath, "-d", str(registry_classes), *map(str, registry_sources)], timeout=180,
+            display=f"Java 25 compiler: complete synced-data registry and fixtures ({len(registry_sources)} sources)")
+        registry_classpath = os.pathsep.join([str(registry_classes), classpath])
+        run([java, "-ea", "-Xmx512m", "-cp", registry_classpath, "SuiteLauncher", "registry"],
+            display="JUnit: class/data-key registration, mapping and persistence against fixtures")
+        run([java, "-ea", "-Xmx512m", "-cp", registry_classpath, "SuiteLauncher", "handshake"],
+            display="JUnit: extracted handshake handler against a queued scheduler and connection fixtures")
+        # The NeoForge loot modifier and current subtable method against a separate
+        # lightweight loader/registry/stack model (not real datapack loading).
+        loot_classes = temp_path / "loot-classes"
+        loot_classes.mkdir()
+        loot_template = (ISOLATED / "loot-templates/LootTableInjection.java.template").read_text(encoding="utf-8")
+        loot_marker = "/* PRODUCTION_METHOD */"
+        if loot_template.count(loot_marker) != 1:
+            raise TestSetupError("Expected exactly one loot subtable fixture marker.")
+        loot_method = extract_method(ROOT / "src/main/java/com/tacz/guns/resource/pojo/data/loot/LootTableInjection.java", "createStacks", "List<ItemStack>")
+        loot_extract = temp_path / "loot-extract/com/tacz/guns/resource/pojo/data/loot/LootTableInjection.java"
+        loot_extract.parent.mkdir(parents=True)
+        loot_extract.write_text(loot_template.replace(loot_marker, loot_method), encoding="utf-8")
+        loot_sources = [ROOT / f"src/main/java/com/tacz/guns/loot/{name}.java" for name in ("GunPackLootModifier", "LootTableInjectorModifier")]
+        loot_sources += sorted((ISOLATED / "loot-fixtures").rglob("*.java"))
+        loot_sources += sorted((ISOLATED / "loot-tests").rglob("*.java"))
+        loot_sources += [ISOLATED / "ysm-fixtures/org/jetbrains/annotations/NotNull.java", loot_extract, ISOLATED / "SuiteLauncher.java"]
+        run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
+                        "-cp", classpath, "-d", str(loot_classes), *map(str, loot_sources)], timeout=180,
+            display=f"Java 25 compiler: loot modifier, subtable body and fixtures ({len(loot_sources)} sources)")
+        loot_classpath = os.pathsep.join([str(loot_classes), classpath])
+        run([java, "-ea", "-Xmx512m", "-cp", loot_classpath, "SuiteLauncher", "loot"],
+            display="JUnit: gun pack loot modifier against loader and item fixtures")
+        # Compile the production REI display against a minimal, isolated API/recipe model.
+        rei_classes = temp_path / "rei-classes"
+        rei_classes.mkdir()
+        rei_sources = [ROOT / "src/main/java/com/tacz/guns/compat/rei/display/GunSmithTableDisplay.java"]
+        rei_sources += sorted((ISOLATED / "rei-fixtures").rglob("*.java"))
+        rei_sources += sorted((ISOLATED / "rei-tests").rglob("*.java"))
+        rei_sources += [ISOLATED / "SuiteLauncher.java"]
+        run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
+                        "-cp", classpath, "-d", str(rei_classes), *map(str, rei_sources)], timeout=180,
+            display=f"Java 25 compiler: REI workbench display and {len(rei_sources) - 1} fixture/test sources")
+        rei_classpath = os.pathsep.join([str(rei_classes), classpath])
+        run([java, "-ea", "-Xmx512m", "-cp", rei_classpath, "SuiteLauncher", "rei"],
+            display="JUnit: REI workbench display location and input slots against fixtures")
+        # The optional controller integration is compiled in a separate fixture world.
+        # Its API shapes are modeled, not the upstream release jar or game runtime.
+        controllable_classes = temp_path / "controllable-classes"
+        controllable_classes.mkdir()
+        controllable_sources = [ROOT / name for name in (
+            "src/main/java/com/tacz/guns/compat/controllable/ControllableCompat.java",
+            "src/main/java/com/tacz/guns/compat/controllable/ControllableInner.java",
+            "src/main/java/com/tacz/guns/api/item/gun/FireMode.java",
+            "src/main/java/com/tacz/guns/client/resource/pojo/display/gun/ControllableData.java",
+        )]
+        controllable_sources += sorted((ISOLATED / "controllable-fixtures").rglob("*.java"))
+        controllable_sources += sorted((ISOLATED / "controllable-tests").rglob("*.java"))
+        controllable_sources += [ISOLATED / "fixtures/javax/annotation/Nullable.java", ISOLATED / "SuiteLauncher.java"]
+        run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
+                        "-cp", classpath, "-d", str(controllable_classes), *map(str, controllable_sources)], timeout=180,
+            display=f"Java 25 compiler: Controllable integration and {len(controllable_sources) - 4} fixture/test sources")
+        controllable_classpath = os.pathsep.join([str(controllable_classes), classpath])
+        run([java, "-ea", "-Xmx512m", "-cp", controllable_classpath, "SuiteLauncher", "controllable"],
+            display="JUnit: controller facade, bindings and tick/rumble decisions against fixtures")
         # YSM's entity/operator fixtures intentionally conflict with the larger
         # inventory suite's stubs, so compile the actual facade in a separate world.
         ysm_classes = temp_path / "ysm-classes"
@@ -497,6 +741,11 @@ def main() -> int:
             "src/main/java/com/tacz/guns/api/client/gameplay/IClientPlayerGunOperator.java",
             "src/main/java/com/tacz/guns/compat/ysm/YsmCompat.java",
             "src/main/java/com/tacz/guns/compat/iris/IrisCompat.java",
+            "src/main/java/com/tacz/guns/compat/iris/IrisWorldPhase.java",
+            "src/main/java/com/tacz/guns/compat/iris/IrisHandAssignmentWarmup.java",
+            "src/main/java/com/tacz/guns/compat/iris/IrisWorldHookSignatures.java",
+            "src/main/java/com/tacz/guns/compat/iris/IrisWorldScopeSource.java",
+            "src/main/java/com/tacz/guns/compat/iris/IrisThermalDepthBias.java",
             "src/main/java/com/tacz/guns/compat/shader/ShaderCompat.java",
         ]]
         api_sources += [p for p in fixtures if p.relative_to(fixture_root).as_posix() not in replaced_fixtures]
@@ -509,6 +758,108 @@ def main() -> int:
         api_classpath = os.pathsep.join([str(api_classes), classpath])
         run([java, "-ea", "-Xmx512m", "-cp", api_classpath, "SuiteLauncher", "api"],
             display="JUnit: production gun/operator and shader contracts against isolated fixtures")
+        # Iris 1.11 and 1.12 have mutually exclusive fields under the SAME class
+        # name. Compile/run a second JVM with a lazy singleton instead of INSTANCE;
+        # this exercises the complete production facade without stale static state.
+        lazy_classes = temp_path / "iris-lazy-classes"
+        lazy_classes.mkdir()
+        legacy_hand = ISOLATED / "api-fixtures/net/irisshaders/iris/pathways/HandRenderer.java"
+        legacy_test = ISOLATED / "api-tests/com/tacz/guns/compat/iris/IrisHandPhaseContractTest.java"
+        if legacy_hand not in api_sources or legacy_test not in api_sources:
+            raise TestSetupError("Legacy Iris fixture/test missing from the API source manifest.")
+        lazy_sources = [p for p in api_sources if p not in (legacy_hand, legacy_test)]
+        lazy_sources += sorted((ISOLATED / "api-lazy-fixtures").rglob("*.java"))
+        lazy_sources += sorted((ISOLATED / "api-lazy-tests").rglob("*.java"))
+        run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
+                        "-cp", classpath, "-d", str(lazy_classes), *map(str, lazy_sources)], timeout=180,
+            display=f"Java 25 compiler: Iris lazy-singleton fixture, {len(lazy_sources)} selected sources")
+        lazy_classpath = os.pathsep.join([str(lazy_classes), classpath])
+        run([java, "-ea", "-Xmx512m", "-cp", lazy_classpath, "SuiteLauncher", "iris-lazy"],
+            display="JUnit: production hand phase facade against lazy Iris stand-in")
+        # Compile the real WorldShader source/binding logic against fake Iris
+        # descriptors and texture views, separately from the legacy Iris fixture.
+        world_classes = temp_path / "iris-world-classes"
+        world_classes.mkdir()
+        world_sources = [ROOT / name for name in (
+            "src/main/java/com/tacz/guns/compat/iris/IrisWorldScopeSource.java",
+            "src/main/java/com/tacz/guns/compat/iris/IrisWorldShaderScopeMask.java",
+        )]
+        world_sources += sorted((ISOLATED / "iris-world-fixtures").rglob("*.java"))
+        world_sources += sorted((ISOLATED / "iris-world-tests").rglob("*.java"))
+        world_sources.append(ISOLATED / "SuiteLauncher.java")
+        run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
+                        "-cp", classpath, "-d", str(world_classes), *map(str, world_sources)], timeout=180,
+            display=f"Java 25 compiler: WorldShader mask bridge, {len(world_sources)} selected sources")
+        world_classpath = os.pathsep.join([str(world_classes), classpath])
+        run([java, "-ea", "-Xmx512m", "-cp", world_classpath, "SuiteLauncher", "iris-world"],
+            display="JUnit: WorldShader per-draw sampler bindings against isolated fixtures")
+        # Compile the real early-assignment coordinator, material factories and
+        # reflection facade together. Pipeline builders, Iris and GPU are fakes.
+        material_classes = temp_path / "iris-material-classes"
+        material_classes.mkdir()
+        material_sources = [ROOT / name for name in (
+            "src/main/java/com/tacz/guns/client/render/scope/ScopePipelinePrewarm.java",
+            "src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java",
+            "src/main/java/com/tacz/guns/client/render/scope/ScopeTextRenderTypes.java",
+            "src/main/java/com/tacz/guns/client/model/bedrock/IlluminatedMaterials.java",
+            "src/main/java/com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java",
+            "src/main/java/com/tacz/guns/compat/iris/IrisCompat.java",
+            "src/main/java/com/tacz/guns/compat/iris/IrisHandAssignmentWarmup.java",
+        )]
+        material_sources += [ISOLATED / name for name in (
+            "api-fixtures/com/tacz/guns/init/CompatRegistry.java",
+            "api-fixtures/net/minecraft/client/renderer/SubmitNodeCollector.java",
+            "api-fixtures/net/irisshaders/iris/api/v0/IrisProgram.java",
+            "api-fixtures/javax/annotation/Nullable.java",
+            "ysm-fixtures/net/minecraft/world/item/ItemStack.java",
+            "ysm-fixtures/net/neoforged/fml/ModList.java",
+            "ysm-fixtures/org/jetbrains/annotations/Nullable.java",
+            "SuiteLauncher.java",
+        )]
+        material_sources += sorted((ISOLATED / "iris-material-fixtures").rglob("*.java"))
+        material_sources += sorted((ISOLATED / "iris-material-tests").rglob("*.java"))
+        run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
+                        "-cp", classpath, "-d", str(material_classes), *map(str, material_sources)], timeout=180,
+            display=f"Java 25 compiler: production HAND material registration, {len(material_sources)} selected sources")
+        material_classpath = os.pathsep.join([str(material_classes), classpath])
+        run([java, "-ea", "-Xmx512m", "-cp", material_classpath, "SuiteLauncher", "iris-material"],
+            display="JUnit: production material assignment and retry against isolated fixtures")
+        # The target and wrapper own lifecycle state but do not require a real GPU
+        # for ordering tests. Minecraft, texture views and the renderer are stand-ins.
+        scope_classes = temp_path / "scope-classes"
+        scope_classes.mkdir()
+        scope_sources = [ROOT / name for name in (
+            "src/main/java/com/tacz/guns/client/render/scope/ScopeMaskTarget.java",
+            "src/main/java/com/tacz/guns/client/render/scope/ScopeMaskTextureHandle.java",
+        )]
+        scope_sources += sorted((ISOLATED / "scope-fixtures").rglob("*.java"))
+        scope_sources += sorted((ISOLATED / "scope-tests").rglob("*.java"))
+        scope_sources += [ISOLATED / "ysm-fixtures/org/jetbrains/annotations/Nullable.java", ISOLATED / "SuiteLauncher.java"]
+        run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
+                        "-cp", classpath, "-d", str(scope_classes), *map(str, scope_sources)], timeout=180,
+            display=f"Java 25 compiler: scope target/handle lifecycle, {len(scope_sources)} selected sources")
+        scope_classpath = os.pathsep.join([str(scope_classes), classpath])
+        run([java, "-ea", "-Xmx512m", "-cp", scope_classpath, "SuiteLauncher", "scope"],
+            display="JUnit: scope target and snapshotted texture-view lifecycle")
+        # Exercise the complete production thermal material and accessors with
+        # separate in-memory render/config/device fixtures; this does not draw.
+        thermal_classes = temp_path / "thermal-classes"
+        thermal_classes.mkdir()
+        thermal_sources = [ROOT / name for name in (
+            "src/main/java/com/tacz/guns/client/render/scope/ScopeThermalMaterial.java",
+            "src/main/java/com/tacz/guns/mixin/client/ThermalRenderSetupAccessor.java",
+            "src/main/java/com/tacz/guns/mixin/client/ThermalRenderTypeAccessor.java",
+            "src/main/java/com/tacz/guns/mixin/client/ThermalTextureBindingAccessor.java",
+        )]
+        thermal_sources += sorted((ISOLATED / "thermal-fixtures").rglob("*.java"))
+        thermal_sources += sorted((ISOLATED / "thermal-tests").rglob("*.java"))
+        thermal_sources += [ISOLATED / "SuiteLauncher.java"]
+        run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
+                        "-cp", classpath, "-d", str(thermal_classes), *map(str, thermal_sources)], timeout=180,
+            display=f"Java 25 compiler: thermal material/accessors, {len(thermal_sources)} selected sources")
+        thermal_classpath = os.pathsep.join([str(thermal_classes), classpath])
+        run([java, "-ea", "-Xmx512m", "-cp", thermal_classpath, "SuiteLauncher", "thermal"],
+            display="JUnit: thermal material selection against isolated fixtures")
         # Compile the actual relocated Molang implementation and particle context,
         # using upstream IEvaluationContext source (not the MAE release jar) and
         # tiny entity/annotation fixtures; no Minecraft renderer is loaded.
@@ -541,6 +892,7 @@ def main() -> int:
             "src/main/java/com/tacz/guns/client/render/light/RackSurfaceLight.java",
             "src/main/java/com/tacz/guns/client/render/light/SpillField.java",
             "src/main/java/com/tacz/guns/client/renderer/block/DisplayRackRenderer.java",
+            "src/main/java/com/tacz/guns/client/event/DisplayRackHighlight.java",
         )]
         light_sources += sorted((ISOLATED / "light-fixtures").rglob("*.java"))
         light_sources += sorted((ISOLATED / "light-tests").rglob("*.java"))
@@ -563,6 +915,118 @@ def main() -> int:
         light_classpath = os.pathsep.join([str(light_classes), classpath])
         run([java, "-ea", "-Xmx512m", "-cp", light_classpath, "SuiteLauncher", "light"],
             display="JUnit: actual light extraction and rack submission against isolated fixtures")
+        # Mesh parsing/submission and light policy are compiled from production;
+        # GPU bake decisions use the current method bodies with fake fields/buffers.
+        mesh_classes = temp_path / "mesh-classes"
+        mesh_classes.mkdir()
+        mesh_sources = [ROOT / name for name in (
+            "src/main/java/cn/sh1rocu/tacz/compat/meshloader/TaczMeshyIntegration.java",
+            "src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshTextureState.java",
+            "src/main/java/cn/sh1rocu/tacz/compat/meshloader/api/IPolyMeshBone.java",
+            "src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java",
+            "src/main/java/cn/sh1rocu/tacz/compat/meshloader/core/PolyMesh.java",
+            "src/main/java/cn/sh1rocu/tacz/compat/meshloader/core/PolyMeshModel.java",
+            "src/main/java/cn/sh1rocu/tacz/compat/meshloader/core/PolyMeshSnapshot.java",
+            "src/main/java/cn/sh1rocu/tacz/compat/meshloader/core/PolyMeshSupport.java",
+            "src/main/java/cn/sh1rocu/tacz/compat/meshloader/model/PolyMeshLightKey.java",
+            "src/main/java/cn/sh1rocu/tacz/compat/meshloader/model/PolyMeshSubmission.java",
+            "src/main/java/com/tacz/guns/util/IlluminatedLights.java",
+            "src/main/java/com/tacz/guns/api/client/animation/AnimationListener.java",
+            "src/main/java/com/tacz/guns/client/model/listener/camera/CameraRotateListener.java",
+            "src/main/java/com/tacz/guns/compat/iris/IrisScopePipelineCompat.java",
+            "src/main/java/com/tacz/guns/init/ModAttributes.java",
+            "src/main/java/com/tacz/guns/resource/manager/TableRecipeManager.java",
+            "src/main/java/com/tacz/guns/util/InputExtraCheck.java",
+        )]
+        mesh_sources += sorted((ISOLATED / "mesh-fixtures").rglob("*.java"))
+        mesh_sources += sorted((ISOLATED / "mesh-tests").rglob("*.java"))
+        mesh_sources += sorted((ISOLATED / "sync-fixtures").rglob("*.java"))
+        mesh_sources += sorted((ISOLATED / "sync-tests").rglob("*.java"))
+        # Only the texture preload and invalidation methods are real; render/GPU fields are fixtures.
+        gpu_template = (ISOLATED / "mesh-templates/PolyMeshGpuRenderer.java.template").read_text(encoding="utf-8")
+        if gpu_template.count(marker) != 1:
+            raise TestSetupError("Expected exactly one GPU texture fixture method marker.")
+        gpu_source = ROOT / "src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java"
+        gpu_methods = "\n".join(extract_method(gpu_source, name) for name in ("touchTexture", "onResourceReload"))
+        gpu_fixture = temp_path / "mesh-gpu-extract/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java"
+        gpu_fixture.parent.mkdir(parents=True)
+        gpu_fixture.write_text(gpu_template.replace(marker, gpu_methods), encoding="utf-8")
+        mesh_template = (ISOLATED / "mesh-templates/MeshBakeFixture.java.template").read_text(encoding="utf-8")
+        if mesh_template.count(marker) != 1:
+            raise TestSetupError("Expected exactly one mesh bake fixture method marker.")
+        model_source = ROOT / "src/main/java/cn/sh1rocu/tacz/compat/meshloader/model/TaczPolyMeshGunModel.java"
+        mesh_methods = "\n".join((extract_method(model_source, "ensureBaked"),
+                                   extract_method(model_source, "ensureWorldBaked", "Map<String, PolyMeshGpuRenderer.BakedBone>"),
+                                   extract_method(model_source, "releaseBaked"),
+                                   extract_method(model_source, "releaseWorldBaked")))
+        mesh_fixture = temp_path / "mesh-extract/cn/sh1rocu/tacz/compat/meshloader/model/MeshBakeFixture.java"
+        mesh_fixture.parent.mkdir(parents=True)
+        mesh_fixture.write_text(mesh_template.replace(marker, mesh_methods), encoding="utf-8")
+        shell_template = (ISOLATED / "sync-templates/ShellRegistryFixture.java.template").read_text(encoding="utf-8")
+        if shell_template.count(marker) != 1:
+            raise TestSetupError("Expected exactly one shell registry fixture method marker.")
+        shell_source = ROOT / "src/main/java/com/tacz/guns/client/model/BedrockGunModel.java"
+        shell_fixture = temp_path / "shell-extract/com/tacz/guns/client/model/ShellRegistryFixture.java"
+        shell_fixture.parent.mkdir(parents=True)
+        shell_fixture.write_text(shell_template.replace(marker, extract_method(shell_source, "cacheShellOriginNodes")), encoding="utf-8")
+        preview_template = (ISOLATED / "sync-templates/GunPreviewFixture.java.template").read_text(encoding="utf-8")
+        if preview_template.count(marker) != 1:
+            raise TestSetupError("Expected exactly one workbench preview fixture method marker.")
+        preview_source = ROOT / "src/main/java/com/tacz/guns/client/gui/GunSmithTableScreen.java"
+        preview_fixture = temp_path / "preview-extract/com/tacz/guns/client/gui/GunPreviewFixture.java"
+        preview_fixture.parent.mkdir(parents=True)
+        preview_fixture.write_text(preview_template.replace(marker, extract_method(preview_source, "renderLeftModel")), encoding="utf-8")
+        recoil_template = (ISOLATED / "sync-templates/CameraRecoilFixture.java.template").read_text(encoding="utf-8")
+        if recoil_template.count(marker) != 1:
+            raise TestSetupError("Expected exactly one camera recoil fixture method marker.")
+        recoil_source = ROOT / "src/main/java/com/tacz/guns/client/event/CameraSetupEvent.java"
+        recoil_methods = "\n".join((extract_method(recoil_source, "applyCameraRecoil"),
+                                    extract_method(recoil_source, "fmt", "String")))
+        recoil_fixture = temp_path / "recoil-extract/com/tacz/guns/client/event/CameraRecoilFixture.java"
+        recoil_fixture.parent.mkdir(parents=True)
+        recoil_fixture.write_text(recoil_template.replace(marker, recoil_methods), encoding="utf-8")
+        minecart_template = (ISOLATED / "sync-templates/TargetMinecartFixture.java.template").read_text(encoding="utf-8")
+        if minecart_template.count(marker) != 1:
+            raise TestSetupError("Expected exactly one target minecart fixture method marker.")
+        minecart_source = ROOT / "src/main/java/com/tacz/guns/entity/TargetMinecart.java"
+        minecart_fixture = temp_path / "minecart-extract/com/tacz/guns/entity/TargetMinecartFixture.java"
+        minecart_fixture.parent.mkdir(parents=True)
+        minecart_fixture.write_text(minecart_template.replace(marker, extract_method(minecart_source, "shouldSourceDestroy")), encoding="utf-8")
+        names_template = (ISOLATED / "sync-templates/ItemNameFixture.java.template").read_text(encoding="utf-8")
+        for names_marker, source in (
+                ("/* GUN NAME */", "src/main/java/com/tacz/guns/api/item/gun/AbstractGunItem.java"),
+                ("/* AMMO NAME */", "src/main/java/com/tacz/guns/item/AmmoItem.java"),
+                ("/* ATTACHMENT NAME */", "src/main/java/com/tacz/guns/item/AttachmentItem.java"),
+                ("/* TABLE NAME */", "src/main/java/com/tacz/guns/item/GunSmithTableItem.java")):
+            if names_template.count(names_marker) != 1:
+                raise TestSetupError(f"Expected exactly one item-name fixture marker: {names_marker}.")
+            names_template = names_template.replace(names_marker, extract_method(ROOT / source, "getName", "Component"))
+        names_fixture = temp_path / "names-extract/com/tacz/guns/item/ItemNameFixture.java"
+        names_fixture.parent.mkdir(parents=True)
+        names_fixture.write_text(names_template, encoding="utf-8")
+        travel_template = (ISOLATED / "sync-templates/DimensionTravelFixture.java.template").read_text(encoding="utf-8")
+        for travel_marker, source, method in (
+                ("/* MOB METHOD */", "src/main/java/com/tacz/guns/event/TravelToDimensionEvent.java", "onMobDimensionChange"),
+                ("/* PLAYER METHOD */", "src/main/java/com/tacz/guns/event/TravelToDimensionEvent.java", "onPlayerChangedDimension"),
+                ("/* MIXIN CALLBACK */", "src/main/java/com/tacz/guns/mixin/common/EntityMixin.java", "tacz$afterMobDimensionTravel")):
+            if travel_template.count(travel_marker) != 1:
+                raise TestSetupError(f"Expected exactly one dimension-travel fixture marker: {travel_marker}.")
+            travel_template = travel_template.replace(travel_marker, extract_method(ROOT / source, method))
+        travel_fixture = temp_path / "travel-extract/com/tacz/guns/event/DimensionTravelFixture.java"
+        travel_fixture.parent.mkdir(parents=True)
+        travel_fixture.write_text(travel_template, encoding="utf-8")
+        mesh_sources += [gpu_fixture, mesh_fixture, shell_fixture, preview_fixture, recoil_fixture, minecart_fixture, names_fixture,
+                         travel_fixture, ISOLATED / "fixtures/javax/annotation/Nullable.java",
+                         ISOLATED / "api-fixtures/javax/annotation/Nonnull.java",
+                         ISOLATED / "ysm-fixtures/org/jetbrains/annotations/NotNull.java", ISOLATED / "SuiteLauncher.java"]
+        run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
+                        "-cp", classpath, "-d", str(mesh_classes), *map(str, mesh_sources)], timeout=180,
+            display=f"Java 25 compiler: {len(mesh_sources)} mesh production/extract/fixture/test sources")
+        mesh_classpath = os.pathsep.join([str(mesh_classes), classpath])
+        run([java, "-ea", "-Xmx512m", "-cp", mesh_classpath, "SuiteLauncher", "mesh"],
+            display="JUnit: mesh normals, CPU submission and GPU bake decisions against fixtures")
+        run([java, "-ea", "-Xmx512m", "-cp", mesh_classpath, "SuiteLauncher", "sync"],
+            display="JUnit: shell, recoil, input, minecart, workbench scissor and Iris prewarm against fixtures")
         print("Isolated suite completed; this is NOT a Gradle build or Minecraft/NeoForge integration test.", flush=True)
         if args.fail_on_known_issues:
             print("Strict mode: known issue probes remain open; returning exit code 2.", file=sys.stderr)

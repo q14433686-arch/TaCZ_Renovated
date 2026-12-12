@@ -1,0 +1,11 @@
+package com.tacz.guns.network.message;
+
+import net.minecraft.network.Connection;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+
+/** Packet shape is a fixture; the handler below is extracted from production. */
+public final class ServerMessageSyncBaseTimestamp {
+    public static final ServerMessageSyncBaseTimestamp INSTANCE = new ServerMessageSyncBaseTimestamp();
+    private ServerMessageSyncBaseTimestamp() { }
+/* PRODUCTION_METHOD */
+}

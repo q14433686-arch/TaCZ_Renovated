@@ -5,11 +5,45 @@
 
 ## 1.2.0+neoforge.26.3.R1 — 2026-12-03（未发布 · 姊妹线 1.2.0 同步）
 
+- 修正 mesh 资源重载后纹理预触碰缓存未清理的缺口，并恢复可选 Controllable
+  `0.26.2+26.3` NeoForge 源码桥；后者需另装 Controllable 和 Framework。真实资源
+  重载、手柄输入与绑定冲突待验证。
+- 调整 LR 客户端重载依赖、索引同步后创造栏刷新和连接来源校验；同步表改按实体身份
+  区分同网络 ID 的新旧对象，并清理离开或替换的 LR 玩家状态。REI 工作台展示使用
+  配方 ID。事件时序、真实多人和 REI 界面仍待验。
+- 为第三方 `saveToFile()` 同步键接入 NeoForge 实体 attachment，并尝试导入姊妹线的
+  `ForgeData.DataHolder`；未知键可能丢失，这不是完整跨加载器存档迁移，操作前请备份。
+  修正待同步标记覆盖、玩家 Clone 共用条目及待发送队列，并兼容实体基类同步键；按
+  class/data ID 查找注册键，拒绝同一 class ID 指向不同实体类；入世界的初始自同步
+  过滤 `TRACKING_ONLY`，与 tick 更新的模式约定一致；比较同步值时容忍 null。调用方
+  必须使用已注册的 data-key 实例，不能只凭相等 ID 构造替身；null 的持久化和联网仍
+  取决于具体 serializer。值对象仍可能浅共享，真实存档、重生及多人仍待验。
+- 同步键握手不再让网络线程等待主线程；映射成功后再应答，未知或重复键及处理异常时断开。
+  排队任务检查来源连接状态，映射完整校验后整体发布，并拒绝不可能的载荷条目数。
+  实体数据、基准时间戳与弹药库存快照的客户端处理也检查来源连接，避免旧包作用于新会话；真实客户端/专服时序仍待验。
+- 将原先没有调用点的枪包战利品注入接入 NeoForge global loot modifier；枪包目标表按 ID
+  查找，子表通过原版堆叠分割输出。真实奖励箱、数据包重载及与其他 modifier 的顺序待验。
+- 转换枪包时保守拒绝无法迁移的 Fabric 根条件；无法扫描的未知数据仍原样保留并告警，
+  因此转换报告的 complete 不保证这些文件条件安全。当前主要为替身测试，详见
+  [审计跟进](docs/records/SISTER_263_AUDIT_FOLLOWUP_20261203.md)。
+
+- 增加**默认关闭**的姊妹线热像深度补偿实验开关，经典与 PIP 共用；可能改善光影下的
+  缺面，但也可能让遮挡物后的热源透出。仅做合成测试，真实游戏/GPU 未验；关闭后仍保留
+  原有 OpenGL 偏移路径。配置与已知风险见[记录](docs/records/THERMAL_EXPERIMENT_OPT_IN_20261203.md)。
+
+后续跟进姊妹 `31ebae52`：适配 Iris 新旧 hand singleton，给 thermal 的裸 GL 加
+后端/上下文门禁，并提前处理 scope target 重建和纹理登记。新增 Iris 1.12 WorldShader
+掩码桥、按实际 pass 选择自有 HAND phase 的候选，以及已知材质的提前登记与失败退避；
+注入前检查目标字节码形状。隔离测试 **270 项通过，另有 5 项已知合成 XFAIL**。
+**这不是 NeoForge/Iris 实机或 GPU 验收**：开镜、开火、粒子和重载仍可能崩溃或裁切失效；
+热成像问题未修复。范围和限制见[跟进记录](docs/records/SISTER_IRIS_112_FOLLOWUP_20261203.md)。
+
 以 NeoForge 26.3 R1-hotfix3 源码为基础，同步 Refabricated 26.3 `820a1065` 的
 1.2.0 游戏功能与默认枪包；保留 NeoForge 注册、事件、配置、渲染和网络入口。
 这是未发布源码候选；[`1cdf554` CI](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47155627278)
-的历史完整构建和正式 JUnit 116/116、jar 内容核对通过，但不包含 2026-12-03 本轮后续候选修改；当前提交的 CI 须单独核验。
-**当前工作树尚未完成正式构建或游戏、GPU、可选 Mod 与专服验收**。
+的历史完整构建和正式 JUnit 116/116、jar 内容核对通过，但不包含本轮后续修改。
+本轮代码提交 `47e96ec` 的[构建（含隔离任务）](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/48877542619)、编译和一致性 CI 通过；
+**游戏、GPU、可选 Mod 与专服验收仍未完成**。
 
 - 导入 1.2.0 默认枪包和 overlay 支持、枪包转换/版本谓词、工作台/展示柜、弹药库、
   可扩展弹药来源和快速卸弹、输入及粒子/模型/瞄具功能。当前默认包的 4,176 文件中
@@ -51,7 +85,7 @@
   旧运行的日志管道曾错误掩盖 Gradle 退出码并上传 jar，**不要使用该旧 artifact**；
   管道已修正并增加失败码测试，失败时不再上传。`df0f1df` CI 核对了 jar 版本、mixin、
   默认包、许可证及嵌入依赖；内容核对不代表许可证合规审核或实际启动通过。
-  当前可复现隔离测试中真实 JUnit 通过 190 项，另有 5 个合成重入问题以预期失败单独报告；
+  前一轮可复现隔离测试中真实 JUnit 通过 190 项，另有 5 个合成重入问题以预期失败单独报告；
   默认退出 0 不表示这五项已修复。隔离结果不代表完整 Gradle/NeoForge 测试或实机验证。见[测试说明](tests/isolated/README.md)和
   [本轮同步记录](docs/records/SISTER_SYNC_120_263_20261203.md)。
 
@@ -105,10 +139,10 @@
 - **着色器方言**：shaderc + SPIR-V —— `#moj_import` → `#include`、varying 显式
   `layout(location = N)`、`#extension GL_ARB_separate_shader_objects`；
   掩码 UV 分母改 `textureSize(ScopeMaskSampler, 0)`（与 Iris 注入片段同款）。
-- **管线编译按需 + 异步**：新增 `ScopePipelinePrewarm`（客户端 tick 预热全部
-  自定义管线 + Iris `ImmediateState.bypass` 反射旁路），防光影下首次开镜
-  `getCompiledPipelineNullable` 返回 null 撞 Iris NPE（姊妹仓 2026-09-20 实机
-  崩溃日志；本仓未实测）。
+- **管线编译按需 + 异步**：新增 `ScopePipelinePrewarm`（客户端 tick 触及
+  自定义管线的 vanilla 编译缓存，配 Iris `ImmediateState.bypass` 反射旁路）。
+  动机是姊妹仓 2026-09-20 的首次开镜崩溃日志；固定 Iris 1.12 源码已有 null 检查，
+  不能以旧日志证明该版本同样空指针，也不能把 vanilla 缓存命中视为 Iris/GPU 预热成功。
 - **掩码颜色被雾污染**（姊妹仓 26.3 实机发现，vanilla 也受影响）：掩码 pass 显式
   绑 `FogMode.NONE` 空雾 UBO（`bindEmptyFog`，经新 `GameRendererProjectionAccessor`
   取 `fogRenderer`）。本仓未实测。

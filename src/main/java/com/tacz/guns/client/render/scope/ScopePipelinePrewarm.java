@@ -3,41 +3,38 @@ package com.tacz.guns.client.render.scope;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.tacz.guns.GunMod;
+import com.tacz.guns.client.model.bedrock.IlluminatedMaterials;
+import com.tacz.guns.client.particle.bedrock.particle.world.SnowstormMaterials;
+import com.tacz.guns.compat.iris.IrisHandAssignmentWarmup;
+import com.tacz.guns.init.CompatRegistry;
 import net.minecraft.client.Minecraft;
+import net.neoforged.fml.ModList;
 import org.jetbrains.annotations.Nullable;
 
 import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.BooleanSupplier;
 
 /**
- * 瞄具自定义管线【预热器】（2026-09-20，光影开镜崩溃一案）。
+ * Best-effort vanilla scope pipeline cache warming and early Iris HAND assignment.
  *
- * <h2>它防的是哪个崩溃</h2>
- * 我们的 scope 管线（镜身/准星/裁字/火光/mesh 等十几条）是<b>类加载时静态构建</b>的，
- * 进 vanilla 编译缓存的时机是【首次使用】。26.3 的按需编译不是即用的：
- * {@code RenderSystem#getCompiledPipelineNullable} 在缓存 miss 或异步编译未完成时
- * 返回 {@code null} —— 而 Iris 26.3 挂在该方法的
- * {@code redirectIrisProgram} 处理器<b>不做 null 检查</b>，直接
- * {@code cir.getReturnValue().backendRenderPipeline()} —— 光影开启后第一次开镜，
- * 第一次 scope draw（在 {@code HandRenderer#renderSolid} 里）必撞
- * {@code NullPointerException: Cannot invoke FrontendRenderPipeline.backendRenderPipeline()}
- * （2026-09-20 实机崩溃日志，RenderSystem.java:581）。
+ * <p>A 2026-09-20 crash log motivated the existing vanilla cache warmup, but the
+ * fixed Iris 1.12 source checks for a nullable/non-frontend pipeline before its
+ * override. That old log does not prove a null dereference in this Iris version.
+ * {@link #touch(RenderPipeline)} uses Iris' optional bypass and only touches the
+ * vanilla cache: it does not prove the Iris shader variant or GPU pipeline was
+ * prepared. Reloads, compilation failures and other Iris versions still need
+ * runtime verification.</p>
  *
- * <h2>修法</h2>
- * 在客户端 tick（主线程、任何 render pass 之外）周期性地对【我们的全部自定义管线】
- * 调用 {@code getCompiledPipeline}，让 vanilla 提前把它们编进缓存。
- * 开镜那一刻缓存必热，Iris 处理器永远拿不到 null。
- * 冷热抖动（资源重载/换 shaderpack 会把缓存翻掉）最多在 1 tick 内补回。
- *
- * <h2>为什么必须带 Iris bypass</h2>
- * 预热调用本身就走在开光影的状态里 —— 同一个 Iris 处理器也会拦这发调用，
- * 首次 {@code getCompiledPipeline} 的 miss 会【当场】触发同款 NPE
- * （它连「先查有没有 override」都排在取 oldProgram 之后）。因此每发调用都用
- * Iris 自己的 {@code ImmediateState.bypass} 开关包一层：置位期间 Iris 处理器
- * 直接放行，vanilla 编译路径自己跑完。该字段是 Iris 的 public static，
- * 但为防未来改名/删字段，一切反射都做了缺失降级（拿不到就裸调，行为退化为
- * 「仅无光影安全」）。
+ * <p>The separate frame-head registration below attempts to make known finite
+ * HAND mappings available before Iris enumerates them on the normal frame path.
+ * Registration success likewise does not establish that Iris or the driver
+ * successfully compiled every variant.</p>
  */
 public final class ScopePipelinePrewarm {
 
@@ -50,8 +47,53 @@ public final class ScopePipelinePrewarm {
     private static boolean bypassFieldChecked = false;
     @Nullable
     private static Field bypassField;
+    private static final IrisHandAssignmentWarmup IRIS_HAND_ASSIGNMENTS = new IrisHandAssignmentWarmup();
+    // Material factories also call touch(). Early registration runs during extract,
+    // so queue those compile requests for the existing client-tick warmup instead.
+    // Identity deduplicates the same pipeline without conflating distinct objects.
+    private static final Set<RenderPipeline> DEFERRED_TOUCHES = Collections.newSetFromMap(new IdentityHashMap<>());
+    private static final ThreadLocal<Boolean> DEFER_TOUCHES = new ThreadLocal<>();
+    private static boolean loggedIrisAssignmentWarmupFailure;
+    private static final BooleanSupplier REGISTER_IRIS_HAND_PIPELINES = () -> IrisHandAssignmentWarmup.runIndependent(
+            // Try the other material groups even if one reports failure or throws.
+            // Each successful assignment is idempotent on a later retry.
+            ScopeBodyRenderTypes::prepareIrisHandPipelines,
+            ScopeTextRenderTypes::prepareIrisHandPipelines,
+            IlluminatedMaterials::prepareIrisHandPipelines,
+            SnowstormMaterials::prepareIrisHandPipelines);
 
     private ScopePipelinePrewarm() {
+    }
+
+    /**
+     * Register the finite HAND mappings before Iris constructs/prepares its world
+     * pipeline. Called on the client frame thread at extract HEAD, not in a pass.
+     * A failed attempt is logged once and retried with bounded backoff. Touches
+     * initiated by the factories on this thread are deferred to client tick;
+     * this does not prove that a driver or an Iris mixin accepted the prewarm.
+     */
+    public static void prepareIrisHandAssignments() {
+        if (IRIS_HAND_ASSIGNMENTS.isComplete() || !ModList.get().isLoaded(CompatRegistry.IRIS)) return;
+        Boolean previousDeferral = DEFER_TOUCHES.get();
+        DEFER_TOUCHES.set(true);
+        try {
+            if (IRIS_HAND_ASSIGNMENTS.run(true, REGISTER_IRIS_HAND_PIPELINES)) {
+                if (loggedIrisAssignmentWarmupFailure) {
+                    GunMod.LOGGER.info("[TACZ Iris] Early HAND pipeline registration recovered; GPU preparation remains unverified.");
+                }
+            } else if (!loggedIrisAssignmentWarmupFailure) {
+                loggedIrisAssignmentWarmupFailure = true;
+                GunMod.LOGGER.warn("[TACZ Iris] Some early HAND pipeline assignments failed; they will be retried.");
+            }
+        } catch (RuntimeException | LinkageError failure) {
+            if (!loggedIrisAssignmentWarmupFailure) {
+                loggedIrisAssignmentWarmupFailure = true;
+                GunMod.LOGGER.warn("[TACZ Iris] Early HAND pipeline registration failed; it will be retried.", failure);
+            }
+        } finally {
+            if (previousDeferral == null) DEFER_TOUCHES.remove();
+            else DEFER_TOUCHES.set(previousDeferral);
+        }
     }
 
     /**
@@ -62,6 +104,12 @@ public final class ScopePipelinePrewarm {
             return;
         }
         tickCount++;
+        ArrayList<RenderPipeline> deferred;
+        synchronized (DEFERRED_TOUCHES) {
+            deferred = new ArrayList<>(DEFERRED_TOUCHES);
+            DEFERRED_TOUCHES.clear();
+        }
+        deferred.forEach(ScopePipelinePrewarm::touch);
         ScopeBodyRenderTypes.prewarmCompiledPipelines();
         ScopeTextRenderTypes.prewarmCompiledPipelines();
         ScopeMaskRenderer.prewarmCompiledPipelines();
@@ -76,6 +124,12 @@ public final class ScopePipelinePrewarm {
      */
     public static void touch(@Nullable RenderPipeline pipeline) {
         if (pipeline == null) {
+            return;
+        }
+        if (Boolean.TRUE.equals(DEFER_TOUCHES.get())) {
+            synchronized (DEFERRED_TOUCHES) {
+                DEFERRED_TOUCHES.add(pipeline);
+            }
             return;
         }
         Long backoffUntil = FAILED_BACKOFF.get(pipeline);
@@ -128,7 +182,7 @@ public final class ScopePipelinePrewarm {
         if (!signature.equals(lastSignature)) {
             lastSignature = signature;
             if (bad.isEmpty()) {
-                GunMod.LOGGER.info("[TACZ Scope] Pipeline prewarm: all {} custom pipelines compiled.", ok);
+                GunMod.LOGGER.info("[TACZ Scope] Pipeline prewarm: {} custom pipelines available in the vanilla cache.", ok);
             } else {
                 GunMod.LOGGER.warn("[TACZ Scope] Pipeline prewarm: {} ok, outstanding: {}", ok, bad);
             }
@@ -178,7 +232,7 @@ public final class ScopePipelinePrewarm {
                 f.setAccessible(true);
                 bypassField = f;
             } catch (Throwable t) {
-                GunMod.LOGGER.info("[TACZ Scope] Iris ImmediateState.bypass not found; pipeline prewarm will run without the bypass (crash-safe only with shaders off).");
+                GunMod.LOGGER.info("[TACZ Scope] Iris ImmediateState.bypass not found; vanilla pipeline prewarm will run without it. Shader-pack behavior is unverified.");
             }
         }
         return bypassField;
