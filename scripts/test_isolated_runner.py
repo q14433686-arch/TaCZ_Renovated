@@ -48,6 +48,17 @@ class IsolatedRunnerTests(unittest.TestCase):
         with self.assertRaises(suite.TestSetupError):
             suite.extract_method(path, "missing")
 
+    def test_explicit_generic_return_type_is_required_and_exact(self):
+        path = self.fixture('''class Example {
+    private Map<String, Box> cache(int key) { return null; }
+}
+''')
+        with self.assertRaises(suite.TestSetupError):
+            suite.extract_method(path, "cache")
+        with self.assertRaises(suite.TestSetupError):
+            suite.extract_method(path, "cache", "Map<String, Other>")
+        self.assertIn("return null;", suite.extract_method(path, "cache", "Map<String, Box>"))
+
     def test_unterminated_method_is_rejected(self):
         path = self.fixture("class Example {\n    public int target() {\n        if (true) { return 1; }\n")
         with self.assertRaises(suite.TestSetupError):

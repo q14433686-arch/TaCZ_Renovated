@@ -33,6 +33,8 @@ public abstract class IrisShadowResolutionMixin {
         if (!IrisScopePipelineCompat.isBuildingScopePipeline()) {
             return;
         }
+        // Report even at scale 1.0; this only diagnoses whether the soft hook ran.
+        IrisScopePipelineCompat.noteShadowResolutionIntercepted();
         float scale = RenderConfig.SCOPE_PIP_SHADOW_SCALE == null
                 ? 1.0f
                 : RenderConfig.SCOPE_PIP_SHADOW_SCALE.get().floatValue();

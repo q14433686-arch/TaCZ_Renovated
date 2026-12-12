@@ -5,7 +5,9 @@ import com.google.gson.JsonObject;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.neoforged.neoforge.common.ModConfigSpec;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
@@ -25,11 +27,9 @@ import org.joml.Matrix4f;
  */
 public class PolyMesh {
 
-    private static final boolean FLIP_MODEL_X       = false;
-    private static final boolean FLIP_MODEL_Y       = true;
-    private static final boolean FLIP_UV_V          = true;
-    private static final boolean FORCE_FLAT_SHADING = true;
-    private static final boolean INVERT_FLAT_NORMAL = false;
+    private static final boolean FLIP_MODEL_X = false;
+    private static final boolean FLIP_MODEL_Y = true;
+    private static final boolean FLIP_UV_V = true;
 
     private final float[] bakedX, bakedY, bakedZ;
     private final float[] bakedNX, bakedNY, bakedNZ;
@@ -38,6 +38,11 @@ public class PolyMesh {
 
     public PolyMesh(JsonObject meshObj, float texWidth, float texHeight, float[] absPivot) {
         float pivotX = absPivot[0], pivotY = absPivot[1], pivotZ = absPivot[2];
+        // Meshes are cached by geo path. Sample once; a resource reload rebuilds them.
+        boolean reverse = (FLIP_MODEL_X ^ FLIP_MODEL_Y)
+                && readToggle(MeshyConfig.POLY_MIRROR_REVERSE_WINDING);
+        boolean invertNormals = readToggle(MeshyConfig.POLY_INVERT_NORMALS);
+        boolean preferPackNormals = readToggle(MeshyConfig.POLY_PREFER_PACK_NORMALS);
 
         boolean normalizedUvs = meshObj.has("normalized_uvs") && meshObj.get("normalized_uvs").getAsBoolean();
         float[][] positions = parse2DArray(meshObj.getAsJsonArray("positions"), 3);
@@ -61,69 +66,69 @@ public class PolyMesh {
             if (poly.length < 3) {
                 continue;
             }
-            float faceNx = 0, faceNy = 0, faceNz = 0;
-            // 退化面（零面积：三点共线或重合）的叉积是 (0,0,0)。见下面写顶点时的处置。
-            boolean faceDegenerate = true;
-            if (FORCE_FLAT_SHADING) {
-                float[] v0 = positions[poly[0][0]], v1 = positions[poly[1][0]], v2 = positions[poly[2][0]];
-                float ux = v1[0] - v0[0], uy = v1[1] - v0[1], uz = v1[2] - v0[2];
-                float vx = v2[0] - v0[0], vy = v2[1] - v0[1], vz = v2[2] - v0[2];
-                faceNx = INVERT_FLAT_NORMAL ? vy * uz - vz * uy : uy * vz - uz * vy;
-                faceNy = INVERT_FLAT_NORMAL ? vz * ux - vx * uz : uz * vx - ux * vz;
-                faceNz = INVERT_FLAT_NORMAL ? vx * uy - vy * ux : ux * vy - uy * vx;
-                float len = (float) Math.sqrt(faceNx * faceNx + faceNy * faceNy + faceNz * faceNz);
-                if (len > 1e-6f) {
-                    faceNx /= len;
-                    faceNy /= len;
-                    faceNz /= len;
-                    faceDegenerate = false;
-                }
+            // Compute the flat normal from the original order, regardless of emit winding.
+            float[] v0 = positions[poly[0][0]], v1 = positions[poly[1][0]], v2 = positions[poly[2][0]];
+            float ux = v1[0] - v0[0], uy = v1[1] - v0[1], uz = v1[2] - v0[2];
+            float vx = v2[0] - v0[0], vy = v2[1] - v0[1], vz = v2[2] - v0[2];
+            float faceNx = uy * vz - uz * vy;
+            float faceNy = uz * vx - ux * vz;
+            float faceNz = ux * vy - uy * vx;
+            float len = (float) Math.sqrt(faceNx * faceNx + faceNy * faceNy + faceNz * faceNz);
+            boolean faceDegenerate = !Float.isFinite(len) || len <= 1e-6f;
+            if (!faceDegenerate) {
+                faceNx /= len;
+                faceNy /= len;
+                faceNz /= len;
             }
             int drawCount = (poly.length == 3) ? 4 : poly.length;
             for (int i = 0; i < drawCount; i++) {
-                int srcIdx = (poly.length == 3 && i == 3) ? 2 : i;
+                int emitIdx = reverse ? drawCount - 1 - i : i;
+                int srcIdx = (poly.length == 3 && emitIdx == 3) ? 2 : emitIdx;
                 int[] vi = poly[srcIdx];
                 float[] pos = positions[vi[0]];
                 float[] uv = uvs[vi[2]];
                 bakedX[vIdx] = (FLIP_MODEL_X ? -(pos[0] - pivotX) : (pos[0] - pivotX)) / 16.0f;
                 bakedY[vIdx] = (FLIP_MODEL_Y ? -(pos[1] - pivotY) : (pos[1] - pivotY)) / 16.0f;
                 bakedZ[vIdx] = (pos[2] - pivotZ) / 16.0f;
-                if (FORCE_FLAT_SHADING) {
-                    // 【退化面不写零法线 · 姊妹审查 A10 里唯一无争议的一条】
-                    // 零面积面叉积为零向量，写进顶点后 normalize(0) = NaN，
-                    // 光影下表现为随机高光/黑点（vanilla 无光影不看这条法线，
-                    // 所以不装光影包时看不出来）。退化面回退到枪包自带法线，
-                    // 再不行取一个确定向量 —— 任何情况下都不写 (0,0,0)。
-                    float nx = faceNx, ny = faceNy, nz = faceNz;
-                    if (faceDegenerate) {
-                        float[] packNormal = (normals != null && vi[1] >= 0 && vi[1] < normals.length
-                                && normals[vi[1]] != null && normals[vi[1]].length >= 3)
-                                ? normals[vi[1]] : null;
-                        if (packNormal != null) {
-                            nx = packNormal[0];
-                            ny = packNormal[1];
-                            nz = packNormal[2];
-                        } else {
-                            nx = 0f;
-                            ny = 1f;
-                            nz = 0f;
-                        }
-                    }
-                    bakedNX[vIdx] = FLIP_MODEL_X ? -nx : nx;
-                    bakedNY[vIdx] = FLIP_MODEL_Y ? -ny : ny;
-                    bakedNZ[vIdx] = nz;
+                float[] packNormal = vi[1] >= 0 && vi[1] < normals.length ? normals[vi[1]] : null;
+                boolean validPackNormal = usableNormal(packNormal);
+                float nx, ny, nz;
+                if (preferPackNormals && validPackNormal) {
+                    nx = packNormal[0]; ny = packNormal[1]; nz = packNormal[2];
+                } else if (!faceDegenerate) {
+                    nx = faceNx; ny = faceNy; nz = faceNz;
+                } else if (validPackNormal) {
+                    nx = packNormal[0]; ny = packNormal[1]; nz = packNormal[2];
                 } else {
-                    float[] n = normals[vi[1]];
-                    bakedNX[vIdx] = FLIP_MODEL_X ? -n[0] : n[0];
-                    bakedNY[vIdx] = FLIP_MODEL_Y ? -n[1] : n[1];
-                    bakedNZ[vIdx] = n[2];
+                    // A zero/non-finite normal can become NaN when a shader normalizes it.
+                    nx = 0f; ny = 1f; nz = 0f;
                 }
+                float sign = invertNormals ? -1f : 1f;
+                bakedNX[vIdx] = sign * (FLIP_MODEL_X ? -nx : nx);
+                bakedNY[vIdx] = sign * (FLIP_MODEL_Y ? -ny : ny);
+                bakedNZ[vIdx] = sign * nz;
                 bakedU[vIdx] = normalizedUvs ? uv[0] : (uv[0] / texWidth);
                 float v = normalizedUvs ? uv[1] : (uv[1] / texHeight);
                 bakedV[vIdx] = FLIP_UV_V ? 1.0f - v : v;
                 vIdx++;
             }
         }
+    }
+
+    private static boolean readToggle(ModConfigSpec.BooleanValue value) {
+        try {
+            return value != null && value.get();
+        } catch (RuntimeException | LinkageError ignored) {
+            return false;
+        }
+    }
+
+    private static boolean usableNormal(float[] normal) {
+        if (normal == null || normal.length < 3) {
+            return false;
+        }
+        float lengthSquared = normal[0] * normal[0] + normal[1] * normal[1] + normal[2] * normal[2];
+        return Float.isFinite(lengthSquared) && lengthSquared > 1e-12f;
     }
 
     public int getVertexCount() {

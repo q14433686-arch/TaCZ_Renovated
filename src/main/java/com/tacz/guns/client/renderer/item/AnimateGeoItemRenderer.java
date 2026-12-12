@@ -314,6 +314,9 @@ public abstract class AnimateGeoItemRenderer<M extends BedrockAnimatedModel, CTX
         }
         Quaternionf quaternion = MathUtil.multiplyQuaternion(model.getCameraAnimationObject().rotationQuaternion, multiplier);
         PoseStack poseStack = event.getPoseStack();
+        if (com.tacz.guns.config.client.RenderConfig.RECOIL_DEBUG.get()) {
+            debugRecoilItemCam(quaternion, multiplier, poseStack);
+        }
         poseStack.rotate(quaternion);
     }
 

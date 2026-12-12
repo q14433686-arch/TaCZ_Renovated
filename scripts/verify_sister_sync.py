@@ -210,6 +210,18 @@ class SisterSyncWiring(unittest.TestCase):
         self.assertNotIn("clearColorTexture", bridge)
         self.assertNotIn("ThreadLocal", bridge)
 
+    def test_scope_shadow_hook_reports_only_inside_the_prewarm_window(self):
+        mixin = code("src/main/java/com/tacz/guns/mixin/client/iris/IrisShadowResolutionMixin.java")
+        start = mixin.index("if (!IrisScopePipelineCompat.isBuildingScopePipeline())")
+        reported = mixin.index("IrisScopePipelineCompat.noteShadowResolutionIntercepted()", start)
+        self.assertLess(reported, mixin.index("RenderConfig.SCOPE_PIP_SHADOW_SCALE", reported))
+        compat = code("src/main/java/com/tacz/guns/compat/iris/IrisScopePipelineCompat.java")
+        self.assertIn("if (buildingScopePipeline)", compat)
+        self.assertIn("scopeWasAbsent && !shadowHookRanDuringBuild && reducedShadowScaleRequested()", compat)
+        for language in ("en_us", "zh_cn"):
+            strings = json.loads(read("src/main/resources/assets/tacz/lang/" + language + ".json"))
+            self.assertIn("config.tacz.client.render.scope_pip_shadow_scale.desc", strings)
+
     def test_scope_target_resize_is_scheduled_before_frame_preparation(self):
         renderer = body("src/main/java/com/tacz/guns/client/render/scope/ScopeMaskRenderer.java",
                         "public static void beginFrame()", "public static boolean hasMaskThisFrame()")
@@ -240,6 +252,45 @@ class SisterSyncWiring(unittest.TestCase):
         submit = source.index("collector.submitCustomGeometry(", enabled)
         self.assertIn("lastLaserDebugLogMs", source[enabled:submit])
         self.assertIn("color & 0xFFFFFF", source[enabled:submit])
+
+    def test_mesh_cache_is_invalidated_before_client_index_rebuild(self):
+        reload = body("src/main/java/com/tacz/guns/client/resource/ClientAssetsManager.java",
+                      "class ClientIndexReloadListener", "public AdsPreset getAdsPreset(")
+        self.assertIn("barrier.wait(null).thenRunAsync(", reload)
+        self.assertLess(reload.index("PolyMeshSupport.invalidateParseCache()"), reload.index("ClientIndexManager.reload()"))
+        self.assertIn("gameExecutor", reload)
+        self.assertIn("GUN_DISPLAY.values().forEach(GunDisplayInstance::retireModels)",
+                      code("src/main/java/com/tacz/guns/client/resource/ClientIndexManager.java"))
+
+    def test_mesh_gun_and_additional_magazine_share_the_first_person_scope_gate(self):
+        source = code("src/main/java/cn/sh1rocu/tacz/compat/meshloader/model/TaczPolyMeshGunModel.java")
+        self.assertIn("PolyMeshSubmission.submit(polyMeshModel.capture(poseStack, light)", source)
+        self.assertEqual(2, source.count("PolyMeshSubmission.submit(polyMeshModel.captureSubtree("))
+        self.assertGreaterEqual(source.count("transformType != null && transformType.firstPerson()"), 2)
+        submit = code("src/main/java/cn/sh1rocu/tacz/compat/meshloader/model/PolyMeshSubmission.java")
+        self.assertIn("ScopeBodyRenderTypes.clipForViewmodel(cutout, texture, true)", submit)
+        self.assertIn("RenderTypes.entityTranslucent(texture)", submit)
+
+    def test_mesh_diagnostic_config_defaults_and_localization(self):
+        config = code("src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java")
+        ui = code("src/main/java/com/tacz/guns/compat/cloth/client/RenderClothConfig.java")
+        names = (("POLY_MIRROR_REVERSE_WINDING", "MeshPolyMirrorReverseWinding", "mesh_poly_mirror_reverse_winding"),
+                 ("POLY_PREFER_PACK_NORMALS", "MeshPolyPreferPackNormals", "mesh_poly_prefer_pack_normals"),
+                 ("POLY_INVERT_NORMALS", "MeshPolyInvertNormals", "mesh_poly_invert_normals"))
+        languages = [json.loads(read("src/main/resources/assets/tacz/lang/" + lang + ".json")) for lang in ("en_us", "zh_cn")]
+        for field, key, ui_key in names:
+            self.assertIn(f'{field} = builder.define("{key}", false)', config)
+            self.assertIn(f'MeshyConfig.{field}::set', ui)
+            for language in languages:
+                for suffix in ("", ".desc"):
+                    self.assertTrue(language.get("config.tacz.client.render." + ui_key + suffix))
+
+    def test_base_item_camera_debug_probe_is_gated_before_the_transform(self):
+        source = body("src/main/java/com/tacz/guns/client/renderer/item/AnimateGeoItemRenderer.java",
+                      "public void applyItemInHandCameraAnimation(BeforeRenderHandEvent event, ItemStack stack, float multiplier)",
+                      "public void doExtraTransforms(")
+        self.assertLess(source.index("RenderConfig.RECOIL_DEBUG.get()"), source.index("debugRecoilItemCam("))
+        self.assertLess(source.index("debugRecoilItemCam("), source.index("poseStack.rotate(quaternion)"))
 
     def test_unimplemented_experimental_and_sway_config_values_are_marked_inert(self):
         config = read("src/main/java/com/tacz/guns/config/client/RenderConfig.java")

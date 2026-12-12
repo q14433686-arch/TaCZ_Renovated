@@ -69,8 +69,25 @@ public final class SuiteLauncher {
             "com.tacz.guns.client.particle.ParticleMolangRuntimeTest"
     );
     private static final long EXPECTED_MOLANG_TESTS = 11;
-    private static final String LIGHT_CLASS = "com.tacz.guns.client.render.light.WorldFlashExtractionContractTest";
-    private static final long EXPECTED_LIGHT_TESTS = 30;
+    private static final List<String> LIGHT = List.of(
+            "com.tacz.guns.client.render.light.WorldFlashExtractionContractTest",
+            "com.tacz.guns.client.render.light.DisplayRackHighlightContractTest"
+    );
+    private static final long EXPECTED_LIGHT_TESTS = 34;
+    private static final List<String> MESH = List.of(
+            "cn.sh1rocu.tacz.compat.meshloader.core.PolyMeshGeometryContractTest",
+            "cn.sh1rocu.tacz.compat.meshloader.core.PolyMeshCacheContractTest",
+            "cn.sh1rocu.tacz.compat.meshloader.model.PolyMeshSubmissionContractTest"
+    );
+    private static final long EXPECTED_MESH_TESTS = 20;
+    private static final List<String> SYNC = List.of(
+            "com.tacz.guns.client.model.ShellRegistryContractTest",
+            "com.tacz.guns.client.model.InputContextContractTest",
+            "com.tacz.guns.client.model.listener.camera.RecoilCameraContractTest",
+            "com.tacz.guns.client.gui.GunPreviewScissorContractTest",
+            "com.tacz.guns.compat.iris.ScopePipelinePrewarmContractTest"
+    );
+    private static final long EXPECTED_SYNC_TESTS = 22;
     private static final String ISSUE_CLASS = "com.tacz.guns.item.ReloadKnownIssuesTest";
     private static final Set<String> EXPECTED_ISSUES = Set.of(
             "reentrantSourceFillsIntCounterAndRejectsRefund",
@@ -84,8 +101,8 @@ public final class SuiteLauncher {
         if (args.length != 1 || !(args[0].equals("core") || args[0].equals("known")
                 || args[0].equals("ysm") || args[0].equals("api") || args[0].equals("iris-lazy")
                 || args[0].equals("iris-world") || args[0].equals("iris-material") || args[0].equals("scope")
-                || args[0].equals("molang") || args[0].equals("light"))) {
-            System.err.println("Usage: SuiteLauncher core|known|ysm|api|iris-lazy|iris-world|iris-material|scope|molang|light");
+                || args[0].equals("molang") || args[0].equals("light") || args[0].equals("mesh") || args[0].equals("sync"))) {
+            System.err.println("Usage: SuiteLauncher core|known|ysm|api|iris-lazy|iris-world|iris-material|scope|molang|light|mesh|sync");
             System.exit(2);
         }
         boolean known = args[0].equals("known");
@@ -97,10 +114,12 @@ public final class SuiteLauncher {
         boolean scope = args[0].equals("scope");
         boolean molang = args[0].equals("molang");
         boolean light = args[0].equals("light");
+        boolean mesh = args[0].equals("mesh");
+        boolean sync = args[0].equals("sync");
         var classes = known ? List.of(ISSUE_CLASS) : ysm ? List.of(YSM_CLASS)
                 : api ? API : irisLazy ? List.of(IRIS_LAZY_CLASS) : irisWorld ? List.of(IRIS_WORLD_CLASS)
                 : irisMaterial ? List.of(IRIS_MATERIAL_CLASS) : scope ? List.of(SCOPE_CLASS)
-                : molang ? MOLANG : light ? List.of(LIGHT_CLASS) : CORE;
+                : molang ? MOLANG : light ? LIGHT : mesh ? MESH : sync ? SYNC : CORE;
         var builder = LauncherDiscoveryRequestBuilder.request();
         for (String name : classes) builder.selectors(DiscoverySelectors.selectClass(name));
         LauncherDiscoveryRequest request = builder.build();
@@ -125,7 +144,8 @@ public final class SuiteLauncher {
             long expected = ysm ? EXPECTED_YSM_TESTS : api ? EXPECTED_API_TESTS
                     : irisLazy ? EXPECTED_IRIS_LAZY_TESTS : irisWorld ? EXPECTED_IRIS_WORLD_TESTS
                     : irisMaterial ? EXPECTED_IRIS_MATERIAL_TESTS : scope ? EXPECTED_SCOPE_TESTS
-                    : molang ? EXPECTED_MOLANG_TESTS : light ? EXPECTED_LIGHT_TESTS : EXPECTED_CORE_TESTS;
+                    : molang ? EXPECTED_MOLANG_TESTS : light ? EXPECTED_LIGHT_TESTS
+                    : mesh ? EXPECTED_MESH_TESTS : sync ? EXPECTED_SYNC_TESTS : EXPECTED_CORE_TESTS;
             if (summary.getTestsFoundCount() != expected) {
                 System.err.printf("Expected %d %s tests, discovered %d; review changes and update the manifest count.%n",
                         expected, args[0], summary.getTestsFoundCount());

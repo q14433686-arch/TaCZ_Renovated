@@ -154,11 +154,12 @@ def junit_jars(directory: Path, fetch: bool, github_mirror: bool = False) -> lis
     return jars
 
 
-def extract_method(path: Path, name: str) -> str:
+def extract_method(path: Path, name: str, return_type: str | None = None) -> str:
     """Copy one current Java method, ignoring braces in comments/strings; fail closed on drift."""
     source = path.read_text(encoding="utf-8")
+    returns = re.escape(return_type) if return_type is not None else r"(?:boolean|int|void|Globals)"
     pattern = re.compile(
-        r"(?m)^    (?:public|protected|private)\s+(?:static\s+)?(?:boolean|int|void|Globals)\s+"
+        r"(?m)^    (?:public|protected|private)\s+(?:static\s+)?" + returns + r"\s+"
         + re.escape(name) + r"\([^\n]*\)\s*\{"
     )
     matches = list(pattern.finditer(source))
@@ -629,6 +630,7 @@ def main() -> int:
             "src/main/java/com/tacz/guns/client/render/light/RackSurfaceLight.java",
             "src/main/java/com/tacz/guns/client/render/light/SpillField.java",
             "src/main/java/com/tacz/guns/client/renderer/block/DisplayRackRenderer.java",
+            "src/main/java/com/tacz/guns/client/event/DisplayRackHighlight.java",
         )]
         light_sources += sorted((ISOLATED / "light-fixtures").rglob("*.java"))
         light_sources += sorted((ISOLATED / "light-tests").rglob("*.java"))
@@ -651,6 +653,64 @@ def main() -> int:
         light_classpath = os.pathsep.join([str(light_classes), classpath])
         run([java, "-ea", "-Xmx512m", "-cp", light_classpath, "SuiteLauncher", "light"],
             display="JUnit: actual light extraction and rack submission against isolated fixtures")
+        # Mesh parsing/submission and light policy are compiled from production;
+        # GPU bake decisions use the current method bodies with fake fields/buffers.
+        mesh_classes = temp_path / "mesh-classes"
+        mesh_classes.mkdir()
+        mesh_sources = [ROOT / name for name in (
+            "src/main/java/cn/sh1rocu/tacz/compat/meshloader/api/IPolyMeshBone.java",
+            "src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java",
+            "src/main/java/cn/sh1rocu/tacz/compat/meshloader/core/PolyMesh.java",
+            "src/main/java/cn/sh1rocu/tacz/compat/meshloader/core/PolyMeshModel.java",
+            "src/main/java/cn/sh1rocu/tacz/compat/meshloader/core/PolyMeshSnapshot.java",
+            "src/main/java/cn/sh1rocu/tacz/compat/meshloader/core/PolyMeshSupport.java",
+            "src/main/java/cn/sh1rocu/tacz/compat/meshloader/model/PolyMeshLightKey.java",
+            "src/main/java/cn/sh1rocu/tacz/compat/meshloader/model/PolyMeshSubmission.java",
+            "src/main/java/com/tacz/guns/util/IlluminatedLights.java",
+            "src/main/java/com/tacz/guns/api/client/animation/AnimationListener.java",
+            "src/main/java/com/tacz/guns/client/model/listener/camera/CameraRotateListener.java",
+            "src/main/java/com/tacz/guns/compat/iris/IrisScopePipelineCompat.java",
+            "src/main/java/com/tacz/guns/util/InputExtraCheck.java",
+        )]
+        mesh_sources += sorted((ISOLATED / "mesh-fixtures").rglob("*.java"))
+        mesh_sources += sorted((ISOLATED / "mesh-tests").rglob("*.java"))
+        mesh_sources += sorted((ISOLATED / "sync-fixtures").rglob("*.java"))
+        mesh_sources += sorted((ISOLATED / "sync-tests").rglob("*.java"))
+        mesh_template = (ISOLATED / "mesh-templates/MeshBakeFixture.java.template").read_text(encoding="utf-8")
+        if mesh_template.count(marker) != 1:
+            raise TestSetupError("Expected exactly one mesh bake fixture method marker.")
+        model_source = ROOT / "src/main/java/cn/sh1rocu/tacz/compat/meshloader/model/TaczPolyMeshGunModel.java"
+        mesh_methods = "\n".join((extract_method(model_source, "ensureBaked"),
+                                   extract_method(model_source, "ensureWorldBaked", "Map<String, PolyMeshGpuRenderer.BakedBone>"),
+                                   extract_method(model_source, "releaseBaked"),
+                                   extract_method(model_source, "releaseWorldBaked")))
+        mesh_fixture = temp_path / "mesh-extract/cn/sh1rocu/tacz/compat/meshloader/model/MeshBakeFixture.java"
+        mesh_fixture.parent.mkdir(parents=True)
+        mesh_fixture.write_text(mesh_template.replace(marker, mesh_methods), encoding="utf-8")
+        shell_template = (ISOLATED / "sync-templates/ShellRegistryFixture.java.template").read_text(encoding="utf-8")
+        if shell_template.count(marker) != 1:
+            raise TestSetupError("Expected exactly one shell registry fixture method marker.")
+        shell_source = ROOT / "src/main/java/com/tacz/guns/client/model/BedrockGunModel.java"
+        shell_fixture = temp_path / "shell-extract/com/tacz/guns/client/model/ShellRegistryFixture.java"
+        shell_fixture.parent.mkdir(parents=True)
+        shell_fixture.write_text(shell_template.replace(marker, extract_method(shell_source, "cacheShellOriginNodes")), encoding="utf-8")
+        preview_template = (ISOLATED / "sync-templates/GunPreviewFixture.java.template").read_text(encoding="utf-8")
+        if preview_template.count(marker) != 1:
+            raise TestSetupError("Expected exactly one workbench preview fixture method marker.")
+        preview_source = ROOT / "src/main/java/com/tacz/guns/client/gui/GunSmithTableScreen.java"
+        preview_fixture = temp_path / "preview-extract/com/tacz/guns/client/gui/GunPreviewFixture.java"
+        preview_fixture.parent.mkdir(parents=True)
+        preview_fixture.write_text(preview_template.replace(marker, extract_method(preview_source, "renderLeftModel")), encoding="utf-8")
+        mesh_sources += [mesh_fixture, shell_fixture, preview_fixture,
+                         ISOLATED / "fixtures/javax/annotation/Nullable.java", ISOLATED / "SuiteLauncher.java"]
+        run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
+                        "-cp", classpath, "-d", str(mesh_classes), *map(str, mesh_sources)], timeout=180,
+            display=f"Java 25 compiler: {len(mesh_sources)} mesh production/extract/fixture/test sources")
+        mesh_classpath = os.pathsep.join([str(mesh_classes), classpath])
+        run([java, "-ea", "-Xmx512m", "-cp", mesh_classpath, "SuiteLauncher", "mesh"],
+            display="JUnit: mesh normals, CPU submission and GPU bake decisions against fixtures")
+        run([java, "-ea", "-Xmx512m", "-cp", mesh_classpath, "SuiteLauncher", "sync"],
+            display="JUnit: shell, recoil, input, workbench scissor and Iris prewarm against fixtures")
         print("Isolated suite completed; this is NOT a Gradle build or Minecraft/NeoForge integration test.", flush=True)
         if args.fail_on_known_issues:
             print("Strict mode: known issue probes remain open; returning exit code 2.", file=sys.stderr)

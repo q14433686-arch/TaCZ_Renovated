@@ -1,0 +1,54 @@
+package com.tacz.guns.client.gui;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Current renderLeftModel method is extracted at the marker; everything else is a test double. */
+final class GunPreviewFixture {
+    int leftPos = 100, topPos = 50;
+    float scale = 70f;
+
+    record ScreenRectangle(int x, int y, int width, int height) {
+        ScreenRectangle intersection(ScreenRectangle other) {
+            int left = Math.max(x, other.x), top = Math.max(y, other.y);
+            int right = Math.min(x + width, other.x + other.width);
+            int bottom = Math.min(y + height, other.y + other.height);
+            return left >= right || top >= bottom ? null : new ScreenRectangle(left, top, right - left, bottom - top);
+        }
+    }
+    record GunPreviewRenderState(ItemStackRenderState item, int x0, int y0, int x1, int y1,
+                                 float scale, float pitch, float yaw, float offsetX, float offsetY,
+                                 ScreenRectangle scissorArea) {}
+    static class GuiGraphicsExtractor {
+        ScreenRectangle outer;
+        final List<GunPreviewRenderState> submitted = new ArrayList<>();
+        ScreenRectangle peekScissorStack() { return outer; }
+        void submitPictureInPictureRenderState(GunPreviewRenderState state) { submitted.add(state); }
+    }
+    static class ItemStack {
+        boolean empty;
+        boolean isEmpty() { return empty; }
+    }
+    static class GunSmithTableRecipe {
+        final ItemStack item = new ItemStack();
+        ItemStack getOutput() { return item; }
+    }
+    static class ItemStackRenderState {}
+    enum ItemDisplayContext { FIXED }
+    static class ItemModelResolver {
+        int updates;
+        void updateForTopItem(ItemStackRenderState state, ItemStack stack, ItemDisplayContext context,
+                              Object level, Object player, int seed) { updates++; }
+    }
+    static class Minecraft {
+        static final Minecraft INSTANCE = new Minecraft();
+        ItemModelResolver resolver = new ItemModelResolver();
+        Object level, player;
+        static Minecraft getInstance() { return INSTANCE; }
+        ItemModelResolver getItemModelResolver() { return resolver; }
+    }
+    static class GunTime { static long nowMillis() { return 2000; } }
+
+    void render(GuiGraphicsExtractor graphics, GunSmithTableRecipe recipe) { renderLeftModel(graphics, recipe); }
+    /* PRODUCTION METHODS */
+}
