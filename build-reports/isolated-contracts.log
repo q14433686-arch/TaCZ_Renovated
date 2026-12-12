@@ -1,4 +1,4 @@
-commit: 6b65cd7793dc8448ee124b52692994cc5b5b6d50
+commit: 42d2fa2723a40b83a6424a458aad39af762dcfcd
 Java runtime: openjdk version "25.0.5.1" 2026-11-17 LTS
 Java compiler: javac 25.0.5.1
 + /usr/bin/python3 scripts/test_isolated_runner.py
@@ -17,7 +17,7 @@ test_verified_download_uses_only_the_fixed_maven_path (__main__.IsolatedRunnerTe
 test_wrong_hash_is_rejected_before_a_jar_can_be_used (__main__.IsolatedRunnerTests.test_wrong_hash_is_rejected_before_a_jar_can_be_used) ... ok
 
 ----------------------------------------------------------------------
-Ran 13 tests in 0.028s
+Ran 13 tests in 0.017s
 
 OK
 + bash scripts/check_release_consistency.sh --strict
@@ -65,7 +65,7 @@ test_unvalidated_recipe_json_is_not_synced_to_old_clients (__main__.BlockGuardMu
 test_wrong_creative_half_guard_is_rejected (__main__.BlockGuardMutationTests.test_wrong_creative_half_guard_is_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 20 tests in 1.000s
+Ran 20 tests in 0.374s
 
 OK
 + /usr/bin/python3 scripts/verify_sister_sync.py
@@ -94,13 +94,14 @@ test_scope_target_resize_is_scheduled_before_frame_preparation (__main__.SisterS
 test_sister_bullet_resistance_id_aliases_the_existing_attribute (__main__.SisterSyncWiring.test_sister_bullet_resistance_id_aliases_the_existing_attribute) ... ok
 test_unimplemented_experimental_and_sway_config_values_are_marked_inert (__main__.SisterSyncWiring.test_unimplemented_experimental_and_sway_config_values_are_marked_inert) ... ok
 test_vanilla_gui_atlas_alias_is_added_without_copying_game_art (__main__.SisterSyncWiring.test_vanilla_gui_atlas_alias_is_added_without_copying_game_art) ... ok
+test_workbench_conditions_use_neoforge_reload_context_and_selected_source (__main__.SisterSyncWiring.test_workbench_conditions_use_neoforge_reload_context_and_selected_source) ... ok
 test_world_sampler_failure_cannot_silently_fall_back_to_albedo (__main__.SisterSyncWiring.test_world_sampler_failure_cannot_silently_fall_back_to_albedo) ... ok
 test_ysm_facade_uses_neoforge_and_exposes_expected_signals (__main__.SisterSyncWiring.test_ysm_facade_uses_neoforge_and_exposes_expected_signals) ... ok
 test_ysm_gun_handoff_is_opt_in_and_before_actual_submit (__main__.SisterSyncWiring.test_ysm_gun_handoff_is_opt_in_and_before_actual_submit) ... ok
 test_ysm_mark_is_cleared_at_tick_and_logout (__main__.SisterSyncWiring.test_ysm_mark_is_cleared_at_tick_and_logout) ... ok
 
 ----------------------------------------------------------------------
-Ran 29 tests in 0.084s
+Ran 30 tests in 0.051s
 
 OK
 Fetching junit-jupiter-api-5.12.2.jar from Maven Central
@@ -119,7 +120,7 @@ Extracted the animation ammo decision with fixture camera/operator inputs.
 + Java 25 compiler: 122 explicitly selected sources -> temporary classes
 + JUnit: passing contract suite
 
-Test run finished after 1194 ms
+Test run finished after 740 ms
 [        25 containers found      ]
 [         0 containers skipped    ]
 [        25 containers started    ]
@@ -144,7 +145,7 @@ These failures are reported separately; use the strict flag to fail the overall 
 + Java 25 compiler: actual YSM facade and 20 fixture/test sources
 + JUnit: YSM facade against isolated fixtures
 
-Test run finished after 115 ms
+Test run finished after 71 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -161,7 +162,7 @@ Test run finished after 115 ms
 + Java 25 compiler: production gun/operator and shader APIs, 63 selected sources
 + JUnit: production gun/operator and shader contracts against isolated fixtures
 
-Test run finished after 242 ms
+Test run finished after 158 ms
 [         9 containers found      ]
 [         0 containers skipped    ]
 [         9 containers started    ]
@@ -178,7 +179,7 @@ Test run finished after 242 ms
 + Java 25 compiler: Iris lazy-singleton fixture, 63 selected sources
 + JUnit: production hand phase facade against lazy Iris stand-in
 
-Test run finished after 114 ms
+Test run finished after 68 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -195,7 +196,7 @@ Test run finished after 114 ms
 + Java 25 compiler: WorldShader mask bridge, 15 selected sources
 + JUnit: WorldShader per-draw sampler bindings against isolated fixtures
 
-Test run finished after 123 ms
+Test run finished after 102 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -212,7 +213,7 @@ Test run finished after 123 ms
 + Java 25 compiler: production HAND material registration, 50 selected sources
 + JUnit: production material assignment and retry against isolated fixtures
 
-Test run finished after 171 ms
+Test run finished after 111 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -229,7 +230,7 @@ Test run finished after 171 ms
 + Java 25 compiler: scope target/handle lifecycle, 20 selected sources
 + JUnit: scope target and snapshotted texture-view lifecycle
 
-Test run finished after 129 ms
+Test run finished after 94 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -248,7 +249,7 @@ Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
 + JUnit: actual particle Molang runtime against isolated entities
 
-Test run finished after 180 ms
+Test run finished after 119 ms
 [         3 containers found      ]
 [         0 containers skipped    ]
 [         3 containers started    ]
@@ -265,7 +266,7 @@ Test run finished after 180 ms
 + Java 25 compiler: 90 light production/fixture/test sources
 + JUnit: actual light extraction and rack submission against isolated fixtures
 
-Test run finished after 221 ms
+Test run finished after 153 ms
 [         3 containers found      ]
 [         0 containers skipped    ]
 [         3 containers started    ]
@@ -279,10 +280,10 @@ Test run finished after 221 ms
 [        34 tests successful      ]
 [         0 tests failed          ]
 
-+ Java 25 compiler: 83 mesh production/extract/fixture/test sources
++ Java 25 compiler: 99 mesh production/extract/fixture/test sources
 + JUnit: mesh normals, CPU submission and GPU bake decisions against fixtures
 
-Test run finished after 138 ms
+Test run finished after 110 ms
 [         4 containers found      ]
 [         0 containers skipped    ]
 [         4 containers started    ]
@@ -298,18 +299,18 @@ Test run finished after 138 ms
 
 + JUnit: shell, recoil, input, minecart, workbench scissor and Iris prewarm against fixtures
 
-Test run finished after 232 ms
-[        11 containers found      ]
+Test run finished after 176 ms
+[        12 containers found      ]
 [         0 containers skipped    ]
-[        11 containers started    ]
+[        12 containers started    ]
 [         0 containers aborted    ]
-[        11 containers successful ]
+[        12 containers successful ]
 [         0 containers failed     ]
-[        40 tests found           ]
+[        54 tests found           ]
 [         0 tests skipped         ]
-[        40 tests started         ]
+[        54 tests started         ]
 [         0 tests aborted         ]
-[        40 tests successful      ]
+[        54 tests successful      ]
 [         0 tests failed          ]
 
 Isolated suite completed; this is NOT a Gradle build or Minecraft/NeoForge integration test.
