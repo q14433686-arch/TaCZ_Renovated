@@ -36,6 +36,7 @@
 | 伤害抗性、跨维度、属性 | 已补姊妹属性 ID 的本线别名及生物成功跨维度后的初始化 | 姊妹伤害抗性在护甲前、本线在护甲/魔法后，**不等价且未统一**；真实存档/网络/游戏未验 |
 | 互动键船只 | 本次改为继承 `#minecraft:boat`，10 个旧箱船条目改为 optional；额外加入 26.3 白杨木箱船 | 标签测试和游戏实际使用是不同证据；新增白杨木箱船是本线补全，不是声称姊妹已有 |
 | Java 入口/注册、CI 和发布 | Fabric 专有入口按 NeoForge 机制处理，Fabric workflow、版本与日志不照搬 | 不能仅因加载器不同将所有姊妹独有类标为无须移植 |
+| KubeJS 等可选集成 | 本线 KubeJS 事件镜像是 no-op、插件/脚本桥未实现；固定姊妹树也将其保留源码排除在构建外 | 两边均不能仅凭源码存在宣称该桥可用；本线原生 NeoForge 事件不受此 no-op 影响，外部发行版另论 |
 | 资源与默认枪包 | 资源逐 blob 列表已提供；已知默认枪包 4 个 Lua 差异继续保留 | 语言、模型、配方、默认包差异仍需按各自语义与许可处理，不能默认全是平台差异 |
 
 更完整的既有功能、证据和未覆盖范围分别见 [姊妹差异跟进](SISTER_263_DIFF_FOLLOWUP_20261203.md)和 [Iris 跟进](SISTER_IRIS_112_FOLLOWUP_20261203.md)。
@@ -67,10 +68,10 @@
 
 本线 `InteractKey#doInteractLogic` 在持枪、命中实体且不由同键 vanilla use 接管时，经 `InteractKeyConfigRead.canInteractEntity` 查询标签并触发 use；配置或标签黑名单仍先于白名单。新标签受服务端/数据包实际内容与黑名单影响，不等于保证任意模组船只可交互；只有加入 `minecraft:boat` 的实体才自动继承，箱船或其他新类型不在该标签时仍需另列。不存在必需的 `minecraft:boat` tag 时，该嵌套引用会使白名单加载失败；固定 MC 26.3 提供该 tag，第三方完全移除它的环境没有测试。
 
-`scripts/test_interact_key_tags.py` 的 6 项是合成解析器/实际生产 JSON 的静态契约；修改前 3 FAIL + 1 ERROR、修改后 6 PASS。额外发现白杨木箱船未被姊妹列出后，新增断言先 FAIL，再添加 optional 项通过。`InteractKeyBoatTagTest` 使用实际 Minecraft `TagLoader`、生产 JSON 和两个临时 pack，但实体 lookup 及 boat tag 是替身；正式 Gradle 结果以当前 CI 为准，它不启动游戏或测试按键。
+`scripts/test_interact_key_tags.py` 的 6 项是合成解析器/实际生产 JSON 的静态契约；修改前 3 FAIL + 1 ERROR、修改后 6 PASS。额外发现白杨木箱船未被姊妹列出后，新增断言先 FAIL，再添加 optional 项通过。`InteractKeyBoatTagTest` 使用实际 Minecraft `TagLoader`、生产 JSON 和两个临时 pack，但实体 lookup 及 boat tag 是替身；`ad4fe6e` 的正式 Gradle 3/3 通过，它不启动游戏或测试按键。
 
 ## 本次验证
 
 - Java 25 运行时 + 独立提取 compiler 类运行隔离套件：348 PASS、0 跳过，另有 5 个既有 XFAIL；静态接线 30/30、block 变异 20/20、新船标签 6/6、清单工具 5/5、运行器自检 13/13，版本严格检查通过。这不是完整 Gradle 或 NeoForge 集成。
 - 姊妹 shader 专项 SwiftShader：每种裁剪约定正控通过、各 5 个已知遮挡 XFAIL；严格模式按预期退出 2。旧候选探针也重新运行：62/90/150 受控用例通过并报告 5 个既有 XFAIL，不代表任何修复。
-- 新增真实 `TagLoader` JUnit 的完整构建结果待 CI；实际 Minecraft/NeoForge、真实 Iris 和用户 GPU 尚未运行。
+- 源码 `ad4fe6ef965e313ee0a00d79eeac2d8d553259be` 的 [完整 build](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/48927928519)、[compile-check](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/48927928459)、[consistency](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/48927930025) 全部成功；正式 JUnit **129/129**，包含新 `TagLoader` 3/3，另有隔离套件 348 PASS / 5 XFAIL。构建日志报告 jar SHA-256 `14787db8e537cb40e03a891c5224eedb20a0df3b0498742a109a44a1251e05ec`、artifact ID `16596935272`，其 4,176 个默认枪包文件与 checkout 一致；artifact 未本地下载复核。CI 不是实机验收，实际 Minecraft/NeoForge 游戏、真实 Iris 和用户 GPU 尚未运行。
