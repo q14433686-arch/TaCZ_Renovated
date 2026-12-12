@@ -1,5 +1,7 @@
 package com.tacz.guns.network.message.handshake;
 
+import com.tacz.guns.entity.sync.core.Serializers;
+import com.tacz.guns.entity.sync.core.SyncedClassKey;
 import com.tacz.guns.entity.sync.core.SyncedDataKey;
 import com.tacz.guns.entity.sync.core.SyncedEntityData;
 import net.minecraft.network.Connection;
@@ -32,8 +34,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class SyncedHandshakeTest {
     private static final class RecordingConnection extends Connection {
         Component reason;
+        boolean connected = true;
         RecordingConnection() { super(PacketFlow.CLIENTBOUND); }
-        @Override public void disconnect(Component reason) { this.reason = reason; }
+        @Override public boolean isConnected() { return connected; }
+        @Override public void disconnect(Component reason) { this.reason = reason; this.connected = false; }
     }
 
     private static final class Context {
@@ -111,6 +115,19 @@ class SyncedHandshakeTest {
             unknown.work.remove().run();
             assertNotNull(unknown.connection.reason);
             assertEquals(0, unknown.replies);
+
+            // The queued task may run after the originating channel closed. It must not
+            // clear the mappings now in use by a later connection.
+            var marker = SyncedDataKey.builder(SyncedClassKey.LIVING_ENTITY, Serializers.INTEGER)
+                    .id("tacz_handshake_test:marker").defaultValueSupplier(() -> 0).build();
+            int markerId = Integer.MAX_VALUE;
+            mappings.put(markerId, marker);
+            var disconnected = new Context();
+            submitAndVerifyReturn(network, disconnected, new ServerMessageSyncedEntityDataMapping());
+            disconnected.connection.connected = false;
+            disconnected.work.remove().run();
+            assertSame(marker, registry.getKey(markerId));
+            assertEquals(0, disconnected.replies);
         } finally {
             network.shutdownNow();
             network.awaitTermination(2, TimeUnit.SECONDS);

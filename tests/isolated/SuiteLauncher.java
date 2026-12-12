@@ -57,7 +57,7 @@ public final class SuiteLauncher {
     private static final String REGISTRY_CLASS = "com.tacz.guns.entity.sync.core.SyncedKeyRegistryContractTest";
     private static final long EXPECTED_REGISTRY_TESTS = 9;
     private static final String HANDSHAKE_CLASS = "com.tacz.guns.network.message.handshake.SyncedHandshakeContractTest";
-    private static final long EXPECTED_HANDSHAKE_TESTS = 4;
+    private static final long EXPECTED_HANDSHAKE_TESTS = 6;
     private static final String CONVERTER_CLASS = "com.tacz.guns.resource.convert.UniversalPackConverterConditionsTest";
     private static final long EXPECTED_CONVERTER_TESTS = 8;
     private static final String REI_CLASS = "com.tacz.guns.compat.rei.display.GunSmithTableDisplayContractTest";

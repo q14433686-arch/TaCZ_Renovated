@@ -73,12 +73,19 @@ public class ServerMessageSyncedEntityDataMapping extends LoginIndexHolder imple
         // main thread here: disconnect may itself need that network event loop.
         context.enqueueWork(() -> {
             try {
+                // Queued custom-payload work can outlive its connection. If it is
+                // already closed, do not replace the process-wide client mappings.
+                if (!context.connection().isConnected()) {
+                    return;
+                }
                 if (!SyncedEntityData.instance().updateMappings(this.keyMap)) {
                     context.connection().disconnect(Component.literal("Connection closed - [TacZ] Received unknown synced data keys."));
                     return;
                 }
                 // The server can finish its configuration task only after mappings exist.
-                context.reply(Acknowledge.INSTANCE);
+                if (context.connection().isConnected()) {
+                    context.reply(Acknowledge.INSTANCE);
+                }
             } catch (RuntimeException ex) {
                 GunMod.LOGGER.error("Failed to apply or acknowledge synced data mappings", ex);
                 context.connection().disconnect(Component.literal("Connection closed - [TacZ] Failed to apply synced data mappings."));

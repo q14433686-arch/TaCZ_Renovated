@@ -129,6 +129,36 @@ class SyncedHandshakeContractTest {
         }
     }
 
+    @Test void connectionClosedBeforeDispatchDoesNotChangeMappingsOrReply() throws Exception {
+        assertTrue(SyncedEntityData.instance().updateMappings(validMapping()));
+        var context = new Context();
+        try (var invocation = new Invocation(context, Map.of())) {
+            invocation.assertReturned();
+            context.connection.connected = false;
+            context.runQueued();
+            assertSame(KEY, SyncedEntityData.instance().getKey(WIRE_ID));
+            assertEquals(0, context.replies);
+            assertNull(context.guardedTaskFailure);
+        }
+    }
+
+    @Test void connectionClosedDuringMappingDoesNotSendAcknowledgement() throws Exception {
+        var context = new Context();
+        Map<Identifier, List<Pair<Identifier, Integer>>> closeDuringMapping = new AbstractMap<>() {
+            @Override public Set<Entry<Identifier, List<Pair<Identifier, Integer>>>> entrySet() {
+                context.connection.connected = false;
+                return validMapping().entrySet();
+            }
+        };
+        try (var invocation = new Invocation(context, closeDuringMapping)) {
+            invocation.assertReturned();
+            context.runQueued();
+            assertSame(KEY, SyncedEntityData.instance().getKey(WIRE_ID));
+            assertEquals(0, context.replies);
+            assertNull(context.guardedTaskFailure);
+        }
+    }
+
     @Test void unknownKeyDisconnectsWithoutAcknowledgement() throws Exception {
         var context = new Context();
         var unknown = Map.of(KEY.classKey().id(), List.of(Pair.of(Identifier.parse("handshake_test:missing"), WIRE_ID)));
