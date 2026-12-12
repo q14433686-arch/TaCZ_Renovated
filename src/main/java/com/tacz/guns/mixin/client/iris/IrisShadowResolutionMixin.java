@@ -12,15 +12,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /**
  * 给镜内那一遍配一张更小的阴影贴图。
  *
- * <p>Iris 每遍世界渲染都要跑一次阴影通道，二次渲染模式下等于每帧画两次阴影图 ——
- * 常常是光影帧里最贵的一项。开销按<b>面积</b>走，所以 0.5 就把那一遍的阴影开销
- * 砍到约四分之一。只有镜片受影响，主画面仍是光影包自己的完整阴影图。
+ * <p>缩小分辨率会减少贴图 texel 数，但实际帧耗还受光影包和场景影响，不能由面积
+ * 直接推算。此软钩子旨在只影响独立瞄具管线，不主动改主画面。
  *
- * <p>窗口极其关键：{@code PackShadowDirectives#getResolution()} 的返回值只在
- * <b>管线构造</b>期间被读取一次（此后由采样器一路捕获），而瞄具管线的构造只发生在
- * {@link IrisScopePipelineCompat#prewarmIfNeeded()} 打开的那一段里 —— 见
- * {@link IrisScopePipelineCompat#isBuildingScopePipeline()}。
- * 窗口外一律不干预，否则会把主画面的阴影一起改小。
+ * <p>窗口极其关键：仅在 {@link IrisScopePipelineCompat#prewarmIfNeeded()} 准备瞄具
+ * 管线的窗口内尝试缩放 {@code PackShadowDirectives#getResolution()}；窗口外不干预。
+ * 各 Iris 版本读取阴影配置的实际时机可能不同，钩子未命中或读取发生在窗口之外时
+ * 不保证生效。见 {@link IrisScopePipelineCompat#isBuildingScopePipeline()}。
  */
 @Mixin(targets = "net.irisshaders.iris.shaderpack.properties.PackShadowDirectives", remap = false)
 public abstract class IrisShadowResolutionMixin {
@@ -49,10 +47,8 @@ public abstract class IrisShadowResolutionMixin {
         }
         if (!tacz$logged) {
             tacz$logged = true;
-            GunMod.LOGGER.info("[TACZ Scope] Scope pass gets a {}x{} shadow map instead of {}x{}. The "
-                            + "shadow pass runs once per world render, so rendering twice per frame "
-                            + "doubled it; cost scales with area, so this cuts that pass' shadow work to "
-                            + "about {}%. Only the lens is affected.",
+            GunMod.LOGGER.info("[TACZ Scope] Requested a {}x{} scope shadow map instead of {}x{} "
+                            + "(about {}% of the texels). Actual performance depends on the shader pack and scene.",
                     scaled, scaled, original, original,
                     Math.round(100.0 * scaled * scaled / ((double) original * original)));
         }

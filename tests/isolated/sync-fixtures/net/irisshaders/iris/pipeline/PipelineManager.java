@@ -10,6 +10,7 @@ public final class PipelineManager {
     public final List<NamespacedId> calls = new ArrayList<>();
     public final List<Boolean> buildingWindowAtCall = new ArrayList<>();
     public Object pipeline;
+    public int scopeBuilds;
     public boolean interceptScope, failAfterScopeSwitch, failBeforeRestore;
     public void register(NamespacedId id, Object value) { pipelinesPerDimension.put(id, value); }
     public Object getPipelineNullable() { return pipeline; }
@@ -19,6 +20,7 @@ public final class PipelineManager {
         boolean scope = "scope_pip".equals(id.path());
         if (!scope && failBeforeRestore) throw new IllegalStateException("fixture restore failed before switching");
         boolean absent = !pipelinesPerDimension.containsKey(id);
+        if (absent && scope) scopeBuilds++;
         if (absent && scope && interceptScope) {
             try { IrisScopePipelineCompat.class.getMethod("noteShadowResolutionIntercepted").invoke(null); }
             catch (NoSuchMethodException ignored) { /* red baseline has no hook receipt */ }

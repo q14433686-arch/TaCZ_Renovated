@@ -1,0 +1,49 @@
+package com.tacz.guns.item;
+
+import java.util.Optional;
+import javax.annotation.Nonnull;
+
+/** Four extracted item methods; registry lookup, components, items and indexes are all stand-ins. */
+final class ItemNameFixture {
+    record Identifier(String value) {}
+    record ItemStack(Identifier id) {}
+    record Component(String key) {
+        static Component translatable(String key) { return new Component(key); }
+    }
+    record Pojo(String name) {
+        String getName() { return name; }
+    }
+    record Index(Pojo pojo) {
+        Pojo getPojo() { return pojo; }
+    }
+    static final class TimelessAPI {
+        static Optional<Index> gun = Optional.empty();
+        static Optional<Index> ammo = Optional.empty();
+        static Optional<Index> attachment = Optional.empty();
+        static Optional<Index> block = Optional.empty();
+        static Identifier requestedId;
+        static Optional<Index> getCommonGunIndex(Identifier id) { requestedId = id; return gun; }
+        static Optional<Index> getCommonAmmoIndex(Identifier id) { requestedId = id; return ammo; }
+        static Optional<Index> getCommonAttachmentIndex(Identifier id) { requestedId = id; return attachment; }
+        static Optional<Index> getCommonBlockIndex(Identifier id) { requestedId = id; return block; }
+    }
+    static class BaseItem {
+        public Component getName(ItemStack stack) { return new Component("fixture.parent"); }
+    }
+    static final class Gun extends BaseItem {
+        Identifier getGunId(ItemStack stack) { return stack.id(); }
+        /* GUN NAME */
+    }
+    static final class Ammo extends BaseItem {
+        Identifier getAmmoId(ItemStack stack) { return stack.id(); }
+        /* AMMO NAME */
+    }
+    static final class Attachment extends BaseItem {
+        Identifier getAttachmentId(ItemStack stack) { return stack.id(); }
+        /* ATTACHMENT NAME */
+    }
+    static final class Table extends BaseItem {
+        Identifier getBlockId(ItemStack stack) { return stack.id(); }
+        /* TABLE NAME */
+    }
+}

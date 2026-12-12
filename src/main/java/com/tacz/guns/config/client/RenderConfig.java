@@ -632,15 +632,15 @@ public class RenderConfig {
                 .comment("Shadow map resolution for the scope pass, as a fraction of the pack's own.",
                         "Only used with ScopePipRerender + ScopePipIsolatePipeline + a shader pack.",
                         "",
-                        "Iris renders shadows once per world render, so rendering the world twice draws",
-                        "the whole shadow map twice per frame -- often one of the most expensive things",
-                        "in a shader frame. Cost scales with AREA, so 0.5 cuts that pass' shadow work to",
-                        "about a quarter. Rounded down to a power of two, minimum 256.",
-                        "Only the lens is affected; the main view keeps the pack's full shadow map.",
-                        "  1.0 = same as the main view (no saving)",
-                        "  0.5 = default, ~1/4 the shadow cost for the scope pass",
-                        "  0.25 = ~1/16, visibly blockier shadows in the lens",
-                        "Takes effect when the scope pipeline is built, so restart or change dimension.")
+                        "A smaller map reduces the number of shadow texels, but the frame-time saving",
+                        "depends on the shader pack and scene. The target is rounded down to a power",
+                        "of two, with a minimum of 256, and is not applied if it would not be smaller.",
+                        "The isolated scope pass is targeted; the main view is not intentionally changed.",
+                        "  1.0 = use the pack's resolution",
+                        "  0.5 = default, 1/4 as many texels before rounding and clamping",
+                        "  0.25 = 1/16 as many texels before rounding and clamping",
+                        "When supported, the value is read when the scope pipeline is built; existing",
+                        "pipelines do not update until that scope pipeline is rebuilt.")
                 .defineInRange("ScopePipShadowScale", 0.5d, 0.25d, 1.0d);
         SCOPE_PIP_ISOLATE_PIPELINE = builder
                 .comment("Give the scope pass its own shader pipeline, so its temporal state cannot",

@@ -81,6 +81,42 @@ class ScopePipelinePrewarmContractTest {
         assertSame(main, Iris.manager.pipeline);
     }
 
+    @Test void dimensionChangeCanReuseTheCachedScopePipelineUntilTheCacheIsRebuilt() {
+        // This fixture models the fixed Iris PipelineManager's per-ID cache. A new
+        // real dimension is not the same ID as our fixed tacz:scope_pip ID.
+        Iris.manager.interceptScope = true;
+        IrisScopePipelineCompat.prewarmIfNeeded();
+        Object firstScope = IrisScopePipelineCompat.scopePipeline();
+        assertNotNull(firstScope);
+        assertEquals(1, Iris.manager.scopeBuilds);
+        assertSame(main, Iris.manager.pipeline);
+
+        NamespacedId nether = new NamespacedId("minecraft", "the_nether");
+        Object netherPipeline = new Object();
+        Iris.dimension = nether;
+        Iris.manager.register(nether, netherPipeline);
+        Iris.manager.pipeline = netherPipeline;
+        RenderConfig.SCOPE_PIP_SHADOW_SCALE = new ModConfigSpec.DoubleValue(0.25);
+        IrisScopePipelineCompat.prewarmIfNeeded();
+        assertSame(firstScope, IrisScopePipelineCompat.scopePipeline(),
+                "changing the main dimension alone need not rebuild the scope ID");
+        assertEquals(1, Iris.manager.scopeBuilds);
+        assertSame(netherPipeline, Iris.manager.pipeline);
+        assertEquals(java.util.List.of(SCOPE, MAIN, SCOPE, nether), Iris.manager.calls);
+
+        // A fresh manager represents a separately rebuilt cache, not a claim that
+        // any particular reload or dimension transition performs that rebuild.
+        Iris.manager = new PipelineManager();
+        Iris.manager.interceptScope = true;
+        Object rebuiltNether = new Object();
+        Iris.manager.register(nether, rebuiltNether);
+        Iris.manager.pipeline = rebuiltNether;
+        IrisScopePipelineCompat.prewarmIfNeeded();
+        assertNotSame(firstScope, IrisScopePipelineCompat.scopePipeline());
+        assertEquals(1, Iris.manager.scopeBuilds);
+        assertSame(rebuiltNether, Iris.manager.pipeline);
+    }
+
     @Test void voxyFailureDoesNotLeaveTheScopePipelineCurrent() {
         VoxyCompat.system = new Object(); VoxyScopePipelineCompat.available = true; VoxyScopePipelineCompat.failEnsure = true;
         IrisScopePipelineCompat.prewarmIfNeeded();

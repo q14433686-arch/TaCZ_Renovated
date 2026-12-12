@@ -717,8 +717,32 @@ def main() -> int:
         minecart_fixture = temp_path / "minecart-extract/com/tacz/guns/entity/TargetMinecartFixture.java"
         minecart_fixture.parent.mkdir(parents=True)
         minecart_fixture.write_text(minecart_template.replace(marker, extract_method(minecart_source, "shouldSourceDestroy")), encoding="utf-8")
-        mesh_sources += [mesh_fixture, shell_fixture, preview_fixture, recoil_fixture, minecart_fixture,
-                         ISOLATED / "fixtures/javax/annotation/Nullable.java", ISOLATED / "SuiteLauncher.java"]
+        names_template = (ISOLATED / "sync-templates/ItemNameFixture.java.template").read_text(encoding="utf-8")
+        for names_marker, source in (
+                ("/* GUN NAME */", "src/main/java/com/tacz/guns/api/item/gun/AbstractGunItem.java"),
+                ("/* AMMO NAME */", "src/main/java/com/tacz/guns/item/AmmoItem.java"),
+                ("/* ATTACHMENT NAME */", "src/main/java/com/tacz/guns/item/AttachmentItem.java"),
+                ("/* TABLE NAME */", "src/main/java/com/tacz/guns/item/GunSmithTableItem.java")):
+            if names_template.count(names_marker) != 1:
+                raise TestSetupError(f"Expected exactly one item-name fixture marker: {names_marker}.")
+            names_template = names_template.replace(names_marker, extract_method(ROOT / source, "getName", "Component"))
+        names_fixture = temp_path / "names-extract/com/tacz/guns/item/ItemNameFixture.java"
+        names_fixture.parent.mkdir(parents=True)
+        names_fixture.write_text(names_template, encoding="utf-8")
+        travel_template = (ISOLATED / "sync-templates/DimensionTravelFixture.java.template").read_text(encoding="utf-8")
+        for travel_marker, source, method in (
+                ("/* MOB METHOD */", "src/main/java/com/tacz/guns/event/TravelToDimensionEvent.java", "onMobDimensionChange"),
+                ("/* PLAYER METHOD */", "src/main/java/com/tacz/guns/event/TravelToDimensionEvent.java", "onPlayerChangedDimension"),
+                ("/* MIXIN CALLBACK */", "src/main/java/com/tacz/guns/mixin/common/EntityMixin.java", "tacz$afterMobDimensionTravel")):
+            if travel_template.count(travel_marker) != 1:
+                raise TestSetupError(f"Expected exactly one dimension-travel fixture marker: {travel_marker}.")
+            travel_template = travel_template.replace(travel_marker, extract_method(ROOT / source, method))
+        travel_fixture = temp_path / "travel-extract/com/tacz/guns/event/DimensionTravelFixture.java"
+        travel_fixture.parent.mkdir(parents=True)
+        travel_fixture.write_text(travel_template, encoding="utf-8")
+        mesh_sources += [mesh_fixture, shell_fixture, preview_fixture, recoil_fixture, minecart_fixture, names_fixture,
+                         travel_fixture, ISOLATED / "fixtures/javax/annotation/Nullable.java",
+                         ISOLATED / "api-fixtures/javax/annotation/Nonnull.java", ISOLATED / "SuiteLauncher.java"]
         run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
                         "-cp", classpath, "-d", str(mesh_classes), *map(str, mesh_sources)], timeout=180,
             display=f"Java 25 compiler: {len(mesh_sources)} mesh production/extract/fixture/test sources")

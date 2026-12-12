@@ -32,6 +32,37 @@ class SisterSyncWiring(unittest.TestCase):
                 legacy.append(str(path.relative_to(ROOT)))
         self.assertEqual([], legacy)
 
+    def test_common_item_names_do_not_reference_client_indexes(self):
+        for path, lookup in (
+                ("src/main/java/com/tacz/guns/api/item/gun/AbstractGunItem.java", "getCommonGunIndex"),
+                ("src/main/java/com/tacz/guns/item/AmmoItem.java", "getCommonAmmoIndex"),
+                ("src/main/java/com/tacz/guns/item/AttachmentItem.java", "getCommonAttachmentIndex"),
+                ("src/main/java/com/tacz/guns/item/GunSmithTableItem.java", "getCommonBlockIndex")):
+            method = body(path, "public Component getName(", "\n    }")
+            self.assertIn(lookup, method, path)
+            self.assertIn("custom.tacz.error.no_name", method, path)
+            for client_ref in ("getClient", "ClientAssetsManager", "net.minecraft.client"):
+                self.assertNotIn(client_ref, method, path)
+        for locale in ("en_us", "zh_cn"):
+            lang = json.loads(read(f"src/main/resources/assets/tacz/lang/{locale}.json"))
+            self.assertTrue(lang.get("custom.tacz.error.no_name"), locale)
+
+    def test_mob_dimension_refresh_runs_after_success_on_the_returned_entity(self):
+        event = code("src/main/java/com/tacz/guns/event/TravelToDimensionEvent.java")
+        self.assertNotIn("EntityTravelToDimensionEvent", event)
+        self.assertIn("void onMobDimensionChange(Entity entity)", event)
+        self.assertIn("!(entity instanceof Player)", event)
+        self.assertIn("IGunOperator.fromLivingEntity(livingEntity).initialData()", event)
+        self.assertIn("PlayerEvent.PlayerChangedDimensionEvent", event)
+        mixin = code("src/main/java/com/tacz/guns/mixin/common/EntityMixin.java")
+        self.assertIn('method = "teleportCrossDimension(Lnet/minecraft/server/level/ServerLevel;'
+                      'Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/portal/'
+                      'TeleportTransition;)Lnet/minecraft/world/entity/Entity;"', mixin)
+        self.assertIn('at = @At("RETURN")', mixin)
+        self.assertIn("TravelToDimensionEvent.onMobDimensionChange(cir.getReturnValue())", mixin)
+        config = json.loads(read("src/main/resources/tacz.mixins.json"))
+        self.assertIn("common.EntityMixin", config["mixins"])
+
     def test_generated_molang_package_is_reserved_for_child_loader(self):
         compiler = code("src/main/java/com/tacz/guns/client/particle/bedrock/molang/runtime/MolangCompiler.java")
         generated = "com/tacz/guns/client/particle/bedrock/molang/generated"
@@ -218,6 +249,19 @@ class SisterSyncWiring(unittest.TestCase):
         compat = code("src/main/java/com/tacz/guns/compat/iris/IrisScopePipelineCompat.java")
         self.assertIn("if (buildingScopePipeline)", compat)
         self.assertIn("scopeWasAbsent && !shadowHookRanDuringBuild && reducedShadowScaleRequested()", compat)
+
+    def test_scope_shadow_help_does_not_promise_rebuild_on_dimension_change(self):
+        key = "config.tacz.client.render.scope_pip_shadow_scale.desc"
+        english = json.loads(read("src/main/resources/assets/tacz/lang/en_us.json"))[key]
+        chinese = json.loads(read("src/main/resources/assets/tacz/lang/zh_cn.json"))[key]
+        self.assertIn("rebuilt", english)
+        self.assertNotIn("dimension", english.lower())
+        self.assertIn("重建", chinese)
+        self.assertNotIn("维度", chinese)
+        config = read("src/main/java/com/tacz/guns/config/client/RenderConfig.java")
+        start = config.index("SCOPE_PIP_SHADOW_SCALE = builder")
+        end = config.index('.defineInRange("ScopePipShadowScale"', start)
+        self.assertNotIn("change dimension", config[start:end].lower())
         for language in ("en_us", "zh_cn"):
             strings = json.loads(read("src/main/resources/assets/tacz/lang/" + language + ".json"))
             self.assertIn("config.tacz.client.render.scope_pip_shadow_scale.desc", strings)
