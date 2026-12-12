@@ -4,21 +4,31 @@ import com.google.gson.JsonParser;
 import com.tacz.guns.resource.CommonAssetsManager;
 import com.tacz.guns.resource.network.DataType;
 import net.minecraft.SharedConstants;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.ReloadableServerResources;
+import net.minecraft.server.packs.PackLocationInfo;
+import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.PathPackResources;
 import net.minecraft.server.packs.repository.Pack;
-import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.server.packs.repository.PackSource;
+import net.minecraft.server.packs.resources.MultiPackResourceManager;
+import net.minecraft.tags.TagLoader;
+import net.minecraft.util.Util;
 import net.neoforged.testframework.junit.EphemeralTestServerProvider;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
+import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -70,11 +80,25 @@ class TableRecipeReloadIntegrationTest {
         }
     }
 
+    private static void reloadResources(MinecraftServer server, Path pack) throws Exception {
+        List<PackResources> packs = new ArrayList<>();
+        for (Pack selected : server.getPackRepository().getSelectedPacks()) {
+            packs.addAll(selected.open().toList());
+        }
+        var info = new PackLocationInfo("tacz-condition-test", Component.literal("TaCZ condition test"),
+                PackSource.DEFAULT, Optional.empty());
+        packs.add(new PathPackResources(info, pack));
+        try (var resources = new MultiPackResourceManager(PackType.SERVER_DATA, packs)) {
+            var tags = TagLoader.loadTagsForExistingRegistries(resources, server.registries().compositeAccess());
+            ReloadableServerResources.loadResources(resources, server.registries(), tags,
+                    server.getWorldData().enabledFeatures(), Commands.CommandSelection.INTEGRATED,
+                    server.getFunctionCompilationPermissions(), Util.backgroundExecutor(), server)
+                    .get(120, TimeUnit.SECONDS);
+        }
+    }
+
     @Test
-    void reloadUsesNativeRegistryAndCurrentStagedTagsForBothCaches(MinecraftServer server) throws Exception {
-        Path datapacks = server.getWorldPath(LevelResource.DATAPACK_DIR);
-        Files.createDirectories(datapacks);
-        Path pack = Files.createTempDirectory(datapacks, "tacz-condition-test-");
+    void reloadUsesNativeRegistryAndCurrentStagedTagsForBothCaches(MinecraftServer server, @TempDir Path pack) throws Exception {
         var format = SharedConstants.getCurrentVersion().packVersion(PackType.SERVER_DATA);
         String version = "[" + format.major() + "," + format.minor() + "]";
         write(pack, "pack.mcmeta", "{\"pack\":{\"description\":\"TaCZ JUnit conditions\",\"min_format\":"
@@ -93,16 +117,14 @@ class TableRecipeReloadIntegrationTest {
         recipe(pack, "recipe", "shadow", inline(NEVER));
         setProbeTag(pack, true);
 
-        var repository = server.getPackRepository();
-        List<String> original = CompletableFuture.supplyAsync(() -> repository.getSelectedPacks().stream()
-                .map(Pack::getId).toList(), server).get(30, TimeUnit.SECONDS);
-        String packId = "file/" + pack.getFileName();
+        // The shared ephemeral server has no overworld, so its high-level
+        // MinecraftServer.reloadResources() cannot run NeoForge's player sync. Exercise
+        // the same registry/listener loading stage directly, then restore the singleton.
+        var singleton = CommonAssetsManager.class.getDeclaredField("INSTANCE");
+        singleton.setAccessible(true);
+        Object original = singleton.get(null);
         try {
-            CompletableFuture.runAsync(repository::reload, server).get(30, TimeUnit.SECONDS);
-            assertTrue(repository.isAvailable(packId), "test datapack was discovered");
-            List<String> enabled = new ArrayList<>(original);
-            enabled.add(packId);
-            server.reloadResources(enabled).get(120, TimeUnit.SECONDS);
+            reloadResources(server, pack);
             var first = CommonAssetsManager.getInstance();
             assertNotNull(first);
             for (String name : List.of("current_on", "current_wrapped", "legacy_on", "legacy_wrapped", "legacy_tag_nonempty")) {
@@ -113,7 +135,7 @@ class TableRecipeReloadIntegrationTest {
             }
 
             setProbeTag(pack, false);
-            server.reloadResources(enabled).get(120, TimeUnit.SECONDS);
+            reloadResources(server, pack);
             var second = CommonAssetsManager.getInstance();
             assertNotNull(second);
             assertCached(second, "current_tag_empty", true);
@@ -121,13 +143,7 @@ class TableRecipeReloadIntegrationTest {
             assertCached(second, "legacy_tag_nonempty", false);
             assertCached(second, "shadow", false);
         } finally {
-            // The ephemeral server is shared with other JUnit classes: restore its
-            // original pack selection even if an assertion or reload fails.
-            server.reloadResources(original).get(120, TimeUnit.SECONDS);
-            try (var paths = Files.walk(pack)) {
-                for (Path path : paths.sorted(java.util.Comparator.reverseOrder()).toList()) Files.deleteIfExists(path);
-            }
-            CompletableFuture.runAsync(repository::reload, server).get(30, TimeUnit.SECONDS);
+            singleton.set(null, original);
         }
     }
 }
