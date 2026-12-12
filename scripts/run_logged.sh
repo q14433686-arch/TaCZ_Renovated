@@ -14,13 +14,22 @@ if "$@" 2>&1 | tee -a "$LOG"; then
 else
   status=$?
 fi
-# The Actions log/artifact CDN is not reachable in every environment. Surface a
-# bounded tail as one annotation too; keep the original command's failure status.
+# The Actions log/artifact CDN is not reachable in every environment. GitHub
+# also truncates individual annotations, so put useful diagnostic lines before
+# a small tail instead of losing a compiler error behind a long stack trace.
 if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
-  details=$(tail -c 12000 -- "$LOG")
+  if [ "$(wc -c < "$LOG")" -le 2600 ]; then
+    details=$(cat -- "$LOG")
+  else
+    highlights=$(grep -E -m 8 -A 3 '(^FAILURE:|^\* What went wrong:|(^|[[:space:]])error:|^> Task .* FAILED|(^|[[:space:]])Caused by:|(^|[[:space:]])(Could not|Execution failed))' "$LOG" | head -c 1800 || true)
+    details="${highlights:+$highlights$'\n'}[log tail]$(tail -c 600 -- "$LOG")"
+  fi
   details=${details//'%'/'%25'}
   details=${details//$'\r'/'%0D'}
   details=${details//$'\n'/'%0A'}
+  # Leave room for the title and avoid emitting a partial percent escape.
+  details=${details:0:3300}
+  if [[ "$details" =~ %([[:xdigit:]])?$ ]]; then details=${details%"${BASH_REMATCH[0]}"}; fi
   printf '::error title=Command failed (exit %s) - log tail::%s\n' "$status" "$details" >&2
 fi
 exit "$status"

@@ -54,6 +54,24 @@ class LoggedCommandTests(unittest.TestCase):
             self.assertIn("first 20%25%0A::warning::not-a-command", result.stderr)
             self.assertEqual(1, len(result.stderr.splitlines()))
 
+    def test_github_failure_keeps_the_diagnostic_from_before_a_long_stacktrace(self):
+        with tempfile.TemporaryDirectory() as directory:
+            log = Path(directory) / "test.log"
+            env = {**os.environ, "GITHUB_ACTIONS": "true"}
+            command = (
+                "import sys; print('src/Example.java:42: error: useful compiler diagnostic'); "
+                "print('  symbol: missingMethod'); print('stacktrace line\\n' * 2000); sys.exit(7)"
+            )
+            result = subprocess.run(
+                ["bash", str(RUNNER), str(log), "python3", "-c", command],
+                env=env, text=True, capture_output=True,
+            )
+            self.assertEqual(7, result.returncode)
+            self.assertIn("error: useful compiler diagnostic", result.stderr)
+            self.assertIn("symbol: missingMethod", result.stderr)
+            self.assertLess(len(result.stderr), 4000)
+            self.assertEqual(1, len(result.stderr.splitlines()))
+
     def test_github_success_does_not_emit_an_error_annotation(self):
         with tempfile.TemporaryDirectory() as directory:
             env = {**os.environ, "GITHUB_ACTIONS": "true"}
