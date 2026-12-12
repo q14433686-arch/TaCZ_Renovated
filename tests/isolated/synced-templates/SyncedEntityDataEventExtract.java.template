@@ -4,12 +4,20 @@ import com.tacz.guns.entity.sync.core.DataEntry;
 import com.tacz.guns.entity.sync.core.DataHolder;
 import com.tacz.guns.entity.sync.core.SyncedDataKey;
 import com.tacz.guns.entity.sync.core.SyncedEntityData;
+import com.tacz.guns.network.message.ServerMessageUpdateEntityData;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
-/** The method body is extracted verbatim from the production event for the isolated tests. */
+/** Clone and tick bodies are extracted verbatim from production for the isolated tests. */
 public final class SyncedEntityDataEventExtract {
     /* PRODUCTION_METHOD */
+    /* PRODUCTION_TICK_METHOD */
 }

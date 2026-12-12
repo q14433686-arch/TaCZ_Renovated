@@ -58,6 +58,9 @@ public class SyncedEntityData {
             this.registeredClassKeys.add(classKey);
             this.idToClassKey.put(classKey.id(), classKey);
             this.classNameToClassKey.put(classKey.entityClass().getName(), classKey);
+            // An early lookup may have cached false before this class was registered.
+            this.clientClassNameCapabilityCache.clear();
+            this.serverClassNameCapabilityCache.clear();
         }
     }
 
@@ -189,8 +192,8 @@ public class SyncedEntityData {
                 .computeIfAbsent(entityClass.getName(), c ->
                 {
                     Class<?> targetClass = entityClass;
-                    while (!targetClass.isAssignableFrom(Entity.class)) // Should be good enough
-                    {
+                    // Include Entity itself: third parties may register a key for every entity.
+                    while (targetClass != null && Entity.class.isAssignableFrom(targetClass)) {
                         if (this.classNameToClassKey.containsKey(targetClass.getName())) {
                             return true;
                         }

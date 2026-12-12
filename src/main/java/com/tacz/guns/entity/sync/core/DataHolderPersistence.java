@@ -49,11 +49,19 @@ public final class DataHolderPersistence implements IAttachmentSerializer<DataHo
         ListTag entries = new ListTag();
         holder.dataMap.forEach((key, entry) -> {
             if (key.save()) {
-                CompoundTag item = new CompoundTag();
-                item.putString("ClassKey", key.classKey().id().toString());
-                item.putString("DataKey", key.id().toString());
-                item.put("Value", entry.writeValue());
-                entries.add(item);
+                try {
+                    Tag value = java.util.Objects.requireNonNull(entry.writeValue(), "serializer returned null");
+                    CompoundTag item = new CompoundTag();
+                    item.putString("ClassKey", key.classKey().id().toString());
+                    item.putString("DataKey", key.id().toString());
+                    item.put("Value", value);
+                    entries.add(item);
+                } catch (RuntimeException ex) {
+                    // One broken extension serializer must not make NeoForge discard the
+                    // entire attachment. This particular key will not survive this save.
+                    GunMod.LOGGER.warn("Could not save synced entity data key {} / {}; skipping it",
+                            key.classKey().id(), key.id(), ex);
+                }
             }
         });
         CompoundTag tag = new CompoundTag();

@@ -91,6 +91,32 @@ class DataHolderPersistenceTest {
         assertEquals(37, copy.getValue());
     }
 
+    @Test void replacingEntriesRebuildsTheHolderDirtyFlag() {
+        var saved = key("tacz_persistence_test:pending", true);
+        DataEntry<LivingEntity, Integer> entry = new DataEntry<>(saved);
+        entry.setValue(12, true);
+        DataHolder holder = new DataHolder();
+        holder.replaceEntries(new java.util.HashMap<>(java.util.Map.of(saved, entry)));
+        assertTrue(holder.isDirty());
+        assertEquals(1, holder.gatherDirty().size());
+        holder.clean();
+        assertFalse(holder.isDirty());
+        assertFalse(entry.isDirty());
+    }
+
+    @Test void entityBaseClassKeyInvalidatesAnEarlyNegativeLookup(MinecraftServer server) throws ReflectiveOperationException {
+        assertNotNull(server.registryAccess());
+        var constructor = SyncedEntityData.class.getDeclaredConstructor();
+        constructor.setAccessible(true);
+        var registry = constructor.newInstance();
+        assertFalse(registry.hasSyncedDataKey(ArmorStand.class));
+        var register = SyncedEntityData.class.getDeclaredMethod("registerClassKey", SyncedClassKey.class);
+        register.setAccessible(true);
+        register.invoke(registry, new SyncedClassKey<>(Entity.class, net.minecraft.resources.Identifier.parse("tacz_persistence_test:entity")));
+        assertTrue(registry.hasSyncedDataKey(Entity.class));
+        assertTrue(registry.hasSyncedDataKey(ArmorStand.class));
+    }
+
     @Test void legacyImportInjectionTargetsExistInRealEntity(MinecraftServer server) throws NoSuchMethodException {
         assertNotNull(server.registryAccess());
         assertNotNull(Entity.class.getDeclaredMethod("load", ValueInput.class));

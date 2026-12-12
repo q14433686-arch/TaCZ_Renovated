@@ -34,6 +34,13 @@ public class DataHolder {
         return (T) this.dataMap.computeIfAbsent(key, DataEntry::new).getValue();
     }
 
+    /** Replace copied entries and retain any pending network updates they contain. */
+    public void replaceEntries(Map<SyncedDataKey<?, ?>, DataEntry<?, ?>> entries) {
+        this.dataMap = entries;
+        this.dirty = entries.values().stream().anyMatch(entry ->
+                entry.isDirty() && entry.getKey().syncMode() != SyncedDataKey.SyncMode.NONE);
+    }
+
     public boolean isDirty() {
         return this.dirty;
     }

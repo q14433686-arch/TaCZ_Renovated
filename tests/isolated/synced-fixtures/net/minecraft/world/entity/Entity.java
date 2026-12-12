@@ -12,6 +12,7 @@ public class Entity implements IAttachmentHolder {
     public int id = 1;
     public Level level = new Level(false);
     public Level level() { return level; }
+    public int getId() { return id; }
     @SuppressWarnings("unchecked") public <T> T getData(Supplier<AttachmentType<T>> type) {
         AttachmentType<T> key = type.get();
         return (T) attachments.computeIfAbsent(key, unused -> key.factory().get());

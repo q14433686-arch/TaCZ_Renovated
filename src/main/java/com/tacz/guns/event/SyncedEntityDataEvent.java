@@ -72,7 +72,18 @@ public final class SyncedEntityDataEvent {
                 dataMap.put(key, entry.copy());
             }
         });
-        newHolder.dataMap = dataMap;
+        newHolder.replaceEntries(dataMap);
+        if (!player.level().isClientSide()) {
+            // Entity.equals uses the mutable network ID, which can be reused during respawn.
+            // Remove only these exact objects and move surviving dirty entries to the clone.
+            SyncedEntityData instance = SyncedEntityData.instance();
+            List<Entity> pending = instance.getDirtyEntities();
+            pending.removeIf(entity -> entity == original || entity == player);
+            if (newHolder.isDirty()) {
+                pending.add(player);
+            }
+            instance.setDirty(!pending.isEmpty());
+        }
     }
 
     @SubscribeEvent

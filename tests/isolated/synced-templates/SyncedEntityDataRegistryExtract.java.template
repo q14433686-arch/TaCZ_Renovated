@@ -1,0 +1,21 @@
+package com.tacz.guns.entity.sync.core;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
+import net.neoforged.api.distmarker.Dist;
+
+/** Class-registration and hierarchy-check bodies are extracted from production. */
+public final class SyncedEntityDataRegistryExtract {
+    private final Set<SyncedClassKey<?>> registeredClassKeys = new HashSet<>();
+    private final Map<Identifier, SyncedClassKey<?>> idToClassKey = new HashMap<>();
+    private final Map<String, SyncedClassKey<?>> classNameToClassKey = new HashMap<>();
+    private final Map<String, Boolean> clientClassNameCapabilityCache = new ConcurrentHashMap<>();
+    private final Map<String, Boolean> serverClassNameCapabilityCache = new ConcurrentHashMap<>();
+    public void register(SyncedClassKey<?> key) { registerClassKey(key); }
+    private Map<String, Boolean> getClassNameCapabilityCache(boolean client) {
+        return client ? clientClassNameCapabilityCache : serverClassNameCapabilityCache;
+    }
+    /* PRODUCTION_REGISTRATION_METHOD */
+    /* PRODUCTION_HIERARCHY_METHOD */
+}

@@ -551,19 +551,33 @@ def main() -> int:
         synced_classes.mkdir()
         synced_template = (ISOLATED / "synced-templates/SyncedEntityDataEventExtract.java.template").read_text(encoding="utf-8")
         synced_marker = "/* PRODUCTION_METHOD */"
-        if synced_template.count(synced_marker) != 1:
-            raise TestSetupError("Expected exactly one synced-data clone fixture marker.")
-        clone_method = extract_method(ROOT / "src/main/java/com/tacz/guns/event/SyncedEntityDataEvent.java", "onPlayerClone")
+        tick_marker = "/* PRODUCTION_TICK_METHOD */"
+        if synced_template.count(synced_marker) != 1 or synced_template.count(tick_marker) != 1:
+            raise TestSetupError("Expected exactly one synced-data clone and tick fixture marker each.")
+        event_source = ROOT / "src/main/java/com/tacz/guns/event/SyncedEntityDataEvent.java"
+        clone_method = extract_method(event_source, "onPlayerClone")
+        tick_method = extract_method(event_source, "onServerTick")
         clone_extract = temp_path / "synced-extract/com/tacz/guns/event/SyncedEntityDataEventExtract.java"
         clone_extract.parent.mkdir(parents=True)
-        clone_extract.write_text(synced_template.replace(synced_marker, clone_method), encoding="utf-8")
+        clone_extract.write_text(synced_template.replace(synced_marker, clone_method).replace(tick_marker, tick_method), encoding="utf-8")
+        registry_template = (ISOLATED / "synced-templates/SyncedEntityDataRegistryExtract.java.template").read_text(encoding="utf-8")
+        register_marker = "/* PRODUCTION_REGISTRATION_METHOD */"
+        hierarchy_marker = "/* PRODUCTION_HIERARCHY_METHOD */"
+        if registry_template.count(register_marker) != 1 or registry_template.count(hierarchy_marker) != 1:
+            raise TestSetupError("Expected exactly one synced-data registration and hierarchy fixture marker each.")
+        registry_source = ROOT / "src/main/java/com/tacz/guns/entity/sync/core/SyncedEntityData.java"
+        register_method = extract_method(registry_source, "registerClassKey", "<E extends Entity> void")
+        hierarchy_method = extract_method(registry_source, "hasSyncedDataKey")
+        registry_extract = temp_path / "synced-extract/com/tacz/guns/entity/sync/core/SyncedEntityDataRegistryExtract.java"
+        registry_extract.parent.mkdir(parents=True)
+        registry_extract.write_text(registry_template.replace(register_marker, register_method).replace(hierarchy_marker, hierarchy_method), encoding="utf-8")
         synced_sources = [ROOT / f"src/main/java/com/tacz/guns/entity/sync/core/{name}.java" for name in (
             "DataEntry", "DataHolder", "DataHolderCapabilityProvider", "DataHolderPersistence",
             "IDataSerializer", "SyncedClassKey", "SyncedDataKey",
         )]
         synced_sources += sorted((ISOLATED / "synced-fixtures").rglob("*.java"))
         synced_sources += sorted((ISOLATED / "synced-tests").rglob("*.java"))
-        synced_sources += [ISOLATED / "fixtures/javax/annotation/Nullable.java", clone_extract, ISOLATED / "SuiteLauncher.java"]
+        synced_sources += [ISOLATED / "fixtures/javax/annotation/Nullable.java", clone_extract, registry_extract, ISOLATED / "SuiteLauncher.java"]
         run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
                         "-cp", classpath, "-d", str(synced_classes), *map(str, synced_sources)], timeout=180,
             display=f"Java 25 compiler: synced-data persistence, clone body and fixtures ({len(synced_sources)} sources)")

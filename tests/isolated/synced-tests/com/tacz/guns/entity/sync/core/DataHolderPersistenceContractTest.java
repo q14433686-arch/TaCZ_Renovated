@@ -49,6 +49,8 @@ class DataHolderPersistenceContractTest {
 
     @BeforeEach void setUp() {
         SyncedEntityData.instance().clear();
+        net.neoforged.neoforge.network.PacketDistributor.sent.clear();
+        net.neoforged.fml.loading.FMLEnvironment.dist = net.neoforged.api.distmarker.Dist.DEDICATED_SERVER;
         GunMod.LOGGER.warnings.clear();
         saved = SyncedDataKey.builder(SyncedClassKey.LIVING_ENTITY, INTS).id("test:saved")
                 .defaultValueSupplier(() -> 0).saveToFile().build();
@@ -285,6 +287,165 @@ class DataHolderPersistenceContractTest {
         assertTrue(holder(replacement).isDirty());
         assertEquals(1, holder(replacement).gatherDirty().size());
         assertEquals(50, holder(replacement).get(saved));
+    }
+
+    @Test void playerCloneTransfersQueuedUpdatesToTheReplacementByIdentity() {
+        var original = new Player(); var replacement = new Player(); var other = new Player();
+        // All fixture players deliberately compare equal by their reused entity ID.
+        assertEquals(original, replacement);
+        assertEquals(original, other);
+        var registry = SyncedEntityData.instance();
+        registry.set(original, saved, 12);
+        registry.set(original, saved, 13); // duplicate old entries in the pending queue
+        registry.set(other, saved, 37);
+        SyncedEntityDataEventExtract.onPlayerClone(new PlayerEvent.Clone(replacement, original, false));
+        assertTrue(holder(replacement).isDirty(), "copied dirty entries must make the holder dirty");
+        assertTrue(registry.isDirty());
+        assertEquals(2, registry.getDirtyEntities().size());
+        assertTrue(registry.getDirtyEntities().stream().anyMatch(entity -> entity == replacement));
+        assertTrue(registry.getDirtyEntities().stream().anyMatch(entity -> entity == other));
+        assertTrue(registry.getDirtyEntities().stream().noneMatch(entity -> entity == original));
+        assertEquals(13, holder(replacement).get(saved));
+        assertEquals(1, holder(replacement).gatherDirty().size());
+    }
+
+    @Test void deathCloneDiscardsQueuedResetKeysButKeepsOtherEntitiesPending() {
+        var original = new Player(); var replacement = new Player(); var other = new Player();
+        var registry = SyncedEntityData.instance();
+        registry.set(original, resetOnDeath, 34);
+        registry.set(other, saved, 37);
+        SyncedEntityDataEventExtract.onPlayerClone(new PlayerEvent.Clone(replacement, original, true));
+        assertFalse(holder(replacement).isDirty());
+        assertFalse(holder(replacement).dataMap.containsKey(resetOnDeath));
+        assertTrue(registry.isDirty());
+        assertEquals(1, registry.getDirtyEntities().size());
+        assertSame(other, registry.getDirtyEntities().getFirst(), "ID equality must not remove another object");
+    }
+
+    @Test void deathCloneClearsTheGlobalFlagWhenNothingSurvives() {
+        var original = new Player(); var replacement = new Player();
+        var registry = SyncedEntityData.instance();
+        registry.set(original, resetOnDeath, 34);
+        SyncedEntityDataEventExtract.onPlayerClone(new PlayerEvent.Clone(replacement, original, true));
+        assertTrue(registry.getDirtyEntities().isEmpty());
+        assertFalse(registry.isDirty());
+    }
+
+    @Test void clientCloneDoesNotRewriteTheServerDirtyQueue() {
+        var serverPlayer = new Player();
+        var original = new Player(); original.level = new net.minecraft.world.level.Level(true);
+        var replacement = new Player(); replacement.level = new net.minecraft.world.level.Level(true);
+        var registry = SyncedEntityData.instance();
+        registry.set(serverPlayer, saved, 37);
+        holder(original).set(original, saved, 12);
+        SyncedEntityDataEventExtract.onPlayerClone(new PlayerEvent.Clone(replacement, original, false));
+        assertTrue(registry.isDirty());
+        assertEquals(1, registry.getDirtyEntities().size());
+        assertSame(serverPlayer, registry.getDirtyEntities().getFirst());
+        assertEquals(12, holder(replacement).get(saved));
+    }
+
+    @Test void serverTickSendsPendingUpdatesForTheReplacementNotTheRemovedPlayer() {
+        var original = new net.minecraft.server.level.ServerPlayer();
+        var replacement = new net.minecraft.server.level.ServerPlayer();
+        var registry = SyncedEntityData.instance();
+        registry.set(original, saved, 12);
+        SyncedEntityDataEventExtract.onPlayerClone(new PlayerEvent.Clone(replacement, original, false));
+        SyncedEntityDataEventExtract.onServerTick(new net.neoforged.neoforge.event.tick.ServerTickEvent.Post());
+        var packets = net.neoforged.neoforge.network.PacketDistributor.sent;
+        assertEquals(2, packets.size()); // self and tracking
+        assertTrue(packets.stream().allMatch(packet -> packet.target() == replacement));
+        assertTrue(packets.stream().allMatch(packet -> packet.payload().entries().size() == 1));
+        assertTrue(packets.stream().allMatch(packet -> packet.payload().entries().getFirst().getValue().equals(12)));
+        assertFalse(holder(replacement).isDirty());
+        assertTrue(registry.getDirtyEntities().isEmpty());
+        assertFalse(registry.isDirty());
+    }
+
+    @Test void serverTickAfterDeathNeverSendsResetOnDeathEntriesFromTheOldPlayer() {
+        var original = new net.minecraft.server.level.ServerPlayer();
+        var replacement = new net.minecraft.server.level.ServerPlayer();
+        var registry = SyncedEntityData.instance();
+        registry.set(original, saved, 12);
+        registry.set(original, resetOnDeath, 34);
+        SyncedEntityDataEventExtract.onPlayerClone(new PlayerEvent.Clone(replacement, original, true));
+        SyncedEntityDataEventExtract.onServerTick(new net.neoforged.neoforge.event.tick.ServerTickEvent.Post());
+        var packets = net.neoforged.neoforge.network.PacketDistributor.sent;
+        assertEquals(2, packets.size());
+        assertTrue(packets.stream().allMatch(packet -> packet.target() == replacement));
+        assertTrue(packets.stream().allMatch(packet -> packet.payload().entries().size() == 1));
+        assertTrue(packets.stream().allMatch(packet -> packet.payload().entries().getFirst().getKey().equals(saved)));
+        assertTrue(registry.getDirtyEntities().isEmpty());
+    }
+
+    @Test void entityBaseClassKeysApplyToEntityAndAllItsSubclasses() {
+        var registry = new SyncedEntityDataRegistryExtract();
+        registry.register(new SyncedClassKey<>(Entity.class, Identifier.parse("test:entity")));
+        assertTrue(registry.hasSyncedDataKey(Entity.class));
+        assertTrue(registry.hasSyncedDataKey(LivingEntity.class));
+        assertTrue(registry.hasSyncedDataKey(Player.class));
+        assertTrue(registry.hasSyncedDataKey(OtherEntity.class));
+    }
+
+    @Test void hierarchyLookupRejectsUnrelatedEntityTypes() {
+        var registry = new SyncedEntityDataRegistryExtract();
+        registry.register(SyncedClassKey.LIVING_ENTITY);
+        assertTrue(registry.hasSyncedDataKey(Player.class));
+        assertFalse(registry.hasSyncedDataKey(OtherEntity.class));
+        assertFalse(registry.hasSyncedDataKey(Entity.class));
+    }
+
+    @Test void registeringAClassKeyInvalidatesNegativeCachesOnBothSides() {
+        var registry = new SyncedEntityDataRegistryExtract();
+        net.neoforged.fml.loading.FMLEnvironment.dist = net.neoforged.api.distmarker.Dist.CLIENT;
+        assertFalse(registry.hasSyncedDataKey(Player.class));
+        net.neoforged.fml.loading.FMLEnvironment.dist = net.neoforged.api.distmarker.Dist.DEDICATED_SERVER;
+        assertFalse(registry.hasSyncedDataKey(Player.class));
+        registry.register(SyncedClassKey.LIVING_ENTITY);
+        assertTrue(registry.hasSyncedDataKey(Player.class));
+        net.neoforged.fml.loading.FMLEnvironment.dist = net.neoforged.api.distmarker.Dist.CLIENT;
+        assertTrue(registry.hasSyncedDataKey(Player.class));
+    }
+
+    @Test void aBrokenSerializerCannotDiscardOtherSavedKeys() {
+        IDataSerializer<Integer> broken = new IDataSerializer<>() {
+            @Override public void write(FriendlyByteBuf buf, Integer value) { buf.writeVarInt(value); }
+            @Override public Integer read(FriendlyByteBuf buf) { return buf.readVarInt(); }
+            @Override public Tag write(Integer value) { throw new IllegalStateException("bad serializer"); }
+            @Override public Integer read(Tag tag) { return 0; }
+        };
+        var badKey = SyncedDataKey.builder(SyncedClassKey.LIVING_ENTITY, broken).id("test:broken")
+                .defaultValueSupplier(() -> 0).saveToFile().build();
+        SyncedEntityData.instance().register(badKey);
+        var entity = new LivingEntity();
+        holder(entity).set(entity, saved, 12);
+        holder(entity).set(entity, badKey, 9);
+        Storage output = new Storage();
+        assertTrue(DataHolderPersistence.INSTANCE.write(holder(entity), output));
+        DataHolder restored = DataHolderPersistence.INSTANCE.read(new LivingEntity(), output);
+        assertEquals(12, restored.get(saved));
+        assertFalse(restored.dataMap.containsKey(badKey));
+        assertEquals(1, GunMod.LOGGER.warnings.size());
+    }
+
+    @Test void nullSerializedTagDoesNotPoisonAnOtherwiseValidAttachment() {
+        IDataSerializer<Integer> broken = new IDataSerializer<>() {
+            @Override public void write(FriendlyByteBuf buf, Integer value) { buf.writeVarInt(value); }
+            @Override public Integer read(FriendlyByteBuf buf) { return buf.readVarInt(); }
+            @Override public Tag write(Integer value) { return null; }
+            @Override public Integer read(Tag tag) { return 0; }
+        };
+        var badKey = SyncedDataKey.builder(SyncedClassKey.LIVING_ENTITY, broken).id("test:null")
+                .defaultValueSupplier(() -> 0).saveToFile().build();
+        SyncedEntityData.instance().register(badKey);
+        var entity = new LivingEntity();
+        holder(entity).set(entity, saved, 12);
+        holder(entity).set(entity, badKey, 9);
+        Storage output = new Storage();
+        assertTrue(DataHolderPersistence.INSTANCE.write(holder(entity), output));
+        CompoundTag stored = (CompoundTag) output.values.get("data");
+        assertEquals(1, stored.getListOrEmpty("DataHolder").size());
+        assertEquals(1, GunMod.LOGGER.warnings.size());
     }
 
     @Test void playerDeathRetainsPersistentKeysButResetsOptedOutKeys() {
