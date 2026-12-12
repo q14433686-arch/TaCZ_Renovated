@@ -171,6 +171,18 @@ class SyncedHandshakeContractTest {
         }
     }
 
+    @Test void duplicateKeyMappingDisconnectsWithoutAcknowledgement() throws Exception {
+        var context = new Context();
+        var duplicate = Map.of(KEY.classKey().id(), List.of(Pair.of(KEY.id(), WIRE_ID), Pair.of(KEY.id(), WIRE_ID + 1)));
+        try (var invocation = new Invocation(context, duplicate)) {
+            invocation.assertReturned();
+            context.runQueued();
+            assertNotNull(context.connection.disconnectReason);
+            assertEquals(0, context.replies);
+            assertNull(context.guardedTaskFailure);
+        }
+    }
+
     @Test void aMappingExceptionCannotStrandTheNetworkThread() throws Exception {
         var context = new Context();
         Map<Identifier, List<Pair<Identifier, Integer>>> broken = new AbstractMap<>() {
@@ -196,5 +208,36 @@ class SyncedHandshakeContractTest {
             assertEquals(0, context.replies);
             assertNull(context.guardedTaskFailure);
         }
+    }
+
+    @Test void decoderRejectsNegativeMappingCount() {
+        var buffer = new FriendlyByteBuf();
+        buffer.writeInt(-1);
+        assertThrows(IllegalArgumentException.class,
+                () -> ServerMessageSyncedEntityDataMappingExtract.decode(buffer));
+    }
+
+    @Test void decoderRejectsADeclaredCountImpossibleForRemainingBytes() {
+        var buffer = new FriendlyByteBuf();
+        buffer.writeInt(Integer.MAX_VALUE);
+        assertThrows(IllegalArgumentException.class,
+                () -> ServerMessageSyncedEntityDataMappingExtract.decode(buffer));
+    }
+
+    @Test void decoderAcceptsPlausibleMappings() {
+        var buffer = new FriendlyByteBuf();
+        var classId = Identifier.parse("handshake_test:living");
+        var first = Identifier.parse("handshake_test:first");
+        var second = Identifier.parse("handshake_test:second");
+        buffer.writeInt(2);
+        buffer.writeIdentifier(classId);
+        buffer.writeIdentifier(first);
+        buffer.writeVarInt(7);
+        buffer.writeIdentifier(classId);
+        buffer.writeIdentifier(second);
+        buffer.writeVarInt(128);
+        assertEquals(Map.of(classId, List.of(Pair.of(first, 7), Pair.of(second, 128))),
+                ServerMessageSyncedEntityDataMappingExtract.decode(buffer).getKeyMap());
+        assertEquals(0, buffer.readableBytes());
     }
 }

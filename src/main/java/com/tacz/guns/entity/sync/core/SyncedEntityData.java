@@ -37,7 +37,9 @@ public class SyncedEntityData {
     // or SyncedClassKey.equals(), which deliberately compares only entity class names.
     private final Map<Identifier, Map<Identifier, SyncedDataKey<?, ?>>> classToKeys = new HashMap<>();
     private final Reference2IntMap<SyncedDataKey<?, ?>> internalIds = new Reference2IntOpenHashMap<>();
-    private final Int2ReferenceMap<SyncedDataKey<?, ?>> syncedIdToKey = new Int2ReferenceOpenHashMap<>();
+    // Decoding may read on a network thread while the main thread installs a handshake.
+    // Published maps are never mutated; replace the whole snapshot after validation.
+    private volatile Int2ReferenceMap<SyncedDataKey<?, ?>> syncedIdToKey = new Int2ReferenceOpenHashMap<>();
 
     private final AtomicInteger nextIdTracker = new AtomicInteger();
     private final List<Entity> dirtyEntities = new ArrayList<>();
@@ -90,7 +92,9 @@ public class SyncedEntityData {
         this.classToKeys.computeIfAbsent(classKey.id(), c -> new HashMap<>()).put(keyId, dataKey);
         int nextId = this.nextIdTracker.getAndIncrement();
         this.internalIds.put(dataKey, nextId);
-        this.syncedIdToKey.put(nextId, dataKey);
+        Int2ReferenceMap<SyncedDataKey<?, ?>> mappings = new Int2ReferenceOpenHashMap<>(this.syncedIdToKey);
+        mappings.put(nextId, dataKey);
+        this.syncedIdToKey = mappings;
         GunMod.LOGGER.info(SYNCED_ENTITY_DATA_MARKER, "Registered synced data key {} for {}", dataKey.id(), classKey.id());
     }
 
@@ -217,33 +221,37 @@ public class SyncedEntityData {
         return client ? this.clientClassNameCapabilityCache : this.serverClassNameCapabilityCache;
     }
 
-    public boolean updateMappings(Map<Identifier, List<Pair<Identifier, Integer>>> keyMap) {
-        this.syncedIdToKey.clear();
-
+    public synchronized boolean updateMappings(Map<Identifier, List<Pair<Identifier, Integer>>> keyMap) {
+        Int2ReferenceMap<SyncedDataKey<?, ?>> mappings = new Int2ReferenceOpenHashMap<>();
+        Set<SyncedDataKey<?, ?>> seenKeys = Collections.newSetFromMap(new IdentityHashMap<>());
         List<Pair<Identifier, Identifier>> missingKeys = new ArrayList<>();
-        keyMap.forEach((classId, list) -> {
+        for (var entry : keyMap.entrySet()) {
+            Identifier classId = entry.getKey();
             Map<Identifier, SyncedDataKey<?, ?>> keys = this.classToKeys.get(classId);
-            if (keys == null) {
-                list.forEach(pair -> missingKeys.add(Pair.of(classId, pair.getLeft())));
-                return;
-            }
-
-            list.forEach(pair -> {
-                SyncedDataKey<?, ?> syncedDataKey = keys.get(pair.getLeft());
+            for (var pair : entry.getValue()) {
+                SyncedDataKey<?, ?> syncedDataKey = keys == null ? null : keys.get(pair.getLeft());
                 if (syncedDataKey == null) {
                     missingKeys.add(Pair.of(classId, pair.getLeft()));
-                    return;
+                    continue;
                 }
-                this.syncedIdToKey.put((int) pair.getRight(), syncedDataKey);
-            });
-        });
+                Integer id = pair.getRight();
+                if (id == null || id < 0 || mappings.containsKey(id.intValue()) || !seenKeys.add(syncedDataKey)) {
+                    GunMod.LOGGER.warn("Received invalid or duplicate synced key mapping: {} / {} -> {}",
+                            classId, pair.getLeft(), id);
+                    return false;
+                }
+                mappings.put(id.intValue(), syncedDataKey);
+            }
+        }
 
         if (!missingKeys.isEmpty()) {
             String keys = missingKeys.stream().map(Object::toString).collect(Collectors.joining(",", "[", "]"));
             GunMod.LOGGER.info(SYNCED_ENTITY_DATA_MARKER, "Received unknown synced keys: {}", keys);
+            return false;
         }
 
-        return missingKeys.isEmpty();
+        this.syncedIdToKey = mappings;
+        return true;
     }
 
     public boolean isDirty() {

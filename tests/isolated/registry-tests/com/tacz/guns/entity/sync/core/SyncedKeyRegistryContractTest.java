@@ -9,8 +9,12 @@ import net.minecraft.world.entity.LivingEntity;
 import org.apache.commons.lang3.tuple.Pair;
 import org.junit.jupiter.api.Test;
 
+import java.util.AbstractList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -97,6 +101,128 @@ class SyncedKeyRegistryContractTest {
         assertSame(a, registry.getKey(5));
         assertSame(b, registry.getKey(8));
         assertSame(c, registry.getKey(9));
+    }
+
+    private record MappingFixture(SyncedEntityData registry, SyncedDataKey<LivingEntity, Integer> a,
+                                  SyncedDataKey<LivingEntity, Integer> b) { }
+
+    private static MappingFixture mappedRegistry() throws Exception {
+        var registry = freshRegistry();
+        var a = key(living("test:mapping"), "test:a");
+        var b = key(living("test:mapping"), "test:b");
+        registry.registerDataKey(a);
+        registry.registerDataKey(b);
+        assertTrue(registry.updateMappings(Map.of(a.classKey().id(),
+                List.of(Pair.of(a.id(), 5), Pair.of(b.id(), 6)))));
+        return new MappingFixture(registry, a, b);
+    }
+
+    private static void assertRejectedWithoutReplacingMappings(MappingFixture fixture,
+            List<Pair<Identifier, Integer>> mappings) {
+        assertFalse(fixture.registry().updateMappings(Map.of(fixture.a().classKey().id(), mappings)));
+        assertSame(fixture.a(), fixture.registry().getKey(5));
+        assertSame(fixture.b(), fixture.registry().getKey(6));
+        assertNull(fixture.registry().getKey(7));
+        assertNull(fixture.registry().getKey(8));
+    }
+
+    @Test void unknownKeyCannotPartiallyReplaceAnExistingMapping() throws Exception {
+        var fixture = mappedRegistry();
+        assertRejectedWithoutReplacingMappings(fixture, List.of(
+                Pair.of(fixture.a().id(), 7), Pair.of(Identifier.parse("test:missing"), 8)));
+    }
+
+    @Test void iterationFailureCannotPartiallyReplaceAnExistingMapping() throws Exception {
+        var fixture = mappedRegistry();
+        var broken = new AbstractList<Pair<Identifier, Integer>>() {
+            @Override public int size() { return 2; }
+            @Override public Pair<Identifier, Integer> get(int index) {
+                if (index == 0) return Pair.of(fixture.a().id(), 7);
+                throw new IllegalStateException("synthetic iteration failure");
+            }
+        };
+        assertThrows(IllegalStateException.class,
+                () -> fixture.registry().updateMappings(Map.of(fixture.a().classKey().id(), broken)));
+        assertSame(fixture.a(), fixture.registry().getKey(5));
+        assertSame(fixture.b(), fixture.registry().getKey(6));
+        assertNull(fixture.registry().getKey(7));
+    }
+
+    @Test void duplicateWireIdCannotMapTwoKeys() throws Exception {
+        var fixture = mappedRegistry();
+        assertRejectedWithoutReplacingMappings(fixture, List.of(
+                Pair.of(fixture.a().id(), 7), Pair.of(fixture.b().id(), 7)));
+    }
+
+    @Test void oneKeyCannotAppearUnderTwoWireIds() throws Exception {
+        var fixture = mappedRegistry();
+        assertRejectedWithoutReplacingMappings(fixture, List.of(
+                Pair.of(fixture.a().id(), 7), Pair.of(fixture.a().id(), 8)));
+    }
+
+    @Test void negativeWireIdIsRejectedWithoutReplacingMappings() throws Exception {
+        var fixture = mappedRegistry();
+        assertRejectedWithoutReplacingMappings(fixture, List.of(Pair.of(fixture.a().id(), -1)));
+    }
+
+    @Test void registrationDoesNotMutateAnEarlierPublishedMapping() throws Exception {
+        var registry = freshRegistry();
+        var a = key(living("test:registration"), "test:a");
+        var b = key(living("test:registration"), "test:b");
+        registry.registerDataKey(a);
+        var field = SyncedEntityData.class.getDeclaredField("syncedIdToKey");
+        field.setAccessible(true);
+        var earlier = (Map<?, ?>) field.get(registry);
+        registry.registerDataKey(b);
+        assertNotSame(earlier, field.get(registry));
+        assertEquals(1, earlier.size());
+        assertSame(a, earlier.get(0));
+        assertNull(earlier.get(1));
+        assertSame(b, registry.getKey(1));
+    }
+
+    @Test void readersSeeThePreviousMappingUntilTheNewOneIsComplete() throws Exception {
+        var fixture = mappedRegistry();
+        var paused = new CountDownLatch(1);
+        var resume = new CountDownLatch(1);
+        var values = List.of(Pair.of(fixture.a().id(), 7), Pair.of(fixture.b().id(), 8));
+        var slow = new AbstractList<Pair<Identifier, Integer>>() {
+            @Override public int size() { return values.size(); }
+            @Override public Pair<Identifier, Integer> get(int index) {
+                if (index == 1) {
+                    paused.countDown();
+                    try {
+                        if (!resume.await(5, TimeUnit.SECONDS)) throw new IllegalStateException("test timed out");
+                    } catch (InterruptedException ex) {
+                        Thread.currentThread().interrupt();
+                        throw new IllegalStateException(ex);
+                    }
+                }
+                return values.get(index);
+            }
+        };
+        var executor = Executors.newSingleThreadExecutor(task -> {
+            var thread = new Thread(task, "synthetic-mapping-thread");
+            thread.setDaemon(true);
+            return thread;
+        });
+        var result = executor.submit(() -> fixture.registry().updateMappings(Map.of(fixture.a().classKey().id(), slow)));
+        try {
+            assertTrue(paused.await(2, TimeUnit.SECONDS));
+            assertSame(fixture.a(), fixture.registry().getKey(5));
+            assertSame(fixture.b(), fixture.registry().getKey(6));
+            assertNull(fixture.registry().getKey(7));
+            assertNull(fixture.registry().getKey(8));
+        } finally {
+            resume.countDown();
+            executor.shutdown();
+            assertTrue(executor.awaitTermination(2, TimeUnit.SECONDS));
+        }
+        assertTrue(result.get(2, TimeUnit.SECONDS));
+        assertNull(fixture.registry().getKey(5));
+        assertNull(fixture.registry().getKey(6));
+        assertSame(fixture.a(), fixture.registry().getKey(7));
+        assertSame(fixture.b(), fixture.registry().getKey(8));
     }
 
     @Test void bothDistinctClassIdsRoundTripThroughTheAttachmentFormat() throws Exception {

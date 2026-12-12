@@ -4,7 +4,10 @@ import com.tacz.guns.entity.sync.core.Serializers;
 import com.tacz.guns.entity.sync.core.SyncedClassKey;
 import com.tacz.guns.entity.sync.core.SyncedDataKey;
 import com.tacz.guns.entity.sync.core.SyncedEntityData;
+import io.netty.buffer.Unpooled;
+import it.unimi.dsi.fastutil.ints.Int2ReferenceOpenHashMap;
 import net.minecraft.network.Connection;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.resources.Identifier;
@@ -16,7 +19,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.lang.reflect.Proxy;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.BlockingQueue;
@@ -85,14 +87,51 @@ class SyncedHandshakeTest {
         }
     }
 
+    @Test void realDecoderRejectsNegativeAndImpossibleCounts(MinecraftServer server) {
+        assertNotNull(server.registryAccess());
+        var buffer = new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            buffer.writeInt(-1);
+            assertThrows(IllegalArgumentException.class, () -> ServerMessageSyncedEntityDataMapping.decode(buffer));
+            buffer.clear();
+            buffer.writeInt(Integer.MAX_VALUE);
+            assertThrows(IllegalArgumentException.class, () -> ServerMessageSyncedEntityDataMapping.decode(buffer));
+        } finally {
+            buffer.release();
+        }
+    }
+
+    @Test void realDecoderAcceptsAValidMapping(MinecraftServer server) {
+        assertNotNull(server.registryAccess());
+        var buffer = new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            var classId = Identifier.parse("tacz_handshake_test:living");
+            var first = Identifier.parse("tacz_handshake_test:first");
+            var second = Identifier.parse("tacz_handshake_test:second");
+            buffer.writeInt(2);
+            buffer.writeIdentifier(classId);
+            buffer.writeIdentifier(first);
+            buffer.writeVarInt(7);
+            buffer.writeIdentifier(classId);
+            buffer.writeIdentifier(second);
+            buffer.writeVarInt(128);
+            assertEquals(Map.of(classId, List.of(Pair.of(first, 7), Pair.of(second, 128))),
+                    ServerMessageSyncedEntityDataMapping.decode(buffer).getKeyMap());
+            assertEquals(0, buffer.readableBytes());
+            buffer.clear();
+            buffer.writeInt(0);
+            assertTrue(ServerMessageSyncedEntityDataMapping.decode(buffer).getKeyMap().isEmpty());
+        } finally {
+            buffer.release();
+        }
+    }
+
     @Test void realHandlerRepliesAfterQueuedWorkAndRejectsUnknownKeys(MinecraftServer server) throws Exception {
         assertNotNull(server.registryAccess());
         var registry = SyncedEntityData.instance();
         var field = SyncedEntityData.class.getDeclaredField("syncedIdToKey");
         field.setAccessible(true);
-        @SuppressWarnings("unchecked")
-        var mappings = (Map<Integer, SyncedDataKey<?, ?>>) field.get(registry);
-        var originalMappings = new HashMap<>(mappings);
+        var originalMappings = field.get(registry);
         var network = Executors.newSingleThreadExecutor(task -> {
             var thread = new Thread(task, "test-network-thread");
             thread.setDaemon(true);
@@ -121,7 +160,9 @@ class SyncedHandshakeTest {
             var marker = SyncedDataKey.builder(SyncedClassKey.LIVING_ENTITY, Serializers.INTEGER)
                     .id("tacz_handshake_test:marker").defaultValueSupplier(() -> 0).build();
             int markerId = Integer.MAX_VALUE;
-            mappings.put(markerId, marker);
+            var laterMappings = new Int2ReferenceOpenHashMap<SyncedDataKey<?, ?>>();
+            laterMappings.put(markerId, marker);
+            field.set(registry, laterMappings);
             var disconnected = new Context();
             submitAndVerifyReturn(network, disconnected, new ServerMessageSyncedEntityDataMapping());
             disconnected.connection.connected = false;
@@ -131,8 +172,7 @@ class SyncedHandshakeTest {
         } finally {
             network.shutdownNow();
             network.awaitTermination(2, TimeUnit.SECONDS);
-            mappings.clear();
-            mappings.putAll(originalMappings);
+            field.set(registry, originalMappings);
         }
     }
 }

@@ -2,18 +2,20 @@ package com.tacz.guns.network.message.handshake;
 
 import com.tacz.guns.GunMod;
 import com.tacz.guns.entity.sync.core.SyncedEntityData;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.apache.commons.lang3.tuple.Pair;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
-/** The production handler body, compiled with a controllable queued context. */
+/** Production handler and decoder bodies with a controllable queued context and buffer. */
 public final class ServerMessageSyncedEntityDataMappingExtract {
     private final Map<Identifier, List<Pair<Identifier, Integer>>> keyMap;
     public ServerMessageSyncedEntityDataMappingExtract(Map<Identifier, List<Pair<Identifier, Integer>>> keyMap) {
         this.keyMap = keyMap;
     }
+    public Map<Identifier, List<Pair<Identifier, Integer>>> getKeyMap() { return keyMap; }
     /* PRODUCTION_METHOD */
+    /* PRODUCTION_DECODE */
 }

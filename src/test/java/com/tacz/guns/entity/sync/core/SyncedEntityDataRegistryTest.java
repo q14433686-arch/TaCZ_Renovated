@@ -78,6 +78,18 @@ class SyncedEntityDataRegistryTest {
         assertSame(a, registry.getKey(3));
         assertSame(b, registry.getKey(4));
         assertSame(c, registry.getKey(5));
+        // Failed or ambiguous server mappings must leave the published fastutil map intact.
+        assertFalse(registry.updateMappings(Map.of(a.classKey().id(),
+                List.of(Pair.of(a.id(), 31), Pair.of(Identifier.parse("tacz_registry_test:missing"), 32)))));
+        assertFalse(registry.updateMappings(Map.of(a.classKey().id(),
+                List.of(Pair.of(a.id(), 31), Pair.of(b.id(), 31)))));
+        assertFalse(registry.updateMappings(Map.of(a.classKey().id(),
+                List.of(Pair.of(a.id(), 31), Pair.of(a.id(), 32)))));
+        assertFalse(registry.updateMappings(Map.of(a.classKey().id(), List.of(Pair.of(a.id(), -1)))));
+        assertSame(a, registry.getKey(3));
+        assertSame(b, registry.getKey(4));
+        assertSame(c, registry.getKey(5));
+        assertNull(registry.getKey(31));
 
         var holder = new DataHolder();
         put(holder, a, 11);

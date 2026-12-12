@@ -56,6 +56,11 @@ public class ServerMessageSyncedEntityDataMapping extends LoginIndexHolder imple
 
     public static ServerMessageSyncedEntityDataMapping decode(FriendlyByteBuf buffer) {
         int size = buffer.readInt();
+        // Each entry requires at least one byte for each identifier and its VarInt ID.
+        // This conservative bound rejects negative or impossible counts before looping.
+        if (size < 0 || size > buffer.readableBytes() / 3) {
+            throw new IllegalArgumentException("Invalid synced data mapping count: " + size);
+        }
         Map<Identifier, List<Pair<Identifier, Integer>>> keyMap = new HashMap<>();
         for (int i = 0; i < size; i++) {
             Identifier classId = buffer.readIdentifier();
@@ -79,7 +84,7 @@ public class ServerMessageSyncedEntityDataMapping extends LoginIndexHolder imple
                     return;
                 }
                 if (!SyncedEntityData.instance().updateMappings(this.keyMap)) {
-                    context.connection().disconnect(Component.literal("Connection closed - [TacZ] Received unknown synced data keys."));
+                    context.connection().disconnect(Component.literal("Connection closed - [TacZ] Received invalid or unknown synced data keys."));
                     return;
                 }
                 // The server can finish its configuration task only after mappings exist.

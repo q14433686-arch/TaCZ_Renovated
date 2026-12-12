@@ -592,21 +592,28 @@ def main() -> int:
         # stub; collection and platform APIs remain deliberately small substitutes.
         registry_classes = temp_path / "registry-classes"
         registry_classes.mkdir()
-        handshake_marker = "/* PRODUCTION_METHOD */"
+        handshake_marker, decode_marker = "/* PRODUCTION_METHOD */", "/* PRODUCTION_DECODE */"
         handshake_template = (ISOLATED / "registry-templates/ServerMessageSyncedEntityDataMappingExtract.java.template").read_text(encoding="utf-8")
-        if handshake_template.count(handshake_marker) != 1:
-            raise TestSetupError("Expected exactly one handshake handler fixture marker.")
+        if handshake_template.count(handshake_marker) != 1 or handshake_template.count(decode_marker) != 1:
+            raise TestSetupError("Expected exactly one handshake handler and decoder fixture marker.")
         handshake_source = ROOT / "src/main/java/com/tacz/guns/network/message/handshake/ServerMessageSyncedEntityDataMapping.java"
+        decode = extract_method(handshake_source, "decode", "ServerMessageSyncedEntityDataMapping")
+        if decode.count("ServerMessageSyncedEntityDataMapping") != 2:
+            raise TestSetupError("Handshake decoder changed; review its class-name substitution.")
+        decode = decode.replace("ServerMessageSyncedEntityDataMapping", "ServerMessageSyncedEntityDataMappingExtract")
         handshake_extract = temp_path / "registry-extract/com/tacz/guns/network/message/handshake/ServerMessageSyncedEntityDataMappingExtract.java"
         handshake_extract.parent.mkdir(parents=True)
-        handshake_extract.write_text(handshake_template.replace(handshake_marker, extract_method(handshake_source, "handle")), encoding="utf-8")
+        handshake_extract.write_text(handshake_template.replace(handshake_marker, extract_method(handshake_source, "handle"))
+                                     .replace(decode_marker, decode), encoding="utf-8")
         registry_sources = [ROOT / f"src/main/java/com/tacz/guns/entity/sync/core/{name}.java" for name in (
             "DataEntry", "DataHolder", "DataHolderCapabilityProvider", "DataHolderPersistence",
             "IDataSerializer", "SyncedClassKey", "SyncedDataKey", "SyncedEntityData",
         )]
         registry_sources += [p for p in sorted((ISOLATED / "synced-fixtures").rglob("*.java"))
-                             if p.relative_to(ISOLATED / "synced-fixtures").as_posix()
-                             != "com/tacz/guns/entity/sync/core/SyncedEntityData.java"]
+                             if p.relative_to(ISOLATED / "synced-fixtures").as_posix() not in {
+                                 "com/tacz/guns/entity/sync/core/SyncedEntityData.java",
+                                 "net/minecraft/network/FriendlyByteBuf.java",
+                             }]
         registry_sources += sorted((ISOLATED / "registry-fixtures").rglob("*.java"))
         registry_sources += sorted((ISOLATED / "registry-tests").rglob("*.java"))
         registry_sources += sorted((ISOLATED / "handshake-tests").rglob("*.java"))
