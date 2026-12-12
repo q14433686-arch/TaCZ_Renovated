@@ -1,37 +1,34 @@
 package com.tacz.guns.entity.sync.core;
 
-import com.google.common.collect.MapMaker;
+import com.tacz.guns.init.CapabilityRegistry;
 import net.minecraft.world.entity.Entity;
 
-import java.util.Map;
 import java.util.Optional;
 
+/** Compatibility facade over the entity's own NeoForge data attachment. */
 public class DataHolderCapabilityProvider {
-    // Entity.equals/hashCode use the network ID. Client/server copies and respawn
-    // replacements can therefore compare equal while requiring independent state.
-    // Guava weakKeys() compares by identity and does not keep an entity alive by its key.
-    // A custom stored value that itself references the entity can still retain it.
-    private static final Map<Entity, DataHolderCapabilityProvider> INSTANCES =
-            new MapMaker().weakKeys().makeMap();
+    private final DataHolder holder;
 
-    private final DataHolder holder = new DataHolder();
+    /** Retained for callers that construct an unattached provider directly. */
+    public DataHolderCapabilityProvider() {
+        this(new DataHolder());
+    }
+
+    DataHolderCapabilityProvider(DataHolder holder) {
+        this.holder = holder;
+    }
 
     public static DataHolderCapabilityProvider get(Entity entity) {
-        synchronized (INSTANCES) {
-            return INSTANCES.computeIfAbsent(entity, e -> new DataHolderCapabilityProvider());
-        }
+        // Entity attachments are stored per object, not by Entity.equals/network ID.
+        return entity.getData(CapabilityRegistry.DATA_HOLDER).provider;
     }
 
     public static Optional<DataHolderCapabilityProvider> maybeGet(Entity entity) {
-        synchronized (INSTANCES) {
-            return Optional.ofNullable(INSTANCES.get(entity));
-        }
+        return entity.getExistingData(CapabilityRegistry.DATA_HOLDER).map(holder -> holder.provider);
     }
 
     public static void remove(Entity entity) {
-        synchronized (INSTANCES) {
-            INSTANCES.remove(entity);
-        }
+        entity.removeData(CapabilityRegistry.DATA_HOLDER);
     }
 
     public void invalidate() {

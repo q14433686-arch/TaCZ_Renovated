@@ -9,6 +9,9 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 public class DataHolder {
+    // Keep the public provider facade stable for this attachment without a global
+    // entity-to-holder map. Even values that refer back to their entity can be collected.
+    final DataHolderCapabilityProvider provider = new DataHolderCapabilityProvider(this);
     public Map<SyncedDataKey<?, ?>, DataEntry<?, ?>> dataMap = new HashMap<>();
     private boolean dirty = false;
 
@@ -18,7 +21,8 @@ public class DataHolder {
         if (!entry.getValue().equals(value)) {
             boolean dirty = !entity.level().isClientSide() && entry.getKey().syncMode() != SyncedDataKey.SyncMode.NONE;
             entry.setValue(value, dirty);
-            this.dirty = dirty;
+            // A later NONE-mode update must not discard an earlier pending sync.
+            this.dirty |= dirty;
             return true;
         }
         return false;

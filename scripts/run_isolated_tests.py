@@ -545,6 +545,31 @@ def main() -> int:
         lr_classpath = os.pathsep.join([str(lr_classes), classpath])
         run([java, "-ea", "-Xmx512m", "-cp", lr_classpath, "SuiteLauncher", "lr"],
             display="JUnit: LR reload dependency graph and Lua context against fixtures")
+        # Synced-data persistence uses separate NBT/attachment fixtures, so its actual
+        # holder and serializer do not share the LR suite's intentionally tiny stub.
+        synced_classes = temp_path / "synced-data-classes"
+        synced_classes.mkdir()
+        synced_template = (ISOLATED / "synced-templates/SyncedEntityDataEventExtract.java.template").read_text(encoding="utf-8")
+        synced_marker = "/* PRODUCTION_METHOD */"
+        if synced_template.count(synced_marker) != 1:
+            raise TestSetupError("Expected exactly one synced-data clone fixture marker.")
+        clone_method = extract_method(ROOT / "src/main/java/com/tacz/guns/event/SyncedEntityDataEvent.java", "onPlayerClone")
+        clone_extract = temp_path / "synced-extract/com/tacz/guns/event/SyncedEntityDataEventExtract.java"
+        clone_extract.parent.mkdir(parents=True)
+        clone_extract.write_text(synced_template.replace(synced_marker, clone_method), encoding="utf-8")
+        synced_sources = [ROOT / f"src/main/java/com/tacz/guns/entity/sync/core/{name}.java" for name in (
+            "DataEntry", "DataHolder", "DataHolderCapabilityProvider", "DataHolderPersistence",
+            "IDataSerializer", "SyncedClassKey", "SyncedDataKey",
+        )]
+        synced_sources += sorted((ISOLATED / "synced-fixtures").rglob("*.java"))
+        synced_sources += sorted((ISOLATED / "synced-tests").rglob("*.java"))
+        synced_sources += [ISOLATED / "fixtures/javax/annotation/Nullable.java", clone_extract, ISOLATED / "SuiteLauncher.java"]
+        run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
+                        "-cp", classpath, "-d", str(synced_classes), *map(str, synced_sources)], timeout=180,
+            display=f"Java 25 compiler: synced-data persistence, clone body and fixtures ({len(synced_sources)} sources)")
+        synced_classpath = os.pathsep.join([str(synced_classes), classpath])
+        run([java, "-ea", "-Xmx512m", "-cp", synced_classpath, "SuiteLauncher", "synced-data"],
+            display="JUnit: saved keys, legacy import, identity and clone against fixtures")
         # Compile the production REI display against a minimal, isolated API/recipe model.
         rei_classes = temp_path / "rei-classes"
         rei_classes.mkdir()

@@ -1,0 +1,11 @@
+package com.tacz.guns;
+import java.util.ArrayList;
+import java.util.List;
+public final class GunMod {
+    public static final String MOD_ID = "tacz";
+    public static final Logger LOGGER = new Logger();
+    public static final class Logger {
+        public final List<String> warnings = new ArrayList<>();
+        public void warn(String message, Object... args) { warnings.add(message); }
+    }
+}

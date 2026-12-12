@@ -110,6 +110,22 @@ class SisterSyncWiring(unittest.TestCase):
         self.assertNotIn("Registry.register", setup)
         self.assertIn("addListener(CommonRegistry::registerCriteria)", code("src/main/java/com/tacz/guns/GunMod.java"))
 
+    def test_synced_entity_persistence_attachment_and_legacy_hook_are_wired(self):
+        registry = code("src/main/java/com/tacz/guns/init/CapabilityRegistry.java")
+        section = registry[registry.index("DATA_HOLDER ="):registry.index("PERSISTENT_DATA =")]
+        self.assertIn(".serialize(DataHolderPersistence.INSTANCE)", section)
+        self.assertIn(".copyHandler((attachment, holder, provider) -> null)", section)
+        provider = code("src/main/java/com/tacz/guns/entity/sync/core/DataHolderCapabilityProvider.java")
+        for call in ("entity.getData(", "entity.getExistingData(", "entity.removeData("):
+            self.assertIn(call + "CapabilityRegistry.DATA_HOLDER)", provider)
+        self.assertNotIn("MapMaker", provider)
+        mixin = code("src/main/java/com/tacz/guns/mixin/common/EntityMixin.java")
+        self.assertIn('method = "load"', mixin)
+        self.assertIn('Entity;readAdditionalSaveData(Lnet/minecraft/world/level/storage/ValueInput;)V', mixin)
+        self.assertIn("DataHolderPersistence.loadLegacy((Entity) (Object) this, input)", mixin)
+        config = json.loads(read("src/main/resources/tacz.mixins.json"))
+        self.assertIn("common.EntityMixin", config["mixins"])
+
     def test_26_3_capability_and_gui_access_wiring(self):
         capability = code("src/main/java/com/tacz/guns/init/CapabilityRegistry.java")
         self.assertIn("event.registerBlockEntity(Capabilities.Item.BLOCK", capability)

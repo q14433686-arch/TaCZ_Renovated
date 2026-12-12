@@ -7,10 +7,13 @@
 显示遮挡物后的热源。现有合成反例仍在，真实游戏/GPU 未验，不视为热像已修复；
 关闭时旧 GL 偏移路径仍保留。配置及证据见[实验记录](records/THERMAL_EXPERIMENT_OPT_IN_20261203.md)。
 
-**2026-12-03 生产差异后续**：修补 LR 重载/连接和实体身份表、mesh 纹理重载、REI
-配方位置与转换条件，并恢复可选 Controllable 源码桥；本地隔离为默认 402 项通过，
-显式启用自编 Gson 的 converter 替身后 410 项通过，另有 5 个既有 XFAIL。正式构建、
-真实事件、多人和 GPU 仍需分别核验；未审完的差异及证据见[后续记录](records/SISTER_263_AUDIT_FOLLOWUP_20261203.md)。
+**2026-12-03 生产差异后续**：修补 LR 重载/连接、mesh 纹理重载、REI 配方位置与
+转换条件，恢复可选 Controllable 源码桥；同步数据现改为实体 attachment，接入显式
+存档键及有限旧数据导入。旧档迁移并非完整跨加载器转换，未知键可能丢失；详见
+[后续记录](records/SISTER_263_AUDIT_FOLLOWUP_20261203.md)。本地隔离默认 420 项通过，
+显式启用自编 Gson 的 converter 替身后 428 项通过，另有 5 个既有 XFAIL。
+`577a242` 的 CI build/compile/consistency 均成功，但不覆盖后续实体持久化改动；当前
+改动的正式构建、真实存档/事件、多人和 GPU 仍需分别核验。
 
 **2026-12-03 Iris 1.12 早期跟进**：已对照姊妹 `31ebae52`，接入 hand singleton、
 thermal 裸 GL 防护、scope target 生命周期、WorldShader 掩码桥和自有 HAND 管线的实际

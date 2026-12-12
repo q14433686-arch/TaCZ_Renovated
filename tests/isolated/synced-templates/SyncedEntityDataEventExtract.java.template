@@ -1,0 +1,15 @@
+package com.tacz.guns.event;
+
+import com.tacz.guns.entity.sync.core.DataEntry;
+import com.tacz.guns.entity.sync.core.DataHolder;
+import com.tacz.guns.entity.sync.core.SyncedDataKey;
+import com.tacz.guns.entity.sync.core.SyncedEntityData;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import java.util.HashMap;
+import java.util.Map;
+
+/** The method body is extracted verbatim from the production event for the isolated tests. */
+public final class SyncedEntityDataEventExtract {
+    /* PRODUCTION_METHOD */
+}

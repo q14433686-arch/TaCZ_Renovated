@@ -64,10 +64,14 @@ public final class SyncedEntityDataEvent {
         if (newHolder == null) {
             return;
         }
-        Map<SyncedDataKey<?, ?>, DataEntry<?, ?>> dataMap = new HashMap<>(oldHolder.dataMap);
-        if (event.isWasDeath()) {
-            dataMap.entrySet().removeIf(entry -> !entry.getKey().persistent());
-        }
+        Map<SyncedDataKey<?, ?>, DataEntry<?, ?>> dataMap = new HashMap<>();
+        oldHolder.dataMap.forEach((key, entry) -> {
+            if (!event.isWasDeath() || key.persistent()) {
+                // A pending update on the old player must not mutate or clean the new entry.
+                // Values themselves may still be mutable and remain shared.
+                dataMap.put(key, entry.copy());
+            }
+        });
         newHolder.dataMap = dataMap;
     }
 

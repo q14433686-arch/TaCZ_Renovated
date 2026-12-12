@@ -2,6 +2,7 @@ package com.tacz.guns.init;
 
 import com.tacz.guns.GunMod;
 import com.tacz.guns.entity.sync.core.DataHolder;
+import com.tacz.guns.entity.sync.core.DataHolderPersistence;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -22,9 +23,15 @@ public class CapabilityRegistry {
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES =
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, GunMod.MOD_ID);
 
+    public static final String DATA_HOLDER_PATH = "synced_entity_data";
     public static final Supplier<AttachmentType<DataHolder>> DATA_HOLDER = ATTACHMENT_TYPES.register(
-            "synced_entity_data",
-            () -> AttachmentType.builder(DataHolder::new).build()
+            DATA_HOLDER_PATH,
+            () -> AttachmentType.builder(DataHolder::new)
+                    .serialize(DataHolderPersistence.INSTANCE)
+                    // SyncedEntityDataEvent handles player clone, including unsaved keys and
+                    // resetOnDeath. Do not let NeoForge's serializable-attachment copy race it.
+                    .copyHandler((attachment, holder, provider) -> null)
+                    .build()
     );
 
     /**

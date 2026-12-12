@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Actual provider with ID-equal fake entities; the MapMaker stand-in is identity-only, not weak. */
+/** Actual provider with ID-equal fake entities and a per-object attachment substitute. */
 class SyncedDataHolderIdentityTest {
     @Test void equalNetworkIdsOnOppositeSidesHaveIndependentProviders() {
         var server = new ServerPlayer();

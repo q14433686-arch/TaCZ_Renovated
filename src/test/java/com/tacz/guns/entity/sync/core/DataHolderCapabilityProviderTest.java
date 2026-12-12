@@ -9,8 +9,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Real Entity equality and Guava map without a world. NeoForge's ephemeral server has no levels,
- * so these entities are allocated without constructors and must only be used for ID/map checks.
+ * Real Entity equality and NeoForge attachments without a world. The ephemeral server has no
+ * levels, so these entities are allocated without constructors and used only for ID/holder checks.
  */
 @ExtendWith(EphemeralTestServerProvider.class)
 class DataHolderCapabilityProviderTest {
