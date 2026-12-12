@@ -75,9 +75,9 @@ classes 目录只为显式试验保留，不检验内容，结果不能称为官
 持久化提交 `a4d621e` 的 [完整 build](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/48990267342)
 及战利品提交 `b0a5ab9` 的 [完整 build](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/48991552837)
 在解析 NeoForge 依赖时失败，两者的隔离任务通过，不是正式编译或游戏集成通过。
-之后 `718b170` 的[完整 build](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/49004054441)
-和 [compile-check](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/49004054446) 成功：
-真实依赖下 JUnit 154/154，实际 jar 内容核对通过；它不包括之后的弹药库存旧连接检查。
+之后 `57817a2` 的[完整 build](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/49004518630)
+和 [compile-check](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/49004518649) 成功：
+真实依赖下 JUnit 154/154，实际 jar 内容核对通过；LR/客户端连接的 38 项集合仍使用替身。
 | 检查 | 结果和边界 |
 |---|---|
 | 通过集合 | **498 个 JUnit 测试通过，0 跳过**：主集合 131、LR/provider 与客户端连接 38、实体数据 38、同步键注册表 16、握手 10、战利品 10、REI 2、Controllable 10、YSM 9、生产 API/旧 Iris 52、惰性 Iris 5、WorldShader 10、HAND 材质 7、scope target 16、热像材质 13、Molang 11、光照 34、mesh 24、其他同步 54、可选 converter 8；未传 Gson 时为 490。注册表/握手、最后两个同步/mesh 集合各自共用编译、分 JVM 执行；边界见下。 |
