@@ -2,6 +2,9 @@ package com.tacz.guns.entity.sync.core;
 
 import com.tacz.guns.init.CapabilityRegistry;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
@@ -76,6 +79,27 @@ class DataHolderPersistenceTest {
         } finally {
             DataHolderCapabilityProvider.remove(entity);
         }
+    }
+
+    @Test void nullFromMalformedIdentifierCanBeComparedWithoutAWorld(MinecraftServer server) throws ReflectiveOperationException {
+        assertNotNull(server.registryAccess());
+        var key = SyncedDataKey.builder(SyncedClassKey.LIVING_ENTITY, Serializers.RESOURCE_LOCATION)
+                .id("tacz_persistence_test:identifier")
+                .defaultValueSupplier(() -> Identifier.parse("tacz_persistence_test:default"))
+                .saveToFile().build();
+        var entry = new CompoundTag();
+        entry.putString("ClassKey", key.classKey().id().toString());
+        entry.putString("DataKey", key.id().toString());
+        entry.put("Value", StringTag.valueOf("invalid identifier !"));
+        var entries = new ListTag();
+        entries.add(entry);
+        var tag = new CompoundTag();
+        tag.put("DataHolder", entries);
+        var restored = DataHolderPersistence.readTag(tag, ArmorStand.class, (classId, dataId) -> key);
+        assertNull(restored.get(key)); // the real RESOURCE_LOCATION reader returns null for invalid IDs
+        // A no-op comparison does not consult this unconstructed entity's missing world.
+        assertFalse(restored.set(allocateWithoutWorld(), key, null));
+        assertFalse(restored.isDirty());
     }
 
     @Test void copiedEntriesKeepIndependentValueSlotsAndDirtyFlags() {

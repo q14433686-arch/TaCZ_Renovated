@@ -39,6 +39,12 @@ class DataHolderPersistenceContractTest {
         @Override public Tag write(Integer value) { return IntTag.valueOf(value); }
         @Override public Integer read(Tag tag) { return ((IntTag) tag).intValue(); }
     };
+    private static final IDataSerializer<Integer> NULLABLE_INTS = new IDataSerializer<>() {
+        @Override public void write(FriendlyByteBuf buf, Integer value) { throw new UnsupportedOperationException("not a packet test"); }
+        @Override public Integer read(FriendlyByteBuf buf) { throw new UnsupportedOperationException("not a packet test"); }
+        @Override public Tag write(Integer value) { return value == null ? StringTag.valueOf("null") : IntTag.valueOf(value); }
+        @Override public Integer read(Tag tag) { return tag instanceof StringTag ? null : ((IntTag) tag).intValue(); }
+    };
 
     private SyncedDataKey<LivingEntity, Integer> saved;
     private SyncedDataKey<LivingEntity, Integer> transientKey;
@@ -395,6 +401,54 @@ class DataHolderPersistenceContractTest {
         assertTrue(packets.stream().allMatch(packet -> packet.payload().entries().size() == 1));
         assertTrue(packets.stream().allMatch(packet -> packet.payload().entries().getFirst().getKey().equals(saved)));
         assertTrue(registry.getDirtyEntities().isEmpty());
+    }
+
+    @Test void nullDefaultCanStayNullOrChangeWithoutThrowing() {
+        var key = SyncedDataKey.builder(SyncedClassKey.LIVING_ENTITY, NULLABLE_INTS).id("test:nullable_default")
+                .defaultValueSupplier(() -> null).build();
+        var entity = new LivingEntity();
+        var data = holder(entity);
+        assertFalse(data.set(entity, key, null));
+        assertNull(data.get(key));
+        assertFalse(data.isDirty());
+        assertTrue(data.set(entity, key, 8));
+        assertEquals(8, data.get(key));
+        assertTrue(data.set(entity, key, null));
+        assertNull(data.get(key));
+        assertFalse(data.set(entity, key, null));
+        assertTrue(data.isDirty());
+    }
+
+    @Test void nullableDeserializedValueCanBeReplacedAndSaved() {
+        var key = SyncedDataKey.builder(SyncedClassKey.LIVING_ENTITY, NULLABLE_INTS).id("test:nullable_saved")
+                .defaultValueSupplier(() -> 0).saveToFile().build();
+        SyncedEntityData.instance().register(key);
+        var source = new LivingEntity();
+        holder(source).set(source, key, null);
+        Storage output = new Storage();
+        assertTrue(DataHolderPersistence.INSTANCE.write(holder(source), output));
+        var replacement = new LivingEntity();
+        var restored = DataHolderPersistence.INSTANCE.read(replacement, output);
+        assertNull(restored.get(key));
+        assertTrue(restored.set(replacement, key, 7));
+        assertEquals(7, restored.get(key));
+        assertTrue(restored.isDirty());
+        Storage secondOutput = new Storage();
+        assertTrue(DataHolderPersistence.INSTANCE.write(restored, secondOutput));
+        assertEquals(7, DataHolderPersistence.INSTANCE.read(new LivingEntity(), secondOutput).get(key));
+    }
+
+    @Test void nullableClonedValueCanBeUpdatedIndependently() {
+        var key = SyncedDataKey.builder(SyncedClassKey.LIVING_ENTITY, NULLABLE_INTS).id("test:nullable_clone")
+                .defaultValueSupplier(() -> 0).build();
+        SyncedEntityData.instance().register(key);
+        var original = new Player(); var replacement = new Player();
+        holder(original).set(original, key, null);
+        SyncedEntityDataEventExtract.onPlayerClone(new PlayerEvent.Clone(replacement, original, false));
+        assertNull(holder(replacement).get(key));
+        assertTrue(holder(replacement).set(replacement, key, 17));
+        assertEquals(17, holder(replacement).get(key));
+        assertNull(holder(original).get(key));
     }
 
     @Test void playerJoinSendsOnlyAllAndSelfOnlyKeysToTheOwner() {

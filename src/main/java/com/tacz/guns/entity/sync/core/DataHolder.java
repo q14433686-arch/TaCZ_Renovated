@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 public class DataHolder {
@@ -18,7 +19,7 @@ public class DataHolder {
     @SuppressWarnings("unchecked")
     public <E extends Entity, T> boolean set(E entity, SyncedDataKey<?, ?> key, T value) {
         DataEntry<E, T> entry = (DataEntry<E, T>) this.dataMap.computeIfAbsent(key, DataEntry::new);
-        if (!entry.getValue().equals(value)) {
+        if (!Objects.equals(entry.getValue(), value)) {
             boolean dirty = !entity.level().isClientSide() && entry.getKey().syncMode() != SyncedDataKey.SyncMode.NONE;
             entry.setValue(value, dirty);
             // A later NONE-mode update must not discard an earlier pending sync.
