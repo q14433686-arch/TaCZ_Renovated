@@ -227,7 +227,8 @@ public final class ClientPacketHandlers {
                 message.ammo(), message.gun(), message.display(), incendiary), hit.x, hit.y, hit.z, 0, 0, 0);
     }
 
-    public static void onAmmoStorageContents(ServerMessageAmmoStorageContents message) {
+    public static void onAmmoStorageContents(ServerMessageAmmoStorageContents message, Connection source) {
+        if (!isCurrent(source)) return;
         var player = Minecraft.getInstance().player;
         if (player != null && player.containerMenu instanceof AmmoStorageMenu menu
                 && menu.containerId == message.containerId()) {

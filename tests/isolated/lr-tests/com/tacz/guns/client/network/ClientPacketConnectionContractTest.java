@@ -3,7 +3,10 @@ package com.tacz.guns.client.network;
 import com.tacz.guns.client.gameplay.LocalPlayerDataHolder;
 import com.tacz.guns.entity.sync.core.DataEntry;
 import com.tacz.guns.entity.sync.core.SyncedEntityData;
+import com.tacz.guns.inventory.AmmoStorageEntry;
+import com.tacz.guns.inventory.AmmoStorageMenu;
 import com.tacz.guns.network.message.ClientMessageSyncBaseTimestamp;
+import com.tacz.guns.network.message.ServerMessageAmmoStorageContents;
 import com.tacz.guns.network.message.ServerMessageSyncBaseTimestamp;
 import com.tacz.guns.network.message.ServerMessageUpdateEntityData;
 import com.tacz.guns.util.time.GunTime;
@@ -78,6 +81,19 @@ class ClientPacketConnectionContractTest {
         return context;
     }
 
+    private static Context queueAmmoContents(Connection source, int containerId) {
+        var context = new Context(source);
+        var message = new ServerMessageAmmoStorageContents(containerId, 27, 4L, List.of(new AmmoStorageEntry(0, "ammo")));
+        context.enqueueWork(() -> ServerMessageAmmoStorageContents.handle(message, context));
+        return context;
+    }
+
+    private static AmmoStorageMenu openAmmoMenu(int id) {
+        var menu = new AmmoStorageMenu(id);
+        Minecraft.getInstance().player.containerMenu = menu;
+        return menu;
+    }
+
     @BeforeEach void prepare() {
         FMLEnvironment.dist = Dist.CLIENT;
         GunTime.current = CURRENT_TIME;
@@ -125,6 +141,56 @@ class ClientPacketConnectionContractTest {
         Minecraft.getInstance().player = null;
         queued.runQueued();
         assertTrue(SyncedEntityData.instance().updates.isEmpty());
+    }
+
+    @Test void currentAmmoContentsAppliesToTheMatchingMenu() {
+        var connection = new Connection(false);
+        connect(connection);
+        var menu = openAmmoMenu(7);
+        queueAmmoContents(connection, 7).runQueued();
+        assertEquals(1, menu.updates);
+        assertEquals(27, menu.capacity);
+        assertEquals(4L, menu.used);
+        assertEquals(List.of(new AmmoStorageEntry(0, "ammo")), menu.entries);
+    }
+
+    @Test void currentAmmoContentsDoesNotApplyToADifferentMenuId() {
+        var connection = new Connection(false);
+        connect(connection);
+        var menu = openAmmoMenu(8);
+        queueAmmoContents(connection, 7).runQueued();
+        assertEquals(0, menu.updates);
+    }
+
+    @Test void oldOpenConnectionCannotPopulateANewSessionsMatchingAmmoMenu() {
+        var old = new Connection(false);
+        connect(old);
+        openAmmoMenu(7);
+        var queued = queueAmmoContents(old, 7);
+        connect(new Connection(false));
+        var newMenu = openAmmoMenu(7); // container IDs are not globally unique
+        queued.runQueued();
+        assertEquals(0, newMenu.updates);
+    }
+
+    @Test void closedConnectionCannotPopulateItsStillOpenAmmoMenu() {
+        var connection = new Connection(false);
+        connect(connection);
+        var menu = openAmmoMenu(7);
+        var queued = queueAmmoContents(connection, 7);
+        connection.disconnect();
+        queued.runQueued();
+        assertEquals(0, menu.updates);
+    }
+
+    @Test void ammoContentsWithoutCurrentPlayerDoesNothing() {
+        var connection = new Connection(false);
+        connect(connection);
+        var menu = openAmmoMenu(7);
+        var queued = queueAmmoContents(connection, 7);
+        Minecraft.getInstance().player = null;
+        queued.runQueued();
+        assertEquals(0, menu.updates);
     }
 
     @Test void currentTimestampUpdatesAndRepliesOnce() {

@@ -524,6 +524,7 @@ def main() -> int:
             "/* PRODUCTION_CURRENT_CONNECTION */": "isCurrent",
             "/* PRODUCTION_ENTITY_UPDATE */": "onUpdateEntityData",
             "/* PRODUCTION_BASE_TIMESTAMP */": "onSyncBaseTimestamp",
+            "/* PRODUCTION_AMMO_CONTENTS */": "onAmmoStorageContents",
         }
         for marker, name in client_methods.items():
             if tabs_template.count(marker) != 1:
@@ -533,7 +534,7 @@ def main() -> int:
         tabs_extract.parent.mkdir(parents=True)
         tabs_extract.write_text(tabs_template, encoding="utf-8")
         packet_extracts = []
-        for packet in ("ServerMessageUpdateEntityData", "ServerMessageSyncBaseTimestamp"):
+        for packet in ("ServerMessageUpdateEntityData", "ServerMessageSyncBaseTimestamp", "ServerMessageAmmoStorageContents"):
             template = (ISOLATED / f"lr-templates/{packet}.java.template").read_text(encoding="utf-8")
             marker = "/* PRODUCTION_METHOD */"
             if template.count(marker) != 1:

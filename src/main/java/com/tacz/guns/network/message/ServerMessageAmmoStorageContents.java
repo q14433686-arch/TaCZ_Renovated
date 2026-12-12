@@ -5,6 +5,7 @@ import com.tacz.guns.inventory.AmmoStorageMenu;
 import com.tacz.guns.network.ClientPacketBridge;
 import io.netty.handler.codec.DecoderException;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraft.network.Connection;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -66,7 +67,8 @@ public record ServerMessageAmmoStorageContents(int containerId, int capacityStac
     }
 
     public static void handle(ServerMessageAmmoStorageContents message, IPayloadContext context) {
+        Connection connection = context.connection();
         context.enqueueWork(() -> ClientPacketBridge.invoke("onAmmoStorageContents",
-                new Class[]{ServerMessageAmmoStorageContents.class}, message));
+                new Class[]{ServerMessageAmmoStorageContents.class, Connection.class}, message, connection));
     }
 }

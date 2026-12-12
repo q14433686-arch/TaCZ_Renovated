@@ -1,7 +1,9 @@
 package com.tacz.guns.client.network;
 
 import com.tacz.guns.client.gameplay.LocalPlayerDataHolder;
+import com.tacz.guns.inventory.AmmoStorageMenu;
 import com.tacz.guns.network.message.ClientMessageSyncBaseTimestamp;
+import com.tacz.guns.network.message.ServerMessageAmmoStorageContents;
 import com.tacz.guns.network.message.ServerMessageSyncBaseTimestamp;
 import com.tacz.guns.network.message.ServerMessageUpdateEntityData;
 import me.xjqsh.lrtactical.resource.CommonAssetsManager;
@@ -23,4 +25,5 @@ public final class ClientPacketHandlers {
 /* PRODUCTION_CURRENT_CONNECTION */
 /* PRODUCTION_ENTITY_UPDATE */
 /* PRODUCTION_BASE_TIMESTAMP */
+/* PRODUCTION_AMMO_CONTENTS */
 }
