@@ -14,6 +14,8 @@
 - 为第三方 `saveToFile()` 同步键接入 NeoForge 实体 attachment，并尝试导入姊妹线的
   `ForgeData.DataHolder`；未知键可能丢失，这不是完整跨加载器存档迁移，操作前请备份。
   修正待同步标记覆盖及玩家 Clone 共用条目，值对象仍可能浅共享；真实存档和重生待验。
+- 将原先没有调用点的枪包战利品注入接入 NeoForge global loot modifier；枪包目标表按 ID
+  查找，子表通过原版堆叠分割输出。真实奖励箱、数据包重载及与其他 modifier 的顺序待验。
 - 转换枪包时保守拒绝无法迁移的 Fabric 根条件；无法扫描的未知数据仍原样保留并告警，
   因此转换报告的 complete 不保证这些文件条件安全。当前主要为替身测试，详见
   [审计跟进](docs/records/SISTER_263_AUDIT_FOLLOWUP_20261203.md)。

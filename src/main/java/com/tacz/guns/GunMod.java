@@ -15,6 +15,7 @@ import com.tacz.guns.init.ModBlocks;
 import com.tacz.guns.init.ModCreativeTabs;
 import com.tacz.guns.init.ModEntities;
 import com.tacz.guns.init.ModItems;
+import com.tacz.guns.init.ModLoot;
 import com.tacz.guns.init.ModParticles;
 import com.tacz.guns.init.ModRecipe;
 import com.tacz.guns.init.ModSounds;
@@ -52,6 +53,7 @@ public class GunMod {
         ModBlocks.BLOCKS.register(modEventBus);
         ModBlocks.TILE_ENTITIES.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
+        ModLoot.GLOBAL_LOOT_MODIFIERS.register(modEventBus);
         ModCreativeTabs.TABS.register(modEventBus);
         ModRecipe.RECIPE_SERIALIZERS.register(modEventBus);
         ModRecipe.RECIPE_TYPES.register(modEventBus);

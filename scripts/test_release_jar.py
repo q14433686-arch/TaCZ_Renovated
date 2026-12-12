@@ -50,6 +50,9 @@ neo_version_range=[26.3.0.51-beta,)
             self.entries[class_name] = b"thermal material class"
         for class_name in auditor.CONTROLLABLE_CLASSES:
             self.entries[class_name] = b"optional controller bridge class"
+        for class_name in auditor.LOOT_MODIFIER_CLASSES:
+            self.entries[class_name] = b"loot modifier class"
+        self.resource(auditor.LOOT_MODIFIER_RESOURCE, b'{"type":"tacz:gun_pack_injection"}')
         self.resource(auditor.GUNPACK + "README.txt", b"gunpack")
         self.resource(auditor.GUNPACK + "a/file.json", b"{}")
         self.resource("tacz.mixins.json", json.dumps({
@@ -127,6 +130,21 @@ side="CLIENT"
 
     def test_valid_fixture(self):
         self.run_audit()
+
+    def test_missing_or_mismatched_loot_modifier_fails(self):
+        for path in (auditor.LOOT_MODIFIER_RESOURCE, *auditor.LOOT_MODIFIER_CLASSES):
+            with self.subTest(path=path):
+                entries = self.entries.copy()
+                del entries[path]
+                with self.assertRaises(auditor.AuditError):
+                    self.run_audit(entries)
+        entries = self.entries.copy()
+        entries[auditor.LOOT_MODIFIER_RESOURCE] = b'{"type":"other:modifier"}'
+        with self.assertRaises(auditor.AuditError):
+            self.run_audit(entries)
+        self.write("src/main/resources/" + auditor.LOOT_MODIFIER_RESOURCE, entries[auditor.LOOT_MODIFIER_RESOURCE])
+        with self.assertRaisesRegex(auditor.AuditError, "wrong gun pack loot modifier type"):
+            self.run_audit(entries)
 
     def test_missing_changed_or_extra_gunpack_file_fails(self):
         for action in ("missing", "changed", "extra"):

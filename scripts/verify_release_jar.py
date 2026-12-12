@@ -27,6 +27,12 @@ CONTROLLABLE_CLASSES = (
     "com/tacz/guns/compat/controllable/ControllableInner.class",
     "com/tacz/guns/compat/controllable/ControllableInner$1.class",
 )
+LOOT_MODIFIER_RESOURCE = "data/tacz/loot_modifiers/gun_pack_injection.json"
+LOOT_MODIFIER_CLASSES = (
+    "com/tacz/guns/init/ModLoot.class",
+    "com/tacz/guns/loot/GunPackLootModifier.class",
+    "com/tacz/guns/loot/LootTableInjectorModifier.class",
+)
 LICENSES = (
     "MaydayAnimationEngine-MIT.txt",
     "SimpleBedrockModel-LGPL-3.0.txt",
@@ -122,8 +128,12 @@ def audit(jar: Path, root: Path = ROOT) -> None:
             if plugin:
                 plugin_path = plugin.replace(".", "/") + ".class"
                 require(plugin_path in files, f"missing mixin plugin: {plugin_path}")
-        for path in ("META-INF/accesstransformer.cfg", "assets/minecraft/atlases/gui.json", *THERMAL_SHADERS):
+        for path in ("META-INF/accesstransformer.cfg", "assets/minecraft/atlases/gui.json", LOOT_MODIFIER_RESOURCE, *THERMAL_SHADERS):
             require(read_entry(archive, path) == (resources / path).read_bytes(), f"missing or changed resource: {path}")
+        require(json.loads(read_entry(archive, LOOT_MODIFIER_RESOURCE)).get("type") == "tacz:gun_pack_injection",
+                "wrong gun pack loot modifier type")
+        for path in LOOT_MODIFIER_CLASSES:
+            require(path in files, f"missing loot modifier class: {path}")
         for path in THERMAL_CLASSES:
             require(path in files, f"missing thermal material class: {path}")
         for path in CONTROLLABLE_CLASSES:
@@ -136,7 +146,7 @@ def audit(jar: Path, root: Path = ROOT) -> None:
         require(not any(name.startswith(GENERATED) and name.endswith(".class") for name in files),
                 "generated Molang package contains static classes and would be protected by FML")
         print(f"mixin configs: {len(mixins)}; compiled mixin entries: {mixin_classes}; "
-              "AT, atlas, thermal shaders/classes, optional controller bridge and reserved package verified")
+              "AT, atlas, loot modifier, thermal shaders/classes, optional controller bridge and reserved package verified")
 
         source_dir = resources / GUNPACK
         source_files = {GUNPACK + path.relative_to(source_dir).as_posix(): path

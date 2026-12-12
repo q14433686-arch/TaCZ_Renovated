@@ -110,6 +110,19 @@ class SisterSyncWiring(unittest.TestCase):
         self.assertNotIn("Registry.register", setup)
         self.assertIn("addListener(CommonRegistry::registerCriteria)", code("src/main/java/com/tacz/guns/GunMod.java"))
 
+    def test_gun_pack_loot_modifier_is_registered_and_packaged(self):
+        gun_mod = code("src/main/java/com/tacz/guns/GunMod.java")
+        registry = code("src/main/java/com/tacz/guns/init/ModLoot.java")
+        modifier = code("src/main/java/com/tacz/guns/loot/GunPackLootModifier.java")
+        injector = code("src/main/java/com/tacz/guns/loot/LootTableInjectorModifier.java")
+        self.assertIn("ModLoot.GLOBAL_LOOT_MODIFIERS.register(modEventBus)", gun_mod)
+        self.assertIn("NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS", registry)
+        self.assertIn('"gun_pack_injection"', registry)
+        self.assertIn("LootTableInjectorModifier.doApply(generatedLoot, context)", modifier)
+        self.assertIn("context.getQueriedLootTableId()", injector)
+        data = json.loads(read("src/main/resources/data/tacz/loot_modifiers/gun_pack_injection.json"))
+        self.assertEqual("tacz:gun_pack_injection", data["type"])
+
     def test_synced_entity_persistence_attachment_and_legacy_hook_are_wired(self):
         registry = code("src/main/java/com/tacz/guns/init/CapabilityRegistry.java")
         section = registry[registry.index("DATA_HOLDER ="):registry.index("PERSISTENT_DATA =")]

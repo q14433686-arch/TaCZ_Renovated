@@ -52,6 +52,8 @@ public final class SuiteLauncher {
     private static final long EXPECTED_LR_TESTS = 24;
     private static final String SYNCED_DATA_CLASS = "com.tacz.guns.entity.sync.core.DataHolderPersistenceContractTest";
     private static final long EXPECTED_SYNCED_DATA_TESTS = 18;
+    private static final String LOOT_CLASS = "com.tacz.guns.loot.GunPackLootContractTest";
+    private static final long EXPECTED_LOOT_TESTS = 10;
     private static final String CONVERTER_CLASS = "com.tacz.guns.resource.convert.UniversalPackConverterConditionsTest";
     private static final long EXPECTED_CONVERTER_TESTS = 8;
     private static final String REI_CLASS = "com.tacz.guns.compat.rei.display.GunSmithTableDisplayContractTest";
@@ -126,13 +128,14 @@ public final class SuiteLauncher {
                 || args[0].equals("ysm") || args[0].equals("api") || args[0].equals("iris-lazy")
                 || args[0].equals("iris-world") || args[0].equals("iris-material") || args[0].equals("scope")
                 || args[0].equals("thermal") || args[0].equals("molang") || args[0].equals("light") || args[0].equals("mesh") || args[0].equals("sync")
-                || args[0].equals("controllable") || args[0].equals("rei") || args[0].equals("lr") || args[0].equals("synced-data") || args[0].equals("converter"))) {
-            System.err.println("Usage: SuiteLauncher core|known|ysm|api|iris-lazy|iris-world|iris-material|scope|thermal|molang|light|mesh|sync|controllable|rei|lr|synced-data|converter");
+                || args[0].equals("controllable") || args[0].equals("rei") || args[0].equals("lr") || args[0].equals("synced-data") || args[0].equals("loot") || args[0].equals("converter"))) {
+            System.err.println("Usage: SuiteLauncher core|known|ysm|api|iris-lazy|iris-world|iris-material|scope|thermal|molang|light|mesh|sync|controllable|rei|lr|synced-data|loot|converter");
             System.exit(2);
         }
         boolean known = args[0].equals("known");
         boolean converter = args[0].equals("converter");
         boolean syncedData = args[0].equals("synced-data");
+        boolean loot = args[0].equals("loot");
         boolean lr = args[0].equals("lr");
         boolean rei = args[0].equals("rei");
         boolean controllable = args[0].equals("controllable");
@@ -147,7 +150,7 @@ public final class SuiteLauncher {
         boolean light = args[0].equals("light");
         boolean mesh = args[0].equals("mesh");
         boolean sync = args[0].equals("sync");
-        var classes = known ? List.of(ISSUE_CLASS) : converter ? List.of(CONVERTER_CLASS) : syncedData ? List.of(SYNCED_DATA_CLASS) : lr ? LR : rei ? List.of(REI_CLASS) : controllable ? List.of(CONTROLLABLE_CLASS) : ysm ? List.of(YSM_CLASS)
+        var classes = known ? List.of(ISSUE_CLASS) : converter ? List.of(CONVERTER_CLASS) : syncedData ? List.of(SYNCED_DATA_CLASS) : loot ? List.of(LOOT_CLASS) : lr ? LR : rei ? List.of(REI_CLASS) : controllable ? List.of(CONTROLLABLE_CLASS) : ysm ? List.of(YSM_CLASS)
                 : api ? API : irisLazy ? List.of(IRIS_LAZY_CLASS) : irisWorld ? List.of(IRIS_WORLD_CLASS)
                 : irisMaterial ? List.of(IRIS_MATERIAL_CLASS) : scope ? List.of(SCOPE_CLASS)
                 : thermal ? List.of(THERMAL_CLASS) : molang ? MOLANG : light ? LIGHT : mesh ? MESH : sync ? SYNC : CORE;
@@ -172,7 +175,7 @@ public final class SuiteLauncher {
         if (!known) {
             summary.printTo(new PrintWriter(System.out, true));
             summary.printFailuresTo(new PrintWriter(System.err, true));
-            long expected = converter ? EXPECTED_CONVERTER_TESTS : syncedData ? EXPECTED_SYNCED_DATA_TESTS : lr ? EXPECTED_LR_TESTS : rei ? EXPECTED_REI_TESTS : controllable ? EXPECTED_CONTROLLABLE_TESTS : ysm ? EXPECTED_YSM_TESTS : api ? EXPECTED_API_TESTS
+            long expected = converter ? EXPECTED_CONVERTER_TESTS : syncedData ? EXPECTED_SYNCED_DATA_TESTS : loot ? EXPECTED_LOOT_TESTS : lr ? EXPECTED_LR_TESTS : rei ? EXPECTED_REI_TESTS : controllable ? EXPECTED_CONTROLLABLE_TESTS : ysm ? EXPECTED_YSM_TESTS : api ? EXPECTED_API_TESTS
                     : irisLazy ? EXPECTED_IRIS_LAZY_TESTS : irisWorld ? EXPECTED_IRIS_WORLD_TESTS
                     : irisMaterial ? EXPECTED_IRIS_MATERIAL_TESTS : scope ? EXPECTED_SCOPE_TESTS
                     : thermal ? EXPECTED_THERMAL_TESTS : molang ? EXPECTED_MOLANG_TESTS : light ? EXPECTED_LIGHT_TESTS

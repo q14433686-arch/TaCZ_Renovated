@@ -570,6 +570,28 @@ def main() -> int:
         synced_classpath = os.pathsep.join([str(synced_classes), classpath])
         run([java, "-ea", "-Xmx512m", "-cp", synced_classpath, "SuiteLauncher", "synced-data"],
             display="JUnit: saved keys, legacy import, identity and clone against fixtures")
+        # The NeoForge loot modifier and current subtable method against a separate
+        # lightweight loader/registry/stack model (not real datapack loading).
+        loot_classes = temp_path / "loot-classes"
+        loot_classes.mkdir()
+        loot_template = (ISOLATED / "loot-templates/LootTableInjection.java.template").read_text(encoding="utf-8")
+        loot_marker = "/* PRODUCTION_METHOD */"
+        if loot_template.count(loot_marker) != 1:
+            raise TestSetupError("Expected exactly one loot subtable fixture marker.")
+        loot_method = extract_method(ROOT / "src/main/java/com/tacz/guns/resource/pojo/data/loot/LootTableInjection.java", "createStacks", "List<ItemStack>")
+        loot_extract = temp_path / "loot-extract/com/tacz/guns/resource/pojo/data/loot/LootTableInjection.java"
+        loot_extract.parent.mkdir(parents=True)
+        loot_extract.write_text(loot_template.replace(loot_marker, loot_method), encoding="utf-8")
+        loot_sources = [ROOT / f"src/main/java/com/tacz/guns/loot/{name}.java" for name in ("GunPackLootModifier", "LootTableInjectorModifier")]
+        loot_sources += sorted((ISOLATED / "loot-fixtures").rglob("*.java"))
+        loot_sources += sorted((ISOLATED / "loot-tests").rglob("*.java"))
+        loot_sources += [ISOLATED / "ysm-fixtures/org/jetbrains/annotations/NotNull.java", loot_extract, ISOLATED / "SuiteLauncher.java"]
+        run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
+                        "-cp", classpath, "-d", str(loot_classes), *map(str, loot_sources)], timeout=180,
+            display=f"Java 25 compiler: loot modifier, subtable body and fixtures ({len(loot_sources)} sources)")
+        loot_classpath = os.pathsep.join([str(loot_classes), classpath])
+        run([java, "-ea", "-Xmx512m", "-cp", loot_classpath, "SuiteLauncher", "loot"],
+            display="JUnit: gun pack loot modifier against loader and item fixtures")
         # Compile the production REI display against a minimal, isolated API/recipe model.
         rei_classes = temp_path / "rei-classes"
         rei_classes.mkdir()
