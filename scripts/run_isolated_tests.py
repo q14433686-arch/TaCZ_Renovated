@@ -584,6 +584,26 @@ def main() -> int:
         synced_classpath = os.pathsep.join([str(synced_classes), classpath])
         run([java, "-ea", "-Xmx512m", "-cp", synced_classpath, "SuiteLauncher", "synced-data"],
             display="JUnit: saved keys, legacy import, identity and clone against fixtures")
+        # Compile the full production registry separately from the synced-data registry
+        # stub; collection and platform APIs remain deliberately small substitutes.
+        registry_classes = temp_path / "registry-classes"
+        registry_classes.mkdir()
+        registry_sources = [ROOT / f"src/main/java/com/tacz/guns/entity/sync/core/{name}.java" for name in (
+            "DataEntry", "DataHolder", "DataHolderCapabilityProvider", "DataHolderPersistence",
+            "IDataSerializer", "SyncedClassKey", "SyncedDataKey", "SyncedEntityData",
+        )]
+        registry_sources += [p for p in sorted((ISOLATED / "synced-fixtures").rglob("*.java"))
+                             if p.relative_to(ISOLATED / "synced-fixtures").as_posix()
+                             != "com/tacz/guns/entity/sync/core/SyncedEntityData.java"]
+        registry_sources += sorted((ISOLATED / "registry-fixtures").rglob("*.java"))
+        registry_sources += sorted((ISOLATED / "registry-tests").rglob("*.java"))
+        registry_sources += [ISOLATED / "fixtures/javax/annotation/Nullable.java", ISOLATED / "SuiteLauncher.java"]
+        run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
+                        "-cp", classpath, "-d", str(registry_classes), *map(str, registry_sources)], timeout=180,
+            display=f"Java 25 compiler: complete synced-data registry and fixtures ({len(registry_sources)} sources)")
+        registry_classpath = os.pathsep.join([str(registry_classes), classpath])
+        run([java, "-ea", "-Xmx512m", "-cp", registry_classpath, "SuiteLauncher", "registry"],
+            display="JUnit: class/data-key registration, mapping and persistence against fixtures")
         # The NeoForge loot modifier and current subtable method against a separate
         # lightweight loader/registry/stack model (not real datapack loading).
         loot_classes = temp_path / "loot-classes"
