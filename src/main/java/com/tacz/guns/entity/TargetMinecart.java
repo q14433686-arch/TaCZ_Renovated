@@ -89,9 +89,10 @@ public class TargetMinecart extends AbstractMinecart implements ITargetEntity {
         }
     }
 
+    @Override
     protected boolean shouldSourceDestroy(DamageSource source) {
         if (source.is(DamageTypeTags.IS_EXPLOSION)) return false;
-        return true;
+        return super.shouldSourceDestroy(source);
     }
 
     public boolean tacz$canBeRidden() {

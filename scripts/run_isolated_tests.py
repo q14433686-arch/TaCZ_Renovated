@@ -701,7 +701,23 @@ def main() -> int:
         preview_fixture = temp_path / "preview-extract/com/tacz/guns/client/gui/GunPreviewFixture.java"
         preview_fixture.parent.mkdir(parents=True)
         preview_fixture.write_text(preview_template.replace(marker, extract_method(preview_source, "renderLeftModel")), encoding="utf-8")
-        mesh_sources += [mesh_fixture, shell_fixture, preview_fixture,
+        recoil_template = (ISOLATED / "sync-templates/CameraRecoilFixture.java.template").read_text(encoding="utf-8")
+        if recoil_template.count(marker) != 1:
+            raise TestSetupError("Expected exactly one camera recoil fixture method marker.")
+        recoil_source = ROOT / "src/main/java/com/tacz/guns/client/event/CameraSetupEvent.java"
+        recoil_methods = "\n".join((extract_method(recoil_source, "applyCameraRecoil"),
+                                    extract_method(recoil_source, "fmt", "String")))
+        recoil_fixture = temp_path / "recoil-extract/com/tacz/guns/client/event/CameraRecoilFixture.java"
+        recoil_fixture.parent.mkdir(parents=True)
+        recoil_fixture.write_text(recoil_template.replace(marker, recoil_methods), encoding="utf-8")
+        minecart_template = (ISOLATED / "sync-templates/TargetMinecartFixture.java.template").read_text(encoding="utf-8")
+        if minecart_template.count(marker) != 1:
+            raise TestSetupError("Expected exactly one target minecart fixture method marker.")
+        minecart_source = ROOT / "src/main/java/com/tacz/guns/entity/TargetMinecart.java"
+        minecart_fixture = temp_path / "minecart-extract/com/tacz/guns/entity/TargetMinecartFixture.java"
+        minecart_fixture.parent.mkdir(parents=True)
+        minecart_fixture.write_text(minecart_template.replace(marker, extract_method(minecart_source, "shouldSourceDestroy")), encoding="utf-8")
+        mesh_sources += [mesh_fixture, shell_fixture, preview_fixture, recoil_fixture, minecart_fixture,
                          ISOLATED / "fixtures/javax/annotation/Nullable.java", ISOLATED / "SuiteLauncher.java"]
         run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
                         "-cp", classpath, "-d", str(mesh_classes), *map(str, mesh_sources)], timeout=180,
@@ -710,7 +726,7 @@ def main() -> int:
         run([java, "-ea", "-Xmx512m", "-cp", mesh_classpath, "SuiteLauncher", "mesh"],
             display="JUnit: mesh normals, CPU submission and GPU bake decisions against fixtures")
         run([java, "-ea", "-Xmx512m", "-cp", mesh_classpath, "SuiteLauncher", "sync"],
-            display="JUnit: shell, recoil, input, workbench scissor and Iris prewarm against fixtures")
+            display="JUnit: shell, recoil, input, minecart, workbench scissor and Iris prewarm against fixtures")
         print("Isolated suite completed; this is NOT a Gradle build or Minecraft/NeoForge integration test.", flush=True)
         if args.fail_on_known_issues:
             print("Strict mode: known issue probes remain open; returning exit code 2.", file=sys.stderr)
