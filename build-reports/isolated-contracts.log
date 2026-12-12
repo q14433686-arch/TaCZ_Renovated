@@ -1,4 +1,4 @@
-commit: 5079fdf807ba43e66d2de66b18406defc19c450c
+commit: 5fbbc812226ede218359680b4558ed30369722dd
 Java runtime: openjdk version "25.0.5.1" 2026-11-17 LTS
 Java compiler: javac 25.0.5.1
 + /usr/bin/python3 scripts/test_isolated_runner.py
@@ -19,7 +19,7 @@ test_verified_download_uses_only_the_fixed_maven_path (__main__.IsolatedRunnerTe
 test_wrong_hash_is_rejected_before_a_jar_can_be_used (__main__.IsolatedRunnerTests.test_wrong_hash_is_rejected_before_a_jar_can_be_used) ... ok
 
 ----------------------------------------------------------------------
-Ran 15 tests in 0.023s
+Ran 15 tests in 0.016s
 
 OK
 + bash scripts/check_release_consistency.sh --strict
@@ -67,7 +67,7 @@ test_unvalidated_recipe_json_is_not_synced_to_old_clients (__main__.BlockGuardMu
 test_wrong_creative_half_guard_is_rejected (__main__.BlockGuardMutationTests.test_wrong_creative_half_guard_is_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 20 tests in 0.481s
+Ran 20 tests in 0.864s
 
 OK
 + /usr/bin/python3 scripts/verify_sister_sync.py
@@ -105,7 +105,7 @@ test_ysm_gun_handoff_is_opt_in_and_before_actual_submit (__main__.SisterSyncWiri
 test_ysm_mark_is_cleared_at_tick_and_logout (__main__.SisterSyncWiring.test_ysm_mark_is_cleared_at_tick_and_logout) ... ok
 
 ----------------------------------------------------------------------
-Ran 32 tests in 0.083s
+Ran 32 tests in 0.048s
 
 OK
 + /usr/bin/python3 scripts/test_interact_key_tags.py
@@ -117,7 +117,7 @@ test_missing_required_boat_tag_is_not_silently_accepted (__main__.InteractKeyBoa
 test_uses_a_tag_not_a_stale_copy_of_vanilla_boat_ids (__main__.InteractKeyBoatTagContract.test_uses_a_tag_not_a_stale_copy_of_vanilla_boat_ids) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 0.001s
+Ran 6 tests in 0.000s
 
 OK
 + /usr/bin/python3 scripts/test_sister_inventory.py
@@ -128,7 +128,7 @@ test_relations_are_path_and_content_only (__main__.SisterInventoryTest.test_rela
 test_unexpected_mode_is_rejected (__main__.SisterInventoryTest.test_unexpected_mode_is_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 5 tests in 0.001s
+Ran 5 tests in 0.000s
 
 OK
 + /usr/bin/python3 scripts/test_thermal_compensation_ui.py
@@ -138,7 +138,7 @@ test_cloth_toggle_is_default_off_and_saves_the_consumed_setting (__main__.Therma
 test_production_shader_matches_pinned_sister_executable_lines (__main__.ThermalCompensationStaticTests.test_production_shader_matches_pinned_sister_executable_lines) ... ok
 
 ----------------------------------------------------------------------
-Ran 4 tests in 0.003s
+Ran 4 tests in 0.002s
 
 OK
 Fetching junit-jupiter-api-5.12.2.jar from Maven Central
@@ -157,7 +157,7 @@ Extracted the animation ammo decision with fixture camera/operator inputs.
 + Java 25 compiler: 122 explicitly selected sources -> temporary classes
 + JUnit: passing contract suite
 
-Test run finished after 1007 ms
+Test run finished after 599 ms
 [        25 containers found      ]
 [         0 containers skipped    ]
 [        25 containers started    ]
@@ -182,7 +182,7 @@ These failures are reported separately; use the strict flag to fail the overall 
 + Java 25 compiler: LR production classes and extracted event wiring (75 sources)
 + JUnit: LR reload dependency graph and Lua context against fixtures
 
-Test run finished after 185 ms
+Test run finished after 130 ms
 [         5 containers found      ]
 [         0 containers skipped    ]
 [         5 containers started    ]
@@ -199,7 +199,7 @@ Test run finished after 185 ms
 + Java 25 compiler: synced-data persistence, clone body and fixtures (44 sources)
 + JUnit: saved keys, legacy import, identity and clone against fixtures
 
-Test run finished after 168 ms
+Test run finished after 106 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -213,10 +213,10 @@ Test run finished after 168 ms
 [        38 tests successful      ]
 [         0 tests failed          ]
 
-+ Java 25 compiler: complete synced-data registry and fixtures (52 sources)
++ Java 25 compiler: complete synced-data registry and fixtures (58 sources)
 + JUnit: class/data-key registration, mapping and persistence against fixtures
 
-Test run finished after 115 ms
+Test run finished after 72 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -230,10 +230,26 @@ Test run finished after 115 ms
 [         9 tests successful      ]
 [         0 tests failed          ]
 
++ JUnit: extracted handshake handler against a queued scheduler and connection fixtures
+
+Test run finished after 81 ms
+[         2 containers found      ]
+[         0 containers skipped    ]
+[         2 containers started    ]
+[         0 containers aborted    ]
+[         2 containers successful ]
+[         0 containers failed     ]
+[         4 tests found           ]
+[         0 tests skipped         ]
+[         4 tests started         ]
+[         0 tests aborted         ]
+[         4 tests successful      ]
+[         0 tests failed          ]
+
 + Java 25 compiler: loot modifier, subtable body and fixtures (21 sources)
 + JUnit: gun pack loot modifier against loader and item fixtures
 
-Test run finished after 98 ms
+Test run finished after 83 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -250,7 +266,7 @@ Test run finished after 98 ms
 + Java 25 compiler: REI workbench display and 10 fixture/test sources
 + JUnit: REI workbench display location and input slots against fixtures
 
-Test run finished after 95 ms
+Test run finished after 69 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -267,7 +283,7 @@ Test run finished after 95 ms
 + Java 25 compiler: Controllable integration and 37 fixture/test sources
 + JUnit: controller facade, bindings and tick/rumble decisions against fixtures
 
-Test run finished after 121 ms
+Test run finished after 73 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -284,7 +300,7 @@ Test run finished after 121 ms
 + Java 25 compiler: actual YSM facade and 20 fixture/test sources
 + JUnit: YSM facade against isolated fixtures
 
-Test run finished after 100 ms
+Test run finished after 80 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -301,7 +317,7 @@ Test run finished after 100 ms
 + Java 25 compiler: production gun/operator and shader APIs, 63 selected sources
 + JUnit: production gun/operator and shader contracts against isolated fixtures
 
-Test run finished after 211 ms
+Test run finished after 134 ms
 [         9 containers found      ]
 [         0 containers skipped    ]
 [         9 containers started    ]
@@ -318,7 +334,7 @@ Test run finished after 211 ms
 + Java 25 compiler: Iris lazy-singleton fixture, 63 selected sources
 + JUnit: production hand phase facade against lazy Iris stand-in
 
-Test run finished after 106 ms
+Test run finished after 68 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -335,7 +351,7 @@ Test run finished after 106 ms
 + Java 25 compiler: WorldShader mask bridge, 15 selected sources
 + JUnit: WorldShader per-draw sampler bindings against isolated fixtures
 
-Test run finished after 130 ms
+Test run finished after 81 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -352,7 +368,7 @@ Test run finished after 130 ms
 + Java 25 compiler: production HAND material registration, 50 selected sources
 + JUnit: production material assignment and retry against isolated fixtures
 
-Test run finished after 157 ms
+Test run finished after 85 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -369,7 +385,7 @@ Test run finished after 157 ms
 + Java 25 compiler: scope target/handle lifecycle, 20 selected sources
 + JUnit: scope target and snapshotted texture-view lifecycle
 
-Test run finished after 92 ms
+Test run finished after 65 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -386,7 +402,7 @@ Test run finished after 92 ms
 + Java 25 compiler: thermal material/accessors, 23 selected sources
 + JUnit: thermal material selection against isolated fixtures
 
-Test run finished after 123 ms
+Test run finished after 66 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -405,7 +421,7 @@ Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
 + JUnit: actual particle Molang runtime against isolated entities
 
-Test run finished after 180 ms
+Test run finished after 123 ms
 [         3 containers found      ]
 [         0 containers skipped    ]
 [         3 containers started    ]
@@ -422,7 +438,7 @@ Test run finished after 180 ms
 + Java 25 compiler: 90 light production/fixture/test sources
 + JUnit: actual light extraction and rack submission against isolated fixtures
 
-Test run finished after 188 ms
+Test run finished after 116 ms
 [         3 containers found      ]
 [         0 containers skipped    ]
 [         3 containers started    ]
@@ -439,7 +455,7 @@ Test run finished after 188 ms
 + Java 25 compiler: 105 mesh production/extract/fixture/test sources
 + JUnit: mesh normals, CPU submission and GPU bake decisions against fixtures
 
-Test run finished after 214 ms
+Test run finished after 146 ms
 [         5 containers found      ]
 [         0 containers skipped    ]
 [         5 containers started    ]
@@ -455,7 +471,7 @@ Test run finished after 214 ms
 
 + JUnit: shell, recoil, input, minecart, workbench scissor and Iris prewarm against fixtures
 
-Test run finished after 187 ms
+Test run finished after 127 ms
 [        12 containers found      ]
 [         0 containers skipped    ]
 [        12 containers started    ]
