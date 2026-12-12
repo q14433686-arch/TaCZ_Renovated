@@ -127,6 +127,7 @@ class TableRecipeReloadIntegrationTest {
             reloadResources(server, pack);
             var first = CommonAssetsManager.getInstance();
             assertNotNull(first);
+            assertNotSame(original, first, "the reload event installed a new manager");
             for (String name : List.of("current_on", "current_wrapped", "legacy_on", "legacy_wrapped", "legacy_tag_nonempty")) {
                 assertCached(first, name, true);
             }
@@ -138,6 +139,11 @@ class TableRecipeReloadIntegrationTest {
             reloadResources(server, pack);
             var second = CommonAssetsManager.getInstance();
             assertNotNull(second);
+            assertNotSame(first, second, "each reload must use a fresh manager and condition context");
+            assertCached(second, "current_on", true);
+            assertCached(second, "legacy_on", true);
+            assertCached(second, "current_off", false);
+            assertCached(second, "legacy_off", false);
             assertCached(second, "current_tag_empty", true);
             assertCached(second, "legacy_tag_empty", true);
             assertCached(second, "legacy_tag_nonempty", false);
