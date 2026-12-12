@@ -1,5 +1,9 @@
 # Fabric 26.2(main) 全量语义同步回执：`1b4af9f`（2026-09-09）
 
+> 后续勘误：下文船只白名单的「集合语义相同」仅指当时固定的原版成员集合；显式
+> 名单不会随数据包对 `#minecraft:boat` 的修改而变化，且不能外推到新增白杨木船的
+> 26.3。26.3 的修正、实际边界和测试见[后续复核](SISTER_263_THERMAL_AND_INVENTORY_20261203.md)。
+
 - **语义来源**：`q14433686-arch/TaCZ_Refabricated_Unofficial` 的
   `26.2(main)`，GitHub compare
   `dee2578d3ffe0f373543f1d3fa9fb9b8d453f6e0...1b4af9f71d6918d9c00a775a52f6940634a21f47`。

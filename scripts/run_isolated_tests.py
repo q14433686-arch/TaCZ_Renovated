@@ -428,6 +428,8 @@ def main() -> int:
             run([sys.executable, f"scripts/{name}", "--strict"])
         run([sys.executable, "scripts/test_block_guards.py"])
         run([sys.executable, "scripts/verify_sister_sync.py"])
+        run([sys.executable, "scripts/test_interact_key_tags.py"])
+        run([sys.executable, "scripts/test_sister_inventory.py"])
     with tempfile.TemporaryDirectory(prefix="tacz-isolated-") as temp:
         temp_path = Path(temp)
         directory = args.junit_dir or (Path(os.environ["TACZ_JUNIT_DIR"]) if os.environ.get("TACZ_JUNIT_DIR") else None)
