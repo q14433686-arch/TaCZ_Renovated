@@ -1,4 +1,4 @@
-commit: f9e84d1d1c35452f50d66fc346e8045ddc11bb17
+commit: 2192e0a5e5eb53300badeedec3085ddb63592d12
 Downloading https://services.gradle.org/distributions/gradle-9.2.1-bin.zip
 ............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%.............100%
 
@@ -22,80 +22,64 @@ Creating Minecraft artifacts without recompilation.
 Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.22s
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.23s
 [1m*** Started working on [4mdownloadJson[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
   ↓ https://piston-meta.mojang.com/v1/packages/b8e468c898065999058a254550f4bfd8266ffa89/26.2.json
- [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.08s
-[1m*** Started working on [4mdownloadServer[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.14s
 [1m*** Started working on [4mdownloadClient[0m[0m
+[1m*** Started working on [4mdownloadServer[0m[0m
   ↓ https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar
   ↓ https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.59s
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.78s
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.61s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.71s
 [1m*** Started working on [4mpreProcessJar[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.16:fatjar
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 2.40s
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 2.44s
 [1m*** Started working on [4mbinaryPatch[0m[0m
   [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.12s
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 2.94s
 [1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
- [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.34s
+ [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.31s
 [1m*** Started working on [4mapplyDevTransforms[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.61s
-Total runtime: 12.15s
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.60s
+Total runtime: 11.98s
 
 
 > Task :compileJava
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/item/ThrowableItem.java:3: error: cannot find symbol
-import net.minecraft.util.Prediction;
-                         ^
-  symbol:   class Prediction
-  location: package net.minecraft.util
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/ImpactMarkerRender.java:13: error: cannot find symbol
-import com.tacz.guns.mixin.client.GameRendererProjectionAccessor;
-                                 ^
-  symbol:   class GameRendererProjectionAccessor
-  location: package com.tacz.guns.mixin.client
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/BedrockGunModel.java:35: error: cannot find symbol
+    private @Nullable ImpactMarkerRender impactMarker;
+                      ^
+  symbol:   class ImpactMarkerRender
+  location: class BedrockGunModel
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/BedrockAttachmentModel.java:10: error: cannot find symbol
+import com.tacz.guns.client.model.functional.ImpactMarkerRender;
+                                            ^
+  symbol:   class ImpactMarkerRender
+  location: package com.tacz.guns.client.model.functional
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/BedrockAttachmentModel.java:322: error: cannot find symbol
+    private @Nullable ImpactMarkerRender impactMarker;
+                      ^
+  symbol:   class ImpactMarkerRender
+  location: class BedrockAttachmentModel
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/RenderHelper.java:4: error: cannot find symbol
 import com.tacz.guns.client.render.FlashMaterials;
                                   ^
   symbol:   class FlashMaterials
   location: package com.tacz.guns.client.render
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/GunPackLoader.java:13: error: cannot find symbol
-import net.minecraft.server.packs.PackMetadataResources;
-                                 ^
-  symbol:   class PackMetadataResources
-  location: package net.minecraft.server.packs
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/DelegatingPackResources.java:13: error: cannot find symbol
-import net.minecraft.server.packs.AbstractPackMetadataResources;
-                                 ^
-  symbol:   class AbstractPackMetadataResources
-  location: package net.minecraft.server.packs
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/DelegatingPackResources.java:38: error: cannot find symbol
-public class DelegatingPackResources extends AbstractPackMetadataResources implements PackResources {
-                                             ^
-  symbol: class AbstractPackMetadataResources
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/GunPackPathResources.java:6: error: cannot find symbol
-import net.minecraft.server.packs.AbstractPackMetadataResources;
-                                 ^
-  symbol:   class AbstractPackMetadataResources
-  location: package net.minecraft.server.packs
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/GunPackPathResources.java:38: error: cannot find symbol
-public class GunPackPathResources extends AbstractPackMetadataResources implements PackResources {
-                                          ^
-  symbol: class AbstractPackMetadataResources
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/network/GunPackSyncCodec.java:84: error: cannot find symbol
-    private static void writeString(DataOutputStream out, GunPackSync.BoundedOutputStream bounded, String value, int max) throws IOException {
-                                                                     ^
-  symbol:   class BoundedOutputStream
-  location: class GunPackSync
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/PartialNbtIngredient.java:18: error: package net.minecraft.core.registries.codec does not exist
-import net.minecraft.core.registries.codec.HolderSetCodec;
-                                          ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/network/GunPackSyncCodec.java:8: error: cannot find symbol
+import io.netty.buffer.MultiBufferOutputStream;
+                      ^
+  symbol:   class MultiBufferOutputStream
+  location: package io.netty.buffer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/network/GunPackSyncCodec.java:85: error: cannot find symbol
+    private static void writeString(DataOutputStream out, MultiBufferOutputStream bounded, String value, int max) throws IOException {
+                                                          ^
+  symbol:   class MultiBufferOutputStream
+  location: class GunPackSyncCodec
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ClientSetupEvent.java:7: error: cannot find symbol
 import com.tacz.guns.client.event.DisplayRackHighlight;
                                  ^
@@ -198,135 +182,136 @@ import com.tacz.guns.client.render.scope.ScopeThermalCapture;
   location: package com.tacz.guns.client.render.scope
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/iris/IrisCompatMixinPlugin.java:3: error: cannot find symbol
 import com.tacz.guns.compat.iris.IrisWorldHookSignatures;
-...[truncated 1693 lines total]...
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/renderer/item/ConsumableItemRenderer.java:109: error: cannot find symbol
-          poseStack.rotate(Axis.XP.rotationDegrees(xRot * -0.1F));
-                   ^
-    symbol:   method rotate(Quaternionf)
-    location: variable poseStack of type PoseStack
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/renderer/item/ConsumableItemRenderer.java:110: error: cannot find symbol
-          poseStack.rotate(Axis.YP.rotationDegrees(yRot * -0.1F));
-                   ^
-    symbol:   method rotate(Quaternionf)
-    location: variable poseStack of type PoseStack
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/renderer/item/ConsumableItemRenderer.java:122: error: cannot find symbol
-          poseStack.rotate(Axis.ZP.rotationDegrees(180f));
-                   ^
-    symbol:   method rotate(Quaternionf)
-    location: variable poseStack of type PoseStack
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/renderer/item/ConsumableItemRenderer.java:179: error: cannot find symbol
-          poseStack.rotate(Axis.ZP.rotationDegrees(180f));
-                   ^
-    symbol:   method rotate(Quaternionf)
-    location: variable poseStack of type PoseStack
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/renderer/item/ConsumableItemRenderer.java:190: error: cannot find symbol
-          poseStack.rotate(Axis.ZN.rotationDegrees(180));
-                   ^
-    symbol:   method rotate(Quaternionf)
-    location: variable poseStack of type PoseStack
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/renderer/entity/ThrowableEntityRenderer.java:114: error: cannot find symbol
-              poseStack.rotate(Axis.YP.rotationDegrees(state.yRot));
-                       ^
-    symbol:   method rotate(Quaternionf)
-    location: variable poseStack of type PoseStack
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/renderer/entity/ThrowableEntityRenderer.java:115: error: cannot find symbol
-              poseStack.rotate(Axis.XP.rotationDegrees(state.xRot));
-                       ^
-    symbol:   method rotate(Quaternionf)
-    location: variable poseStack of type PoseStack
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/renderer/entity/ThrowableEntityRenderer.java:120: error: cannot find symbol
-              poseStack.rotate(Axis.YN.rotationDegrees(state.yRot));
-                       ^
-    symbol:   method rotate(Quaternionf)
-    location: variable poseStack of type PoseStack
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/renderer/entity/ThrowableEntityRenderer.java:121: error: cannot find symbol
-              poseStack.rotate(Axis.XP.rotationDegrees(state.xRot));
-                       ^
-    symbol:   method rotate(Quaternionf)
-    location: variable poseStack of type PoseStack
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/api/IPolyMeshBone.java:57: error: cannot find symbol
-              poseStack.rotate(Axis.ZP.rotation(getRotZ()));
-                       ^
-    symbol:   method rotate(Quaternionf)
-    location: variable poseStack of type PoseStack
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/api/IPolyMeshBone.java:60: error: cannot find symbol
-              poseStack.rotate(Axis.YP.rotation(getRotY()));
-                       ^
-    symbol:   method rotate(Quaternionf)
-    location: variable poseStack of type PoseStack
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/api/IPolyMeshBone.java:63: error: cannot find symbol
-              poseStack.rotate(Axis.XP.rotation(getRotX()));
-                       ^
-    symbol:   method rotate(Quaternionf)
-    location: variable poseStack of type PoseStack
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/ImpactMarkerRender.java:49: error: cannot find symbol
-          pose.rotate(Axis.ZP.rotationDegrees(180));
-              ^
-    symbol:   method rotate(Quaternionf)
-    location: variable pose of type PoseStack
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/ShellRender.java:131: error: cannot find symbol
-          poseStack2.rotate(Axis.XN.rotationDegrees((float) xw));
-                    ^
-    symbol:   method rotate(Quaternionf)
-    location: variable poseStack2 of type PoseStack
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/ShellRender.java:132: error: cannot find symbol
-          poseStack2.rotate(Axis.YN.rotationDegrees((float) yw));
-                    ^
-    symbol:   method rotate(Quaternionf)
-    location: variable poseStack2 of type PoseStack
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/ShellRender.java:133: error: cannot find symbol
-          poseStack2.rotate(Axis.ZP.rotationDegrees((float) zw));
-                    ^
-    symbol:   method rotate(Quaternionf)
-    location: variable poseStack2 of type PoseStack
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/ShellRender.java:230: error: cannot find symbol
-              frozenShellPose.rotate(Axis.XN.rotationDegrees((float) (time * angularVelocity.x())));
-                             ^
-    symbol:   method rotate(Quaternionf)
-    location: variable frozenShellPose of type PoseStack
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/ShellRender.java:231: error: cannot find symbol
-              frozenShellPose.rotate(Axis.YN.rotationDegrees((float) (time * angularVelocity.y())));
-                             ^
-    symbol:   method rotate(Quaternionf)
-    location: variable frozenShellPose of type PoseStack
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/ShellRender.java:232: error: cannot find symbol
-              frozenShellPose.rotate(Axis.ZP.rotationDegrees((float) (time * angularVelocity.z())));
-                             ^
-    symbol:   method rotate(Quaternionf)
-    location: variable frozenShellPose of type PoseStack
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/GunDisplayInstance.java:619: error: cannot find symbol
-          if (modelLoaded && gunModel instanceof TaczPolyMeshGunModel mesh) mesh.retire();
-                                                                                ^
-    symbol:   method retire()
-    location: variable mesh of type TaczPolyMeshGunModel
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/GunDisplayInstance.java:621: error: cannot find symbol
-              if (model instanceof TaczPolyMeshGunModel mesh) mesh.retire();
-                                                                  ^
-    symbol:   method retire()
-    location: variable mesh of type TaczPolyMeshGunModel
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/BedrockAttachmentModel.java:840: error: cannot find symbol
-                      com.tacz.guns.client.render.scope.ScopeBodyRenderTypes.finalOcularRing(texture));
-                                                                            ^
-    symbol:   method finalOcularRing(Identifier)
-    location: class ScopeBodyRenderTypes
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/DamageCooldownUtil.java:71: error: cannot find symbol
-          entity.setInvulnerableTime(0);
-                ^
-    symbol:   method setInvulnerableTime(int)
-    location: variable entity of type Entity
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/GunAttachmentChange.java:110: error: cannot find symbol
-          var entity = player.createItemStackToDrop(stack, false, false);
-                             ^
-    symbol:   method createItemStackToDrop(ItemStack,boolean,boolean)
-    location: variable player of type ServerPlayer
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/GunPackPathResources.java:181: error: cannot find symbol
-          return String.format(Locale.ROOT, "%s: %s (%s)", getClass().getName(), this.packId(), getSource());
-                                                           ^
-    symbol:   method getClass()
-    location: class GunPackPathResources
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/PartialNbtIngredient.java:18: error: package net.minecraft.core.registries.codec does not exist
-  import net.minecraft.core.registries.codec.HolderSetCodec;
+                                ^
+  symbol:   class IrisWorldHookSignatures
+  location: package com.tacz.guns.compat.iris
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/iris/IrisWorldShaderMixin.java:8: error: cannot find symbol
+import com.tacz.guns.compat.iris.IrisWorldShaderScopeMask;
+                                ^
+  symbol:   class IrisWorldShaderScopeMask
+  location: package com.tacz.guns.compat.iris
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/iris/IrisWorldShaderMixin.java:21: error: package IrisWorldShaderScopeMask does not exist
+    @Unique private IrisWorldShaderScopeMask.Binding tacz$scopeBinding;
                                             ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/input/MeleeAttackKeys.java:126: error: cannot find symbol
+                player.getItemInHand(InteractionHand.MAIN_HAND).getAttackAnimation(), false);
+                                                               ^
+  symbol:   method getAttackAnimation()
+  location: class ItemStack
+...[truncated 1738 lines total]...
+                                                                    ^
+    symbol:   method invalidateLensResources()
+    location: class ScopePipRenderer
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/compat/ClothConfigScreen.java:86: error: cannot find symbol
+                      Blaze3D.openUri(uri);
+                             ^
+    symbol:   method openUri(URI)
+    location: class Blaze3D
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/GunSmithTableScreen.java:445: error: cannot find symbol
+                              Blaze3D.openUri(uri);
+                                     ^
+    symbol:   method openUri(URI)
+    location: class Blaze3D
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:198: error: cannot find symbol
+          com.tacz.guns.client.render.scope.ScopePipRenderer.invalidateLensResources();
+                                                            ^
+    symbol:   method invalidateLensResources()
+    location: class ScopePipRenderer
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/FirstPersonRenderGunEvent.java:272: error: cannot find symbol
+                  matrix4f.mulPose(Axis.XN.rotation(part.xRot));
+                          ^
+    symbol:   method mulPose(Quaternionf)
+    location: variable matrix4f of type Matrix4f
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/FirstPersonRenderGunEvent.java:273: error: cannot find symbol
+                  matrix4f.mulPose(Axis.YN.rotation(part.yRot));
+                          ^
+    symbol:   method mulPose(Quaternionf)
+    location: variable matrix4f of type Matrix4f
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/FirstPersonRenderGunEvent.java:274: error: cannot find symbol
+                  matrix4f.mulPose(Axis.ZN.rotation(part.zRot));
+                          ^
+    symbol:   method mulPose(Quaternionf)
+    location: variable matrix4f of type Matrix4f
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/FirstPersonRenderGunEvent.java:408: error: cannot find symbol
+              animeMatrix.mulPose(Axis.ZP.rotation(part.zRot));
+                         ^
+    symbol:   method mulPose(Quaternionf)
+    location: variable animeMatrix of type Matrix4f
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/FirstPersonRenderGunEvent.java:409: error: cannot find symbol
+              animeMatrix.mulPose(Axis.YP.rotation(part.yRot));
+                         ^
+    symbol:   method mulPose(Quaternionf)
+    location: variable animeMatrix of type Matrix4f
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/FirstPersonRenderGunEvent.java:410: error: cannot find symbol
+              animeMatrix.mulPose(Axis.XP.rotation(part.xRot));
+                         ^
+    symbol:   method mulPose(Quaternionf)
+    location: variable animeMatrix of type Matrix4f
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/FirstPersonRenderGunEvent.java:419: error: cannot find symbol
+              originMatrix.mulPose(Axis.ZP.rotation(part.zRot));
+                          ^
+    symbol:   method mulPose(Quaternionf)
+    location: variable originMatrix of type Matrix4f
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/FirstPersonRenderGunEvent.java:420: error: cannot find symbol
+              originMatrix.mulPose(Axis.YP.rotation(part.yRot));
+                          ^
+    symbol:   method mulPose(Quaternionf)
+    location: variable originMatrix of type Matrix4f
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/FirstPersonRenderGunEvent.java:421: error: cannot find symbol
+              originMatrix.mulPose(Axis.XP.rotation(part.xRot));
+                          ^
+    symbol:   method mulPose(Quaternionf)
+    location: variable originMatrix of type Matrix4f
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/ViewmodelFlash.java:16: error: cannot find symbol
+          if (lit == ambient || !IrisCompat.hasActiveIrisPack()) {
+                                           ^
+    symbol:   method hasActiveIrisPack()
+    location: class IrisCompat
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/IReticleRenderer.java:94: error: cannot find symbol
+                  ScopeFinalOverlayState.queueReticle(snapshot, ScopeBodyRenderTypes.finalReticle(texture, emissive));
+                                                                                    ^
+    symbol:   method finalReticle(Identifier,boolean)
+    location: class ScopeBodyRenderTypes
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeParticleClipping.java:18: error: cannot find symbol
+                  && ScopeMaskRenderer.hadMaskLastFrame() && ScopeMaskRenderer.wasViewmodelClipMaskLastFrame()
+                                                                              ^
+    symbol:   method wasViewmodelClipMaskLastFrame()
+    location: class ScopeMaskRenderer
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeLensFrame.java:36: error: cannot find symbol
+          return ScopeMaskRenderer.hasMaskThisFrame() && ScopeMaskRenderer.hasMaskBounds()
+                                                                          ^
+    symbol:   method hasMaskBounds()
+    location: class ScopeMaskRenderer
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeLensFrame.java:43: error: cannot find symbol
+          float[] b = ScopeMaskRenderer.maskBoundsNdc();
+                                       ^
+    symbol:   method maskBoundsNdc()
+    location: class ScopeMaskRenderer
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ReticleMarkFilter.java:57: error: cannot find symbol
+              if (polygon == null || !polygon.isPresent() || isDegenerateEmptyFace(polygon)) {
+                                             ^
+    symbol:   method isPresent()
+    location: variable polygon of type BedrockPolygon
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/light/SurfaceLights.java:133: error: cannot find symbol
+          int id = holder.getId(); long frame = ScopePipRenderer.frameNumber();
+                                                                ^
+    symbol:   method frameNumber()
+    location: class ScopePipRenderer
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/light/SurfaceLights.java:148: error: cannot find symbol
+          if (a!=null && a.first==first && a.gun.equals(gun) && a.display.equals(display) && ScopePipRenderer.frameNumber()-a.frame<=2) {
+                                                                                                             ^
+    symbol:   method frameNumber()
+    location: class ScopePipRenderer
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/light/SurfaceLights.java:179: error: cannot find symbol
+          if (!RenderConfig.EXPLOSION_SURFACE_LIGHT.get() || packet.particle().getType()!=ParticleTypes.FLASH
+                                                                   ^
+    symbol:   method particle()
+    location: variable packet of type ClientboundLevelParticlesPacket
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/light/SurfaceLights.java:180: error: cannot find symbol
+                  || packet.count()!=StunGrenadeEntity.FLASH_PARTICLES || !ready()) return;
+                           ^
+    symbol:   method count()
+    location: variable packet of type ClientboundLevelParticlesPacket
   /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java:11: error: package net.minecraft.client.renderer.oit does not exist
   import net.minecraft.client.renderer.oit.OitPipelineSet;
                                           ^
@@ -390,54 +375,90 @@ Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Com
   required: Window,int
   found:    int
   reason: actual and formal argument lists differ in length
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/AmmoStorageScreen.java:91: error: method isKeyDown in class InputConstants cannot be applied to given types;
+            AmmoStorageMenu.Action action = (InputConstants.isKeyDown(InputConstants.KEY_LSHIFT) || InputConstants.isKeyDown(InputConstants.KEY_RSHIFT)) ? AmmoStorageMenu.Action.QUICK_MOVE
+                                                           ^
+  required: Window,int
+  found:    int
+  reason: actual and formal argument lists differ in length
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/AmmoStorageScreen.java:91: error: method isKeyDown in class InputConstants cannot be applied to given types;
+            AmmoStorageMenu.Action action = (InputConstants.isKeyDown(InputConstants.KEY_LSHIFT) || InputConstants.isKeyDown(InputConstants.KEY_RSHIFT)) ? AmmoStorageMenu.Action.QUICK_MOVE
+                                                                                                                  ^
+  required: Window,int
+  found:    int
+  reason: actual and formal argument lists differ in length
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/loot/GunPackLootModifier.java:18: error: no suitable method found for apply(Instance<GunPackLootModifier>,GunPackLoo[...]::new)
+            codecStart(instance).apply(instance, GunPackLootModifier::new));
+                                ^
+    method P2.<R#1>apply(Applicative<Mu<GunPackLootModifier>,?>,BiFunction<LootItemCondition[],Integer,R#1>) is not applicable
+      (cannot infer type-variable(s) R#1
+        (argument mismatch; invalid constructor reference
+          incompatible types: LootItemCondition[] cannot be converted to Optional<Holder<LootItemCondition>>))
+    method P2.<R#2>apply(Applicative<Mu<GunPackLootModifier>,?>,App<Mu<GunPackLootModifier>,BiFunction<LootItemCondition[],Integer,R#2>>) is not applicable
+      (cannot infer type-variable(s) R#2
+        (argument mismatch; App is not a functional interface
+          no abstract method found in interface App))
+  where R#1,F,T1,T2,R#2 are type-variables:
+    R#1 extends Object declared in method <R#1>apply(Applicative<F,?>,BiFunction<T1,T2,R#1>)
+    F extends K1 declared in record P2
+    T1 extends Object declared in record P2
+    T2 extends Object declared in record P2
+    R#2 extends Object declared in method <R#2>apply(Applicative<F,?>,App<F,BiFunction<T1,T2,R#2>>)
 Note: Recompile with -Xlint:deprecation for details.
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/GunPackLoader.java:152: error: <anonymous com.tacz.guns.resource.GunPackLoader$1> is not abstract and does not override abstract method openFull(PackLocationInfo,Metadata) in ResourcesSupplier
-        return new Pack.ResourcesSupplier() {
-                                            ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/DelegatingPackResources.java:38: error: DelegatingPackResources is not abstract and does not override abstract method location() in PackResources
-public class DelegatingPackResources extends AbstractPackMetadataResources implements PackResources {
-       ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/GunPackPathResources.java:38: error: GunPackPathResources is not abstract and does not override abstract method location() in PackResources
-public class GunPackPathResources extends AbstractPackMetadataResources implements PackResources {
-       ^
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/TargetBlock.java:38: error: TargetBlock is not abstract and does not override abstract method codec() in BaseEntityBlock
 public class TargetBlock extends BaseEntityBlock {
        ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/item/ThrowableItem.java:3: error: cannot find symbol
-import net.minecraft.util.Prediction;
-                         ^
-  symbol:   class Prediction
-  location: package net.minecraft.util
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/ImpactMarkerRender.java:13: error: cannot find symbol
-import com.tacz.guns.mixin.client.GameRendererProjectionAccessor;
-                                 ^
-  symbol:   class GameRendererProjectionAccessor
-  location: package com.tacz.guns.mixin.client
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/StatueBlock.java:35: error: StatueBlock is not abstract and does not override abstract method codec() in BaseEntityBlock
+public class StatueBlock extends BaseEntityBlock {
+       ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/advancement/TargetHitTrigger.java:25: error: TriggerInstance is not abstract and does not override abstract method player() in SimpleInstance
+    public record TriggerInstance(Optional<Holder<LootItemCondition>> player,
+           ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/advancement/GunRefitTrigger.java:25: error: TriggerInstance is not abstract and does not override abstract method player() in SimpleInstance
+    public record TriggerInstance(
+           ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/GunPackLoader.java:101: error: incompatible types: String cannot be converted to Version
+                        List<String> overlays = GunPackOverlayResolver.resolve(meta, minecraft);
+                                                                                     ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/loot/GunPackLootModifier.java:21: error: incompatible types: Optional<Holder<LootItemCondition>> cannot be converted to LootItemCondition[]
+        super(condition, priority);
+              ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/compat/ClothConfigScreen.java:89: error: incompatible types: URI cannot be converted to String
+            }, uri, true));
+               ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/GunSmithTableScreen.java:448: error: incompatible types: URI cannot be converted to String
+                    }, uri, false));
+                       ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/BedrockGunModel.java:35: error: cannot find symbol
+    private @Nullable ImpactMarkerRender impactMarker;
+                      ^
+  symbol:   class ImpactMarkerRender
+  location: class BedrockGunModel
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/BedrockAttachmentModel.java:10: error: cannot find symbol
+import com.tacz.guns.client.model.functional.ImpactMarkerRender;
+                                            ^
+  symbol:   class ImpactMarkerRender
+  location: package com.tacz.guns.client.model.functional
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/BedrockAttachmentModel.java:322: error: cannot find symbol
+    private @Nullable ImpactMarkerRender impactMarker;
+                      ^
+  symbol:   class ImpactMarkerRender
+  location: class BedrockAttachmentModel
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/RenderHelper.java:4: error: cannot find symbol
 import com.tacz.guns.client.render.FlashMaterials;
                                   ^
   symbol:   class FlashMaterials
   location: package com.tacz.guns.client.render
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/GunPackLoader.java:13: error: cannot find symbol
-import net.minecraft.server.packs.PackMetadataResources;
-                                 ^
-  symbol:   class PackMetadataResources
-  location: package net.minecraft.server.packs
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/DelegatingPackResources.java:13: error: cannot find symbol
-import net.minecraft.server.packs.AbstractPackMetadataResources;
-                                 ^
-  symbol:   class AbstractPackMetadataResources
-  location: package net.minecraft.server.packs
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/GunPackPathResources.java:6: error: cannot find symbol
-import net.minecraft.server.packs.AbstractPackMetadataResources;
-                                 ^
-  symbol:   class AbstractPackMetadataResources
-  location: package net.minecraft.server.packs
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/network/GunPackSyncCodec.java:84: error: cannot find symbol
-    private static void writeString(DataOutputStream out, GunPackSync.BoundedOutputStream bounded, String value, int max) throws IOException {
-                                                                     ^
-  symbol:   class BoundedOutputStream
-  location: class GunPackSync
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/network/GunPackSyncCodec.java:8: error: cannot find symbol
+import io.netty.buffer.MultiBufferOutputStream;
+                      ^
+  symbol:   class MultiBufferOutputStream
+  location: package io.netty.buffer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/network/GunPackSyncCodec.java:85: error: cannot find symbol
+    private static void writeString(DataOutputStream out, MultiBufferOutputStream bounded, String value, int max) throws IOException {
+                                                          ^
+  symbol:   class MultiBufferOutputStream
+  location: class GunPackSyncCodec
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ClientSetupEvent.java:7: error: cannot find symbol
 import com.tacz.guns.client.event.DisplayRackHighlight;
                                  ^
@@ -538,16 +559,26 @@ import com.tacz.guns.compat.iris.IrisWorldShaderScopeMask;
                                 ^
   symbol:   class IrisWorldShaderScopeMask
   location: package com.tacz.guns.compat.iris
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/item/ThrowableItem.java:195: error: cannot find symbol
-                player.drop(detonator, false, Prediction.SERVER_ONLY);
-                                              ^
-  symbol:   variable Prediction
-  location: class ThrowableItem
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/ImpactMarkerRender.java:52: error: cannot find symbol
-        ((GameRendererProjectionAccessor)(Object)mc.gameRenderer).tacz$getHudProjection().getMatrix(clip);
-          ^
-  symbol:   class GameRendererProjectionAccessor
-  location: class ImpactMarkerRender
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/BedrockGunModel.java:246: error: cannot find symbol
+        impactMarker = ImpactMarkerRender.of(getPath(modelMap.get(ImpactMarkerRender.NODE)), textShowList);
+                       ^
+  symbol:   variable ImpactMarkerRender
+  location: class BedrockGunModel
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/BedrockGunModel.java:246: error: cannot find symbol
+        impactMarker = ImpactMarkerRender.of(getPath(modelMap.get(ImpactMarkerRender.NODE)), textShowList);
+                                                                  ^
+  symbol:   variable ImpactMarkerRender
+  location: class BedrockGunModel
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/BedrockAttachmentModel.java:533: error: cannot find symbol
+        impactMarker = ImpactMarkerRender.of(getPath(modelMap.get(ImpactMarkerRender.NODE)), textShowList);
+                       ^
+  symbol:   variable ImpactMarkerRender
+  location: class BedrockAttachmentModel
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/BedrockAttachmentModel.java:533: error: cannot find symbol
+        impactMarker = ImpactMarkerRender.of(getPath(modelMap.get(ImpactMarkerRender.NODE)), textShowList);
+                                                                  ^
+  symbol:   variable ImpactMarkerRender
+  location: class BedrockAttachmentModel
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/BedrockAttachmentModel.java:838: error: cannot find symbol
             com.tacz.guns.client.render.scope.ScopeFinalOverlayState.queueOcularRing(
                                              ^
@@ -568,257 +599,104 @@ import com.tacz.guns.compat.iris.IrisWorldShaderScopeMask;
                                                 ^
   symbol:   variable DIRECT_CODEC
   location: interface Recipe
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/network/GunPackSyncCodec.java:32: error: cannot find symbol
-        var bounded = new GunPackSync.BoundedOutputStream(output, GunPackSync.MAX_SYNC_SIZE);
-                                     ^
-  symbol:   class BoundedOutputStream
-  location: class GunPackSync
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/init/ModBlocks.java:50: error: cannot find symbol
-            p -> p.sound(SoundType.STONE).strength(2.0F, 3.0F).noOcclusion().pushReaction(PushReaction.POPPED));
-                                                                                                      ^
-  symbol:   variable POPPED
-  location: class PushReaction
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/init/ModBlocks.java:89: error: cannot find symbol
-        return BlockBehaviour.Properties.of().setId(blockKey(name)).sound(sound).strength(5f, 6f).noOcclusion().pushReaction(PushReaction.POPPED);
-                                                                                                                                         ^
-  symbol:   variable POPPED
-  location: class PushReaction
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/init/ModBlocks.java:93: error: cannot find symbol
-        return BlockBehaviour.Properties.of().setId(blockKey(name)).sound(SoundType.METAL).strength(2f).pushReaction(PushReaction.POPPED);
-                                                                                                                                 ^
-  symbol:   variable POPPED
-  location: class PushReaction
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/init/ModBlocks.java:101: error: cannot find symbol
-        return properties.sound(SoundType.WOOD).strength(2.0F, 3.0F).noOcclusion().pushReaction(PushReaction.POPPED);
-                                                                                                            ^
-  symbol:   variable POPPED
-  location: class PushReaction
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/network/GunPackSyncCodec.java:33: error: cannot find symbol
+        var bounded = new MultiBufferOutputStream(output, GunPackSync.MAX_SYNC_SIZE);
+                          ^
+  symbol:   class MultiBufferOutputStream
+  location: class GunPackSyncCodec
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/event/LoadingConfigEvent.java:49: error: cannot find symbol
+        if (config.getType() == ModConfig.Type.LOCAL) {
+                                              ^
+  symbol:   variable LOCAL
+  location: class Type
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/ClientAssetsManager.java:155: error: cannot find symbol
+                com.tacz.guns.client.model.bedrock.IlluminatedMaterials.clearTextures();
+                                                  ^
+  symbol:   class IlluminatedMaterials
+  location: package com.tacz.guns.client.model.bedrock
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/ClientAssetsManager.java:156: error: cannot find symbol
+                com.tacz.guns.client.render.FlashMaterials.clearTextures();
+                                           ^
+  symbol:   class FlashMaterials
+  location: package com.tacz.guns.client.render
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ClientSetupEvent.java:162: error: cannot find symbol
+        DisplayRackHighlight.registerPipeline(event);
+        ^
+  symbol:   variable DisplayRackHighlight
+  location: class ClientSetupEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:80: error: cannot find symbol
+        ScopePipelinePrewarm.tick(mc);
+        ^
+  symbol:   variable ScopePipelinePrewarm
+  location: class ClientGameEvents
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:129: error: cannot find symbol
+        DisplayRackHighlight.onExtractBlockOutline(event);
+        ^
+  symbol:   variable DisplayRackHighlight
+  location: class ClientGameEvents
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/snapshot/BedrockRenderSnapshot.java:112: error: cannot find symbol
+        RenderType illuminated = firstUnshaded < 0 ? body : IlluminatedMaterials.forBody(body, hand);
+                                                            ^
+  symbol:   variable IlluminatedMaterials
+  location: class BedrockRenderSnapshot
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/snapshot/BedrockRenderSnapshot.java:130: error: cannot find symbol
+            var texture = IlluminatedMaterials.bodyTexture(body);
+                          ^
+  symbol:   variable IlluminatedMaterials
+  location: class BedrockRenderSnapshot
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/snapshot/BedrockRenderSnapshot.java:131: error: cannot find symbol
+            if (texture != null) collector.order(1).submitCustomGeometry(identity, FlashMaterials.reflection(texture),
+                                                                                   ^
+  symbol:   variable FlashMaterials
+  location: class BedrockRenderSnapshot
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/IReticleRenderer.java:94: error: cannot find symbol
+                ScopeFinalOverlayState.queueReticle(snapshot, ScopeBodyRenderTypes.finalReticle(texture, emissive));
+                ^
+  symbol:   variable ScopeFinalOverlayState
+  location: class Context
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeLensFrame.java:21: error: cannot find symbol
+        expected = ScopeMaskRenderer.lensLastFrame;
+                                    ^
+  symbol:   variable lensLastFrame
+  location: class ScopeMaskRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeLensFrame.java:28: error: cannot find symbol
+        ScopeThermalCapture.beginFrame(needsHeat());
+        ^
+  symbol:   variable ScopeThermalCapture
+  location: class ScopeLensFrame
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeLensFrame.java:37: error: cannot find symbol
+                && ScopeMaskRenderer.lensThisFrame == expected ? expected : null;
+                                    ^
+  symbol:   variable lensThisFrame
+  location: class ScopeMaskRenderer
 Note: Recompile with -Xlint:unchecked for details.
 Note: Some input files use or override a deprecated API.
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/GunPackLoader.java:166: error: method does not override or implement a method from a supertype
-            @Override
-            ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/GunPackLoader.java:171: error: method does not override or implement a method from a supertype
-            @Override
-            ^
 Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/DelegatingPackResources.java:38: error: cannot find symbol
-public class DelegatingPackResources extends AbstractPackMetadataResources implements PackResources {
-                                             ^
-  symbol: class AbstractPackMetadataResources
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/GunPackPathResources.java:38: error: cannot find symbol
-public class GunPackPathResources extends AbstractPackMetadataResources implements PackResources {
-                                          ^
-  symbol: class AbstractPackMetadataResources
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/bedrock/molang/runtime/MolangContext.java:15: error: cannot find symbol
 public class MolangContext<T> implements IEvaluationContext {
                                          ^
   symbol: class IEvaluationContext
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/GunPackLoader.java:167: error: cannot find symbol
-            public PackMetadataResources openMetadata(PackLocationInfo info) {
-                   ^
-  symbol: class PackMetadataResources
 Note: Some input files use unchecked or unsafe operations.
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/bedrock/BedrockPart.java:96: error: cannot find symbol
-            poseStack.rotate(Axis.ZP.rotation(this.zRot));
-                     ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/bedrock/BedrockPart.java:99: error: cannot find symbol
-            poseStack.rotate(Axis.YP.rotation(this.yRot));
-                     ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/bedrock/BedrockPart.java:102: error: cannot find symbol
-            poseStack.rotate(Axis.XP.rotation(this.xRot));
-                     ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/bedrock/BedrockPart.java:104: error: cannot find symbol
-        poseStack.rotate(additionalQuaternion);
-                 ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/resource/display/DisplayTransform.java:88: error: cannot find symbol
-            poseStack.rotate(new Quaternionf().rotationXYZ(
-                     ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack of type PoseStack
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/input/MeleeAttackKeys.java:126: error: cannot find symbol
                 player.getItemInHand(InteractionHand.MAIN_HAND).getAttackAnimation(), false);
                                                                ^
   symbol:   method getAttackAnimation()
   location: class ItemStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/AnimateGeoItemRenderer.java:320: error: cannot find symbol
-        poseStack.rotate(quaternion);
-                 ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/AnimateGeoItemRenderer.java:343: error: cannot find symbol
-            poseStack.rotate(Axis.XP.rotationDegrees(xRot * -0.1F));
-                     ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/AnimateGeoItemRenderer.java:344: error: cannot find symbol
-            poseStack.rotate(Axis.YP.rotationDegrees(yRot * -0.1F));
-                     ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/AnimateGeoItemRenderer.java:358: error: cannot find symbol
-            poseStack.rotate(Axis.ZP.rotationDegrees(180f));
-                     ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/AnimateGeoItemRenderer.java:387: error: cannot find symbol
-            poseStack.rotate(Axis.ZP.rotationDegrees(180f));
-                     ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/renderer/item/ThrowableItemRendererWrapper.java:130: error: cannot find symbol
-        poseStack.rotate(Axis.XP.rotationDegrees(xRot * -0.1F));
-                 ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/renderer/item/ThrowableItemRendererWrapper.java:131: error: cannot find symbol
-        poseStack.rotate(Axis.YP.rotationDegrees(yRot * -0.1F));
-                 ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/renderer/item/ThrowableItemRendererWrapper.java:145: error: cannot find symbol
-        poseStack.rotate(Axis.ZP.rotationDegrees(180f));
-                 ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/renderer/item/ThrowableItemRendererWrapper.java:206: error: cannot find symbol
-        poseStack.rotate(Axis.ZP.rotationDegrees(180f));
-                 ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/renderer/item/ThrowableItemRendererWrapper.java:218: error: cannot find symbol
-        poseStack.rotate(Axis.ZN.rotationDegrees(180));
-                 ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/renderer/item/MeleeItemRenderer.java:157: error: cannot find symbol
-        poseStack.rotate(Axis.XP.rotationDegrees(xRot * -0.1F));
-                 ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/renderer/item/MeleeItemRenderer.java:158: error: cannot find symbol
-        poseStack.rotate(Axis.YP.rotationDegrees(yRot * -0.1F));
-                 ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/renderer/item/MeleeItemRenderer.java:172: error: cannot find symbol
-        poseStack.rotate(Axis.ZP.rotationDegrees(180f));
-                 ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/renderer/item/MeleeItemRenderer.java:242: error: cannot find symbol
-        poseStack.rotate(Axis.ZP.rotationDegrees(180f));
-                 ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/renderer/item/MeleeItemRenderer.java:258: error: cannot find symbol
-        poseStack.rotate(Axis.ZN.rotationDegrees(180));
-                 ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/renderer/item/ConsumableItemRenderer.java:109: error: cannot find symbol
-        poseStack.rotate(Axis.XP.rotationDegrees(xRot * -0.1F));
-                 ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/renderer/item/ConsumableItemRenderer.java:110: error: cannot find symbol
-        poseStack.rotate(Axis.YP.rotationDegrees(yRot * -0.1F));
-                 ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/renderer/item/ConsumableItemRenderer.java:122: error: cannot find symbol
-        poseStack.rotate(Axis.ZP.rotationDegrees(180f));
-                 ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/renderer/item/ConsumableItemRenderer.java:179: error: cannot find symbol
-        poseStack.rotate(Axis.ZP.rotationDegrees(180f));
-                 ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/renderer/item/ConsumableItemRenderer.java:190: error: cannot find symbol
-        poseStack.rotate(Axis.ZN.rotationDegrees(180));
-                 ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/renderer/entity/ThrowableEntityRenderer.java:114: error: cannot find symbol
-            poseStack.rotate(Axis.YP.rotationDegrees(state.yRot));
-                     ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/renderer/entity/ThrowableEntityRenderer.java:115: error: cannot find symbol
-            poseStack.rotate(Axis.XP.rotationDegrees(state.xRot));
-                     ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/renderer/entity/ThrowableEntityRenderer.java:120: error: cannot find symbol
-            poseStack.rotate(Axis.YN.rotationDegrees(state.yRot));
-                     ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/renderer/entity/ThrowableEntityRenderer.java:121: error: cannot find symbol
-            poseStack.rotate(Axis.XP.rotationDegrees(state.xRot));
-                     ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/api/IPolyMeshBone.java:57: error: cannot find symbol
-            poseStack.rotate(Axis.ZP.rotation(getRotZ()));
-                     ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/api/IPolyMeshBone.java:60: error: cannot find symbol
-            poseStack.rotate(Axis.YP.rotation(getRotY()));
-                     ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/api/IPolyMeshBone.java:63: error: cannot find symbol
-            poseStack.rotate(Axis.XP.rotation(getRotX()));
-                     ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/ImpactMarkerRender.java:49: error: cannot find symbol
-        pose.rotate(Axis.ZP.rotationDegrees(180));
-            ^
-  symbol:   method rotate(Quaternionf)
-  location: variable pose of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/ShellRender.java:131: error: cannot find symbol
-        poseStack2.rotate(Axis.XN.rotationDegrees((float) xw));
-                  ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack2 of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/ShellRender.java:132: error: cannot find symbol
-        poseStack2.rotate(Axis.YN.rotationDegrees((float) yw));
-                  ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack2 of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/ShellRender.java:133: error: cannot find symbol
-        poseStack2.rotate(Axis.ZP.rotationDegrees((float) zw));
-                  ^
-  symbol:   method rotate(Quaternionf)
-  location: variable poseStack2 of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/ShellRender.java:230: error: cannot find symbol
-            frozenShellPose.rotate(Axis.XN.rotationDegrees((float) (time * angularVelocity.x())));
-                           ^
-  symbol:   method rotate(Quaternionf)
-  location: variable frozenShellPose of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/ShellRender.java:231: error: cannot find symbol
-            frozenShellPose.rotate(Axis.YN.rotationDegrees((float) (time * angularVelocity.y())));
-                           ^
-  symbol:   method rotate(Quaternionf)
-  location: variable frozenShellPose of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/ShellRender.java:232: error: cannot find symbol
-            frozenShellPose.rotate(Axis.ZP.rotationDegrees((float) (time * angularVelocity.z())));
-                           ^
-  symbol:   method rotate(Quaternionf)
-  location: variable frozenShellPose of type PoseStack
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/AnimateGeoItemRenderer.java:406: error: cannot find symbol
+                matrix4f.mulPose(Axis.XN.rotation(part.xRot));
+                        ^
+  symbol:   method mulPose(Quaternionf)
+  location: variable matrix4f of type Matrix4f
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/AnimateGeoItemRenderer.java:407: error: cannot find symbol
+                matrix4f.mulPose(Axis.YN.rotation(part.yRot));
+                        ^
+  symbol:   method mulPose(Quaternionf)
+  location: variable matrix4f of type Matrix4f
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/AnimateGeoItemRenderer.java:408: error: cannot find symbol
+                matrix4f.mulPose(Axis.ZN.rotation(part.zRot));
+                        ^
+  symbol:   method mulPose(Quaternionf)
+  location: variable matrix4f of type Matrix4f
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/GunDisplayInstance.java:619: error: cannot find symbol
         if (modelLoaded && gunModel instanceof TaczPolyMeshGunModel mesh) mesh.retire();
                                                                               ^
@@ -839,19 +717,141 @@ Note: Some input files use unchecked or unsafe operations.
               ^
   symbol:   method setInvulnerableTime(int)
   location: variable entity of type Entity
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/math/MathUtil.java:404: error: cannot find symbol
+        resultMatrix.mulPose(qLerped);
+                    ^
+  symbol:   method mulPose(Quaternionf)
+  location: variable resultMatrix of type Matrix4f
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/GunAttachmentChange.java:110: error: cannot find symbol
         var entity = player.createItemStackToDrop(stack, false, false);
                            ^
   symbol:   method createItemStackToDrop(ItemStack,boolean,boolean)
   location: variable player of type ServerPlayer
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/GunPackPathResources.java:181: error: cannot find symbol
-        return String.format(Locale.ROOT, "%s: %s (%s)", getClass().getName(), this.packId(), getSource());
-                                                         ^
-  symbol:   method getClass()
-  location: class GunPackPathResources
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/PartialNbtIngredient.java:18: error: package net.minecraft.core.registries.codec does not exist
-import net.minecraft.core.registries.codec.HolderSetCodec;
-                                          ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/init/CommonRegistry.java:61: error: cannot find symbol
+        event.addRepositorySource(GunPackLoader.forType(type));
+                                               ^
+  symbol:   method forType(PackType)
+  location: class GunPackLoader
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/other/KeepingItemRenderer.java:43: error: cannot find symbol
+        return (KeepingItemRenderer) (Object) player.firstPersonHandsAndItems();
+                                                    ^
+  symbol:   method firstPersonHandsAndItems()
+  location: variable player of type LocalPlayer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/ClientAssetsManager.java:153: error: cannot find symbol
+                com.tacz.guns.client.render.scope.ScopePipRenderer.invalidateLensResources();
+                                                                  ^
+  symbol:   method invalidateLensResources()
+  location: class ScopePipRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/compat/ClothConfigScreen.java:86: error: cannot find symbol
+                    Blaze3D.openUri(uri);
+                           ^
+  symbol:   method openUri(URI)
+  location: class Blaze3D
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/GunSmithTableScreen.java:445: error: cannot find symbol
+                            Blaze3D.openUri(uri);
+                                   ^
+  symbol:   method openUri(URI)
+  location: class Blaze3D
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:198: error: cannot find symbol
+        com.tacz.guns.client.render.scope.ScopePipRenderer.invalidateLensResources();
+                                                          ^
+  symbol:   method invalidateLensResources()
+  location: class ScopePipRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/FirstPersonRenderGunEvent.java:272: error: cannot find symbol
+                matrix4f.mulPose(Axis.XN.rotation(part.xRot));
+                        ^
+  symbol:   method mulPose(Quaternionf)
+  location: variable matrix4f of type Matrix4f
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/FirstPersonRenderGunEvent.java:273: error: cannot find symbol
+                matrix4f.mulPose(Axis.YN.rotation(part.yRot));
+                        ^
+  symbol:   method mulPose(Quaternionf)
+  location: variable matrix4f of type Matrix4f
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/FirstPersonRenderGunEvent.java:274: error: cannot find symbol
+                matrix4f.mulPose(Axis.ZN.rotation(part.zRot));
+                        ^
+  symbol:   method mulPose(Quaternionf)
+  location: variable matrix4f of type Matrix4f
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/FirstPersonRenderGunEvent.java:408: error: cannot find symbol
+            animeMatrix.mulPose(Axis.ZP.rotation(part.zRot));
+                       ^
+  symbol:   method mulPose(Quaternionf)
+  location: variable animeMatrix of type Matrix4f
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/FirstPersonRenderGunEvent.java:409: error: cannot find symbol
+            animeMatrix.mulPose(Axis.YP.rotation(part.yRot));
+                       ^
+  symbol:   method mulPose(Quaternionf)
+  location: variable animeMatrix of type Matrix4f
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/FirstPersonRenderGunEvent.java:410: error: cannot find symbol
+            animeMatrix.mulPose(Axis.XP.rotation(part.xRot));
+                       ^
+  symbol:   method mulPose(Quaternionf)
+  location: variable animeMatrix of type Matrix4f
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/FirstPersonRenderGunEvent.java:419: error: cannot find symbol
+            originMatrix.mulPose(Axis.ZP.rotation(part.zRot));
+                        ^
+  symbol:   method mulPose(Quaternionf)
+  location: variable originMatrix of type Matrix4f
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/FirstPersonRenderGunEvent.java:420: error: cannot find symbol
+            originMatrix.mulPose(Axis.YP.rotation(part.yRot));
+                        ^
+  symbol:   method mulPose(Quaternionf)
+  location: variable originMatrix of type Matrix4f
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/FirstPersonRenderGunEvent.java:421: error: cannot find symbol
+            originMatrix.mulPose(Axis.XP.rotation(part.xRot));
+                        ^
+  symbol:   method mulPose(Quaternionf)
+  location: variable originMatrix of type Matrix4f
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/ViewmodelFlash.java:16: error: cannot find symbol
+        if (lit == ambient || !IrisCompat.hasActiveIrisPack()) {
+                                         ^
+  symbol:   method hasActiveIrisPack()
+  location: class IrisCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/IReticleRenderer.java:94: error: cannot find symbol
+                ScopeFinalOverlayState.queueReticle(snapshot, ScopeBodyRenderTypes.finalReticle(texture, emissive));
+                                                                                  ^
+  symbol:   method finalReticle(Identifier,boolean)
+  location: class ScopeBodyRenderTypes
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeParticleClipping.java:18: error: cannot find symbol
+                && ScopeMaskRenderer.hadMaskLastFrame() && ScopeMaskRenderer.wasViewmodelClipMaskLastFrame()
+                                                                            ^
+  symbol:   method wasViewmodelClipMaskLastFrame()
+  location: class ScopeMaskRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeLensFrame.java:36: error: cannot find symbol
+        return ScopeMaskRenderer.hasMaskThisFrame() && ScopeMaskRenderer.hasMaskBounds()
+                                                                        ^
+  symbol:   method hasMaskBounds()
+  location: class ScopeMaskRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeLensFrame.java:43: error: cannot find symbol
+        float[] b = ScopeMaskRenderer.maskBoundsNdc();
+                                     ^
+  symbol:   method maskBoundsNdc()
+  location: class ScopeMaskRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ReticleMarkFilter.java:57: error: cannot find symbol
+            if (polygon == null || !polygon.isPresent() || isDegenerateEmptyFace(polygon)) {
+                                           ^
+  symbol:   method isPresent()
+  location: variable polygon of type BedrockPolygon
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/light/SurfaceLights.java:133: error: cannot find symbol
+        int id = holder.getId(); long frame = ScopePipRenderer.frameNumber();
+                                                              ^
+  symbol:   method frameNumber()
+  location: class ScopePipRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/light/SurfaceLights.java:148: error: cannot find symbol
+        if (a!=null && a.first==first && a.gun.equals(gun) && a.display.equals(display) && ScopePipRenderer.frameNumber()-a.frame<=2) {
+                                                                                                           ^
+  symbol:   method frameNumber()
+  location: class ScopePipRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/light/SurfaceLights.java:179: error: cannot find symbol
+        if (!RenderConfig.EXPLOSION_SURFACE_LIGHT.get() || packet.particle().getType()!=ParticleTypes.FLASH
+                                                                 ^
+  symbol:   method particle()
+  location: variable packet of type ClientboundLevelParticlesPacket
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/light/SurfaceLights.java:180: error: cannot find symbol
+                || packet.count()!=StunGrenadeEntity.FLASH_PARTICLES || !ready()) return;
+                         ^
+  symbol:   method count()
+  location: variable packet of type ClientboundLevelParticlesPacket
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java:11: error: package net.minecraft.client.renderer.oit does not exist
 import net.minecraft.client.renderer.oit.OitPipelineSet;
                                         ^
@@ -996,7 +996,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 1m 3s
+BUILD FAILED in 50s
 2 actionable tasks: 2 executed
 Configuration cache entry stored.
 
