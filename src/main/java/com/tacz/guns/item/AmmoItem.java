@@ -1,6 +1,5 @@
 package com.tacz.guns.item;
 
-import cn.sh1rocu.tacz.api.extension.IItem;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.item.builder.AmmoItemBuilder;
 import com.tacz.guns.api.item.nbt.AmmoItemDataAccessor;
@@ -8,9 +7,8 @@ import com.tacz.guns.client.renderer.item.AmmoItemRenderer;
 import com.tacz.guns.client.resource.ClientAssetsManager;
 import com.tacz.guns.client.resource.pojo.PackInfo;
 import com.tacz.guns.resource.index.CommonAmmoIndex;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import cn.sh1rocu.tacz.compat.fabric.BuiltinItemRendererRegistry;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -23,7 +21,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
-import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.Nonnull;
@@ -31,10 +28,9 @@ import com.tacz.guns.util.ContentPackOrder;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.function.Consumer;
 
-public class AmmoItem extends Item implements AmmoItemDataAccessor, IItem {
+public class AmmoItem extends Item implements AmmoItemDataAccessor {
     public AmmoItem(Properties properties) {
         // 【第 34 轮】不再 stacksTo(1)。
         //
@@ -99,27 +95,16 @@ public class AmmoItem extends Item implements AmmoItemDataAccessor, IItem {
     // DataComponents.MAX_STACK_SIZE 组件承担（见构造器与 inventoryTick），
     // 本方法已无任何调用方。
 
-    /**
-     * 获取子弹的显示名称。
-     *
-     * <p>{@code Item#getName(ItemStack)} 是双端公共方法（{@code /give} 回执、容器标题、
-     * 铁砧改名等服务端路径都会调用），因此<b>不能</b>读只在客户端存在的
-     * {@code ClientAmmoIndex}：挂 {@code @Environment(CLIENT)} 会被 fabric-loader 在专服上
-     * 把整个方法剥离（枪包名字静默退化成原版兜底名），只删注解不改实现则会
-     * {@code NoClassDefFoundError}。完整推导见
-     * {@link com.tacz.guns.api.item.gun.AbstractGunItem#getName(net.minecraft.world.item.ItemStack)}。
-     *
-     * <p>common/client 两侧索引取的是同一份 index json 的同一个 {@code name} 键，
-     * 客户端显示结果不变。
-     */
     @Override
     @Nonnull
+    // 双端公共方法，禁用 client 索引（26.1 不剥 @OnlyIn 成员，dedicated 必崩）。
+    // 详见 AbstractGunItem#getName 注释与 docs/records/SERVER_TEST_20260821_DEDICATED.md。
     public Component getName(@Nonnull ItemStack stack) {
         Identifier ammoId = this.getAmmoId(stack);
-        Optional<CommonAmmoIndex> ammoIndex = TimelessAPI.getCommonAmmoIndex(ammoId);
+        var ammoIndex = TimelessAPI.getCommonAmmoIndex(ammoId);
         if (ammoIndex.isPresent() && ammoIndex.get().getPojo() != null) {
             String name = ammoIndex.get().getPojo().getName();
-            return Component.translatable(StringUtils.isBlank(name) ? "custom.tacz.error.no_name" : name);
+            return Component.translatable(name == null || name.isBlank() ? "custom.tacz.error.no_name" : name);
         }
         return super.getName(stack);
     }
@@ -138,13 +123,7 @@ public class AmmoItem extends Item implements AmmoItemDataAccessor, IItem {
     }
 
     @Override
-    @Environment(EnvType.CLIENT)
-    public BuiltinItemRendererRegistry.DynamicItemRenderer getCustomRenderer() {
-        return AmmoItemRenderer.INSTANCE.get();
-    }
-
-    @Override
-    @Environment(EnvType.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> adder, TooltipFlag isAdvanced) {
         Identifier ammoId = this.getAmmoId(stack);
         TimelessAPI.getClientAmmoIndex(ammoId).ifPresent(index -> {

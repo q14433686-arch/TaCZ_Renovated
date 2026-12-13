@@ -1,45 +1,39 @@
 package com.tacz.guns.block.entity;
 
 import com.tacz.guns.api.item.IAmmo;
-import java.util.Set;
 import com.tacz.guns.block.AmmoStorageBlock;
 import com.tacz.guns.init.ModBlocks;
 import com.tacz.guns.inventory.AmmoStorageInventory;
 import com.tacz.guns.inventory.AmmoStorageMenu;
 import com.tacz.guns.util.AmmoStorageHelper;
-import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
-import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
-import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
-import net.fabricmc.fabric.api.transfer.v1.storage.base.SidedStorageBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public class AmmoStorageBlockEntity extends BlockEntity implements ExtendedMenuProvider<BlockPos>, SidedStorageBlockEntity {
-    public static final BlockEntityType<AmmoStorageBlockEntity> TYPE = new BlockEntityType<>(AmmoStorageBlockEntity::new,
-            Set.of(ModBlocks.AMMO_STORAGE, ModBlocks.AMMO_STORAGE_GOLD, ModBlocks.AMMO_STORAGE_DIAMOND));
+public class AmmoStorageBlockEntity extends BlockEntity implements MenuProvider {
     public static final int MAX_AMMO_TYPES = 27;
 
     private final AmmoStorageInventory inventory = new AmmoStorageInventory(MAX_AMMO_TYPES, this::getCapacityStacks,
             AmmoStorageHelper::isValidAmmo, AmmoStorageHelper::getStackSize, this::onInventoryChanged);
 
     public AmmoStorageBlockEntity(BlockPos pos, BlockState state) {
-        super(TYPE, pos, state);
+        super(ModBlocks.AMMO_STORAGE_BE.get(), pos, state);
     }
 
     public int insertAmmo(ItemStack stack, boolean simulate) {
@@ -106,19 +100,14 @@ public class AmmoStorageBlockEntity extends BlockEntity implements ExtendedMenuP
         return Component.translatable("gui.tacz.ammo_storage.title");
     }
 
-    @Override
-    public BlockPos getScreenOpeningData(ServerPlayer player) {
-        return worldPosition;
-    }
-
     @Nullable
     @Override
     public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
         return new AmmoStorageMenu(id, inventory, this);
     }
 
-    @Override
-    public Storage<ItemVariant> getItemStorage(@Nullable Direction side) {
+    /** NeoForge Transfer API 入口，由 {@code CapabilityRegistry} 注册到 {@code Capabilities.Item.BLOCK}。 */
+    public ResourceHandler<ItemResource> getItemStorage(@Nullable Direction side) {
         return inventory.storage;
     }
 

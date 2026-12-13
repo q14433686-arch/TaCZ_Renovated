@@ -28,7 +28,7 @@ public class GunAmmoQueryCategory implements IRecipeCategory<GunAmmoQueryEntry> 
 
     public GunAmmoQueryCategory(IGuiHelper guiHelper) {
         this.slotDraw = guiHelper.getSlotDrawable();
-        this.iconDraw = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK, ModCreativeTabs.GUN_RIFLE_TAB.getIconItem());
+        this.iconDraw = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK, ModCreativeTabs.GUN_RIFLE_TAB.get().getIconItem());
     }
 
     @Override

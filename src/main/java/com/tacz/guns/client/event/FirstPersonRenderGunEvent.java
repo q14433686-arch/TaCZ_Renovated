@@ -269,9 +269,9 @@ public class FirstPersonRenderGunEvent {
                 }
                 BedrockPart part = nodePath.get(i);
                 // 计算反向的旋转
-                matrix4f.mulPose(Axis.XN.rotation(part.xRot));
-                matrix4f.mulPose(Axis.YN.rotation(part.yRot));
-                matrix4f.mulPose(Axis.ZN.rotation(part.zRot));
+                matrix4f.rotate(Axis.XN.rotation(part.xRot));
+                matrix4f.rotate(Axis.YN.rotation(part.yRot));
+                matrix4f.rotate(Axis.ZN.rotation(part.zRot));
                 // 计算反向的位移
                 if (part.getParent() != null) {
                     matrix4f.translate(-part.x / 16.0F, -part.y / 16.0F, -part.z / 16.0F);
@@ -405,9 +405,9 @@ public class FirstPersonRenderGunEvent {
                 animeMatrix.rotate(part.additionalQuaternion);
             }
             // 乘组旋转
-            animeMatrix.mulPose(Axis.ZP.rotation(part.zRot));
-            animeMatrix.mulPose(Axis.YP.rotation(part.yRot));
-            animeMatrix.mulPose(Axis.XP.rotation(part.xRot));
+            animeMatrix.rotate(Axis.ZP.rotation(part.zRot));
+            animeMatrix.rotate(Axis.YP.rotation(part.yRot));
+            animeMatrix.rotate(Axis.XP.rotation(part.xRot));
 
             // 乘组位移
             if (part.getParent() != null) {
@@ -416,9 +416,9 @@ public class FirstPersonRenderGunEvent {
                 originMatrix.translate(part.x / 16.0F, (part.y / 16.0F - 1.5F), part.z / 16.0F);
             }
             // 乘组旋转
-            originMatrix.mulPose(Axis.ZP.rotation(part.zRot));
-            originMatrix.mulPose(Axis.YP.rotation(part.yRot));
-            originMatrix.mulPose(Axis.XP.rotation(part.xRot));
+            originMatrix.rotate(Axis.ZP.rotation(part.zRot));
+            originMatrix.rotate(Axis.YP.rotation(part.yRot));
+            originMatrix.rotate(Axis.XP.rotation(part.xRot));
 
         }
         // 把变换数据写入输出
@@ -595,9 +595,9 @@ public class FirstPersonRenderGunEvent {
         inverseRotation.mul(rotationICA.x() - 1, rotationICA.y() - 1, rotationICA.z() - 1);
         // 约束旋转
         poseStack.translate(animatedTranslation.x(), animatedTranslation.y() + 1.5f, animatedTranslation.z());
-        poseStack.mulPose(Axis.XP.rotation(inverseRotation.x() * weight));
-        poseStack.mulPose(Axis.YP.rotation(inverseRotation.y() * weight));
-        poseStack.mulPose(Axis.ZP.rotation(inverseRotation.z() * weight));
+        poseStack.rotate(Axis.XP.rotation(inverseRotation.x() * weight));
+        poseStack.rotate(Axis.YP.rotation(inverseRotation.y() * weight));
+        poseStack.rotate(Axis.ZP.rotation(inverseRotation.z() * weight));
         poseStack.translate(-animatedTranslation.x(), -animatedTranslation.y() - 1.5f, -animatedTranslation.z());
         // 约束位移
         Matrix4f poseMatrix = poseStack.last().pose();

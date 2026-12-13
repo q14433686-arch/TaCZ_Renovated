@@ -3,20 +3,20 @@ package com.tacz.guns.resource.convert;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 
-/** 26.2 still uses conditions/functions arrays and the condition/function discriminators.
- * Only walk schema positions: item components may themselves contain arbitrary JSON. */
+/** Convert only loot-schema positions. In particular never interpret keys inside custom item data as loot fields. */
 final class LootSchema26 {
     private LootSchema26() {}
 
     static void table(JsonObject table) {
         container(table);
-        if (table.has("pools")) for (var element : table.getAsJsonArray("pools")) {
-            var pool = element.getAsJsonObject();
-            uniform(pool, "rolls");
-            uniform(pool, "bonus_rolls");
-            container(pool);
-            for (var entry : pool.getAsJsonArray("entries")) entry(entry.getAsJsonObject());
+        if (table.has("pools")) for (var pool : table.getAsJsonArray("pools")) {
+            var json = pool.getAsJsonObject();
+            uniform(json, "rolls");
+            uniform(json, "bonus_rolls");
+            container(json);
+            for (var entry : json.getAsJsonArray("entries")) entry(entry.getAsJsonObject());
         }
     }
 
@@ -26,21 +26,31 @@ final class LootSchema26 {
     }
 
     private static void container(JsonObject obj) {
-        if (obj.has("conditions")) condition(obj.get("conditions"));
-        if (obj.has("functions")) modifiers(obj.getAsJsonArray("functions"));
+        conditions(obj);
+        if (obj.has("functions")) {
+            if (obj.has("modifier")) throw new IllegalArgumentException("Both functions and modifier are present");
+            obj.add("modifier", modifiers(obj.remove("functions").getAsJsonArray()));
+        }
     }
 
-    static JsonElement modifiers(JsonArray list) {
-        for (var el : list) {
+    static JsonElement modifiers(JsonArray old) {
+        var out = new JsonArray();
+        for (var el : old) {
             var fn = el.getAsJsonObject();
-            if (fn.has("conditions")) condition(fn.get("conditions"));
-            switch (fn.get("function").getAsString()) {
+            rename(fn, "function", "type");
+            conditions(fn);
+            switch (fn.get("type").getAsString()) {
                 case "minecraft:set_count" -> uniform(fn, "count");
                 case "minecraft:set_damage" -> uniform(fn, "damage");
                 case "minecraft:enchant_with_levels" -> uniform(fn, "levels");
             }
+            if (fn.get("type").getAsString().equals("minecraft:reference")) {
+                if (fn.size() != 2) throw new IllegalArgumentException("Conditional modifier reference requires review");
+                out.add(fn.get("name").getAsString());
+            }
+            else out.add(fn);
         }
-        return list;
+        return out.size() == 1 ? out.get(0) : out;
     }
 
     private static void uniform(JsonObject obj, String field) {
@@ -50,16 +60,40 @@ final class LootSchema26 {
         }
     }
 
-    static JsonElement condition(JsonElement condition) {
-        if (condition.isJsonArray()) {
-            for (var term : condition.getAsJsonArray()) condition(term);
-        } else {
-            var obj = condition.getAsJsonObject();
-            if ("minecraft:alternative".equals(obj.get("condition").getAsString())) obj.addProperty("condition", "minecraft:any_of");
-            if (obj.has("term")) condition(obj.get("term"));
-            if (obj.has("terms")) condition(obj.get("terms"));
+    private static void conditions(JsonObject obj) {
+        if (!obj.has("conditions")) return;
+        if (obj.has("condition")) throw new IllegalArgumentException("Both conditions and condition are present");
+        var terms = obj.remove("conditions").getAsJsonArray();
+        if (!terms.isEmpty()) obj.add("condition", condition(terms));
+    }
+
+    static JsonElement condition(JsonElement old) {
+        if (old.isJsonArray()) {
+            var terms = new JsonArray();
+            for (var el : old.getAsJsonArray()) terms.add(condition(el));
+            if (terms.size() == 1) return terms.get(0);
+            var all = new JsonObject();
+            all.addProperty("type", "minecraft:all_of");
+            all.add("terms", terms);
+            return all;
         }
-        return condition;
+        var obj = old.getAsJsonObject();
+        rename(obj, "condition", "type");
+        switch (obj.get("type").getAsString()) {
+            case "minecraft:reference" -> { return new JsonPrimitive(obj.get("name").getAsString()); }
+            case "minecraft:block_state_property" -> {
+                obj.addProperty("type", "minecraft:match_block");
+                rename(obj, "block", "blocks");
+                if (obj.has("properties")) rename(obj, "properties", "state");
+            }
+            case "minecraft:alternative" -> obj.addProperty("type", "minecraft:any_of");
+        }
+        if (obj.has("term")) obj.add("term", condition(obj.get("term")));
+        if (obj.has("terms")) {
+            var terms = obj.getAsJsonArray("terms");
+            for (int i = 0; i < terms.size(); i++) terms.set(i, condition(terms.get(i)));
+        }
+        return obj;
     }
 
     static void advancement(JsonObject advancement) {
@@ -67,11 +101,17 @@ final class LootSchema26 {
             var criterion = value.getAsJsonObject();
             if (!criterion.has("conditions")) continue;
             var fields = criterion.getAsJsonObject("conditions");
+            if ("minecraft:recipe_unlocked".equals(criterion.get("trigger").getAsString()) && fields.has("recipe")) rename(fields, "recipe", "recipes");
+            // 1.20.1 accepts a list of loot conditions as a context-aware player predicate.
             if (fields.has("player")) {
                 if (!fields.get("player").isJsonArray()) throw new IllegalArgumentException("Legacy entity player predicate requires review");
-                condition(fields.get("player"));
+                fields.add("player", condition(fields.get("player")));
             }
-            // recipe_unlocked still uses the singular recipe field on this Minecraft line.
         }
+    }
+
+    private static void rename(JsonObject obj, String old, String replacement) {
+        if (obj.has(replacement) || !obj.has(old)) throw new IllegalArgumentException("Missing " + old + " or conflicting " + replacement);
+        obj.add(replacement, obj.remove(old));
     }
 }

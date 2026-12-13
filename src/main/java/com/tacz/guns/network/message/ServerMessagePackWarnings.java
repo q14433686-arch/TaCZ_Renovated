@@ -1,7 +1,7 @@
 package com.tacz.guns.network.message;
 
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.api.*;
+import com.tacz.guns.network.ClientPacketBridge;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -17,8 +17,8 @@ public record ServerMessagePackWarnings(List<String> packs) implements CustomPac
         buf->{int size=buf.readVarInt();if(size<0||size>256)throw new IllegalArgumentException("Invalid warning list size");
             List<String> names=new ArrayList<>();for(int i=0;i<size;i++)names.add(buf.readUtf(256));return new ServerMessagePackWarnings(names);});
     @Override public Type<? extends CustomPacketPayload> type(){return TYPE;}
-    @Environment(EnvType.CLIENT)
-    public static void handle(ServerMessagePackWarnings p,ClientPlayNetworking.Context ctx){
-        ctx.client().execute(()->com.tacz.guns.client.event.PackCompatibilityNotice.accept(p.packs));
+    public static void handle(ServerMessagePackWarnings message, IPayloadContext context) {
+        context.enqueueWork(() -> ClientPacketBridge.invoke("onPackWarnings",
+                new Class[]{ServerMessagePackWarnings.class}, message));
     }
 }

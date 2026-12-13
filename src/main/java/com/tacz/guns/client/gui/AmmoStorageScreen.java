@@ -3,10 +3,10 @@ package com.tacz.guns.client.gui;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.input.MouseButtonEvent;
+import com.tacz.guns.client.network.ClientNetworkCompat;
 import com.tacz.guns.inventory.AmmoStorageEntry;
 import com.tacz.guns.inventory.AmmoStorageMenu;
 import com.tacz.guns.network.message.ClientMessageAmmoStorageClick;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -16,6 +16,7 @@ import net.minecraft.world.entity.player.Inventory;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 public class AmmoStorageScreen extends AbstractContainerScreen<AmmoStorageMenu> {
     private static final Identifier CONTAINER_LOCATION = Identifier.withDefaultNamespace("textures/gui/container/generic_54.png");
@@ -87,9 +88,11 @@ public class AmmoStorageScreen extends AbstractContainerScreen<AmmoStorageMenu> 
         int cell = getVirtualCell(mouseX, mouseY);
         if (cell >= 0 && (button == 0 || button == 1)) {
             int entryId = cell < menu.getEntries().size() ? menu.getEntries().get(cell).id() : -1;
-            AmmoStorageMenu.Action action = (InputConstants.isKeyDown(minecraft.getWindow(), InputConstants.KEY_LSHIFT) || InputConstants.isKeyDown(minecraft.getWindow(), InputConstants.KEY_RSHIFT)) ? AmmoStorageMenu.Action.QUICK_MOVE
+            AmmoStorageMenu.Action action = (InputConstants.isKeyDown(InputConstants.KEY_LSHIFT) || InputConstants.isKeyDown(InputConstants.KEY_RSHIFT)) ? AmmoStorageMenu.Action.QUICK_MOVE
                     : button == 1 ? AmmoStorageMenu.Action.PICKUP_HALF : AmmoStorageMenu.Action.PICKUP;
-            ClientPlayNetworking.send(new ClientMessageAmmoStorageClick(menu.containerId, entryId, action));
+            if (ClientNetworkCompat.canSend(ClientMessageAmmoStorageClick.TYPE)) {
+                ClientPacketDistributor.sendToServer(new ClientMessageAmmoStorageClick(menu.containerId, entryId, action));
+            }
             virtualClickButton = button;
             return true;
         }

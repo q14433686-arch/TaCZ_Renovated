@@ -1,6 +1,7 @@
 package com.tacz.guns.compat.cloth.client;
 
 import cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig;
+
 import com.tacz.guns.client.renderer.crosshair.CrosshairType;
 import com.tacz.guns.client.tuning.TuningProfiles;
 import com.tacz.guns.compat.cloth.widget.CrosshairDropdown;
@@ -117,6 +118,9 @@ public class RenderClothConfig {
         render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.scope_thermal_enable"), RenderConfig.SCOPE_THERMAL_ENABLE.get())
                 .setDefaultValue(true).setTooltip(Component.translatable("config.tacz.client.render.scope_thermal_enable.desc"))
                 .setSaveConsumer(RenderConfig.SCOPE_THERMAL_ENABLE::set).build());
+        render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.scope_thermal_experimental_depth_compensation"), RenderConfig.SCOPE_THERMAL_EXPERIMENTAL_DEPTH_COMPENSATION.get())
+                .setDefaultValue(false).setTooltip(Component.translatable("config.tacz.client.render.scope_thermal_experimental_depth_compensation.desc"))
+                .setSaveConsumer(RenderConfig.SCOPE_THERMAL_EXPERIMENTAL_DEPTH_COMPENSATION::set).build());
         render.addEntry(entryBuilder.startEnumSelector(Component.translatable("config.tacz.client.render.iris_scope_mask_injection"), RenderConfig.IrisScopeMaskInjection.class, RenderConfig.IRIS_SCOPE_MASK_INJECTION.get())
                 .setDefaultValue(RenderConfig.IrisScopeMaskInjection.HAND_ONLY).setTooltip(Component.translatable("config.tacz.client.render.iris_scope_mask_injection.desc"))
                 .setSaveConsumer(RenderConfig.IRIS_SCOPE_MASK_INJECTION::set).build());
@@ -165,7 +169,7 @@ public class RenderClothConfig {
                 .setDefaultValue(false).setTooltip(Component.translatable("config.tacz.client.render.enable_translucent.desc"))
                 .setSaveConsumer(RenderConfig.BLOCK_ENTITY_TRANSLUCENT::set).build());
 
-        // ================= Scope PIP 画中画配置 =================
+        // ================= 镜内画中画（Scope PIP） =================
         render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.scope_pip_enable"), RenderConfig.SCOPE_PIP_ENABLE.get())
                 .setDefaultValue(false).setTooltip(Component.translatable("config.tacz.client.render.scope_pip_enable.desc"))
                 .setSaveConsumer(RenderConfig.SCOPE_PIP_ENABLE::set).build());
@@ -206,45 +210,76 @@ public class RenderClothConfig {
                 .setMin(0.0).setMax(1.0).setDefaultValue(0.5).setTooltip(Component.translatable("config.tacz.client.render.scope_pip_sharpness.desc"))
                 .setSaveConsumer(RenderConfig.SCOPE_PIP_SHARPNESS::set).build());
 
-        // ================= Mesh Loader（poly_mesh）配置 =================
-        render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.mesh_gpu_baking"), MeshyConfig.GPU_BAKING.get())
+        // ---- 内置 TacZ Mesh Loader（poly_mesh）----
+        render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.mesh_enable"), cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.ENABLE_MESH.get())
+                .setDefaultValue(true).setTooltip(Component.translatable("config.tacz.client.render.mesh_enable.desc"))
+                .setSaveConsumer(cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.ENABLE_MESH::set).build());
+
+        render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.mesh_poly_in_shadow"), cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.POLY_IN_SHADOW.get())
+                .setDefaultValue(false).setTooltip(Component.translatable("config.tacz.client.render.mesh_poly_in_shadow.desc"))
+                .setSaveConsumer(cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.POLY_IN_SHADOW::set).build());
+
+        render.addEntry(entryBuilder.startDoubleField(Component.translatable("config.tacz.client.render.mesh_max_render_distance"), cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.MAX_RENDER_DISTANCE.get())
+                .setMin(0.0).setMax(1024.0).setDefaultValue(48.0).setTooltip(Component.translatable("config.tacz.client.render.mesh_max_render_distance.desc"))
+                .setSaveConsumer(cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.MAX_RENDER_DISTANCE::set).build());
+
+        render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.mesh_poly_in_preview"), cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.POLY_IN_PREVIEW.get())
+                .setDefaultValue(true).setTooltip(Component.translatable("config.tacz.client.render.mesh_poly_in_preview.desc"))
+                .setSaveConsumer(cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.POLY_IN_PREVIEW::set).build());
+
+        render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.mesh_log_stats"), cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.LOG_STATS.get())
+                .setDefaultValue(true).setTooltip(Component.translatable("config.tacz.client.render.mesh_log_stats.desc"))
+                .setSaveConsumer(cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.LOG_STATS::set).build());
+
+        render.addEntry(entryBuilder.startIntField(Component.translatable("config.tacz.client.render.mesh_gui_max_vertices"), cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.GUI_MAX_VERTICES.get())
+                .setMin(0).setMax(10000000).setDefaultValue(65536).setTooltip(Component.translatable("config.tacz.client.render.mesh_gui_max_vertices.desc"))
+                .setSaveConsumer(cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.GUI_MAX_VERTICES::set).build());
+
+        render.addEntry(entryBuilder.startIntField(Component.translatable("config.tacz.client.render.mesh_world_max_vertices"), cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.WORLD_MAX_VERTICES.get())
+                .setMin(0).setMax(10000000).setDefaultValue(120000).setTooltip(Component.translatable("config.tacz.client.render.mesh_world_max_vertices.desc"))
+                .setSaveConsumer(cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.WORLD_MAX_VERTICES::set).build());
+
+        render.addEntry(entryBuilder.startDoubleField(Component.translatable("config.tacz.client.render.mesh_world_full_detail_distance"), cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.WORLD_FULL_DETAIL_DISTANCE.get())
+                .setMin(0.0).setMax(1024.0).setDefaultValue(16.0).setTooltip(Component.translatable("config.tacz.client.render.mesh_world_full_detail_distance.desc"))
+                .setSaveConsumer(cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.WORLD_FULL_DETAIL_DISTANCE::set).build());
+
+        render.addEntry(entryBuilder.startIntField(Component.translatable("config.tacz.client.render.mesh_max_model_vertices"), cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.MAX_MODEL_VERTICES.get())
+                .setMin(0).setMax(10000000).setDefaultValue(120000).setTooltip(Component.translatable("config.tacz.client.render.mesh_max_model_vertices.desc"))
+                .setSaveConsumer(cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.MAX_MODEL_VERTICES::set).build());
+
+        render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.mesh_gpu_baking"), cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.GPU_BAKING.get())
                 .setDefaultValue(true).setTooltip(Component.translatable("config.tacz.client.render.mesh_gpu_baking.desc"))
-                .setSaveConsumer(MeshyConfig.GPU_BAKING::set).build());
+                .setSaveConsumer(cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.GPU_BAKING::set).build());
 
-        render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.mesh_gpu_world"), MeshyConfig.GPU_WORLD.get())
+        render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.mesh_gpu_under_shaders"), cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.GPU_UNDER_SHADERS.get())
+                .setDefaultValue(false).setTooltip(Component.translatable("config.tacz.client.render.mesh_gpu_under_shaders.desc"))
+                .setSaveConsumer(cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.GPU_UNDER_SHADERS::set).build());
+
+        render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.mesh_gpu_world"), cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.GPU_WORLD.get())
                 .setDefaultValue(true).setTooltip(Component.translatable("config.tacz.client.render.mesh_gpu_world.desc"))
-                .setSaveConsumer(MeshyConfig.GPU_WORLD::set).build());
+                .setSaveConsumer(cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.GPU_WORLD::set).build());
 
-        render.addEntry(entryBuilder.startIntField(Component.translatable("config.tacz.client.render.mesh_gpu_light_cache_size"), MeshyConfig.GPU_LIGHT_CACHE_SIZE.get())
+        render.addEntry(entryBuilder.startIntField(Component.translatable("config.tacz.client.render.mesh_gpu_light_cache_size"), cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.GPU_LIGHT_CACHE_SIZE.get())
                 .setMin(1).setMax(16).setDefaultValue(4).setTooltip(Component.translatable("config.tacz.client.render.mesh_gpu_light_cache_size.desc"))
-                .setSaveConsumer(MeshyConfig.GPU_LIGHT_CACHE_SIZE::set).build());
+                .setSaveConsumer(cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.GPU_LIGHT_CACHE_SIZE::set).build());
 
-        render.addEntry(entryBuilder.startIntField(Component.translatable("config.tacz.client.render.mesh_gpu_bake_budget"), MeshyConfig.GPU_BAKE_BUDGET_PER_FRAME.get())
+        render.addEntry(entryBuilder.startIntField(Component.translatable("config.tacz.client.render.mesh_gpu_bake_budget"), cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.GPU_BAKE_BUDGET_PER_FRAME.get())
                 .setMin(1).setMax(64).setDefaultValue(4).setTooltip(Component.translatable("config.tacz.client.render.mesh_gpu_bake_budget.desc"))
-                .setSaveConsumer(MeshyConfig.GPU_BAKE_BUDGET_PER_FRAME::set).build());
+                .setSaveConsumer(cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.GPU_BAKE_BUDGET_PER_FRAME::set).build());
 
         render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.mesh_poly_mirror_reverse_winding"), MeshyConfig.POLY_MIRROR_REVERSE_WINDING.get())
                 .setDefaultValue(false).setTooltip(Component.translatable("config.tacz.client.render.mesh_poly_mirror_reverse_winding.desc"))
                 .setSaveConsumer(MeshyConfig.POLY_MIRROR_REVERSE_WINDING::set).build());
-
         render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.mesh_poly_prefer_pack_normals"), MeshyConfig.POLY_PREFER_PACK_NORMALS.get())
                 .setDefaultValue(false).setTooltip(Component.translatable("config.tacz.client.render.mesh_poly_prefer_pack_normals.desc"))
                 .setSaveConsumer(MeshyConfig.POLY_PREFER_PACK_NORMALS::set).build());
-
         render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.mesh_poly_invert_normals"), MeshyConfig.POLY_INVERT_NORMALS.get())
                 .setDefaultValue(false).setTooltip(Component.translatable("config.tacz.client.render.mesh_poly_invert_normals.desc"))
                 .setSaveConsumer(MeshyConfig.POLY_INVERT_NORMALS::set).build());
 
+        // 1.2.0：自发光方块是否读真实天空亮度（选项一直在 RenderConfig 里，本线此前漏了面板入口）。
         render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.illuminated_real_sky"), RenderConfig.ILLUMINATED_REAL_SKY.get())
                 .setDefaultValue(false).setTooltip(Component.translatable("config.tacz.client.render.illuminated_real_sky.desc"))
                 .setSaveConsumer(RenderConfig.ILLUMINATED_REAL_SKY::set).build());
-
-        render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.mesh_gpu_under_shaders"), MeshyConfig.GPU_UNDER_SHADERS.get())
-                .setDefaultValue(false).setTooltip(Component.translatable("config.tacz.client.render.mesh_gpu_under_shaders.desc"))
-                .setSaveConsumer(MeshyConfig.GPU_UNDER_SHADERS::set).build());
-
-        render.addEntry(entryBuilder.startDoubleField(Component.translatable("config.tacz.client.render.mesh_world_full_detail_distance"), MeshyConfig.WORLD_FULL_DETAIL_DISTANCE.get())
-                .setMin(0.0).setMax(1024.0).setDefaultValue(16.0).setTooltip(Component.translatable("config.tacz.client.render.mesh_world_full_detail_distance.desc"))
-                .setSaveConsumer(MeshyConfig.WORLD_FULL_DETAIL_DISTANCE::set).build());
     }
 }

@@ -28,7 +28,8 @@ public class AmmoQueryCategory implements IRecipeCategory<AmmoQueryEntry> {
 
     public AmmoQueryCategory(IGuiHelper guiHelper) {
         this.slotDraw = guiHelper.getSlotDrawable();
-        this.iconDraw = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK, ModCreativeTabs.AMMO_TAB.getIconItem());
+        this.iconDraw = guiHelper.createDrawableIngredient(
+                VanillaTypes.ITEM_STACK, ModCreativeTabs.AMMO_TAB.get().getIconItem());
     }
 
     @Override

@@ -1,11 +1,7 @@
 package com.tacz.guns.client.init;
 
-import com.tacz.guns.block.entity.GunSmithTableBlockEntity;
-import com.tacz.guns.block.entity.GunDisplayCaseBlockEntity;
-import com.tacz.guns.block.entity.GunPegboardBlockEntity;
+import com.tacz.guns.GunMod;
 import com.tacz.guns.client.renderer.block.DisplayRackRenderer;
-import com.tacz.guns.block.entity.StatueBlockEntity;
-import com.tacz.guns.block.entity.TargetBlockEntity;
 import com.tacz.guns.client.renderer.block.GunSmithTableRenderer;
 import com.tacz.guns.client.renderer.block.StatueRenderer;
 import com.tacz.guns.client.renderer.block.TargetRenderer;
@@ -13,22 +9,24 @@ import com.tacz.guns.client.renderer.entity.EntityBulletRenderer;
 import com.tacz.guns.client.renderer.entity.TargetMinecartRenderer;
 import com.tacz.guns.entity.EntityKineticBullet;
 import com.tacz.guns.entity.TargetMinecart;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import com.tacz.guns.init.ModBlocks;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
-@Environment(EnvType.CLIENT)
+@EventBusSubscriber(modid = GunMod.MOD_ID, value = Dist.CLIENT)
 public class ModEntitiesRender {
-    public static void registerEntityRenderers() {
-        EntityRendererRegistry.register(EntityKineticBullet.TYPE, EntityBulletRenderer::new);
-        EntityRendererRegistry.register(TargetMinecart.TYPE, TargetMinecartRenderer::new);
-        BlockEntityRenderers.register(GunSmithTableBlockEntity.TYPE, GunSmithTableRenderer::new);
-        BlockEntityRenderers.register(TargetBlockEntity.TYPE, TargetRenderer::new);
-        GunPegboardColors.register();
-        com.tacz.guns.client.event.DisplayRackHighlight.register();
-        BlockEntityRenderers.register(GunDisplayCaseBlockEntity.TYPE, DisplayRackRenderer::new);
-        BlockEntityRenderers.register(GunPegboardBlockEntity.TYPE, DisplayRackRenderer::new);
-        BlockEntityRenderers.register(StatueBlockEntity.TYPE, StatueRenderer::new);
+    @SubscribeEvent
+    public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(EntityKineticBullet.TYPE, EntityBulletRenderer::new);
+        event.registerEntityRenderer(TargetMinecart.TYPE, TargetMinecartRenderer::new);
+        event.registerBlockEntityRenderer(ModBlocks.GUN_SMITH_TABLE_BE.get(), GunSmithTableRenderer::new);
+        event.registerBlockEntityRenderer(ModBlocks.TARGET_BE.get(), TargetRenderer::new);
+        event.registerBlockEntityRenderer(ModBlocks.STATUE_BE.get(), StatueRenderer::new);
+        // 1.2.0：展示柜与挂板共用渲染器（染色见 ClientSetupEvent#onRegisterBlockTintSources，
+        // 选中格描边见 ClientGameEvents#onExtractBlockOutline）。
+        event.registerBlockEntityRenderer(ModBlocks.GUN_DISPLAY_CASE_BE.get(), DisplayRackRenderer::new);
+        event.registerBlockEntityRenderer(ModBlocks.GUN_PEGBOARD_BE.get(), DisplayRackRenderer::new);
     }
 }

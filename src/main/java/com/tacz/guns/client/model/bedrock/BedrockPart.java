@@ -5,15 +5,12 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.joml.Quaternionf;
 
 import javax.annotation.Nullable;
 import java.util.Random;
 
-@Environment(EnvType.CLIENT)
 public class BedrockPart {
     @Nullable
     public final String name;
@@ -96,15 +93,15 @@ public class BedrockPart {
         poseStack.translate(this.offsetX, this.offsetY, this.offsetZ);
         poseStack.translate((this.x / 16.0F), (this.y / 16.0F), (this.z / 16.0F));
         if (this.zRot != 0.0F) {
-            poseStack.mulPose(Axis.ZP.rotation(this.zRot));
+            poseStack.rotate(Axis.ZP.rotation(this.zRot));
         }
         if (this.yRot != 0.0F) {
-            poseStack.mulPose(Axis.YP.rotation(this.yRot));
+            poseStack.rotate(Axis.YP.rotation(this.yRot));
         }
         if (this.xRot != 0.0F) {
-            poseStack.mulPose(Axis.XP.rotation(this.xRot));
+            poseStack.rotate(Axis.XP.rotation(this.xRot));
         }
-        poseStack.mulPose(additionalQuaternion);
+        poseStack.rotate(additionalQuaternion);
         poseStack.scale(xScale, yScale, zScale);
     }
 

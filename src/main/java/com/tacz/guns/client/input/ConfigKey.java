@@ -1,12 +1,10 @@
 package com.tacz.guns.client.input;
 
+import net.neoforged.neoforge.client.event.InputEvent;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.tacz.guns.client.gui.compat.ClothConfigScreen;
 import com.tacz.guns.compat.cloth.MenuIntegration;
 import com.tacz.guns.init.CompatRegistry;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -14,31 +12,58 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
+import net.neoforged.fml.ModList;
 
 import java.net.URI;
 
 import static com.tacz.guns.util.InputExtraCheck.isInGame;
 
-@Environment(EnvType.CLIENT)
+/**
+ * T-key config entry (Refabricated 26.1.2 semantics): with Cloth Config
+ * installed, open the TACZ Cloth config screen; without it, send a clickable
+ * download hint to chat instead.
+ */
 public class ConfigKey {
     public static final KeyMapping OPEN_CONFIG_KEY = new KeyMapping("key.tacz.open_config.desc",
-            InputConstants.Type.KEYSYM,
+            InputConstants.Type.KEYBOARD,
             InputConstants.KEY_T,
             TaCZKeyCategory.TACZ);
 
-    static void onOpenConfig() {
-        LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null || player.isSpectator()) {
-            return;
+    public static void onOpenConfig(InputEvent.Key event) {
+        if (isInGame() && event.getAction() == InputConstants.PRESS
+                && OPEN_CONFIG_KEY.matches(InputConstants.Type.KEYBOARD.getOrCreate(event.getKey()))) {
+            LocalPlayer player = Minecraft.getInstance().player;
+            if (player == null || player.isSpectator()) {
+                return;
+            }
+            if (!ModList.get().isLoaded(CompatRegistry.CLOTH_CONFIG)) {
+                ClickEvent clickEvent = new ClickEvent.OpenUrl(URI.create(ClothConfigScreen.CLOTH_CONFIG_URL));
+                HoverEvent hoverEvent = new HoverEvent.ShowText(Component.translatable("gui.tacz.cloth_config_warning.download"));
+                MutableComponent component = Component.translatable("gui.tacz.cloth_config_warning.tips").withStyle(style ->
+                        style.withColor(0x5555FF).withUnderlined(true).withClickEvent(clickEvent).withHoverEvent(hoverEvent));
+                player.sendSystemMessage(component);
+            } else {
+                Minecraft.getInstance().gui.setScreen(MenuIntegration.getConfigScreen(null));
+            }
         }
-        if (!FabricLoader.getInstance().isModLoaded(CompatRegistry.CLOTH_CONFIG)) {
-            ClickEvent clickEvent = new ClickEvent.OpenUrl(URI.create(ClothConfigScreen.CLOTH_CONFIG_URL));
-            HoverEvent hoverEvent = new HoverEvent.ShowText(Component.translatable("gui.tacz.cloth_config_warning.download"));
-            MutableComponent component = Component.translatable("gui.tacz.cloth_config_warning.tips").withStyle(style ->
-                    style.withColor(0x5555FF).withUnderlined(true).withClickEvent(clickEvent).withHoverEvent(hoverEvent));
-            player.sendSystemMessage(component);
-        } else {
-            CompatRegistry.checkModLoad(CompatRegistry.CLOTH_CONFIG, () -> Minecraft.getInstance().gui.setScreen(MenuIntegration.getConfigScreen(null)));
+    }
+
+    /** 1.2.0：GunInputHandler 按键位分发入口（边沿已由分发器判定）。 */
+    public static void onOpenConfig() {
+        if (isInGame()) {
+            LocalPlayer player = Minecraft.getInstance().player;
+            if (player == null || player.isSpectator()) {
+                return;
+            }
+            if (!ModList.get().isLoaded(CompatRegistry.CLOTH_CONFIG)) {
+                ClickEvent clickEvent = new ClickEvent.OpenUrl(URI.create(ClothConfigScreen.CLOTH_CONFIG_URL));
+                HoverEvent hoverEvent = new HoverEvent.ShowText(Component.translatable("gui.tacz.cloth_config_warning.download"));
+                MutableComponent component = Component.translatable("gui.tacz.cloth_config_warning.tips").withStyle(style ->
+                        style.withColor(0x5555FF).withUnderlined(true).withClickEvent(clickEvent).withHoverEvent(hoverEvent));
+                player.sendSystemMessage(component);
+            } else {
+                Minecraft.getInstance().gui.setScreen(MenuIntegration.getConfigScreen(null));
+            }
         }
     }
 }

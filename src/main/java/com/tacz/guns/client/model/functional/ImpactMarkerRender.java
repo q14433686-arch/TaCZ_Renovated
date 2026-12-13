@@ -46,7 +46,7 @@ public record ImpactMarkerRender(List<BedrockPart> path, Rangefinder settings) {
         pose.last().pose().set(root.last().pose());
         pose.last().normal().set(root.last().normal());
         for (var part : path) part.translateAndRotateAndScale(pose);
-        pose.mulPose(Axis.ZP.rotationDegrees(180));
+        pose.rotate(Axis.ZP.rotationDegrees(180));
         pose.scale(2f/300, -2f/300, -2f/300);
         var clip = new Matrix4f();
         ((GameRendererProjectionAccessor)(Object)mc.gameRenderer).tacz$getHudProjection().getMatrix(clip);

@@ -5,9 +5,9 @@ import org.luaj.vm2.*;
 import org.luaj.vm2.compiler.LuaC;
 import org.luaj.vm2.lib.BaseLib;
 import org.luaj.vm2.lib.Bit32Lib;
+import org.luaj.vm2.lib.StringLib;
 import org.luaj.vm2.lib.TableLib;
 import org.luaj.vm2.lib.jse.JseMathLib;
-import org.luaj.vm2.lib.jse.JseStringLib;
 
 import javax.annotation.Nullable;
 import java.io.IOException;
@@ -15,7 +15,8 @@ import java.io.StringReader;
 import java.util.Locale;
 
 /**
- * 配件内联函数的编译与执行。每个已编译表达式使用独立环境，避免不同配件/世界共享可写全局。
+ * 配件内联函数的编译与执行。每个已编译表达式使用独立 globals；LuaJ 的字符串元表
+ * 仍是 VM 级共享状态，这不是针对不可信代码的完整安全隔离。
  */
 public final class AttachmentScriptManager {
     private static final String[] UNSAFE_GLOBALS = {
@@ -44,11 +45,18 @@ public final class AttachmentScriptManager {
     private static Globals secureStandardGlobals() {
         Globals globals = new Globals();
         globals.load(new BaseLib());
+        // LuaJ 3.0.1 library initializers write into package.loaded. Supply only
+        // the minimal table while loading; do not install PackageLib or expose
+        // package/require to attachment scripts.
+        LuaTable temporaryPackage = new LuaTable();
+        temporaryPackage.set("loaded", new LuaTable());
+        globals.set("package", temporaryPackage);
         globals.load(new Bit32Lib());
         globals.load(new TableLib());
-        globals.load(new JseStringLib());
+        globals.load(new StringLib());
         globals.load(new JseMathLib());
-        // 不加载 package、io、os、luajava、debug 或 coroutine，也不提供动态加载入口。
+        globals.set("package", LuaValue.NIL);
+        // 不加载 PackageLib、io、os、luajava、debug 或 coroutine，也不提供动态加载入口。
         for (String name : UNSAFE_GLOBALS) {
             globals.set(name, LuaValue.NIL);
         }

@@ -1,56 +1,65 @@
 package cn.sh1rocu.tacz.compat.meshloader.render;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-
 /**
- * 「此刻是否正在执行 Screen 的提取（extract）阶段」的追踪器。
+ * 「此刻是否正在 Screen 的 extract 阶段内部」的追踪器。
  *
- * <h2>为什么不能用 {@code minecraft.screen != null} 或
- * {@code RenderDistance.isGuiRender()}</h2>
+ * <h2>为什么不能用 {@code minecraft.screen != null}</h2>
  *
- * <p>世界提取与 GUI 提取在同一帧内是<b>分时</b>进行的。「菜单开着」
- * （{@code screen != null}）或「最近 100ms 内画过 GUI」（{@code
- * RenderDistance.isGuiRender()} 的时间戳窗口）这两种判定在<b>世界提取阶段</b>
- * 也为 true —— 拿它们做世界 GPU 路径的闸门，等于玩家一开背包，地上/别人手里
- * 的全部 mesh 枪瞬间跌回 collector 重路径。这正是上游 TML
- * {@code ScreenRenderTracker} 注释里记载的实机事故（菜单一开全场景掉帧），
- * 上游的解法就是本类的 1.21.1 版：用 Fabric 的 {@link ScreenEvents} 精确框住
- * Screen 渲染窗口。</p>
+ * <p>菜单开着不代表此刻正在提取 GUI；世界提取也会在菜单打开时运行。
+ * 用 Fabric 的 {@code ScreenEvents}（本仓用 {@code ScreenExtractMixin}）精确框住 Screen 提取窗口。
+ * {@code RenderDistance.isGuiRender()} 现在把本窗口与延迟 PIP 物品绘制的
+ * 显式作用域合并，不再使用会泄漏到世界阶段的 100ms 时间窗。</p>
  *
- * <p>26.2 差异：Fabric API 26.2 的 Screen 事件把 render 窗口改成了 extract
- * 窗口（{@code beforeExtract}/{@code afterExtract}，对照 fabric-screen-api-v1
- * 26.2 分支源码），GUI 内嵌 3D（背包玩家人偶、枪匠桌预览）的 submit 恰好发生在
- * 这个窗口里 —— 语义与上游 1.21.1 的 render 窗口一一对应。</p>
+ * <h2>本仓的表皮差异（NeoForge 版）</h2>
  *
- * <p>世界 GPU 表（{@code PolyMeshGpuRenderer#WORLD_DRAWS}）用它挡住的事故是
- * 关 PR #33 的复刻版：Screen 内嵌 3D 预览的 submit 若落进世界表，要么被
- * 世界投影画到错误位置，要么因世界 pass 已消费而整层消失。</p>
+ * <p>姊妹分支用 Fabric 的 {@code ScreenEvents.beforeExtract/afterExtract}
+ * （26.2 的 Fabric API 已把 Screen 事件窗口从 render 改成 extract，与上游 TML
+ * 1.21.1 的 render 窗口语义一一对应）。NeoForge 没有等价事件，本仓改用 mixin
+ * 注入 vanilla 的 {@code Screen#extractRenderState}（{@code ScreenExtractMixin}），
+ * 窗口语义与她那份逐点对应 —— GUI 内嵌 3D（背包人偶、枪匠桌预览）的 submit
+ * 恰好发生在这个窗口里。</p>
+ *
+ * <p>挂点存在性证据取自本仓自身：{@code GunRefitScreen extends Screen}
+ * （直接继承，中间无 AbstractContainerScreen）里覆写了
+ * {@code extractRenderState(GuiGraphicsExtractor, int, int, float)} 并调用
+ * {@code super.extractRenderState(...)} —— 该方法在 {@code Screen} 上必然存在且可注入。</p>
+ *
+ * <h2>为什么用深度计数而不是布尔</h2>
+ *
+ * <p>子类覆写 {@code extractRenderState} 且内部调 {@code super.extractRenderState(...)}
+ * 时，super 那一次的 RETURN 会先触发 —— 布尔会被它清零，外层剩下的提取阶段就漏了。
+ * 深度计数天然处理这种嵌套。</p>
+ *
+ * <p>RETURN 在异常路径不触发会让计数泄漏，后果是世界 GPU 长期不开闸（退回
+ * collector，安全侧），Screen 提取抛异常本身已是崩溃级事件，不为它再加机制。</p>
+ *
+ * <p>它挡住的事故是关 PR #33 的复刻版：Screen 内嵌 3D 预览的 submit 若落进世界表，
+ * 要么被世界投影画到错误位置，要么因世界 pass 已消费而整层消失。</p>
  *
  * <p>移植自 VellEagle/TacZMeshLoader 1.21.1_fabric (GPL-3.0)，事件窗口按
- * 26.2 Fabric API 适配。</p>
+ * 26.2 + NeoForge/mixin 适配。</p>
  */
-@Environment(EnvType.CLIENT)
 public final class ScreenRenderTracker {
 
-    private static volatile boolean extractingScreen = false;
+    private static int extractDepth = 0;
 
     private ScreenRenderTracker() {
     }
 
     /** 此刻是否正在 Screen 的 extract 阶段内部（而不是「有菜单开着」）。 */
     public static boolean isExtractingScreen() {
-        return extractingScreen;
+        return extractDepth > 0;
     }
 
-    /** 在 {@code TaczMeshyIntegration.onClientSetup()} 里调一次。 */
-    public static void register() {
-        ScreenEvents.BEFORE_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
-            ScreenEvents.beforeExtract(screen).register((scr, graphics, mouseX, mouseY, tickProgress) ->
-                    extractingScreen = true);
-            ScreenEvents.afterExtract(screen).register((scr, graphics, mouseX, mouseY, tickProgress) ->
-                    extractingScreen = false);
-        });
+    /** 由 {@code ScreenExtractMixin} 在 {@code Screen#extractRenderState} 的 HEAD 调用。 */
+    public static void beginExtract() {
+        extractDepth++;
+    }
+
+    /** 由 {@code ScreenExtractMixin} 在 {@code Screen#extractRenderState} 的 RETURN 调用。 */
+    public static void endExtract() {
+        if (extractDepth > 0) {
+            extractDepth--;
+        }
     }
 }

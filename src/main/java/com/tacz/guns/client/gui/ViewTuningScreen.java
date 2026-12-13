@@ -1,5 +1,6 @@
 package com.tacz.guns.client.gui;
 
+import com.tacz.guns.GunMod;
 import com.tacz.guns.client.gameplay.ShotEnvelope;
 import com.tacz.guns.client.renderer.crosshair.CrosshairType;
 import com.tacz.guns.client.renderer.crosshair.GunCrosshair;
@@ -16,8 +17,6 @@ import com.tacz.guns.config.client.ViewTuningConfig.Measure;
 import com.tacz.guns.config.client.ViewTuningConfig.Mode;
 import com.tacz.guns.config.client.ViewTuningConfig.Shape;
 import com.tacz.guns.config.client.ViewTuningConfig.TextureCenter;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
@@ -29,7 +28,11 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
-import net.minecraftforge.common.ForgeConfigSpec.BooleanValue;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.common.ModConfigSpec.BooleanValue;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -41,6 +44,7 @@ import java.util.function.IntConsumer;
 import java.util.regex.Pattern;
 
 /** Native, optional-mod-independent live editor. Keep the singleplayer pause; the hand pass still extracts each frame. */
+@EventBusSubscriber(modid = GunMod.MOD_ID, value = Dist.CLIENT)
 public final class ViewTuningScreen extends Screen {
     private static final int X = 8, W = 168, HALF = (W - 2) / 2, H = 18;
     private static final Pattern INTEGER = Pattern.compile("[+-]?[0-9]+");
@@ -66,14 +70,18 @@ public final class ViewTuningScreen extends Screen {
         return Component.translatable("gui.tacz.view_tuning." + key, args);
     }
 
-    public static void registerPauseButton() {
-        ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
-            if (screen instanceof PauseScreen pause && pause.showsPauseMenu() && mc.player != null) {
-                Component title = label("title");
-                Screens.getWidgets(screen).add(Button.builder(title, b -> open(pause))
-                        .bounds(4, height - 24, mc.font.width(title) + 16, 20).build());
-            }
-        });
+    /**
+     * 1.2.0 在姊妹线由 TaCZFabricClient 调 registerPauseButton() 挂 Fabric 的
+     * ScreenEvents.AFTER_INIT；本线改为静态订阅 NeoForge 的 {@link ScreenEvent.Init.Post}。
+     */
+    @SubscribeEvent
+    public static void onScreenInit(ScreenEvent.Init.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (event.getScreen() instanceof PauseScreen pause && pause.showsPauseMenu() && mc.player != null) {
+            Component title = label("title");
+            event.addListener(Button.builder(title, b -> open(pause))
+                    .bounds(4, pause.height - 24, mc.font.width(title) + 16, 20).build());
+        }
     }
 
     public static void open(@Nullable Screen parent) {

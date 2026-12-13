@@ -1,25 +1,23 @@
 package com.tacz.guns.inventory;
 
-import cn.sh1rocu.tacz.util.itemhandler.IItemHandler;
-import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
-import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
-import net.fabricmc.fabric.api.transfer.v1.storage.StoragePreconditions;
-import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
-import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
-import net.fabricmc.fabric.api.transfer.v1.transaction.base.SnapshotParticipant;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
-import org.jetbrains.annotations.NotNull;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.TransferPreconditions;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import java.util.*;
 import java.util.function.IntSupplier;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 
-// 弹药库的特殊库存。不作为标准的容器提供，避免被按格意外操作，仍可被作为IItemHandler使用
-public class AmmoStorageInventory implements IItemHandler {
+// 弹药库的特殊库存。不作为标准的容器提供，避免被按格意外操作；对外只通过 NeoForge Transfer API
+// （ResourceHandler<ItemResource>）暴露，不实现任何 Forge 旧 IItemHandler 门面。
+public class AmmoStorageInventory {
     private final Entry[] entries;
     private final IntSupplier capacityStacks;
     private final Predicate<ItemStack> validator;
@@ -27,7 +25,7 @@ public class AmmoStorageInventory implements IItemHandler {
     private final Runnable onChanged;
     private long revision;
 
-    public final FabricStorage storage;
+    public final NeoForgeStorage storage;
 
     public AmmoStorageInventory(int types, IntSupplier capacityStacks, Predicate<ItemStack> validator,
                                 ToIntFunction<ItemStack> stackSize, Runnable onChanged) {
@@ -36,7 +34,7 @@ public class AmmoStorageInventory implements IItemHandler {
         this.validator = validator;
         this.stackSize = stackSize;
         this.onChanged = onChanged;
-        this.storage = new FabricStorage();
+        this.storage = new NeoForgeStorage();
     }
 
     public long getRevision() {
@@ -104,20 +102,17 @@ public class AmmoStorageInventory implements IItemHandler {
         return inserted;
     }
 
-    @Override
     public int getSlots() {
         return entries.length;
     }
 
-    @Override
-    public @NotNull ItemStack getStackInSlot(int slot) {
+    public ItemStack getStackInSlot(int slot) {
         Entry entry = getEntry(slot);
         // ItemStack can only express an int. Bulk contents and saves retain the full long count.
         return entry == null ? ItemStack.EMPTY : entry.sample.copyWithCount((int) Math.min(Integer.MAX_VALUE, entry.count));
     }
 
-    @Override
-    public @NotNull ItemStack insertItem(int slot, @NotNull ItemStack stack, boolean simulate) {
+    public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
         if (!isItemValid(slot, stack)) {
             return stack;
         }
@@ -146,8 +141,7 @@ public class AmmoStorageInventory implements IItemHandler {
         return inserted;
     }
 
-    @Override
-    public @NotNull ItemStack extractItem(int slot, int amount, boolean simulate) {
+    public ItemStack extractItem(int slot, int amount, boolean simulate) {
         Entry entry = getEntry(slot);
         if (entry == null || amount <= 0) {
             return ItemStack.EMPTY;
@@ -212,7 +206,6 @@ public class AmmoStorageInventory implements IItemHandler {
         return moved;
     }
 
-    @Override
     public int getSlotLimit(int slot) {
         if (slot < 0 || slot >= entries.length) {
             return 0;
@@ -222,8 +215,7 @@ public class AmmoStorageInventory implements IItemHandler {
                 : (int) Math.min(Integer.MAX_VALUE, (long) getCapacityStacks() * getStackSize(entry.sample));
     }
 
-    @Override
-    public boolean isItemValid(int slot, @NotNull ItemStack stack) {
+    public boolean isItemValid(int slot, ItemStack stack) {
         return slot >= 0 && slot < entries.length && !stack.isEmpty() && validator.test(stack);
     }
 
@@ -325,100 +317,109 @@ public class AmmoStorageInventory implements IItemHandler {
         }
     }
 
-    public class FabricStorage extends SnapshotParticipant<Entry[]> implements Storage<ItemVariant> {
+    /**
+     * NeoForge Transfer API 视图：每个槽位是一种弹药，事务内可回滚。
+     * 语义与姊妹线 Fabric {@code Storage<ItemVariant>} 一致：同种弹药只占一个槽位，
+     * 插入受全局剩余容量约束，提交根事务后才触发 {@link #changed()}。
+     */
+    public class NeoForgeStorage extends SnapshotJournal<Entry[]> implements ResourceHandler<ItemResource> {
         @Override
-        public long insert(ItemVariant variant, long maxAmount, TransactionContext tx) {
-            StoragePreconditions.notBlankNotNegative(variant, maxAmount);
-            ItemStack sample = variant.toStack();
-            if (!AmmoStorageInventory.this.validator.test(sample)) {
+        public int size() {
+            return entries.length;
+        }
+
+        @Override
+        public ItemResource getResource(int index) {
+            Entry entry = getEntry(index);
+            return entry == null ? ItemResource.EMPTY : ItemResource.of(entry.sample);
+        }
+
+        @Override
+        public long getAmountAsLong(int index) {
+            Entry entry = getEntry(index);
+            return entry == null ? 0L : entry.count;
+        }
+
+        @Override
+        public long getCapacityAsLong(int index, ItemResource resource) {
+            Entry entry = getEntry(index);
+            if (resource.isEmpty()) {
+                return entry == null ? 0L : entry.count;
+            }
+            ItemStack sample = resource.toStack();
+            if (entry != null && !ItemStack.isSameItemSameComponents(entry.sample, sample)) {
+                return 0L;
+            }
+            if (!validator.test(sample)) {
+                return 0L;
+            }
+            long remaining = getRemainingCapacity(sample);
+            return entry == null ? remaining : saturatedAdd(entry.count, remaining);
+        }
+
+        @Override
+        public boolean isValid(int index, ItemResource resource) {
+            if (resource.isEmpty() || index < 0 || index >= entries.length) {
+                return false;
+            }
+            ItemStack sample = resource.toStack();
+            if (!validator.test(sample)) {
+                return false;
+            }
+            Entry entry = entries[index];
+            if (entry != null && !ItemStack.isSameItemSameComponents(entry.sample, sample)) {
+                return false;
+            }
+            int matching = findMatchingSlot(sample);
+            return matching < 0 || matching == index;
+        }
+
+        @Override
+        public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
+            TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
+            if (index < 0 || index >= entries.length) {
                 return 0;
             }
-            int slot = findMatchingSlot(sample);
-            if (slot < 0) {
-                slot = findEmptySlot();
-            }
-            if (slot < 0) {
+            ItemStack sample = resource.toStack();
+            if (!validator.test(sample)) {
                 return 0;
             }
-            long inserted = Math.min(maxAmount, getRemainingCapacity(sample));
+            Entry entry = entries[index];
+            int matching = findMatchingSlot(sample);
+            if ((entry != null && !ItemStack.isSameItemSameComponents(entry.sample, sample))
+                    || (matching >= 0 && matching != index)) {
+                return 0;
+            }
+            long inserted = Math.min(amount, getRemainingCapacity(sample));
             if (inserted <= 0) {
                 return 0;
             }
-            updateSnapshots(tx);
-            Entry entry = entries[slot];
+            updateSnapshots(transaction);
             if (entry == null) {
-                entries[slot] = new Entry(sample, inserted);
+                entries[index] = new Entry(sample, inserted);
             } else {
                 entry.count += inserted;
             }
-            return inserted;
+            return (int) inserted;
         }
 
         @Override
-        public long extract(ItemVariant variant, long maxAmount, TransactionContext tx) {
-            StoragePreconditions.notBlankNotNegative(variant, maxAmount);
-            ItemStack sample = variant.toStack();
-            int slot = findMatchingSlot(sample);
-            if (slot < 0) {
+        public int extract(int index, ItemResource resource, int amount, TransactionContext transaction) {
+            TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
+            Entry entry = getEntry(index);
+            if (entry == null || !ItemStack.isSameItemSameComponents(entry.sample, resource.toStack())) {
                 return 0;
             }
-            Entry entry = entries[slot];
-            long extracted = Math.min(maxAmount, entry.count);
+            long extracted = Math.min(amount, entry.count);
             if (extracted <= 0) {
                 return 0;
             }
-            updateSnapshots(tx);
+            updateSnapshots(transaction);
             entry.count -= extracted;
             if (entry.count == 0) {
-                entries[slot] = null;
+                entries[index] = null;
             }
-            return extracted;
-        }
-
-        @Override
-        public @NotNull Iterator<StorageView<ItemVariant>> iterator() {
-            List<StorageView<ItemVariant>> views = new ArrayList<>();
-            for (Entry entry : entries) {
-                if (entry != null) {
-                    views.add(new View(ItemVariant.of(entry.sample)));
-                }
-            }
-            return views.iterator();
-        }
-
-        private final class View implements StorageView<ItemVariant> {
-            private final ItemVariant variant;
-
-            private View(ItemVariant variant) {
-                this.variant = variant;
-            }
-
-            @Override
-            public long extract(ItemVariant resource, long maxAmount, TransactionContext tx) {
-                StoragePreconditions.notBlankNotNegative(resource, maxAmount);
-                return resource.equals(variant) ? FabricStorage.this.extract(resource, maxAmount, tx) : 0;
-            }
-
-            @Override
-            public boolean isResourceBlank() {
-                return getResource().isBlank() || getAmount() == 0;
-            }
-
-            @Override
-            public ItemVariant getResource() {
-                return variant;
-            }
-
-            @Override
-            public long getAmount() {
-                int slot = findMatchingSlot(variant.toStack());
-                return slot < 0 ? 0 : entries[slot].count;
-            }
-
-            @Override
-            public long getCapacity() {
-                return saturatedAdd(getAmount(), getRemainingCapacity(variant.toStack()));
-            }
+            return (int) extracted;
         }
 
         @Override
@@ -431,12 +432,12 @@ public class AmmoStorageInventory implements IItemHandler {
         }
 
         @Override
-        protected void readSnapshot(Entry[] snapshot) {
+        protected void revertToSnapshot(Entry[] snapshot) {
             System.arraycopy(snapshot, 0, entries, 0, entries.length);
         }
 
         @Override
-        protected void onFinalCommit() {
+        protected void onRootCommit(Entry[] originalState) {
             changed();
         }
     }

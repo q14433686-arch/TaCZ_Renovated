@@ -1,15 +1,13 @@
 package com.tacz.guns.compat.firstperson;
 
-import cn.sh1rocu.tacz.compat.fabric.BuiltinItemRendererRegistry;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.api.client.other.KeepingItemRenderer;
 import com.tacz.guns.client.renderer.item.AnimateGeoItemRenderer;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.loader.api.FabricLoader;
+import com.tacz.guns.client.renderer.item.BuiltinItemRendererRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.fml.ModList;
 import org.jetbrains.annotations.Nullable;
 
 import java.lang.reflect.Field;
@@ -17,19 +15,28 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 
 /**
- * Makes generic first-person animation/body mods yield while TACZ owns the viewmodel.
+ * Makes generic first-person body/animation mods yield while TACZ owns the viewmodel.
  *
- * <p>The compatibility contract is intentionally one-way: ordinary items remain under the
- * other mod's control, while a TACZ/LRTactical {@link AnimateGeoItemRenderer} with a loaded
- * model keeps its authored gun/hand animation without a second arm rig being layered over it.</p>
+ * <p>The compatibility contract is one-way: ordinary items stay under the other mod's control,
+ * while an animated TACZ/LRTactical {@link AnimateGeoItemRenderer} with a loaded model keeps its
+ * authored gun/hand animation without a second arm rig.</p>
+ *
+ * <ul>
+ *   <li>First-person Model / Not Enough Animations: reflection-only public API bridges. As of
+ *       2026-08-21 they do not publish NeoForge 26.2 files, so those hooks stay dormant until a
+ *       matching build is installed.</li>
+ *   <li>Punchy: no public Java disable API. Optional {@code @Pseudo} mixins route TACZ viewmodels
+ *       through Punchy's supported item-blacklist / yield path. See
+ *       {@code com.tacz.guns.mixin.compat.punchy}.</li>
+ * </ul>
  */
-@Environment(EnvType.CLIENT)
 public final class FirstPersonAnimationCompat {
     private static final String FIRST_PERSON_MODEL = "firstperson";
     private static final String NOT_ENOUGH_ANIMATIONS = "notenoughanimations";
 
     private static boolean fpmRegistrationAttempted;
     private static Object fpmActivationHandler;
+    private static boolean neaInstalled;
 
     private static boolean neaLookupAttempted;
     private static @Nullable Field neaInstanceField;
@@ -40,14 +47,18 @@ public final class FirstPersonAnimationCompat {
     }
 
     public static void init() {
-        if (FabricLoader.getInstance().isModLoaded(FIRST_PERSON_MODEL)) {
+        if (ModList.get().isLoaded(FIRST_PERSON_MODEL)) {
             registerFirstPersonModelHandler();
+        }
+        neaInstalled = ModList.get().isLoaded(NOT_ENOUGH_ANIMATIONS);
+        if (ModList.get().isLoaded("punchy")) {
+            GunMod.LOGGER.info("Punchy detected; TACZ viewmodels use the blacklist/yield mixins");
         }
     }
 
-    /** Returns the kept/main-hand stack that TACZ would actually draw this frame. */
+    /** Returns the kept/main-hand stack that TACZ will actually draw this frame. */
     public static ItemStack getMainRenderStack(LocalPlayer player) {
-        ItemStack kept = KeepingItemRenderer.getRenderer().getCurrentItem();
+        ItemStack kept = KeepingItemRenderer.getCurrentRenderItem();
         return kept != null && !kept.isEmpty() ? kept : player.getMainHandItem();
     }
 
@@ -62,6 +73,10 @@ public final class FirstPersonAnimationCompat {
 
     public static boolean shouldUseTaczRenderer(@Nullable LocalPlayer player) {
         return player != null && isTaczViewmodel(getMainRenderStack(player));
+    }
+
+    public static boolean shouldVanillaRenderArms() {
+        return !shouldUseTaczRenderer(Minecraft.getInstance().player);
     }
 
     private static void registerFirstPersonModelHandler() {
@@ -84,6 +99,7 @@ public final class FirstPersonAnimationCompat {
                         case "equals" -> proxy == (args == null ? null : args[0]);
                         default -> null;
                     });
+            // FPM 2.7.2 intentionally accepts Object and dispatches ActivationHandler internally.
             apiClass.getMethod("registerPlayerHandler", Object.class)
                     .invoke(null, fpmActivationHandler);
             GunMod.LOGGER.info("Enabled First-person Model handoff for TACZ animated items");
@@ -92,11 +108,7 @@ public final class FirstPersonAnimationCompat {
         }
     }
 
-    /**
-     * Marks TACZ's direct AvatarRenderer arm submission as a first-person hand pass for NEA.
-     * NEA already exposes this guard for vanilla hands; TACZ bypasses the vanilla entry point,
-     * so the same flag has to be bridged around our direct call.
-     */
+    /** Mirrors NEA's vanilla first-person-arm guard around TACZ's direct AvatarRenderer call. */
     public static void beginDirectArmRender() {
         setNeaFirstPersonArm(true);
     }
@@ -106,18 +118,17 @@ public final class FirstPersonAnimationCompat {
     }
 
     private static void setNeaFirstPersonArm(boolean rendering) {
-        if (!FabricLoader.getInstance().isModLoaded(NOT_ENOUGH_ANIMATIONS)) {
+        if (!neaInstalled) {
             return;
         }
         try {
             if (!neaLookupAttempted) {
                 neaLookupAttempted = true;
+                ClassLoader loader = FirstPersonAnimationCompat.class.getClassLoader();
                 Class<?> loaderClass = Class.forName(
-                        "dev.tr7zw.notenoughanimations.NEAnimationsLoader", false,
-                        FirstPersonAnimationCompat.class.getClassLoader());
+                        "dev.tr7zw.notenoughanimations.NEAnimationsLoader", false, loader);
                 Class<?> transformerClass = Class.forName(
-                        "dev.tr7zw.notenoughanimations.logic.PlayerTransformer", false,
-                        FirstPersonAnimationCompat.class.getClassLoader());
+                        "dev.tr7zw.notenoughanimations.logic.PlayerTransformer", false, loader);
                 neaInstanceField = loaderClass.getField("INSTANCE");
                 neaTransformerField = loaderClass.getField("playerTransformer");
                 neaRenderingFirstPersonArm = transformerClass.getMethod(

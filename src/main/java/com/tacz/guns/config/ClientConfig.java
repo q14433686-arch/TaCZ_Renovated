@@ -1,23 +1,26 @@
 package com.tacz.guns.config;
 
-import cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig;
 import com.tacz.guns.config.client.*;
-import net.minecraftforge.common.ForgeConfigSpec;
+import cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 public class ClientConfig {
-    private static ForgeConfigSpec spec;
-    public static boolean isLoaded() { return spec != null && spec.isLoaded(); }
+    public static final ModConfigSpec spec = init();
 
-    public static ForgeConfigSpec init() {
-        ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
+    public static boolean isLoaded() {
+        return spec.isLoaded();
+    }
+
+    public static ModConfigSpec init() {
+        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         KeyConfig.init(builder);
         RenderConfig.init(builder);
         ViewTuningConfig.init(builder);
         ResourceConfig.init(builder);
         SoundConfig.init(builder);
         ZoomConfig.init(builder);
+        // 内置 TacZ Mesh Loader（poly_mesh）的客户端选项。
         MeshyConfig.init(builder);
-        spec = builder.build();
-        return spec;
+        return builder.build();
     }
 }

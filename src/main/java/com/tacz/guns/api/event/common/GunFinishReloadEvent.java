@@ -1,27 +1,19 @@
 package com.tacz.guns.api.event.common;
 
-import cn.sh1rocu.tacz.api.LogicalSide;
-import cn.sh1rocu.tacz.api.event.BaseEvent;
-import net.fabricmc.fabric.api.event.Event;
-import net.fabricmc.fabric.api.event.EventFactory;
+import com.tacz.guns.api.LogicalSide;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.Event;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * 换弹流程结束或被打断后触发一次。
  * 不可取消的结束通知，此时弹药已经结算；阻止换弹请取消 {@link GunReloadEvent}。
  */
-public class GunFinishReloadEvent extends BaseEvent implements KubeJSGunEventPoster<GunFinishReloadEvent> {
+public class GunFinishReloadEvent extends Event implements KubeJSGunEventPoster<GunFinishReloadEvent> {
     private final @Nullable LivingEntity entity;
     private final ItemStack gunItemStack;
     private final LogicalSide logicalSide;
-
-    public static final Event<Callback> EVENT = EventFactory.createArrayBacked(Callback.class, callbacks -> event -> {
-        for (Callback callback : callbacks) {
-            callback.post(event);
-        }
-    });
 
     /** Compatibility constructor for code that created the old (unposted) notification. */
     @Deprecated
@@ -47,9 +39,5 @@ public class GunFinishReloadEvent extends BaseEvent implements KubeJSGunEventPos
 
     public LogicalSide getLogicalSide() {
         return logicalSide;
-    }
-
-    public interface Callback {
-        void post(GunFinishReloadEvent event);
     }
 }

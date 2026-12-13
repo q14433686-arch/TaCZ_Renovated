@@ -1,7 +1,7 @@
 package com.tacz.guns.network.message;
 
 import com.tacz.guns.inventory.AmmoStorageMenu;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -33,10 +33,12 @@ public record ClientMessageAmmoStorageClick(int containerId, int entryId,
         return new ClientMessageAmmoStorageClick(buf.readVarInt(), buf.readVarInt(), buf.readEnum(AmmoStorageMenu.Action.class));
     }
 
-    public static void handle(ClientMessageAmmoStorageClick message, ServerPlayNetworking.Context context) {
-        context.server().execute(() -> {
-            ServerPlayer player = context.player();
-            if (player != null && player.containerMenu instanceof AmmoStorageMenu menu
+    public static void handle(ClientMessageAmmoStorageClick message, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (!(context.player() instanceof ServerPlayer player)) {
+                return;
+            }
+            if (player.containerMenu instanceof AmmoStorageMenu menu
                     && menu.containerId == message.containerId) {
                 menu.handleInteraction(player, message.entryId, message.action);
             }

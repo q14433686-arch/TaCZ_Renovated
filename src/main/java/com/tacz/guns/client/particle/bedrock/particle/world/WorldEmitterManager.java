@@ -6,25 +6,34 @@ import com.tacz.guns.client.particle.bedrock.particle.data.component.*;
 import com.tacz.guns.client.particle.bedrock.particle.runtime.*;
 import com.tacz.guns.client.particle.bedrock.particle.render.BillboardHelper;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.*;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import javax.annotation.Nullable;
 import java.util.*;
 
-/** Fabric 26.2 lifecycle and immutable SubmitNode geometry adapter. No vanilla smoke substitution. */
+/**
+ * Lifecycle and immutable SubmitNode geometry adapter. No vanilla smoke substitution.
+ *
+ * <p>1.2.0 在姊妹线由 TaCZFabricClient 调 {@code getInstance().register()} 挂 Fabric 的
+ * ClientTickEvents.END_CLIENT_TICK / LevelRenderEvents.COLLECT_SUBMITS；本线改为静态订阅
+ * NeoForge 的 {@link ClientTickEvent.Post} / {@link SubmitCustomGeometryEvent}。</p>
+ */
+@EventBusSubscriber(modid = GunMod.MOD_ID, value = Dist.CLIENT)
 public final class WorldEmitterManager {
     private static final WorldEmitterManager INSTANCE=new WorldEmitterManager();
     private static final int MAX_EMITTERS=128, MAX_TOTAL_PARTICLES=16384;
     private final List<Active> active=new ArrayList<>(), pending=new ArrayList<>();
     private ClientLevel level;
-    private boolean registered;
     private int eventBudget;
     private long spawned, rendered;
     private static final class Active {
@@ -73,15 +82,18 @@ public final class WorldEmitterManager {
     public long spawned(){return spawned;}
     public long rendered(){return rendered;}
     public void clear(){SnowstormMaterials.clearTextures();active.clear();pending.clear();eventBudget=0;level=null;com.tacz.guns.client.particle.RemoteAnimationParticles.clear();}
-    public void register(){
-        if(registered)return;registered=true;
-        ClientTickEvents.END_CLIENT_TICK.register(mc->{
-            if(mc.level!=level){clear();level=mc.level;}
-            if(mc.level!=null&&!mc.isPaused())tick();
-        });
-        LevelRenderEvents.COLLECT_SUBMITS.register(ctx->{
-            if(Minecraft.getInstance().level==level)submit(ctx.submitNodeCollector(),ctx.levelState().cameraRenderState.pos);
-        });
+    @SubscribeEvent
+    public static void onClientTickPost(ClientTickEvent.Post event){
+        Minecraft mc=Minecraft.getInstance();
+        if(mc.level!=INSTANCE.level){INSTANCE.clear();INSTANCE.level=mc.level;}
+        if(mc.level!=null&&!mc.isPaused())INSTANCE.tick();
+    }
+    // TODO(26.3): move simulation/world reads into ExtractLevelRenderStateEvent. The submit
+    // event requires extracted state; see docs/records/SISTER_SYNC_120_263_20261203.md.
+    @SubscribeEvent
+    public static void onCollectSubmits(SubmitCustomGeometryEvent event){
+        if(Minecraft.getInstance().level==INSTANCE.level)
+            INSTANCE.submit(event.getSubmitNodeCollector(),event.getLevelRenderState().cameraRenderState.pos);
     }
     public ParticleEmitterInstance addEmitter(ClientLevel world,Vec3 pos,Vec3 velocity,ParticleEffectDefinition definition){
         return addEmitter(world,new Matrix4f().translation((float)pos.x,(float)pos.y,(float)pos.z),velocity,definition,"");
@@ -166,7 +178,8 @@ public final class WorldEmitterManager {
                     emitter.bindCurves();
                     init.perRenderExpression().evaluate(emitter.getMolang().getContext());
                 }
-                // Resolve mutable simulation state during extraction, never in a delayed callback.
+                // Freeze before the delayed geometry callback. This method still runs in
+                // submit, not level extraction; mutable Molang/world reads above remain a TODO.
                 var p=snapshot(particle);
                 if(!Float.isFinite(p.x+p.y+p.z+p.width+p.height+p.a)||!p.alive)continue;
                 PoseStack pose=new PoseStack();pose.translate(-camera.x,-camera.y,-camera.z);

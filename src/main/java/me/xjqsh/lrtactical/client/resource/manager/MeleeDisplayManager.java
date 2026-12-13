@@ -10,14 +10,12 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.profiling.ProfilerFiller;
 
-import java.util.Collection;
 import java.util.Map;
 
 /**
  * 加载 {@code assets/<ns>/display/melee/*.json}。
  *
- * <p>沿用 TACZ 的 {@link JsonDataManager}（它在 26.2 已实现 Fabric 的
- * {@code IdentifiableResourceReloadListener}，可直接注册进资源重载流程）。
+ * <p>沿用 TACZ 的 {@link JsonDataManager} 并通过 NeoForge 资源重载事件注册。
  *
  * <h2>为什么不用 {@code DisplayManager} 而是直接继承 {@code JsonDataManager}</h2>
  * TACZ 的 {@code DisplayManager<T extends IDisplay>} 要求数据类实现 {@code IDisplay}
@@ -39,21 +37,7 @@ public class MeleeDisplayManager extends JsonDataManager<MeleeDisplayInstance> {
         super(null, pGson, "display/melee", "LrMeleeDisplay");
     }
 
-    /**
-     * 声明「必须在 TACZ 的模型/动画/脚本加载完之后再跑」。
-     *
-     * <p><b>这是必需的、不是优化</b>：{@code MeleeDisplayInstance#create} 会<b>同步</b>去
-     * {@code ClientAssetsManager} 取 geo 模型、bedrock 动画与 Lua 脚本。
-     * 顺序反了就会全数取到 {@code null}，表现为「no corresponding model found」——
-     * 而且因为资源重载是并行调度的，这种失败是<b>偶发</b>的，极难复现和排查。
-     *
-     * @see me.xjqsh.lrtactical.client.resource.LrClientAssetsManager#taczAssetDependencies()
-     */
-    @Override
-    public Collection<Identifier> getFabricDependencies() {
-        return me.xjqsh.lrtactical.client.resource.LrClientAssetsManager.taczAssetDependencies();
-    }
-
+    // LrClientAssetsManager declares model/animation/script dependencies for this listener.
     @Override
     protected void apply(Map<Identifier, JsonElement> pObject, ResourceManager pResourceManager, ProfilerFiller pProfiler) {
         dataMap.clear();

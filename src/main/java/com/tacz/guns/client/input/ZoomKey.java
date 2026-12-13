@@ -1,21 +1,19 @@
 package com.tacz.guns.client.input;
 
+import net.neoforged.neoforge.client.event.InputEvent;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
 import com.tacz.guns.network.message.ClientMessagePlayerZoom;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 
 import static com.tacz.guns.util.InputExtraCheck.isInGame;
 
-@Environment(EnvType.CLIENT)
 public class ZoomKey {
     public static final KeyMapping ZOOM_KEY = new KeyMapping("key.tacz.zoom.desc",
-            InputConstants.Type.KEYSYM,
+            InputConstants.Type.KEYBOARD,
             InputConstants.KEY_V,
             TaCZKeyCategory.TACZ);
 
@@ -27,7 +25,7 @@ public class ZoomKey {
             }
             IClientPlayerGunOperator operator = IClientPlayerGunOperator.fromLocalPlayer(player);
             if (operator.isAim()) {
-                ClientPlayNetworking.send(new ClientMessagePlayerZoom());
+                ClientPacketDistributor.sendToServer(ClientMessagePlayerZoom.INSTANCE);
                 return true;
             }
         }
@@ -41,7 +39,7 @@ public class ZoomKey {
         }
         IClientPlayerGunOperator operator = IClientPlayerGunOperator.fromLocalPlayer(player);
         if (operator.isAim()) {
-            ClientPlayNetworking.send(new ClientMessagePlayerZoom());
+            ClientPacketDistributor.sendToServer(ClientMessagePlayerZoom.INSTANCE);
         }
     }
 }

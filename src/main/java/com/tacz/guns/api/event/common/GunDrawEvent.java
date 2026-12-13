@@ -1,26 +1,19 @@
 package com.tacz.guns.api.event.common;
 
-import cn.sh1rocu.tacz.api.LogicalSide;
-import cn.sh1rocu.tacz.api.event.BaseEvent;
-import net.fabricmc.fabric.api.event.Event;
-import net.fabricmc.fabric.api.event.EventFactory;
+import com.tacz.guns.api.LogicalSide;
+import net.neoforged.bus.api.Event;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
 /**
  * 生物开始切换枪械时触发的事件
  */
-public class GunDrawEvent extends BaseEvent implements KubeJSGunEventPoster<GunDrawEvent> {
+public class GunDrawEvent extends Event implements KubeJSGunEventPoster<GunDrawEvent> {
     private final LivingEntity entity;
     private final ItemStack previousGunItem;
     private final ItemStack currentGunItem;
     private final LogicalSide logicalSide;
 
-    public static final Event<Callback> CALLBACK = EventFactory.createArrayBacked(Callback.class, callbacks -> event -> {
-        for (Callback callback : callbacks) {
-            callback.post(event);
-        }
-    });
 
     public interface Callback {
         void post(GunDrawEvent event);

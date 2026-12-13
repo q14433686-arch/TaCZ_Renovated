@@ -27,8 +27,9 @@ public class AmmoStorageUpgradeRecipe implements CraftingRecipe {
 
     public AmmoStorageUpgradeRecipe(boolean diamond) {
         this.diamond = diamond;
-        var center = diamond ? ModItems.AMMO_STORAGE_GOLD : ModItems.AMMO_STORAGE;
-        this.to = diamond ? ModItems.AMMO_STORAGE_DIAMOND : ModItems.AMMO_STORAGE_GOLD;
+        // 本线物品走 DeferredItem（ItemLike）；配方在注册冻结后才反序列化，.get() 安全。
+        var center = diamond ? ModItems.AMMO_STORAGE_GOLD.get() : ModItems.AMMO_STORAGE.get();
+        this.to = diamond ? ModItems.AMMO_STORAGE_DIAMOND.get() : ModItems.AMMO_STORAGE_GOLD.get();
         var edge = Ingredient.of(diamond ? Items.DIAMOND : Items.GOLD_INGOT);
         var cells = new ArrayList<>(Collections.nCopies(9, Optional.of(edge)));
         cells.set(4, Optional.of(Ingredient.of(center)));
@@ -61,7 +62,7 @@ public class AmmoStorageUpgradeRecipe implements CraftingRecipe {
     }
 
     @Override
-    public RecipeSerializer<AmmoStorageUpgradeRecipe> getSerializer() { return ModRecipe.AMMO_STORAGE_UPGRADE; }
+    public RecipeSerializer<AmmoStorageUpgradeRecipe> getSerializer() { return ModRecipe.AMMO_STORAGE_UPGRADE.get(); }
 
     public static RecipeSerializer<AmmoStorageUpgradeRecipe> serializer() {
         return new RecipeSerializer<>(Codec.BOOL.optionalFieldOf("diamond", false).xmap(AmmoStorageUpgradeRecipe::new, r -> r.diamond),

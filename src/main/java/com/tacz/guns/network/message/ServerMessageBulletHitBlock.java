@@ -1,12 +1,9 @@
 package com.tacz.guns.network.message;
 
 import com.tacz.guns.config.sync.SyncConfig;
+import com.tacz.guns.network.ClientPacketBridge;
 import com.tacz.guns.network.NetworkHandler;
-import com.tacz.guns.particles.BulletHoleOption;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -46,25 +43,23 @@ public record ServerMessageBulletHitBlock(Vec3 hit, Direction face, BlockPos blo
         int range = SyncConfig.BULLET_HIT_BLOCK_EFFECT_SEND_DISTANCE.get();
         for (var player : level.players()) {
             if (!shouldSend(range, player == shooter, player.distanceToSqr(hit))) continue;
-            if (incendiary && ServerPlayNetworking.canSend(player, Incendiary.TYPE))
+            // 姊妹线 canSend 探测 → NeoForge 通道探测（1.2.0 载荷以 optional 注册，旧客户端可缺）。
+            if (incendiary && player.connection.hasChannel(Incendiary.TYPE))
                 NetworkHandler.sendToClientPlayer(new Incendiary(this), player);
-            else if (ServerPlayNetworking.canSend(player, TYPE))
+            else if (player.connection.hasChannel(TYPE))
                 NetworkHandler.sendToClientPlayer(this, player);
         }
     }
-    @Environment(EnvType.CLIENT)
-    public static void handle(ServerMessageBulletHitBlock packet, ClientPlayNetworking.Context context) {
-        handle(packet, context, false);
+    public static void handle(ServerMessageBulletHitBlock packet, IPayloadContext context) {
+        dispatch(packet, false, context);
     }
-    @Environment(EnvType.CLIENT)
-    public static void handle(ServerMessageBulletHitBlock packet, ClientPlayNetworking.Context context, boolean incendiary) {
-        context.client().execute(() -> {
-            var mc = context.client();
-            if (mc.level == null || !Double.isFinite(packet.hit.x) || !Double.isFinite(packet.hit.y) || !Double.isFinite(packet.hit.z)) return;
-            // Provider already separates disabled decals from fragments and sound. Do not spawn
-            // a second vanilla particle event or play a duplicate hit sound here.
-            mc.particleEngine.createParticle(new BulletHoleOption(packet.face,packet.block,packet.ammo,packet.gun,packet.display,incendiary),
-                    packet.hit.x,packet.hit.y,packet.hit.z,0,0,0);
-        });
+
+    public static void handleIncendiary(Incendiary packet, IPayloadContext context) {
+        dispatch(packet.hit(), true, context);
+    }
+
+    private static void dispatch(ServerMessageBulletHitBlock packet, boolean incendiary, IPayloadContext context) {
+        context.enqueueWork(() -> ClientPacketBridge.invoke("onBulletHitBlock",
+                new Class[]{ServerMessageBulletHitBlock.class, boolean.class}, packet, incendiary));
     }
 }

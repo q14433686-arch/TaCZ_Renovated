@@ -6,7 +6,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.util.ResourceScanner;
-import net.fabricmc.fabric.api.resource.IdentifiableResourceReloadListener;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
@@ -34,7 +33,7 @@ import java.util.function.Supplier;
  *
  * @param <T> 数据类型
  */
-public class LazyJsonDataManager<T> extends SimplePreparableReloadListener<LazyJsonDataManager.PreparedResult<T>> implements IdentifiableResourceReloadListener {
+public class LazyJsonDataManager<T> extends SimplePreparableReloadListener<LazyJsonDataManager.PreparedResult<T>>  {
 
     protected final Map<Identifier, T> dataMap = new java.util.concurrent.ConcurrentHashMap<>();
     protected final Map<Identifier, Supplier<LoadResult<T>>> lazyLoaderMap = Maps.newHashMap();
@@ -212,11 +211,6 @@ public class LazyJsonDataManager<T> extends SimplePreparableReloadListener<LazyJ
     }
 
     public final Identifier ID;
-
-    @Override
-    public Identifier getFabricId() {
-        return ID;
-    }
 
     protected record LoadResult<T>(@Nullable T data, boolean failed) {
         protected static <T> LoadResult<T> success(@Nullable T data) {

@@ -3,11 +3,11 @@ package com.tacz.guns.client.tuning;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.client.resource.index.ClientGunIndex;
-import net.fabricmc.loader.api.FabricLoader;
+import net.neoforged.fml.loading.FMLPaths;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.ForgeConfigSpec.ConfigValue;
+import net.neoforged.neoforge.common.ModConfigSpec.ConfigValue;
 
 import javax.annotation.Nullable;
 import java.nio.file.Path;
@@ -15,7 +15,7 @@ import java.util.UUID;
 
 /** The only identity/held-item lookup. No networking, no server-side config or player NBT. */
 public final class TuningProfiles {
-    public static final Path DIRECTORY = FabricLoader.getInstance().getConfigDir().resolve("tacz/view-profiles");
+    public static final Path DIRECTORY = FMLPaths.CONFIGDIR.get().resolve("tacz/view-profiles");
     private static final TuningProfileStore STORE = new TuningProfileStore(DIRECTORY, ConfigValue::get);
 
     public static UUID account() { return Minecraft.getInstance().getUser().getProfileId(); }

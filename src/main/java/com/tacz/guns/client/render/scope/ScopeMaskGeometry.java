@@ -3,8 +3,6 @@ package com.tacz.guns.client.render.scope;
 import com.tacz.guns.client.resource.pojo.display.attachment.ScopeLensConfig;
 import org.jetbrains.annotations.Nullable;
 import com.tacz.guns.client.model.bedrock.BedrockCube;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import org.joml.Matrix4f;
 
 import java.util.ArrayList;
@@ -37,7 +35,6 @@ import java.util.List;
  * 每帧 {@code clear()} 一次。**必须无条件清空**，哪怕掩码没画成 ——
  * 否则不开镜时会残留上一帧的几何，越积越多。
  */
-@Environment(EnvType.CLIENT)
 public final class ScopeMaskGeometry {
 
     /**
@@ -63,15 +60,9 @@ public final class ScopeMaskGeometry {
     public static List<Entry> rims() { return RIMS; }
 
     /**
-     * 本帧的掩码是否<b>也</b>用来裁剪枪身 / 非瞄具配件 / 枪口火光。
-     *
-     * <p>为什么需要它（案例⑨ 第四轮）：掩码现在有<b>两个独立消费者</b> ——
-     * ①准星约束（低倍 sight 与高倍筒镜都要）、②镜外视模裁剪（只有高倍筒镜通道要）。
-     * 低倍 sight 通道会生成 <b>reticle-only</b> 掩码，而上游 {@code renderSight}
-     * 不裁镜身/枪身/配件/火光；若调用点只看「本帧有没有几何」，就会拿着这张
-     * 只为准星准备的掩码去把枪身在镜片投影内啃出一个洞。</p>
-     *
-     * <p>与 {@link #ENTRIES} 同生命周期：{@link #clear()} 里一起复位，避免跨帧泄漏。</p>
+     * Whether this frame's mask should also clip the gun body, non-scope attachments and muzzle
+     * flash. Low-power sight channels still need the mask for reticle containment, but upstream
+     * renderSight leaves the sight/viewmodel body unmasked.
      */
     private static boolean viewmodelClipEnabled;
 
@@ -93,13 +84,7 @@ public final class ScopeMaskGeometry {
         return ENTRIES.isEmpty();
     }
 
-    /**
-     * 打开「本次视模提交内，掩码也用于裁剪枪身/配件/火光」（OR 语义：
-     * 一帧内可能有多个瞄具提交，任何一个要求裁剪就算数）。
-     *
-     * <p>调用点是 {@code BedrockAttachmentModel#submit}，且只在<b>镜身也走裁剪</b>
-     * （高倍筒镜通道）时调用。</p>
-     */
+    /** Enables outside-mask clipping for the rest of this viewmodel submission (OR semantics). */
     public static void enableViewmodelClip() {
         viewmodelClipEnabled = true;
     }

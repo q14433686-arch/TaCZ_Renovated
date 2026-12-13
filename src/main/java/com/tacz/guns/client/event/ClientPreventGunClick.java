@@ -1,10 +1,8 @@
 package com.tacz.guns.client.event;
 
-import cn.sh1rocu.tacz.api.event.InputEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.client.input.InteractKey;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
@@ -13,7 +11,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 
-@Environment(EnvType.CLIENT)
 public class ClientPreventGunClick {
     public static void onClickInput(InputEvent.InteractionKeyMappingTriggered event) {
         LocalPlayer player = Minecraft.getInstance().player;

@@ -5,6 +5,8 @@ import com.tacz.guns.api.client.animation.ObjectAnimationChannel;
 import com.tacz.guns.util.math.MathUtil;
 import org.joml.Quaternionf;
 
+import java.util.Locale;
+
 public class CameraRotateListener implements AnimationListener {
     private final CameraAnimationObject camera;
 
@@ -29,71 +31,68 @@ public class CameraRotateListener implements AnimationListener {
         } else {
             MathUtil.toQuaternion(xRot, yRot, zRot, camera.rotationQuaternion);
         }
-        // 【RecoilDebug 探针】第 27 轮定位：rotationQuaternion 在 vanilla 管线被观测到
-        // 含 |sin(玩家yaw)| 比例的 x 分量，而 AK shoot 动画的 camera 轨道是纯 z 欧拉键
-        // （x,y 恒 0），即偏离必然来自写入侧——本探针记录每次写入的**输入数组与 blend 标志**，
-        // 并附 listener/容器对象身份码：若同帧出现多个 self/cam 身份，即为并发动画通道叠加。
-        if (com.tacz.guns.config.client.RenderConfig.RECOIL_DEBUG.get()) {
+        if (recoilDebugEnabled()) {
             debugLogWrite(blend, values);
+        }
+    }
+
+    /** The diagnostic is optional and must not change the animation if configuration is unavailable. */
+    private static boolean recoilDebugEnabled() {
+        try {
+            return com.tacz.guns.config.client.RenderConfig.RECOIL_DEBUG != null
+                    && com.tacz.guns.config.client.RenderConfig.RECOIL_DEBUG.get();
+        } catch (RuntimeException | LinkageError ignored) {
+            return false;
         }
     }
 
     private void debugLogWrite(boolean blend, float[] values) {
         try {
             net.minecraft.client.player.LocalPlayer player = net.minecraft.client.Minecraft.getInstance().player;
-            float fy = player == null ? Float.NaN : net.minecraft.util.Mth.wrapDegrees(player.getYRot());
-            float fx = player == null ? Float.NaN : player.getXRot();
-            StringBuilder sb = new StringBuilder();
+            float yaw = player == null ? Float.NaN : net.minecraft.util.Mth.wrapDegrees(player.getYRot());
+            float pitch = player == null ? Float.NaN : player.getXRot();
+            StringBuilder in = new StringBuilder();
             for (int i = 0; i < values.length; i++) {
-                if (i > 0) {
-                    sb.append(", ");
-                }
-                sb.append(String.format(java.util.Locale.ROOT, "%+.5f", values[i]));
+                if (i > 0) in.append(", ");
+                in.append(format(values[i]));
             }
-            Quaternionf w = camera.rotationQuaternion;
+            Quaternionf q = camera.rotationQuaternion;
             com.tacz.guns.GunMod.LOGGER.info(
                     "[TACZ RecoilDebug] camWrite self={} cam={} blend={} inLen={} in=[{}] out=({},{},{},{}) facing=({},{}) shader={} irisHand={}",
-                    Integer.toHexString(System.identityHashCode(this)),
-                    Integer.toHexString(System.identityHashCode(camera)),
-                    blend, values.length, sb,
-                    String.format(java.util.Locale.ROOT, "%+.5f", w.x()),
-                    String.format(java.util.Locale.ROOT, "%+.5f", w.y()),
-                    String.format(java.util.Locale.ROOT, "%+.5f", w.z()),
-                    String.format(java.util.Locale.ROOT, "%+.5f", w.w()),
-                    String.format(java.util.Locale.ROOT, "%+.3f", fx),
-                    String.format(java.util.Locale.ROOT, "%+.3f", fy),
+                    Integer.toHexString(System.identityHashCode(this)), Integer.toHexString(System.identityHashCode(camera)),
+                    blend, values.length, in, format(q.x()), format(q.y()), format(q.z()), format(q.w()),
+                    String.format(Locale.ROOT, "%+.3f", pitch), String.format(Locale.ROOT, "%+.3f", yaw),
                     com.tacz.guns.compat.iris.IrisCompat.isUsingRenderPack(),
                     com.tacz.guns.compat.iris.IrisCompat.isHandRendererActive());
-        } catch (Throwable ignored) {
+        } catch (RuntimeException | LinkageError ignored) {
+            // Logging is diagnostic only.
         }
     }
 
     @Override
     public float[] initialValue() {
-        float[] ret = MathUtil.toQuaternion(camera.cameraRenderer.getRotateAngleX(), camera.cameraRenderer.getRotateAngleY(), camera.cameraRenderer.getRotateAngleZ());
-        // 【RecoilDebug 探针】initialValue 会把相机节点**当前欧拉角**烧录进后续动画的相对量，
-        // 若捕获瞬间节点姿态已被前一状态污染，污染将被写进新动画的逆初值。
-        if (com.tacz.guns.config.client.RenderConfig.RECOIL_DEBUG.get()) {
-            debugLogInitial(ret);
+        float[] value = MathUtil.toQuaternion(camera.cameraRenderer.getRotateAngleX(), camera.cameraRenderer.getRotateAngleY(), camera.cameraRenderer.getRotateAngleZ());
+        if (recoilDebugEnabled()) {
+            debugLogInitial(value);
         }
-        return ret;
+        return value;
     }
 
-    private void debugLogInitial(float[] ret) {
+    private void debugLogInitial(float[] value) {
         try {
             com.tacz.guns.GunMod.LOGGER.info(
                     "[TACZ RecoilDebug] camInit self={} cam={} nodeEuler=({},{},{}) q0=({},{},{},{})",
-                    Integer.toHexString(System.identityHashCode(this)),
-                    Integer.toHexString(System.identityHashCode(camera)),
-                    String.format(java.util.Locale.ROOT, "%+.5f", camera.cameraRenderer.getRotateAngleX()),
-                    String.format(java.util.Locale.ROOT, "%+.5f", camera.cameraRenderer.getRotateAngleY()),
-                    String.format(java.util.Locale.ROOT, "%+.5f", camera.cameraRenderer.getRotateAngleZ()),
-                    String.format(java.util.Locale.ROOT, "%+.5f", ret[0]),
-                    String.format(java.util.Locale.ROOT, "%+.5f", ret[1]),
-                    String.format(java.util.Locale.ROOT, "%+.5f", ret[2]),
-                    String.format(java.util.Locale.ROOT, "%+.5f", ret[3]));
-        } catch (Throwable ignored) {
+                    Integer.toHexString(System.identityHashCode(this)), Integer.toHexString(System.identityHashCode(camera)),
+                    format(camera.cameraRenderer.getRotateAngleX()), format(camera.cameraRenderer.getRotateAngleY()),
+                    format(camera.cameraRenderer.getRotateAngleZ()), format(value[0]), format(value[1]),
+                    format(value[2]), format(value[3]));
+        } catch (RuntimeException | LinkageError ignored) {
+            // Logging is diagnostic only.
         }
+    }
+
+    private static String format(float value) {
+        return String.format(Locale.ROOT, "%+.5f", value);
     }
 
     @Override
