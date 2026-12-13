@@ -36,6 +36,13 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.TARGET.get());
                         output.accept(ModItems.STATUE.get());
                         output.accept(ModItems.TARGET_MINECART.get());
+                        // 1.2 方块族：储运 / 展示柜 / 挂板
+                        output.accept(ModItems.AMMO_STORAGE.get());
+                        output.accept(ModItems.AMMO_STORAGE_GOLD.get());
+                        output.accept(ModItems.AMMO_STORAGE_DIAMOND.get());
+                        output.accept(ModItems.GUN_DISPLAY_CASE.get());
+                        output.accept(ModItems.GUN_PEGBOARD.get());
+                        output.accept(ModItems.GLOW_GUN_PEGBOARD.get());
                         AmmoBoxItem.fillItemCategory(output);
                     }).build());
 

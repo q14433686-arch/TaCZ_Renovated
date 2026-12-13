@@ -24,6 +24,9 @@ public class ModRecipe {
     public static final DeferredRegister<IngredientType<?>> INGREDIENT_TYPES =
             DeferredRegister.create(NeoForgeRegistries.Keys.INGREDIENT_TYPES, GunMod.MOD_ID);
 
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<com.tacz.guns.crafting.AmmoStorageUpgradeRecipe>> AMMO_STORAGE_UPGRADE =
+            RECIPE_SERIALIZERS.register("ammo_storage_upgrade", com.tacz.guns.crafting.AmmoStorageUpgradeRecipe::serializer);
+
     public static final DeferredHolder<IngredientType<?>, IngredientType<PartialNbtIngredient>> PARTIAL_NBT_INGREDIENT =
             INGREDIENT_TYPES.register("partial_nbt", () -> new IngredientType<>(PartialNbtIngredient.CODEC));
 

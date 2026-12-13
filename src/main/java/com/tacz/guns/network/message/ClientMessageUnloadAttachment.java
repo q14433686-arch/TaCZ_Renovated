@@ -90,6 +90,7 @@ public class ClientMessageUnloadAttachment implements CustomPacketPayload {
                     gun.dropAllAmmo(player, gunItem);
                 }
                 AttachmentPropertyManager.postChangeEvent(player, gunItem);
+                com.tacz.guns.advancement.GunRefitTrigger.INSTANCE.trigger(player, before, gunItem);
                 player.inventoryMenu.broadcastChanges();
                 NetworkHandler.sendToClientPlayer(ServerMessageRefreshRefitScreen.INSTANCE, player);
                 GunMod.LOGGER.debug("WP③ C2S unload attachment gunSlot={} type={}",

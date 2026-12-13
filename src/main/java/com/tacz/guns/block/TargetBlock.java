@@ -136,6 +136,11 @@ public class TargetBlock extends BaseEntityBlock {
                     String formattedDamage = String.format("%.1f", bullet.getDamage(hit.getLocation()));
                     String formattedDistance = String.format("%.2f", hit.getLocation().distanceTo(player.position()));
                     player.sendOverlayMessage(Component.translatable("message.tacz.target_minecart.hit", formattedDamage, formattedDistance));
+                    // 1.2 射击场成就：命中距离由触发器自身的区间谓词判定。
+                    if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+                        com.tacz.guns.advancement.TargetHitTrigger.INSTANCE
+                                .trigger(serverPlayer, hit.getLocation().distanceTo(player.position()));
+                    }
                 }
 
             }

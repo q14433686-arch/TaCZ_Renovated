@@ -77,7 +77,21 @@ public class NetworkHandler {
         registrar.playToServer(ClientMessageSyncBaseTimestamp.TYPE, ClientMessageSyncBaseTimestamp.STREAM_CODEC, ClientMessageSyncBaseTimestamp::handle);
 
         registrar.playToServer(ClientMessageLaserColor.TYPE, ClientMessageLaserColor.STREAM_CODEC, ClientMessageLaserColor::handle);
-        // 1.2 弹药储运：服务端把容器内容推给客户端菜单（可选通道，老端不受影响）。
+        // 1.2 弹药储运：交互 / 点击 / 内容同步（全部可选通道，老端不受影响）。
+        registrar.optional().playToServer(com.tacz.guns.network.message.ClientMessageAmmoStorageClick.TYPE,
+                com.tacz.guns.network.message.ClientMessageAmmoStorageClick.STREAM_CODEC,
+                com.tacz.guns.network.message.ClientMessageAmmoStorageClick::handle);
+        registrar.optional().playToServer(com.tacz.guns.network.message.ClientMessageAmmoStorageInteract.TYPE,
+                com.tacz.guns.network.message.ClientMessageAmmoStorageInteract.STREAM_CODEC,
+                com.tacz.guns.network.message.ClientMessageAmmoStorageInteract::handle);
+        registrar.optional().playToClient(com.tacz.guns.network.message.ServerMessageBulletHitBlock.TYPE,
+                com.tacz.guns.network.message.ServerMessageBulletHitBlock.STREAM_CODEC,
+                com.tacz.guns.network.message.ServerMessageBulletHitBlock::handle);
+        registrar.optional().playToClient(com.tacz.guns.network.message.ServerMessagePackWarnings.TYPE,
+                com.tacz.guns.network.message.ServerMessagePackWarnings.STREAM_CODEC,
+                com.tacz.guns.network.message.ServerMessagePackWarnings::handle);
+        com.tacz.guns.network.message.AnimationParticleMessages.register(registrar);
+        com.tacz.guns.network.message.event.ServerMessageGunActionPost.register(registrar);
         registrar.optional().playToClient(com.tacz.guns.network.message.ServerMessageAmmoStorageContents.TYPE,
                 com.tacz.guns.network.message.ServerMessageAmmoStorageContents.STREAM_CODEC,
                 com.tacz.guns.network.message.ServerMessageAmmoStorageContents::handle);
