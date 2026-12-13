@@ -1,12 +1,2 @@
-      9 com/tacz/guns/config/client/ViewTuningConfig.java
-      4 com/tacz/guns/event/GunSoundAngerEvent.java
-      3 com/tacz/guns/crafting/AmmoStorageUpgradeRecipe.java
-      2 com/tacz/guns/resource/modifier/custom/RecoilPushModifier.java
-      2 com/tacz/guns/resource/manager/AttachmentScriptManager.java
-      1 com/tacz/guns/util/IlluminatedLights.java
-      1 com/tacz/guns/resource/serialize/ModifierTypeAdapterFactory.java
-      1 com/tacz/guns/resource/manager/GunDataManager.java
-      1 com/tacz/guns/command/sub/UniversalConvertCommand.java
-      1 com/tacz/guns/command/sub/PegboardStressCommand.java
-      1 com/tacz/guns/api/event/common/GunFirePostEvent.java
-== errors: 26 ==
+      2 com/tacz/guns/api/event/common/GunFirePostEvent.java
+== errors: 2 ==
