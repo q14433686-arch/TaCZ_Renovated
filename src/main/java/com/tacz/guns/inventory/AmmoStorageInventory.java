@@ -191,14 +191,6 @@ public class AmmoStorageInventory implements ResourceHandler<ItemResource> {
         return inserted;
     }
 
-    @Override
-    public @NotNull ItemStack extractItem(int slot, int amount, boolean simulate) {
-        Entry entry = getEntry(slot);
-        if (entry == null || amount <= 0) {
-            return ItemStack.EMPTY;
-        }
-        return extractFromSlot(slot, Math.min(amount, Math.max(0, entry.sample.getMaxStackSize())), simulate);
-    }
 
     /**
      * Bulk API; unlike IItemHandler extraction, this may return more than one stack.
@@ -257,20 +249,7 @@ public class AmmoStorageInventory implements ResourceHandler<ItemResource> {
         return moved;
     }
 
-    @Override
-    public int getSlotLimit(int slot) {
-        if (slot < 0 || slot >= entries.length) {
-            return 0;
-        }
-        Entry entry = entries[slot];
-        return entry == null ? Integer.MAX_VALUE
-                : (int) Math.min(Integer.MAX_VALUE, (long) getCapacityStacks() * getStackSize(entry.sample));
-    }
 
-    @Override
-    public boolean isItemValid(int slot, @NotNull ItemStack stack) {
-        return slot >= 0 && slot < entries.length && !stack.isEmpty() && validator.test(stack);
-    }
 
     public List<Content> getContents() {
         List<Content> result = new ArrayList<>();

@@ -18,7 +18,6 @@ import java.util.Set;
 
 public class GunPegboardBlockEntity extends DisplayRackBlockEntity {
     public static final int SLOT_COUNT = 2 * SLOTS_PER_FACE;
-    public static final BlockEntityType<GunPegboardBlockEntity> TYPE = new BlockEntityType<>(GunPegboardBlockEntity::new, Set.of(ModBlocks.GUN_PEGBOARD, ModBlocks.GLOW_GUN_PEGBOARD));
     private int color = -1;
     private boolean inheritedColor;
 

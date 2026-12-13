@@ -94,9 +94,11 @@ public abstract class DisplayRackBlockEntity extends BlockEntity implements Clea
             if (slot < 0 || slot >= slotCount() || !items[slot].isEmpty()) continue;
             entry.read("Item", ItemStack.CODEC).ifPresent(stack -> items[slot] = stack.copyWithCount(1));
         }
-        data.getByteArray("Rotations").ifPresent(bytes -> {
-            for (int i = 0; i < Math.min(bytes.length, slotCount()); ++i) rotations[i] = (byte) (bytes[i] & 7);
-        });
+        // 26.2 的 ValueInput 没有字节数组读取器，改用与存档无关的 ListTag 表现形式。
+        var rotationList = data.getListOrEmpty("Rotations");
+        for (int i = 0; i < Math.min(rotationList.size(), slotCount()); ++i) {
+            rotations[i] = (byte) (rotationList.getInt(i).orElse(0) & 7);
+        }
     }
 
     @Override protected void saveAdditional(ValueOutput data) {
@@ -107,7 +109,8 @@ public abstract class DisplayRackBlockEntity extends BlockEntity implements Clea
             entry.putByte("Slot", (byte) i);
             entry.store("Item", ItemStack.CODEC, items[i]);
         }
-        data.putByteArray("Rotations", rotations.clone());
+        var rotationList = data.putList("Rotations", 3 /* TAG_INT */);
+        for (byte rotation : rotations) rotationList.add(net.minecraft.nbt.IntTag.valueOf(rotation & 7));
     }
 
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) { return saveCustomOnly(registries); }

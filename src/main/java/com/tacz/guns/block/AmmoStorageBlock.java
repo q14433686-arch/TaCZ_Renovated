@@ -53,6 +53,10 @@ public class AmmoStorageBlock extends BaseEntityBlock {
 
     private final int capacityStacks;
 
+    /**
+     * 26.2：容量由方块自身携带（存档 codec 里就是 {@code capacity_stacks}），
+     * 因此注册时必须区分三种容量 —— 不能用同一个无参构造器注册三次。
+     */
     public AmmoStorageBlock(int capacityStacks, Properties properties) {
         super(properties);
         this.capacityStacks = capacityStacks;
