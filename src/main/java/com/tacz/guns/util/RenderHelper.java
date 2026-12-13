@@ -1,7 +1,5 @@
 package com.tacz.guns.util;
 
-import com.tacz.guns.client.render.ViewmodelFlash;
-import com.tacz.guns.client.render.FlashMaterials;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.tacz.guns.client.render.scope.ScopeBodyRenderTypes;
 import com.tacz.guns.compat.firstperson.FirstPersonAnimationCompat;
@@ -72,11 +70,7 @@ public final class RenderHelper {
         if (player == null || collector == null) {
             return;
         }
-        // 26.3: EntityRenderDispatcher#getPlayerRenderer(player) 没了；玩家渲染器现在按
-        // PlayerModelType 分表存放，统一走泛型的 getRenderer(entity)（内部对
-        // AbstractClientPlayer 分派到 getAvatarRenderer）。
-        AvatarRenderer<?> avatar = (AvatarRenderer<?>) Minecraft.getInstance()
-                .getEntityRenderDispatcher().getRenderer(player);
+        AvatarRenderer<?> avatar = Minecraft.getInstance().getEntityRenderDispatcher().getPlayerRenderer(player);
         var texture = player.getSkin().body().texturePath();
         // 【镜内裁手】高倍镜掩码就绪时，把手臂提交改走「镜内 discard」管线。
         // 手臂的 RenderType 是 AvatarRenderer#renderHand 内部自己挑的
@@ -84,31 +78,18 @@ public final class RenderHelper {
         // 用 collector 代理在提交穿过时原地替换。判定放在这里（submit task
         // 执行期）而不是 extract 期：掩码清单登记发生在瞄具提交内部，
         // 只有此刻的 maskReadyForViewmodel 才反映本帧真实状态。
-        var baseCollector = wrapForScopeClip(collector, texture);
-        // NEA normally raises this guard from ItemInHandRenderer#renderPlayerArm. TACZ calls
-        // AvatarRenderer directly, so bridge the same guard to keep third-person smoothing and
-        // action poses from being layered over the authored gun-hand bones.
+        collector = wrapForScopeClip(collector, texture);
         FirstPersonAnimationCompat.beginDirectArmRender();
         try {
             if (arm == HumanoidArm.RIGHT) {
-                avatar.renderRightHand(poseStack, baseCollector, light, texture,
+                avatar.renderRightHand(poseStack, collector, light, texture,
                         player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE));
             } else {
-                avatar.renderLeftHand(poseStack, baseCollector, light, texture,
+                avatar.renderLeftHand(poseStack, collector, light, texture,
                         player.isModelPartShown(PlayerModelPart.LEFT_SLEEVE));
             }
             // 【手臂对齐修复】中和 vanilla 1.21.9+ 的 zRot=±0.1，见本方法注释。
             resetFirstPersonArmLean(avatar);
-            // 1.2.0：开火闪光叠在手臂上（与姊妹线 ViewmodelFlash 一致）
-            float gain = ViewmodelFlash.gain();
-            if (gain > 0 && avatar.getModel() instanceof PlayerModel model) {
-                int gray = Math.round(gain * 255);
-                // Same live ModelPart (including sleeve visibility) and pose as vanilla. Submit
-                // AFTER the regular depth-writing body/arm; do not relight the skin globally.
-                collector.order(1).submitModelPart(arm == HumanoidArm.RIGHT ? model.rightArm : model.leftArm,
-                        poseStack, FlashMaterials.reflection(texture), light,
-                        net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, null, 0xff000000 | gray * 0x010101);
-            }
         } finally {
             FirstPersonAnimationCompat.endDirectArmRender();
         }

@@ -19,7 +19,7 @@
     "craft": {
       "trigger": "minecraft:recipe_crafted",
       "conditions": {
-        "recipes": "tacz:gun_smith_table"
+        "recipe_id": "tacz:gun_smith_table"
       }
     }
   }

@@ -7,11 +7,7 @@
   "client": [
     "IrisShaderCreatorMixin",
     "IrisGlCommandEncoderMixin",
-    "IrisFrontendRenderPassMixin",
     "IrisExtendedShaderMixin",
-    "IrisWorldShaderMixin",
-    "IrisWorldPhaseMixin",
-    "IrisWorldPrewarmMixin",
     "IrisScopeDimensionMixin",
     "IrisShadowResolutionMixin"
   ],

@@ -55,21 +55,18 @@ public class StatueBlockEntity extends BlockEntity {
     }
 
     public void dropItem() {
-        this.dropItem(this.getBlockState(), true);
+        dropItem(getBlockState());
     }
 
-    private void dropItem(BlockState state, boolean notify) {
+    private void dropItem(BlockState state) {
         if (!gunItem.isEmpty() && level != null) {
-            // Removal callbacks must use their saved state; the world state may already be AIR.
+            // During removal, the block entity's cached state may already have changed.
             Direction direction = state.hasProperty(FACING) ? state.getValue(FACING) : Direction.NORTH;
-            ItemStack dropped = this.gunItem;
+            Block.popResource(level, worldPosition.relative(direction).above(), gunItem);
             this.gunItem = ItemStack.EMPTY;
-            Block.popResource(level, worldPosition.relative(direction).above(), dropped);
-            if (notify) {
-                BlockState current = level.getBlockState(worldPosition);
-                level.sendBlockUpdated(worldPosition, current, current, Block.UPDATE_ALL);
-                this.setChanged();
-            }
+            BlockState current = level.getBlockState(worldPosition);
+            level.sendBlockUpdated(worldPosition, current, current, Block.UPDATE_ALL);
+            this.setChanged();
         }
     }
 
@@ -77,8 +74,7 @@ public class StatueBlockEntity extends BlockEntity {
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         super.preRemoveSideEffects(pos, state);
         if (level != null && !level.isClientSide()) {
-            // The block is about to disappear; there is no need to send a separate content update.
-            this.dropItem(state, false);
+            dropItem(state);
         }
     }
 

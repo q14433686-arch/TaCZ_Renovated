@@ -5,6 +5,7 @@ import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
 import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.item.gun.AbstractGunItem;
 import com.tacz.guns.client.animation.statemachine.GunAnimationConstant;
+import com.tacz.guns.client.event.ClientGunTimeLifecycle;
 import com.tacz.guns.client.sound.SoundPlayManager;
 import com.tacz.guns.network.message.ClientMessagePlayerUnloadGun;
 import com.tacz.guns.resource.pojo.data.gun.Bolt;
@@ -13,8 +14,9 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
-import com.tacz.guns.client.network.ClientNetworkCompat;
+import net.neoforged.neoforge.common.extensions.ICommonPacketListener;
 
+/** Local prediction and UX; the server validates and performs the actual unload. */
 public class LocalPlayerUnload {
     private final LocalPlayerDataHolder data;
     private final LocalPlayer player;
@@ -25,37 +27,42 @@ public class LocalPlayerUnload {
     }
 
     public void unloadAmmo() {
-        if (!ClientNetworkCompat.canSend(ClientMessagePlayerUnloadGun.TYPE)) {
-            player.sendOverlayMessage(Component.translatable("message.tacz.unload.unsupported"));
+        Minecraft client = Minecraft.getInstance();
+        if (client.player != player || client.level == null || client.isPaused() || ClientGunTimeLifecycle.isWorldEnding(client)) {
+            return;
+        }
+        Object connection = client.getConnection();
+        if (!(connection instanceof ICommonPacketListener listener) || !listener.hasChannel(ClientMessagePlayerUnloadGun.TYPE)) {
+            show("message.tacz.unload.server_unsupported");
             return;
         }
         if (isLocallyBlocked()) {
-            showCannotUnload();
+            show("message.tacz.unload.cannot");
             return;
         }
         ItemStack stack = player.getMainHandItem();
         if (!(stack.getItem() instanceof AbstractGunItem gun)) {
-            showCannotUnload();
+            show("message.tacz.unload.cannot");
             return;
         }
         IGunOperator operator = IGunOperator.fromLivingEntity(player);
         if (isSyncBlocked(operator)) {
-            showCannotUnload();
+            show("message.tacz.unload.cannot");
             return;
         }
         var gunId = gun.getGunId(stack);
         var index = TimelessAPI.getCommonGunIndex(gunId).orElse(null);
         if (index == null) {
-            showCannotUnload();
+            show("message.tacz.unload.cannot");
             return;
         }
         if (!index.canUnloadAmmo() || gun.useInventoryAmmo(stack)) {
-            player.sendOverlayMessage(Component.translatable("message.tacz.unload.unsupported"));
+            show("message.tacz.unload.unsupported");
             return;
         }
         if (gun.getCurrentAmmoCount(stack) <= 0
                 && (index.getGunData().getBolt() == Bolt.OPEN_BOLT || !gun.hasBulletInBarrel(stack))) {
-            player.sendOverlayMessage(Component.translatable("message.tacz.unload.no_ammo"));
+            show("message.tacz.unload.no_ammo");
             return;
         }
 
@@ -64,31 +71,32 @@ public class LocalPlayerUnload {
         data.chargeProgress = 0;
         TimelessAPI.getGunDisplay(stack).ifPresent(display -> {
             SoundPlayManager.stopPlayGunSound();
-            var stateMachine = display.getAnimationStateMachine();
-            if (stateMachine != null) {
-                stateMachine.trigger(GunAnimationConstant.INPUT_INSPECT_BREAK_OUT);
+            var machine = display.getAnimationStateMachine();
+            if (machine != null) {
+                machine.trigger(GunAnimationConstant.INPUT_INSPECT_BREAK_OUT);
             }
         });
-        if (Minecraft.getInstance().gameMode != null) {
-            Minecraft.getInstance().gameMode.ensureHasSentCarriedItem();
+        if (client.gameMode != null) {
+            client.gameMode.ensureHasSentCarriedItem();
         }
         ClientPacketDistributor.sendToServer(new ClientMessagePlayerUnloadGun(player.getInventory().getSelectedSlot(), gunId));
     }
 
-    private void showCannotUnload() {
-        player.sendOverlayMessage(Component.translatable("message.tacz.unload.cannot"));
+    private void show(String message) {
+        player.sendSystemMessage(Component.translatable(message));
     }
 
     private boolean isSyncBlocked(IGunOperator operator) {
         return operator.getSynReloadState().getStateType().isReloading() || operator.getSynIsBolting()
                 || operator.getSynShootCoolDown() != 0 || operator.getSynDrawCoolDown() != 0
                 || operator.getSynMeleeCoolDown() != 0 || operator.getSynSprintTime() > 0
+                || operator.getSynIsAiming() || operator.getSynAimingProgress() > 0
                 || IClientPlayerGunOperator.fromLocalPlayer(player).getClientShootCoolDown() > 0;
     }
 
     private boolean isLocallyBlocked() {
         return !player.isAlive() || player.isSpectator() || data.clientStateLock
-                || data.isCharging || data.isBolting || data.clientReloadStarting
+                || data.isCharging || data.isBolting || data.clientBoltStarting || data.clientReloadStarting
                 || !data.isShootRecorded || data.hasPendingShoot()
                 || data.clientIsAiming || data.clientAimingProgress > 0 || player.isSprinting();
     }

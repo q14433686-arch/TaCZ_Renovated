@@ -232,8 +232,7 @@ public class PolyMeshModel {
         if (meshes == null || meshes.isEmpty()) {
             return;
         }
-        int actualLight = (bone.isIlluminated() || illuminatedBones.contains(bone.getName()))
-                ? com.tacz.guns.util.IlluminatedLights.resolve(light) : light;
+        int actualLight = (bone.isIlluminated() || illuminatedBones.contains(bone.getName())) ? FULL_BRIGHT : light;
         PolyMeshSnapshot.Command command = new PolyMeshSnapshot.Command(
                 new Matrix4f(poseStack.last().pose()),
                 new Matrix3f(poseStack.last().normal()),

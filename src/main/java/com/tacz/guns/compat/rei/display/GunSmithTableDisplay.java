@@ -20,7 +20,7 @@ public class GunSmithTableDisplay extends BasicDisplay {
 
     public GunSmithTableDisplay(GunSmithTableRecipe recipe, Map.Entry<Identifier, CategoryIdentifier<GunSmithTableDisplay>> entry) {
         super(toEntryIngredients(recipe), Collections.singletonList(EntryIngredients.of(recipe.getOutput())),
-                Optional.ofNullable(recipe.getId()));
+                Optional.ofNullable(entry.getKey()));
         this.recipe = recipe;
         this.entry = entry;
     }

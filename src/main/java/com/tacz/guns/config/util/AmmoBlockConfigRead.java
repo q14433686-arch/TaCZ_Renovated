@@ -40,7 +40,9 @@ public final class AmmoBlockConfigRead {
     }
 
     private static BlockList readBlockList(List<? extends String> entries, String configName) {
-        Set<Block> blocks = new HashSet<>();
+        // Config events can precede modded block registration. Retain identifiers
+        // instead of resolving to Block objects too early; tags also stay live across reloads.
+        Set<Identifier> blocks = new HashSet<>();
         Set<TagKey<Block>> tags = new LinkedHashSet<>();
         for (String entry : entries) {
             String value = entry.trim();
@@ -54,18 +56,18 @@ public final class AmmoBlockConfigRead {
             if (isTag) {
                 // 配置加载时 tag 尚未绑定，缓存 TagKey 可随数据包重载自动匹配新内容。
                 tags.add(TagKey.create(Registries.BLOCK, id));
-            } else if (BuiltInRegistries.BLOCK.containsKey(id)) {
-                blocks.add(BuiltInRegistries.BLOCK.getOptional(id).orElseThrow());
             } else {
-                GunMod.LOGGER.warn("Ignoring unknown block ID '{}' in ammo.{}", entry, configName);
+                blocks.add(id);
             }
         }
         return new BlockList(Set.copyOf(blocks), List.copyOf(tags));
     }
 
-    private record BlockList(Set<Block> blocks, List<TagKey<Block>> tags) {
+    private record BlockList(Set<Identifier> blocks, List<TagKey<Block>> tags) {
         private boolean matches(BlockState state) {
-            if (blocks.contains(state.getBlock())) {
+            // getResourceKey avoids the defaulted registry returning air for unknown blocks.
+            if (BuiltInRegistries.BLOCK.getResourceKey(state.getBlock())
+                    .map(key -> blocks.contains(key.identifier())).orElse(false)) {
                 return true;
             }
             for (TagKey<Block> tag : tags) {

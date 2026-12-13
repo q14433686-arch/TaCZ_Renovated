@@ -5,7 +5,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-/** Three distinct roles: installable OEM options, the initial stack, and the empty-slot visual. */
+/** Distinct OEM roles: installable choices, initial attachment, and empty-slot display. */
 public record BuiltInAttachment(List<Identifier> getAttachments, @Nullable Identifier getDefaultAttachment,
                                 @Nullable Identifier getDisplayAttachment, boolean isShowIcon) {
     public BuiltInAttachment {

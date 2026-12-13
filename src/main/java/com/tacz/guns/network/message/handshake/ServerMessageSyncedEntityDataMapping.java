@@ -17,6 +17,7 @@ import org.apache.logging.log4j.MarkerManager;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
+import java.util.concurrent.CountDownLatch;
 
 public class ServerMessageSyncedEntityDataMapping extends LoginIndexHolder implements IMessage {
     public static final CustomPacketPayload.Type<ServerMessageSyncedEntityDataMapping> TYPE = new CustomPacketPayload.Type<>(
@@ -56,11 +57,6 @@ public class ServerMessageSyncedEntityDataMapping extends LoginIndexHolder imple
 
     public static ServerMessageSyncedEntityDataMapping decode(FriendlyByteBuf buffer) {
         int size = buffer.readInt();
-        // Each entry requires at least one byte for each identifier and its VarInt ID.
-        // This conservative bound rejects negative or impossible counts before looping.
-        if (size < 0 || size > buffer.readableBytes() / 3) {
-            throw new IllegalArgumentException("Invalid synced data mapping count: " + size);
-        }
         Map<Identifier, List<Pair<Identifier, Integer>>> keyMap = new HashMap<>();
         for (int i = 0; i < size; i++) {
             Identifier classId = buffer.readIdentifier();
@@ -74,28 +70,19 @@ public class ServerMessageSyncedEntityDataMapping extends LoginIndexHolder imple
     @Override
     public void handle(IPayloadContext context) {
         GunMod.LOGGER.debug("Received synced key mappings from server");
-        // The configuration handler runs on the network thread. Never wait for the
-        // main thread here: disconnect may itself need that network event loop.
+        CountDownLatch block = new CountDownLatch(1);
         context.enqueueWork(() -> {
-            try {
-                // Queued custom-payload work can outlive its connection. If it is
-                // already closed, do not replace the process-wide client mappings.
-                if (!context.connection().isConnected()) {
-                    return;
-                }
-                if (!SyncedEntityData.instance().updateMappings(this.keyMap)) {
-                    context.connection().disconnect(Component.literal("Connection closed - [TacZ] Received invalid or unknown synced data keys."));
-                    return;
-                }
-                // The server can finish its configuration task only after mappings exist.
-                if (context.connection().isConnected()) {
-                    context.reply(Acknowledge.INSTANCE);
-                }
-            } catch (RuntimeException ex) {
-                GunMod.LOGGER.error("Failed to apply or acknowledge synced data mappings", ex);
-                context.connection().disconnect(Component.literal("Connection closed - [TacZ] Failed to apply synced data mappings."));
+            if (!SyncedEntityData.instance().updateMappings(this.keyMap)) {
+                context.connection().disconnect(Component.literal("Connection closed - [TacZ] Received unknown synced data keys."));
             }
+            block.countDown();
         });
+        try {
+            block.await();
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+        context.reply(Acknowledge.INSTANCE);
     }
 
     public Map<Identifier, List<Pair<Identifier, Integer>>> getKeyMap() {

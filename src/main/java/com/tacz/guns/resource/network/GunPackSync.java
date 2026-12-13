@@ -2,28 +2,32 @@ package com.tacz.guns.resource.network;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.FilterOutputStream;
 import java.io.IOException;
-import java.util.*;
+import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
-/** 服务端缓存快照与客户端接收端共用的压缩、分片协议。 */
+/** Bounded gzip framing used by the NeoForge gun-pack snapshot channel. */
 public final class GunPackSync {
     public static final int CHUNK_SIZE = 256 * 1024;
     public static final int MAX_SYNC_SIZE = 64 * 1024 * 1024;
 
-    private GunPackSync() {
-    }
+    private GunPackSync() {}
 
     public static List<Part> compressAndSplit(byte[] uncompressed) throws IOException {
         checkSize(uncompressed.length);
-        ByteArrayOutputStream output = new ByteArrayOutputStream();
-        try (GZIPOutputStream gzip = new GZIPOutputStream(output)) {
+        var output = new ByteArrayOutputStream();
+        try (var gzip = new GZIPOutputStream(new BoundedOutputStream(output, MAX_SYNC_SIZE))) {
             gzip.write(uncompressed);
         }
         byte[] compressed = output.toByteArray();
         checkSize(compressed.length);
-
         UUID transferId = UUID.randomUUID();
         List<Part> parts = new ArrayList<>();
         for (int offset = 0; offset < compressed.length; offset += CHUNK_SIZE) {
@@ -34,20 +38,16 @@ public final class GunPackSync {
     }
 
     private static byte[] decompress(byte[] compressed, int uncompressedSize) throws IOException {
-        try (GZIPInputStream gzip = new GZIPInputStream(new ByteArrayInputStream(compressed))) {
-            // 多读取一个字节以检查长度声明，避免无上限地解压数据。
-            byte[] uncompressed = gzip.readNBytes(uncompressedSize + 1);
-            if (uncompressed.length != uncompressedSize) {
-                throw new IOException("Gun pack sync decompressed size does not match " + uncompressedSize);
-            }
-            return uncompressed;
+        try (var gzip = new GZIPInputStream(new ByteArrayInputStream(compressed))) {
+            // Reading one extra byte enforces the declared bound and checks the gzip trailer.
+            byte[] bytes = gzip.readNBytes(uncompressedSize + 1);
+            if (bytes.length != uncompressedSize) throw new IOException("Gun-pack snapshot size does not match its header");
+            return bytes;
         }
     }
 
     private static void checkSize(int size) {
-        if (size <= 0 || size > MAX_SYNC_SIZE) {
-            throw new IllegalArgumentException("Gun pack sync size must be between 1 and " + MAX_SYNC_SIZE + " bytes: " + size);
-        }
+        if (size <= 0 || size > MAX_SYNC_SIZE) throw new IllegalArgumentException("Invalid gun-pack snapshot size: " + size);
     }
 
     public record Part(UUID transferId, int index, int compressedSize, int uncompressedSize, byte[] data) {
@@ -57,24 +57,20 @@ public final class GunPackSync {
             checkSize(compressedSize);
             checkSize(uncompressedSize);
             int partCount = (compressedSize + CHUNK_SIZE - 1) / CHUNK_SIZE;
-            if (index < 0 || index >= partCount) {
-                throw new IllegalArgumentException("Invalid gun pack sync part index: " + index);
-            }
-            int expectedSize = Math.min(CHUNK_SIZE, compressedSize - index * CHUNK_SIZE);
-            if (data.length != expectedSize) {
-                throw new IllegalArgumentException("Invalid gun pack sync part size: " + data.length);
-            }
+            if (index < 0 || index >= partCount) throw new IllegalArgumentException("Invalid gun-pack part index: " + index);
+            int expected = Math.min(CHUNK_SIZE, compressedSize - index * CHUNK_SIZE);
+            if (data.length != expected) throw new IllegalArgumentException("Invalid gun-pack part length: " + data.length);
         }
     }
 
-    /** 同时只接收一个同步快照；连接切换时需要清理。 */
+    /** One in-progress transfer; use only on the client game thread and clear on connection changes. */
     public static final class Receiver {
         private UUID transferId;
         private byte[] compressed;
         private int uncompressedSize;
         private int nextIndex;
 
-        /** TCP 保证分片有序，只有收到最后一片才返回解压后的完整数据。 */
+        /** TCP parts arrive in order; a new index 0 deliberately replaces an unfinished snapshot. */
         public byte[] accept(Part part) throws IOException {
             if (part.index() == 0) {
                 clear();
@@ -85,19 +81,16 @@ public final class GunPackSync {
             if (!part.transferId().equals(transferId) || part.index() != nextIndex
                     || compressed.length != part.compressedSize() || uncompressedSize != part.uncompressedSize()) {
                 clear();
-                throw new IllegalArgumentException("Inconsistent or out-of-order gun pack sync part");
+                throw new IllegalArgumentException("Inconsistent or out-of-order gun-pack sync part");
             }
             int offset = part.index() * CHUNK_SIZE;
             System.arraycopy(part.data(), 0, compressed, offset, part.data().length);
             nextIndex++;
-            if (offset + part.data().length < compressed.length) {
-                return null;
-            }
-
+            if (offset + part.data().length < compressed.length) return null;
             byte[] complete = compressed;
-            int completeSize = uncompressedSize;
+            int size = uncompressedSize;
             clear();
-            return decompress(complete, completeSize);
+            return decompress(complete, size);
         }
 
         public void clear() {
@@ -105,6 +98,20 @@ public final class GunPackSync {
             compressed = null;
             uncompressedSize = 0;
             nextIndex = 0;
+        }
+    }
+
+    /** Counts bytes before writing, so untrusted or incompressible input cannot grow past the cap. */
+    static final class BoundedOutputStream extends FilterOutputStream {
+        private final int limit;
+        private int count;
+        BoundedOutputStream(OutputStream output, int limit) { super(output); this.limit = limit; }
+        int remaining() { return limit - count; }
+        @Override public void write(int b) throws IOException { reserve(1); out.write(b); }
+        @Override public void write(byte[] b, int off, int len) throws IOException { reserve(len); out.write(b, off, len); }
+        private void reserve(int length) throws IOException {
+            if (length < 0 || length > limit - count) throw new IOException("Gun-pack snapshot exceeds " + limit + " bytes");
+            count += length;
         }
     }
 }

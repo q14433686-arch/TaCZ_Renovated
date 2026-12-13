@@ -17,10 +17,16 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.AbstractMap;
+import java.util.AbstractSet;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 
 public class GunData {
     @SerializedName("ammo")
@@ -44,10 +50,6 @@ public class GunData {
     @SerializedName("rpm")
     private int roundsPerMinute = 300;
 
-    @SerializedName("recoil_push")
-    @Nullable
-    private GunRecoilPushData recoilPushData;
-
     @SerializedName("bullet")
     private BulletData bulletData = new BulletData();
 
@@ -62,12 +64,19 @@ public class GunData {
 
     @SerializedName("force_aim_exit_on_reload")
     private boolean forceAimExitOnReload;
+
     @SerializedName("force_aim_exit_on_bolt")
     private boolean forceAimExitOnBolt;
 
-    public boolean isForceAimExitOnReload() { return forceAimExitOnReload; }
-    public boolean isForceAimExitOnBolt() { return forceAimExitOnBolt; }
+    public boolean isForceAimExitOnReload() {
+        return forceAimExitOnReload;
+    }
 
+    public boolean isForceAimExitOnBolt() {
+        return forceAimExitOnBolt;
+    }
+
+    /** The two options are independent and default to false for legacy packs. */
     public boolean blocksAim(boolean reloading, boolean bolting) {
         return (forceAimExitOnReload && reloading) || (forceAimExitOnBolt && bolting);
     }
@@ -83,10 +92,6 @@ public class GunData {
 
     @SerializedName("fire_sound")
     private FireSound fireSound = new FireSound();
-
-    @SerializedName("allow_ammo_unload")
-    private boolean allowAmmoUnload;
-    public boolean isAllowAmmoUnload() { return allowAmmoUnload; }
 
     @SerializedName("reload")
     private GunReloadData reloadData = new GunReloadData();
@@ -134,11 +139,22 @@ public class GunData {
     @SerializedName("builtin_attachments")
     private Map<AttachmentType, BuiltInAttachment> builtInAttachments = Maps.newHashMap();
 
+    // Keep the legacy public display-ID map writable and backed by the new option model.
+    private transient Map<AttachmentType, Identifier> legacyBuiltInAttachments;
+
     @SerializedName("script")
     private Identifier script = null;
 
     @SerializedName("script_param")
     private Map<String, Object> scriptParam = null;
+
+    /** A scripted gun may explicitly opt into the ordinary quick-unload settlement. */
+    @SerializedName("allow_ammo_unload")
+    private boolean allowAmmoUnload;
+
+    public boolean isAllowAmmoUnload() {
+        return allowAmmoUnload;
+    }
 
     @SerializedName("charging")
     private EnumMap<FireMode, ChargeData> chargeData = null;
@@ -190,10 +206,6 @@ public class GunData {
             return 300;
         }
         return rpm;
-    }
-
-    public @Nullable GunRecoilPushData getRecoilPushData() {
-        return recoilPushData;
     }
 
     public BulletData getBulletData() {
@@ -302,17 +314,109 @@ public class GunData {
         return allowAttachments;
     }
 
-    /** Legacy 26.3 API: an empty slot used to expose just its display id. */
+    /**
+     * Legacy API for the empty-slot display, not the initial or installable OEM options.
+     * Mutations through this map update that display while retaining any richer options.
+     */
     public Map<AttachmentType, Identifier> getBuiltInAttachments() {
-        var displays = new java.util.EnumMap<AttachmentType, Identifier>(AttachmentType.class);
-        builtInAttachments.forEach((type, option) -> {
-            if (option != null && option.getDisplayAttachment() != null) displays.put(type, option.getDisplayAttachment());
-        });
-        return displays;
+        if (legacyBuiltInAttachments == null) legacyBuiltInAttachments = new LegacyBuiltInDisplayMap();
+        return legacyBuiltInAttachments;
     }
 
+    /** OEM choices can be used by opt-in creation; expanded data still requires a negotiated sync schema. */
     public Map<AttachmentType, BuiltInAttachment> getBuiltInAttachmentOptions() {
+        if (builtInAttachments == null) builtInAttachments = Maps.newHashMap();
         return builtInAttachments;
+    }
+
+    private final class LegacyBuiltInDisplayMap extends AbstractMap<AttachmentType, Identifier> {
+        @Override
+        public Identifier get(Object key) {
+            BuiltInAttachment option = getBuiltInAttachmentOptions().get(key);
+            return option == null ? null : option.getDisplayAttachment();
+        }
+
+        @Override
+        public boolean containsKey(Object key) {
+            return get(key) != null;
+        }
+
+        @Override
+        public Identifier put(AttachmentType key, Identifier id) {
+            Objects.requireNonNull(key, "attachment type");
+            Objects.requireNonNull(id, "display attachment");
+            Map<AttachmentType, BuiltInAttachment> options = getBuiltInAttachmentOptions();
+            BuiltInAttachment previous = options.get(key);
+            Identifier old = previous == null ? null : previous.getDisplayAttachment();
+            if (previous == null || isLegacyOption(previous)) {
+                options.put(key, new BuiltInAttachment(List.of(id), null, id, false));
+            } else {
+                options.put(key, new BuiltInAttachment(previous.getAttachments(), previous.getDefaultAttachment(), id, previous.isShowIcon()));
+            }
+            return old;
+        }
+
+        @Override
+        public Identifier remove(Object key) {
+            Map<AttachmentType, BuiltInAttachment> options = getBuiltInAttachmentOptions();
+            BuiltInAttachment previous = options.get(key);
+            if (previous == null || previous.getDisplayAttachment() == null) return null;
+            Identifier old = previous.getDisplayAttachment();
+            if (isLegacyOption(previous)) options.remove(key);
+            else options.put((AttachmentType) key, new BuiltInAttachment(previous.getAttachments(), previous.getDefaultAttachment(), null, previous.isShowIcon()));
+            return old;
+        }
+
+        @Override
+        public Set<Entry<AttachmentType, Identifier>> entrySet() {
+            return new AbstractSet<>() {
+                @Override
+                public int size() {
+                    int size = 0;
+                    for (BuiltInAttachment option : getBuiltInAttachmentOptions().values()) {
+                        if (option != null && option.getDisplayAttachment() != null) size++;
+                    }
+                    return size;
+                }
+
+                @Override
+                public Iterator<Entry<AttachmentType, Identifier>> iterator() {
+                    List<AttachmentType> keys = new ArrayList<>();
+                    getBuiltInAttachmentOptions().forEach((key, option) -> {
+                        if (option != null && option.getDisplayAttachment() != null) keys.add(key);
+                    });
+                    Iterator<AttachmentType> iterator = keys.iterator();
+                    return new Iterator<>() {
+                        private AttachmentType current;
+                        private boolean removable;
+
+                        @Override public boolean hasNext() { return iterator.hasNext(); }
+                        @Override public Entry<AttachmentType, Identifier> next() {
+                            current = iterator.next();
+                            removable = true;
+                            return new SimpleEntry<>(current, LegacyBuiltInDisplayMap.this.get(current)) {
+                                @Override public Identifier setValue(Identifier value) {
+                                    Identifier old = LegacyBuiltInDisplayMap.this.put(getKey(), value);
+                                    super.setValue(value);
+                                    return old;
+                                }
+                            };
+                        }
+                        @Override public void remove() {
+                            if (!removable) throw new IllegalStateException();
+                            LegacyBuiltInDisplayMap.this.remove(current);
+                            removable = false;
+                        }
+                    };
+                }
+            };
+        }
+    }
+
+    private static boolean isLegacyOption(BuiltInAttachment option) {
+        Identifier display = option.getDisplayAttachment();
+        return display != null && option.getDefaultAttachment() == null && !option.isShowIcon()
+                && option.getAttachments().size() == 1 && display.equals(option.getAttachments().get(0));
     }
 
     public Map<Identifier, AttachmentData> getExclusiveAttachments() {

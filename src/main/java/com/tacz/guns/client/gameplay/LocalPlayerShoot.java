@@ -1,6 +1,6 @@
 package com.tacz.guns.client.gameplay;
 
-import com.tacz.guns.util.time.GunTime;
+import com.tacz.guns.util.time.ClientGunTime;
 import com.tacz.guns.api.LogicalSide;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.client.animation.statemachine.AnimationStateMachine;
@@ -8,11 +8,11 @@ import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
 import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.entity.ShootResult;
 import com.tacz.guns.api.event.common.GunFireEvent;
-import com.tacz.guns.api.event.common.GunFirePostEvent;
 import com.tacz.guns.api.event.common.GunShootEvent;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.gun.FireMode;
 import com.tacz.guns.client.animation.statemachine.GunAnimationConstant;
+import com.tacz.guns.client.event.ClientGunTimeLifecycle;
 import com.tacz.guns.client.resource.GunDisplayInstance;
 import com.tacz.guns.client.resource.index.ClientGunIndex;
 import com.tacz.guns.client.sound.SoundPlayManager;
@@ -62,6 +62,11 @@ public class LocalPlayerShoot {
     }
 
     public boolean chargeShoot(boolean isCharging) {
+        Minecraft client = Minecraft.getInstance();
+        if (client.player != player || client.level == null || ClientGunTimeLifecycle.isWorldEnding(client)
+                || player.isDeadOrDying() || !ClientGunTime.shouldTick() || client.isPaused()) {
+            return false;
+        }
         // 因为开火冷却检测用了特别定制的方法，所以不检查状态锁，而是手动检查是否换弹、切枪
         IGunOperator gunOperator = IGunOperator.fromLivingEntity(player);
         ItemStack mainHandItem = player.getMainHandItem();
@@ -124,6 +129,11 @@ public class LocalPlayerShoot {
     }
 
     public ShootResult shoot() {
+        Minecraft client = Minecraft.getInstance();
+        if (client.player != player || client.level == null || ClientGunTimeLifecycle.isWorldEnding(client)
+                || player.isDeadOrDying() || !ClientGunTime.shouldTick() || client.isPaused()) {
+            return ShootResult.COOL_DOWN;
+        }
         // 因为开火冷却检测用了特别定制的方法，所以不检查状态锁，而是手动检查是否换弹、切枪
         IGunOperator gunOperator = IGunOperator.fromLivingEntity(player);
         ItemStack mainHandItem = player.getMainHandItem();
@@ -143,7 +153,11 @@ public class LocalPlayerShoot {
 
         // 如果上一次异步开火的效果还未执行，则直接返回，等待异步开火效果执行
         if (!data.isShootRecorded) {
-            return ShootResult.COOL_DOWN;
+            if (data.hasPendingShoot()) {
+                return ShootResult.COOL_DOWN;
+            }
+            // Recover if the executor rejected a wake before it reached the client thread.
+            data.isShootRecorded = true;
         }
         // 如果状态锁正在准备锁定，且不是开火的状态锁，则不允许开火(主要用于防止切枪后开火动作覆盖切枪动作)
         if (data.clientStateLock && data.lockedCondition != null && !isShootLockCondition(data.lockedCondition)) {
@@ -178,7 +192,12 @@ public class LocalPlayerShoot {
         data.isShootRecorded = false;
         // 调用开火逻辑
         float finalChargeProgress = data.chargeProgress;
-        this.scheduleClientShootCycle(display, iGun, mainHandItem, gunData, coolDown, finalChargeProgress);
+        try {
+            this.scheduleClientShootCycle(display, iGun, mainHandItem, gunData, coolDown, finalChargeProgress);
+        } catch (RuntimeException | Error failure) {
+            data.isShootRecorded = true;
+            throw failure;
+        }
 
         FireMode fireMode = iGun.getFireMode(mainHandItem);
         ChargeData chargeData = gunData.getChargeData(fireMode);
@@ -200,7 +219,7 @@ public class LocalPlayerShoot {
                                            GunDisplayInstance display, GunData gunData, boolean playDrySound) {
         // 按钮冷却时间未到，防止点击按钮后误触开火
         // 默认设置为 50 ms
-        if (GunTime.nowMillis() - LocalPlayerDataHolder.clientClickButtonTimestamp < 50) {
+        if (ClientGunTime.nowMillis() - LocalPlayerDataHolder.clientClickButtonTimestamp < 50) {
             return ShootResult.COOL_DOWN;
         }
 
@@ -260,57 +279,90 @@ public class LocalPlayerShoot {
      */
     protected void scheduleClientShootCycle(GunDisplayInstance display, IGun iGun, ItemStack mainHandItem, GunData gunData, long delay, float chargeProgress) {
         FireMode fireMode = iGun.getFireMode(mainHandItem);
-        Bolt boltType = gunData.getBolt();
-        // 获取余弹数
         boolean consumeAmmo = IGunOperator.fromLivingEntity(player).consumesAmmoOrNot();
-        boolean hasAmmoInBarrel = iGun.hasBulletInBarrel(mainHandItem) && boltType != Bolt.OPEN_BOLT;
+        boolean hasAmmoInBarrel = iGun.hasBulletInBarrel(mainHandItem) && gunData.getBolt() != Bolt.OPEN_BOLT;
         int burstSize = fireMode == FireMode.BURST ? Math.max(1, gunData.getBurstData().getCount()) : 1;
-        int magazine = iGun.useInventoryAmmo(mainHandItem) ? ClientAmmoCount.get(player, mainHandItem, iGun) : iGun.getCurrentAmmoCount(mainHandItem);
-        int maxCount = consumeAmmo ? (int) Math.min(burstSize, (long) Math.max(0, magazine) + (hasAmmoInBarrel ? 1 : 0)) : burstSize;
+        // Inventory-fed guns must not depend on the HUD mutating their ItemStack first.
+        int magazine = iGun.useInventoryAmmo(mainHandItem)
+                ? ClientAmmoCount.getForPrediction(player, mainHandItem, iGun, burstSize)
+                : iGun.getCurrentAmmoCount(mainHandItem);
+        int maxCount = consumeAmmo
+                ? (int) Math.min(burstSize, (long) Math.max(0, magazine) + (hasAmmoInBarrel ? 1 : 0))
+                : burstSize;
         long period = fireMode == FireMode.BURST ? Math.max(1, gunData.getBurstShootInterval()) : 1;
-        var count = new AtomicInteger();
-        var client = Minecraft.getInstance();
+        long poll = fireMode == FireMode.BURST ? Math.min(period, 16) : 16;
+        AtomicInteger count = new AtomicInteger();
+        Minecraft client = Minecraft.getInstance();
+        var level = client.level;
+        var connection = client.getConnection();
         var gunId = iGun.getGunId(mainHandItem);
+        var displayId = iGun.getGunDisplayId(mainHandItem);
         int slot = player.getInventory().getSelectedSlot();
-        long epoch = GunTime.epoch();
-        long[] due = {GunTime.nowMillis() + Math.max(0, delay)};
-        data.shots.start(LocalPlayerDataHolder.SCHEDULED_EXECUTOR_SERVICE, client, delay, period, () -> {
-            var held = player.getMainHandItem();
-            if (epoch != GunTime.epoch() || client.player != player || player.isDeadOrDying() || data.isTimedStateLocked()
-                    || slot != player.getInventory().getSelectedSlot() || held.getItem() != iGun || !gunId.equals(iGun.getGunId(held))) {
-                data.isShootRecorded = true;
+        long epoch = ClientGunTime.epoch();
+        long[] due = {ClientGunTime.nowMillis() + Math.max(0, delay)};
+        data.shots.start(data.scheduler, client, delay, poll, () -> {
+            ItemStack held = player.getMainHandItem();
+            if (epoch != ClientGunTime.epoch() || client.player != player || client.level != level
+                    || ClientGunTimeLifecycle.isWorldEnding(client)
+                    || connection == null || client.getConnection() != connection || player.isDeadOrDying()
+                    || slot != player.getInventory().getSelectedSlot() || held.getItem() != iGun
+                    || !gunId.equals(iGun.getGunId(held)) || !displayId.equals(iGun.getGunDisplayId(held))
+                    || data.clientStateLock && data.lockedCondition != null && !isShootLockCondition(data.lockedCondition)) {
+                if (count.get() == 0) {
+                    data.isShootRecorded = true;
+                }
                 return false;
             }
-            long now = GunTime.nowMillis();
-            if (!GunTime.shouldTick() || now < due[0]) return true;
-            runClientShootCycle(display, iGun, held, gunData, count, maxCount, chargeProgress);
+            long now = ClientGunTime.nowMillis();
+            if (!ClientGunTime.shouldTick() || client.isPaused() || now < due[0]) {
+                return true;
+            }
+            try {
+                runClientShootCycle(display, iGun, held, gunData, count, maxCount, chargeProgress);
+            } catch (RuntimeException | Error failure) {
+                if (count.get() == 0) {
+                    data.isShootRecorded = true;
+                }
+                throw failure;
+            }
+            // Do not replay an unbounded backlog after a stalled client frame.
             due[0] = now + period;
             return count.get() < maxCount;
         });
     }
 
-    /** One timer wake on the client thread. The stable hook can still control the cycle counter. */
+    /**
+     * Stable hook for one execution of the client burst scheduler.
+     */
     protected void runClientShootCycle(GunDisplayInstance display, IGun iGun, ItemStack mainHandItem, GunData gunData,
                                        AtomicInteger count, int maxCount, float chargeProgress) {
-        if (count.get() == 0) data.isShootRecorded = true;
-        if (count.get() >= maxCount || player.isDeadOrDying() || gunData.hasHeatData() && iGun.isOverheatLocked(mainHandItem)) {
+        if (count.get() == 0) {
+            data.isShootRecorded = true;
+        }
+        if (count.get() >= maxCount || player.isDeadOrDying()
+                || gunData.hasHeatData() && iGun.isOverheatLocked(mainHandItem)) {
             count.set(maxCount);
             return;
         }
+
         if (count.get() == 0) {
             if (data.clientStateLock && data.lockedCondition != null && !isShootLockCondition(data.lockedCondition)) {
                 count.set(maxCount);
                 return;
             }
-            data.clientLastShootTimestamp = data.clientShootTimestamp;
-            data.clientShootTimestamp = GunTime.nowMillis();
-            // 基准时间戳未同步（clientBaseTimestamp == -1）前不要发开火包：否则 delta 是天文数字，
-            // 必然被服务端网络校验拒绝，白白浪费一次 resync 往返。
-            if (data.clientBaseTimestamp < 0) {
+            // The established wire protocol is based on wall-clock elapsed time, not the
+            // client's pause-aware visual clock. This remains compatible with older servers.
+            if (LocalPlayerDataHolder.clientBaseTimestamp < 0) {
+                count.set(maxCount);
                 return;
             }
-            ClientPacketDistributor.sendToServer(new ClientMessagePlayerShoot(data.clientShootTimestamp - data.clientBaseTimestamp, chargeProgress));
+            data.clientLastShootTimestamp = data.clientShootTimestamp;
+            data.clientShootTimestamp = ClientGunTime.nowMillis();
+            long wireTimestamp = System.currentTimeMillis() - LocalPlayerDataHolder.clientBaseTimestamp;
+            ClientPacketDistributor.sendToServer(new ClientMessagePlayerShoot(wireTimestamp, chargeProgress));
         }
+
+        // The entire step, including events, network send, animation and sound, is on the client thread.
         applyClientFireEffects(display, mainHandItem, gunData);
         count.incrementAndGet();
     }
@@ -338,7 +390,6 @@ public class LocalPlayerShoot {
             } else {
                 SoundPlayManager.playShootSound(player, display, gunData);
             }
-            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new GunFirePostEvent(player, mainHandItem, LogicalSide.CLIENT));
         }
     }
 
@@ -361,9 +412,9 @@ public class LocalPlayerShoot {
         FireMode fireMode = iGun.getFireMode(mainHandItem);
         long coolDown;
         if (fireMode == FireMode.BURST) {
-            coolDown = (long) (gunData.getBurstData().getMinInterval() * 1000f) - (GunTime.nowMillis() - data.clientShootTimestamp);
+            coolDown = (long) (gunData.getBurstData().getMinInterval() * 1000f) - (ClientGunTime.nowMillis() - data.clientShootTimestamp);
         } else {
-            coolDown = gunData.getShootInterval(this.player, fireMode, mainHandItem) - (GunTime.nowMillis() - data.clientShootTimestamp);
+            coolDown = gunData.getShootInterval(this.player, fireMode, mainHandItem) - (ClientGunTime.nowMillis() - data.clientShootTimestamp);
         }
         return Math.max(coolDown, 0);
     }

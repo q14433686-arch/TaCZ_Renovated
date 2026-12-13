@@ -43,8 +43,11 @@ public class InaccuracyModifier implements IAttachmentModifier<Map<InaccuracyTyp
     }
 
     @Override
-    public List<String> getOptionalFieldList() {
-        return List.of("inaccuracy_addend", "aim_inaccuracy", "sneak_inaccuracy", "lie_inaccuracy");
+    public boolean hasJsonField(JsonObject jsonObject) {
+        return IAttachmentModifier.super.hasJsonField(jsonObject)
+                || jsonObject.has("aim_inaccuracy")
+                || jsonObject.has("sneak_inaccuracy")
+                || jsonObject.has("lie_inaccuracy");
     }
 
     @Override
@@ -135,8 +138,8 @@ public class InaccuracyModifier implements IAttachmentModifier<Map<InaccuracyTyp
 
         return List.of(
                 buildNormal(gunData, cacheProperty, fireModeAdjustData, InaccuracyType.STAND, "gui.tacz.gun_refit.property_diagrams.hipfire_inaccuracy", 10.0),
-                buildNormal(gunData, cacheProperty, fireModeAdjustData, InaccuracyType.SNEAK, "gui.tacz.gun_refit.property_diagrams.sneak_inaccuracy", 10.0),
-                buildNormal(gunData, cacheProperty, fireModeAdjustData, InaccuracyType.LIE, "gui.tacz.gun_refit.property_diagrams.lie_inaccuracy", 10.0),
+                buildNormal(gunData, cacheProperty, fireModeAdjustData, InaccuracyType.SNEAK, "gui.tacz.gun_refit.property_diagrams.sneak_inaccuracy", 5.0),
+                buildNormal(gunData, cacheProperty, fireModeAdjustData, InaccuracyType.LIE, "gui.tacz.gun_refit.property_diagrams.lie_inaccuracy", 5.0),
                 buildAim(gunData, cacheProperty, fireModeAdjustData)
         );
     }
@@ -196,7 +199,7 @@ public class InaccuracyModifier implements IAttachmentModifier<Map<InaccuracyTyp
     @Override
     @OnlyIn(Dist.CLIENT)
     public int getDiagramsDataSize() {
-        return 4;
+        return 3;
     }
 
     public static class InaccuracyJsonProperty extends JsonProperty<Map<InaccuracyType, Modifier>> {

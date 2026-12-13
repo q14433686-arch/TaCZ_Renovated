@@ -5,7 +5,6 @@ import net.minecraft.resources.Identifier;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
-import io.netty.buffer.MultiBufferOutputStream;
 import java.io.DataOutputStream;
 import java.io.EOFException;
 import java.io.IOException;
@@ -30,7 +29,7 @@ public final class GunPackSyncCodec {
 
     public static byte[] encode(Map<DataType, Map<Identifier, String>> cache) throws IOException {
         var output = new ByteArrayOutputStream();
-        var bounded = new MultiBufferOutputStream(output, GunPackSync.MAX_SYNC_SIZE);
+        var bounded = new GunPackSync.BoundedOutputStream(output, GunPackSync.MAX_SYNC_SIZE);
         try (var data = new DataOutputStream(bounded)) {
             if (cache.size() > DataType.values().length) throw new IOException("Too many data types");
             data.writeInt(cache.size());
@@ -82,7 +81,7 @@ public final class GunPackSyncCodec {
         }
     }
 
-    private static void writeString(DataOutputStream out, MultiBufferOutputStream bounded, String value, int max) throws IOException {
+    private static void writeString(DataOutputStream out, GunPackSync.BoundedOutputStream bounded, String value, int max) throws IOException {
         // Count first: String#getBytes could otherwise allocate three times the snapshot cap
         // before the bounded output stream has a chance to reject the write.
         int limit = Math.min(max, bounded.remaining() - Integer.BYTES);

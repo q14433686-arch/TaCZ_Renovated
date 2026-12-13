@@ -1,34 +1,38 @@
 package com.tacz.guns.entity.sync.core;
 
-import com.tacz.guns.init.CapabilityRegistry;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 
+import java.util.Collections;
+import java.util.Map;
 import java.util.Optional;
+import java.util.WeakHashMap;
 
-/** Compatibility facade over the entity's own NeoForge data attachment. */
 public class DataHolderCapabilityProvider {
-    private final DataHolder holder;
+    private static final Map<Entity, DataHolderCapabilityProvider> INSTANCES =
+            Collections.synchronizedMap(new WeakHashMap<>());
 
-    /** Retained for callers that construct an unattached provider directly. */
-    public DataHolderCapabilityProvider() {
-        this(new DataHolder());
-    }
-
-    DataHolderCapabilityProvider(DataHolder holder) {
-        this.holder = holder;
-    }
+    private final DataHolder holder = new DataHolder();
 
     public static DataHolderCapabilityProvider get(Entity entity) {
-        // Entity attachments are stored per object, not by Entity.equals/network ID.
-        return entity.getData(CapabilityRegistry.DATA_HOLDER).provider;
+        synchronized (INSTANCES) {
+            return INSTANCES.computeIfAbsent(entity, e -> new DataHolderCapabilityProvider());
+        }
     }
 
     public static Optional<DataHolderCapabilityProvider> maybeGet(Entity entity) {
-        return entity.getExistingData(CapabilityRegistry.DATA_HOLDER).map(holder -> holder.provider);
+        synchronized (INSTANCES) {
+            return Optional.ofNullable(INSTANCES.get(entity));
+        }
     }
 
     public static void remove(Entity entity) {
-        entity.removeData(CapabilityRegistry.DATA_HOLDER);
+        synchronized (INSTANCES) {
+            INSTANCES.remove(entity);
+        }
     }
 
     public void invalidate() {

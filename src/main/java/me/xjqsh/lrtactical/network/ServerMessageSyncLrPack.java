@@ -2,7 +2,6 @@ package me.xjqsh.lrtactical.network;
 
 import me.xjqsh.lrtactical.EquipmentMod;
 import me.xjqsh.lrtactical.resource.CommonAssetsManager;
-import net.minecraft.network.Connection;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -40,18 +39,16 @@ public class ServerMessageSyncLrPack implements CustomPacketPayload {
         this.consumableIndex = consumableIndex;
     }
 
-    // 26.3: FriendlyByteBuf#readMap/writeMap 被移除（readCollection/writeCollection 同批）。
-    // 用等价的 BufMapCodec 手写 varint 循环，线格式与 26.2 完全一致（先 varint 条目数，再逐条 k/v）。
     public ServerMessageSyncLrPack(FriendlyByteBuf buf) {
-        this(com.tacz.guns.util.BufMapCodec.readMap(buf, b -> b.readIdentifier(), b -> b.readUtf()),
-                com.tacz.guns.util.BufMapCodec.readMap(buf, b -> b.readIdentifier(), b -> b.readUtf()),
-                com.tacz.guns.util.BufMapCodec.readMap(buf, b -> b.readIdentifier(), b -> b.readUtf()));
+        this(buf.readMap(b -> b.readIdentifier(), b -> b.readUtf()),
+                buf.readMap(b -> b.readIdentifier(), b -> b.readUtf()),
+                buf.readMap(b -> b.readIdentifier(), b -> b.readUtf()));
     }
 
     public void write(FriendlyByteBuf buf) {
-        com.tacz.guns.util.BufMapCodec.writeMap(buf, this.throwableIndex, (b, k) -> b.writeIdentifier(k), (b, v) -> b.writeUtf(v));
-        com.tacz.guns.util.BufMapCodec.writeMap(buf, this.meleeIndex, (b, k) -> b.writeIdentifier(k), (b, v) -> b.writeUtf(v));
-        com.tacz.guns.util.BufMapCodec.writeMap(buf, this.consumableIndex, (b, k) -> b.writeIdentifier(k), (b, v) -> b.writeUtf(v));
+        buf.writeMap(this.throwableIndex, (b, k) -> b.writeIdentifier(k), (b, v) -> b.writeUtf(v));
+        buf.writeMap(this.meleeIndex, (b, k) -> b.writeIdentifier(k), (b, v) -> b.writeUtf(v));
+        buf.writeMap(this.consumableIndex, (b, k) -> b.writeIdentifier(k), (b, v) -> b.writeUtf(v));
     }
 
     @Override
@@ -67,8 +64,7 @@ public class ServerMessageSyncLrPack implements CustomPacketPayload {
     }
 
     public static void handle(ServerMessageSyncLrPack message, IPayloadContext context) {
-        Connection source = context.connection();
         context.enqueueWork(() -> LrClientBridge.invoke("onSyncLrPack",
-                new Class[]{ServerMessageSyncLrPack.class, Connection.class}, message, source));
+                new Class[]{ServerMessageSyncLrPack.class}, message));
     }
 }

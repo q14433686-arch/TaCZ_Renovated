@@ -9,24 +9,53 @@ import com.tacz.guns.util.InputExtraCheck;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import org.lwjgl.glfw.GLFW;
 
 import static com.tacz.guns.util.InputExtraCheck.isInGame;
 
 public class AimKey {
     public static final KeyMapping AIM_KEY = new KeyMapping("key.tacz.aim.desc",
             InputConstants.Type.MOUSE,
-            InputConstants.MOUSE_BUTTON_RIGHT,
+            GLFW.GLFW_MOUSE_BUTTON_RIGHT,
             TaCZKeyCategory.TACZ);
 
-    private static boolean controllerAimDown;
-    public static void setControllerAimDown(boolean down) { controllerAimDown = down; }
+    public static void onAimPress(InputEvent.MouseButton.Post event) {
+        if (isInGame() && AIM_KEY.matchesMouse(new net.minecraft.client.input.MouseButtonEvent(0.0, 0.0, new net.minecraft.client.input.MouseButtonInfo(event.getButton(), event.getModifiers())))) {
+            LocalPlayer player = Minecraft.getInstance().player;
+            if (player == null || player.isSpectator()) {
+                return;
+            }
+            if (!(player instanceof IClientPlayerGunOperator operator)) {
+                return;
+            }
+            if (IGun.mainHandHoldGun(player)) {
+                boolean action = true;
+                if (!KeyConfig.HOLD_TO_AIM.get()) {
+                    action = !operator.isAim();
+                }
+                if (event.getAction() == GLFW.GLFW_PRESS) {
+                    IClientPlayerGunOperator.fromLocalPlayer(player).aim(action);
+                }
+                if (KeyConfig.HOLD_TO_AIM.get() && event.getAction() == GLFW.GLFW_RELEASE) {
+                    IClientPlayerGunOperator.fromLocalPlayer(player).aim(false);
+                }
+            }
+        }
+    }
 
+    /**
+     * 该监听器能正确处理 按住瞄准模式 下的
+     * 1.预输入（典型：按住瞄准切换武器后，能保持瞄准状态）
+     * 2.键盘按键输入
+     *
+     * 建议将按下切换瞄准也支持 键盘按键输入
+     * */
     public static void onAimHoldingPreInput(Minecraft client) {
         if (!KeyConfig.HOLD_TO_AIM.get()) {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
-        boolean press = AIM_KEY.isDown() || controllerAimDown;
+        boolean press = AimKey.AIM_KEY.isDown();
         if (InputExtraCheck.isInGame()) {
             LocalPlayer player = mc.player;
             if (player == null || player.isSpectator()) {
@@ -72,7 +101,7 @@ public class AimKey {
             return true;
         }
         if (KeyConfig.HOLD_TO_AIM.get()) {
-            IClientPlayerGunOperator.fromLocalPlayer(player).aim(AIM_KEY.isDown() || controllerAimDown);
+            IClientPlayerGunOperator.fromLocalPlayer(player).aim(false);
             return true;
         }
         return false;

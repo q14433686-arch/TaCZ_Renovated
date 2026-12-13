@@ -35,8 +35,7 @@ public class ClientMessagePlayerCrawl implements CustomPacketPayload {
     public static void handle(ClientMessagePlayerCrawl message, IPayloadContext context) {
         context.enqueueWork(() -> {
             ServerPlayer entity = (ServerPlayer) context.player();
-            // 1.2.0：只在「请求趴下」时拦截；禁用趴下时仍允许解除趴下。
-            if (message.isCrawl && !SyncConfig.ENABLE_CRAWL.get()) {
+            if (!SyncConfig.ENABLE_CRAWL.get()) {
                 return;
             }
             IGunOperator.fromLivingEntity(entity).crawl(message.isCrawl);
