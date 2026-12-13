@@ -6,7 +6,7 @@ import com.tacz.guns.client.resource.index.ClientGunIndex;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.ForgeConfigSpec.ConfigValue;
+import net.neoforged.neoforge.common.ModConfigSpec.ConfigValue;
 
 import javax.annotation.Nullable;
 import java.nio.file.Path;

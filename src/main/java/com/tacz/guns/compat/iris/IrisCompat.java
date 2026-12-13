@@ -96,6 +96,33 @@ public final class IrisCompat {
         }
     }
 
+    /** 自定义实体顶点材质（粒子与自发光骨骼）归类：不计入光学 mask 就绪判定。 */
+    public static void assignEntityPipeline(RenderPipeline pipeline, boolean hand, boolean emissive) {
+        tryAssignPipeline(pipeline, hand ? "HAND" : emissive ? "EMISSIVE_ENTITIES" : "ENTITIES");
+    }
+
+    /** 自发光的颜色使用光影包的自发光程序，两种视角都一样。 */
+    public static void assignEmissivePipeline(RenderPipeline pipeline) {
+        tryAssignPipeline(pipeline, "EMISSIVE_ENTITIES");
+    }
+
+    /** 展示柜/挂板格子线框归到 LINES 程序。 */
+    public static void assignRackOutlinePipeline(RenderPipeline pipeline) {
+        tryAssignPipeline(pipeline, "LINES");
+    }
+
+    private static void tryAssignPipeline(RenderPipeline pipeline, String program) {
+        if (!ModList.get().isLoaded(CompatRegistry.IRIS)) {
+            return;
+        }
+        assignPipelineToIris(pipeline, program, pipeline.getLocation().toString());
+    }
+
+    /** 是否装着 Iris 且当前真的启用了光影包（Sulkan 等不走这条判定）。 */
+    public static boolean hasActiveIrisPack() {
+        return ModList.get().isLoaded(CompatRegistry.IRIS) && isUsingRenderPack();
+    }
+
     /** Assigns a custom mask-aware pipeline to Iris' first-person HAND program. */
     public static boolean assignScopePipelineToHand(RenderPipeline pipeline, String debugName) {
         return assignPipelineToIris(pipeline, "HAND", debugName);
