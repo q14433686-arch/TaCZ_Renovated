@@ -16,6 +16,7 @@ public record ServerMessagePackWarnings(List<String> packs) implements CustomPac
             List<String> names=new ArrayList<>();for(int i=0;i<size;i++)names.add(buf.readUtf(256));return new ServerMessagePackWarnings(names);});
     @Override public Type<? extends CustomPacketPayload> type(){return TYPE;}
     public static void handle(ServerMessagePackWarnings p,net.neoforged.neoforge.network.handling.IPayloadContext ctx){
-        ctx.client().execute(()->com.tacz.guns.client.event.PackCompatibilityNotice.accept(p.packs));
+        ctx.enqueueWork(()->com.tacz.guns.network.ClientPacketBridge.invoke(
+                "onPackWarnings", new Class[]{java.util.List.class}, p.packs));
     }
 }

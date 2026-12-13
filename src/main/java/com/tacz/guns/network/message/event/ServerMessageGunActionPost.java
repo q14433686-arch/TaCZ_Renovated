@@ -35,11 +35,11 @@ public record ServerMessageGunActionPost(Kind kind, int entityId, ItemStack stac
 
     public static void notifyClients(Kind kind, LivingEntity shooter, ItemStack gun) {
         var message = new ServerMessageGunActionPost(kind, shooter.getId(), gun.copy());
-        for (var player : PlayerLookupShim.tracking(shooter)) {
-            if (player != shooter ) com.tacz.guns.network.NetworkHandler.sendToClientPlayer(player, message);
+        for (var player : com.tacz.guns.network.PlayerLookupShim.tracking(shooter)) {
+            if (player != shooter ) com.tacz.guns.network.NetworkHandler.sendToClientPlayer(message, player);
         }
         if (kind == Kind.FINISH_RELOAD && shooter instanceof ServerPlayer player ) {
-            com.tacz.guns.network.NetworkHandler.sendToClientPlayer(player, message);
+            com.tacz.guns.network.NetworkHandler.sendToClientPlayer(message, player);
         }
     }
 
@@ -49,7 +49,7 @@ public record ServerMessageGunActionPost(Kind kind, int entityId, ItemStack stac
             case FIRE -> net.neoforged.neoforge.common.NeoForge.EVENT_BUS
                     .post(new GunFirePostEvent(shooter, stack, LogicalSide.CLIENT));
             case FINISH_RELOAD -> net.neoforged.neoforge.common.NeoForge.EVENT_BUS
-                    .post(new GunFinishReloadEvent(shooter, stack, LogicalSide.CLIENT));
+                    .post(new GunFinishReloadEvent(stack, LogicalSide.CLIENT));
         }
     }
 }

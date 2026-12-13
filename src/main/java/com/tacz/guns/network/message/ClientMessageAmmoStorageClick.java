@@ -34,7 +34,7 @@ public record ClientMessageAmmoStorageClick(int containerId, int entryId,
 
     public static void handle(ClientMessageAmmoStorageClick message, net.neoforged.neoforge.network.handling.IPayloadContext context) {
         context.enqueueWork(() -> {
-            ServerPlayer player = context.player();
+            if (!(context.player() instanceof ServerPlayer player)) return;
             if (player != null && player.containerMenu instanceof AmmoStorageMenu menu
                     && menu.containerId == message.containerId) {
                 menu.handleInteraction(player, message.entryId, message.action);

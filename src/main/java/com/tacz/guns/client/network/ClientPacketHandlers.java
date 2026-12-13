@@ -428,4 +428,17 @@ public final class ClientPacketHandlers {
         net.minecraft.client.player.LocalPlayer player = Minecraft.getInstance().player;
         if (player != null) message.handle(player);
     }
+
+    /** 1.2：背包警告列表（只含显示名）。 */
+    public static void onPackWarnings(java.util.List<String> packs) {
+        // 提示 UI 与 D 批的包兼容提示尚未落地：反射调用，缺失时静默跳过。
+        try {
+            Class.forName("com.tacz.guns.client.event.PackCompatibilityNotice")
+                    .getMethod("accept", java.util.List.class).invoke(null, packs);
+        } catch (ClassNotFoundException | NoClassDefFoundError ignored) {
+            // notice screen batch not installed
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException(e);
+        }
+    }
 }

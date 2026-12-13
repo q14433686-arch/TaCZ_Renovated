@@ -18,7 +18,7 @@ public record ServerMessageAmmoStorageContents(int containerId, int capacityStac
                                                List<AmmoStorageEntry> entries) implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<ServerMessageAmmoStorageContents> TYPE =
             new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("tacz", "server_message_ammo_storage_contents"));
-    public static final StreamCodec<RegistryFriendlyByteBuf, ServerMessageAmmoStorageContents> STREAM_CODEC =
+    public static final StreamCodec<RegistryFriendlyByteBuf, ServerMessageAmmoStorageContents> CODEC =
             StreamCodec.of((buf, message) -> encode(message, buf), ServerMessageAmmoStorageContents::decode);
 
     @Override

@@ -30,11 +30,11 @@ public final class AnimationParticleMessages {
 
     /** 26.2：payload 注册集中在此，NetworkHandler 只调用一次。 */
     public static void register(net.neoforged.neoforge.network.registration.PayloadRegistrar registrar) {
-        registrar.optional().playToServer(Request.TYPE, CODEC,
+        registrar.optional().playToServer(Request.TYPE, Request.CODEC,
                 (msg, ctx) -> ctx.enqueueWork(() -> {
                     if (ctx.player() instanceof ServerPlayer sender) relay(msg, sender);
                 }));
-        registrar.optional().playToClient(Delivery.TYPE, CODEC,
+        registrar.optional().playToClient(Delivery.TYPE, Delivery.CODEC,
                 (msg, ctx) -> ctx.enqueueWork(() -> com.tacz.guns.network.ClientPacketBridge.invoke(
                         "onAnimationParticle", new Class[]{Delivery.class}, msg)));
     }
@@ -46,7 +46,7 @@ public final class AnimationParticleMessages {
         if(old==null||tick<old.window||tick-old.window>=20)old=new Rate(tick,0);
         if(old.count>=64)return;RATES.put(sender,new Rate(old.window,old.count+1));
         var delivery=new Delivery(sender.getId(),request.gun,request.token);
-        for(var target:PlayerLookupShim.tracking(sender))if(target!=sender&&target.distanceToSqr(sender)<=128*128
+        for(var target:com.tacz.guns.network.PlayerLookupShim.tracking(sender))if(target!=sender&&target.distanceToSqr(sender)<=128*128
                 )com.tacz.guns.network.NetworkHandler.sendToClientPlayer(delivery, target);
     }
 }

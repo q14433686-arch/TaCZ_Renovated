@@ -52,7 +52,7 @@ public class ClientMessageAmmoStorageInteract implements CustomPacketPayload {
 
     public static void handle(ClientMessageAmmoStorageInteract message, net.neoforged.neoforge.network.handling.IPayloadContext context) {
         context.enqueueWork(() -> {
-            ServerPlayer player = context.player();
+            if (!(context.player() instanceof ServerPlayer player)) return;
             if (player == null || !player.isAlive() || player.isSpectator()) {
                 return;
             }
