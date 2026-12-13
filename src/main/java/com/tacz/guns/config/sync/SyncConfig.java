@@ -11,6 +11,9 @@ public class SyncConfig {
     public static ModConfigSpec.ConfigValue<List<String>> INTERACT_KEY_WHITELIST_ENTITIES;
     public static ModConfigSpec.ConfigValue<List<String>> INTERACT_KEY_BLACKLIST_BLOCKS;
     public static ModConfigSpec.ConfigValue<List<String>> INTERACT_KEY_BLACKLIST_ENTITIES;
+    // 1.2 挂板：在默认允许的 tacz 枪械/附件/弹药/弹匣盒之外额外允许或禁止的物品
+    public static ModConfigSpec.ConfigValue<List<String>> GUN_PEGBOARD_WHITELIST_ITEMS;
+    public static ModConfigSpec.ConfigValue<List<String>> GUN_PEGBOARD_BLACKLIST_ITEMS;
     public static ModConfigSpec.BooleanValue ENABLE_TABLE_FILTER;
     public static ModConfigSpec.BooleanValue SERVER_SHOOT_NETWORK_V;
     public static ModConfigSpec.BooleanValue SERVER_SHOOT_COOLDOWN_V;
@@ -32,8 +35,20 @@ public class SyncConfig {
 
     public static void init(ModConfigSpec.Builder builder) {
         interactKey(builder);
+        gunPegboard(builder);
         baseMultiplier(builder);
         misc(builder);
+    }
+
+    public static void gunPegboard(ModConfigSpec.Builder builder) {
+        builder.push("gun_pegboard");
+        GUN_PEGBOARD_WHITELIST_ITEMS = builder
+                .comment("Extra item ids allowed on the gun pegboard, in addition to TACZ guns, attachments, ammo and ammo boxes")
+                .define("GunPegboardWhitelistItems", Lists.newArrayList());
+        GUN_PEGBOARD_BLACKLIST_ITEMS = builder
+                .comment("Item ids denied on the gun pegboard; takes priority over the default allowed types and the whitelist")
+                .define("GunPegboardBlacklistItems", Lists.newArrayList());
+        builder.pop();
     }
 
     public static void interactKey(ModConfigSpec.Builder builder) {

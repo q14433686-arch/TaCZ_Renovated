@@ -3,7 +3,7 @@ package com.tacz.guns.block.entity;
 import com.tacz.guns.api.DefaultAssets;
 import com.tacz.guns.init.ModBlocks;
 import com.tacz.guns.inventory.GunSmithTableMenu;
-import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
+import cn.sh1rocu.tacz.api.menu.ExtendedMenuProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;

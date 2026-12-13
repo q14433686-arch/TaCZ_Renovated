@@ -17,6 +17,10 @@ import net.minecraft.world.level.storage.ValueOutput;
 import java.util.Set;
 
 public class GunPegboardBlockEntity extends DisplayRackBlockEntity {
+    /** 26.2：BE 类型自注册，由 ModBlocks 引用。 */
+    public static final BlockEntityType<GunPegboardBlockEntity> TYPE = new BlockEntityType<>(
+            GunPegboardBlockEntity::new, java.util.Set.of(ModBlocks.GUN_PEGBOARD, ModBlocks.GLOW_GUN_PEGBOARD));
+
     public static final int SLOT_COUNT = 2 * SLOTS_PER_FACE;
     private int color = -1;
     private boolean inheritedColor;

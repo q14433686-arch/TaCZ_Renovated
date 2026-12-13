@@ -1,30 +1,28 @@
 package cn.sh1rocu.tacz.api.menu;
 
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.MenuType;
 
 /**
- * 26.2 版「带额外数据的菜单提供者」。
+ * 26.2/NeoForge 的「带额外数据的菜单提供者」适配层。
  *
- * <p>对照姊妹仓 Fabric 线的 {@code net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider}：
- * Fabric 由 API 侧把 {@link #getScreenOpeningData} 写进 buf 再调用
- * {@link MenuType} 的构造器；本线（NeoForge）没有这层 API，因此沿用本仓
- * {@code GunSmithTableMenu} 已在使用的方式 —— 菜单自身持有 {@code (id, inv, buf)} 构造器，
- * 由 {@code IMenuTypeExtension.create} 注册。这里只保留 Fabric 侧的方法名，让回填的方块族
- * 代码保持同构。</p>
- *
- * @param <D> 打开屏幕时随包发送的额外数据
+ * <p>姊妹仓 Fabric 线的 {@code net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider} 由 Fabric
+ * 自己把 {@code getScreenOpeningData} 写进网络缓冲并调用 {@code ExtendedMenuType}。
+ * 本线没有这层 API：{@link net.neoforged.neoforge.common.extensions.IMenuTypeExtension}
+ * 直接提供 {@code (id, inv, buf)} 构造器，方块实体的额外数据由菜单的
+ * {@code STREAM_CODEC} 自己读。因此这里退化成 vanilla 的 {@link MenuProvider}，
+ * 只保留同名方法让回填的方块族代码保持同构。</p>
  */
-public interface ExtendedMenuProvider<D> {
-    /** 打开菜单时要写给客户端的数据。 */
+public interface ExtendedMenuProvider<D> extends MenuProvider {
+    /** 打开菜单时随包发送的额外数据（NeoForge 侧由菜单自己的 STREAM_CODEC 处理）。 */
     D getScreenOpeningData(net.minecraft.server.level.ServerPlayer player);
 
-    /** 由 {@link #getScreenOpeningData} 得到的值写入网络缓冲。 */
-    void writeScreenOpeningData(net.minecraft.server.level.ServerPlayer player, RegistryFriendlyByteBuf buf);
+    @Override
+    Component getDisplayName();
 
-    /** 构造菜单实例。 */
+    @Override
     AbstractContainerMenu createMenu(int id, Inventory inventory, Player player);
 }
