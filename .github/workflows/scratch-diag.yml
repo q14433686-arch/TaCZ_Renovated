@@ -1,0 +1,40 @@
+name: scratch-diag
+permissions:
+  contents: write
+on:
+  push:
+    branches: ['arena/**']
+  workflow_dispatch:
+concurrency:
+  group: diag-${{ github.ref }}
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: compile
+        run: |
+          mkdir -p build-reports
+          ./gradlew compileJava --console=plain --no-daemon > build-reports/diag.log 2>&1 || true
+          grep -E "error:" build-reports/diag.log | sed 's|.*/src/main/java/||' | cut -d: -f1 | sort | uniq -c | sort -rn > build-reports/diag-summary.txt || true
+          echo "== errors: $(grep -c 'error:' build-reports/diag.log) ==" >> build-reports/diag-summary.txt
+          LINES=$(wc -l < build-reports/diag.log)
+          if [ "$LINES" -gt 900 ]; then { head -n 100 build-reports/diag.log; echo "...[truncated]..."; tail -n 800 build-reports/diag.log; } > /tmp/d && mv /tmp/d build-reports/diag.log; fi
+      - name: push log
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for f in build-reports/diag.log build-reports/diag-summary.txt; do
+            BASE=$(basename $f)
+            SHA=$(gh api "repos/${{ github.repository }}/contents/$f?ref=${{ github.ref_name }}" --jq .sha 2>/dev/null || true)
+            ARGS=(-X PUT "repos/${{ github.repository }}/contents/$f" -f message="diag: $BASE for ${{ github.sha }}" -f branch="${{ github.ref_name }}" -f content="$(base64 -w0 $f)")
+            if [ -n "$SHA" ]; then ARGS+=(-f sha="$SHA"); fi
+            gh api "${ARGS[@]}" --jq .commit.sha || true
+          done
