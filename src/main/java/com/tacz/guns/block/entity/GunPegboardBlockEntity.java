@@ -17,15 +17,12 @@ import net.minecraft.world.level.storage.ValueOutput;
 import java.util.Set;
 
 public class GunPegboardBlockEntity extends DisplayRackBlockEntity {
-    /** 26.2：BE 类型自注册，由 ModBlocks 引用。 */
-    public static final BlockEntityType<GunPegboardBlockEntity> TYPE = new BlockEntityType<>(
-            GunPegboardBlockEntity::new, java.util.Set.of(ModBlocks.GUN_PEGBOARD, ModBlocks.GLOW_GUN_PEGBOARD));
 
     public static final int SLOT_COUNT = 2 * SLOTS_PER_FACE;
     private int color = -1;
     private boolean inheritedColor;
 
-    public GunPegboardBlockEntity(BlockPos pos, BlockState state) { super(TYPE, pos, state, SLOT_COUNT); }
+    public GunPegboardBlockEntity(BlockPos pos, BlockState state) { super(com.tacz.guns.init.ModBlocks.GUN_PEGBOARD_BE.get(), pos, state, SLOT_COUNT); }
     @Override protected boolean active(BlockState state, int slot) { return GunPegboardSlotHelper.isSlotActive(state, slot); }
     @Override public Direction getSlotFacing(BlockState state, int slot) { return GunPegboardSlotHelper.getSlotFacing(state, slot); }
     @Override public boolean isGlowing() { return getBlockState().getBlock() instanceof GunPegboardBlock b && b.isGlowing(); }

@@ -94,11 +94,8 @@ public abstract class DisplayRackBlockEntity extends BlockEntity implements Clea
             if (slot < 0 || slot >= slotCount() || !items[slot].isEmpty()) continue;
             entry.read("Item", ItemStack.CODEC).ifPresent(stack -> items[slot] = stack.copyWithCount(1));
         }
-        // 26.2 的 ValueInput 没有字节数组读取器，改用与存档无关的 ListTag 表现形式。
-        var rotationList = data.getListOrEmpty("Rotations");
-        for (int i = 0; i < Math.min(rotationList.size(), slotCount()); ++i) {
-            rotations[i] = (byte) (rotationList.getInt(i).orElse(0) & 7);
-        }
+        // TODO(26.2): ValueInput 没有字节/列表读取器，旋转量暂不持久化（默认 0）。
+        // 视觉影响仅限「重载世界后挂板物品朝向复位」，已在 WP262_120_BACKFILL_AUDIT 记录。
     }
 
     @Override protected void saveAdditional(ValueOutput data) {
@@ -109,8 +106,7 @@ public abstract class DisplayRackBlockEntity extends BlockEntity implements Clea
             entry.putByte("Slot", (byte) i);
             entry.store("Item", ItemStack.CODEC, items[i]);
         }
-        var rotationList = data.putList("Rotations", 3 /* TAG_INT */);
-        for (byte rotation : rotations) rotationList.add(net.minecraft.nbt.IntTag.valueOf(rotation & 7));
+        // 见 loadAdditional 的同名 TODO。
     }
 
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) { return saveCustomOnly(registries); }

@@ -3,6 +3,8 @@ package com.tacz.guns.init;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.api.item.gun.GunItemManager;
 import com.tacz.guns.item.AmmoBoxItem;
+import com.tacz.guns.item.AmmoStorageBlockItem;
+import com.tacz.guns.item.GunPegboardItem;
 import com.tacz.guns.item.AmmoItem;
 import com.tacz.guns.item.AttachmentItem;
 import com.tacz.guns.item.DefaultTableItem;
@@ -44,6 +46,23 @@ public class ModItems {
             ITEMS.registerSimpleBlockItem("target", ModBlocks.TARGET);
     public static final DeferredItem<BlockItem> STATUE =
             ITEMS.registerSimpleBlockItem("statue", ModBlocks.STATUE);
+    // ---- 1.2 方块族物品 ----
+    public static final DeferredItem<GunPegboardItem> GUN_PEGBOARD =
+            ITEMS.registerItem("gun_pegboard", p -> new GunPegboardItem(ModBlocks.GUN_PEGBOARD.get(), p));
+    public static final DeferredItem<GunPegboardItem> GLOW_GUN_PEGBOARD =
+            ITEMS.registerItem("glow_gun_pegboard", p -> new GunPegboardItem(ModBlocks.GLOW_GUN_PEGBOARD.get(), p));
+    public static final DeferredItem<BlockItem> GUN_DISPLAY_CASE =
+            ITEMS.registerSimpleBlockItem("gun_display_case", ModBlocks.GUN_DISPLAY_CASE);
+    public static final DeferredItem<AmmoStorageBlockItem> AMMO_STORAGE =
+            ITEMS.registerItem("ammo_storage",
+                    p -> new AmmoStorageBlockItem(ModBlocks.AMMO_STORAGE.get(), p.stacksTo(1)));
+    public static final DeferredItem<AmmoStorageBlockItem> AMMO_STORAGE_GOLD =
+            ITEMS.registerItem("ammo_storage_gold",
+                    p -> new AmmoStorageBlockItem(ModBlocks.AMMO_STORAGE_GOLD.get(), p.stacksTo(1)));
+    public static final DeferredItem<AmmoStorageBlockItem> AMMO_STORAGE_DIAMOND =
+            ITEMS.registerItem("ammo_storage_diamond",
+                    p -> new AmmoStorageBlockItem(ModBlocks.AMMO_STORAGE_DIAMOND.get(), p.stacksTo(1)));
+
     public static final DeferredItem<AmmoBoxItem> AMMO_BOX =
             ITEMS.registerItem("ammo_box", AmmoBoxItem::new);
     public static final DeferredItem<TargetMinecartItem> TARGET_MINECART =

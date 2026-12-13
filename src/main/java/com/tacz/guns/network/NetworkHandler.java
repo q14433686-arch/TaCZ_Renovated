@@ -77,6 +77,10 @@ public class NetworkHandler {
         registrar.playToServer(ClientMessageSyncBaseTimestamp.TYPE, ClientMessageSyncBaseTimestamp.STREAM_CODEC, ClientMessageSyncBaseTimestamp::handle);
 
         registrar.playToServer(ClientMessageLaserColor.TYPE, ClientMessageLaserColor.STREAM_CODEC, ClientMessageLaserColor::handle);
+        // 1.2 弹药储运：服务端把容器内容推给客户端菜单（可选通道，老端不受影响）。
+        registrar.optional().playToClient(com.tacz.guns.network.message.ServerMessageAmmoStorageContents.TYPE,
+                com.tacz.guns.network.message.ServerMessageAmmoStorageContents.STREAM_CODEC,
+                com.tacz.guns.network.message.ServerMessageAmmoStorageContents::handle);
 
         final PayloadRegistrar handshakeRegistrar = event.registrar(VERSION).executesOn(HandlerThread.NETWORK);
         handshakeRegistrar.configurationToServer(Acknowledge.TYPE, Acknowledge.STREAM_CODEC, Acknowledge::handle);

@@ -79,11 +79,15 @@ public class ModBlocks {
             "glow_gun_pegboard", p -> new GunPegboardBlock(true, p), ModBlocks::displayProperties);
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AmmoStorageBlockEntity>> AMMO_STORAGE_BE =
-            TILE_ENTITIES.register("ammo_storage", () -> AmmoStorageBlockEntity.TYPE);
+            TILE_ENTITIES.register("ammo_storage", () -> new BlockEntityType<>(
+                    AmmoStorageBlockEntity::new,
+                    AMMO_STORAGE.get(), AMMO_STORAGE_GOLD.get(), AMMO_STORAGE_DIAMOND.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GunDisplayCaseBlockEntity>> GUN_DISPLAY_CASE_BE =
-            TILE_ENTITIES.register("gun_display_case", () -> GunDisplayCaseBlockEntity.TYPE);
+            TILE_ENTITIES.register("gun_display_case", () -> new BlockEntityType<>(
+                    GunDisplayCaseBlockEntity::new, GUN_DISPLAY_CASE.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GunPegboardBlockEntity>> GUN_PEGBOARD_BE =
-            TILE_ENTITIES.register("gun_pegboard", () -> GunPegboardBlockEntity.TYPE);
+            TILE_ENTITIES.register("gun_pegboard", () -> new BlockEntityType<>(
+                    GunPegboardBlockEntity::new, GUN_PEGBOARD.get(), GLOW_GUN_PEGBOARD.get()));
 
     private static BlockBehaviour.Properties metalStorage(BlockBehaviour.Properties properties) {
         return properties.sound(SoundType.METAL).strength(2f).pushReaction(PushReaction.DESTROY);

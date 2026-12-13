@@ -31,9 +31,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class AmmoStorageBlockEntity extends BlockEntity implements ExtendedMenuProvider<BlockPos>, SidedStorageBlockEntity {
-    /** 26.2：BE 类型自注册（与 TargetBlockEntity/StatueBlockEntity 同风格），由 ModBlocks 引用。 */
-    public static final BlockEntityType<AmmoStorageBlockEntity> TYPE = new BlockEntityType<>(
-            AmmoStorageBlockEntity::new, java.util.Set.of(ModBlocks.AMMO_STORAGE, ModBlocks.AMMO_STORAGE_GOLD, ModBlocks.AMMO_STORAGE_DIAMOND));
 
     public static final int MAX_AMMO_TYPES = 27;
 
@@ -41,7 +38,7 @@ public class AmmoStorageBlockEntity extends BlockEntity implements ExtendedMenuP
             AmmoStorageHelper::isValidAmmo, AmmoStorageHelper::getStackSize, this::onInventoryChanged);
 
     public AmmoStorageBlockEntity(BlockPos pos, BlockState state) {
-        super(TYPE, pos, state);
+        super(com.tacz.guns.init.ModBlocks.AMMO_STORAGE_BE.get(), pos, state);
     }
 
     public int insertAmmo(ItemStack stack, boolean simulate) {
