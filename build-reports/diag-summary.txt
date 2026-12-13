@@ -1,2 +1,9 @@
-      2 com/tacz/guns/api/event/common/GunFirePostEvent.java
-== errors: 2 ==
+     24 com/tacz/guns/entity/shooter/GunScriptGuard.java
+      6 com/tacz/guns/network/message/event/ServerMessageGunActionPost.java
+      6 com/tacz/guns/network/message/AnimationParticleMessages.java
+      4 com/tacz/guns/network/message/ServerMessagePackWarnings.java
+      4 com/tacz/guns/network/message/ServerMessageBulletHitBlock.java
+      2 com/tacz/guns/network/message/ClientMessageAmmoStorageInteract.java
+      2 com/tacz/guns/network/message/ClientMessageAmmoStorageClick.java
+      2 com/tacz/guns/network/NetworkHandler.java
+== errors: 50 ==
