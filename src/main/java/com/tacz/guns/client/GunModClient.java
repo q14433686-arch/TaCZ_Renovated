@@ -31,6 +31,8 @@ public class GunModClient {
         event.enqueueWork(() -> {
             com.tacz.guns.client.init.ClientSetupEvent.onClientSetup();
             com.tacz.guns.client.init.ClientSetupEvent.registerItemRenderers();
+            // 1.2 粒子族：Snowstorm 发射器 / 枪口闪光 / 表面光斑的钩子开关。
+            com.tacz.guns.client.event.ClientParticleEvents.register();
             // Deferred LR items are available here; registering earlier silently skips renderers.
             me.xjqsh.lrtactical.client.init.ModEntitiesRender.registerItemRenderers();
             GunMod.LOGGER.info("TaCZ client setup (work package ⑥ ShaderCompat). minecraft={}",
