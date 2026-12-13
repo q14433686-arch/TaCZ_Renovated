@@ -317,7 +317,7 @@ public abstract class AnimateGeoItemRenderer<M extends BedrockAnimatedModel, CTX
         if (com.tacz.guns.config.client.RenderConfig.RECOIL_DEBUG.get()) {
             debugRecoilItemCam(quaternion, multiplier, poseStack);
         }
-        poseStack.rotate(quaternion);
+        poseStack.mulPose(quaternion);
     }
 
     /**
@@ -340,8 +340,8 @@ public abstract class AnimateGeoItemRenderer<M extends BedrockAnimatedModel, CTX
             float yRotOffset = Mth.lerp(partialTick, player.yBobO, player.yBob);
             float xRot = player.getViewXRot(partialTick) - xRotOffset;
             float yRot = player.getViewYRot(partialTick) - yRotOffset;
-            poseStack.rotate(Axis.XP.rotationDegrees(xRot * -0.1F));
-            poseStack.rotate(Axis.YP.rotationDegrees(yRot * -0.1F));
+            poseStack.mulPose(Axis.XP.rotationDegrees(xRot * -0.1F));
+            poseStack.mulPose(Axis.YP.rotationDegrees(yRot * -0.1F));
             BedrockPart rootNode = model.getRootNode();
             if (rootNode != null) {
                 xRot = (float) Math.tanh(xRot / 25) * 25;
@@ -355,7 +355,7 @@ public abstract class AnimateGeoItemRenderer<M extends BedrockAnimatedModel, CTX
             // 从渲染原点 (0, 24, 0) 移动到模型原点 (0, 0, 0)
             poseStack.translate(0, 1.5f, 0);
             // 基岩版模型是上下颠倒的，需要翻转过来。
-            poseStack.rotate(Axis.ZP.rotationDegrees(180f));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(180f));
             doExtraTransforms(poseStack, model, stack);
 
             var stateMachine = getStateMachine(stack);
@@ -384,7 +384,7 @@ public abstract class AnimateGeoItemRenderer<M extends BedrockAnimatedModel, CTX
             // 从渲染原点 (0, 24, 0) 移动到模型原点 (0, 0, 0)
             poseStack.translate(0.5, 1.5f, 0.5);
             // 基岩版模型是上下颠倒的，需要翻转过来。
-            poseStack.rotate(Axis.ZP.rotationDegrees(180f));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(180f));
             model.submit(poseStack, ctx, collector, RenderTypes.entityCutout(
                     getTextureLocation(stack)
             ), light, overlay);
@@ -403,9 +403,9 @@ public abstract class AnimateGeoItemRenderer<M extends BedrockAnimatedModel, CTX
             for (int i = nodePath.size() - 1; i >= 0; i--) {
                 BedrockPart part = nodePath.get(i);
                 // 计算反向的旋转
-                matrix4f.rotate(Axis.XN.rotation(part.xRot));
-                matrix4f.rotate(Axis.YN.rotation(part.yRot));
-                matrix4f.rotate(Axis.ZN.rotation(part.zRot));
+                matrix4f.mulPose(Axis.XN.rotation(part.xRot));
+                matrix4f.mulPose(Axis.YN.rotation(part.yRot));
+                matrix4f.mulPose(Axis.ZN.rotation(part.zRot));
                 // 计算反向的位移
                 if (part.getParent() != null) {
                     matrix4f.translate(-part.x / 16.0F, -part.y / 16.0F, -part.z / 16.0F);

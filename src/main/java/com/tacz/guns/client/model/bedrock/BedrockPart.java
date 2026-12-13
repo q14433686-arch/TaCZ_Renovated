@@ -93,15 +93,15 @@ public class BedrockPart {
         poseStack.translate(this.offsetX, this.offsetY, this.offsetZ);
         poseStack.translate((this.x / 16.0F), (this.y / 16.0F), (this.z / 16.0F));
         if (this.zRot != 0.0F) {
-            poseStack.rotate(Axis.ZP.rotation(this.zRot));
+            poseStack.mulPose(Axis.ZP.rotation(this.zRot));
         }
         if (this.yRot != 0.0F) {
-            poseStack.rotate(Axis.YP.rotation(this.yRot));
+            poseStack.mulPose(Axis.YP.rotation(this.yRot));
         }
         if (this.xRot != 0.0F) {
-            poseStack.rotate(Axis.XP.rotation(this.xRot));
+            poseStack.mulPose(Axis.XP.rotation(this.xRot));
         }
-        poseStack.rotate(additionalQuaternion);
+        poseStack.mulPose(additionalQuaternion);
         poseStack.scale(xScale, yScale, zScale);
     }
 

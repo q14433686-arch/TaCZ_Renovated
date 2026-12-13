@@ -10,7 +10,7 @@ import com.tacz.guns.resource.filter.RecipeFilter;
 import com.tacz.guns.util.AttachmentTagLayers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.AbstractPackMetadataResources;
+import net.minecraft.server.packs.AbstractPackResources;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackType;
@@ -35,7 +35,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-public class DelegatingPackResources extends AbstractPackMetadataResources implements PackResources {
+public class DelegatingPackResources extends AbstractPackResources implements PackResources {
     private final PackMetadataSection packMeta;
     /** 每个枪包一层列表：最高优先级的 overlay 在前，基础层在最后（1.2.0 分层模型）。 */
     private final List<List<PackResources>> gunPacks;
