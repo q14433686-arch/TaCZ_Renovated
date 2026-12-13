@@ -37,3 +37,4 @@ public class GunFirePostEvent extends Event implements KubeJSGunEventPoster<GunF
     }
 
     
+}
