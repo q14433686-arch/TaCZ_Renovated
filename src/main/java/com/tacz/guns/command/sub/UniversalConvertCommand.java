@@ -80,7 +80,8 @@ public final class UniversalConvertCommand {
         }
         Path output = net.neoforged.fml.loading.FMLPaths.GAMEDIR.get().resolve("tacz-converted");
         var versions = new HashMap<String, String>();
-        FabricLoader.getInstance().getAllMods().forEach(mod -> versions.put(mod.getMetadata().getId(), mod.getMetadata().getVersion().getFriendlyString()));
+        net.neoforged.fml.ModList.get().getMods().forEach(mod ->
+                versions.put(mod.getModId(), mod.getVersion().toString()));
         versions.putIfAbsent("lrtactical", "0.3.0"); // bundled port, not a separate mod container
         var registries = source.getServer().reloadableRegistries().lookup();
         try {

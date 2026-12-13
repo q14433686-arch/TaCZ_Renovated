@@ -35,4 +35,20 @@ public class AttachmentDataManager extends CommonDataManager<AttachmentData> {
         }
         return data;
     }
+
+    /** 独占配件的额外属性块也走同一套读取流程。 */
+    public static void initModifiers(AttachmentData data, JsonElement element, com.google.gson.Gson gson) {
+        if (data == null || element == null || !element.isJsonObject()) {
+            return;
+        }
+        JsonObject jsonObject = element.getAsJsonObject();
+        String json = gson.toJson(element);
+        AttachmentPropertyManager.getModifiers().forEach((key, value) -> {
+            if (value.hasJsonField(jsonObject)) {
+                JsonProperty<?> property = value.readJson(json);
+                property.initComponents();
+                data.addModifier(key, property);
+            }
+        });
+    }
 }

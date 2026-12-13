@@ -36,7 +36,4 @@ public class GunFirePostEvent extends Event implements KubeJSGunEventPoster<GunF
         return logicalSide;
     }
 
-    public interface Callback {
-        void post(GunFirePostEvent event);
-    }
-}
+    

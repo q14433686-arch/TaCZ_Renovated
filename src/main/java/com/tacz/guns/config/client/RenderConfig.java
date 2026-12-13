@@ -43,6 +43,8 @@ public class RenderConfig {
     public static ModConfigSpec.BooleanValue DISABLE_MOVEMENT_ATTRIBUTE_FOV;
     public static ModConfigSpec.BooleanValue ENABLE_TACZ_ID_IN_TOOLTIP;
     public static ModConfigSpec.BooleanValue BLOCK_ENTITY_TRANSLUCENT;
+    /** 发光部件（_illuminated 骨骼）在光影下是否沿用真实天空光强。 */
+    public static ModConfigSpec.BooleanValue ILLUMINATED_REAL_SKY;
 
     /**
      * 瞄准镜「镜内画中画（PIP）」总开关。默认<b>关闭</b>。
@@ -219,6 +221,11 @@ public class RenderConfig {
 
         builder.comment("Enable translucent while render block entity or not. Enable this option will result in ADDITIONAL PERFORMANCE OVERHEAD.");
         BLOCK_ENTITY_TRANSLUCENT = builder.define("EnableBlockEntityTranslucent", false);
+
+        builder.comment("'_illuminated' bones (glowing sights, tritium dots) are forced to full brightness (0xF000F0).",
+                "true = when a shader pack is active, keep block light at 15 but use the real environment sky light,",
+                "so the two halves of one gun stay consistent under sun/moon lighting. No effect without a shader pack.");
+        ILLUMINATED_REAL_SKY = builder.define("IlluminatedRealSky", false);
 
         // ---- Scope picture-in-picture (synced from the Fabric sister branch's 26.2 line) ----
         SCOPE_PIP_ENABLE = builder

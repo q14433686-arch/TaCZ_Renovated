@@ -3,6 +3,11 @@ package com.tacz.guns.config.common;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 public class GunConfig {
+    /** 26.2：枪声激怒半径的上限（方块），配置项的上界以此为准。 */
+    public static final int MAX_GUN_SOUND_MOB_ANGER_DISTANCE = 64;
+    public static ModConfigSpec.BooleanValue ENABLE_GUN_SOUND_ANGER;
+    public static ModConfigSpec.IntValue DEFAULT_GUN_SOUND_NEUTRAL_MOB_ANGER_DISTANCE;
+    public static ModConfigSpec.IntValue DEFAULT_GUN_SOUND_HOSTILE_MOB_ANGER_DISTANCE;
     public static ModConfigSpec.IntValue DEFAULT_GUN_FIRE_SOUND_DISTANCE;
     public static ModConfigSpec.IntValue DEFAULT_GUN_SILENCE_SOUND_DISTANCE;
     public static ModConfigSpec.IntValue DEFAULT_GUN_OTHER_SOUND_DISTANCE;
@@ -26,6 +31,17 @@ public class GunConfig {
 
         builder.comment("Auto reload all the guns in player inventory, useful for pvp servers");
         AUTO_RELOAD_WHEN_RESPAWN = builder.define("AutoReloadWhenRespawn", false);
+
+        builder.comment("Whether gunfire angers nearby mobs");
+        ENABLE_GUN_SOUND_ANGER = builder.define("EnableGunSoundAnger", true);
+
+        builder.comment("Radius (block) in which neutral mobs are angered by gunfire");
+        DEFAULT_GUN_SOUND_NEUTRAL_MOB_ANGER_DISTANCE = builder.defineInRange(
+                "DefaultGunSoundNeutralMobAngerDistance", 24, 0, MAX_GUN_SOUND_MOB_ANGER_DISTANCE);
+
+        builder.comment("Radius (block) in which hostile mobs are angered by gunfire");
+        DEFAULT_GUN_SOUND_HOSTILE_MOB_ANGER_DISTANCE = builder.defineInRange(
+                "DefaultGunSoundHostileMobAngerDistance", 32, 0, MAX_GUN_SOUND_MOB_ANGER_DISTANCE);
 
         builder.pop();
     }

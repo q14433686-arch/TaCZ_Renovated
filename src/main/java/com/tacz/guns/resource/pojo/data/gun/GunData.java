@@ -111,6 +111,10 @@ public class GunData {
     @SerializedName("recoil")
     private GunRecoil recoil = new GunRecoil();
 
+    @SerializedName("recoil_push")
+    @javax.annotation.Nullable
+    private GunRecoilPushData recoilPushData;
+
     @SerializedName("hurt_bob_tweak_multiplier")
     private float hurtBobTweakMultiplier = 0.05f;
 
@@ -270,6 +274,11 @@ public class GunData {
 
     public GunRecoil getRecoil() {
         return recoil;
+    }
+
+    @javax.annotation.Nullable
+    public GunRecoilPushData getRecoilPushData() {
+        return recoilPushData;
     }
 
     public float getHurtBobTweakMultiplier() {

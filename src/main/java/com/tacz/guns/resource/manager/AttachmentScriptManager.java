@@ -7,7 +7,7 @@ import org.luaj.vm2.lib.BaseLib;
 import org.luaj.vm2.lib.Bit32Lib;
 import org.luaj.vm2.lib.TableLib;
 import org.luaj.vm2.lib.jse.JseMathLib;
-import org.luaj.vm2.lib.jse.JseStringLib;
+import org.luaj.vm2.lib.StringLib;
 
 import javax.annotation.Nullable;
 import java.io.IOException;
@@ -46,7 +46,8 @@ public final class AttachmentScriptManager {
         globals.load(new BaseLib());
         globals.load(new Bit32Lib());
         globals.load(new TableLib());
-        globals.load(new JseStringLib());
+        // 内置上游 luaj-jse-3.0.1 没有 jse.JseStringLib，等价类是 StringLib（与 ScriptManager 一致）。
+        globals.load(new StringLib());
         globals.load(new JseMathLib());
         // 不加载 package、io、os、luajava、debug 或 coroutine，也不提供动态加载入口。
         for (String name : UNSAFE_GLOBALS) {
