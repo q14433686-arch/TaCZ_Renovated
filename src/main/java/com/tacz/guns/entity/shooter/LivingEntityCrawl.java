@@ -1,6 +1,6 @@
 package com.tacz.guns.entity.shooter;
 
-import com.tacz.guns.api.entity.ForcePose;
+import cn.sh1rocu.tacz.api.mixin.ForcePoseInjection;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.config.sync.SyncConfig;
@@ -26,7 +26,7 @@ public class LivingEntityCrawl {
         if (!data.isCrawling) {
             return;
         }
-        boolean poseChanged = shooter instanceof Player player && ((ForcePose) player).tacz$getForcedPose() != Pose.SWIMMING;
+        boolean poseChanged = shooter instanceof Player player && ((ForcePoseInjection) player).tacz$getForcedPose() != Pose.SWIMMING;
         if (poseChanged || !canCrawl()) {
             setCrawling(false);
         }
@@ -59,8 +59,8 @@ public class LivingEntityCrawl {
         data.isCrawling = crawling;
         // 只在 TACZ 的趴下状态变化时设置或清除一次，不持续写入姿态。
         if (shooter instanceof Player player) {
-            if (crawling || ((ForcePose) player).tacz$getForcedPose() == Pose.SWIMMING) {
-                ((ForcePose) player).tacz$setForcedPose(crawling ? Pose.SWIMMING : null);
+            if (crawling || ((ForcePoseInjection) player).tacz$getForcedPose() == Pose.SWIMMING) {
+                ((ForcePoseInjection) player).tacz$setForcedPose(crawling ? Pose.SWIMMING : null);
             }
         } else {
             shooter.setPose(crawling ? Pose.SWIMMING : Pose.STANDING);

@@ -7,6 +7,7 @@ import com.google.gson.stream.JsonReader;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.client.resource.pojo.PackInfo;
 import com.tacz.guns.resource.CommonAssetsManager;
+import net.fabricmc.fabric.api.resource.IdentifiableResourceReloadListener;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
@@ -18,7 +19,7 @@ import java.io.IOException;
 import java.io.Reader;
 import java.util.Map;
 
-public class PackInfoManager extends SimplePreparableReloadListener<Map<String, PackInfo>> {
+public class PackInfoManager extends SimplePreparableReloadListener<Map<String, PackInfo>> implements IdentifiableResourceReloadListener {
     private static final Marker MARKER = MarkerFactory.getMarker("PackInfoLoader");
     private static final String PACK_INFO_NAME = "gunpack_info.json";
     private final Map<String, PackInfo> dataMap = Maps.newHashMap();
@@ -64,4 +65,8 @@ public class PackInfoManager extends SimplePreparableReloadListener<Map<String, 
 
     public static final Identifier ID = Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "packinfo_manager");
 
+    @Override
+    public Identifier getFabricId() {
+        return ID;
+    }
 }

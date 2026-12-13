@@ -4,8 +4,8 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.tacz.guns.resource.PackConvertor;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.fml.ModList;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 
@@ -20,7 +20,7 @@ public class ConvertCommand {
     }
 
     private static int convert(CommandContext<CommandSourceStack> context) {
-        if (net.neoforged.fml.loading.FMLEnvironment.getDist() == Dist.CLIENT)
+        if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT)
             PackConvertor.convert(context.getSource());
         return Command.SINGLE_SUCCESS;
     }

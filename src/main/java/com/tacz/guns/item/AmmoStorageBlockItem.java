@@ -39,10 +39,10 @@ public class AmmoStorageBlockItem extends BlockItem {
     @Override
     public Component getName(ItemStack stack) {
         Component name = super.getName(stack);
-        if (getBlock() == ModBlocks.AMMO_STORAGE_GOLD.get()) {
+        if (getBlock() == ModBlocks.AMMO_STORAGE_GOLD) {
             return name.copy().withStyle(ChatFormatting.YELLOW);
         }
-        if (getBlock() == ModBlocks.AMMO_STORAGE_DIAMOND.get()) {
+        if (getBlock() == ModBlocks.AMMO_STORAGE_DIAMOND) {
             return name.copy().withStyle(ChatFormatting.AQUA);
         }
         return name;
@@ -61,7 +61,7 @@ public class AmmoStorageBlockItem extends BlockItem {
         if (!tag.contains(ENTRIES_TAG)) {
             // Also accept a vanilla pick-block containing the typed block-entity component.
             var data = stack.get(DataComponents.BLOCK_ENTITY_DATA);
-            if (data == null || data.type() != ModBlocks.AMMO_STORAGE_BE.get()) return Optional.empty();
+            if (data == null || data.type() != ModBlocks.AMMO_STORAGE_BE) return Optional.empty();
             tag = data.copyTagWithoutId();
         }
         ListTag entries = tag.getListOrEmpty(ENTRIES_TAG);

@@ -10,7 +10,7 @@ import com.tacz.guns.client.model.SlotModel;
 import com.tacz.guns.client.resource.index.ClientAttachmentIndex;
 import com.tacz.guns.client.resource.index.ClientAttachmentVariantIndex;
 import com.tacz.guns.util.RenderDistance;
-import com.tacz.guns.client.renderer.item.BuiltinItemRendererRegistry;
+import cn.sh1rocu.tacz.compat.fabric.BuiltinItemRendererRegistry;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -45,7 +45,7 @@ public class AttachmentItemRenderer implements BuiltinItemRendererRegistry.Dynam
                 // GUI 特殊渲染
                 if (transformType == ItemDisplayContext.GUI) {
                     poseStack.translate(0.5, 1.5, 0.5);
-                    poseStack.rotate(Axis.ZN.rotationDegrees(180));
+                    poseStack.mulPose(Axis.ZN.rotationDegrees(180));
                     collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(attachmentIndex.getSlotTexture()), (pose, buffer) -> {
                         // 26.2: 必须使用回调参数 pose（= 提交那一刻 poseStack.last().copy() 的快照），
                         // 而不是外层 poseStack —— 回调执行时它早已被 popPose/复用，
@@ -61,13 +61,13 @@ public class AttachmentItemRenderer implements BuiltinItemRendererRegistry.Dynam
                 // 反转模型
                 poseStack.scale(-1, -1, 1);
                 if (transformType == ItemDisplayContext.FIXED) {
-                    poseStack.rotate(Axis.YN.rotationDegrees(90f));
+                    poseStack.mulPose(Axis.YN.rotationDegrees(90f));
                 }
                 this.renderDefaultAttachment(transformType, poseStack, collector, pPackedLight, pPackedOverlay, attachmentIndex, TimelessAPI.getClientAttachmentVariantIndex(stack).orElse(null));
             }, () -> {
                 // 没有这个 attachmentId，渲染黑紫材质以提醒
                 poseStack.translate(0.5, 1.5, 0.5);
-                poseStack.rotate(Axis.ZN.rotationDegrees(180));
+                poseStack.mulPose(Axis.ZN.rotationDegrees(180));
                 collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(MissingTextureAtlasSprite.getLocation()), (pose, buffer) -> {
                     // 26.2: 必须使用回调参数 pose（= 提交那一刻 poseStack.last().copy() 的快照），
                     // 而不是外层 poseStack —— 回调执行时它早已被 popPose/复用，
@@ -107,7 +107,7 @@ public class AttachmentItemRenderer implements BuiltinItemRendererRegistry.Dynam
             poseStack.translate(0, 0.5, 0);
             // 展示框里显示正常
             if (transformType == ItemDisplayContext.FIXED) {
-                poseStack.rotate(Axis.YP.rotationDegrees(90));
+                poseStack.mulPose(Axis.YP.rotationDegrees(90));
             }
             collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(attachmentIndex.getSlotTexture()), (pose, buffer) -> {
                 // 26.2: 必须使用回调参数 pose（= 提交那一刻 poseStack.last().copy() 的快照），

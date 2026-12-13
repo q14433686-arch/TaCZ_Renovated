@@ -1,7 +1,8 @@
 package com.tacz.guns.block.entity;
 
-import com.mojang.serialization.Codec;
 import com.tacz.guns.config.util.GunPegboardItemConfigRead;
+import net.fabricmc.fabric.api.serialization.v1.value.FabricValueInput;
+import net.fabricmc.fabric.api.serialization.v1.value.FabricValueOutput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -16,7 +17,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
-import java.nio.ByteBuffer;
 import java.util.Arrays;
 
 /** Shared inventory of the display blocks. One component-bearing item per active cell, not a hopper container. */
@@ -96,9 +96,8 @@ public abstract class DisplayRackBlockEntity extends BlockEntity implements Clea
             if (slot < 0 || slot >= slotCount() || !items[slot].isEmpty()) continue;
             entry.read("Item", ItemStack.CODEC).ifPresent(stack -> items[slot] = stack.copyWithCount(1));
         }
-        // BYTE_BUFFER uses the same NBT byte-array representation as the Fabric sister line.
-        data.read("Rotations", Codec.BYTE_BUFFER).ifPresent(bytes -> {
-            for (int i = 0; i < slotCount() && bytes.hasRemaining(); ++i) rotations[i] = (byte) (bytes.get() & 7);
+        ((FabricValueInput) data).getOptionalByteArray("Rotations").ifPresent(bytes -> {
+            for (int i = 0; i < Math.min(bytes.length, slotCount()); ++i) rotations[i] = (byte) (bytes[i] & 7);
         });
     }
 
@@ -110,7 +109,7 @@ public abstract class DisplayRackBlockEntity extends BlockEntity implements Clea
             entry.putByte("Slot", (byte) i);
             entry.store("Item", ItemStack.CODEC, items[i]);
         }
-        data.store("Rotations", Codec.BYTE_BUFFER, ByteBuffer.wrap(rotations.clone()));
+        ((FabricValueOutput) data).putByteArray("Rotations", rotations.clone());
     }
 
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) { return saveCustomOnly(registries); }

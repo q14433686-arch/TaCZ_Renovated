@@ -9,17 +9,21 @@ import com.tacz.guns.api.item.gun.FireMode;
 import com.tacz.guns.client.gameplay.LocalPlayerSprint;
 import com.tacz.guns.client.sound.SoundPlayManager;
 import com.tacz.guns.compat.controllable.ControllableCompat;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.ItemStack;
+import org.lwjgl.glfw.GLFW;
 
 import static com.tacz.guns.util.InputExtraCheck.isInGame;
 
+@Environment(EnvType.CLIENT)
 public class ShootKey {
     public static final KeyMapping SHOOT_KEY = new KeyMapping("key.tacz.shoot.desc",
             InputConstants.Type.MOUSE,
-            InputConstants.MOUSE_BUTTON_LEFT,
+            GLFW.GLFW_MOUSE_BUTTON_LEFT,
             TaCZKeyCategory.TACZ);
     private static boolean lastTimeShootSuccess = false;
     private static boolean controllerShootDown = false;

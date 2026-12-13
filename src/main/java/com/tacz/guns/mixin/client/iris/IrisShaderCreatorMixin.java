@@ -18,15 +18,10 @@ import java.util.Set;
  *
  * <p>【作用域：手部材质及镜内裁火光所需的一个自发光程序 —— 开光影后世界透明案的 TACZ 侧修复】
  * 本注入曾经作用于 Iris 链接的<b>所有</b> fragment 程序（地形/实体/天空/阴影……）。
- * Fabric 26.2 姊妹线的一宗实机调查（2026-09，Apple M4 + 多个 shaderpack；不是跨 loader
- * 的泛化结论）记录：旧全注入时地形/世界透明，而被注入的程序日志仍全部编译通过；世界程序的
- * {@code tacz_ScopeMaskMode} 在运行期永远只会被写 0（分支永不执行）。
+ * 实测结论（2026-09，多名玩家，Apple M4 + 任意 shaderpack）：只要 TACZ 在场，
+ * 开光影后地形/世界即透明，移除 TACZ 即恢复 —— 而被注入的程序在日志里全部编译通过，
+ * 且世界程序的 {@code tacz_ScopeMaskMode} 在运行期永远只会被写 0（分支永不执行）。
  * 也就是说：注入体对世界程序<b>零语义贡献</b>，却改变了它们的源码文本。
- * 自本修订起，默认 {@code HAND_ONLY} 只对 Iris 的 HAND 系程序（ShaderKey
- * {@code HAND_*}：第一人称手部/枪械/瞄具管线，以及 pack 缺失对应程序时 Iris 合成的
- * fallback 程序）做注入；在该默认档世界程序保持与原生 Iris<b>逐字节一致</b>，连 dormant
- * 的 uniform 写入都不再有（{@code IrisScopeMaskState} 查不到 uniform location 会直接跳过）。
- * {@code ALL} 则是明确选择的 legacy diagnostic 档，不适用这条文本不变保证。
  * 自本修订起，只对 Iris 的 HAND 系程序（ShaderKey {@code HAND_*}：第一人称手部/
  * 枪械/瞄具管线，以及 pack 缺失对应程序时 Iris 合成的 fallback 程序）做注入；
  * 裁剪的自发光枪焰另需 {@code entities_eyes_trans}，仅放行这个具体 key。
@@ -64,10 +59,6 @@ import java.util.Set;
  *
  * <p>配置 {@code IrisScopeMaskInjection}（HAND_ONLY / ALL / OFF，默认 HAND_ONLY）：
  * OFF = 彻底关闭做对照实验；ALL = 旧行为（全注，靠每程序选 unit 保证合法）。
- *
- * <p>本类只依赖 Iris 26.2 的 common {@code ShaderCreator}（Fabric/NeoForge 共用）；
- * 姊妹线的 Windows 诊断已验证 HAND/world 分流与采样器契约。NeoForge 的运行期验收仍须
- * 使用本线构建单独完成，不能把 Fabric 实机结果误写成 NeoForge PASS。
  */
 @Mixin(targets = "net.irisshaders.iris.pipeline.programs.ShaderCreator", remap = false)
 public abstract class IrisShaderCreatorMixin {

@@ -4,29 +4,33 @@ import com.tacz.guns.block.GunPegboardBlock;
 import com.tacz.guns.block.GunPegboardSlotHelper;
 import com.tacz.guns.block.PegboardShape;
 import com.tacz.guns.init.ModBlocks;
+import net.fabricmc.fabric.api.blockgetter.v2.RenderDataBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
+import java.util.Set;
 
-public class GunPegboardBlockEntity extends DisplayRackBlockEntity {
+public class GunPegboardBlockEntity extends DisplayRackBlockEntity implements RenderDataBlockEntity {
     public static final int SLOT_COUNT = 2 * SLOTS_PER_FACE;
+    public static final BlockEntityType<GunPegboardBlockEntity> TYPE = new BlockEntityType<>(GunPegboardBlockEntity::new, Set.of(ModBlocks.GUN_PEGBOARD, ModBlocks.GLOW_GUN_PEGBOARD));
     private int color = -1;
     private boolean inheritedColor;
 
-    public GunPegboardBlockEntity(BlockPos pos, BlockState state) { super(ModBlocks.GUN_PEGBOARD_BE.get(), pos, state, SLOT_COUNT); }
+    public GunPegboardBlockEntity(BlockPos pos, BlockState state) { super(TYPE, pos, state, SLOT_COUNT); }
     @Override protected boolean active(BlockState state, int slot) { return GunPegboardSlotHelper.isSlotActive(state, slot); }
     @Override public Direction getSlotFacing(BlockState state, int slot) { return GunPegboardSlotHelper.getSlotFacing(state, slot); }
     @Override public boolean isGlowing() { return getBlockState().getBlock() instanceof GunPegboardBlock b && b.isGlowing(); }
     public int getColor() { return color; }
     public boolean hasInheritedColor() { return inheritedColor; }
     /** A chunk mesher gets an immutable color snapshot, never a live BE/inventory. */
-    public Integer getRenderData() { return color; }
+    @Override public Integer getRenderData() { return color; }
 
     public void setColor(int rgb, boolean inherited) {
         int next = rgb < 0 ? -1 : rgb & 0xffffff;

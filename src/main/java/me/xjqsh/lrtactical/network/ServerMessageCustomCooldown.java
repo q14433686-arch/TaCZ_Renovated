@@ -1,17 +1,17 @@
 package me.xjqsh.lrtactical.network;
 
 import me.xjqsh.lrtactical.EquipmentMod;
-import net.minecraft.network.Connection;
+import me.xjqsh.lrtactical.init.ModCapabilities;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.networking.v1.PacketSender;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-/**
- * 按 id 键控的分类冷却同步（只发所属玩家）。WP-LR2 NeoForge 适配：
- * S2C 落地经 {@link LrClientBridge}，本类常量池零客户端类型。
- */
+/** Synchronizes LRTactical's id-keyed cooldown to the owning client. */
 public record ServerMessageCustomCooldown(Identifier id, int duration) implements CustomPacketPayload {
     public static final Identifier PACKET_ID = Identifier.fromNamespaceAndPath(
             EquipmentMod.MOD_ID, "s2c_custom_cooldown");
@@ -34,9 +34,13 @@ public record ServerMessageCustomCooldown(Identifier id, int duration) implement
         return TYPE;
     }
 
-    public static void handle(ServerMessageCustomCooldown message, IPayloadContext context) {
-        Connection source = context.connection();
-        context.enqueueWork(() -> LrClientBridge.invoke("onCustomCooldown",
-                new Class[]{ServerMessageCustomCooldown.class, Connection.class}, message, source));
+    @Environment(EnvType.CLIENT)
+    public void handle(LocalPlayer player, PacketSender responseSender) {
+        var cooldowns = ModCapabilities.coolDowns(player);
+        if (duration <= 0) {
+            cooldowns.removeCooldown(id);
+        } else {
+            cooldowns.addCooldown(id, duration);
+        }
     }
 }

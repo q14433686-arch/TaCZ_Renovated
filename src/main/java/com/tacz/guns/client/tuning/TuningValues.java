@@ -2,7 +2,7 @@ package com.tacz.guns.client.tuning;
 
 import com.tacz.guns.client.gui.ViewTuningScreen;
 import net.minecraft.client.Minecraft;
-import net.neoforged.neoforge.common.ModConfigSpec.ConfigValue;
+import net.minecraftforge.common.ForgeConfigSpec.ConfigValue;
 
 import java.util.HashMap;
 import java.util.Map;

@@ -2,10 +2,11 @@ package com.tacz.guns.network.message;
 
 import com.tacz.guns.inventory.AmmoStorageEntry;
 import com.tacz.guns.inventory.AmmoStorageMenu;
-import com.tacz.guns.network.ClientPacketBridge;
 import io.netty.handler.codec.DecoderException;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
-import net.minecraft.network.Connection;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -66,9 +67,17 @@ public record ServerMessageAmmoStorageContents(int containerId, int capacityStac
         return new ServerMessageAmmoStorageContents(containerId, capacityStacks, usedStacks, entries);
     }
 
-    public static void handle(ServerMessageAmmoStorageContents message, IPayloadContext context) {
-        Connection connection = context.connection();
-        context.enqueueWork(() -> ClientPacketBridge.invoke("onAmmoStorageContents",
-                new Class[]{ServerMessageAmmoStorageContents.class, Connection.class}, message, connection));
+    @Environment(EnvType.CLIENT)
+    public static void handle(ServerMessageAmmoStorageContents message, ClientPlayNetworking.Context context) {
+        context.client().execute(() -> updateContents(message));
+    }
+
+    @Environment(EnvType.CLIENT)
+    private static void updateContents(ServerMessageAmmoStorageContents message) {
+        var player = Minecraft.getInstance().player;
+        if (player != null && player.containerMenu instanceof AmmoStorageMenu menu
+                && menu.containerId == message.containerId) {
+            menu.setContents(message.capacityStacks, message.usedStacks, message.entries);
+        }
     }
 }

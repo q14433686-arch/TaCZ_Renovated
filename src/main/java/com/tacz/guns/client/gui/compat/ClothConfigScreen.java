@@ -1,9 +1,5 @@
 package com.tacz.guns.client.gui.compat;
 
-import java.net.URISyntaxException;
-import java.net.URI;
-import com.mojang.blaze3d.Blaze3D;
-import com.tacz.guns.init.CompatRegistry;
 import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -13,9 +9,6 @@ import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import org.apache.commons.lang3.StringUtils;
 
 public class ClothConfigScreen extends Screen {
@@ -26,16 +19,6 @@ public class ClothConfigScreen extends Screen {
     protected ClothConfigScreen(Screen lastScreen) {
         super(Component.literal("Cloth Config API"));
         this.lastScreen = lastScreen;
-    }
-
-    /**
-     * Mods-menu fallback when Cloth Config is absent (MUKSC/TACZ-1.21.1 idiom).
-     * Shows a download hint instead of the config screen.
-     */
-    public static void registerNoClothConfigPage(ModContainer container) {
-        if (!ModList.get().isLoaded(CompatRegistry.CLOTH_CONFIG)) {
-            container.registerExtensionPoint(IConfigScreenFactory.class, (modContainer, screen) -> new ClothConfigScreen(screen));
-        }
     }
 
     @Override
@@ -55,9 +38,7 @@ public class ClothConfigScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor gui, int pMouseX, int pMouseY, float pPartialTick) {
-        // 26.1.2: vanilla Screen#extractRenderState already extracts the (blurred)
-        // background exactly once per frame — never call extractBackground manually
-        // here (r13 crash: "Can only blur once per frame").
+        this.extractBackground(gui, pMouseX, pMouseY, pPartialTick);
         int centerX = this.width / 2;
         int centerY = this.height / 4 - 20;
         int lineY = centerY;
@@ -70,23 +51,12 @@ public class ClothConfigScreen extends Screen {
 
     private void openUrl(String url) {
         if (StringUtils.isNotBlank(url) && minecraft != null) {
-            // 26.3: ConfirmLinkScreen 只收 URI（不再有 String 重载），
-            // 开链接也从 Util.OS#openUri 移到 Blaze3D#openUri
-            // （对齐 vanilla ConfirmLinkScreen#confirmLinkNow）。
-            // 这里的 URL 是硬编码常量，但仍走 parseAndValidateUntrustedUri ——
-            // 它会校验协议白名单（http/https），解析失败就不弹窗，而不是抛到调用栈上。
-            final URI uri;
-            try {
-                uri = Util.parseAndValidateUntrustedUri(url);
-            } catch (URISyntaxException e) {
-                return;
-            }
             minecraft.setScreenAndShow(new ConfirmLinkScreen(yes -> {
                 if (yes) {
-                    Blaze3D.openUri(uri);
+                    Util.getPlatform().openUri(url);
                 }
                 minecraft.setScreenAndShow(this);
-            }, uri, true));
+            }, url, true));
         }
     }
 }

@@ -10,7 +10,6 @@ import com.tacz.guns.util.GetJarResources;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackLocationInfo;
-import net.minecraft.server.packs.PackMetadataResources;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackSelectionConfig;
 import net.minecraft.server.packs.PackType;
@@ -144,9 +143,9 @@ public enum GunPackLoader implements RepositorySource {
     }
 
     /**
-     * 26.3: ResourcesSupplier 从 openPrimary/openFull 改成 openMetadata/openResources。
-     * openMetadata 只用来读 pack.mcmeta（Pack.readMetaAndCreate 读完立刻关闭），
-     * openResources 返回真正参与资源查找的 pack 流——枪包在这里才被打开。
+     * 26.2 的 ResourcesSupplier 仍是 openPrimary / openFull 两段：
+     * openPrimary 只用来读 pack.mcmeta（Pack.readMetaAndCreate 读完立刻关闭），
+     * openFull 返回真正参与资源查找的 pack —— 枪包在这里才被打开。
      */
     static Pack.ResourcesSupplier supplier(PackMetadataSection meta, List<GunPack> packs) {
         return new Pack.ResourcesSupplier() {
@@ -164,12 +163,12 @@ public enum GunPackLoader implements RepositorySource {
             }
 
             @Override
-            public PackMetadataResources openMetadata(PackLocationInfo info) {
+            public PackResources openPrimary(PackLocationInfo info) {
                 return resources(info, List.of()); // Pack.readMetaAndCreate closes this immediately
             }
 
             @Override
-            public Stream<PackResources> openResources(PackLocationInfo info, Pack.Metadata metadata) {
+            public PackResources openFull(PackLocationInfo info, Pack.Metadata metadata) {
                 List<List<PackResources>> layers = new ArrayList<>();
                 try {
                     for (GunPack pack : packs) {
@@ -179,7 +178,7 @@ public enum GunPackLoader implements RepositorySource {
                             GunMod.LOGGER.warn(MARKER, "Skipping unreadable gun pack {}: {}", pack.path, e.toString());
                         }
                     }
-                    return Stream.of(resources(info, layers));
+                    return resources(info, layers);
                 } catch (RuntimeException | Error e) {
                     layers.forEach(pack -> pack.forEach(PackResources::close));
                     throw e;

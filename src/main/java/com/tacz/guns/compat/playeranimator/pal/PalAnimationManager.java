@@ -18,7 +18,7 @@ import com.zigythebird.playeranimcore.animation.layered.modifier.AbstractFadeMod
 import com.zigythebird.playeranimcore.api.firstPerson.FirstPersonMode;
 import com.zigythebird.playeranimcore.easing.EasingType;
 import com.zigythebird.playeranimcore.enums.PlayState;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.Identifier;
@@ -49,20 +49,14 @@ public final class PalAnimationManager {
         registerController(PlayerAnimatorCompat.ONCE_UPPER_ANIMATION, 95);
         registerController(PlayerAnimatorCompat.ROTATION_ANIMATION, 96);
 
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(PalAnimationManager::onClientTickPost);
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            if (mc.level != null && !mc.isPaused()) mc.level.players().forEach(PlayerAnimatorCompat::updatePlayerLayers);
+        });
         PalAnimationManager manager = new PalAnimationManager();
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(manager::onFire);
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(manager::onReload);
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(manager::onMelee);
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(manager::onDraw);
-    }
-
-    /** 1.2.0：每 tick 刷新所有玩家的动画层（Fabric END_CLIENT_TICK 的 NeoForge 等价物）。 */
-    private static void onClientTickPost(ClientTickEvent.Post event) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.level != null && !mc.isPaused()) {
-            mc.level.players().forEach(PlayerAnimatorCompat::updatePlayerLayers);
-        }
+        GunShootEvent.CALLBACK.register(manager::onFire);
+        GunReloadEvent.CALLBACK.register(manager::onReload);
+        GunMeleeEvent.CALLBACK.register(manager::onMelee);
+        GunDrawEvent.CALLBACK.register(manager::onDraw);
     }
 
     private static void registerController(Identifier id, int priority) {

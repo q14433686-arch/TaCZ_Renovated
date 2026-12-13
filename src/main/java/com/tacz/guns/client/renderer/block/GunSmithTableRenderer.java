@@ -10,7 +10,6 @@ import com.tacz.guns.block.entity.GunSmithTableBlockEntity;
 import com.tacz.guns.client.model.bedrock.BedrockModel;
 import com.tacz.guns.client.resource.index.ClientBlockIndex;
 import com.tacz.guns.config.client.RenderConfig;
-import com.tacz.guns.resource.CommonAssetsManager;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -19,7 +18,6 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -47,38 +45,21 @@ public class GunSmithTableRenderer implements BlockEntityRenderer<GunSmithTableB
 
     public Optional<ClientBlockIndex> getIndex(GunSmithTableBlockEntity blockEntity) {
         Identifier id = blockEntity.getId();
-        if (id != null && !id.equals(DefaultAssets.EMPTY_BLOCK_ID)) {
-            Optional<ClientBlockIndex> indexed = TimelessAPI.getClientBlockIndex(id);
-            if (indexed.isPresent()) {
-                return indexed;
-            }
+        if (id == null || id.equals(DefaultAssets.EMPTY_BLOCK_ID)) {
+            return Optional.empty();
         }
-        return getIndexByPhysicalBlock(blockEntity.getBlockState().getBlock());
+        return TimelessAPI.getClientBlockIndex(id);
     }
 
     public static Optional<ClientBlockIndex> getIndex(ItemStack stack) {
         if (stack.getItem() instanceof IBlock iBlock) {
             Identifier id = iBlock.getBlockId(stack);
-            if (!id.equals(DefaultAssets.EMPTY_BLOCK_ID)) {
-                Optional<ClientBlockIndex> indexed = TimelessAPI.getClientBlockIndex(id);
-                if (indexed.isPresent()) {
-                    return indexed;
-                }
+            if (id.equals(DefaultAssets.EMPTY_BLOCK_ID)) {
+                return Optional.empty();
             }
-        }
-        if (stack.getItem() instanceof net.minecraft.world.item.BlockItem blockItem) {
-            return getIndexByPhysicalBlock(blockItem.getBlock());
+            return TimelessAPI.getClientBlockIndex(id);
         }
         return Optional.empty();
-    }
-
-    private static Optional<ClientBlockIndex> getIndexByPhysicalBlock(net.minecraft.world.level.block.Block block) {
-        Identifier physicalId = BuiltInRegistries.BLOCK.getKey(block);
-        return CommonAssetsManager.get().getAllBlocks().stream()
-                .filter(entry -> physicalId.equals(entry.getValue().getPojo().getId()))
-                .map(entry -> TimelessAPI.getClientBlockIndex(entry.getKey()))
-                .flatMap(Optional::stream)
-                .findFirst();
     }
 
     @Override
@@ -113,8 +94,8 @@ public class GunSmithTableRenderer implements BlockEntityRenderer<GunSmithTableB
 
         poseStack.pushPose();
         poseStack.translate(0.5, 1.5, 0.5);
-        poseStack.rotate(Axis.ZN.rotationDegrees(180));
-        poseStack.rotate(Axis.YN.rotationDegrees(state.rotation));
+        poseStack.mulPose(Axis.ZN.rotationDegrees(180));
+        poseStack.mulPose(Axis.YN.rotationDegrees(state.rotation));
         RenderType renderType = RenderConfig.BLOCK_ENTITY_TRANSLUCENT.get() ?
                 RenderTypes.entityTranslucent(texture) :
                 RenderTypes.entityCutout(texture);

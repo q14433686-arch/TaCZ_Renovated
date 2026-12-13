@@ -30,6 +30,8 @@ import com.tacz.guns.config.client.ResourceConfig;
 import com.tacz.guns.sound.SoundManager;
 import com.tacz.guns.util.ColorHex;
 import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.commands.arguments.ParticleArgument;
@@ -51,6 +53,7 @@ import java.util.function.Supplier;
 /**
  * 经过处理和校验的枪械显示数据
  */
+@Environment(EnvType.CLIENT)
 public class GunDisplayInstance {
     private final Identifier displayId;
     private final GunDisplay display;
@@ -750,11 +753,6 @@ public class GunDisplayInstance {
 
     public @Nullable Identifier getPlayerAnimator3rd() {
         return playerAnimator3rd;
-    }
-
-    /** 诊断/日志用：该 display 的注册 id。 */
-    public Identifier getDisplayId() {
-        return displayId;
     }
 
     public boolean is3rdFixedHand() {

@@ -1,7 +1,7 @@
 package com.tacz.guns.entity.shooter;
 
 import com.tacz.guns.util.time.GunTime;
-import com.tacz.guns.api.LogicalSide;
+import cn.sh1rocu.tacz.api.LogicalSide;
 import com.tacz.guns.api.DefaultAssets;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.event.common.GunMeleeEvent;
@@ -51,7 +51,7 @@ public class LivingEntityMelee {
         ItemStack currentGunItem = data.currentGunItem.get();
         // 触发近战事件
         GunMeleeEvent gunMeleeEvent = new GunMeleeEvent(shooter, currentGunItem, LogicalSide.SERVER);
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(gunMeleeEvent);
+        GunMeleeEvent.CALLBACK.invoker().post(gunMeleeEvent);
         if (gunMeleeEvent.isCanceled()) {
             return;
         }

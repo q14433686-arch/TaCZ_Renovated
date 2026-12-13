@@ -1,48 +1,46 @@
 package com.tacz.guns.config.client;
 
 import com.tacz.guns.client.renderer.crosshair.CrosshairType;
-import net.neoforged.neoforge.common.ModConfigSpec;
+import net.minecraftforge.common.ForgeConfigSpec;
 
 public class RenderConfig {
-    public static ModConfigSpec.BooleanValue ENABLE_LASER_FADE_OUT;
-    public static ModConfigSpec.BooleanValue RENDER_MUZZLE_SMOKE;
-    public static ModConfigSpec.BooleanValue MUZZLE_SURFACE_LIGHT, LEGACY_MUZZLE_LIGHT, EXPLOSION_SURFACE_LIGHT;
-    public static ModConfigSpec.BooleanValue DISABLE_THIRD_PERSON_OFFHAND_AND_HOTBAR_GUN_RENDER;
-    public static ModConfigSpec.DoubleValue GUN_HURT_BOB_MULTIPLIER;
-    public static ModConfigSpec.BooleanValue ILLUMINATED_REAL_SKY;
-    public static ModConfigSpec.IntValue GUN_LOD_RENDER_DISTANCE;
+    public static ForgeConfigSpec.BooleanValue ENABLE_LASER_FADE_OUT;
+    public static ForgeConfigSpec.BooleanValue RENDER_MUZZLE_SMOKE;
+    public static ForgeConfigSpec.BooleanValue MUZZLE_SURFACE_LIGHT, LEGACY_MUZZLE_LIGHT, EXPLOSION_SURFACE_LIGHT;
+    public static ForgeConfigSpec.BooleanValue DISABLE_THIRD_PERSON_OFFHAND_AND_HOTBAR_GUN_RENDER;
+    public static ForgeConfigSpec.DoubleValue GUN_HURT_BOB_MULTIPLIER;
+    public static ForgeConfigSpec.BooleanValue ILLUMINATED_REAL_SKY;
+    public static ForgeConfigSpec.IntValue GUN_LOD_RENDER_DISTANCE;
     public static final int DEFAULT_DROPPED_GUN_SPRITE_DISTANCE = 8;
-    public static ModConfigSpec.IntValue DROPPED_GUN_SPRITE_DISTANCE;
-    public static ModConfigSpec.BooleanValue HIT_PARTICLE_ENABLE;
-    public static ModConfigSpec.BooleanValue HIT_EXTRA_PARTICLE_ENABLE;
-    public static ModConfigSpec.IntValue HIT_PARTICLE_MAX_DISTANCE;
-    public static ModConfigSpec.IntValue BULLET_HOLE_PARTICLE_LIFE;
-    public static ModConfigSpec.DoubleValue BULLET_HOLE_PARTICLE_FADE_THRESHOLD;
-    public static ModConfigSpec.EnumValue<CrosshairType> CROSSHAIR_TYPE;
-    public static ModConfigSpec.DoubleValue HIT_MARKET_START_POSITION;
-    public static ModConfigSpec.BooleanValue HEAD_SHOT_DEBUG_HITBOX;
+    public static ForgeConfigSpec.IntValue DROPPED_GUN_SPRITE_DISTANCE;
+    public static ForgeConfigSpec.BooleanValue HIT_PARTICLE_ENABLE;
+    public static ForgeConfigSpec.BooleanValue HIT_EXTRA_PARTICLE_ENABLE;
+    public static ForgeConfigSpec.IntValue HIT_PARTICLE_MAX_DISTANCE;
+    public static ForgeConfigSpec.IntValue BULLET_HOLE_PARTICLE_LIFE;
+    public static ForgeConfigSpec.DoubleValue BULLET_HOLE_PARTICLE_FADE_THRESHOLD;
+    public static ForgeConfigSpec.EnumValue<CrosshairType> CROSSHAIR_TYPE;
+    public static ForgeConfigSpec.DoubleValue HIT_MARKET_START_POSITION;
+    public static ForgeConfigSpec.BooleanValue HEAD_SHOT_DEBUG_HITBOX;
     /** 瞄准镜镜内裁剪（目镜掩码）总开关。默认<b>开启</b>。 */
-    public static ModConfigSpec.BooleanValue SCOPE_MASK_ENABLE;
-    public static ModConfigSpec.BooleanValue EXPERIMENTAL_SCOPE_LENS;
-    public static ModConfigSpec.BooleanValue SCOPE_THERMAL_ENABLE;
-    /** Opt-in shader-pack depth tolerance; it can reveal heat behind occluders. */
-    public static ModConfigSpec.BooleanValue SCOPE_THERMAL_EXPERIMENTAL_DEPTH_COMPENSATION;
-    public static ModConfigSpec.BooleanValue ENABLE_OCULAR_INFLATE;
-    public static ModConfigSpec.DoubleValue OCULAR_INFLATE;
+    public static ForgeConfigSpec.BooleanValue SCOPE_MASK_ENABLE;
+    public static ForgeConfigSpec.BooleanValue EXPERIMENTAL_SCOPE_LENS;
+    public static ForgeConfigSpec.BooleanValue SCOPE_THERMAL_ENABLE;
+    public static ForgeConfigSpec.BooleanValue ENABLE_OCULAR_INFLATE;
+    public static ForgeConfigSpec.DoubleValue OCULAR_INFLATE;
     /** Iris 瞄具掩码注入策略。HAND_ONLY 只碰手部程序和裁剪自发光所用的实体程序；ALL 旧行为（全注）；OFF 全关（光影下不裁剪，仅对照实验）。默认 HAND_ONLY。 */
     public enum IrisScopeMaskInjection {
         HAND_ONLY,
         ALL,
         OFF
     }
-    public static ModConfigSpec.EnumValue<IrisScopeMaskInjection> IRIS_SCOPE_MASK_INJECTION;
+    public static ForgeConfigSpec.EnumValue<IrisScopeMaskInjection> IRIS_SCOPE_MASK_INJECTION;
     /** 【调试】把瞄具目镜掩码贴图画到屏幕左上角，用于排查离屏渲染链路。默认关闭。 */
-    public static ModConfigSpec.BooleanValue SCOPE_MASK_DEBUG;
-    public static ModConfigSpec.BooleanValue SCOPE_MASK_HULL_FILL;
+    public static ForgeConfigSpec.BooleanValue SCOPE_MASK_DEBUG;
+    public static ForgeConfigSpec.BooleanValue SCOPE_MASK_HULL_FILL;
     /** 开镜掩码激活时，物理目镜框 {@code ocular_ring} 摘除主提交并以未裁剪 RenderType 重画（上游 stencil-ALWAYS 语义）。默认<b>开启</b>。 */
-    public static ModConfigSpec.BooleanValue SCOPE_OCULAR_RING_FIX;
+    public static ForgeConfigSpec.BooleanValue SCOPE_OCULAR_RING_FIX;
     /** 低倍/红点通道（含组合镜低倍组）激活时，镜身不做目镜掩码裁剪（上游 renderSight 无条件绘制镜身）。默认<b>开启</b>。 */
-    public static ModConfigSpec.BooleanValue SCOPE_SIGHT_CLIP_FIX;
+    public static ForgeConfigSpec.BooleanValue SCOPE_SIGHT_CLIP_FIX;
     /**
      * 低倍/红点通道激活时，<b>准星仍然</b>被约束在目镜投影内（reticle-only mask）。默认<b>开启</b>。
      *
@@ -51,35 +49,35 @@ public class RenderConfig {
      * （{@code stencilFunc(GL_EQUAL, i+1)}）把分划限制在目镜区域内。
      * 关掉本开关 = 回到「低倍通道整帧不建掩码、准星可溢出镜片」的旧行为。</p>
      */
-    public static ModConfigSpec.BooleanValue SCOPE_SIGHT_RETICLE_CLIP;
-    public static ModConfigSpec.BooleanValue GUN_HUD_ENABLE;
-    public static ModConfigSpec.BooleanValue KILL_AMOUNT_ENABLE;
-    public static ModConfigSpec.DoubleValue KILL_AMOUNT_DURATION_SECOND;
-    public static ModConfigSpec.IntValue TARGET_RENDER_DISTANCE;
-    public static ModConfigSpec.BooleanValue FIRST_PERSON_BULLET_TRACER_ENABLE;
-    public static ModConfigSpec.BooleanValue TRACER_DEBUG;
-    public static ModConfigSpec.ConfigValue<String> TRACER_DEBUG_GUN;
-    public static ModConfigSpec.IntValue TRACER_DEBUG_INTERVAL_MS;
-    public static ModConfigSpec.IntValue TRACER_DEBUG_FIRST_TICKS;
-    public static ModConfigSpec.BooleanValue SHELL_EJECTION_DEBUG;
-    public static ModConfigSpec.BooleanValue LASER_DEBUG;
-    public static ModConfigSpec.ConfigValue<String> SHELL_EJECTION_DEBUG_GUN;
-    public static ModConfigSpec.IntValue SHELL_EJECTION_DEBUG_INTERVAL_MS;
-    public static ModConfigSpec.BooleanValue RECOIL_DEBUG;
+    public static ForgeConfigSpec.BooleanValue SCOPE_SIGHT_RETICLE_CLIP;
+    public static ForgeConfigSpec.BooleanValue GUN_HUD_ENABLE;
+    public static ForgeConfigSpec.BooleanValue KILL_AMOUNT_ENABLE;
+    public static ForgeConfigSpec.DoubleValue KILL_AMOUNT_DURATION_SECOND;
+    public static ForgeConfigSpec.IntValue TARGET_RENDER_DISTANCE;
+    public static ForgeConfigSpec.BooleanValue FIRST_PERSON_BULLET_TRACER_ENABLE;
+    public static ForgeConfigSpec.BooleanValue TRACER_DEBUG;
+    public static ForgeConfigSpec.ConfigValue<String> TRACER_DEBUG_GUN;
+    public static ForgeConfigSpec.IntValue TRACER_DEBUG_INTERVAL_MS;
+    public static ForgeConfigSpec.IntValue TRACER_DEBUG_FIRST_TICKS;
+    public static ForgeConfigSpec.BooleanValue SHELL_EJECTION_DEBUG;
+    public static ForgeConfigSpec.BooleanValue LASER_DEBUG;
+    public static ForgeConfigSpec.ConfigValue<String> SHELL_EJECTION_DEBUG_GUN;
+    public static ForgeConfigSpec.IntValue SHELL_EJECTION_DEBUG_INTERVAL_MS;
+    public static ForgeConfigSpec.BooleanValue RECOIL_DEBUG;
     /** 【RecoilDebug 隔离】运行时关闭枪口火光渲染（定位斜向侧偏视觉载体用）。默认 false=正常渲染。 */
-    public static ModConfigSpec.BooleanValue DEBUG_DISABLE_MUZZLE_FLASH;
+    public static ForgeConfigSpec.BooleanValue DEBUG_DISABLE_MUZZLE_FLASH;
     /** 【RecoilDebug 隔离】运行时关闭第一人称抛壳。 */
-    public static ModConfigSpec.BooleanValue DEBUG_DISABLE_SHELL;
+    public static ForgeConfigSpec.BooleanValue DEBUG_DISABLE_SHELL;
     /** 【RecoilDebug 隔离】运行时关闭曳光弹道实体渲染。 */
-    public static ModConfigSpec.BooleanValue DEBUG_DISABLE_TRACER;
+    public static ForgeConfigSpec.BooleanValue DEBUG_DISABLE_TRACER;
     /** 【RecoilDebug 隔离】运行时关闭摄像机动画（镜头摇动）的两处消费（世界叠加 + 手部旋转），含数据清理。 */
-    public static ModConfigSpec.BooleanValue DEBUG_DISABLE_CAMERA_ANIM;
+    public static ForgeConfigSpec.BooleanValue DEBUG_DISABLE_CAMERA_ANIM;
     /**
      * 【案例⑧ · 第 28~30 轮实验开关】第一人称手部锁视角强制（renderFirstPerson 捕获基座后
      * 左乘 (B·MV)⁻¹）。第 30 轮裁决：modelView 在手部 pass 不受控（第 26 轮枪口归一化实证 +
      * 第 29 轮缩放污染探针）+ 用户实测「没解决」⇒ 理论证伪，默认关闭；保留开关供 A/B。
      */
-    public static ModConfigSpec.BooleanValue HAND_VIEW_LOCK_FIX;
+    public static ForgeConfigSpec.BooleanValue HAND_VIEW_LOCK_FIX;
     /**
      * 【案例⑧ · 第 30 轮 A/B 开关，第 32 轮起废弃（代码零读取）】
      * 原「false 强制落 mode 0」legacy 映射被现场证明是配置陷阱：用户 A/B 期间
@@ -87,7 +85,7 @@ public class RenderConfig {
      * 实测跑的其实是 mode 0。自第 32 轮起档位只认 {@link #CONSTRAINT_COMPENSATE_MODE}；
      * 本布尔仅保留注册，让旧配置文件原样加载不报错。
      */
-    public static ModConfigSpec.BooleanValue CONSTRAINT_BASE_COMPENSATE;
+    public static ForgeConfigSpec.BooleanValue CONSTRAINT_BASE_COMPENSATE;
     /**
      * 【案例⑧ · 第 31~35 轮】约束位移写入形态：
      * 0 = plain（修复前原版 diag·v0；秒回退档——用户两次实测本案症状全消，
@@ -95,42 +93,39 @@ public class RenderConfig {
      * 1 = Bᵀ·diag·Bᵀ 三明治（第 31 轮在体否决：本案病灶注入源；归档勿用）；
      * 2 = 姿态帧共轭 P_post·diag·P_preᵀ·v0（第 33 轮在体否决：斜向漏消除但
      *     「整体随朝向转」复现 + 手感不自然；归档勿用）；
-     * 3 = 【姊妹线默认 · 第 36 轮起】从 26.1.2 移植线在体验证形态转写：
+     * 3 = 【本仓库默认 · 第 36 轮起】从 26.1.2 移植线在体验证形态转写：
      *     v = Ŵ·D·Wᵀ·v0，Ŵ=Q·W·Q。邻链关键认识：写回 (−x,−y,+z) 藏了
      *     Q=diag(−1,−1,+1)，真正 authored 系数是 C=Q·D；Q 与旋转不可交换，
      *     必须连 Q 一起共轭。26.1.2 与 26.2 双线在体验证通过
-     *     （第 36 轮用户答卷「不转 / 不漏 / 自然」三项全过；不能外推本 NeoForge 候选）。
-     * 4 = 本 NeoForge 线原有的纯相机基座补偿 B·C·Bᵀ（默认，仍须本版本实测）。
+     *     （第 36 轮用户答卷「不转 / 不漏 / 自然」三项全过，案例⑧ 结案）。
      */
-    public static ModConfigSpec.IntValue CONSTRAINT_COMPENSATE_MODE;
+    public static ForgeConfigSpec.IntValue CONSTRAINT_COMPENSATE_MODE;
     /**
      * 【案例⑧ · 第 29 轮并行开关】锁视角读取 modelView 时剔除 3x3 缩放分量：
      * v5 日志实测该读取在部分帧上携带 0.9933~1.0068 的均匀缩放（旋转分部逐位不变），
      * 缩放会经 (B·MV)⁻¹ 烙进基座。默认开启；置 false 可单独回退本步而不动第 28 轮主修复。
      */
-    public static ModConfigSpec.BooleanValue HAND_VIEW_LOCK_NORMALIZE;
+    public static ForgeConfigSpec.BooleanValue HAND_VIEW_LOCK_NORMALIZE;
     /**
-     * Iris 手部实心/半透明遍过滤开关。TaCZ 包裹的调用点绕过 Iris 自身的取消逻辑；
-     * 默认开启时保留本线原有 {@code ShaderCompat} 策略，让 Iris 按物品透明性选择一遍。
-     * 关闭时供 A/B 对照，不再过滤两遍。姊妹线把视模固定到实心遍，本线不强制改变
-     * 半透明物品的阶段；26.3 的实心、半透明与 PIP 路径均未做 GPU 验证。
+     * 【光影枪身闪烁 · 修复】Iris 26.x 的 {@code HandRenderer} 一帧跑两遍手部
+     * （renderSolid + renderTranslucent），Iris 自己会在半透明遍里取消实心物品
+     * （{@code iris$skipTranslucentHands}），但 TACZ 用 WrapOperation 替换了
+     * {@code submitArmWithItem} 调用点，该取消对 TACZ 视模永远不生效 ⇒ 枪身
+     * （entityCutout）被提交进两遍（gbuffers_hand + gbuffers_hand_water）、动画状态机
+     * 一帧推进两次。labPBR/SEUS PBR 光影对 hand water 遍的照明与实心遍不同，
+     * 两层叠加即表现为枪身反射光源时的整块明暗闪烁。开启后视模只提交实心遍，
+     * 复刻 Iris 对普通实心物品的语义。默认开启；2026-08-29 用户在体 A/B 验证 PASS
+     * （Complementary + labPBR/SEUS PBR 下枪身闪烁消失），关回 false 可秒回退。
      */
-    public static ModConfigSpec.BooleanValue IRIS_HAND_PHASE_SPLIT_FIX;
-    public static ModConfigSpec.BooleanValue DISABLE_INTERACT_HUD_TEXT;
-    public static ModConfigSpec.BooleanValue RENDER_CREATIVE_PACK_SIDEBAR;
-    public static ModConfigSpec.BooleanValue AUTO_SELECT_GUN_SMITH_TABLE_FILTER;
-    public static ModConfigSpec.IntValue DAMAGE_COUNTER_RESET_TIME;
-    public static ModConfigSpec.BooleanValue DISABLE_MOVEMENT_ATTRIBUTE_FOV;
-    public static ModConfigSpec.BooleanValue ENABLE_TACZ_ID_IN_TOOLTIP;
-    public static ModConfigSpec.BooleanValue BLOCK_ENTITY_TRANSLUCENT;
-    /**
-     * YSM（Yes Steve Model）适配开关。默认<b>开启</b>，只在装了 {@code yes_steve_model} 时生效。
-     *
-     * <p>控制 {@link com.tacz.guns.compat.ysm.YsmCompat} 的「外部渲染器已接手第一人称枪」握手：
-     * 关掉后 TaCZ 不因这个握手让出视模；外部渲染器若也画枪可能出现双份。
-     * 它不改枪械逻辑，门面的读状态方法不受此开关限制；YSM 是否调用这些接口须另行验证。</p>
-     */
-    public static ModConfigSpec.BooleanValue YSM_COMPAT;
+    public static ForgeConfigSpec.BooleanValue IRIS_HAND_PHASE_SPLIT_FIX;
+    public static ForgeConfigSpec.BooleanValue DISABLE_INTERACT_HUD_TEXT;
+    public static ForgeConfigSpec.BooleanValue RENDER_CREATIVE_PACK_SIDEBAR;
+    public static ForgeConfigSpec.BooleanValue AUTO_SELECT_GUN_SMITH_TABLE_FILTER;
+    public static ForgeConfigSpec.IntValue DAMAGE_COUNTER_RESET_TIME;
+    public static ForgeConfigSpec.BooleanValue DISABLE_MOVEMENT_ATTRIBUTE_FOV;
+    public static ForgeConfigSpec.BooleanValue ENABLE_TACZ_ID_IN_TOOLTIP;
+    public static ForgeConfigSpec.BooleanValue BLOCK_ENTITY_TRANSLUCENT;
+    public static ForgeConfigSpec.BooleanValue YSM_COMPAT;
     /**
      * 瞄准镜「镜内画中画（PIP）」总开关。默认<b>关闭</b>。
      *
@@ -141,9 +136,9 @@ public class RenderConfig {
      * <p>代价是镜内画面来自主画面中心裁切区的放大，高倍镜（6× 以上）会明显变软。
      * 因为这属于观感取舍而非性能取舍，默认关闭、由玩家自己选。
      */
-    public static ModConfigSpec.BooleanValue SCOPE_PIP_ENABLE;
+    public static ForgeConfigSpec.BooleanValue SCOPE_PIP_ENABLE;
     /** 开镜进度低于该值时不做 PIP（此时孔径几乎闭合，拷贝纯属浪费）。 */
-    public static ModConfigSpec.DoubleValue SCOPE_PIP_MIN_AIMING_PROGRESS;
+    public static ForgeConfigSpec.DoubleValue SCOPE_PIP_MIN_AIMING_PROGRESS;
     /**
      * 瞄具倍率低于该值时不做 PIP，改走原来的整屏变焦。
      *
@@ -153,7 +148,7 @@ public class RenderConfig {
      * （8× 整屏变焦会把周边视野压没）。组合镜按<b>当前档位</b>判定，
      * 切到低倍档自动回整屏变焦，切回高倍档自动回 PIP。
      */
-    public static ModConfigSpec.DoubleValue SCOPE_PIP_MIN_MAGNIFICATION;
+    public static ForgeConfigSpec.DoubleValue SCOPE_PIP_MIN_MAGNIFICATION;
     /**
      * 镜内锐化强度（0 = 关）。
      *
@@ -161,7 +156,7 @@ public class RenderConfig {
      * 6 倍镜就是 6× 放大，必然变软。锐化不能凭空造出细节，但能显著挽回主观锐度。
      * 实际强度按倍率线性加权（1× 不锐化，6× 及以上取满），所以低倍镜不会被过度处理。
      */
-    public static ModConfigSpec.DoubleValue SCOPE_PIP_SHARPNESS;
+    public static ForgeConfigSpec.DoubleValue SCOPE_PIP_SHARPNESS;
     /**
      * 瞄具倍率里有多大一份由<b>世界</b>承担（0 = 全归镜内，纯 PIP；1 = 全归世界，等于关掉 PIP）。
      *
@@ -174,15 +169,23 @@ public class RenderConfig {
      * 于是任何 ≥ Z 的取值都让镜内倍率退化成 1（PIP 名存实亡），
      * 且那个临界点随瞄具倍率漂移 —— 实测中玩家正是撞上了这条。
      */
-    public static ModConfigSpec.DoubleValue SCOPE_PIP_WORLD_ZOOM_SHARE;
-    /** Reserved for existing configs; there is no active ADS sway consumer on this line. */
-    public static ModConfigSpec.DoubleValue AIMING_SWAY_INTENSITY;
+    public static ForgeConfigSpec.DoubleValue SCOPE_PIP_WORLD_ZOOM_SHARE;
+    /**
+     * 开镜时持枪晃动的强度倍数（{@code 1.0} = 与改动前一致）。
+     *
+     * <p>晃动本身是「枪跟不上视角转动」的滞后量，腰射与开镜原本一视同仁。
+     * 但开镜后视野被瞄具收窄、镜内还被放大 Z 倍，同样的角度抖动在镜内会被放大同样的倍数
+     * —— 现实里高倍镜正是「越放大越难稳住」。本项让开镜那一档单独可调。
+     *
+     * <p>按开镜进度插值：腰射恒为 1，满开镜取到本值。{@code 0} = 满开镜时完全不晃。
+     */
+    public static ForgeConfigSpec.DoubleValue AIMING_SWAY_INTENSITY;
     /**
      * 允许在光影包启用时也跑 PIP。默认<b>关闭</b>。
      *
      * <p>关闭是保守默认，不是「已知不兼容」—— 见 {@code ScopePipRenderer} 里的说明。
      */
-    public static ModConfigSpec.BooleanValue SCOPE_PIP_ALLOW_SHADER_PACKS;
+    public static ForgeConfigSpec.BooleanValue SCOPE_PIP_ALLOW_SHADER_PACKS;
     /**
      * 镜内画面改用「窄 FOV 把世界再画一遍」，而不是重投影主画面。默认<b>关闭</b>。
      *
@@ -192,7 +195,7 @@ public class RenderConfig {
      * <p>已知：与 Sodium 的地形投影快照需要同步（{@code SodiumCompat} 负责）；
      * 早前的实现还出现过「镜外实体消失」，尚未定位，所以默认关闭、按需自测。
      */
-    public static ModConfigSpec.BooleanValue SCOPE_PIP_RERENDER;
+    public static ForgeConfigSpec.BooleanValue SCOPE_PIP_RERENDER;
     /**
      * 二次渲染（非光影模式）下镜内画面的渲染分辨率比例（1.0 = 屏幕原生分辨率）。
      * 默认 0.75。开销按面积走（0.75x 相当于仅渲染 ~56% 像素），显著减轻二次渲染开销。
@@ -208,7 +211,7 @@ public class RenderConfig {
      * </ul>
      * 两条不消费它的路径都会打一次性日志明说（见 ScopePipRenderer）。
      */
-    public static ModConfigSpec.DoubleValue SCOPE_PIP_RESOLUTION_SCALE;
+    public static ForgeConfigSpec.DoubleValue SCOPE_PIP_RESOLUTION_SCALE;
     /**
      * 二次渲染模式下，镜内那一遍世界每 N 帧才真正渲染一次，其余帧复用上一帧的镜内画面。
      *
@@ -220,7 +223,7 @@ public class RenderConfig {
      * <p>代价：转动视角时镜内画面滞后 N-1 帧（N=2 时为一帧，接近难以察觉）。
      * 镜外主画面永远满帧率。掩码/剪裁是逐帧的，只有镜内<b>内容</b>滞后。
      */
-    public static ModConfigSpec.IntValue SCOPE_PIP_RERENDER_INTERVAL;
+    public static ForgeConfigSpec.IntValue SCOPE_PIP_RERENDER_INTERVAL;
     /**
      * 二次渲染 + 光影时，是否给镜内那一遍配一套独立的 Iris 管线。
      *
@@ -229,8 +232,8 @@ public class RenderConfig {
      * 以及<b>开镜时镜外整屏发糙</b>。隔离的代价是多一套 colortex（显存）。
      */
     /** 镜内那一遍的阴影贴图分辨率比例（1.0 = 与主画面相同）。开销按面积走。 */
-    public static ModConfigSpec.DoubleValue SCOPE_PIP_SHADOW_SCALE;
-    public static ModConfigSpec.BooleanValue SCOPE_PIP_ISOLATE_PIPELINE;
+    public static ForgeConfigSpec.DoubleValue SCOPE_PIP_SHADOW_SCALE;
+    public static ForgeConfigSpec.BooleanValue SCOPE_PIP_ISOLATE_PIPELINE;
     /**
      * 【诊断】跑完镜内那一遍，但<b>不做合成</b>。
      *
@@ -242,28 +245,37 @@ public class RenderConfig {
      * </ul>
      * 两种情况的修法完全不同，靠肉眼看成品是分不出来的。
      */
-    public static ModConfigSpec.BooleanValue SCOPE_PIP_DEBUG_NO_COMPOSITE;
+    public static ForgeConfigSpec.BooleanValue SCOPE_PIP_DEBUG_NO_COMPOSITE;
     /**
      * 【诊断】把镜内那一遍期间的渲染目标解析顺序打进日志（只记前几帧）。
      * 见 {@code ScopePipTrace} 的类注释 —— 这个症状靠静态分析已经连错四次。
      */
-    public static ModConfigSpec.BooleanValue SCOPE_PIP_DEBUG_TRACE;
+    public static ForgeConfigSpec.BooleanValue SCOPE_PIP_DEBUG_TRACE;
     /**
      * 【诊断】把合成实际覆盖到的区域涂成纯品红。
      * 整屏变品红 = 合成没被掩码约束住；只有镜片变品红 = 合成是对的，溢出来自别处。
      */
-    public static ModConfigSpec.BooleanValue SCOPE_PIP_DEBUG_PAINT_LENS;
-    /** Reserved for config compatibility. Idle GPU pipeline destruction is not implemented on this line. */
-    public static ModConfigSpec.BooleanValue SCOPE_PIP_RELEASE_IDLE_PIPELINE;
-    /** Reserved alongside the unsupported idle-release experiment; currently has no effect. */
-    public static ModConfigSpec.IntValue SCOPE_PIP_IDLE_RELEASE_DELAY_FRAMES;
+    public static ForgeConfigSpec.BooleanValue SCOPE_PIP_DEBUG_PAINT_LENS;
+    /**
+     * 【实验 · 光影下开镜帧率衰减】空闲时销毁瞄具那套 Iris 管线（释放其全部 GPU 资源），
+     * 玩家重新开镜时再重建。用于验证「衰减随 scope pass 次数累积、重进存档重置」的累积源
+     * 是否在瞄具管线的保留 GPU 状态里。开启后每次重新开镜会付一次管线重建（shaderpack
+     * 编译）成本。默认关；见 ScopePipRenderer#prewarmShaderPipelineIfNeeded 与
+     * IrisScopePipelineCompat#releaseScopePipelineIfPresent。
+     */
+    public static ForgeConfigSpec.BooleanValue SCOPE_PIP_RELEASE_IDLE_PIPELINE;
+    /**
+     * 【实验配套】空闲释放前要连续空闲多少帧（默认 120 ≈ 2 秒 @60fps），
+     * 防开镜/收镜过渡噪声把管线反复拆建。
+     */
+    public static ForgeConfigSpec.IntValue SCOPE_PIP_IDLE_RELEASE_DELAY_FRAMES;
     /**
      * 【诊断】每 600 帧打一次瞄具/主管线各自的 GPU 纹理字节数与 scope pass 累计数，
      * 量化「衰减是否随 scope pass 次数在显存侧累积」。默认关。
      */
-    public static ModConfigSpec.BooleanValue SCOPE_PIP_DEBUG_GPU_MEM;
+    public static ForgeConfigSpec.BooleanValue SCOPE_PIP_DEBUG_GPU_MEM;
 
-    public static void init(ModConfigSpec.Builder builder) {
+    public static void init(ForgeConfigSpec.Builder builder) {
         builder.push("render");
         DISABLE_THIRD_PERSON_OFFHAND_AND_HOTBAR_GUN_RENDER = builder.comment("Disable third-person rendering of guns stored in the offhand and unselected hotbar slots. Main-hand gun rendering is unaffected.").define("DisableThirdPersonOffhandAndHotbarGunRender", false);
         GUN_HURT_BOB_MULTIPLIER = builder.comment("First-person vanilla hurt tilt multiplier while holding a gun in the main hand. 0 disables it, 1 preserves vanilla side-hit strength. Front/back hits use half this multiplier, with smooth transitions for diagonal hits. Multiplies the vanilla Damage Tilt setting; gunshot-specific hurt effects keep their gun data settings.").defineInRange("GunHurtBobMultiplier", 0.1, 0, 1);
@@ -296,7 +308,7 @@ public class RenderConfig {
 
         HIT_PARTICLE_ENABLE = builder.comment("Show block impact particles").define("HitParticleEnable", true);
         HIT_EXTRA_PARTICLE_ENABLE = builder.comment("Whether or not to spawn display-configured extra hit particles. Disabling this keeps the basic block hit particles.").define("HitExtraParticleEnable", true);
-        HIT_PARTICLE_MAX_DISTANCE = builder.comment("Maximum impact-particle distance (0: unlimited)").defineInRange("HitParticleMaxDistance", 64, 0, Integer.MAX_VALUE);
+        HIT_PARTICLE_MAX_DISTANCE = builder.comment("The farthest distance to spawn extra hit particles, 0 means always spawn").defineInRange("HitParticleMaxDistance", 64, 0, Integer.MAX_VALUE);
 
         builder.comment("The existence time of bullet hole particles, in tick");
         BULLET_HOLE_PARTICLE_LIFE = builder.defineInRange("BulletHoleParticleLife", 400, 0, Integer.MAX_VALUE);
@@ -304,7 +316,7 @@ public class RenderConfig {
         builder.comment("The threshold for fading out when rendering bullet hole particles");
         BULLET_HOLE_PARTICLE_FADE_THRESHOLD = builder.defineInRange("BulletHoleParticleFadeThreshold", 0.98, 0, 1);
 
-        builder.comment("Legacy crosshair preset seed for accounts without a personal view profile.");
+        builder.comment("The crosshair when holding a gun");
         CROSSHAIR_TYPE = builder.defineEnum("CrosshairType", CrosshairType.DOT_1);
 
         builder.comment("The starting position of the hit marker");
@@ -326,13 +338,6 @@ public class RenderConfig {
                 .define("EnableExperimentalScopeLens", true);
         SCOPE_THERMAL_ENABLE = builder.comment("Allow thermal imaging for attachments whose display selects a thermal vision mode. Disabling this uses their normal optical lens and skips thermal entity capture. Requires EnableExperimentalScopeLens.")
                 .define("EnableScopeThermal", true);
-        SCOPE_THERMAL_EXPERIMENTAL_DEPTH_COMPENSATION = builder
-                .comment("EXPERIMENTAL, DEFAULT OFF: compensate thermal entity depth under detected shader packs.",
-                        "May improve missing faces, but can show heat through nearby, thin, or distant occluders.",
-                        "Applies to textured models when Iris reports a pack or Sulkan is present; slime/chicken receive additional compensation.",
-                        "Affects classic and PIP thermal capture. Turning it off restores the existing path;",
-                        "the older OpenGL polygon offset under shader packs remains unchanged.")
-                .define("ScopeThermalExperimentalDepthCompensation", false);
         IRIS_SCOPE_MASK_INJECTION = builder
                 .comment("Which Iris shader programs receive the TACZ scope-mask clip branch.",
                         "HAND_ONLY (default): hand programs and the emissive entity variant used by clipped flashes; terrain and shadow programs are untouched.",
@@ -392,8 +397,7 @@ public class RenderConfig {
                         "low-power/red-dot sight (reticle-only mask, body left unclipped).",
                         "Upstream 1.21.1 renderSight still writes the ocular stencil and draws the",
                         "division with stencilFunc(GL_EQUAL, i+1); only the body clip is skipped there.",
-                        "Default on. When ScopeSightClipFix is on, set false to disable the low-power mask.",
-                        "When the body clip fix is off this switch does not change the mask; GPU testing is pending.")
+                        "Default on; set false to restore the uncontained low-power reticle.")
                 .define("ScopeSightReticleClip", true);
 
         builder.comment("Whether or not to display the gun's HUD");
@@ -486,14 +490,20 @@ public class RenderConfig {
                         "OFF by default after in-body rebuttal. Enable only for A/B experiments.")
                 .define("HandViewLockFix", false);
 
-        // Default ON retains the existing NeoForge phase gate. Unlike the sister's
-        // solid-only switch, it keeps Iris' item-translucency selection intact.
+        // 【光影枪身闪烁 · 修复】证据链见字段声明处的完整注释。要点：
+        // Iris HandRenderer 一帧两遍手部 pass（实心 + 半透明）；Iris 对实心物品在半透明遍
+        // 有 submitArmWithItem HEAD 取消，但 TACZ 替换了该调用点，取消落空 ⇒ 枪身被画两遍
+        // （gbuffers_hand + gbuffers_hand_water）。labPBR/SEUS PBR 下两遍照明不同 ⇒ 反射光源处
+        // 整块明暗闪烁。开启 = 视模只走实心遍（枪口火光/抛壳随之只走实心遍，实心遍同样属于
+        // HAND program，之前的水面层叠加只是重复绘制）。默认 true；2026-08-29 用户在体 A/B
+        // 验证 PASS。若出现回归，关回 false 即秒回退旧行为。
         IRIS_HAND_PHASE_SPLIT_FIX = builder
-                .comment("Filter TACZ first-person viewmodels to the Iris hand phase selected for the item.",
-                        "The existing NeoForge gate chooses solid or translucent according to Iris;",
-                        "TACZ replaces the call site where Iris would otherwise perform this filtering.",
-                        "Default ON preserves that gate. Set false to leave both passes unfiltered for A/B.",
-                        "This NeoForge 26.3 candidate has not been GPU-tested, including PIP and shadow passes.")
+                .comment("[FIX] Submit TACZ first-person viewmodels only to the Iris solid hand pass",
+                        "(gbuffers_hand), skipping the translucent hand pass (gbuffers_hand_water) where",
+                        "Iris's own solid-item cancellation never applies because TACZ replaces the",
+                        "submitArmWithItem call. With labPBR/SEUS PBR shader packs the duplicate water-pass",
+                        "copy is lit differently and shows up as whole-body brightness flicker on light",
+                        "reflections. Default ON; verified in-body PASS (2026-08-29). Set false to revert.")
                 .define("IrisHandPhaseSplitFix", true);
 
         // 第 32 轮起：本布尔已不再被任何代码读取（原 legacy 否决映射证明是配置陷阱，
@@ -501,19 +511,26 @@ public class RenderConfig {
         // 兼容旧配置文件；档位一律用 ConstraintCompensateMode。
         CONSTRAINT_BASE_COMPENSATE = builder
                 .comment("[DEPRECATED since round 32] No longer read by any code. Kept only so existing",
-                        "config files load cleanly. Use ConstraintCompensateMode (0/1/2/3/4) instead.")
+                        "config files load cleanly. Use ConstraintCompensateMode (0/1/2) instead.")
                 .define("ConstraintBaseCompensate", true);
 
-        // Keep the previous NeoForge camera-basis compensation as the default. Sister modes
-        // 0-3 remain selectable for an explicit A/B; sister runtime results are not NeoForge PASS.
+        // 第 33 轮：mode 2 首次真实生效即被用户在体否决（回报「①转 / ②不漏 / ③不自然」——
+        // 姿态帧共轭确实消除了斜向侧漏，但「整枪随朝向转」复现、且手感不自然），
+        // 与 mode 1（三明治）并列归档。默认自此回落 mode 0（plain）：
+        // 用户两次全场实测确认的「本案症状全消」态；已知代价 = 8/10 前就存在的
+        // 四方向斜向后坐力侧漏原样回归。
+        // 第 35 轮追加 mode 3：26.1.2 线在体验证形态（写入向量 Ŵ·D·Wᵀ·v0，Ŵ=Q·W·Q，
+        // 即把写回符号里藏的 Q=diag(-1,-1,+1) 一并纳入共轭）；第 36 轮 26.2 在体
+        // 复现通过（不转/不漏/自然）⇒ 翻为默认，mode 0 留作秒回退档。
         CONSTRAINT_COMPENSATE_MODE = builder
-                .comment("Constraint-translation write form (client restart/real-game A/B may be required):",
-                        "0 = plain; 1 = archived entry-basis sandwich; 2 = archived pose-frame variant;",
-                        "3 = sister Fabric's pose-frame conjugation (its runtime results do not prove NeoForge behavior);",
-                        "4 = DEFAULT: existing NeoForge pure-camera-basis compensation.",
-                        "Iris hand rendering uses mode 0 for modes 0-3; mode 4 captures an identity camera basis.",
+                .comment("[FIX] Constraint-translation write form:",
+                        "0 = plain (instant fallback; user-verified clean of case-8 main symptoms; known cost: diagonal ADS recoil leak),",
+                        "1 = legacy B^T-diag-B^T sandwich (REJECTED in-body: facing-locked rotation; archived),",
+                        "2 = pose-frame conjugate (REJECTED in-body: leak fixed but rotation returned + unnatural feel; archived),",
+                        "3 = DEFAULT: conjugates the true authored coefficient C=diag(-1,-1,1)*D inside the live pose frame;",
+                        "    verified in-body on both 26.1.2 and 26.2 (no rotation, no diagonal leak, natural feel).",
                         "The old ConstraintBaseCompensate boolean is deprecated and fully ignored.")
-                .defineInRange("ConstraintCompensateMode", 4, 0, 4);
+                .defineInRange("ConstraintCompensateMode", 3, 0, 3);
 
         // 第 29 轮：实测 modelView 顶部在部分帧携带 ~0.7% 均匀缩放（旋转不变），
         // 不剔除会被 (B·MV)⁻¹ 烙进基座与整条姿态链；本开关只控制归一化这一步。
@@ -581,8 +598,20 @@ public class RenderConfig {
                         "resolution, so zooming the world would cost image quality for nothing.")
                 .defineInRange("ScopePipWorldZoomShare", 0.0d, 0.0d, 1.0d);
         AIMING_SWAY_INTENSITY = builder
-                .comment("[RESERVED on NeoForge 26.3] Kept for existing config files; no active sway",
-                        "consumer reads this value. Changing it currently has no effect.")
+                .comment("How much the gun sways while aiming down sights, as a multiplier.",
+                        "",
+                        "Sway is the gun lagging behind your view when you turn -- it is what makes the",
+                        "sight picture drift and settle. Hip fire is never affected by this setting; the",
+                        "value is blended in by aiming progress, so it reaches full strength only when",
+                        "fully scoped.",
+                        "  0.0 = rock steady once fully aimed, no sway at all",
+                        "  1.0 = the original amount, identical to before this option existed",
+                        "  1.5 = default, noticeably more alive without being hard to aim",
+                        "  3.0+ = heavy, deliberately difficult",
+                        "Worth raising with high-power optics: a narrow field of view (and the PIP lens,",
+                        "which magnifies by the scope's zoom on top) multiplies the same angular wobble,",
+                        "the way real magnified optics get harder to hold steady.",
+                        "The fast-turn safety clamp still applies, so the gun cannot swing off screen.")
                 .defineInRange("AimingSwayIntensity", 1.0d, 0.0d, 5.0d);
         SCOPE_PIP_ALLOW_SHADER_PACKS = builder
                 .comment("Allow the scope picture-in-picture to run while a shader pack is active.",
@@ -641,15 +670,15 @@ public class RenderConfig {
                 .comment("Shadow map resolution for the scope pass, as a fraction of the pack's own.",
                         "Only used with ScopePipRerender + ScopePipIsolatePipeline + a shader pack.",
                         "",
-                        "A smaller map reduces the number of shadow texels, but the frame-time saving",
-                        "depends on the shader pack and scene. The target is rounded down to a power",
-                        "of two, with a minimum of 256, and is not applied if it would not be smaller.",
-                        "The isolated scope pass is targeted; the main view is not intentionally changed.",
-                        "  1.0 = use the pack's resolution",
-                        "  0.5 = default, 1/4 as many texels before rounding and clamping",
-                        "  0.25 = 1/16 as many texels before rounding and clamping",
-                        "When supported, the value is read when the scope pipeline is built; existing",
-                        "pipelines do not update until that scope pipeline is rebuilt.")
+                        "Iris renders shadows once per world render, so rendering the world twice draws",
+                        "the whole shadow map twice per frame -- often one of the most expensive things",
+                        "in a shader frame. Cost scales with AREA, so 0.5 cuts that pass' shadow work to",
+                        "about a quarter. Rounded down to a power of two, minimum 256.",
+                        "Only the lens is affected; the main view keeps the pack's full shadow map.",
+                        "  1.0 = same as the main view (no saving)",
+                        "  0.5 = default, ~1/4 the shadow cost for the scope pass",
+                        "  0.25 = ~1/16, visibly blockier shadows in the lens",
+                        "Takes effect when the scope pipeline is built, so restart or change dimension.")
                 .defineInRange("ScopePipShadowScale", 0.5d, 0.25d, 1.0d);
         SCOPE_PIP_ISOLATE_PIPELINE = builder
                 .comment("Give the scope pass its own shader pipeline, so its temporal state cannot",
@@ -703,11 +732,15 @@ public class RenderConfig {
                         "  only the lens magenta -> the composite is fine and the leak is elsewhere")
                 .define("ScopePipDebugPaintLens", false);
         SCOPE_PIP_RELEASE_IDLE_PIPELINE = builder
-                .comment("[UNSUPPORTED on NeoForge 26.3] Reserved for existing config files; changing this",
-                        "value has no effect. Idle Iris pipeline destruction is not implemented or validated.")
+                .comment("[EXPERIMENT] Destroy the scope pass' isolated Iris pipeline while not aiming, to",
+                        "release its full GPU resources; it is rebuilt (with a shaderpack compile cost) on the",
+                        "next aim. Tests whether the shader-pack aiming FPS decay that accumulates since the",
+                        "first ADS and resets on world rejoin lives in the scope pipeline's retained GPU state.",
+                        "See docs/SCOPE_PIP_FPS_DECAY_INVESTIGATION_2026_08_29.md.")
                 .define("ScopePipReleaseIdlePipeline", false);
         SCOPE_PIP_IDLE_RELEASE_DELAY_FRAMES = builder
-                .comment("[UNSUPPORTED on NeoForge 26.3] Reserved idle-release delay; currently has no effect.")
+                .comment("[EXPERIMENT] Consecutive idle frames before the idle scope pipeline is released",
+                        "(default 120 ~ 2s at 60fps; keeps aim transitions from thrashing the pipeline).")
                 .defineInRange("ScopePipIdleReleaseDelayFrames", 120, 1, Integer.MAX_VALUE);
         SCOPE_PIP_DEBUG_GPU_MEM = builder
                 .comment("[DEBUG] Every 600 frames log the scope/main Iris pipelines' retained GPU texture",
@@ -727,13 +760,7 @@ public class RenderConfig {
 
         builder.comment("Enable translucent while render block entity or not. Enable this option will result in ADDITIONAL PERFORMANCE OVERHEAD.");
         BLOCK_ENTITY_TRANSLUCENT = builder.define("EnableBlockEntityTranslucent", false);
-
-        YSM_COMPAT = builder
-                .comment("Respect Yes Steve Model's first-person gun ownership handshake (yes_steve_model).",
-                        "YSM can mark a frame as 'I render this gun myself'; TaCZ then skips its own",
-                        "first-person viewmodel submit for that frame, avoiding a duplicate gun.",
-                        "Has no effect unless YSM is installed AND it calls the handshake;",
-                        "the gun-state getters used by YSM's molang variables work either way.")
+        YSM_COMPAT = builder.comment("Yield the first-person gun render only if the installed Yes Steve Model requests it this tick.")
                 .define("YsmCompat", true);
 
         builder.pop();

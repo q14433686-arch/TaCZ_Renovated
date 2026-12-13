@@ -1,11 +1,11 @@
 package com.tacz.guns.client.gameplay;
 
-import com.tacz.guns.api.entity.ForcePose;
+import cn.sh1rocu.tacz.api.mixin.ForcePoseInjection;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.config.sync.SyncConfig;
 import com.tacz.guns.network.message.ClientMessagePlayerCrawl;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.ItemStack;
@@ -48,7 +48,7 @@ public class LocalPlayerCrawl {
         if (!isCrawling) {
             return;
         }
-        boolean poseChanged = ((ForcePose) player).tacz$getForcedPose() != Pose.SWIMMING;
+        boolean poseChanged = ((ForcePoseInjection) player).tacz$getForcedPose() != Pose.SWIMMING;
         if (poseChanged || !canCrawl()) {
             setCrawling(false);
         }
@@ -82,9 +82,9 @@ public class LocalPlayerCrawl {
         }
         isCrawling = crawling;
         // 趴下状态变化时设置或清除一次
-        if (crawling || ((ForcePose) player).tacz$getForcedPose() == Pose.SWIMMING) {
-            ((ForcePose) player).tacz$setForcedPose(crawling ? Pose.SWIMMING : null);
+        if (crawling || ((ForcePoseInjection) player).tacz$getForcedPose() == Pose.SWIMMING) {
+            ((ForcePoseInjection) player).tacz$setForcedPose(crawling ? Pose.SWIMMING : null);
         }
-        ClientPacketDistributor.sendToServer(new ClientMessagePlayerCrawl(crawling));
+        ClientPlayNetworking.send(new ClientMessagePlayerCrawl(crawling));
     }
 }

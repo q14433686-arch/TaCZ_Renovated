@@ -12,115 +12,111 @@ import com.tacz.guns.item.AmmoBoxItem;
 import com.tacz.guns.item.AmmoItem;
 import com.tacz.guns.item.AttachmentItem;
 import com.tacz.guns.item.GunSmithTableItem;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
-/**
- * Creative tabs are split by the same categories used by the gun-pack data.
- * Every generator creates data-bearing ItemStacks, not bare registry items.
- */
-public final class ModCreativeTabs {
-    public static final DeferredRegister<CreativeModeTab> TABS =
-            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, GunMod.MOD_ID);
+@SuppressWarnings("all")
+public class ModCreativeTabs {
+    public static void init() {
 
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> OTHER_TAB = TABS.register("other",
-            () -> CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
-                    .title(Component.translatable("itemGroup.tab.tacz.other"))
-                    .icon(() -> ModItems.GUN_SMITH_TABLE.get().getDefaultInstance())
-                    .displayItems((parameters, output) -> {
-                        GunSmithTableItem.fillItemCategory().forEach(output::accept);
-                        output.accept(ModItems.TARGET.get());
-                        output.accept(ModItems.STATUE.get());
-                        // 1.2.0：展示柜、挂板（普通/发光）、三级弹药库
-                        output.accept(ModItems.GUN_DISPLAY_CASE.get());
-                        output.accept(ModItems.GUN_PEGBOARD.get());
-                        output.accept(ModItems.GLOW_GUN_PEGBOARD.get());
-                        output.accept(ModItems.AMMO_STORAGE.get());
-                        output.accept(ModItems.AMMO_STORAGE_GOLD.get());
-                        output.accept(ModItems.AMMO_STORAGE_DIAMOND.get());
-                        output.accept(ModItems.TARGET_MINECART.get());
-                        AmmoBoxItem.fillItemCategory(output);
-                    }).build());
-
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> AMMO_TAB = TABS.register("ammo",
-            () -> categoryTab("itemGroup.tab.tacz.ammo", DefaultAssets.DEFAULT_AMMO_ID,
-                    OTHER_TAB.getId(), output -> AmmoItem.fillItemCategory().forEach(output::accept)));
-
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> ATTACHMENT_SCOPE_TAB =
-            registerAttachmentTab("scope", "tacz.type.scope.name", AttachmentType.SCOPE,
-                    Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "scope_acog_ta31"), AMMO_TAB);
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> ATTACHMENT_MUZZLE_TAB =
-            registerAttachmentTab("muzzle", "tacz.type.muzzle.name", AttachmentType.MUZZLE,
-                    Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "muzzle_compensator_trident"), ATTACHMENT_SCOPE_TAB);
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> ATTACHMENT_STOCK_TAB =
-            registerAttachmentTab("stock", "tacz.type.stock.name", AttachmentType.STOCK,
-                    Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "stock_militech_b5"), ATTACHMENT_MUZZLE_TAB);
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> ATTACHMENT_GRIP_TAB =
-            registerAttachmentTab("grip", "tacz.type.grip.name", AttachmentType.GRIP,
-                    Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "grip_magpul_afg_2"), ATTACHMENT_STOCK_TAB);
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> ATTACHMENT_EXTENDED_MAG_TAB =
-            registerAttachmentTab("extended_mag", "tacz.type.extended_mag.name", AttachmentType.EXTENDED_MAG,
-                    Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "extended_mag_3"), ATTACHMENT_GRIP_TAB);
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> ATTACHMENT_LASER_TAB =
-            registerAttachmentTab("laser", "tacz.type.laser.name", AttachmentType.LASER,
-                    Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "laser_compact"), ATTACHMENT_EXTENDED_MAG_TAB);
-
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> GUN_PISTOL_TAB =
-            registerGunTab("pistol", GunTabType.PISTOL, "glock_17", ATTACHMENT_LASER_TAB);
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> GUN_SNIPER_TAB =
-            registerGunTab("sniper", GunTabType.SNIPER, "ai_awp", GUN_PISTOL_TAB);
-    // 1.2.0 新增精确射手步枪页签（姊妹线 regiser("dmr")，位于 sniper 与 rifle 之间）
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> GUN_DMR_TAB =
-            registerGunTab("dmr", GunTabType.DMR, "mk14", GUN_SNIPER_TAB);
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> GUN_RIFLE_TAB =
-            registerGunTab("rifle", GunTabType.RIFLE, "ak47", GUN_DMR_TAB);
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> GUN_SHOTGUN_TAB =
-            registerGunTab("shotgun", GunTabType.SHOTGUN, "db_short", GUN_RIFLE_TAB);
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> GUN_SMG_TAB =
-            registerGunTab("smg", GunTabType.SMG, "hk_mp5a5", GUN_SHOTGUN_TAB);
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> GUN_RPG_TAB =
-            registerGunTab("rpg", GunTabType.RPG, "rpg7", GUN_SMG_TAB);
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> GUN_MG_TAB =
-            registerGunTab("mg", GunTabType.MG, "m249", GUN_RPG_TAB);
-
-    private ModCreativeTabs() {
     }
 
-    private static CreativeModeTab categoryTab(String titleKey, Identifier iconId,
-                                                Identifier tabBefore,
-                                                java.util.function.Consumer<CreativeModeTab.Output> contents) {
-        return CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
-                .title(Component.translatable(titleKey))
-                .withTabsBefore(tabBefore)
-                .icon(() -> AmmoItemBuilder.create().setId(iconId).build())
-                .displayItems((parameters, output) -> contents.accept(output))
-                .build();
-    }
+    public static CreativeModeTab OTHER_TAB = regiser("other", CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
+            .title(Component.translatable("itemGroup.tab.tacz.other"))
+            .icon(() -> ModItems.GUN_SMITH_TABLE.getDefaultInstance())
+            .displayItems((parameters, output) -> {
+                output.acceptAll(GunSmithTableItem.fillItemCategory());
+                output.accept(ModItems.TARGET);
+                output.accept(ModItems.STATUE);
+                output.accept(ModItems.GUN_DISPLAY_CASE);
+                output.accept(ModItems.GUN_PEGBOARD);
+                output.accept(ModItems.GLOW_GUN_PEGBOARD);
+                output.accept(ModItems.AMMO_STORAGE);
+                output.accept(ModItems.AMMO_STORAGE_GOLD);
+                output.accept(ModItems.AMMO_STORAGE_DIAMOND);
+                output.accept(ModItems.TARGET_MINECART);
+                AmmoBoxItem.fillItemCategory(output);
+            }).build());
 
-    private static DeferredHolder<CreativeModeTab, CreativeModeTab> registerAttachmentTab(
-            String id, String titleKey, AttachmentType type, Identifier iconId,
-            DeferredHolder<CreativeModeTab, CreativeModeTab> tabBefore) {
-        return TABS.register(id, () -> CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
-                .title(Component.translatable(titleKey))
-                .withTabsBefore(tabBefore.getId())
-                .icon(() -> AttachmentItemBuilder.create().setId(iconId).build())
-                .displayItems((parameters, output) -> AttachmentItem.fillItemCategory(type).forEach(output::accept))
-                .build());
-    }
+    public static CreativeModeTab AMMO_TAB = regiser("ammo", CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
+            .title(Component.translatable("itemGroup.tab.tacz.ammo"))
+            .icon(() -> AmmoItemBuilder.create().setId(DefaultAssets.DEFAULT_AMMO_ID).build())
+            .displayItems((parameters, output) -> output.acceptAll(AmmoItem.fillItemCategory())).build());
 
-    private static DeferredHolder<CreativeModeTab, CreativeModeTab> registerGunTab(
-            String id, GunTabType type, String iconPath,
-            DeferredHolder<CreativeModeTab, CreativeModeTab> tabBefore) {
-        Identifier iconId = Identifier.fromNamespaceAndPath(GunMod.MOD_ID, iconPath);
-        return TABS.register(id, () -> CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
-                .title(Component.translatable("tacz.type." + id + ".name"))
-                .withTabsBefore(tabBefore.getId())
-                .icon(() -> GunItemBuilder.create().setId(iconId).build())
-                .displayItems((parameters, output) -> AbstractGunItem.fillItemCategory(type).forEach(output::accept))
-                .build());
+    public static CreativeModeTab ATTACHMENT_SCOPE_TAB = regiser("scope", CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
+            .title(Component.translatable("tacz.type.scope.name"))
+            .icon(() -> AttachmentItemBuilder.create().setId(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "scope_acog_ta31")).build())
+            .displayItems((parameters, output) -> output.acceptAll(AttachmentItem.fillItemCategory(AttachmentType.SCOPE))).build());
+
+    public static CreativeModeTab ATTACHMENT_MUZZLE_TAB = regiser("muzzle", CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
+            .title(Component.translatable("tacz.type.muzzle.name"))
+            .icon(() -> AttachmentItemBuilder.create().setId(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "muzzle_compensator_trident")).build())
+            .displayItems((parameters, output) -> output.acceptAll(AttachmentItem.fillItemCategory(AttachmentType.MUZZLE))).build());
+
+    public static CreativeModeTab ATTACHMENT_STOCK_TAB = regiser("stock", CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
+            .title(Component.translatable("tacz.type.stock.name"))
+            .icon(() -> AttachmentItemBuilder.create().setId(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "stock_militech_b5")).build())
+            .displayItems((parameters, output) -> output.acceptAll(AttachmentItem.fillItemCategory(AttachmentType.STOCK))).build());
+
+    public static CreativeModeTab ATTACHMENT_GRIP_TAB = regiser("grip", CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
+            .title(Component.translatable("tacz.type.grip.name"))
+            .icon(() -> AttachmentItemBuilder.create().setId(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "grip_magpul_afg_2")).build())
+            .displayItems((parameters, output) -> output.acceptAll(AttachmentItem.fillItemCategory(AttachmentType.GRIP))).build());
+
+    public static CreativeModeTab ATTACHMENT_EXTENDED_MAG_TAB = regiser("extended_mag", CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
+            .title(Component.translatable("tacz.type.extended_mag.name"))
+            .icon(() -> AttachmentItemBuilder.create().setId(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "extended_mag_3")).build())
+            .displayItems((parameters, output) -> output.acceptAll(AttachmentItem.fillItemCategory(AttachmentType.EXTENDED_MAG))).build());
+
+    public static CreativeModeTab ATTACHMENT_LASER_TAB = regiser("laser", CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
+            .title(Component.translatable("tacz.type.laser.name"))
+            .icon(() -> AttachmentItemBuilder.create().setId(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "laser_compact")).build())
+            .displayItems((parameters, output) -> output.acceptAll(AttachmentItem.fillItemCategory(AttachmentType.LASER))).build());
+
+    public static CreativeModeTab GUN_PISTOL_TAB = regiser("pistol", CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
+            .title(Component.translatable("tacz.type.pistol.name"))
+            .icon(() -> GunItemBuilder.create().setId(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "glock_17")).build())
+            .displayItems((parameters, output) -> output.acceptAll(AbstractGunItem.fillItemCategory(GunTabType.PISTOL))).build());
+
+    public static CreativeModeTab GUN_SNIPER_TAB = regiser("sniper", CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
+            .title(Component.translatable("tacz.type.sniper.name"))
+            .icon(() -> GunItemBuilder.create().setId(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "ai_awp")).build())
+            .displayItems((parameters, output) -> output.acceptAll(AbstractGunItem.fillItemCategory(GunTabType.SNIPER))).build());
+
+    public static CreativeModeTab GUN_DMR_TAB = regiser("dmr", CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
+            .title(Component.translatable("tacz.type.dmr.name"))
+            .icon(() -> GunItemBuilder.create().setId(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "mk14")).build())
+            .displayItems((parameters, output) -> output.acceptAll(AbstractGunItem.fillItemCategory(GunTabType.DMR))).build());
+
+    public static CreativeModeTab GUN_RIFLE_TAB = regiser("rifle", CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
+            .title(Component.translatable("tacz.type.rifle.name"))
+            .icon(() -> GunItemBuilder.create().setId(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "ak47")).build())
+            .displayItems((parameters, output) -> output.acceptAll(AbstractGunItem.fillItemCategory(GunTabType.RIFLE))).build());
+
+    public static CreativeModeTab GUN_SHOTGUN_TAB = regiser("shotgun", CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
+            .title(Component.translatable("tacz.type.shotgun.name"))
+            .icon(() -> GunItemBuilder.create().setId(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "db_short")).build())
+            .displayItems((parameters, output) -> output.acceptAll(AbstractGunItem.fillItemCategory(GunTabType.SHOTGUN))).build());
+
+    public static CreativeModeTab GUN_SMG_TAB = regiser("smg", CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
+            .title(Component.translatable("tacz.type.smg.name"))
+            .icon(() -> GunItemBuilder.create().setId(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "hk_mp5a5")).build())
+            .displayItems((parameters, output) -> output.acceptAll(AbstractGunItem.fillItemCategory(GunTabType.SMG))).build());
+
+    public static CreativeModeTab GUN_RPG_TAB = regiser("rpg", CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
+            .title(Component.translatable("tacz.type.rpg.name"))
+            .icon(() -> GunItemBuilder.create().setId(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "rpg7")).build())
+            .displayItems((parameters, output) -> output.acceptAll(AbstractGunItem.fillItemCategory(GunTabType.RPG))).build());
+
+    public static CreativeModeTab GUN_MG_TAB = regiser("mg", CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
+            .title(Component.translatable("tacz.type.mg.name"))
+            .icon(() -> GunItemBuilder.create().setId(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "m249")).build())
+            .displayItems((parameters, output) -> output.acceptAll(AbstractGunItem.fillItemCategory(GunTabType.MG))).build());
+
+    private static CreativeModeTab regiser(String name, CreativeModeTab tab) {
+        return Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Identifier.fromNamespaceAndPath(GunMod.MOD_ID, name), tab);
     }
 }

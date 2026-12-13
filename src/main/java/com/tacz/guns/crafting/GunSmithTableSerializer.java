@@ -15,28 +15,26 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * 26.1.2 codec for the legacy TACZ gun-smith recipe JSON.
- * Semantics copied from Fabric 26.1.2 {@code GunSmithTableSerializer} (RecipeCompat).
- */
+/** 26.2 codec for the legacy TACZ gun-smith recipe JSON format. */
 public final class GunSmithTableSerializer {
     /**
      * 材料编解码器：{@code item} 字段以<b>原始 JSON</b> 读入，交给
      * {@link GunSmithTableIngredient#GunSmithTableIngredient(JsonElement, int)} 延迟解析。
      *
-     * <h2>为什么不能直接 {@code Ingredient.CODEC.fieldOf("item")}（姊妹仓 2026-09-21 实机日志）</h2>
+     * <h2>为什么不能直接 {@code Ingredient.CODEC.fieldOf("item")}（2026-09-21 实机日志）</h2>
      * <p>枪包里大量材料仍是旧写法：{@code {"tag":"c:ingots/iron"}}、
      * {@code {"type":"tacz:nbt","nbt":{...},"partial":true,"items":"tacz:attachment"}}。
-     * 这些写法只有 {@link GunSmithTableIngredient#resolve} 里的
-     * {@code RecipeCompat.normalizeLegacyIngredient} 会改写成 26.3 认得的形态；同一份
-     * JSON 的 Gson 路径（GUI/JEI）一直走那里，所以界面正常。但本 codec 是<b>配方注册表</b>
-     * 加载路径（26.3 {@code RegistryDataLoader} 把 {@code minecraft:recipe} 当动态注册表
-     * 加载），此前直接把原文喂给 {@code Ingredient.CODEC}：{@code No key ... Not a string
-     * ... Not a json array}。动态注册表任一元素解析失败 ⇒ {@code Failed to load registries
-     * due to errors} ⇒ <b>整个存档进不去</b>（未实测：本仓；姊妹仓 26.3 实录）。</p>
+     * 这些写法只有 {@link GunSmithTableIngredient#getIngredient()} 里的 {@code normalizeLegacy}
+     * 会改写成 26.3 / Fabric 认得的形态；同一份 JSON 的 Gson 路径
+     * （{@code GunSmithTableIngredientSerializer}，供 GUI/JEI）一直走那里，所以界面正常。
+     * 但本 codec 是<b>配方注册表</b>加载路径（26.3 {@code RegistryDataLoader} 把
+     * {@code minecraft:recipe} 当动态注册表加载），此前直接把原文喂给 {@code Ingredient.CODEC}：
+     * {@code No key fabric:type ... Not a string ... Not a json array}。
+     * 动态注册表任一元素解析失败 ⇒ {@code Failed to load registries due to errors} ⇒
+     * <b>整个存档进不去</b>（只装默认枪包时恰好没有旧写法材料，所以此前没暴露）。</p>
      *
-     * <p>{@code ExtraCodecs.JSON} 把任意值原样转成 {@code JsonElement}，后续解析、失败
-     * 日志、判空语义全部与 Gson 路径统一；编码方向仍写出解析后的 Ingredient。</p>
+     * <p>{@code ExtraCodecs.JSON} 把任意值原样转成 {@code JsonElement}，后续解析、
+     * 失败日志、判空语义全部与 Gson 路径统一；编码方向仍写出解析后的 Ingredient。</p>
      */
     private static final Codec<GunSmithTableIngredient> INGREDIENT_CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
@@ -96,26 +94,13 @@ public final class GunSmithTableSerializer {
 
                 @Override
                 public void encode(RegistryFriendlyByteBuf buffer, GunSmithTableRecipe recipe) {
-                    // OnDatapackSyncEvent can request this recipe type for NeoForge's native
-                    // RecipeContentPayload. Results loaded from a gun pack are intentionally
-                    // lazy, so resolve them at this post-reload network boundary rather than
-                    // serializing ItemStack.EMPTY into the client recipe content.
-                    //
-                    // 【多枪包进档断连修复（同步自姊妹仓 c7160480）】本 payload 逐条调用本
-                    // encode：任何一条材料延迟解析失败（getIngredient() == null）或空标签
-                    // （items() 为空）都会让 Ingredient 编码抛异常，NeoForge 把它包成
-                    // EncoderException 直接踢出进档玩家。因此只编码已解析且非空的材料，
-                    // 并对 id/result/group 做非空兜底 —— 宁可少显示一个材料格，也不能
-                    // 让整包断连。
-                    try {
-                        recipe.init();
-                    } catch (RuntimeException e) {
-                        GunMod.LOGGER.warn("Failed to init gun smith table recipe result {} for recipe sync, encoding empty result", recipe.getId(), e);
-                    }
                     Identifier recipeId = recipe.getId() != null
                             ? recipe.getId()
                             : Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "empty");
                     buffer.writeIdentifier(recipeId);
+                    // 仅编码可解析且非空的 Ingredient，避免延迟解析失败（getIngredient() == null）
+                    // 或空标签（CustomIngredientStreamCodec 抛 "Cannot serialize empty ingredient PacketByteBuf"）
+                    // 触发 EncoderException 导致整包断连。
                     List<GunSmithTableIngredient> validInputs = new ArrayList<>(recipe.getInputs().size());
                     for (GunSmithTableIngredient ingredient : recipe.getInputs()) {
                         Ingredient resolved = ingredient.getIngredient();

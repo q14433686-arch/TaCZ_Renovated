@@ -18,54 +18,23 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
-import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** Vanilla 26.3 item model extraction (including modded FIXED renderers) for both display blocks. */
+/** Vanilla 26.2 item model extraction (including modded FIXED renderers) for both display blocks. */
 public class DisplayRackRenderer<T extends DisplayRackBlockEntity> implements BlockEntityRenderer<T, DisplayRackRenderer.State> {
     public DisplayRackRenderer(BlockEntityRendererProvider.Context context) {}
     private record Slot(int index, Direction facing, int rotation, ItemStackRenderState item, boolean preview) {}
-    private record SlotLight(Direction facing, int block) {}
     public static class State extends BlockEntityRenderState {
         private final List<Slot> slots = new ArrayList<>();
         private boolean glowing;
         private BlockState modelState;
         private int dye;
     }
-    /** Per-rack immutable result; it contains no level or mutable ray budget. */
-    public static final class Flash {
-        private final RackSurfaceLight.Snapshot surface;
-        private final List<SlotLight> slots;
-        private Flash(RackSurfaceLight.Snapshot surface, List<SlotLight> slots) {
-            this.surface = surface;
-            this.slots = List.copyOf(slots);
-        }
-        private int light(int index, Direction facing, int ambient) {
-            if (index >= slots.size() || slots.get(index).facing != facing) return ambient;
-            return WorldFlashFrame.raiseBlockLight(ambient, slots.get(index).block);
-        }
-    }
     @Override public State createRenderState() { return new State(); }
-
-    /** Called after vanilla has extracted all block entities, in their original submit order. */
-    public static Flash extractFlash(State state, WorldFlashFrame.Sampler sampler, Vec3 camera) {
-        var surface = RackSurfaceLight.extract(sampler, state.modelState, state.blockPos, state.dye, camera);
-        var lights = new ArrayList<SlotLight>(state.slots.size());
-        int light = state.glowing ? LightCoordsUtil.FULL_BRIGHT : state.lightCoords;
-        Direction previous = null;
-        for (var slot : state.slots) {
-            if (!state.glowing && slot.facing != previous) {
-                light = sampler.rackSlotLight(state.lightCoords, state.blockPos, slot.facing);
-                previous = slot.facing;
-            }
-            lights.add(new SlotLight(slot.facing, LightCoordsUtil.block(light)));
-        }
-        return new Flash(surface, lights);
-    }
 
     @Override public void extractRenderState(T rack, State state, float partialTick, Vec3 cameraPos, ModelFeatureRenderer.CrumblingOverlay overlay) {
         BlockEntityRenderState.extractBase(rack, state, overlay);
@@ -107,19 +76,20 @@ public class DisplayRackRenderer<T extends DisplayRackBlockEntity> implements Bl
     }
 
     @Override public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
-        var frame = WorldFlashFrame.current();
-        var flash = frame == null ? null : frame.rack(state);
-        if (flash != null) RackSurfaceLight.submit(flash.surface, frame, pose, collector);
-        int index = 0;
+        int light = state.glowing ? 15728880 : state.lightCoords;
+        var flash = WorldFlashFrame.current();
+        if (flash != null) RackSurfaceLight.submit(flash, state.modelState, state.blockPos, state.dye, camera.pos, pose, collector);
+        Direction previous = null;
         for (var slot : state.slots) {
-            int light = state.glowing ? LightCoordsUtil.FULL_BRIGHT : state.lightCoords;
-            if (flash != null && !state.glowing) light = flash.light(index, slot.facing, light);
-            index++;
+            if (flash != null && !state.glowing && slot.facing != previous) {
+                light = flash.rackSlotLight(state.lightCoords, state.blockPos, slot.facing);
+                previous = slot.facing;
+            }
             pose.pushPose();
             pose.translate(0.5, 0.5, 0.5);
-            pose.rotate(Axis.YP.rotationDegrees(180 - slot.facing.get2DDataValue() * 90));
+            pose.mulPose(Axis.YP.rotationDegrees(180 - slot.facing.get2DDataValue() * 90));
             pose.translate((slot.index % 4 + 0.5) / 4 - 0.5, (slot.index / 4 + 0.5) / 4 - 0.5, 0.25);
-            pose.rotate(Axis.ZP.rotationDegrees(slot.rotation * 45));
+            pose.mulPose(Axis.ZP.rotationDegrees(slot.rotation * 45));
             pose.scale(0.5f, 0.5f, 0.5f);
             slot.item.submit(pose, slot.preview ? new RackPreviewCollector(collector) : collector, light, OverlayTexture.NO_OVERLAY, 0);
             pose.popPose();

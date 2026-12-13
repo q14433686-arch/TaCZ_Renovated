@@ -1,25 +1,16 @@
 package com.tacz.guns.crafting.result;
 
-import com.google.gson.JsonElement;
+import cn.sh1rocu.tacz.util.forge.CraftingHelper;
 import com.google.gson.JsonObject;
 import com.tacz.guns.GunMod;
-import com.tacz.guns.util.CraftingHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * A resolved gun-smith recipe result.
- *
- * <p>Gun, ammo and attachment results are deliberately kept as
- * {@link RawGunTableResult} until the common indexes have finished loading. Custom results are
- * kept as JSON for the same reason: constructing an {@link ItemStack} during resource reload can
- * happen before all registries/components are ready. {@link #init()} is idempotent and is called
- * by the client screen and the server menu immediately before the result is used.</p>
- */
 public class GunSmithTableResult {
     private static final Identifier EMPTY_GROUP = Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "empty");
     public static final String GUN = "gun";
@@ -27,100 +18,81 @@ public class GunSmithTableResult {
     public static final String ATTACHMENT = "attachment";
     public static final String CUSTOM = "custom";
 
-    private ItemStack result;
-    private Identifier group;
+    private ItemStack result = ItemStack.EMPTY;
+    private Identifier group = null;
+
     @Nullable
-    private final RawGunTableResult rawResult;
+    private RawGunTableResult raw = null;
     @Nullable
-    private final JsonElement customResult;
-    @Nullable
-    private final Identifier groupOverride;
-    private boolean initialized;
+    private JsonObject rawCustomItem = null;
 
     public GunSmithTableResult(ItemStack result, @Nullable Identifier group) {
-        this.result = result == null ? ItemStack.EMPTY : result;
+        this.result = result;
         this.group = group == null ? EMPTY_GROUP : group;
-        this.rawResult = null;
-        this.customResult = null;
-        this.groupOverride = null;
-        this.initialized = true;
     }
 
-    public GunSmithTableResult(RawGunTableResult raw, @Nullable Identifier group) {
-        this.result = ItemStack.EMPTY;
+    public GunSmithTableResult(@NotNull JsonObject rawCustomItem, @Nullable Identifier group) {
+        // CUSTOM result must be parsed lazily. During resource reload, 26.2 item components may not be
+        // bound yet; constructing ItemStack immediately can throw "Components not bound yet".
+        this.rawCustomItem = rawCustomItem;
         this.group = group == null ? EMPTY_GROUP : group;
-        this.rawResult = raw;
-        this.customResult = null;
-        this.groupOverride = group == null || EMPTY_GROUP.equals(group) ? null : group;
-        this.initialized = false;
     }
 
-    public GunSmithTableResult(JsonElement json, @Nullable Identifier group) {
-        this.result = ItemStack.EMPTY;
+    public GunSmithTableResult(@NotNull RawGunTableResult raw) {
+        this.raw = raw;
+    }
+
+    public GunSmithTableResult(@NotNull RawGunTableResult raw, @Nullable Identifier group) {
+        this.raw = raw;
         this.group = group == null ? EMPTY_GROUP : group;
-        this.rawResult = null;
-        this.customResult = json == null ? null : json.deepCopy();
-        this.groupOverride = group;
-        this.initialized = false;
     }
 
     @Nullable
     private JsonObject extraComponents;
-    @Nullable
-    private JsonObject sourceJson;
+    @Nullable private JsonObject sourceJson;
 
-    /** 1.2.0：保留原始 result JSON，编码时原样回写（不丢自定义组件）。 */
-    public void setSourceJson(JsonObject spec) {
-        sourceJson = spec.deepCopy();
-    }
+    public void setSourceJson(JsonObject spec) { sourceJson = spec.deepCopy(); }
 
     public Identifier fallbackRecipeId() {
-        if (sourceJson != null && sourceJson.has("id")) {
-            return Identifier.parse(sourceJson.get("id").getAsString());
-        }
+        if (sourceJson != null && sourceJson.has("id")) return Identifier.parse(sourceJson.get("id").getAsString());
         return Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "empty");
     }
 
-    public JsonElement encodeSpec() {
-        if (sourceJson != null) {
-            return sourceJson.deepCopy();
-        }
+    public com.google.gson.JsonElement encodeSpec() {
+        if (sourceJson != null) return sourceJson.deepCopy();
         JsonObject obj = new JsonObject();
         obj.addProperty("type", CUSTOM);
         obj.add("item", CraftingHelper.encodeItemStack(result));
-        if (group != null) {
-            obj.addProperty("group", group.toString());
-        }
+        if (group != null) obj.addProperty("group", group.toString());
         return obj;
     }
 
-    public void setComponents(JsonObject components) {
-        this.extraComponents = components.deepCopy();
-    }
+    public void setComponents(JsonObject components) { this.extraComponents = components.deepCopy(); }
 
-    /**
-     * Resolves a deferred result once the common/client indexes are available.
-     * Bad third-party custom results degrade to an empty result instead of breaking the entire
-     * resource reload.
-     */
-    public synchronized void init() {
-        if (initialized) {
-            return;
-        }
-        try {
-            if (rawResult != null) {
-                GunSmithTableResult resolved = RawGunTableResult.init(rawResult);
-                this.result = resolved.result;
-                this.group = groupOverride == null ? resolved.group : groupOverride;
-            } else if (customResult != null && customResult.isJsonObject()) {
-                this.result = CraftingHelper.getItemStack(customResult.getAsJsonObject(), true);
+    public void init() {
+        if (raw != null) {
+            GunSmithTableResult result = RawGunTableResult.init(raw);
+            this.result = result.getResult();
+            if (group == null || group.equals(EMPTY_GROUP)) {
+                this.group = result.getGroup();
             }
-        } catch (RuntimeException exception) {
-            GunMod.LOGGER.warn("Failed to resolve gun smith table result", exception);
-            this.result = ItemStack.EMPTY;
-            this.group = EMPTY_GROUP;
-        } finally {
-            this.initialized = true;
+            this.raw = null;
+        }
+        if (rawCustomItem != null) {
+            // 容错边界：本方法会在「收集全部配方 → 逐条 init()」的循环里被调用
+            // （JEI GunModPlugin、REI REIClientPlugin、GunSmithTableScreen、GunSmithTableMenu）。
+            // 若此处因 JSON 格式错误抛出（例如内层键误写成 "id" 而非 "item"），
+            // 一条坏配方就会中断整个循环，导致全部工作台配方从 JEI/REI 消失。
+            // raw 路径（RawGunTableResult.init）对坏数据一向降级为 EMPTY + 空页签而非抛出，
+            // 这里对齐同样语义：归入 EMPTY_GROUP 后，各处的页签过滤会自然剔除本条配方。
+            try {
+                this.result = CraftingHelper.getItemStack(rawCustomItem, true);
+            } catch (RuntimeException e) {
+                GunMod.LOGGER.error("Failed to parse custom gun smith table result item: {}", rawCustomItem, e);
+                this.result = ItemStack.EMPTY;
+                this.group = EMPTY_GROUP;
+            }
+            this.rawCustomItem = null;
         }
         if (extraComponents != null) {
             try {

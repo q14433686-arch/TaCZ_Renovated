@@ -2,13 +2,12 @@ package com.tacz.guns.network.message;
 
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import com.tacz.guns.init.CapabilityRegistry;
+import cn.sh1rocu.tacz.api.extension.IEntityPersistentData;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.block.entity.AmmoStorageBlockEntity;
 import com.tacz.guns.util.AmmoStorageHelper;
-import net.minecraft.nbt.CompoundTag;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -53,15 +52,14 @@ public class ClientMessageAmmoStorageInteract implements CustomPacketPayload {
         return new ClientMessageAmmoStorageInteract(buf.readBlockPos());
     }
 
-    public static void handle(ClientMessageAmmoStorageInteract message, IPayloadContext context) {
-        context.enqueueWork(() -> {
-            if (!(context.player() instanceof ServerPlayer player) || !player.isAlive() || player.isSpectator()) {
+    public static void handle(ClientMessageAmmoStorageInteract message, ServerPlayNetworking.Context context) {
+        context.server().execute(() -> {
+            ServerPlayer player = context.player();
+            if (player == null || !player.isAlive() || player.isSpectator()) {
                 return;
             }
             long gameTime = player.level().getGameTime();
-            // 姊妹线用 IEntityPersistentData mixin 门面；本线用 NeoForge attachment 存同一份键值。
-            CompoundTag data = player.getData(CapabilityRegistry.PERSISTENT_DATA);
-            long lastPickup = data.getLongOr(LAST_PICKUP_TAG, -1);
+            long lastPickup = ((IEntityPersistentData) player).tacz$getPersistentData().getLongOr(LAST_PICKUP_TAG, -1);
             if (lastPickup >= 0 && lastPickup <= gameTime && gameTime - lastPickup < PICKUP_COOLDOWN_TICKS) {
                 return;
             }
@@ -92,8 +90,7 @@ public class ClientMessageAmmoStorageInteract implements CustomPacketPayload {
                     if (count > 0) break;
                 }
             }
-            data.putLong(LAST_PICKUP_TAG, gameTime);
-            player.setData(CapabilityRegistry.PERSISTENT_DATA, data);
+            ((IEntityPersistentData) player).tacz$getPersistentData().putLong(LAST_PICKUP_TAG, gameTime);
             if (count == 0) {
                 player.sendOverlayMessage(Component.translatable("message.tacz.ammo_storage.no_gun_stock"));
                 return;
@@ -106,17 +103,15 @@ public class ClientMessageAmmoStorageInteract implements CustomPacketPayload {
 
     private static int getAccumulatedCount(ServerPlayer player, Identifier ammoId, int count, long gameTime) {
         String ammoKey = ammoId.toString();
-        CompoundTag data = player.getData(CapabilityRegistry.PERSISTENT_DATA);
-        long lastAccumulate = data.getLongOr(LAST_ACCUMULATE_TAG, -1);
-        String lastAmmoKey = data.getStringOr(ACCUMULATE_AMMO_TAG, "");
+        long lastAccumulate = ((IEntityPersistentData) player).tacz$getPersistentData().getLongOr(LAST_ACCUMULATE_TAG, -1);
+        String lastAmmoKey = ((IEntityPersistentData) player).tacz$getPersistentData().getStringOr(ACCUMULATE_AMMO_TAG, "");
         int accumulated = count;
         if (lastAccumulate >= 0 && lastAccumulate <= gameTime && gameTime - lastAccumulate <= ACCUMULATE_WINDOW_TICKS && ammoKey.equals(lastAmmoKey)) {
-            accumulated = (int) Math.min(Integer.MAX_VALUE, (long) count + Math.max(0, data.getIntOr(ACCUMULATE_COUNT_TAG, 0)));
+            accumulated = (int) Math.min(Integer.MAX_VALUE, (long) count + Math.max(0, ((IEntityPersistentData) player).tacz$getPersistentData().getIntOr(ACCUMULATE_COUNT_TAG, 0)));
         }
-        data.putLong(LAST_ACCUMULATE_TAG, gameTime);
-        data.putString(ACCUMULATE_AMMO_TAG, ammoKey);
-        data.putInt(ACCUMULATE_COUNT_TAG, accumulated);
-        player.setData(CapabilityRegistry.PERSISTENT_DATA, data);
+        ((IEntityPersistentData) player).tacz$getPersistentData().putLong(LAST_ACCUMULATE_TAG, gameTime);
+        ((IEntityPersistentData) player).tacz$getPersistentData().putString(ACCUMULATE_AMMO_TAG, ammoKey);
+        ((IEntityPersistentData) player).tacz$getPersistentData().putInt(ACCUMULATE_COUNT_TAG, accumulated);
         return accumulated;
     }
 }

@@ -1,7 +1,8 @@
 package com.tacz.guns.inventory;
 
-import net.minecraft.world.inventory.MenuType;
-import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.BlockPos;
 import com.tacz.guns.block.entity.AmmoStorageBlockEntity;
 import com.tacz.guns.network.NetworkHandler;
 import com.tacz.guns.network.message.ServerMessageAmmoStorageContents;
@@ -19,14 +20,8 @@ import java.util.Comparator;
 import java.util.List;
 
 public class AmmoStorageMenu extends AbstractContainerMenu {
-    // 姊妹线用 Fabric ExtendedMenuType 传 BlockPos（客户端只用它做 menu 匹配，不解引用方块实体）；
-    // 本线用 NeoForge IMenuTypeExtension 读同一份开局数据并丢弃 —— 内容只走
-    // ServerMessageAmmoStorageContents。
-    public static final MenuType<AmmoStorageMenu> TYPE =
-            IMenuTypeExtension.create((id, inventory, buf) -> {
-                buf.readBlockPos();
-                return new AmmoStorageMenu(id, inventory);
-            });
+    public static final ExtendedMenuType<AmmoStorageMenu, BlockPos> TYPE =
+            new ExtendedMenuType<>((id, inventory, pos) -> new AmmoStorageMenu(id, inventory), BlockPos.STREAM_CODEC);
     public static final int STORAGE_ROWS = 3;
     public static final int STORAGE_COLUMNS = 9;
     public static final int STORAGE_SLOT_COUNT = STORAGE_ROWS * STORAGE_COLUMNS;
@@ -122,8 +117,7 @@ public class AmmoStorageMenu extends AbstractContainerMenu {
         capacityStacks = capacity;
         usedStacks = used;
         sentRevision = storage.getInventoryRevision();
-        if (playerInventory.player instanceof ServerPlayer serverPlayer
-                && serverPlayer.connection.hasChannel(ServerMessageAmmoStorageContents.TYPE)) {
+        if (playerInventory.player instanceof ServerPlayer serverPlayer && ServerPlayNetworking.canSend(serverPlayer, ServerMessageAmmoStorageContents.TYPE)) {
             NetworkHandler.sendToClientPlayer(new ServerMessageAmmoStorageContents(containerId, capacityStacks, usedStacks, entries), serverPlayer);
         }
     }

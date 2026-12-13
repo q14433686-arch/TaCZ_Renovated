@@ -4,12 +4,11 @@ import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.client.animation.AnimationParticleEvent;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.network.message.AnimationParticleMessages.*;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import java.util.*;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
-import com.tacz.guns.client.network.ClientNetworkCompat;
 
 /** Per-entity queues, resolved exclusively against locally trusted gun animation definitions. */
 public final class RemoteAnimationParticles {
@@ -23,7 +22,7 @@ public final class RemoteAnimationParticles {
         if(mc.level!=null){long now=mc.level.getGameTime();PENDING.values().forEach(q->q.removeIf(e->now<e.tick||now-e.tick>20));PENDING.values().removeIf(List::isEmpty);}
     }
     public static void send(Identifier gun,AnimationParticleEvent event){
-        if(ClientNetworkCompat.canSend(Request.TYPE))ClientPacketDistributor.sendToServer(new Request(gun,event.token()));
+        if(ClientPlayNetworking.canSend(Request.TYPE))ClientPlayNetworking.send(new Request(gun,event.token()));
     }
     public static void accept(Delivery message){
         synchronize();var mc=Minecraft.getInstance();

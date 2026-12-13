@@ -1,6 +1,6 @@
 package com.tacz.guns.config.client;
 
-import net.neoforged.neoforge.common.ModConfigSpec;
+import net.minecraftforge.common.ForgeConfigSpec;
 
 /** Player-local presentation only. The existing render.CrosshairType remains the preset selector. */
 public final class ViewTuningConfig {
@@ -12,7 +12,7 @@ public final class ViewTuningConfig {
         X(-1, 1), Y(-1, 1), Z(-5, 1);
 
         public final int min, max;
-        public ModConfigSpec.DoubleValue option;
+        public ForgeConfigSpec.DoubleValue option;
 
         Axis(int min, int max) { this.min = min; this.max = max; }
     }
@@ -24,7 +24,7 @@ public final class ViewTuningConfig {
         private final String key;
         private final int initial;
         public final int min, max;
-        public ModConfigSpec.IntValue option;
+        public ForgeConfigSpec.IntValue option;
 
         Measure(String key, int initial, int min, int max) {
             this.key = key;
@@ -43,7 +43,7 @@ public final class ViewTuningConfig {
         private final String key;
         private final double initial;
         public final double min, max;
-        public ModConfigSpec.DoubleValue option;
+        public ForgeConfigSpec.DoubleValue option;
 
         Dimension(String key, double initial, double min, double max) {
             this.key = key;
@@ -53,13 +53,13 @@ public final class ViewTuningConfig {
         }
     }
 
-    public static ModConfigSpec.EnumValue<Mode> MODE;
-    public static ModConfigSpec.EnumValue<Shape> SHAPE;
-    public static ModConfigSpec.EnumValue<TextureCenter> TEXTURE_CENTER;
-    public static ModConfigSpec.IntValue RGB;
-    public static ModConfigSpec.BooleanValue DOT, OUTLINE, DYNAMIC;
+    public static ForgeConfigSpec.EnumValue<Mode> MODE;
+    public static ForgeConfigSpec.EnumValue<Shape> SHAPE;
+    public static ForgeConfigSpec.EnumValue<TextureCenter> TEXTURE_CENTER;
+    public static ForgeConfigSpec.IntValue RGB;
+    public static ForgeConfigSpec.BooleanValue DOT, OUTLINE, DYNAMIC;
 
-    public static void init(ModConfigSpec.Builder builder) {
+    public static void init(ForgeConfigSpec.Builder builder) {
         builder.comment("Seed for new account profiles. First-person hip position in view units: +X right, +Y up, +Z closer. Zero keeps the pack pose.").push("viewmodel");
         for (Axis axis : Axis.values()) {
             axis.option = builder.defineInRange("Offset" + axis.name(), 0d, axis.min, axis.max);

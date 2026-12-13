@@ -1,7 +1,6 @@
 package com.tacz.guns.event;
 
-import com.tacz.guns.GunMod;
-import com.tacz.guns.api.LogicalSide;
+import cn.sh1rocu.tacz.api.LogicalSide;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.event.common.GunFirePostEvent;
 import com.tacz.guns.api.item.IGun;
@@ -9,7 +8,7 @@ import com.tacz.guns.config.common.GunConfig;
 import com.tacz.guns.resource.modifier.custom.SilenceModifier;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
 import com.tacz.guns.util.AttachmentDataUtils;
-import net.neoforged.neoforge.common.util.FakePlayer;
+import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
@@ -18,16 +17,8 @@ import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 
-/**
- * 枪声激怒生物。1.2.0 在姊妹线由 TaCZFabric 挂到 Fabric 的 GunFirePostEvent.EVENT 上；
- * 本线 GunFirePostEvent 走 NeoForge 游戏总线，故直接作为静态订阅者。
- */
-@EventBusSubscriber(modid = GunMod.MOD_ID)
 public class GunSoundAngerEvent {
-    @SubscribeEvent
     public static void onGunFire(GunFirePostEvent event) {
         if (event.getLogicalSide() != LogicalSide.SERVER || !(event.getShooter() instanceof ServerPlayer player)) {
             return;

@@ -4,7 +4,6 @@ import com.tacz.guns.GunMod;
 import com.tacz.guns.crafting.GunSmithTableRecipe;
 import com.tacz.guns.resource.network.CommonNetworkCache;
 import com.tacz.guns.resource.pojo.data.block.TabConfig;
-import com.tacz.guns.resource.pojo.data.recipe.TableRecipe;
 import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
@@ -23,9 +22,9 @@ public final class ClientWorkbenchRecipes {
         var cache = CommonNetworkCache.INSTANCE;
         var recipes = new ArrayList<GunSmithTableRecipe>();
         for (var entry : cache.getAllTableRecipes()) {
-            if (TableRecipe.validationError(entry.getValue()) != null) continue;
+            if (entry.getValue() == null || entry.getValue().getResult() == null) continue;
+            var recipe = new GunSmithTableRecipe(entry.getKey(), entry.getValue());
             try {
-                var recipe = new GunSmithTableRecipe(entry.getKey(), entry.getValue());
                 recipe.init();
                 if (!recipe.getOutput().isEmpty()) recipes.add(recipe);
             } catch (RuntimeException ex) {

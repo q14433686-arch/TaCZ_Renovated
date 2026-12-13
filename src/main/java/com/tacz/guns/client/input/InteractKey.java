@@ -1,40 +1,54 @@
 package com.tacz.guns.client.input;
 
-import net.neoforged.neoforge.client.event.InputEvent;
-import com.mojang.blaze3d.platform.InputConstants;
 import com.tacz.guns.block.AmmoStorageBlock;
 import com.tacz.guns.block.GunDisplayCaseBlock;
 import com.tacz.guns.client.gui.overlay.DisplayCaseLockHint;
 import com.tacz.guns.network.message.ClientMessageAmmoStorageInteract;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.config.util.InteractKeyConfigRead;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 
 import static com.tacz.guns.util.InputExtraCheck.isInGame;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
-import com.tacz.guns.client.network.ClientNetworkCompat;
 
+@Environment(EnvType.CLIENT)
 public class InteractKey {
     public static final KeyMapping INTERACT_KEY = new KeyMapping("key.tacz.interact.desc",
-            InputConstants.Type.KEYBOARD,
-            InputConstants.KEY_K, // O opens vanilla 26.3's friends screen before block use can run.
+            InputConstants.Type.KEYSYM,
+            InputConstants.KEY_O,
             TaCZKeyCategory.TACZ);
 
     public static boolean onInteractControllerPress(boolean isPress) {
         return isPress && isInGame() && doInteractLogic(true);
     }
 
+    /** On 26.2 Friends and Interact both default to O. Yield the global shortcut only
+     * where the bound gun action can actually use the current target. Do not dispatch it here. */
+    public static boolean hasWorldTarget(InputConstants.Key key) {
+        if (INTERACT_KEY.isUnbound() || !INTERACT_KEY.matches(key) || !isInGame()) return false;
+        var mc = Minecraft.getInstance();
+        var player = mc.player;
+        if (player == null || player.isSpectator() || !IGun.mainHandHoldGun(player)) return false;
+        if (mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
+            var block = player.level().getBlockState(hit.getBlockPos());
+            return block.getBlock() instanceof AmmoStorageBlock || InteractKeyConfigRead.canInteractBlock(block);
+        }
+        return mc.hitResult instanceof EntityHitResult hit && InteractKeyConfigRead.canInteractEntity(hit.getEntity());
+    }
+
     public static boolean sharesUseBinding(KeyMapping use) {
-        // NeoForge：KeyMapping 实现 IKeyMappingExtension，getKey() 即当前绑定键
-        // （姊妹线用的是 Fabric 的 KeyMappingHelper.getBoundKeyOf）。
-        return !use.isUnbound() && INTERACT_KEY.getKey().equals(use.getKey());
+        return !use.isUnbound() && KeyMappingHelper.getBoundKeyOf(INTERACT_KEY).equals(KeyMappingHelper.getBoundKeyOf(use));
     }
 
     // Only for the synchronous, allowlisted startUseItem call below. A pad (or a mouse rebind)
@@ -70,8 +84,8 @@ public class InteractKey {
             DisplayCaseLockHint.show(mc, true);
         }
         if (block.getBlock() instanceof AmmoStorageBlock) {
-            if (ClientNetworkCompat.canSend(ClientMessageAmmoStorageInteract.TYPE))
-                ClientPacketDistributor.sendToServer(new ClientMessageAmmoStorageInteract(blockPos));
+            if (ClientPlayNetworking.canSend(ClientMessageAmmoStorageInteract.TYPE))
+                ClientPlayNetworking.send(new ClientMessageAmmoStorageInteract(blockPos));
             return;
         }
         if (!vanillaUse && InteractKeyConfigRead.canInteractBlock(block)) {

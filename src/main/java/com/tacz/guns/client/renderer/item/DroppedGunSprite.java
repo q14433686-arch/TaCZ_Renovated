@@ -1,5 +1,6 @@
 package com.tacz.guns.client.renderer.item;
 
+import cn.sh1rocu.tacz.compat.fabric.BuiltinItemRendererRegistry;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.tacz.guns.api.TimelessAPI;
@@ -51,7 +52,7 @@ enum DroppedGunSprite implements SpecialModelRenderer<Identifier> {
         var scale = matrix.getScale(new Vector3f());
         var card = new PoseStack();
         card.translate(center.x, center.y, center.z);
-        card.rotate(Minecraft.getInstance().gameRenderer.mainCamera().rotation());
+        card.mulPose(Minecraft.getInstance().gameRenderer.mainCamera().rotation());
         float w = .375f * scale.x, h = .375f * scale.y;
         collector.submitCustomGeometry(card, RenderTypes.entityCutout(texture), (pose, vertices) -> {
             vertex(pose, vertices, -w, -h, 0, 1, light, overlay);

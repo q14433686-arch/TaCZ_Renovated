@@ -44,7 +44,7 @@ import java.util.Map;
  * 在 {@code "ww.gun.p38.desc"} 一行后少了逗号。
  *
  * <h2>做法</h2>
- * 在 {@link com.tacz.guns.resource.DelegatingPackResources} 层拦截 lang 文件的
+ * 在 {@link cn.sh1rocu.tacz.util.forge.DelegatingPackResources} 层拦截 lang 文件的
  * {@link IoSupplier}：先按 vanilla 同样的宽松规则（允许注释）解析；
  * <ul>
  *   <li>解析成功且根是对象、所有值都是基元 —— 原字节原样放行（零改动）；</li>
@@ -57,12 +57,6 @@ import java.util.Map;
  * 便于转告枪包作者。这里<b>不修改</b>枪包文件本身。
  *
  * <p>只保证"送到 vanilla 手里的一定是合法 JSON 对象"，不承诺救回文件里的每一条文本。
- *
- * <p>【本仓移植说明】同步自 Fabric 姊妹仓 26.3 线 {@code f52dab8e}（PR #105，
- * 2026-09-29）。本仓的 DelegatingPackResources 在 {@code com.tacz.guns.resource}，
- * 挂钩点相同；工具类本体（Gson 词法扫描与修补逻辑）与姊妹仓逐字节一致。
- * 姊妹仓侧验证状态：CI 编译绿 + 单文件 ECJ/Gson 桩测（Enlisted en_us.json 6 条
- * 全部救回），实机未验；本仓同样仅编译级（未实测）。
  */
 public final class GunPackLangCompat {
     private static final Marker MARKER = MarkerFactory.getMarker("GunPackLang");
@@ -73,7 +67,7 @@ public final class GunPackLangCompat {
 
     /**
      * 资源路径是否是语言文件（{@code lang/<code>.json}）。
-     * 不区分 PackType：{@code PathPackResources#getResource}
+     * 不区分 PackType：{@link cn.sh1rocu.tacz.util.forge.PathPackResources#getResource}
      * 会把 SERVER_DATA 下的 {@code lang/} 请求也映射到 assets，统一处理最省事。
      */
     public static boolean isLangFile(Identifier location) {

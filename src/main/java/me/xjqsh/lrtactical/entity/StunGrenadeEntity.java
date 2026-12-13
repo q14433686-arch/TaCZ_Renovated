@@ -79,7 +79,7 @@ public class StunGrenadeEntity extends ThrowableItemEntity {
 
     @Override
     protected Item getDefaultItem() {
-        return me.xjqsh.lrtactical.init.ModItems.THROWABLE.get();
+        return me.xjqsh.lrtactical.init.ModItems.THROWABLE;
     }
 
     public StunThrowableData.StunData getData() {
