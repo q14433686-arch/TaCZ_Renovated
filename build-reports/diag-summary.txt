@@ -1,13 +1,9 @@
-      8 com/tacz/guns/block/GunPegboardBlock.java
+      6 com/tacz/guns/item/AmmoStorageBlockItem.java
       6 com/tacz/guns/block/TargetBlock.java
-      4 com/tacz/guns/inventory/AmmoStorageMenu.java
       4 com/tacz/guns/block/entity/TargetBlockEntity.java
-      4 com/tacz/guns/block/entity/GunPegboardBlockEntity.java
-      4 com/tacz/guns/block/entity/DisplayRackBlockEntity.java
       2 com/tacz/guns/client/renderer/block/TargetRenderer.java
       2 com/tacz/guns/block/entity/StatueBlockEntity.java
       2 com/tacz/guns/block/entity/GunSmithTableBlockEntity.java
-      2 com/tacz/guns/block/entity/GunDisplayCaseBlockEntity.java
-      2 com/tacz/guns/block/entity/AmmoStorageBlockEntity.java
+      2 com/tacz/guns/block/entity/GunPegboardBlockEntity.java
       2 com/tacz/guns/block/StatueBlock.java
-== errors: 42 ==
+== errors: 26 ==
