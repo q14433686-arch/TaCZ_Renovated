@@ -1,4 +1,4 @@
-commit: 73de4f539214d57382dbc9d5cfe2f8c000e9d7ac
+commit: 66ce8260026b0c1a05138d4567d5c5382ebca8a1
 Downloading https://services.gradle.org/distributions/gradle-9.2.1-bin.zip
 ............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%.............100%
 
@@ -22,41 +22,337 @@ Creating Minecraft artifacts without recompilation.
 Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.18s
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.27s
 [1m*** Started working on [4mdownloadJson[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
   ↓ https://piston-meta.mojang.com/v1/packages/b8e468c898065999058a254550f4bfd8266ffa89/26.2.json
- [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.09s
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.11s
 [1m*** Started working on [4mdownloadClient[0m[0m
 [1m*** Started working on [4mdownloadServer[0m[0m
-  ↓ https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar
   ↓ https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.50s
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.60s
+  ↓ https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.83s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.94s
 [1m*** Started working on [4mpreProcessJar[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.16:fatjar
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 1.92s
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 3.03s
 [1m*** Started working on [4mbinaryPatch[0m[0m
   [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 2.63s
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.63s
 [1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
- [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 1.94s
+ [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.87s
 [1m*** Started working on [4mapplyDevTransforms[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.12s
-Total runtime: 9.98s
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 3.19s
+Total runtime: 14.71s
 
 
 > Task :compileJava
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/event/common/GunFirePostEvent.java:39: error: interface Callback is already defined in class GunFirePostEvent
+    public interface Callback {
+           ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/manager/AttachmentScriptManager.java:10: error: cannot find symbol
+import org.luaj.vm2.lib.jse.JseStringLib;
+                           ^
+  symbol:   class JseStringLib
+  location: package org.luaj.vm2.lib.jse
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/ViewTuningConfig.java:56: error: package ForgeConfigSpec does not exist
+    public static ForgeConfigSpec.EnumValue<Mode> MODE;
+                                 ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/ViewTuningConfig.java:57: error: package ForgeConfigSpec does not exist
+    public static ForgeConfigSpec.EnumValue<Shape> SHAPE;
+                                 ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/ViewTuningConfig.java:58: error: package ForgeConfigSpec does not exist
+    public static ForgeConfigSpec.EnumValue<TextureCenter> TEXTURE_CENTER;
+                                 ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/ViewTuningConfig.java:59: error: package ForgeConfigSpec does not exist
+    public static ForgeConfigSpec.IntValue RGB;
+                                 ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/ViewTuningConfig.java:60: error: package ForgeConfigSpec does not exist
+    public static ForgeConfigSpec.BooleanValue DOT, OUTLINE, DYNAMIC;
+                                 ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/ViewTuningConfig.java:62: error: package ForgeConfigSpec does not exist
+    public static void init(ForgeConfigSpec.Builder builder) {
+                                           ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/ViewTuningConfig.java:15: error: package ForgeConfigSpec does not exist
+        public ForgeConfigSpec.DoubleValue option;
+                              ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/ViewTuningConfig.java:27: error: package ForgeConfigSpec does not exist
+        public ForgeConfigSpec.IntValue option;
+                              ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/ViewTuningConfig.java:46: error: package ForgeConfigSpec does not exist
+        public ForgeConfigSpec.DoubleValue option;
+                              ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/IlluminatedLights.java:44: error: cannot find symbol
+            return RenderConfig.ILLUMINATED_REAL_SKY.get();
+                               ^
+  symbol:   variable ILLUMINATED_REAL_SKY
+  location: class RenderConfig
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/serialize/ModifierTypeAdapterFactory.java:33: error: cannot find symbol
+                    modifier.compileFunction();
+                            ^
+  symbol:   method compileFunction()
+  location: variable modifier of type Modifier
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/manager/GunDataManager.java:44: error: cannot find symbol
+                AttachmentDataManager.initModifiers(attachmentData, entry.getValue(), CommonAssetsManager.GSON);
+                                     ^
+  symbol:   method initModifiers(AttachmentData,JsonElement,Gson)
+  location: class AttachmentDataManager
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/manager/AttachmentScriptManager.java:49: error: cannot find symbol
+        globals.load(new JseStringLib());
+                         ^
+  symbol:   class JseStringLib
+  location: class AttachmentScriptManager
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/modifier/custom/RecoilPushModifier.java:17: error: cannot find symbol
+    public static final String ID = GunProperties.RECOIL_PUSH.name();
+                                                 ^
+  symbol:   variable RECOIL_PUSH
+  location: class GunProperties
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/modifier/custom/RecoilPushModifier.java:32: error: cannot find symbol
+        return new CacheValue<>(gunData.getRecoilPushData());
+                                       ^
+  symbol:   method getRecoilPushData()
+  location: variable gunData of type GunData
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/command/sub/PegboardStressCommand.java:89: error: cannot find symbol
+        BlockState state = ModBlocks.GUN_PEGBOARD.defaultBlockState().setValue(GunPegboardBlock.FACING, facing);
+                                                 ^
+  symbol:   method defaultBlockState()
+  location: variable GUN_PEGBOARD of type DeferredBlock<Block>
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/command/sub/UniversalConvertCommand.java:83: error: cannot find symbol
+        FabricLoader.getInstance().getAllMods().forEach(mod -> versions.put(mod.getMetadata().getId(), mod.getMetadata().getVersion().getFriendlyString()));
+        ^
+  symbol:   variable FabricLoader
+  location: class UniversalConvertCommand
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/AmmoStorageUpgradeRecipe.java:31: error: incompatible types: bad type in conditional expression
+        this.to = diamond ? ModItems.AMMO_STORAGE_DIAMOND : ModItems.AMMO_STORAGE_GOLD;
+                                    ^
+    DeferredItem<AmmoStorageBlockItem> cannot be converted to Item
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/AmmoStorageUpgradeRecipe.java:31: error: incompatible types: bad type in conditional expression
+        this.to = diamond ? ModItems.AMMO_STORAGE_DIAMOND : ModItems.AMMO_STORAGE_GOLD;
+                                                                    ^
+    DeferredItem<AmmoStorageBlockItem> cannot be converted to Item
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/AmmoStorageUpgradeRecipe.java:64: error: incompatible types: DeferredHolder<RecipeSerializer<?>,RecipeSerializer<AmmoStorageUpgradeRecipe>> cannot be converted to RecipeSerializer<AmmoStorageUpgradeRecipe>
+    public RecipeSerializer<AmmoStorageUpgradeRecipe> getSerializer() { return ModRecipe.AMMO_STORAGE_UPGRADE; }
+                                                                                        ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/event/GunSoundAngerEvent.java:27: error: cannot find symbol
+        if (!GunConfig.ENABLE_GUN_SOUND_ANGER.get() || net.neoforged.neoforge.common.util.FakePlayer.class.isInstance(player) || player.isCreative() || player.isSpectator()) {
+                      ^
+  symbol:   variable ENABLE_GUN_SOUND_ANGER
+  location: class GunConfig
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/event/GunSoundAngerEvent.java:44: error: cannot find symbol
+            int neutralRadius = getCappedRadius(GunConfig.DEFAULT_GUN_SOUND_NEUTRAL_MOB_ANGER_DISTANCE.get(), fireMultiplier);
+                                                         ^
+  symbol:   variable DEFAULT_GUN_SOUND_NEUTRAL_MOB_ANGER_DISTANCE
+  location: class GunConfig
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/event/GunSoundAngerEvent.java:45: error: cannot find symbol
+            int hostileRadius = getCappedRadius(GunConfig.DEFAULT_GUN_SOUND_HOSTILE_MOB_ANGER_DISTANCE.get(), fireMultiplier);
+                                                         ^
+  symbol:   variable DEFAULT_GUN_SOUND_HOSTILE_MOB_ANGER_DISTANCE
+  location: class GunConfig
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/event/GunSoundAngerEvent.java:66: error: cannot find symbol
+        return Math.min(Math.round(baseRadius * multiplier), GunConfig.MAX_GUN_SOUND_MOB_ANGER_DISTANCE);
+                                                                      ^
+  symbol:   variable MAX_GUN_SOUND_MOB_ANGER_DISTANCE
+  location: class GunConfig
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/compile_java-1797203797184.json
+
+> Task :compileJava FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/compile_java-1797204084676.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> java.lang.NullPointerException: Cannot invoke "javax.lang.model.element.TypeElement.getNestingKind()" because "typeElement" is null
+
+* Try:
+> Run with --info or --debug option to get more log output.
+> Run with --scan to generate a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+* Exception is:
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileJava'.
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:135)
+	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:133)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:121)
+	at org.gradle.api.internal.tasks.execution.ProblemsTaskPathTrackingTaskExecuter.execute(ProblemsTaskPathTrackingTaskExecuter.java:41)
+	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+	at org.gradle.execution.plan.DefaultNodeExecutor.executeLocalTaskNode(DefaultNodeExecutor.java:55)
+	at org.gradle.execution.plan.DefaultNodeExecutor.execute(DefaultNodeExecutor.java:34)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:355)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:343)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:339)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:84)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:339)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:328)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
+Caused by: java.lang.RuntimeException: java.lang.NullPointerException: Cannot invoke "javax.lang.model.element.TypeElement.getNestingKind()" because "typeElement" is null
+	at org.gradle.internal.compiler.java.IncrementalCompileTask.call(IncrementalCompileTask.java:92)
+	at org.gradle.api.internal.tasks.compile.AnnotationProcessingCompileTask.call(AnnotationProcessingCompileTask.java:94)
+	at org.gradle.api.internal.tasks.compile.ResourceCleaningCompilationTask.call(ResourceCleaningCompilationTask.java:57)
+	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:83)
+	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:50)
+	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
+	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:52)
+	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:38)
+	at org.gradle.api.internal.tasks.compile.AnnotationProcessorDiscoveringCompiler.execute(AnnotationProcessorDiscoveringCompiler.java:52)
+	at org.gradle.api.internal.tasks.compile.AnnotationProcessorDiscoveringCompiler.execute(AnnotationProcessorDiscoveringCompiler.java:38)
+	at org.gradle.api.internal.tasks.compile.ModuleApplicationNameWritingCompiler.execute(ModuleApplicationNameWritingCompiler.java:46)
+	at org.gradle.api.internal.tasks.compile.ModuleApplicationNameWritingCompiler.execute(ModuleApplicationNameWritingCompiler.java:36)
+	at org.gradle.jvm.toolchain.internal.DefaultToolchainJavaCompiler.execute(DefaultToolchainJavaCompiler.java:57)
+	at org.gradle.api.tasks.compile.JavaCompile.lambda$createToolchainCompiler$3(JavaCompile.java:206)
+	at org.gradle.api.internal.tasks.compile.CleaningJavaCompiler.execute(CleaningJavaCompiler.java:53)
+	at org.gradle.api.internal.tasks.compile.incremental.IncrementalCompilerFactory.lambda$createRebuildAllCompiler$0(IncrementalCompilerFactory.java:55)
+	at org.gradle.api.internal.tasks.compile.incremental.SelectiveCompiler.execute(SelectiveCompiler.java:70)
+	at org.gradle.api.internal.tasks.compile.incremental.SelectiveCompiler.execute(SelectiveCompiler.java:44)
+	at org.gradle.api.internal.tasks.compile.incremental.IncrementalResultStoringCompiler.execute(IncrementalResultStoringCompiler.java:66)
+	at org.gradle.api.internal.tasks.compile.incremental.IncrementalResultStoringCompiler.execute(IncrementalResultStoringCompiler.java:52)
+	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler$1.call(CompileJavaBuildOperationReportingCompiler.java:64)
+	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler$1.call(CompileJavaBuildOperationReportingCompiler.java:48)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler.execute(CompileJavaBuildOperationReportingCompiler.java:48)
+	at org.gradle.api.tasks.compile.JavaCompile.performCompilation(JavaCompile.java:224)
+	at org.gradle.api.tasks.compile.JavaCompile.performIncrementalCompilation(JavaCompile.java:165)
+	at org.gradle.api.tasks.compile.JavaCompile.compile(JavaCompile.java:150)
+	at org.gradle.internal.reflect.JavaMethod.invoke(JavaMethod.java:125)
+	at org.gradle.api.internal.project.taskfactory.IncrementalTaskAction.doExecute(IncrementalTaskAction.java:45)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:51)
+	at org.gradle.api.internal.project.taskfactory.IncrementalTaskAction.execute(IncrementalTaskAction.java:26)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:29)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:252)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:29)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:26)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:47)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeAction(TaskExecution.java:237)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeActions(TaskExecution.java:220)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeWithPreviousOutputFiles(TaskExecution.java:203)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.execute(TaskExecution.java:170)
+	at org.gradle.internal.execution.steps.ExecuteStep.executeInternal(ExecuteStep.java:105)
+	at org.gradle.internal.execution.steps.ExecuteStep.access$000(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:59)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:56)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:56)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.CancelExecutionStep.execute(CancelExecutionStep.java:42)
+	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
+	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:50)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:28)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:68)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:38)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:61)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:26)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:69)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:46)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:39)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:28)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:189)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeAndStoreInCache(BuildCacheStep.java:145)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$executeWithCache$4(BuildCacheStep.java:101)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$executeWithCache$5(BuildCacheStep.java:101)
+	at org.gradle.internal.Try$Success.map(Try.java:170)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithCache(BuildCacheStep.java:85)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$0(BuildCacheStep.java:74)
+	at org.gradle.internal.Either$Left.fold(Either.java:116)
+	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:62)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:73)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:48)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:46)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:35)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:75)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:35)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:49)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:27)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:71)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:39)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:64)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:35)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:62)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:40)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:76)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:45)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.executeWithNonEmptySources(AbstractSkipEmptyWorkStep.java:136)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:66)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:38)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:36)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:23)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:75)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:41)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$execute$0(AssignMutableWorkspaceStep.java:35)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:297)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:31)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:22)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:44)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:31)
+	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:64)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:132)
+	... 30 more
+Caused by: java.lang.NullPointerException: Cannot invoke "javax.lang.model.element.TypeElement.getNestingKind()" because "typeElement" is null
+	at org.gradle.internal.compiler.java.listeners.constants.ConstantsTreeVisitor.getBinaryClassName(ConstantsTreeVisitor.java:122)
+	at org.gradle.internal.compiler.java.listeners.constants.ConstantsTreeVisitor.visitClass(ConstantsTreeVisitor.java:80)
+	at org.gradle.internal.compiler.java.listeners.constants.ConstantsTreeVisitor.visitClass(ConstantsTreeVisitor.java:39)
+	at org.gradle.internal.compiler.java.listeners.constants.ConstantsTreeVisitor.visitClass(ConstantsTreeVisitor.java:81)
+	at org.gradle.internal.compiler.java.listeners.constants.ConstantsTreeVisitor.visitClass(ConstantsTreeVisitor.java:39)
+	at org.gradle.internal.compiler.java.listeners.constants.ConstantsTreeVisitor.visitCompilationUnit(ConstantsTreeVisitor.java:66)
+	at org.gradle.internal.compiler.java.listeners.constants.ConstantsTreeVisitor.visitCompilationUnit(ConstantsTreeVisitor.java:39)
+	at org.gradle.internal.compiler.java.listeners.constants.ConstantsCollector.finished(ConstantsCollector.java:57)
+	... 158 more
+
 
 Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
 
@@ -64,8 +360,8 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 1m 2s
+BUILD FAILED in 58s
 2 actionable tasks: 2 executed
 Configuration cache entry stored.
 
-== job status: success ==
+== job status: failure ==
