@@ -24,6 +24,7 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.Nonnull;
+import com.tacz.guns.util.ContentPackOrder;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -101,14 +102,15 @@ public class AmmoItem extends Item implements AmmoItemDataAccessor {
     public Component getName(@Nonnull ItemStack stack) {
         Identifier ammoId = this.getAmmoId(stack);
         var ammoIndex = TimelessAPI.getCommonAmmoIndex(ammoId);
-        if (ammoIndex.isPresent() && ammoIndex.get().getPojo().getName() != null) {
-            return Component.translatable(ammoIndex.get().getPojo().getName());
+        if (ammoIndex.isPresent() && ammoIndex.get().getPojo() != null) {
+            String name = ammoIndex.get().getPojo().getName();
+            return Component.translatable(name == null || name.isBlank() ? "custom.tacz.error.no_name" : name);
         }
         return super.getName(stack);
     }
 
     private static Comparator<Map.Entry<Identifier, CommonAmmoIndex>> idNameSort() {
-        return Comparator.comparingInt(m -> m.getValue().getSort());
+        return ContentPackOrder.byPackThenSort(CommonAmmoIndex::getSort);
     }
 
     public static NonNullList<ItemStack> fillItemCategory() {

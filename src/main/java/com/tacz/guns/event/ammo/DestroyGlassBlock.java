@@ -8,27 +8,30 @@ import com.tacz.guns.entity.EntityKineticBullet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
- * 子弹直接命中时按 1.2 的可配置 ID/标签 + 硬度规则破坏方块。
- *
- * <p>发布点：{@code EntityKineticBullet#onHitBlock} → 游戏总线
- * {@code NeoForge.EVENT_BUS.post(new AmmoHitBlockEvent(...))}。</p>
+ * 子弹命中时破坏玻璃类方块（发布点：{@code EntityKineticBullet#onHitBlock}，
+ * 游戏总线 {@code NeoForge.EVENT_BUS.post}）。
  */
 @EventBusSubscriber(modid = GunMod.MOD_ID)
 public class DestroyGlassBlock {
     @SubscribeEvent
     public static void onAmmoHitBlock(AmmoHitBlockEvent event) {
-        if (!AmmoConfig.DESTROY_GLASS.get()) return;
+        if (!AmmoConfig.DESTROY_GLASS.get()) {
+            return;
+        }
         Level level = event.getLevel();
         BlockState state = event.getState();
         BlockPos pos = event.getHitResult().getBlockPos();
         float hardness = state.getDestroySpeed(level, pos);
-        if (hardness >= 0 && hardness <= AmmoConfig.DESTROY_BLOCK_HARDNESS_THRESHOLD.get()
-                && AmmoBlockConfigRead.canDestroy(state)) {
-            EntityKineticBullet ammo = event.getAmmo();
+        if (hardness < 0 || hardness > AmmoConfig.DESTROY_BLOCK_HARDNESS_THRESHOLD.get()) {
+            return;
+        }
+        EntityKineticBullet ammo = event.getAmmo();
+        if (AmmoBlockConfigRead.canDestroy(state)) {
             level.destroyBlock(pos, false, ammo.getOwner());
         }
     }

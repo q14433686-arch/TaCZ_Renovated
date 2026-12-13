@@ -1,18 +1,20 @@
 package com.tacz.guns.client.renderer.item;
 
-/** Projection conversion for a first-person locator entering the world pass. */
+import org.joml.Vector3f;
+
+/** Projection conversion after removing the hand pose's base transform. */
 public final class FirstPersonRenderMath {
     private FirstPersonRenderMath() {}
 
-    /**
-     * Preserve view-space depth and scale only X/Y so the locator has the same
-     * screen position under the world projection as under the item projection.
-     */
-    public static float muzzleLateralScale(double itemFovDegrees, double worldFovDegrees) {
-        double itemTan = Math.tan(Math.toRadians(itemFovDegrees) / 2);
-        double worldTan = Math.tan(Math.toRadians(worldFovDegrees) / 2);
-        if (!(itemTan > 1.0e-6)) return 1.0f;
-        float ratio = (float) (worldTan / itemTan);
-        return Float.isFinite(ratio) && ratio > 0 ? ratio : 1.0f;
+    public static double lateralFovScale(double itemFov, double worldFov) {
+        double itemTan = Math.tan(Math.toRadians(itemFov) / 2);
+        return itemTan <= 1e-6 ? 1 : Math.tan(Math.toRadians(worldFov) / 2) / itemTan;
+    }
+
+    /** Keep view depth; scale x/y to preserve the item's screen-space muzzle position. */
+    public static Vector3f muzzleOffset(float viewX, float viewY, float viewZ,
+                                        double itemFov, double worldFov, Vector3f destination) {
+        double lateral = lateralFovScale(itemFov, worldFov);
+        return destination.set((float) (viewX * lateral), (float) (viewY * lateral), viewZ);
     }
 }

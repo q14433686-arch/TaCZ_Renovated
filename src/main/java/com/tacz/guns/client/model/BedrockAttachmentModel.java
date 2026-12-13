@@ -1,15 +1,17 @@
 package com.tacz.guns.client.model;
 
+import com.tacz.guns.client.resource.pojo.display.attachment.ScopeLensConfig;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
 import com.tacz.guns.client.model.bedrock.BedrockPart;
 import com.tacz.guns.client.model.bedrock.ModelRendererWrapper;
 import com.tacz.guns.client.model.functional.BeamRenderer;
+import com.tacz.guns.client.model.functional.ImpactMarkerRender;
 import com.tacz.guns.client.render.scope.IReticleRenderer;
 import com.tacz.guns.client.render.scope.ReticleRendererRegistry;
 import com.tacz.guns.client.render.scope.ScopeBodyRenderTypes;
-import com.tacz.guns.client.render.scope.ScopeFinalRingOverlay;
+import com.tacz.guns.client.render.scope.ScopeClipPolicy;
 import com.tacz.guns.client.render.scope.ScopeMaskGeometry;
 import com.tacz.guns.client.render.scope.ScopePipRenderer;
 import com.tacz.guns.client.render.scope.ScopeMaskTextureHandle;
@@ -19,6 +21,8 @@ import com.tacz.guns.client.model.functional.TextShowRender;
 import com.tacz.guns.client.resource.pojo.display.gun.TextShow;
 import com.tacz.guns.client.resource.pojo.model.BedrockModelPOJO;
 import com.tacz.guns.client.resource.pojo.model.BedrockVersion;
+import com.tacz.guns.client.resource.pojo.model.BonesItem;
+import com.tacz.guns.config.ClientConfig;
 import com.tacz.guns.config.client.RenderConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -42,6 +46,8 @@ public class BedrockAttachmentModel extends BedrockAnimatedModel {
     private static final String OCULAR_NODE = "ocular";
     private static final String OCULAR_SIGHT_NODE = "ocular_sight";
     private static final String OCULAR_SCOPE_NODE = "ocular_scope";
+    private static final Pattern OCULAR_PATTERN = Pattern.compile(
+                "^(" + OCULAR_NODE + "|" + OCULAR_SIGHT_NODE + "|" + OCULAR_SCOPE_NODE + ")(_(\\d+))?$");
     private static final String OCULAR_RING_NODE = "ocular_ring";
     private static final Pattern LASER_BEAM_PATTERN = Pattern.compile("^laser_beam(_(\\d+))?$");
 
@@ -143,6 +149,21 @@ public class BedrockAttachmentModel extends BedrockAnimatedModel {
     private boolean isScope = false;
     private boolean isSight = false;
 
+    @Override
+    protected float getExtraCubeInflate(BonesItem bone) {
+        if (!ClientConfig.isLoaded() || !RenderConfig.ENABLE_OCULAR_INFLATE.get()) return 0;
+        return ocularInflate(bone, indexBones, RenderConfig.OCULAR_INFLATE.get().floatValue());
+    }
+
+    static float ocularInflate(BonesItem bone, Map<String, BonesItem> index, float amount) {
+        if (!Float.isFinite(amount) || amount <= 0) return 0;
+        for (int i = 0; bone != null && i < index.size(); i++) {
+            if (bone.getName() != null && OCULAR_PATTERN.matcher(bone.getName()).matches()) return amount;
+            bone = bone.getParent() == null ? null : index.get(bone.getParent());
+        }
+        return 0;
+    }
+
     public BedrockAttachmentModel(BedrockModelPOJO pojo, BedrockVersion version) {
         super(pojo, version);
         scopeViewPaths = new ArrayList<>();
@@ -185,11 +206,9 @@ public class BedrockAttachmentModel extends BedrockAnimatedModel {
         // 因此正确做法不是修那条管线，而是让这条路径整个消失。
         //
         // 三种命名都要收：ocular / ocular_sight / ocular_scope（组合镜两组各一个）。
-        Pattern ocularPattern = Pattern.compile(
-                "^(" + OCULAR_NODE + "|" + OCULAR_SIGHT_NODE + "|" + OCULAR_SCOPE_NODE + ")(_(\\d+))?$");
         for (Map.Entry<String, ModelRendererWrapper> entry : modelMap.entrySet()) {
             String name = entry.getKey();
-            java.util.regex.Matcher ocularMatcher = name == null ? null : ocularPattern.matcher(name);
+            java.util.regex.Matcher ocularMatcher = name == null ? null : OCULAR_PATTERN.matcher(name);
             if (ocularMatcher != null && ocularMatcher.matches()) {
                 BedrockPart part = entry.getValue().getModelRenderer();
                 if (part != null) {
@@ -243,6 +262,7 @@ public class BedrockAttachmentModel extends BedrockAnimatedModel {
         }
         // 第 22 轮：解析准星（分划）节点集合，供 IReticleRenderer 策略使用。
         this.reticleNodes = resolveReticleNodes();
+        indexViewOculars();
     }
 
     /**
@@ -299,6 +319,7 @@ public class BedrockAttachmentModel extends BedrockAnimatedModel {
      * 是全流程里唯一知道"现在用的是哪一组"的地方。</p>
      */
     private int activeViewGroup = 0;
+    private @Nullable ImpactMarkerRender impactMarker;
 
     /** 由渲染事件在每帧定位阶段写入，见 {@link #activeViewGroup}。 */
     public void setActiveViewGroup(int group) {
@@ -363,13 +384,35 @@ public class BedrockAttachmentModel extends BedrockAnimatedModel {
      */
     @Nullable
     private Integer activeOcularIndex() {
-        boolean wantScope = activeViewGroup == 2;
-        for (Map.Entry<Integer, Boolean> entry : ocularIsScopeByIndex.entrySet()) {
-            if (entry.getValue() == wantScope) {
-                return entry.getKey();
+        return ocularForView.get(activeViewGroup);
+    }
+
+    /** views[] selects scope_view[_N], not a universal sight/scope role. AMG10 and
+     * standard_8x use view 1 for their scope; HAMR uses view 2. Pair each rest-pose
+     * view axis with the ocular on that axis, retaining ocular suffixes for divisions. */
+    private final Map<Integer, Integer> ocularForView = new java.util.HashMap<>();
+
+    private void indexViewOculars() {
+        for (int view = 0; view < scopeViewPaths.size(); view++) {
+            Matrix4f inverseView = restPose(scopeViewPaths.get(view)).invert();
+            double best = Double.POSITIVE_INFINITY;
+            Integer selected = null;
+            for (var entry : ocularByIndex.entrySet()) {
+                var chain = new java.util.ArrayDeque<BedrockPart>();
+                for (var part = entry.getValue(); part != null; part = part.getParent()) chain.push(part);
+                var centre = restPose(new ArrayList<>(chain)).getTranslation(new org.joml.Vector3f());
+                inverseView.transformPosition(centre);
+                double error = centre.x * centre.x + centre.y * centre.y;
+                if (error < best) { best = error; selected = entry.getKey(); }
             }
+            if (selected != null) ocularForView.put(view + 1, selected);
         }
-        return null;
+    }
+
+    private static Matrix4f restPose(List<BedrockPart> path) {
+        PoseStack pose = new PoseStack();
+        for (var part : path) part.translateAndRotateAndScale(pose);
+        return new Matrix4f(pose.last().pose());
     }
 
     /** {@code part} 自身或其任一祖先是否为 {@code ancestor}。 */
@@ -424,6 +467,10 @@ public class BedrockAttachmentModel extends BedrockAnimatedModel {
         }
         return scopeViewPaths.get(viewSwitchCount);
     }
+
+    private ScopeLensConfig scopeLens;
+
+    public void setScopeLens(ScopeLensConfig scopeLens) { this.scopeLens = scopeLens; }
 
     public void setIsScope(boolean isScope) {
         this.isScope = isScope;
@@ -480,7 +527,10 @@ public class BedrockAttachmentModel extends BedrockAnimatedModel {
      * <p>注意只对<b>瞄具</b>生效：{@code BedrockGunModel} 里同名方法不加此门禁，
      * 枪身上的文字（如弹匣计数）本就该常显。
      */
+    private Map<String, TextShow> scopeTextShows = java.util.Map.of();
     public void setTextShowList(Map<String, TextShow> textShowList) {
+        scopeTextShows = java.util.Map.copyOf(textShowList);
+        impactMarker = ImpactMarkerRender.of(getPath(modelMap.get(ImpactMarkerRender.NODE)), textShowList);
         textShowList.forEach((name, textShow) -> this.setFunctionalRenderer(name,
                 bedrockPart -> {
                     // 未开镜（或刚开始开镜）时不提交，见 javadoc「门禁为什么还留着」。
@@ -578,29 +628,27 @@ public class BedrockAttachmentModel extends BedrockAnimatedModel {
         // Keeping one boolean for both was the cause of the low-power reticle leak: the
         // ScopeSightClipFix correctly disabled body clipping, but accidentally disabled mask
         // generation and inverse-clipped reticles at the same time.
-        boolean reticleMaskable = RenderConfig.SCOPE_MASK_ENABLE != null
+        boolean maskEligible = RenderConfig.SCOPE_MASK_ENABLE != null
                 && RenderConfig.SCOPE_MASK_ENABLE.get()
                 && transformType != null && transformType.firstPerson()
                 && !ocularParts.isEmpty()
                 && currentAimingProgress() > AIM_CLIP_START;
-        boolean bodyMaskable = reticleMaskable;
 
-        // Upstream renderSight leaves the sight body unmasked. This gate must affect only body,
-        // gun, attachment and flash clipping; the low-power reticle still uses the ocular mask.
-        if (bodyMaskable && RenderConfig.SCOPE_SIGHT_CLIP_FIX != null
-                && RenderConfig.SCOPE_SIGHT_CLIP_FIX.get()
-                && !activeGroupIsScope()) {
-            bodyMaskable = false;
-        }
-
+        // A sight channel leaves the body unmasked; by default its reticle still uses
+        // the ocular mask. Its separate opt-out does not affect magnified scopes.
+        boolean sightChannel = maskEligible && RenderConfig.SCOPE_SIGHT_CLIP_FIX != null
+                && RenderConfig.SCOPE_SIGHT_CLIP_FIX.get() && !activeGroupIsScope();
+        boolean sightReticleClip = RenderConfig.SCOPE_SIGHT_RETICLE_CLIP != null
+                && RenderConfig.SCOPE_SIGHT_RETICLE_CLIP.get();
         // Shader replacements without a verified bridge fail open for both consumers.
-        boolean shaderMaskUnsafe = IrisCompat.shouldDisableScopeMaskUnderShaderPack();
-        if (shaderMaskUnsafe) {
-            reticleMaskable = false;
-            bodyMaskable = false;
-        }
+        int maskConsumers = ScopeClipPolicy.select(maskEligible, sightChannel, sightReticleClip,
+                IrisCompat.shouldDisableScopeMaskUnderShaderPack());
+        boolean reticleMaskable = (maskConsumers & ScopeClipPolicy.RETICLE) != 0;
+        boolean bodyMaskable = (maskConsumers & ScopeClipPolicy.VIEWMODEL) != 0;
         if (reticleMaskable) {
+            int start = ScopeMaskGeometry.entries().size();
             registerOcularMaskGeometry(poseStack);
+            ScopeMaskGeometry.finishOcular(start, isScope && activeGroupIsScope() ? scopeLens : null);
             if (bodyMaskable) {
                 // Other viewmodel components query this separately from geometry presence, so a
                 // low-power reticle mask does not punch the gun/attachments/flash out of the lens.
@@ -698,7 +746,39 @@ public class BedrockAttachmentModel extends BedrockAnimatedModel {
                 boolean maskActive = reticleType != renderType;
                 reticle.submitReticle(new IReticleRenderer.Context(
                         poseStack, collector, transformType, reticleType, illuminatedReticleType,
-                        light, overlay, currentAimingProgress(), maskActive), active);
+                        light, overlay, currentAimingProgress(), maskActive, texture), active);
+            }
+        }
+
+        // Division roots are intentionally hidden from the main snapshot. A text locator
+        // under such a root is a functional node, not reticle triangles, and needs its own
+        // extraction (the illuminated reticle strategy only visits the luminous subtree).
+        if (transformType != null && transformType.firstPerson() && currentAimingProgress() > TEXT_SHOW_AIM_START) {
+            for (var entry : scopeTextShows.entrySet()) {
+                var path = getPath(modelMap.get(entry.getKey()));
+                if (path == null || path.stream().noneMatch(p -> !p.visible)) continue;
+                Integer view = isScope && isSight && activeViewGroup != 0 ? activeOcularIndex() : null;
+                if (view != null && divisionByIndex.containsKey(view)
+                        && divisionByIndex.values().stream().anyMatch(path::contains)
+                        && !path.contains(divisionByIndex.get(view))) continue;
+                poseStack.pushPose();
+                try {
+                    for (var part : path) part.translateAndRotateAndScale(poseStack);
+                    new TextShowRender(this, entry.getValue(), currentGunItem, true).extract(
+                            new com.tacz.guns.client.model.IFunctionalSubmitter.ExtractionContext(
+                                    poseStack, transformType, light, overlay, task -> task.submit(collector)));
+                } finally { poseStack.popPose(); }
+            }
+        }
+
+        if (impactMarker != null && transformType != null && transformType.firstPerson()) {
+            Integer active = isScope && isSight && activeViewGroup != 0 ? activeOcularIndex() : null;
+            // Named division roots are hidden from the main pass; respect the active one, but a
+            // root-level locator is common to all groups. Do not draw a marker from the other view.
+            if (active == null || !divisionByIndex.containsKey(active) || divisionByIndex.values().stream().noneMatch(impactMarker.path()::contains)
+                    || impactMarker.path().contains(divisionByIndex.get(active))) {
+                impactMarker.submit(currentGunItem, poseStack, collector, reticleMaskable && RenderConfig.SCOPE_MASK_ENABLE.get()
+                        && !ScopeMaskGeometry.isEmpty() && ScopeMaskTextureHandle.syncToMaskTarget(), overlay);
             }
         }
 
@@ -742,18 +822,22 @@ public class BedrockAttachmentModel extends BedrockAnimatedModel {
         com.tacz.guns.client.renderer.snapshot.BedrockRenderSnapshot ringSnapshot =
                 com.tacz.guns.client.renderer.snapshot.BedrockRenderSnapshot.captureSubtree(
                         ocularRingPart, ringPose, transformType, light, overlay, 1.0F, 1.0F, 1.0F, 1.0F);
-        if (!ringSnapshot.isEmpty()) {
-            // 【遮光环最终覆盖】光影下这条分支会被镜内画中画的合成整片盖掉 ——
-            // 合成跑在 LevelRenderer#render 之后（Iris 把整个手部 pass 搬进了那里），
-            // 也就是画在手持之后；无光影时合成在阶段边界、画在手持之前，所以只有
-            // 光影路径需要排队。判定用 wantsIrisComposite()（纯查询，不看本帧合成
-            // 有没有真的跑）：它为真 ⇒ 合成一定在手持之后 ⇒ 必须延后。
-            if (ScopePipRenderer.wantsIrisComposite()) {
-                ScopeFinalRingOverlay.queue(ringSnapshot, texture);
-            } else {
-                collector.submitCustomGeometry(new PoseStack(), renderType,
-                        (entryPose, consumer) -> ringSnapshot.write(consumer));
-            }
+        if (ringSnapshot.isEmpty()) {
+            return;
+        }
+        ringSnapshot.submitGeometry(collector, renderType, transformType != null && transformType.firstPerson());
+        // 【光影 + PIP 遮光环半透明修复】光影下 PIP 的合成排在 LevelRenderer#render
+        // 返回处 = 手持之【后】，上面这份正常提交会被合成整片盖掉（露出放大的世界，
+        // 对着光源时目视为「遮光环变半透明」）。此时再排一份快照到
+        // ScopeFinalOverlayState，等 compositeAfterLevelUnderShaders() 之后
+        // 用无雾管线重画 —— 恢复无光影路径「目镜框在合成之上」的语序。
+        // 只在光影合成路径真的会跑时排队（wantsIrisComposite 逐条件把关），
+        // 其余路径（无光影 / 未开 PIP / 关 AllowShaderPacks / 第三人称）逐位不变。
+        if (texture != null
+                && com.tacz.guns.client.render.scope.ScopePipRenderer.wantsIrisComposite()) {
+            com.tacz.guns.client.render.scope.ScopeFinalOverlayState.queueOcularRing(
+                    ringSnapshot,
+                    com.tacz.guns.client.render.scope.ScopeBodyRenderTypes.finalOcularRing(texture));
         }
     }
 
@@ -815,6 +899,26 @@ public class BedrockAttachmentModel extends BedrockAnimatedModel {
                 poseStack.popPose();
             }
         }
+        if (activeGroupIsScope() && ocularRingPart != null && RenderConfig.SCOPE_OCULAR_RING_FIX.get()) {
+            var chain = new java.util.ArrayDeque<BedrockPart>();
+            for (var p = ocularRingPart.getParent(); p != null; p = p.getParent()) chain.push(p);
+            poseStack.pushPose();
+            try {
+                for (var p : chain) p.translateAndRotateAndScale(poseStack);
+                collectRimGeometry(ocularRingPart, poseStack);
+            } finally { poseStack.popPose(); }
+        }
+    }
+
+    private void collectRimGeometry(BedrockPart part, PoseStack poseStack) {
+        // Some packs put the ocular under ocular_ring. It is NOT physical rim coverage.
+        if (ocularParts.contains(part)) return;
+        poseStack.pushPose();
+        try {
+            part.translateAndRotateAndScale(poseStack);
+            ScopeMaskGeometry.addRim(new Matrix4f(RenderSystem.getModelViewMatrixCopy()).mul(poseStack.last().pose()), part.cubes);
+            for (var child : part.children) collectRimGeometry(child, poseStack);
+        } finally { poseStack.popPose(); }
     }
 
     /**

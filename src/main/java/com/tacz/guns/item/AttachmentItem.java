@@ -18,6 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nonnull;
+import com.tacz.guns.util.ContentPackOrder;
 import java.util.Comparator;
 import java.util.Map;
 import java.util.Optional;
@@ -36,14 +37,15 @@ public class AttachmentItem extends Item implements AttachmentItemDataAccessor {
     public Component getName(@Nonnull ItemStack stack) {
         Identifier attachmentId = this.getAttachmentId(stack);
         var attachmentIndex = TimelessAPI.getCommonAttachmentIndex(attachmentId);
-        if (attachmentIndex.isPresent() && attachmentIndex.get().getPojo().getName() != null) {
-            return Component.translatable(attachmentIndex.get().getPojo().getName());
+        if (attachmentIndex.isPresent() && attachmentIndex.get().getPojo() != null) {
+            String name = attachmentIndex.get().getPojo().getName();
+            return Component.translatable(name == null || name.isBlank() ? "custom.tacz.error.no_name" : name);
         }
         return super.getName(stack);
     }
 
     private static Comparator<Map.Entry<Identifier, CommonAttachmentIndex>> idNameSort() {
-        return Comparator.comparingInt(m -> m.getValue().getSort());
+        return ContentPackOrder.byPackThenSort(CommonAttachmentIndex::getSort);
     }
 
     public static NonNullList<ItemStack> fillItemCategory(AttachmentType type) {

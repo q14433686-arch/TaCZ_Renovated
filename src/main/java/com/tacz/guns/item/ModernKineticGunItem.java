@@ -1,5 +1,6 @@
 package com.tacz.guns.item;
 
+import com.tacz.guns.util.time.GunTime;
 import com.google.common.base.Suppliers;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.api.DefaultAssets;
@@ -62,7 +63,6 @@ public class ModernKineticGunItem extends AbstractGunItem implements GunItemData
         super(properties.stacksTo(1));
     }
 
-    /** Server inventory cooling is separate from the held-gun/script cooling path. */
     @Override
     public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
         super.inventoryTick(stack, level, entity, slot);
@@ -174,7 +174,11 @@ public class ModernKineticGunItem extends AbstractGunItem implements GunItemData
                     Varargs varargs = func.invoke(CoerceJavaToLua.coerce(api));
                     int typeOrdinary = varargs.arg(1).checkint();
                     long countDown = varargs.arg(2).checklong();
-                    reloadState.setStateType(ReloadState.StateType.values()[typeOrdinary]);
+                    var types = ReloadState.StateType.values();
+                    if (typeOrdinary < 0 || typeOrdinary >= types.length) {
+                        throw new LuaError("invalid tick_reload state: " + typeOrdinary);
+                    }
+                    reloadState.setStateType(types[typeOrdinary]);
                     reloadState.setCountDown(countDown);
                     return reloadState;
                 })
@@ -206,12 +210,14 @@ public class ModernKineticGunItem extends AbstractGunItem implements GunItemData
         api.setItemStack(gunItem);
         api.setShooter(shooter);
         api.setDataHolder(dataHolder);
+
         CommonGunIndex gunIndex = api.getGunIndex();
         if (gunIndex == null || !gunIndex.canUnloadAmmo()) {
             return;
         }
         resolveScriptFunction(gunIndex, "unload_ammo")
-                .ifPresentOrElse(func -> func.call(CoerceJavaToLua.coerce(api)),
+                .ifPresentOrElse(
+                        func -> func.call(CoerceJavaToLua.coerce(api)),
                         () -> super.unloadAmmo(dataHolder, gunItem, shooter));
     }
 
@@ -285,9 +291,9 @@ public class ModernKineticGunItem extends AbstractGunItem implements GunItemData
     }
 
     public void tickLocked(IGun iGun, ItemStack gunStack, GunHeatData heatData, long heatTimestamp) {
-        if (System.currentTimeMillis() - heatTimestamp >= heatData.getOverHeatTime()) {
+        if (GunTime.nowMillis() - heatTimestamp >= heatData.getOverHeatTime()) {
             float heatAmount = iGun.getHeatAmount(gunStack)
-                    - ((float) (System.currentTimeMillis() - heatTimestamp) / 10000f)
+                    - ((float) (GunTime.nowMillis() - heatTimestamp) / 10000f)
                     * heatData.getCoolingMultiplier();
 
             iGun.setHeatAmount(gunStack, heatAmount);
@@ -298,9 +304,9 @@ public class ModernKineticGunItem extends AbstractGunItem implements GunItemData
     }
 
     public void tickNormal(IGun iGun, ItemStack gunStack, GunHeatData heatData, long heatTimestamp) {
-        if (System.currentTimeMillis() - heatTimestamp >= heatData.getCoolingDelay()) {
+        if (GunTime.nowMillis() - heatTimestamp >= heatData.getCoolingDelay()) {
             float heatAmount = iGun.getHeatAmount(gunStack)
-                    - ((float) (System.currentTimeMillis() - heatTimestamp) / 10000f)
+                    - ((float) (GunTime.nowMillis() - heatTimestamp) / 10000f)
                     * heatData.getCoolingMultiplier();
 
             iGun.setHeatAmount(gunStack, heatAmount);
@@ -462,6 +468,8 @@ public class ModernKineticGunItem extends AbstractGunItem implements GunItemData
     }
 
     protected void defaultReloadFinishing(ModernKineticGunScriptAPI api, boolean isTactical) {
+        ItemStack target = api.getItemStack();
+        LivingEntity owner = api.getShooter();
         GunData data = api.getGunIndex().getGunData();
         int needAmmoCount = api.getNeededAmmoAmount();
         boolean needConsumeAmmo = api.isReloadingNeedConsumeAmmo();
@@ -470,31 +478,36 @@ public class ModernKineticGunItem extends AbstractGunItem implements GunItemData
         switch (data.getReloadData().getType()) {
             case MAGAZINE -> api.loadMagazineFromReserve(needAmmoCount);
             case FUEL -> {
-                if (needConsumeAmmo) {
-                    int consumedAmount = api.consumeAmmoFromPlayer(1);
-                    api.putAmmoInMagazine(needAmmoCount * consumedAmount);
-                } else {
-                    api.putAmmoInMagazine(needAmmoCount);
+                // A magazine change may leave no room (or even a temporary excess) when
+                // this reload finishes. Do not consume a fuel item for zero capacity.
+                if (needAmmoCount > 0) {
+                    if (needConsumeAmmo) {
+                        int consumedAmount = api.consumeAmmoFromPlayer(1);
+                        if (api.getItemStack() != target || api.getShooter() != owner || target.isEmpty()) return;
+                        api.putAmmoInMagazine(needAmmoCount * consumedAmount);
+                    } else {
+                        api.putAmmoInMagazine(needAmmoCount);
+                    }
                 }
             }
             case INVENTORY -> {
                 // 背包直读：换弹时从背包消耗弹药填入弹匣（与 MAGAZINE 行为一致）
                 if (needConsumeAmmo) {
                     int consumedAmount = api.consumeAmmoFromPlayer(needAmmoCount);
+                    if (api.getItemStack() != target || api.getShooter() != owner || target.isEmpty()) return;
                     api.putAmmoInMagazine(consumedAmount);
                 } else {
                     api.putAmmoInMagazine(needAmmoCount);
                 }
             }
-            default -> {
-                // 手动及未知类型按物理弹匣结算，勿预支超出容量的弹药。
-                api.loadMagazineFromReserve(needAmmoCount);
-            }
+            // MANUAL and any future non-inventory type use the same per-round transfer.
+            default -> api.loadMagazineFromReserve(needAmmoCount);
         }
+        // A source can reenter and rebind the API; never chamber a different stack.
+        if (api.getItemStack() != target || api.getShooter() != owner || target.isEmpty()) return;
         // 如果不是战术换弹，需要将弹匣中的一枚子弹放到枪膛中
         Bolt boltType = api.getGunIndex().getGunData().getBolt();
-        if (!isTactical && !api.hasAmmoInBarrel()
-                && (boltType == Bolt.MANUAL_ACTION || boltType == Bolt.CLOSED_BOLT)) {
+        if (!isTactical && !api.hasAmmoInBarrel() && (boltType == Bolt.MANUAL_ACTION || boltType == Bolt.CLOSED_BOLT)) {
             int i = api.removeAmmoFromMagazine(1);
             if (i != 0) {
                 api.setAmmoInBarrel(true);

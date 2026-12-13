@@ -34,7 +34,6 @@ public final class GetJarResources {
      * 此时间为 TaCZ 第一笔提交时间
      */
     private static final Instant BACKUP_TIME = Instant.parse("2024-02-26T12:28:08.000Z");
-    private static final Path BACKUP_PATH = Paths.get("config", GunMod.MOD_ID, "backup");
     private static final SimpleDateFormat BACKUP_DATE_FORMAT = new SimpleDateFormat("yyyyMMdd-HHmmss");
     private static final int MAX_BACKUP_COUNT = 10;
     private static final String EXPORT_STATE_FILE_NAME = ".export-state.json";
@@ -170,7 +169,10 @@ public final class GetJarResources {
 
     private static void exportFolderIfChanged(Class<?> resourceClass, String srcPath, URL sourceUrl, Path root, String path) throws IOException {
         String stateKey = getExportStateKey(resourceClass, srcPath, path);
-        String sourceFingerprint = calculateSourceFingerprint(sourceUrl);
+        String modVersion = ModList.get().getModContainerById(GunMod.MOD_ID)
+                .map(container -> container.getModInfo().getVersion().toString())
+                .orElseThrow(() -> new IllegalStateException("TaCZ mod container is unavailable"));
+        String sourceFingerprint = calculateSourceFingerprint(sourceUrl, modVersion);
         ExportStateFile stateFile = readExportState(root);
         Path targetPath = root.resolve(path);
         String previousFingerprint = stateFile.entries.get(stateKey);
@@ -216,10 +218,11 @@ public final class GetJarResources {
         }
     }
 
-    private static String calculateSourceFingerprint(URL sourceUrl) throws IOException {
+    static String calculateSourceFingerprint(URL sourceUrl, String modVersion) throws IOException {
         List<String> lines = "jar".equals(sourceUrl.getProtocol())
                 ? collectJarFingerprintLines(sourceUrl)
                 : collectPathFingerprintLines(resolveSourcePath(sourceUrl));
+        lines.add("mod-version|" + modVersion);
         Collections.sort(lines);
         return Md5Utils.md5Hex(String.join("\n", lines).getBytes(StandardCharsets.UTF_8));
     }

@@ -1,5 +1,20 @@
 local M = {}
 
+local function isValidTime(value)
+    return type(value) == "number" and value >= 0 and value * 1000 < math.huge
+end
+
+-- Validate before arithmetic: incomplete or non-finite pack parameters must stop safely.
+local function getReloadTimingFromParam(param)
+    if (not isValidTime(param.intro_empty) or not isValidTime(param.intro)
+            or not isValidTime(param.loop) or param.loop <= 0 or not isValidTime(param.ending)
+            or not isValidTime(param.intro_empty_feed) or not isValidTime(param.loop_feed)) then
+        return nil
+    end
+    return param.intro_empty * 1000, param.intro * 1000, param.loop * 1000,
+            param.ending * 1000, param.intro_empty_feed * 1000, param.loop_feed * 1000
+end
+
 function M.shoot(api)
     api:shootOnce(api:isShootingNeedConsumeAmmo())
 end
@@ -12,11 +27,11 @@ end
 function M.tick_bolt(api)
     -- Get total bolt time from script parameter in gun data
     local params = api:getScriptParams()
-    local total_bolt_time = params.bolt_time * 1000
-    local bolt_feed_time = params.bolt_feed_time * 1000
-    if (total_bolt_time == nil or bolt_feed_time == nil) then
+    if (not isValidTime(params.bolt_time) or not isValidTime(params.bolt_feed_time)) then
         return false
     end
+    local total_bolt_time = params.bolt_time * 1000
+    local bolt_feed_time = params.bolt_feed_time * 1000
     local bolt_time = api:getBoltTime()
     if (bolt_time < bolt_feed_time) then
         -- Bolt time less than total means we need to keep ticking, return true
@@ -34,6 +49,9 @@ function M.tick_bolt(api)
 end
 
 function M.start_reload(api)
+    if (getReloadTimingFromParam(api:getScriptParams()) == nil) then
+        return false
+    end
     -- Initialize cache that will be used in reload ticking
     local cache = {
         reloaded_count = 0,
@@ -44,21 +62,6 @@ function M.start_reload(api)
     api:cacheScriptData(cache)
     -- Return true to start ticking
     return true
-end
-
-local function getReloadTimingFromParam(param)
-    -- Need to convert time from seconds to milliseconds
-    local intro_empty = param.intro_empty * 1000
-    local intro = param.intro * 1000
-    local loop = param.loop * 1000
-    local ending = param.ending * 1000
-    local intro_empty_feed = param.intro_empty_feed * 1000
-    local loop_feed = param.loop_feed * 1000
-    -- Check if any timing is nil
-    if (intro_empty == nil or intro == nil or loop == nil or ending == nil or intro_empty_feed == nil or loop_feed == nil) then
-        return nil
-    end
-    return intro_empty, intro, loop, ending, intro_empty_feed, loop_feed
 end
 
 function M.tick_reload(api)
@@ -99,11 +102,15 @@ function M.tick_reload(api)
     -- Put an ammo into the barrel first
     local reloaded_count = cache.reloaded_count;
     if (reloaded_count == 0) then
-        if (not cache.is_tactical) then
+        if (api:hasAmmoInBarrel()) then
+            reloaded_count = reloaded_count + 1
+        elseif (not cache.is_tactical) then
             if (reload_time > intro_empty_feed) then
-                api:consumeAmmoFromPlayer(1)
-                api:setAmmoInBarrel(true)
-                reloaded_count = reloaded_count + 1
+                if (api:loadChamberFromReserve()) then
+                    reloaded_count = reloaded_count + 1
+                else
+                    interrupted_time = reload_time
+                end
             end
         else
             reloaded_count = reloaded_count + 1
@@ -121,10 +128,13 @@ function M.tick_reload(api)
             if (reloaded_count > cache.needed_count) then
                 break
             end
-            reloaded_count = reloaded_count + 1
+            local loaded = api:loadMagazineFromReserve(1)
+            if (loaded <= 0) then
+                interrupted_time = reload_time
+                break
+            end
+            reloaded_count = reloaded_count + loaded
             base_time = base_time + loop
-            api:consumeAmmoFromPlayer(1)
-            api:putAmmoInMagazine(1)
         end
     end
     -- Write back cache

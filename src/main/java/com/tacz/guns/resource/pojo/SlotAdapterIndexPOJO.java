@@ -8,7 +8,6 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-/** A pack-defined adapter that lets one gun slot accept attachments it normally rejects. */
 public class SlotAdapterIndexPOJO {
     @SerializedName("name")
     private String name;

@@ -1,6 +1,6 @@
 package com.tacz.guns.client.gameplay;
 
-import com.tacz.guns.util.time.ClientGunTime;
+import com.tacz.guns.util.time.GunTime;
 import com.tacz.guns.api.LogicalSide;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
@@ -83,7 +83,7 @@ public class LocalPlayerReload {
         if (data.clientStateLock) {
             return;
         }
-        if (ClientGunTime.nowMillis() - data.clientShootTimestamp < 100) {
+        if (GunTime.nowMillis() - data.clientShootTimestamp < 100) {
             return;
         }
         // 弹药简单检查
@@ -91,20 +91,18 @@ public class LocalPlayerReload {
         if (IGunOperator.fromLivingEntity(player).needCheckAmmo() && !canReload) {
             return;
         }
-        // A cancelled local event must not leave the client locked or cancel its charge/aim.
+        // 触发换弹事件
         GunReloadEvent gunReloadEvent = new GunReloadEvent(player, player.getMainHandItem(), LogicalSide.CLIENT);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(gunReloadEvent);
         if (gunReloadEvent.isCanceled()) {
             return;
         }
+        // 发包通知服务器
         data.lockState(this::isReloadLockActive);
         data.chargeProgress = 0f;
         data.clientReloadStarting = true;
-        // 发包通知服务器
         ClientPacketDistributor.sendToServer(ClientMessagePlayerReloadGun.INSTANCE);
-        if (gunData.isForceAimExitOnReload()) {
-            IClientPlayerGunOperator.fromLocalPlayer(player).aim(false);
-        }
+        if (gunData.isForceAimExitOnReload()) IClientPlayerGunOperator.fromLocalPlayer(player).aim(false);
         // 执行客户端 reload 相关内容
         this.triggerClientReloadAnimation(gunItem, display, gunData, mainHandItem);
     }
@@ -127,6 +125,15 @@ public class LocalPlayerReload {
             SoundPlayManager.stopPlayGunSound();
             SoundPlayManager.playReloadSound(player, display, noAmmo);
             animationStateMachine.trigger(GunAnimationConstant.INPUT_RELOAD);
+            // 【案例⑧ 探针】换弹开始标记：gated by RecoilDebug，给逐帧探针序列提供相位零点
+            if (com.tacz.guns.config.client.RenderConfig.RECOIL_DEBUG != null
+                    && com.tacz.guns.config.client.RenderConfig.RECOIL_DEBUG.get()) {
+                com.tacz.guns.GunMod.LOGGER.info(
+                        "[TACZ Case08] RELOAD_START ms={} facing=({},{})",
+                        GunTime.nowMillis(),
+                        String.format(java.util.Locale.ROOT, "%.4f", player.getXRot()),
+                        String.format(java.util.Locale.ROOT, "%.4f", net.minecraft.util.Mth.wrapDegrees(player.getYRot())));
+            }
         }
     }
 

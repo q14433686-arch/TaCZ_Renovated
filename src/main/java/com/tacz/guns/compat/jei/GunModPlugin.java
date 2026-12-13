@@ -1,23 +1,28 @@
 package com.tacz.guns.compat.jei;
 
 import com.tacz.guns.GunMod;
-import com.tacz.guns.api.TimelessAPI;
+import com.tacz.guns.resource.network.CommonNetworkCache;
 import com.tacz.guns.api.item.builder.BlockItemBuilder;
 import com.tacz.guns.api.item.gun.GunItemManager;
 import com.tacz.guns.compat.jei.category.AmmoQueryCategory;
+import com.tacz.guns.compat.jei.category.GunAmmoQueryCategory;
+import com.tacz.guns.compat.jei.category.GunAttachmentQueryCategory;
 import com.tacz.guns.compat.jei.category.AttachmentQueryCategory;
 import com.tacz.guns.compat.jei.category.GunSmithTableCategory;
 import com.tacz.guns.compat.jei.entry.AttachmentQueryEntry;
 import com.tacz.guns.compat.recipeviewer.AmmoQueryEntry;
+import com.tacz.guns.compat.recipeviewer.ClientWorkbenchRecipes;
+import com.tacz.guns.compat.recipeviewer.AttachmentQueryData;
+import com.tacz.guns.compat.recipeviewer.GunAmmoQueryEntry;
 import com.tacz.guns.crafting.GunSmithTableRecipe;
 import com.tacz.guns.init.ModItems;
-import com.tacz.guns.resource.pojo.data.recipe.TableRecipe;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.registration.IRecipeTransferRegistration;
 import mezz.jei.api.registration.ISubtypeRegistration;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.RegistryAccess;
@@ -26,9 +31,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 @JeiPlugin
 public class GunModPlugin implements IModPlugin {
@@ -39,7 +42,7 @@ public class GunModPlugin implements IModPlugin {
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
         recipeTypeMap.clear();
-        var map = TimelessAPI.getAllCommonBlockIndex();
+        var map = CommonNetworkCache.INSTANCE.getAllBlocks();
         for (var entry : map) {
             BlockItem item = entry.getValue().getBlock();
             ItemStack icon = BlockItemBuilder.create(item).setId(entry.getKey()).build();
@@ -49,56 +52,43 @@ public class GunModPlugin implements IModPlugin {
         }
         registration.addRecipeCategories(
                 new AttachmentQueryCategory(registration.getJeiHelpers().getGuiHelper()),
+                new GunAmmoQueryCategory(registration.getJeiHelpers().getGuiHelper()),
+                new GunAttachmentQueryCategory(registration.getJeiHelpers().getGuiHelper()),
                 new AmmoQueryCategory(registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level == null) {
-            return;
-        }
+        if (Minecraft.getInstance().level == null) return;
+        ClientWorkbenchRecipes.byTable().forEach((table, recipes) -> {
+            var category = recipeTypeMap.get(table);
+            if (category != null) registration.addRecipes(category, recipes);
+        });
 
-        // Match GunSmithTableScreen: the network cache retains raw tag ingredients until a
-        // level RegistryAccess is available. Resolving those inputs here keeps JEI's recipe
-        // lookup entries in sync with the table UI instead of registering null ingredients.
-        RegistryAccess registryAccess = minecraft.level.registryAccess();
-        List<GunSmithTableRecipe> recipes = new java.util.ArrayList<>();
-        for (var e : com.tacz.guns.resource.CommonAssetsManager.get().getAllTableRecipes()) {
-            if (TableRecipe.validationError(e.getValue()) == null) {
-                GunSmithTableRecipe r = new GunSmithTableRecipe(e.getKey(), e.getValue());
-                try {
-                    r.init();   // 解析 raw result，否则 getResult() 恒为 EMPTY
-                    r.resolveIngredients(registryAccess);
-                } catch (RuntimeException ex) {
-                    GunMod.LOGGER.error("Failed to prepare gun smith table recipe {} for JEI, skipping it", e.getKey(), ex);
-                    continue;
-                }
-                recipes.add(r);
-            }
-        }
-
-        for (var entry : recipeTypeMap.entrySet()) {
-            TimelessAPI.getCommonBlockIndex(entry.getKey()).ifPresent(blockIndex -> {
-                List<GunSmithTableRecipe> recipeList = blockIndex.getFilter().filter(recipes, GunSmithTableRecipe::getId);
-                recipeList.removeIf(recipe -> {
-                    return blockIndex.getData().getTabs().stream().noneMatch(tab -> Objects.equals(tab.id(), recipe.getResult().getGroup()));
-                });
-                registration.addRecipes(entry.getValue(), recipeList);
-            });
-        }
-
-        registration.addRecipes(AttachmentQueryCategory.ATTACHMENT_QUERY, AttachmentQueryEntry.getAllAttachmentQueryEntries());
-        registration.addRecipes(AmmoQueryCategory.AMMO_QUERY, AmmoQueryEntry.getAllAmmoQueryEntries());
+        var attachments = AttachmentQueryData.load();
+        registration.addRecipes(AttachmentQueryCategory.ATTACHMENT_QUERY,
+                attachments.attachmentQueries().stream().map(AttachmentQueryEntry::new).toList());
+        registration.addRecipes(GunAttachmentQueryCategory.GUN_ATTACHMENT_QUERY, attachments.gunAttachmentQueries());
+        var ammo = GunAmmoQueryEntry.getAllGunAmmoQueryEntries();
+        registration.addRecipes(GunAmmoQueryCategory.GUN_AMMO_QUERY, ammo);
+        registration.addRecipes(AmmoQueryCategory.AMMO_QUERY, AmmoQueryEntry.getAllAmmoQueryEntries(ammo));
     }
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         for (var entry : recipeTypeMap.entrySet()) {
-            TimelessAPI.getCommonBlockIndex(entry.getKey()).ifPresent(blockIndex -> {
-                ItemStack stack = BlockItemBuilder.create(blockIndex.getBlock()).setId(entry.getKey()).build();
+            var block = CommonNetworkCache.INSTANCE.getBlockIndex(entry.getKey());
+            if (block != null) {
+                ItemStack stack = BlockItemBuilder.create(block.getBlock()).setId(entry.getKey()).build();
                 registration.addCraftingStation(entry.getValue(), stack);
-            });
+            }
+        }
+    }
+
+    @Override
+    public void registerRecipeTransferHandlers(IRecipeTransferRegistration registration) {
+        for (var type : recipeTypeMap.values()) {
+            registration.addRecipeTransferHandler(new GunSmithTableTransferHandler(type, registration.getTransferHelper()), type);
         }
     }
 

@@ -1,5 +1,7 @@
 package com.tacz.guns.client.gui;
 
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import com.tacz.guns.mixin.client.ScreenAccessor;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.api.TimelessAPI;
@@ -15,18 +17,17 @@ import com.tacz.guns.client.resource.index.ClientAttachmentIndex;
 import com.tacz.guns.client.sound.SoundPlayManager;
 import com.tacz.guns.network.message.ClientMessageLaserColor;
 import com.tacz.guns.network.message.ClientMessageInstallVirtualAttachment;
-import com.tacz.guns.network.message.ClientMessageRefitGun;
-import com.tacz.guns.network.message.ClientMessageSelectRefitOption;
-import com.tacz.guns.network.message.ClientMessageUnloadAttachment;
-import com.tacz.guns.sound.SoundManager;
-import com.tacz.guns.resource.index.CommonAttachmentVariantIndex;
-import com.tacz.guns.resource.index.CommonSlotAdapterIndex;
+import com.tacz.guns.util.VirtualOemAttachment;
 import com.tacz.guns.util.SlotAdapterHelper;
 import com.tacz.guns.util.VariantHelper;
-import com.tacz.guns.util.VirtualOemAttachment;
+import com.tacz.guns.resource.index.CommonAttachmentVariantIndex;
+import com.tacz.guns.resource.index.CommonSlotAdapterIndex;
+import com.tacz.guns.network.message.ClientMessageSelectRefitOption;
+import com.tacz.guns.api.item.builder.AttachmentItemBuilder;
+import com.tacz.guns.network.message.ClientMessageRefitGun;
+import com.tacz.guns.network.message.ClientMessageUnloadAttachment;
+import com.tacz.guns.sound.SoundManager;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
-import net.neoforged.neoforge.common.extensions.ICommonPacketListener;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -36,12 +37,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
+import com.tacz.guns.client.network.ClientNetworkCompat;
 
+@OnlyIn(Dist.CLIENT)
 public class GunRefitScreen extends Screen {
     public static final Identifier SLOT_TEXTURE = Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "textures/gui/refit_slot.png");
     public static final Identifier TURN_PAGE_TEXTURE = Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "textures/gui/refit_turn_page.png");
@@ -51,11 +50,9 @@ public class GunRefitScreen extends Screen {
     public static final int ICON_UV_SIZE = 32;
     public static final int SLOT_SIZE = 18;
     private static final int INVENTORY_ATTACHMENT_SLOT_COUNT = 8;
-    private static final int REFIT_OPTION_BUTTON_WIDTH = 78;
-    private static final int REFIT_OPTION_BUTTON_HEIGHT = 12;
-    private static final int REFIT_OPTION_BUTTON_SPACING = 1;
     private static boolean HIDE_GUN_PROPERTY_DIAGRAMS = true;
 
+    private static final int VARIANT_BUTTON_WIDTH = 78, VARIANT_BUTTON_HEIGHT = 12, VARIANT_BUTTON_SPACING = 1;
     private int currentPage = 0;
 
     public GunRefitScreen() {
@@ -141,12 +138,11 @@ public class GunRefitScreen extends Screen {
             IStackTooltip tooltipWidget = (IStackTooltip) w;
             tooltipWidget.renderTooltip(stack -> {
                 if (!stack.isEmpty()) {
-                    List<Component> lines = Screen.getTooltipFromItem(Minecraft.getInstance(), stack);
-                    if (tooltipWidget instanceof InventoryAttachmentSlot slot && slot.isVirtual()) {
-                        lines = new ArrayList<>(lines);
-                        lines.add(Component.translatable("gui.tacz.gun_refit.virtual_oem").withStyle(ChatFormatting.GOLD));
+                    var tooltip = new ArrayList<>(Screen.getTooltipFromItem(Minecraft.getInstance(), stack));
+                    if (isBuiltinOem(stack) && !tooltip.isEmpty()) {
+                        tooltip.set(0, tooltip.getFirst().copy().append(Component.translatable("gui.tacz.refit.builtin_suffix")));
                     }
-                    graphics.setTooltipForNextFrame(font, lines, stack.getTooltipImage(), mouseX, mouseY);
+                    graphics.setTooltipForNextFrame(font, tooltip, stack.getTooltipImage(), mouseX, mouseY);
                 }
             });
         });
@@ -184,46 +180,55 @@ public class GunRefitScreen extends Screen {
         return false;
     }
 
-    /** Variants and slot adapters need the negotiated option channel; old servers never see it. */
-    private boolean canSelectRefitOption() {
-        Object connection = this.minecraft.getConnection();
-        return connection instanceof ICommonPacketListener listener
-                && listener.hasChannel(ClientMessageSelectRefitOption.TYPE);
-    }
-
-    private boolean canRequestVirtual() {
-        Object connection = this.minecraft.getConnection();
-        return connection instanceof ICommonPacketListener listener
-                && listener.hasChannel(ClientMessageInstallVirtualAttachment.TYPE);
-    }
-
     private void addInventoryAttachmentButtons() {
         LocalPlayer player = this.minecraft.player;
-        AttachmentType type = RefitTransform.getCurrentTransformType();
-        if (type == AttachmentType.NONE || player == null) return;
-        Inventory inventory = player.getInventory();
-        ItemStack gunItem = player.getMainHandItem();
-        IGun gun = IGun.getIGunOrNull(gunItem);
-        if (gun == null) return;
-        int gunSlot = inventory.getSelectedSlot();
-        Identifier gunId = gun.getGunId(gunItem);
-        var options = RefitAttachmentOptions.collect(inventory, gunItem, type, canRequestVirtual());
-        var page = RefitAttachmentOptions.page(options, currentPage, INVENTORY_ATTACHMENT_SLOT_COUNT);
-        currentPage = page.index();
+        if (RefitTransform.getCurrentTransformType() == AttachmentType.NONE || player == null) {
+            return;
+        }
         int startX = this.width - 30;
         int startY = 50;
-        for (int i = 0; i < page.entries().size(); i++) {
-            var entry = page.entries().get(i);
-            int y = startY + i * SLOT_SIZE;
-            if (entry.isVirtual()) {
-                this.addRenderableWidget(new InventoryAttachmentSlot(startX, y, entry.stack(), b ->
-                        requestVirtual(player, gunSlot, gunId, type, entry.virtualId(), entry.stack())));
+        Inventory inventory = player.getInventory();
+        ItemStack gun = player.getMainHandItem();
+        IGun iGun = IGun.getIGunOrNull(gun);
+        if (iGun == null) return;
+        AttachmentType type = RefitTransform.getCurrentTransformType();
+        record Entry(int slot, ItemStack stack) {}
+        var entries = new ArrayList<Entry>();
+        Set<Identifier> displayed = new HashSet<>();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            ItemStack stack = inventory.getItem(i);
+            if (stack.getItem() instanceof IAttachment part && part.getType(stack) == type && iGun.allowAttachment(gun, stack)) {
+                entries.add(new Entry(i, stack));
+                displayed.add(part.getAttachmentId(stack));
+            }
+        }
+        Identifier gunId = iGun.getGunId(gun);
+        displayed.add(iGun.getAttachmentId(gun, type));
+        if (ClientNetworkCompat.canSend(ClientMessageInstallVirtualAttachment.TYPE)) {
+            TimelessAPI.getCommonGunIndex(gunId).map(index -> index.getGunData().getBuiltInAttachmentOptions().get(type)).ifPresent(options ->
+                options.getAttachments().stream().filter(id -> displayed.add(id) && VirtualOemAttachment.shouldShowIcon(gunId, id, type))
+                        .filter(id -> TimelessAPI.getCommonAttachmentIndex(id).filter(index -> index.getType() == type).isPresent())
+                        .sorted(Comparator.comparingInt(id -> TimelessAPI.getCommonAttachmentIndex(id).orElseThrow().getSort()))
+                        .map(id -> AttachmentItemBuilder.create().setId(id).build()).filter(stack -> iGun.allowAttachment(gun, stack))
+                        .forEach(stack -> entries.add(new Entry(-1, stack))));
+        }
+        entries.sort(Comparator.comparingInt(e -> isBuiltinOem(e.stack()) ? 0 : 1));
+        int totalPage = Math.max(0, entries.size() - 1) / INVENTORY_ATTACHMENT_SLOT_COUNT;
+        currentPage = Math.min(currentPage, totalPage);
+        int pageStart = currentPage * INVENTORY_ATTACHMENT_SLOT_COUNT;
+        for (int i = pageStart; i < Math.min(entries.size(), pageStart + INVENTORY_ATTACHMENT_SLOT_COUNT); i++) {
+            Entry entry = entries.get(i);
+            int y = startY + (i - pageStart) * SLOT_SIZE;
+            if (entry.slot() < 0) {
+                this.addRenderableWidget(new InventoryAttachmentSlot(startX, y, entry.stack(), inventory, b -> {
+                    var id = ((IAttachment) entry.stack().getItem()).getAttachmentId(entry.stack());
+                    SoundPlayManager.playerRefitSound(entry.stack(), player, SoundManager.INSTALL_SOUND);
+                    ClientPacketDistributor.sendToServer(new ClientMessageInstallVirtualAttachment(inventory.getSelectedSlot(), type, id));
+                }));
             } else {
                 this.addRenderableWidget(new InventoryAttachmentSlot(startX, y, entry.slot(), inventory, b -> {
-                    int slotIndex = ((InventoryAttachmentSlot) b).getSlotIndex();
-                    SoundPlayManager.playerRefitSound(inventory.getItem(slotIndex), player, SoundManager.INSTALL_SOUND);
-                    ClientMessageRefitGun message = new ClientMessageRefitGun(slotIndex, inventory.getSelectedSlot(), type);
-                    ClientPacketDistributor.sendToServer(message);
+                    SoundPlayManager.playerRefitSound(inventory.getItem(entry.slot()), player, SoundManager.INSTALL_SOUND);
+                    ClientPacketDistributor.sendToServer(new ClientMessageRefitGun(entry.slot(), inventory.getSelectedSlot(), type));
                 }));
             }
         }
@@ -234,55 +239,28 @@ public class GunRefitScreen extends Screen {
             }
         });
         RefitTurnPageButton turnPageButtonDown = new RefitTurnPageButton(startX, startY + SLOT_SIZE * INVENTORY_ATTACHMENT_SLOT_COUNT + 2, false, b -> {
-            if (currentPage < page.last()) {
+            if (currentPage < totalPage) {
                 currentPage++;
                 init();
             }
         });
-        if (currentPage < page.last()) this.addRenderableWidget(turnPageButtonDown);
-        if (currentPage > 0) this.addRenderableWidget(turnPageButtonUp);
-    }
-
-    private void requestVirtual(LocalPlayer player, int slot, Identifier gunId, AttachmentType type,
-                                Identifier id, ItemStack preview) {
-        Inventory inventory = player.getInventory();
-        if (this.minecraft.player != player || !player.isAlive() || player.isSpectator() || !canRequestVirtual()
-                || RefitTransform.getCurrentTransformType() != type || id == null
-                || !RefitAttachmentOptions.canSend(inventory, slot, gunId, type)) {
-            // A full inventory only blocks replacing a physical part; explain that case only.
-            if (id != null && RefitAttachmentOptions.blockedByFullInventory(inventory, slot, type)) {
-                player.sendSystemMessage(Component.translatable("gui.tacz.gun_refit.unload.no_space"));
-            }
-            return;
+        if (currentPage < totalPage) {
+            this.addRenderableWidget(turnPageButtonDown);
         }
-        // The server may only trust its own selection; sending the held-slot packet first
-        // avoids a desynchronised request after a quick slot switch.
-        if (this.minecraft.gameMode != null) this.minecraft.gameMode.ensureHasSentCarriedItem();
-        SoundPlayManager.playerRefitSound(preview, player, SoundManager.INSTALL_SOUND);
-        ClientPacketDistributor.sendToServer(new ClientMessageInstallVirtualAttachment(slot, gunId, type, id));
+        if (currentPage > 0) {
+            this.addRenderableWidget(turnPageButtonUp);
+        }
     }
 
-    /**
-     * Variant chooser for the mounted attachment.
-     *
-     * <p>Only variants whose index still applies to this attachment are listed, and the
-     * "standard" entry clears the selection. The current choice is marked with a prefix rather
-     * than a separate widget, so the list stays a single column.</p>
-     */
     private void addVariantButtons(AttachmentType type, ItemStack attachmentItem, Inventory inventory, int x, int y) {
-        IAttachment attachment = IAttachment.getIAttachmentOrNull(attachmentItem);
-        if (attachment == null) {
+        if (!(attachmentItem.getItem() instanceof IAttachment attachment)) {
             return;
         }
         Identifier attachmentId = attachment.getAttachmentId(attachmentItem);
-        if (attachmentId == null) {
-            return;
-        }
-        List<Map.Entry<Identifier, CommonAttachmentVariantIndex>> variants =
-                TimelessAPI.getAllCommonAttachmentVariantIndex().stream()
-                        .filter(entry -> entry.getValue().appliesTo(attachmentId))
-                        .sorted(Comparator.comparingInt(entry -> entry.getValue().getSort()))
-                        .toList();
+        List<Map.Entry<Identifier, CommonAttachmentVariantIndex>> variants = TimelessAPI.getAllCommonAttachmentVariantIndex().stream()
+                .filter(entry -> entry.getValue().appliesTo(attachmentId))
+                .sorted(Comparator.comparingInt(entry -> entry.getValue().getSort()))
+                .toList();
         if (variants.isEmpty()) {
             return;
         }
@@ -290,33 +268,28 @@ public class GunRefitScreen extends Screen {
         Component standardLabel = current == null
                 ? Component.literal("> ").append(Component.translatable("gui.tacz.refit.variant_default"))
                 : Component.translatable("gui.tacz.refit.variant_default");
-        this.addRenderableWidget(new FlatColorButton(x, y, REFIT_OPTION_BUTTON_WIDTH, REFIT_OPTION_BUTTON_HEIGHT,
-                standardLabel, b -> sendRefitOption(inventory, type, ClientMessageSelectRefitOption.Kind.VARIANT, null)));
-        int currentY = y + REFIT_OPTION_BUTTON_HEIGHT + REFIT_OPTION_BUTTON_SPACING;
+        this.addRenderableWidget(new FlatColorButton(x, y, VARIANT_BUTTON_WIDTH, VARIANT_BUTTON_HEIGHT, standardLabel, b -> {
+            ClientPacketDistributor.sendToServer(new ClientMessageSelectRefitOption(inventory.getSelectedSlot(), type, ClientMessageSelectRefitOption.Kind.VARIANT, null));
+        }));
+        int currentY = y + VARIANT_BUTTON_HEIGHT + VARIANT_BUTTON_SPACING;
         for (Map.Entry<Identifier, CommonAttachmentVariantIndex> entry : variants) {
             Identifier variantId = entry.getKey();
-            Component name = Component.translatable(Objects.requireNonNullElse(
-                    entry.getValue().getPojo().getName(), variantId.toString()));
+            Component name = Component.translatable(Objects.requireNonNullElse(entry.getValue().getPojo().getName(), entry.getKey().toString()));
             Component label = variantId.equals(current) ? Component.literal("> ").append(name) : name;
-            this.addRenderableWidget(new FlatColorButton(x, currentY, REFIT_OPTION_BUTTON_WIDTH,
-                    REFIT_OPTION_BUTTON_HEIGHT, label,
-                    b -> sendRefitOption(inventory, type, ClientMessageSelectRefitOption.Kind.VARIANT, variantId)));
-            currentY += REFIT_OPTION_BUTTON_HEIGHT + REFIT_OPTION_BUTTON_SPACING;
+            this.addRenderableWidget(new FlatColorButton(x, currentY, VARIANT_BUTTON_WIDTH, VARIANT_BUTTON_HEIGHT, label, b -> {
+                ClientPacketDistributor.sendToServer(new ClientMessageSelectRefitOption(inventory.getSelectedSlot(), type, ClientMessageSelectRefitOption.Kind.VARIANT, variantId));
+            }));
+            currentY += VARIANT_BUTTON_HEIGHT + VARIANT_BUTTON_SPACING;
         }
     }
 
-    /**
-     * Slot-adapter chooser. An adapter that does not admit the currently mounted part, and the
-     * "no adapter" entry while that part is only allowed by an adapter, are shown disabled with
-     * an explanation instead of being hidden: the player needs to know to unload first.
-     */
     private void addSlotAdapterButtons(AttachmentType type, ItemStack attachmentItem, Inventory inventory, int x, int y) {
         ItemStack gunItem = inventory.getItem(inventory.getSelectedSlot());
-        List<Map.Entry<Identifier, CommonSlotAdapterIndex>> adapters =
-                SlotAdapterHelper.getAvailableSlotAdapters(gunItem, type);
+        List<Map.Entry<Identifier, CommonSlotAdapterIndex>> adapters = SlotAdapterHelper.getAvailableSlotAdapters(gunItem, type);
         if (adapters.isEmpty()) {
             return;
         }
+
         Identifier attachmentId = null;
         if (!attachmentItem.isEmpty()) {
             IAttachment attachment = IAttachment.getIAttachmentOrNull(attachmentItem);
@@ -327,52 +300,43 @@ public class GunRefitScreen extends Screen {
         }
 
         Identifier current = SlotAdapterHelper.getSelectedAvailableSlotAdapter(gunItem, type);
+        Identifier currentAttachmentId = attachmentId;
         int currentY = y;
+
         boolean noneSelected = current == null;
         Component noneLabel = noneSelected
                 ? Component.literal("> ").append(Component.translatable("gui.tacz.refit.adapter_none"))
                 : Component.translatable("gui.tacz.refit.adapter_none");
-        FlatColorButton noneButton = new FlatColorButton(x, currentY, REFIT_OPTION_BUTTON_WIDTH,
-                REFIT_OPTION_BUTTON_HEIGHT, noneLabel,
-                b -> sendRefitOption(inventory, type, ClientMessageSelectRefitOption.Kind.ADAPTER, null));
-        if (attachmentId != null && !SlotAdapterHelper.allowsDirectAttachment(gunItem, attachmentId)) {
-            // Clearing now would leave a mounted part the gun no longer permits.
+        FlatColorButton noneButton = new FlatColorButton(x, currentY, VARIANT_BUTTON_WIDTH, VARIANT_BUTTON_HEIGHT, noneLabel, b -> {
+            currentPage = 0;
+            ClientPacketDistributor.sendToServer(new ClientMessageSelectRefitOption(inventory.getSelectedSlot(), type, ClientMessageSelectRefitOption.Kind.ADAPTER, null));
+        });
+        if (currentAttachmentId != null && !SlotAdapterHelper.allowsDirectAttachment(gunItem, currentAttachmentId)) {
             noneButton.active = false;
-            noneButton.setTooltips("gui.tacz.refit.adapter_requires_unload");
+            noneButton.setTooltips(Component.translatable("gui.tacz.refit.adapter_requires_unload"));
         }
         this.addRenderableWidget(noneButton);
-        currentY += REFIT_OPTION_BUTTON_HEIGHT + REFIT_OPTION_BUTTON_SPACING;
+        currentY += VARIANT_BUTTON_HEIGHT + VARIANT_BUTTON_SPACING;
 
         for (Map.Entry<Identifier, CommonSlotAdapterIndex> entry : adapters) {
             Identifier adapterId = entry.getKey();
-            Component name = Component.translatable(Objects.requireNonNullElse(
-                    entry.getValue().getPojo().getName(), adapterId.toString()));
+            Component name = Component.translatable(Objects.requireNonNullElse(entry.getValue().getPojo().getName(), entry.getKey().toString()));
             Component label = adapterId.equals(current) ? Component.literal("> ").append(name) : name;
-            FlatColorButton adapterButton = new FlatColorButton(x, currentY, REFIT_OPTION_BUTTON_WIDTH,
-                    REFIT_OPTION_BUTTON_HEIGHT, label,
-                    b -> sendRefitOption(inventory, type, ClientMessageSelectRefitOption.Kind.ADAPTER, adapterId));
-            if (attachmentId != null && !entry.getValue().allowsAttachment(attachmentId)) {
+            FlatColorButton adapterButton = new FlatColorButton(x, currentY, VARIANT_BUTTON_WIDTH, VARIANT_BUTTON_HEIGHT, label, b -> {
+                currentPage = 0;
+                ClientPacketDistributor.sendToServer(new ClientMessageSelectRefitOption(inventory.getSelectedSlot(), type, ClientMessageSelectRefitOption.Kind.ADAPTER, adapterId));
+            });
+            if (currentAttachmentId != null && !entry.getValue().allowsAttachment(currentAttachmentId)) {
                 adapterButton.active = false;
-                adapterButton.setTooltips("gui.tacz.refit.adapter_requires_unload");
+                adapterButton.setTooltips(Component.translatable("gui.tacz.refit.adapter_requires_unload"));
             }
             this.addRenderableWidget(adapterButton);
-            currentY += REFIT_OPTION_BUTTON_HEIGHT + REFIT_OPTION_BUTTON_SPACING;
+            currentY += VARIANT_BUTTON_HEIGHT + VARIANT_BUTTON_SPACING;
         }
     }
 
-    /** Sends the selection after re-checking that the screen still owns this player's request. */
-    private void sendRefitOption(Inventory inventory, AttachmentType type,
-                                 ClientMessageSelectRefitOption.Kind kind, Identifier selection) {
-        LocalPlayer player = this.minecraft.player;
-        if (player == null || this.minecraft.player != player || !player.isAlive() || player.isSpectator()
-                || !canSelectRefitOption() || RefitTransform.getCurrentTransformType() != type) {
-            return;
-        }
-        // The server validates the whole request again; this only keeps the held slot in sync.
-        if (this.minecraft.gameMode != null) this.minecraft.gameMode.ensureHasSentCarriedItem();
-        currentPage = 0;
-        ClientPacketDistributor.sendToServer(new ClientMessageSelectRefitOption(
-                inventory.getSelectedSlot(), type, kind, selection));
+    private static boolean isBuiltinOem(ItemStack stack) {
+        return stack.getItem() instanceof IAttachment part && VirtualOemAttachment.isBuiltinAttachment(part.getAttachmentId(stack));
     }
 
     private void addAttachmentTypeButtons() {
@@ -426,14 +390,11 @@ public class GunRefitScreen extends Screen {
             });
             if (RefitTransform.getCurrentTransformType() == type) {
                 button.setSelected(true);
-                if (canSelectRefitOption()) {
-                    // Variants sit left of the adapter column when both are present.
-                    int optionX = width - 32 - REFIT_OPTION_BUTTON_WIDTH;
-                    boolean hasAdapters = !SlotAdapterHelper
-                            .getAvailableSlotAdapters(player.getMainHandItem(), type).isEmpty();
-                    addVariantButtons(type, button.getAttachmentItem(), inventory,
-                            hasAdapters ? optionX - REFIT_OPTION_BUTTON_WIDTH - 2 : optionX, 50);
-                    addSlotAdapterButtons(type, button.getAttachmentItem(), inventory, optionX, 50);
+                if (ClientNetworkCompat.canSend(ClientMessageSelectRefitOption.TYPE)) {
+                    int x = width - 32 - VARIANT_BUTTON_WIDTH;
+                    boolean hasAdapters = !SlotAdapterHelper.getAvailableSlotAdapters(player.getMainHandItem(), type).isEmpty();
+                    addVariantButtons(type, button.getAttachmentItem(), inventory, hasAdapters ? x - VARIANT_BUTTON_WIDTH - 2 : x, 50);
+                    addSlotAdapterButtons(type, button.getAttachmentItem(), inventory, x, 50);
                 }
                 // 添加拆卸配件按钮
                 RefitUnloadButton unloadButton = new RefitUnloadButton(startX + 5, startY + SLOT_SIZE + 2, b -> {

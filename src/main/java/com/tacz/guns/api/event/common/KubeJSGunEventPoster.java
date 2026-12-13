@@ -3,8 +3,9 @@ package com.tacz.guns.api.event.common;
 import net.neoforged.bus.api.Event;
 
 /**
- * Stable event-poster facade while KubeJS has no Fabric 26.1.2 release (its 26.1.2 builds are
- * NeoForge-only). Native TACZ callbacks still run; only the optional KubeJS mirror is disabled.
+ * Stable event-poster facade: the optional TaCZ-to-KubeJS event bridge is not implemented
+ * on this NeoForge line. Native TaCZ/NeoForge events still run; these mirror calls are no-ops.
+ * This says nothing about whether KubeJS itself has a compatible NeoForge release.
  */
 public interface KubeJSGunEventPoster<E extends Event> {
     default void postEventToKubeJS(E event) {

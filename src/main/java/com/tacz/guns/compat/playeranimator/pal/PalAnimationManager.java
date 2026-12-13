@@ -18,6 +18,7 @@ import com.zigythebird.playeranimcore.animation.layered.modifier.AbstractFadeMod
 import com.zigythebird.playeranimcore.api.firstPerson.FirstPersonMode;
 import com.zigythebird.playeranimcore.easing.EasingType;
 import com.zigythebird.playeranimcore.enums.PlayState;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.Identifier;
@@ -48,13 +49,20 @@ public final class PalAnimationManager {
         registerController(PlayerAnimatorCompat.ONCE_UPPER_ANIMATION, 95);
         registerController(PlayerAnimatorCompat.ROTATION_ANIMATION, 96);
 
-        // NeoForge: TACZ api events are posted on the game event bus
-        // (NeoForge.EVENT_BUS.post(...), see ClientPacketHandlers / LivingEntityShootGun).
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(PalAnimationManager::onClientTickPost);
         PalAnimationManager manager = new PalAnimationManager();
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(manager::onFire);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(manager::onReload);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(manager::onMelee);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(manager::onDraw);
+    }
+
+    /** 1.2.0：每 tick 刷新所有玩家的动画层（Fabric END_CLIENT_TICK 的 NeoForge 等价物）。 */
+    private static void onClientTickPost(ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null && !mc.isPaused()) {
+            mc.level.players().forEach(PlayerAnimatorCompat::updatePlayerLayers);
+        }
     }
 
     private static void registerController(Identifier id, int priority) {
@@ -76,6 +84,26 @@ public final class PalAnimationManager {
         return fileId != null && PalAssetManager.INSTANCE.contains(fileId);
     }
 
+    // The same player can be extracted repeatedly (inventory, hand, PIP) or not at all when
+    // outside the frustum. Only decide clips once per entity tick; PAL advances its own clock.
+    private static final class Update { int tick = Integer.MIN_VALUE; boolean playing; }
+    private static final Map<AbstractClientPlayer, Update> updates = new WeakHashMap<>();
+
+    public static boolean update(AbstractClientPlayer player) {
+        if (player.tickCount <= 0) return false;
+        var state = updates.computeIfAbsent(player, unused -> new Update());
+        if (state.tick == player.tickCount || Minecraft.getInstance().isPaused()) return state.playing;
+        state.tick = player.tickCount;
+        var stack = player.getMainHandItem();
+        var display = !skipLocalFirstPerson(player) && stack.getItem() instanceof IGun && player.getPose() != Pose.SLEEPING
+                && !player.onClimbable() && !player.isSwimming() && player.getPose() != Pose.FALL_FLYING
+                ? TimelessAPI.getGunDisplay(stack).orElse(null) : null;
+        state.playing = display != null && hasAnimations(display);
+        if (state.playing) play(player, display, player.walkAnimation.speed());
+        else stopAll(player, 8);
+        return state.playing;
+    }
+
     public static void play(AbstractClientPlayer player, GunDisplayInstance display, float limbSwingAmount) {
         discardProneTransitionOnStand(player);
         playLower(player, display, limbSwingAmount);
@@ -93,6 +121,7 @@ public final class PalAnimationManager {
 
     private static void playLower(AbstractClientPlayer player, GunDisplayInstance display, float limbSwingAmount) {
         if (isPlayerLie(player)) {
+            stop(player, PlayerAnimatorCompat.LOWER_ANIMATION, 8);
             return;
         }
         String name;

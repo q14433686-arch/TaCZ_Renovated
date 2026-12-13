@@ -24,7 +24,7 @@ import java.util.*;
 
 public class AttachmentsTagManager extends SimplePreparableReloadListener<Map<Identifier, List<JsonElement>>> implements INetworkCacheReloadListener {
     private final Map<Identifier, Set<String>> tags = Maps.newHashMap();
-    private final Map<Identifier, Set<String>> allow_attachments = Maps.newHashMap();
+    private final Map<Identifier, Set<String>> allowAttachments = Maps.newHashMap();
 
     private final Gson gson;
     private final Marker marker;
@@ -47,13 +47,13 @@ public class AttachmentsTagManager extends SimplePreparableReloadListener<Map<Id
     @Override
     protected void apply(Map<Identifier, List<JsonElement>> pObject, ResourceManager pResourceManager, ProfilerFiller pProfiler) {
         tags.clear();
-        allow_attachments.clear();
+        allowAttachments.clear();
         ImmutableMap.Builder<Identifier, String> builder = ImmutableMap.builder();
 
         for (Map.Entry<Identifier, List<JsonElement>> entry : pObject.entrySet()) {
             Identifier id = entry.getKey();
 
-            Set<String> temp = new LinkedHashSet<>();
+            LinkedHashSet<String> merged = new LinkedHashSet<>();
             for (JsonElement element : entry.getValue()) {
                 try {
                     List<String> data = parseJson(element);
@@ -61,7 +61,7 @@ public class AttachmentsTagManager extends SimplePreparableReloadListener<Map<Id
                         if (data.stream().anyMatch(Objects::isNull)) {
                             throw new JsonParseException("Null value found in JSON data");
                         } else {
-                            temp.addAll(data);
+                            merged.addAll(data);
                         }
                     }
                 } catch (JsonParseException e) {
@@ -69,14 +69,15 @@ public class AttachmentsTagManager extends SimplePreparableReloadListener<Map<Id
                 }
             }
 
+            Set<String> ordered = Collections.unmodifiableSet(new LinkedHashSet<>(merged));
             if (id.getPath().startsWith("allow_attachments/") && id.getPath().length() > 18) {
                 Identifier gunId = id.withPath(id.getPath().substring(18));
-                allow_attachments.computeIfAbsent(gunId, (v) -> new LinkedHashSet<>()).addAll(temp);
+                allowAttachments.put(gunId, ordered);
             } else {
-                tags.computeIfAbsent(id, (v) -> new LinkedHashSet<>()).addAll(temp);
+                tags.put(id, ordered);
             }
 
-            builder.put(entry.getKey(), gson.toJson(temp));
+            builder.put(entry.getKey(), gson.toJson(ordered));
         }
 
         this.networkCache = builder.build();
@@ -102,7 +103,7 @@ public class AttachmentsTagManager extends SimplePreparableReloadListener<Map<Id
     }
 
     public Set<String> getAllowAttachmentTags(Identifier registryName) {
-        return allow_attachments.get(registryName);
+        return allowAttachments.get(registryName);
     }
 
     public static final Identifier ID = Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "attachments_tag_manager");

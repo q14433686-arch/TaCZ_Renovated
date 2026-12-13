@@ -1,6 +1,5 @@
 package com.tacz.guns.block;
 
-import com.mojang.serialization.MapCodec;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.block.entity.StatueBlockEntity;
 import com.tacz.guns.init.ModBlocks;
@@ -34,7 +33,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.BiConsumer;
 
 public class StatueBlock extends BaseEntityBlock {
-    public static final MapCodec<StatueBlock> CODEC = simpleCodec(StatueBlock::new);
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
@@ -46,12 +44,12 @@ public class StatueBlock extends BaseEntityBlock {
         );
     }
 
+    @Nullable
     @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
+    protected BlockState rotate(BlockState state, net.minecraft.world.level.block.Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
-    @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
         return state.getValue(HALF).equals(DoubleBlockHalf.LOWER) && level.isClientSide() ? createTickerHelper(blockEntityType, ModBlocks.STATUE_BE.get(), StatueBlockEntity::clientTick) : null;
@@ -157,7 +155,8 @@ public class StatueBlock extends BaseEntityBlock {
         return state;
     }
 
-    // The gun is dropped by StatueBlockEntity.preRemoveSideEffects when the root is removed.
+    // 26.3 has no Block#onRemove; the held gun is dropped by
+    // StatueBlockEntity#preRemoveSideEffects before the block entity is removed.
 
     @Override
     protected RenderShape getRenderShape(BlockState state) {
