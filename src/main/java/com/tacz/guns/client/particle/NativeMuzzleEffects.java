@@ -220,7 +220,7 @@ public final class NativeMuzzleEffects {
         if (age < 0 || flashAge > lifetime || RenderConfig.DEBUG_DISABLE_MUZZLE_FLASH.get() || !supported(flashId, FLASH)) return true;
         float size = effect.flashScale() * .45f;
         if (!Float.isFinite(size) || size > 32) return true;
-        pose.rotate(com.mojang.math.Axis.ZP.rotationDegrees(shot.rotation));
+        pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(shot.rotation));
         boolean clipped = first && ScopeBodyRenderTypes.maskReadyForViewmodel(true);
         RenderType type = FlashMaterials.swirl(FLASH_TEXTURE, clipped, 0);
         float u = shot.frame / 18f;
@@ -324,8 +324,8 @@ public final class NativeMuzzleEffects {
             Vec3 pos = puff.origin.add(puff.velocity.scale(distance)).subtract(camera);
             PoseStack pose = new PoseStack();
             pose.translate(pos.x,pos.y,pos.z);
-            pose.rotate(rotation);
-            pose.rotate(com.mojang.math.Axis.ZP.rotationDegrees(puff.rotation));
+            pose.mulPose(rotation);
+            pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(puff.rotation));
             float size = puff.size * (.1f + .22f*life);
             int frame = Math.min(5, (int)(life*6));
             int alpha = (int)gradient(life, 128, 117, 96, 0);

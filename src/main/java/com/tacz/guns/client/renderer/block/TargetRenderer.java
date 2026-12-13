@@ -89,15 +89,15 @@ public class TargetRenderer implements BlockEntityRenderer<TargetBlockEntity, Ta
                 upper.xRot = (float) Math.toRadians(state.tiltDegrees);
                 head.visible = false;
                 poseStack.translate(0.5, 0.225, 0.5);
-                poseStack.rotate(Axis.YN.rotationDegrees(state.facing.get2DDataValue() * 90));
-                poseStack.rotate(Axis.ZN.rotationDegrees(180));
+                poseStack.mulPose(Axis.YN.rotationDegrees(state.facing.get2DDataValue() * 90));
+                poseStack.mulPose(Axis.ZN.rotationDegrees(180));
                 poseStack.translate(0, -1.275, 0.0125);
                 RenderType body = RenderTypes.entityTranslucent(InternalAssetLoader.TARGET_TEXTURE_LOCATION);
                 model.submit(poseStack, ItemDisplayContext.NONE, collector, body, combinedLightIn, combinedOverlayIn);
 
                 if (state.hasOwner && state.skinTexture != null) {
                     poseStack.translate(0, 1.25, 0);
-                    poseStack.rotate(Axis.XP.rotationDegrees(state.tiltDegrees));
+                    poseStack.mulPose(Axis.XP.rotationDegrees(state.tiltDegrees));
                     head.visible = true;
                     // Capture now, just like the plate. Another target can hide or rotate
                     // bones on this shared model before the collector replays its draws.

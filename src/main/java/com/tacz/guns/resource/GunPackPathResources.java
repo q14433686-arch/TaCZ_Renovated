@@ -3,7 +3,7 @@ package com.tacz.guns.resource;
 import com.tacz.guns.GunMod;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.AbstractPackMetadataResources;
+import net.minecraft.server.packs.AbstractPackResources;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
@@ -35,7 +35,7 @@ import java.util.stream.Stream;
  * 每个实例只拥有自己这一层；{@link GunPackOverlayResolver#open} 负责给「zip 的基础层」挂上
  * 关闭 {@code FileSystem} 的 {@code close()} 覆写，保证一个 mount 只有一个关闭者。
  */
-public class GunPackPathResources extends AbstractPackMetadataResources implements PackResources {
+public class GunPackPathResources extends AbstractPackResources implements PackResources {
     private final Path source;
 
     /**

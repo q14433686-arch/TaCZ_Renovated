@@ -117,9 +117,9 @@ public class DisplayRackRenderer<T extends DisplayRackBlockEntity> implements Bl
             index++;
             pose.pushPose();
             pose.translate(0.5, 0.5, 0.5);
-            pose.rotate(Axis.YP.rotationDegrees(180 - slot.facing.get2DDataValue() * 90));
+            pose.mulPose(Axis.YP.rotationDegrees(180 - slot.facing.get2DDataValue() * 90));
             pose.translate((slot.index % 4 + 0.5) / 4 - 0.5, (slot.index / 4 + 0.5) / 4 - 0.5, 0.25);
-            pose.rotate(Axis.ZP.rotationDegrees(slot.rotation * 45));
+            pose.mulPose(Axis.ZP.rotationDegrees(slot.rotation * 45));
             pose.scale(0.5f, 0.5f, 0.5f);
             slot.item.submit(pose, slot.preview ? new RackPreviewCollector(collector) : collector, light, OverlayTexture.NO_OVERLAY, 0);
             pose.popPose();
