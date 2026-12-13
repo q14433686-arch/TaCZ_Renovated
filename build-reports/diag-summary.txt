@@ -1,11 +1,29 @@
-     58 com/tacz/guns/client/particle/NativeMuzzleEffects.java
-     34 com/tacz/guns/client/particle/MuzzleEffectParameters.java
-     32 com/tacz/guns/client/particle/HitSurfaceParticleSpawner.java
+     24 com/tacz/guns/client/render/light/SurfaceLights.java
+     16 com/tacz/guns/client/model/bedrock/IlluminatedMaterials.java
+     16 com/tacz/guns/client/gui/ViewTuningScreen.java
+     14 com/tacz/guns/client/tuning/TuningValues.java
+     14 com/tacz/guns/client/render/scope/ScopePipResourceProbe.java
+     12 com/tacz/guns/client/render/scope/ScopeThermalMaterial.java
+     12 com/tacz/guns/client/render/scope/ScopeLensFrame.java
      12 com/tacz/guns/client/particle/LegacyShotLight.java
-      8 com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java
-      4 com/tacz/guns/client/particle/bedrock/particle/world/WorldEmitterManager.java
+     10 com/tacz/guns/client/model/functional/ImpactMarkerRender.java
+      8 com/tacz/guns/client/render/FlashMaterials.java
+      8 com/tacz/guns/client/gui/components/CreativePackFilters.java
+      6 com/tacz/guns/client/render/scope/ScopeFinalOverlayState.java
+      6 com/tacz/guns/client/compat/RecipeViewerReloadBridge.java
+      4 com/tacz/guns/client/render/scope/ScopeThermalCapture.java
+      4 com/tacz/guns/client/render/scope/ReticleGeometry.java
+      4 com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java
       4 com/tacz/guns/client/particle/MuzzleAttachment.java
-      4 com/tacz/guns/client/particle/AnimationParticleDispatcher.java
-      4 com/tacz/guns/client/event/ClientParticleEvents.java
-      2 com/tacz/guns/client/particle/RemoteAnimationParticles.java
-== errors: 162 ==
+      4 com/tacz/guns/client/gui/TuningColorPicker.java
+      4 com/tacz/guns/client/event/PackCompatibilityNotice.java
+      2 com/tacz/guns/client/tuning/TuningProfiles.java
+      2 com/tacz/guns/client/resource/pojo/display/gun/AdsCurve.java
+      2 com/tacz/guns/client/renderer/item/DroppedGunSprite.java
+      2 com/tacz/guns/client/render/scope/ScopeParticleClipping.java
+      2 com/tacz/guns/client/render/ViewmodelFlash.java
+      2 com/tacz/guns/client/particle/bedrock/particle/world/WorldEmitterManager.java
+      2 com/tacz/guns/client/model/papi/RangefinderReadout.java
+      2 com/tacz/guns/client/input/GunInputHandler.java
+      2 com/tacz/guns/client/init/GunPegboardColors.java
+== errors: 200 ==
