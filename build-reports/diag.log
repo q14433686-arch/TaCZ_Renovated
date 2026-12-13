@@ -25,43 +25,30 @@ Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/
 [1m*** Started working on [4mdownloadJson[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
   ↓ https://piston-meta.mojang.com/v1/packages/b8e468c898065999058a254550f4bfd8266ffa89/26.2.json
- [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.10s
-[1m*** Started working on [4mdownloadServer[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.09s
 [1m*** Started working on [4mdownloadClient[0m[0m
-  ↓ https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar
+[1m*** Started working on [4mdownloadServer[0m[0m
   ↓ https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.77s
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.93s
+  ↓ https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.63s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.75s
 [1m*** Started working on [4mpreProcessJar[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.16:fatjar
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 2.93s
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 2.46s
 [1m*** Started working on [4mbinaryPatch[0m[0m
   [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.78s
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.05s
 [1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
- [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.84s
+ [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.31s
 [1m*** Started working on [4mapplyDevTransforms[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 3.12s
-Total runtime: 14.77s
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.64s
+Total runtime: 12.22s
 
 
 > Task :compileJava
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/bedrock/MochaEngineImpl.java:49: error: duplicate class: com.tacz.guns.client.particle.bedrock.molang.MochaEngineImpl
-final class MochaEngineImpl<T> implements MochaEngine<T> {
-      ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/bedrock/MochaEngine.java:56: error: duplicate class: com.tacz.guns.client.particle.bedrock.molang.MochaEngine
-public interface MochaEngine<T> {
-       ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunSmithTableBlockEntity.java:6: error: package net.fabricmc.fabric.api.menu.v1 does not exist
-import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
-                                      ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunSmithTableBlockEntity.java:26: error: cannot find symbol
-public class GunSmithTableBlockEntity extends BlockEntity implements ExtendedMenuProvider<Identifier> {
-                                                                     ^
-  symbol: class ExtendedMenuProvider
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/TargetBlock.java:6: error: package com.tacz.guns.advancement does not exist
 import com.tacz.guns.advancement.TargetHitTrigger;
                                 ^
@@ -75,29 +62,12 @@ import com.tacz.guns.network.message.ServerMessageAmmoStorageContents;
                                     ^
   symbol:   class ServerMessageAmmoStorageContents
   location: package com.tacz.guns.network.message
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/AmmoStorageBlockEntity.java:33: error: AmmoStorageBlockEntity is not abstract and does not override abstract method writeScreenOpeningData(ServerPlayer,RegistryFriendlyByteBuf) in ExtendedMenuProvider
-public class AmmoStorageBlockEntity extends BlockEntity implements ExtendedMenuProvider<BlockPos>, SidedStorageBlockEntity {
-       ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/AmmoStorageBlockEntity.java:40: error: cannot find symbol
-        super(TYPE, pos, state);
-              ^
-  symbol:   variable TYPE
-  location: class AmmoStorageBlockEntity
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/AmmoStorageBlockEntity.java:102: error: method does not override or implement a method from a supertype
-    @Override
-    ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/AmmoStorageBlockEntity.java:35: error: cannot infer type arguments for BlockEntityType<>
+    public static final BlockEntityType<AmmoStorageBlockEntity> TYPE = new BlockEntityType<>(
+                                                                       ^
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunSmithTableBlockEntity.java:27: error: cannot infer type arguments for BlockEntityType<>
     public static final BlockEntityType<GunSmithTableBlockEntity> TYPE = new BlockEntityType<>(GunSmithTableBlockEntity::new,
                                                                          ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunSmithTableBlockEntity.java:58: error: method does not override or implement a method from a supertype
-    @Override
-    ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunSmithTableBlockEntity.java:63: error: method does not override or implement a method from a supertype
-    @Override
-    ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunSmithTableBlockEntity.java:69: error: method does not override or implement a method from a supertype
-    @Override
-    ^
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/TargetBlock.java:95: error: method createTickerHelper in class BaseEntityBlock cannot be applied to given types;
         return state.getValue(HALF).equals(DoubleBlockHalf.LOWER) && level.isClientSide() ? createTickerHelper(blockEntityType, ModBlocks.TARGET_BE, TargetBlockEntity::clientTick) : null;
                                                                                             ^
@@ -148,38 +118,18 @@ public class AmmoStorageBlockEntity extends BlockEntity implements ExtendedMenuP
                                ^
   symbol:   method putList(String,int)
   location: variable data of type ValueOutput
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunDisplayCaseBlockEntity.java:14: error: cannot find symbol
-    public GunDisplayCaseBlockEntity(BlockPos pos, BlockState state) { super(TYPE, pos, state, SLOTS_PER_FACE); }
-                                                                             ^
-  symbol:   variable TYPE
-  location: class GunDisplayCaseBlockEntity
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunPegboardBlockEntity.java:24: error: cannot find symbol
-    public GunPegboardBlockEntity(BlockPos pos, BlockState state) { super(TYPE, pos, state, SLOT_COUNT); }
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunDisplayCaseBlockEntity.java:14: error: cannot infer type arguments for BlockEntityType<>
+    public static final BlockEntityType<GunDisplayCaseBlockEntity> TYPE = new BlockEntityType<>(
                                                                           ^
-  symbol:   variable TYPE
-  location: class GunPegboardBlockEntity
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunPegboardBlockEntity.java:31: error: method does not override or implement a method from a supertype
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunPegboardBlockEntity.java:21: error: cannot infer type arguments for BlockEntityType<>
+    public static final BlockEntityType<GunPegboardBlockEntity> TYPE = new BlockEntityType<>(
+                                                                       ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunPegboardBlockEntity.java:35: error: method does not override or implement a method from a supertype
     @Override public Integer getRenderData() { return color; }
     ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/util/GunPegboardItemConfigRead.java:32: error: cannot find symbol
-        handleConfigData(SyncConfig.GUN_PEGBOARD_WHITELIST_ITEMS.get(), WHITELIST);
-                                   ^
-  symbol:   variable GUN_PEGBOARD_WHITELIST_ITEMS
-  location: class SyncConfig
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/util/GunPegboardItemConfigRead.java:33: error: cannot find symbol
-        handleConfigData(SyncConfig.GUN_PEGBOARD_BLACKLIST_ITEMS.get(), BLACKLIST);
-                                   ^
-  symbol:   variable GUN_PEGBOARD_BLACKLIST_ITEMS
-  location: class SyncConfig
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/block/TargetRenderer.java:67: error: incompatible types: GameProfile cannot be converted to ResolvableProfile
         ResolvableProfile owner = blockEntity.getOwner();
                                                       ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/AbstractGunSmithTableBlock.java:75: error: incompatible types: GunSmithTableBlockEntity cannot be converted to MenuProvider
-                serverPlayer.openMenu(gunSmithTable);
-                                      ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/AmmoStorageBlock.java:122: error: incompatible types: AmmoStorageBlockEntity cannot be converted to MenuProvider
-            serverPlayer.openMenu(storage);
-                                  ^
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/GunPegboardBlock.java:160: error: cannot find symbol
         if (player.getItemInHand(hand).getItem() instanceof GunPegboardItem) {
                                                             ^
@@ -205,10 +155,10 @@ Note: Recompile with -Xlint:deprecation for details.
 Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
 Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
-34 errors
+21 errors
 
 > Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797203436766.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797203574379.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/problems/problems-report.html
 
@@ -249,6 +199,9 @@ Execution failed for task ':compileJava'.
       method Level.playSound(@org.jspecify.annotations.Nullable Entity,Entity,SoundEvent,SoundSource,float,float) is not applicable
         (argument mismatch; BlockPos cannot be converted to Entity)
   Note: Recompile with -Xlint:deprecation for details.
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/block/TargetRenderer.java:67: error: incompatible types: GameProfile cannot be converted to ResolvableProfile
+          ResolvableProfile owner = blockEntity.getOwner();
+                                                        ^
   /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/GunPegboardBlock.java:8: error: cannot find symbol
   import com.tacz.guns.item.GunPegboardItem;
                            ^
@@ -259,31 +212,6 @@ Execution failed for task ':compileJava'.
                                       ^
     symbol:   class ServerMessageAmmoStorageContents
     location: package com.tacz.guns.network.message
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/AmmoStorageBlockEntity.java:40: error: cannot find symbol
-          super(TYPE, pos, state);
-                ^
-    symbol:   variable TYPE
-    location: class AmmoStorageBlockEntity
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunDisplayCaseBlockEntity.java:14: error: cannot find symbol
-      public GunDisplayCaseBlockEntity(BlockPos pos, BlockState state) { super(TYPE, pos, state, SLOTS_PER_FACE); }
-                                                                               ^
-    symbol:   variable TYPE
-    location: class GunDisplayCaseBlockEntity
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunPegboardBlockEntity.java:24: error: cannot find symbol
-      public GunPegboardBlockEntity(BlockPos pos, BlockState state) { super(TYPE, pos, state, SLOT_COUNT); }
-                                                                            ^
-    symbol:   variable TYPE
-    location: class GunPegboardBlockEntity
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/util/GunPegboardItemConfigRead.java:32: error: cannot find symbol
-          handleConfigData(SyncConfig.GUN_PEGBOARD_WHITELIST_ITEMS.get(), WHITELIST);
-                                     ^
-    symbol:   variable GUN_PEGBOARD_WHITELIST_ITEMS
-    location: class SyncConfig
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/util/GunPegboardItemConfigRead.java:33: error: cannot find symbol
-          handleConfigData(SyncConfig.GUN_PEGBOARD_BLACKLIST_ITEMS.get(), BLACKLIST);
-                                     ^
-    symbol:   variable GUN_PEGBOARD_BLACKLIST_ITEMS
-    location: class SyncConfig
   /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/GunPegboardBlock.java:160: error: cannot find symbol
           if (player.getItemInHand(hand).getItem() instanceof GunPegboardItem) {
                                                               ^
@@ -306,21 +234,28 @@ Execution failed for task ':compileJava'.
     location: class AmmoStorageMenu
   Note: Recompile with -Xlint:unchecked for details.
   Note: Some input files use or override a deprecated API.
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/AmmoStorageBlockEntity.java:102: error: method does not override or implement a method from a supertype
-      @Override
-      ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunSmithTableBlockEntity.java:58: error: method does not override or implement a method from a supertype
-      @Override
-      ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunSmithTableBlockEntity.java:63: error: method does not override or implement a method from a supertype
-      @Override
-      ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunSmithTableBlockEntity.java:69: error: method does not override or implement a method from a supertype
-      @Override
-      ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunPegboardBlockEntity.java:31: error: method does not override or implement a method from a supertype
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunPegboardBlockEntity.java:35: error: method does not override or implement a method from a supertype
       @Override public Integer getRenderData() { return color; }
       ^
+  Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/AmmoStorageBlockEntity.java:35: error: cannot infer type arguments for BlockEntityType<>
+      public static final BlockEntityType<AmmoStorageBlockEntity> TYPE = new BlockEntityType<>(
+                                                                         ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunSmithTableBlockEntity.java:27: error: cannot infer type arguments for BlockEntityType<>
+      public static final BlockEntityType<GunSmithTableBlockEntity> TYPE = new BlockEntityType<>(GunSmithTableBlockEntity::new,
+                                                                           ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:44: error: cannot infer type arguments for BlockEntityType<>
+      public static final BlockEntityType<TargetBlockEntity> TYPE = new BlockEntityType<>(TargetBlockEntity::new, Set.of(ModBlocks.TARGET));
+                                                                    ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/StatueBlockEntity.java:43: error: cannot infer type arguments for BlockEntityType<>
+      public static final BlockEntityType<StatueBlockEntity> TYPE = new BlockEntityType<>(StatueBlockEntity::new, Set.of(ModBlocks.STATUE));
+                                                                    ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunDisplayCaseBlockEntity.java:14: error: cannot infer type arguments for BlockEntityType<>
+      public static final BlockEntityType<GunDisplayCaseBlockEntity> TYPE = new BlockEntityType<>(
+                                                                            ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunPegboardBlockEntity.java:21: error: cannot infer type arguments for BlockEntityType<>
+      public static final BlockEntityType<GunPegboardBlockEntity> TYPE = new BlockEntityType<>(
+                                                                         ^
   Note: Some input files use unchecked or unsafe operations.
   /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/DisplayRackBlockEntity.java:98: error: cannot find symbol
           var rotationList = data.getListOrEmpty("Rotations");
@@ -332,48 +267,13 @@ Execution failed for task ':compileJava'.
                                  ^
     symbol:   method putList(String,int)
     location: variable data of type ValueOutput
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/bedrock/MochaEngineImpl.java:49: error: duplicate class: com.tacz.guns.client.particle.bedrock.molang.MochaEngineImpl
-  final class MochaEngineImpl<T> implements MochaEngine<T> {
-        ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/bedrock/MochaEngine.java:56: error: duplicate class: com.tacz.guns.client.particle.bedrock.molang.MochaEngine
-  public interface MochaEngine<T> {
-         ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/block/TargetRenderer.java:67: error: incompatible types: GameProfile cannot be converted to ResolvableProfile
-          ResolvableProfile owner = blockEntity.getOwner();
-                                                        ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/AbstractGunSmithTableBlock.java:75: error: incompatible types: GunSmithTableBlockEntity cannot be converted to MenuProvider
-                  serverPlayer.openMenu(gunSmithTable);
-                                        ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/AmmoStorageBlock.java:122: error: incompatible types: AmmoStorageBlockEntity cannot be converted to MenuProvider
-              serverPlayer.openMenu(storage);
-                                    ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/AmmoStorageBlockEntity.java:33: error: AmmoStorageBlockEntity is not abstract and does not override abstract method writeScreenOpeningData(ServerPlayer,RegistryFriendlyByteBuf) in ExtendedMenuProvider
-  public class AmmoStorageBlockEntity extends BlockEntity implements ExtendedMenuProvider<BlockPos>, SidedStorageBlockEntity {
-         ^
-  Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunSmithTableBlockEntity.java:27: error: cannot infer type arguments for BlockEntityType<>
-      public static final BlockEntityType<GunSmithTableBlockEntity> TYPE = new BlockEntityType<>(GunSmithTableBlockEntity::new,
-                                                                           ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:44: error: cannot infer type arguments for BlockEntityType<>
-      public static final BlockEntityType<TargetBlockEntity> TYPE = new BlockEntityType<>(TargetBlockEntity::new, Set.of(ModBlocks.TARGET));
-                                                                    ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/StatueBlockEntity.java:43: error: cannot infer type arguments for BlockEntityType<>
-      public static final BlockEntityType<StatueBlockEntity> TYPE = new BlockEntityType<>(StatueBlockEntity::new, Set.of(ModBlocks.STATUE));
-                                                                    ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunSmithTableBlockEntity.java:26: error: cannot find symbol
-  public class GunSmithTableBlockEntity extends BlockEntity implements ExtendedMenuProvider<Identifier> {
-                                                                       ^
-    symbol: class ExtendedMenuProvider
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunSmithTableBlockEntity.java:6: error: package net.fabricmc.fabric.api.menu.v1 does not exist
-  import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
-                                        ^
   /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/TargetBlock.java:6: error: package com.tacz.guns.advancement does not exist
   import com.tacz.guns.advancement.TargetHitTrigger;
                                   ^
   /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/TargetBlock.java:144: error: package TargetHitTrigger does not exist
                       if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) TargetHitTrigger.INSTANCE.trigger(serverPlayer, hit.getLocation().distanceTo(player.position()));
                                                                                                                   ^
-  34 errors
+  21 errors
 
 * Try:
 > Check your code and dependencies to fix the compilation error(s)
@@ -385,6 +285,6 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 1m 12s
+BUILD FAILED in 59s
 2 actionable tasks: 2 executed
 Configuration cache entry stored.
