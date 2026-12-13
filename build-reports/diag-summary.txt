@@ -1,12 +1,12 @@
      12 com/tacz/guns/block/entity/GunSmithTableBlockEntity.java
-     10 com/tacz/guns/block/entity/AmmoStorageBlockEntity.java
-      8 com/tacz/guns/block/entity/DisplayRackBlockEntity.java
       8 com/tacz/guns/block/GunPegboardBlock.java
-      6 com/tacz/guns/inventory/AmmoStorageInventory.java
-      6 com/tacz/guns/block/entity/GunPegboardBlockEntity.java
+      6 com/tacz/guns/block/entity/AmmoStorageBlockEntity.java
       6 com/tacz/guns/block/TargetBlock.java
       4 com/tacz/guns/inventory/AmmoStorageMenu.java
+      4 com/tacz/guns/config/util/GunPegboardItemConfigRead.java
       4 com/tacz/guns/block/entity/TargetBlockEntity.java
+      4 com/tacz/guns/block/entity/GunPegboardBlockEntity.java
+      4 com/tacz/guns/block/entity/DisplayRackBlockEntity.java
       2 com/tacz/guns/client/renderer/block/TargetRenderer.java
       2 com/tacz/guns/client/particle/bedrock/MochaEngineImpl.java
       2 com/tacz/guns/client/particle/bedrock/MochaEngine.java
@@ -15,4 +15,4 @@
       2 com/tacz/guns/block/StatueBlock.java
       2 com/tacz/guns/block/AmmoStorageBlock.java
       2 com/tacz/guns/block/AbstractGunSmithTableBlock.java
-== errors: 80 ==
+== errors: 68 ==
