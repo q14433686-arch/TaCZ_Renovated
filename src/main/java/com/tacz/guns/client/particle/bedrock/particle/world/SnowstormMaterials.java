@@ -1,6 +1,6 @@
 package com.tacz.guns.client.particle.bedrock.particle.world;
 
-import com.mojang.renderpearl.api.pipeline.*;
+import com.mojang.blaze3d.pipeline.*;
 import com.tacz.guns.client.particle.bedrock.particle.data.ParticleDescription;
 import com.tacz.guns.client.render.FlashMaterials;
 import com.tacz.guns.client.render.OitMaterials;
