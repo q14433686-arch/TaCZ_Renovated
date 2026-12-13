@@ -79,13 +79,13 @@ public class NetworkHandler {
         registrar.playToServer(ClientMessageLaserColor.TYPE, ClientMessageLaserColor.STREAM_CODEC, ClientMessageLaserColor::handle);
         // 1.2 弹药储运：交互 / 点击 / 内容同步（全部可选通道，老端不受影响）。
         registrar.optional().playToServer(com.tacz.guns.network.message.ClientMessageAmmoStorageClick.TYPE,
-                com.tacz.guns.network.message.ClientMessageAmmoStorageClick.CODEC,
+                com.tacz.guns.network.message.ClientMessageAmmoStorageClick.STREAM_CODEC,
                 com.tacz.guns.network.message.ClientMessageAmmoStorageClick::handle);
         registrar.optional().playToServer(com.tacz.guns.network.message.ClientMessageAmmoStorageInteract.TYPE,
-                com.tacz.guns.network.message.ClientMessageAmmoStorageInteract.CODEC,
+                com.tacz.guns.network.message.ClientMessageAmmoStorageInteract.STREAM_CODEC,
                 com.tacz.guns.network.message.ClientMessageAmmoStorageInteract::handle);
         registrar.optional().playToClient(com.tacz.guns.network.message.ServerMessageBulletHitBlock.TYPE,
-                com.tacz.guns.network.message.ServerMessageBulletHitBlock.CODEC,
+                com.tacz.guns.network.message.ServerMessageBulletHitBlock.STREAM_CODEC,
                 com.tacz.guns.network.message.ServerMessageBulletHitBlock::handle);
         registrar.optional().playToClient(com.tacz.guns.network.message.ServerMessagePackWarnings.TYPE,
                 com.tacz.guns.network.message.ServerMessagePackWarnings.CODEC,
