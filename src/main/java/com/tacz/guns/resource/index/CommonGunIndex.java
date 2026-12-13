@@ -24,9 +24,9 @@ public class CommonGunIndex {
     private String type;
     private GunIndexPOJO pojo;
     private int sort;
+    private boolean hasUnloadAmmoScript;
     private LuaTable script;
     private LuaTable scriptParam;
-    private boolean hasUnloadAmmoScript;
 
     private CommonGunIndex() {
     }
@@ -35,7 +35,7 @@ public class CommonGunIndex {
         return getInstance(gunIndexPOJO, CommonAssetsManager.get());
     }
 
-    /** Explicit source avoids resolving an integrated server's Lua while decoding client sync. */
+    /** Explicit source so an integrated client cannot accidentally resolve the server's Lua while decoding a packet. */
     public static CommonGunIndex getInstance(GunIndexPOJO gunIndexPOJO, ICommonResourceProvider resources) {
         CommonGunIndex index = new CommonGunIndex();
         index.pojo = gunIndexPOJO;
@@ -107,11 +107,10 @@ public class CommonGunIndex {
     }
 
     private static void checkScript(GunData data, CommonGunIndex index, ICommonResourceProvider resources) {
-        // Server script tables are never transmitted. The server ignores the pack's
-        // claimed hint and computes it from the actual loaded Lua function instead.
+        // 加载脚本
         Identifier scriptId = data.getScript();
-        if (scriptId != null && resources instanceof CommonAssetsManager manager) {
-            index.script = manager.getScript(scriptId);
+        if (scriptId != null && resources instanceof CommonAssetsManager commonAssetsManager) {
+            index.script = commonAssetsManager.getScript(scriptId);
             if (index.script == null) {
                 GunMod.LOGGER.warn(MARKER, "script '{}' not found", scriptId);
             }
@@ -149,13 +148,10 @@ public class CommonGunIndex {
         return script;
     }
 
-    public boolean hasUnloadAmmoScript() {
-        return hasUnloadAmmoScript;
-    }
+    public boolean hasUnloadAmmoScript() { return hasUnloadAmmoScript; }
 
-    /** Quick unload is opt-in for scripts and unavailable for nonphysical feeds. */
     public boolean canUnloadAmmo() {
-        GunReloadData reload = gunData.getReloadData();
+        var reload = gunData.getReloadData();
         return !reload.isInfinite() && reload.getType() != FeedType.FUEL && reload.getType() != FeedType.INVENTORY
                 && (gunData.getScript() == null || gunData.isAllowAmmoUnload() || hasUnloadAmmoScript);
     }

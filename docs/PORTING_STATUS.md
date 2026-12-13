@@ -1,15 +1,87 @@
 # 移植状态
 
-目标版本：Minecraft **26.2** + NeoForge **26.2.0.64**（release）。
-当前源码版本：**1.2.0+neoforge.26.2.R1**（未发布）。
-状态：**R3-hotfix4 已发布（2026-10-27）；R3-hotfix / R3 / R2 / R1 / R1-hotfix 亦已发布。**
-1.2.0 R1 目前**只有 CI 编译/门禁结论，没有任何实机、专服、联机或 GPU 验证**。本页按工作包
-记录历史矩阵；发布封口的验证状态以 CHANGELOG / docs/records 为准，本文未把
-未跑项标为 PASS。
+目标版本：Minecraft **26.3** + NeoForge **26.3.0.51-beta**（beta 钉选；2026-10-05 自 .7 重钉，上游 FML 破坏性变更）。
+当前源码版本：**1.2.0+neoforge.26.3.R1**（未发布候选）。
 
-> 最后更新：2026-10-27（1.2.0 全量移植）。本文只记录诚实状态；README 不作为逐包进度日志。
+**热像实验后续**：姊妹深度补偿现有默认关闭的手动选项；开启可能改善缺面，也可能
+显示遮挡物后的热源。现有合成反例仍在，真实游戏/GPU 未验，不视为热像已修复；
+关闭时旧 GL 偏移路径仍保留。配置及证据见[实验记录](records/THERMAL_EXPERIMENT_OPT_IN_20261203.md)。
 
-## 26.2 工作包
+**2026-12-03 生产差异后续**：修补 LR 重载/连接、mesh 纹理重载、REI 配方位置与
+转换条件，恢复可选 Controllable 源码桥；同步数据现改为实体 attachment，接入显式
+存档键及有限旧数据导入；为此前没有调用点的枪包战利品注入接入 NeoForge modifier。
+旧档迁移并非完整跨加载器转换，未知键可能丢失；详见
+[后续记录](records/SISTER_263_AUDIT_FOLLOWUP_20261203.md)。本地隔离默认 490 项通过，
+显式启用自编 Gson 的 converter 替身后 498 项通过，另有 5 个既有 XFAIL。
+`57817a2` 的 CI build/compile/consistency 成功，正式 JUnit 154/154、jar 内容核对通过；
+客户端旧连接防护仍以替身测试为主，真实战利品、存档/事件、多人和 GPU 仍需核验。
+
+**2026-12-03 Iris 1.12 早期跟进**：已对照姊妹 `31ebae52`，接入 hand singleton、
+thermal 裸 GL 防护、scope target 生命周期、WorldShader 掩码桥和自有 HAND 管线的实际
+pass 选择候选。已知材质提前登记、失败退避并检查注入目标形状；当时的隔离套件为
+**270 通过 + 5 个已知 XFAIL**，当前数量见上方后续记录。这是替身及源码级验证，热成像仍未修，开镜/开火
+可能仍崩溃或裁切失效；真实 Iris、NeoForge 发行 ABI、GPU 与资源生命周期均未实测。
+**这不是 Iris 1.12/Vulkan 支持通过或发布**。代码提交 `a6e5784` 的完整构建（含隔离
+测试及 jar 内容核对）、编译与一致性 CI 通过；来源、验证边界和待验矩阵见[后续记录](records/SISTER_IRIS_112_FOLLOWUP_20261203.md)。
+
+以下为此前同步和历史 CI 证据：在 NeoForge 26.3 R1-hotfix3 基线上同步 Refabricated 26.3 `820a1065` 的 1.2.0 游戏
+语义和默认枪包。沙箱 `./gradlew test` 因 Gradle 9.2.1 下载 SSL EOF 中断；
+GitHub Actions 对提交 `e72b7f0` 的 `compileJava` 已通过；`3f98706` 的完整 build
+在 NeoForge JUnit 启动时因进度触发器晚于注册表冻结而失败。注册事件与官方临时测试
+服务器接入后，[`596596b` CI](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47140567098)
+的注册表及 15 项 ItemStack 测试通过，正式 JUnit 107 项中仍有 4 项 Molang 构造器
+查找失败。为动态类保留独立包后，[`df0f1df` CI](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47145916309)
+完整 Gradle build 成功，正式 JUnit **108/108**、0 跳过；CI 对生成 jar 的元数据、mixin、
+4,176 个默认包文件、许可证和嵌入依赖内容核对通过。沙箱无法访问 artifact 下载 CDN，
+上述检查在 CI 上传前执行，[同步记录](records/SISTER_SYNC_120_263_20261203.md)的 SHA-256
+对应此旧构建，不是下述枪包修正构件。旧运行因日志管道错误曾误报 build 步骤成功并上传 jar，
+**不要使用该[旧 artifact](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47135552222)**。
+2026-12-03 此前同步候选工作树的替身隔离套件为 **190 项 JUnit 通过，另有 5 项合成重入 XFAIL**；
+默认退出 0 只表示这些反例按预期重现，严格已知问题模式退出 2。隔离及静态验证不替代
+Gradle 或游戏集成；详见[测试说明](../tests/isolated/README.md)。该历史记录撰写时后续
+候选尚未构建；本轮代码提交的 CI 和当前未验项目以本文顶部及[后续记录](records/SISTER_IRIS_112_FOLLOWUP_20261203.md)为准。
+用户日志中的进世界异常已定位到枪包的非法配方路径；新增跳过非法路径/namespace 的保护与回归测试。
+[`1cdf554` CI](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47155627278) 完整构建、
+正式 JUnit **116/116**（含新增资源路径测试 8/8）及 jar 内容核对通过；用户实例仍待验证。
+跳过的资源仍不可用，新 artifact 的 SHA-256 和测试边界见[排查记录](records/GUNPACK_INVALID_PATH_20261203.md)。
+验证范围、外部 API 证据及其他剩余风险见 [1.2.0 同步记录](records/SISTER_SYNC_120_263_20261203.md)。
+
+以下 26.3 工作包和日期记录是历史源码/当时验证状态，不自动适用于 1.2.0 候选。
+
+> 最后更新：2026-12-03。本文只记录诚实状态；README 不作为逐包进度日志。
+
+## 26.3 工作包（当前线）
+
+> 移植依据：姊妹仓 26.3 分支的
+> [`docs/lineage/PORT_GUIDE_26_3_FOR_RENOVATED_NEOFORGE_20260921.md`](lineage/PORT_GUIDE_26_3_FOR_RENOVATED_NEOFORGE_20260921.md)
+> （已快照入仓）。执行计划见
+> [`docs/investigations/WP263_0_PORT_PLAN_20260921.md`](investigations/WP263_0_PORT_PLAN_20260921.md)。
+> **下表「已落地」= 源码已移植 + 静态核对；除另行标注外，实机状态 = 未实测。**
+
+| 工作包 | 已落地 | 尚缺验收（除另行标注外未实测） |
+|---|---|---|
+| WP-263-0 计划与证据 | 依赖矩阵 / API 核验表 / 七阶段执行序（WP263_0_PORT_PLAN） | — |
+| WP-263-1 依赖与包迁移 | NF 26.3.0.51-beta（2026-10-05 重钉）/ JEI 31.0.0.5 / Cloth 26.3.159 钉选；renderpearl 包迁移全量 | **CI 编译绿已达成**（compile-check / build / consistency 三工作流，2026-09-21，`a4a30bd`）；实机验收未做 |
+| WP-263-2 渲染重构 | pass 归属倒置（§2.4）、第一人称拆分（§2.3）、投影 accessor（§2.5）、shader 方言（§2.6）、管线预热（§2.7） | 八朝向跟手 / 开镜掩码 / PIP / 水下雾 |
+| WP-263-3 高模 | PolyMeshGpuRenderer 26.3 化（externalPass / ExecuteInfo / 强制重绑） | 无光影 + 光影高模全矩阵 |
+| WP-263-4 Iris | mode 标记采样器判别、setupDraw/空形参注入、FrontendRenderPass 配对 | 光影下裁剪 / 首次开镜不崩 |
+| WP-263-5 数据与同步 | 战利品表 schema + 迁移层、配方 codec 延迟解析、sendRecipes、RecipeViewerReloadBridge、枪包 lang 保底（GunPackLangCompat，同步自姊妹仓 f52dab8e；**实机 PASS** 2026-09-30，`dc9e4b0`）；2026-10-27 增加多方块掉落、异常配方服务端/网络校验、旧客户端 JSON 过滤、Carry On 顺序静态门禁 | 工作台两半/创造模式/异常枪包配方/Carry On 实机回归；旧枪包进存档 / 专服 JEI |
+| WP-263-6 兼容门面 | REI 26.3.823 + Architectury 22.0.3 / SSR 26.3-5.2.0+neoforge 已恢复参编；Controllable `0.26.2+26.3` NeoForge 已恢复可选源码桥，官方发行 jar 编译与实际手柄兼容性仍须验证 | REI 类别/查询/配方显示、SSR 准星与 adaptive aim、Controllable 绑定/冲突/震动实机验证 |
+| WP-263-7 发布准备 | 2026-10-27 候选版本号 / README / CHANGELOG、版本一致性检查与静态门禁已更新并通过 | 当前候选构建、实机验收 + 发布闸门（RELEASE_CHECKLIST） |
+
+### 26.3 后续修复（移植指南与姊妹仓之外）
+
+| 修复 | 内容 | 验证状态 |
+|---|---|---|
+| 工作台/雕像/标靶（2026-10-27，R1-hotfix3） | 工作台 companion 由邻接更新移除，B 型创造模式无掉落清除 FOOT 根半边；雕像用 `preRemoveSideEffects` 掉落持枪并调用 NeoForge 父类持久化；标靶迁移旧主人标签、异步解析 `ResolvableProfile`，方块与矿车皮肤改走 26.3 `PlayerSkinRenderCache`；补 loot/persistence 静态门禁。对照 1.21.11 TaCZ commit `c3dd0785` 与 Refabricated 26.3 `13d3fff1`；取舍与证据见 [同步记录](records/SISTER_SYNC_263_20261027.md)。 | 两个 Python 静态门禁与 6 个变异用例（另含基线自检）PASS；版本检查 PASS；当前无 Java/Gradle，未编译；**工作台、Carry On、雕像、旧档迁移、皮肤均待实机验收** |
+| 异常配方 / Carry On（2026-10-27，同一未发布候选） | 跟进 1.21.11 `581daaa`：原子拒绝空/缺材料列表、null 材料项和 null 结果；过滤服务端网络缓存，并在旧服务器客户端接收端、菜单/GUI/API/JEI/REI 重复校验；Carry On 在距离/通用条件后才解析根半边，匹配校验并拒绝孤立 companion。证据与版本取舍见 [后续同步记录](records/SISTER_SYNC_12111_FOLLOWUP_20261027.md)。 | 三个 Python 静态门禁和 16 项回归脚本（基线 + 15 个变异）PASS；无 Java/Gradle，未编译；**异常枪包数据、Carry On 2.12.0 注入、reach/权限及孤立半边流程均未实机验收** |
+| 弹孔朝向（2026-09-30） | `BulletHoleParticle#extract` 四元数改为 `getRotation(d)·Rx(-90°)·Rz(180°)`：1.21.1 原四边形躺 XZ 平面（+Y 为法线）而 26.x vanilla 顶点管线固定 XY 平面（+Z 为法线），旧写法六面法线全错（墙面→水平朝下、地面→竖直朝南、天花板→竖直朝北）。姊妹仓 26.3 线同病未修。 | 数值验证六面；**实机待验**（打六个面确认弹孔贴面） |
+| 配方同步断连（2026-09-30，姊妹 c7160480） | `GunSmithTableSerializer#encode` 只编码已解析非空材料 + id/result/group 兜底 + `init()` 异常隔离；`RecipeCompat#normalizeLegacyIngredient` 展开数组内嵌 `#tag`、过滤未安装模组物品。防多枪包进档 `EncoderException` 踢人。 | CI 编译绿；**实机待验**（多枪包进档不断连） |
+| REI / SSR 兼容恢复（2026-09-30，姊妹 abfaeffd / 146aa42e） | REI 26.3.823 + Architectury 22.0.3、SSR 26.3-5.2.0+neoforge 钉选并恢复 IMPL 参编；Cloth 26.3.159。 | CI 编译绿；**实机待验**（REI 显示 / SSR 准星与 adaptive aim） |
+| NeoForge .51 运行时兼容（2026-10-05，维护者 RawOutput.log） | `ModConfig.Type` COMMON→LOCAL、SERVER→SYNCED（FML 12.0.8 移除旧枚举，进游戏即崩），显式保留 tacz-common/server.toml 文件名；VoxyCompatMixinPlugin 改 LoadingModList 探测（修 mixin 期 NPE）；mods.toml 加 neoforge `[26.3.0.51-beta,)` 门槛；neo_version 重钉 .51。 | CI 编译绿；**实机待验**（进游戏 + 老配置文件被读取） |
+
+
+## 26.2 工作包（26.3 移植的历史母本档案）
 
 | 工作包 | 已落地 | 尚缺验收 |
 |---|---|---|
@@ -20,47 +92,61 @@
 | WP-262-4 可选兼容 | 26.2 坐标重钉、Carry On 2.11、FPM/NEA dormant bridge、Punchy 让出 mixin、矩阵文档 | `COMPATIBILITY.md` 全部游戏内项目 |
 | WP-262-LR | 26.1.2 R1 的 109 Java LR 层、资源、四处接线；粒子/药效/mixin/item-model 对齐 26.2 | LR 单机、专服、多人、内容包专项 |
 | WP-262-5 发布准备 | README/CHANGELOG/LICENSES/状态文档 | **发布 jar 与源码包被上述构建/实测闸门阻塞** |
-| WP-262-6 1.2.0 移植 | 供体 1.2.0 全量语义（枪包覆盖层/分片同步、弹药源与卸弹、变体与适配器、OEM、计时、默认包）+ 30 组离线夹具 | 1.2.0 R1 的 clean build、L0–L4、GL/Iris/联机、默认包实机 |
 
 基础证据：`docs/investigations/WP262_0_EVIDENCE.md` 至 `docs/investigations/WP262_5_EVIDENCE.md`。LR 前滚证据：
 `docs/records/LR_R1_SYNC_26_2_20260822.md`。
 
-## 已有 PASS 的适用范围
+## 历史 PASS 的适用范围
 
 用户曾对 LR 合入前的 26.2 核心候选报告 build、L0-L3 **PASS**；冻结回执：
-`docs/records/SERVER_TEST_20260821_262_R1.md`。该结果继续证明原有 TaCZ 核心逻辑，但不能
-代表当前增加 LR 代码/资源/AT/mixin/payload 后的完整 artifact。
+`docs/records/SERVER_TEST_20260821_262_R1.md`。该结果属于历史 26.2 artifact，不能代表
+26.3，更不能代表本轮增加的工作台、雕像、档案迁移与皮肤代码。
 
 26.1.2 R1 尖端 `6020a5cf1dd02c356f797557f6323b0d430b75e1` 的 LR 层已有用户单机与
-专服 PASS。它是此次前滚的稳定源基线，不是 26.2 实测结果。
+专服 PASS。它是历史稳定源基线，不是 26.3 实测结果。
 
 ## 版本基线
 
-- **26.2 1.2.0 R1（当前工作树，未发布，2026-10-27）**：全量移植姊妹 Fabric 26.2 线的
-  1.2.0（供体 `1b4af9f`→`67c05f32`，成品 `1.2.0+fabric.26.2.R1`）。Mod 自身版本由
-  `1.1.8` 升到 `1.2.0`；枪包 `dependencies.tacz` 自此按 1.2.0 比较，并按 MC 版本分层。
-  实际改动量（相对 R3-hotfix4）：Java 161 文件 +7,385/−1,112、resources 140 文件
-  +2,683/−172、默认枪包 3,322→4,184 文件、测试夹具 30 组。**NeoForge 26.2 的库存层
-  与 GUI 层做了再适配**（`ResourceHandler`/`VanillaContainerWrapper`/`Transaction`、
-  `GuiGraphicsExtractor`），不是照搬供体的 1.21.11 写法。逐项对照、保留/不搬清单与未测
-  矩阵见 `docs/records/SISTER_120_PORT_262_20261027.md`。
-- **26.2 R3-hotfix4（2026-10-27 发布）**：R3-hotfix3 + 方块与标靶修复（工作台掉落交回
-  战利品表并修正 B 型创造模式判据、雕像持枪改由 `preRemoveSideEffects` 掉落、标靶主人改用
-  `ResolvableProfile` + 异步 `PlayerSkinRenderCache`），同步自本仓库 1.21.11 线 `c3dd078`；
-  编译门待 CI 回写、实机未验，见 `docs/records/SISTER_SYNC_262_20261027.md`。
-- **26.2 R3-hotfix3（未发布，2026-09-13）**：R3-hotfix + 第一人称手部错位修复
-  （中和 vanilla 1.21.9+ 手臂 `zRot=±0.1`，同步自 Fabric 1.21.11 线 `61ab4a0`）。
+- **26.3 1.2.0 R1（当前源码候选，未发布）**：同步 1.2.0 游戏功能与枪包；代码提交 `a6e5784` 的 CI 构建、编译和一致性检查通过；全部实机矩阵待验。
+
+- **26.3 R1-hotfix3（本轮直接基线，未发布）**：在 26.3 R1 全量移植基础上，追加 2026-10-27
+  工作台/雕像/标靶修复，以及后续异常配方 / Carry On 修复与静态门禁；静态检查 PASS，当前修改尚未编译或实机验收。
+- **26.2 R3-hotfix2（26.3 移植的直接母本，未发布）**：R3-hotfix + 第一人称手部错位修复
+  （中和 vanilla 1.21.9+ 手臂 `zRot=±0.1`，同步自 Fabric 1.21.11 线 `61ab4a0`）；
+  不作为当前工作树版本。
 - **26.2 R3-hotfix（2026-09-09 发布）**：R3 + Iris scope-mask Fix-A / JEI·REI 枪匠台配方与
   Ammo Query / 移交单可见 bug 四项。
 - **26.2 R3（2026-09-07 发布）**：R2 + string 库热修 / 创造搜索 / 死处理器接线 / mesh 裁剪时序；从完整 26.1.2 R1 前滚，不是重写。
-- **26.1.2 R1（完整功能基线）**：LAN、真实专服、枪包及 LR 单机/专服专项实测通过；
-  其 PASS 不能自动继承为 26.2 PASS。
+- **26.1.2 R1（历史完整功能基线）**：LAN、真实专服、枪包及 LR 单机/专服专项实测通过；
+  其 PASS 不能自动继承为 26.3 PASS。
 - **Beta-1 / b9de5e0 / r1–r30**：历史或不含 LR 的中间基线，不再作为完整起点。
 
 ## 当前明确边界
 
+即使按维护者决定把本候选合入 `26.3`，**源码合并也不等于发布、实机验收通过或
+许可已确认**。公开仓库合并本身可能涉及分发；默认包四份 Lua 的许可范围与授权仍待
+核验，不能以合并或测试绿灯消除该风险。其他三线的具体建议、固定基线和各自未完成的
+验证矩阵见[移植交接](handoff/BACKPORT_120_FROM_263_20261203.md)。
+
+### 本轮非热成像候选
+
+- 默认枪包相对姊妹 `820a1065` 的 4,176 文件中 4,172 相同、4 个 Lua 不同。新候选处理了
+  隔离状态中 M870/Taurus 缩容、xmag 已占枪膛、旧 M870 零扣弹、时间参数和 infinite
+  查询问题；普通换弹无限备弹不扣弹，生存重生仍按姊妹语义扣弹。客户端动画无限备弹判断
+  也已作候选调整；默认 Taurus infinite 为 false，未声称用户实机复现。
+- **5 个未解决的合成 XFAIL**：弹源扣弹期间销毁枪栈或把 `int` 弹量填满且拒退；普通
+  与重生 FUEL 扣燃料时容量变零；绕过常规入口的 INVENTORY 直接收尾在扣弹时缩容。
+  常规客户端/服务端入口拒绝 INVENTORY 换弹；这些反例不是普通游戏实测，也不能证明
+  任意第三方弹源安全。已扣弹保留在枪上时可能暂时超容量。
+- 世界光照与展示柜已有 extract→submit 源码候选及 30 项替身契约；PIP 可能先消费未受
+  闪光影响的节点，失效不能撤销已提交的普通实体节点。粒子 emitter、locator/动画事件和
+  原生烟雾仍有 submit 阶段世界读取或晚期产生问题，不能简单将它们提前；实机时序未验证。
+- `gunpack_info.json` 将默认包标注为 `CC BY-NC-ND 4.0`；本轮四份 Lua 已修改。
+  许可证是否覆盖这些脚本及修改后分发的授权须人工核验，不能从测试通过推断合规。
+
 ### 图形后端
 
+- **热成像已知问题（未验修复）**：用户报告 Complementary Reimagined r5.9.3 下史莱姆正面发暗，经典与 PIP 均受影响。旧候选因遮挡和同 ID 合批风险已撤回；后续另加默认关闭的姊妹补偿实验选项，存在独立的合成遮挡反例。真实游戏与 OpenGL/Vulkan 遮挡安全未验；详见[旧调查](investigations/THERMAL_IRIS_SLIME_20261203.md)与[新实验记录](records/THERMAL_EXPERIMENT_OPT_IN_20261203.md)。
 - OpenGL ocular mask：stage-boundary target / body-reticle-viewmodel clip 已接入，**未 GPU 实测**。
 - OpenGL + Iris 1.11.2：per-draw uniform bridge 已接入；2026-09-09 以
   `ShaderCreator#link` 内 fragment `createShader` 的 `@ModifyArgs` 取代旧的全程序/
@@ -90,16 +176,21 @@
 ### 可选 Mod
 
 所有发布文件、source commit、pin 与未实测标记见根目录
-[`COMPATIBILITY.md`](../COMPATIBILITY.md)。当前没有任何 26.2 可选兼容项被标记为用户 PASS。
+[`COMPATIBILITY.md`](../COMPATIBILITY.md)。本候选的可选兼容项仍需按 26.3 逐行实测，当前没有任何 Carry On 或皮肤相关兼容项被标记为用户 PASS。
 
 ## 发布阻塞项
 
-在以下项目全部完成前，仍不得发布 R2 或声称移植完成：
+在以下项目全部完成前，不得发布当前 `1.2.0 R1` 候选或声称移植完成：
 
-1. 当前 R2 候选：JDK 25 clean build、L0、Mod List 与 `Done`；
+1. 当前 26.3 候选：JDK 25 clean build、L0、Mod List 与 `Done`；
 2. 当前 artifact：L2 生产专服、L3 双客户端与 L2.5 枪包专项；
 3. LR 专项：单机/专服的同步、tracking、冷却、近战、投掷、烟雾/闪光及 LR 内容包；
 4. 客户端：无可选 Mod 的完整枪械/资源回归；
 5. GPU：OpenGL、Iris、Vulkan scope-mask 矩阵；
 6. `COMPATIBILITY.md` 可安装项目逐行用户实测或继续明确“未实测”；
-7. 发布 jar 的 metadata/license 与对应源码 tag/归档一致性最终复核。
+7. 发布 jar 的 metadata/license 与对应源码 tag/归档一致性最终复核；
+8. 完成尚缺的粒子/烟雾 extract → submit 重构，并在真实客户端验证现有光照提取候选的
+   surface/实体共享、PIP/shadow 排除、首帧和 hand anchor 时序；详见[同步记录](records/SISTER_SYNC_120_263_20261203.md)；
+9. 判断五个合成重入 XFAIL 的可达性与处理策略，在真实弹源、配件、默认/自定义枪包及
+   游戏 tick/动画下复测；范围见[测试说明](../tests/isolated/README.md)；
+10. 单独核验默认包许可声明对四份修改后 Lua 的适用范围及分发授权，不以测试代替许可审查。

@@ -22,36 +22,32 @@
     "kill": {
       "trigger": "minecraft:player_killed_entity",
       "conditions": {
-        "player": [
-          {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "minecraft:equipment": {
-                "mainhand": {
-                  "items": [
-                    "tacz:modern_kinetic_gun"
-                  ],
-                  "predicates": {
-                    "minecraft:custom_data": "{GunId:\"tacz:rpg7\"}"
-                  }
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "mainhand": {
+                "items": [
+                  "tacz:modern_kinetic_gun"
+                ],
+                "predicates": {
+                  "minecraft:custom_data": "{GunId:\"tacz:rpg7\"}"
                 }
-              },
-              "minecraft:flags": {
-                "is_fall_flying": true
               }
+            },
+            "minecraft:flags": {
+              "is_fall_flying": true
             }
           }
-        ],
-        "entity": [
-          {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "minecraft:entity_type": "minecraft:phantom"
-            }
+        },
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "minecraft:phantom"
           }
-        ]
+        }
       }
     }
   }

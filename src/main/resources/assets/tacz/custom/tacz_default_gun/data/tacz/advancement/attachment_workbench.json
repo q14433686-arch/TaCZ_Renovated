@@ -22,7 +22,7 @@
     "craft": {
       "trigger": "minecraft:recipe_crafted",
       "conditions": {
-        "recipe_id": "tacz:attachment_workbench"
+        "recipes": "tacz:attachment_workbench"
       }
     }
   }

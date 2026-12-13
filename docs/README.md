@@ -1,6 +1,7 @@
-# TaCZ: Renovated 26.2 文档索引
+# TaCZ: Renovated 26.3 文档索引
 
-当前版本：`1.1.8+neoforge.26.2.R2`（R2 候选，待发布命令）。
+当前版本：`1.2.0+neoforge.26.3.R1`（未发布候选；构建与实机验收尚未完成）。
+26.2 的工作包记录和发布清单保留为历史档案，不能作为 26.3 的验证结果。
 
 一条总纪律：**不要把冻结记录当成当前状态，也不要把工作包过程写回根 README。**
 当前口径以“开发与发布”这一节为准；带日期的文件是档案，原则上写完不改结论。
@@ -22,8 +23,9 @@
 |---|---|
 | [`DEVELOPMENT.md`](DEVELOPMENT.md) | JDK/Gradle、构建、运行、源码权威和验证纪律 |
 | [`PORTING_STATUS.md`](PORTING_STATUS.md) | 当前候选真实状态与剩余闸门 |
-| [`RELEASE_CHECKLIST.md`](RELEASE_CHECKLIST.md) | **R2** 发布前逐项检查；未全部关闭不得发布 |
-| [`../CHANGELOG.md`](../CHANGELOG.md) | 对外版本变更；R2 条目待发布命令 |
+| [`handoff/BACKPORT_120_FROM_263_20261203.md`](handoff/BACKPORT_120_FROM_263_20261203.md) | 1.21.11 / 26.1.2 / 26.2 NeoForge 移植建议、跨加载器边界及三线验收矩阵 |
+| [`RELEASE_CHECKLIST.md`](RELEASE_CHECKLIST.md) | 26.2 R2 历史发布清单（归档），不是当前 26.3 验收表 |
+| [`../CHANGELOG.md`](../CHANGELOG.md) | 对外版本变更；26.3 1.2.0 R1 为当前未发布候选 |
 | [`../AGENTS.md`](../AGENTS.md) / [`../CHARTER.md`](../CHARTER.md) | AI/人类协作规则与洁净室红线 |
 
 ## 子系统口径
@@ -55,22 +57,7 @@
   （PR #87）的第六轮同步（收枪 `keep()` 动画修复 + 守卫语义修正 + 调用点判定）；
 - `REFAB_SYNC_HAND_ZROT_20260913.md` —— 对 1.21.11 姊妹线 `469f646` 的同步
   （第一人称手部错位：中和 vanilla 1.21.9+ 手臂 `zRot=±0.1`；HMI 兼容登记未做；
-  版本号升 `R3-hotfix3`）；
-- `SISTER_SYNC_262_20261027.md` —— 跟本仓库 1.21.11 线 `c3dd078`（`R3-hotfix4`）的方块与标靶
-  修复：工作台掉落交回战利品表、雕像持枪改由 `preRemoveSideEffects` 掉落、标靶主人改用
-  `ResolvableProfile` + 异步 `PlayerSkinRenderCache`；含 26.2 与 1.21.11 的唯一偏差（皮肤缓存
-  来源）与待测矩阵，版本号升 `R3-hotfix4`；
-- `WORKBENCH_PICKUP_CRASH_262_20261027.md` —— 同日第二轮同步（1.21.11 线 `581daaa`）：工作台配方
-  整条拒绝（空材料/缺 materials/缺 result）、服务端不再同步被拒原文、消费端防御校验，以及
-  Carry On 拾取注入点后移 + 残缺半边拒绝；含对 **Carry On 2.11.0** 源码的逐条核对、本线与
-  1.21.11 的 codec 形态差异说明与待测矩阵。
-- `SISTER_120_PORT_262_20261027.md` —— **1.2.0 全量移植**（供体姊妹 Fabric 26.2 `1.2.0+fabric.26.2.R1`）：
-  取货点、三方合并（base = 1.21.11 tip）的 17 处冲突裁决逐条表、NeoForge 26.2 再适配清单
-  （`ResourceHandler` / `GuiGraphicsExtractor` 等）、默认枪包 3,322→4,184 的增改与保留项、
-  明确不搬的六类东西及理由、以及**全部未验的实机矩阵**；版本号 `1.2.0+neoforge.26.2.R1`；
-- `SISTER_120_PORT_CI_262_20261027.md` —— 上述移植的**本地**回执：沙箱无 JDK、六条 python
-  门禁全绿、以及移植过程中被门禁抓到并修掉的 6 个问题（供体缺变体索引、BOM、断言与本线代码
-  不同步、1.21.11 专属夹具等）。
+  版本号升 `R3-hotfix2`）；
 - `SYNC_SIBLING_0105E43_20260901.md` —— 对 1.21.11 姊妹线的等价移植对照；
 - `BUG_MESHGUNBODY_SCOPE_CLIP_RERENDER_20260902.md` —— 「高模枪身开镜不被孔径裁切」
   的根因时序、误判与回滚、帧快照修法全记录；
@@ -80,6 +67,11 @@
   `SCOPE_RING_IRIS_OVERLAY_20260830.md` —— 目镜掩码与光影的三份取证；
 - `RECIPE_VIEWER_SYNC_262_20260908.md` —— JEI / REI 默认弹药工作台配方与 Ammo Query
   的 native recipe-sync 时序、REI null-entry 根因、修复与待验收矩阵；
+- `SISTER_SYNC_120_263_20261203.md` —— 1.2.0 同步范围、API 证据与未完成验证；
+- [`THERMAL_EXPERIMENT_OPT_IN_20261203.md`](records/THERMAL_EXPERIMENT_OPT_IN_20261203.md) —— 默认关闭的热像光影补偿、配置、遮挡反例与待验边界；
+- `SISTER_SYNC_263_20261027.md` —— 26.3 NeoForge R1-hotfix3 候选的工作台、雕像、标靶档案/皮肤
+  移植、上游证据、版本决策和未完成的实机验收；
+- `SISTER_SYNC_12111_FOLLOWUP_20261027.md` —— 1.21.11 后续的异常工作台配方校验、旧客户端同步过滤与 Carry On 拾取顺序修复的 26.3 移植记录；
 - `SERVER_TEST_*.md`、`BRANDING.md`、`RELEASE_CHECKLIST_26_2_R1.md` —— 实测回执、
   品牌决策与 R1 归档清单。
 
@@ -87,9 +79,9 @@
 
 ## 给姊妹分支的回单
 
-`handoff/` 下是**写给对方维护者**的文档：只讲机制与证据，不贴代码。对方侧是
-Fabric 分支，加载器表面不同不代表游戏语义不同 —— 回单一律写清「这条是加载器差异
-还是真功能差异」。
+`handoff/` 下是**写给其他版本线或姊妹仓维护者**的文档：只讲机制与证据，不贴代码。
+Fabric 与 NeoForge 的加载器表面不同不代表游戏语义不同；回单写清「加载器差异还是
+真功能差异」，并分别列出目标线、固定基线与未完成的验证。
 
 ## 工程与 CI
 
@@ -104,9 +96,9 @@ Fabric 分支，加载器表面不同不代表游戏语义不同 —— 回单�
 
 ## 收尾流程（每版必做）
 
-1. 跑 `bash scripts/check_release_consistency.sh --strict`，版本号三处必须一致；
+1. 跑 `bash scripts/check_release_consistency.sh --strict`，`gradle.properties`、README、CHANGELOG 与当前状态页的版本号必须一致；
 2. 生成条目草稿：
-   `bash scripts/generate_changelog.sh <since-ref> --version 1.1.8+neoforge.26.2.R2`
+   `bash scripts/generate_changelog.sh <since-ref> --version 1.2.0+neoforge.26.3.R1`
    （或在 Actions 里手工触发 `changelog` workflow，产物可下载）；
 3. **人工核对草稿** —— 脚本只按 `feat/fix/docs/...` 前缀归类，不负责判断机制描述
    是否准确，也不负责补「谁在什么时候实机验证过」；

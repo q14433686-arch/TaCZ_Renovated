@@ -1,8 +1,8 @@
 package com.tacz.guns.client.gameplay;
 
 import com.tacz.guns.api.TimelessAPI;
-import com.tacz.guns.api.client.animation.statemachine.AnimationStateMachine;
 import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
+import com.tacz.guns.api.client.animation.statemachine.AnimationStateMachine;
 import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.client.animation.statemachine.GunAnimationConstant;
@@ -56,12 +56,9 @@ public class LocalPlayerBolt {
         // 锁上状态锁
         data.lockState(IGunOperator::getSynIsBolting);
         data.isBolting = true;
-        data.clientBoltStarting = true;
         // 发包通知服务器
         ClientPacketDistributor.sendToServer(ClientMessagePlayerBoltGun.INSTANCE);
-        if (gunData.isForceAimExitOnBolt()) {
-            IClientPlayerGunOperator.fromLocalPlayer(player).aim(false);
-        }
+        if (gunData.isForceAimExitOnBolt()) IClientPlayerGunOperator.fromLocalPlayer(player).aim(false);
         // 播放动画和音效
         AnimationStateMachine<?> animationStateMachine = display.getAnimationStateMachine();
         if (animationStateMachine != null) {
@@ -101,7 +98,6 @@ public class LocalPlayerBolt {
         ItemStack mainHandItem = player.getMainHandItem();
         if (!(mainHandItem.getItem() instanceof IGun iGun)) {
             data.isBolting = false;
-            data.clientBoltStarting = false;
             return;
         }
         bolt();
@@ -109,7 +105,6 @@ public class LocalPlayerBolt {
             // 对于客户端来说，膛内弹药被填入的状态同步到客户端的瞬间，bolt 过程才算完全结束
             if (iGun.hasBulletInBarrel(mainHandItem)) {
                 data.isBolting = false;
-                data.clientBoltStarting = false;
             }
         }
     }

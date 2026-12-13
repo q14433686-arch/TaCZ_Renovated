@@ -1,10 +1,9 @@
 package com.tacz.guns.block;
 
-import com.mojang.serialization.MapCodec;
 import com.tacz.guns.block.entity.TargetBlockEntity;
 import com.tacz.guns.entity.EntityKineticBullet;
+import com.tacz.guns.advancement.TargetHitTrigger;
 import com.tacz.guns.init.ModBlocks;
-import com.tacz.guns.util.TargetOwnerProfiles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -37,7 +36,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 public class TargetBlock extends BaseEntityBlock {
-    public static final MapCodec<TargetBlock> CODEC = simpleCodec(TargetBlock::new);
     public static final IntegerProperty OUTPUT_POWER = BlockStateProperties.POWER;
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
@@ -51,11 +49,6 @@ public class TargetBlock extends BaseEntityBlock {
     public TargetBlock(Properties props) {
         super(props);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(HALF, DoubleBlockHalf.LOWER).setValue(STAND, true).setValue(OUTPUT_POWER, 0));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     public static int getRedstoneStrength(BlockHitResult hit, boolean isUpperBlock) {
@@ -84,6 +77,11 @@ public class TargetBlock extends BaseEntityBlock {
     }
 
     @Nullable
+    @Override
+    protected BlockState rotate(BlockState state, net.minecraft.world.level.block.Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
         return state.getValue(HALF).equals(DoubleBlockHalf.LOWER) && level.isClientSide() ? createTickerHelper(blockEntityType, ModBlocks.TARGET_BE.get(), TargetBlockEntity::clientTick) : null;
@@ -135,6 +133,7 @@ public class TargetBlock extends BaseEntityBlock {
                 if (projectile instanceof EntityKineticBullet bullet) {
                     String formattedDamage = String.format("%.1f", bullet.getDamage(hit.getLocation()));
                     String formattedDistance = String.format("%.2f", hit.getLocation().distanceTo(player.position()));
+                    if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) TargetHitTrigger.INSTANCE.trigger(serverPlayer, hit.getLocation().distanceTo(player.position()));
                     player.sendOverlayMessage(Component.translatable("message.tacz.target_minecart.hit", formattedDamage, formattedDistance));
                 }
 
@@ -189,9 +188,10 @@ public class TargetBlock extends BaseEntityBlock {
             if (stack.getCustomName() != null) {
                 BlockEntity blockentity = world.getBlockEntity(pos);
                 if (blockentity instanceof TargetBlockEntity e) {
+                    // 26.3 profiles require a UUID; keep the name dynamic for vanilla skin resolution.
+                    e.setOwnerName(stack.getHoverName().getString());
                     e.setCustomName(stack.getHoverName());
-                    // A name-only GameProfile with a null UUID throws in authlib 7.
-                    e.setOwner(TargetOwnerProfiles.fromName(stack.getHoverName().getString()));
+                    e.refresh();
                 }
             }
         }

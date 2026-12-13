@@ -48,12 +48,19 @@ public class PlayerRespawnEvent {
             // 针对燃料类型特殊处理
             var isFuel = reloadType == FeedType.FUEL;
             int needAmmoCount = api.getNeededAmmoAmount();
+            // In particular, don't consume one fuel item for a full/overfull magazine.
+            if (needAmmoCount <= 0) return;
 
-            if (newPlayer.isCreative()) {
+            if (!isFuel) {
+                // Retain already-debited rounds if a custom source changes capacity during
+                // its callback. This helper preserves the sister's respawn debit policy.
+                api.loadMagazineForRespawn(needAmmoCount);
+            } else if (newPlayer.isCreative()) {
                 api.putAmmoInMagazine(needAmmoCount);
             } else {
-                int consumedAmount = api.consumeAmmoFromPlayer(isFuel ? 1 : needAmmoCount);
-                api.putAmmoInMagazine(isFuel ? (needAmmoCount * consumedAmount) : consumedAmount);
+                int consumedAmount = api.consumeAmmoFromPlayer(1);
+                if (api.getItemStack() != itemStack || api.getShooter() != newPlayer || itemStack.isEmpty()) return;
+                api.putAmmoInMagazine(needAmmoCount * consumedAmount);
             }
         });
     }

@@ -1,9 +1,9 @@
 name: build
 
 # ---------------------------------------------------------------------------
-# 【TaCZ_Renovated（NeoForge）26.2 线 · 待上线稿】
-# 代拟：refab 26.2(main) 侧 arena/01a061a4 会话，2026-09-02。
-# 目标：TaCZ_Renovated 仓库 `26.2` 分支 → 新建 `.github/workflows/build.yml`（本文件全文）。
+# 【TaCZ_Renovated（NeoForge）26.2 / 26.3 线 · build】
+# 本文件保留 2026-09-02 的历史设计说明；当前 26.3 分支也运行完整 build。
+# 目标：arena 分支及受支持的长期线（26.2、26.3）生成可审计构建结果。
 # 上线方式与其它线一致：GitHub 网页 → Add file → Create new file → 粘贴 → commit 到该分支
 # （沙箱 Agent 的 token 无 `workflows` 权限，推不动正式件）。
 #
@@ -28,13 +28,14 @@ name: build
 # ---------------------------------------------------------------------------
 
 permissions:
-  contents: write
+  contents: read
 
 on:
   push:
     branches:
       - 'arena/**'
       - '26.2'
+      - '26.3'
     paths-ignore:
       - 'build-reports/**'
       - 'docs/**'
@@ -51,9 +52,45 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # This independent job remains useful even when the full Gradle job fails.
+  # It deliberately uses fixtures; a green result is NOT Minecraft integration.
+  isolated-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Test CI log capture
+        run: python3 scripts/test_ci_logging.py
+      - name: Isolated JUnit contracts and known-issue probes
+        id: isolated
+        env:
+          BUILD_COMMIT: ${{ github.sha }}
+        run: |
+          echo '::warning::Known ammo-provider reentrancy issues are expected failures, not passes. A green isolated suite is not a release or integration gate.'
+          bash scripts/run_logged.sh build-reports/isolated-contracts.log python3 scripts/run_isolated_tests.py --fetch-junit --with-static
+      # An audited commit can opt out of report commits without skipping CI.
+      - name: Publish isolated diagnostics
+        if: always() && github.event_name == 'push' && startsWith(github.ref_name, 'arena/') && !contains(github.event.head_commit.message, '[no-ci-log]') && (steps.isolated.outcome == 'success' || steps.isolated.outcome == 'failure')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+          BUILD_COMMIT: ${{ github.sha }}
+          REPOSITORY: ${{ github.repository }}
+          STEP_OUTCOME: ${{ steps.isolated.outcome }}
+        run: bash scripts/publish_ci_log.sh build-reports/isolated-contracts.log "$STEP_OUTCOME" isolated-contracts
+
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    # Only this job needs to write diagnostic logs, and only for arena pushes.
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -126,17 +163,6 @@ jobs:
             echo "::notice::本分支没有 scripts/check_release_consistency.sh，跳过版本一致性校验"
           fi
 
-      - name: Block drops and block-entity persistence guards
-        run: |
-          python3 scripts/verify_block_drops.py --strict
-          python3 scripts/verify_block_entity_persistence.py --strict
-          python3 tests/test_sister_block_sync.py
-          python3 tests/test_sync_guards.py
-
-      - name: Workbench recipe and Carry On static wiring
-        run: |
-          python3 scripts/verify_sister_recipe_sync.py
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -144,78 +170,50 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Test jar auditor
+        run: python3 scripts/test_release_jar.py
+
       - name: Full build
-        # `tee` + `set -o pipefail`：日志同时进文件与 Actions 页面，失败时下面那步把尾部
-        # 贴成 annotation —— 本仓读不到 run log（API 返回 EOF），annotation 是唯一通道。
+        id: gradle_build
+        env:
+          BUILD_COMMIT: ${{ github.sha }}
+        run: bash scripts/run_logged.sh build-reports/full-build.log ./gradlew build --console=plain --stacktrace --no-daemon
+
+      - name: Summarize JUnit results
+        id: junit_summary
+        if: always() && (steps.gradle_build.outcome == 'success' || steps.gradle_build.outcome == 'failure')
+        env:
+          GRADLE_OUTCOME: ${{ steps.gradle_build.outcome }}
         run: |
           set -o pipefail
-          mkdir -p build-reports
-          ./gradlew build --console=plain --stacktrace --no-daemon 2>&1 | tee build-reports/build.log
+          python3 scripts/summarize_junit_failures.py build/test-results/test | tee -a build-reports/full-build.log
+          if [[ "$GRADLE_OUTCOME" == success ]] && ! compgen -G 'build/test-results/test/TEST-*.xml' > /dev/null; then
+            echo '::error::Gradle succeeded without JUnit XML reports' | tee -a build-reports/full-build.log
+            exit 1
+          fi
 
-      - name: Surface Gradle failure
-        if: failure()
+      - name: Verify packaged jar contents
+        id: jar_audit
         run: |
-          LOG=build-reports/build.log
-          [ -f "$LOG" ] || exit 0
-          # GitHub 每个 step 只保留 **10 条** error annotation（多出来的被静默丢弃），
-          # 逐行 echo 只会剩下最前面 10 帧栈 —— 所以这里把整段尾部塞进**一条** annotation：
-          # 单条上限 64KB，200 行足够覆盖 "What went wrong" + 第一个 Caused by。
-          # 顺序：先打失败摘要（grep），再打尾部，摘要因此排在前面不被截断。
-          MSG=$(
-            { echo "===== grep: FAILURE / What went wrong / FAILED / error: =====";
-              grep -nE '^(FAILURE:|BUILD FAILED|> Task .* FAILED|\* What went wrong:|error:|e: )|Caused by:' "$LOG" | tail -n 60;
-              echo;
-              echo "===== tail -n 200 =====";
-              tail -n 200 "$LOG";
-            } | sed -e 's/%/%25/g' -e 's/\r/%0D/g' | tr '\n' '\001'
-          )
-          # 换行用 %0A 转义、把换行符(用 \001 暂存)换回来；再按字节截到 60KB 以内
-          MSG="${MSG//$'\001'/%0A}"
-          MSG="${MSG: -60000}"
-          echo "::error::${MSG}"
+          set -o pipefail
+          python3 scripts/verify_release_jar.py build/libs 2>&1 | tee -a build-reports/full-build.log
 
-      - name: Upload build log
-        # artifact 也下载不动（沙箱到 *.blob.core.windows.net 返回 EOF），留着给浏览器侧的
-        # 人用；真正的回读通道是下面那步 ci-log 回推。
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-log-26.2-${{ github.sha }}
-          path: build-reports/build.log
-          retention-days: 14
-          if-no-files-found: warn
-
-      - name: Push build log back via contents API
-        # 与 compile-check.yml 同一通道：git 里的 build-reports/build.log 是本仓唯一可回读的
-        # 构建输出（logs API / artifact 下载都 EOF）。只在 arena/** 的 push 上回推，
-        # 长期分支不被污染；paths-ignore build-reports/** 保证回推 commit 不再触发本流程。
-        if: always() && github.event_name == 'push' && startsWith(github.ref_name, 'arena/') && hashFiles('build-reports/build.log') != ''
+      - name: Push full build log back via contents API
+        if: always() && github.event_name == 'push' && startsWith(github.ref_name, 'arena/') && !contains(github.event.head_commit.message, '[no-ci-log]') && (steps.gradle_build.outcome == 'success' || steps.gradle_build.outcome == 'failure')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          LOG=build-reports/build.log
-          LINES=$(wc -l < "$LOG")
-          if [ "$LINES" -gt 1000 ]; then
-            { head -n 200 "$LOG"; echo "...[truncated ${LINES} lines total]..."; tail -n 800 "$LOG"; } > /tmp/log-trimmed
-            mv /tmp/log-trimmed "$LOG"
-          fi
-          echo "" >> "$LOG"
-          echo "== job status: ${{ job.status }} ==" >> "$LOG"
-          BRANCH="${{ github.ref_name }}"
-          SHA=$(gh api "repos/${{ github.repository }}/contents/$LOG?ref=$BRANCH" --jq .sha 2>/dev/null || true)
-          ARGS=(-X PUT "repos/${{ github.repository }}/contents/$LOG"
-                -f message="ci-log: build result (${{ job.status }}) for ${{ github.sha }}"
-                -f branch="$BRANCH"
-                -f content="$(base64 -w0 "$LOG")")
-          if [ -n "$SHA" ]; then ARGS+=(-f sha="$SHA"); fi
-          gh api "${ARGS[@]}" --jq .commit.sha
+          BRANCH: ${{ github.ref_name }}
+          BUILD_COMMIT: ${{ github.sha }}
+          REPOSITORY: ${{ github.repository }}
+          STEP_OUTCOME: ${{ steps.gradle_build.outcome == 'success' && steps.junit_summary.outcome == 'success' && steps.jar_audit.outcome == 'success' && 'success' || 'failure' }}
+        run: bash scripts/publish_ci_log.sh build-reports/full-build.log "$STEP_OUTCOME" full-build
 
       - name: Upload jars
         uses: actions/upload-artifact@v4
         with:
           # artifact 名不能含 '/'（arena 分支名带斜杠，refab 26.2 首跑就是这样红的），
           # 所以只放 MC 版本 + sha；分支名在 run 页面本来就有。
-          name: TaCZ-Renovated-26.2-${{ github.sha }}
+          name: TaCZ-Renovated-26.3-${{ github.sha }}
           path: |
             build/libs/*.jar
             !build/libs/*-sources.jar

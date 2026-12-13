@@ -5,38 +5,43 @@ import com.tacz.guns.api.item.attachment.AttachmentType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
-/** Marker used for pack-provided virtual parts, which must never be returned as physical items. */
 public final class VirtualOemAttachment {
     private static final String VIRTUAL_OEM_TAG = "VirtualOemAttachment";
 
-    private VirtualOemAttachment() { }
+    private VirtualOemAttachment() {
+    }
 
-    /** Only pack-declared options may be installed without consuming a physical item. */
     public static boolean isAllowedVirtualOem(Identifier gunId, Identifier attachmentId, AttachmentType type) {
-        if (gunId == null || attachmentId == null || type == null || type == AttachmentType.NONE) return false;
-        return TimelessAPI.getCommonGunIndex(gunId).map(index -> {
-            var option = index.getGunData().getBuiltInAttachmentOptions().get(type);
-            return option != null && option.getAttachments().contains(attachmentId);
-        }).orElse(false);
+        return TimelessAPI.getCommonGunIndex(gunId)
+                .map(index -> {
+                    var builtInAttachment = index.getGunData().getBuiltInAttachmentOptions().get(type);
+                    return builtInAttachment != null && builtInAttachment.getAttachments().contains(attachmentId);
+                })
+                .orElse(false);
     }
 
-    /** Visible refit choices exclude hidden defaults and the legacy empty-slot display. */
     public static boolean shouldShowIcon(Identifier gunId, Identifier attachmentId, AttachmentType type) {
-        if (gunId == null || attachmentId == null || type == null || type == AttachmentType.NONE) return false;
-        return TimelessAPI.getCommonGunIndex(gunId).map(index -> {
-            var option = index.getGunData().getBuiltInAttachmentOptions().get(type);
-            return option != null && option.isShowIcon() && option.getAttachments().contains(attachmentId)
-                    && !attachmentId.equals(option.getDisplayAttachment());
-        }).orElse(false);
+        return TimelessAPI.getCommonGunIndex(gunId)
+                .map(index -> {
+                    var builtInAttachment = index.getGunData().getBuiltInAttachmentOptions().get(type);
+                    // 回退显示的配件已在枪上，不重复列入改装选项。
+                    return builtInAttachment != null && builtInAttachment.getAttachments().contains(attachmentId)
+                            && builtInAttachment.isShowIcon() && !attachmentId.equals(builtInAttachment.getDisplayAttachment());
+                })
+                .orElse(false);
     }
 
-    public static void mark(ItemStack stack) {
-        if (!stack.isEmpty()) {
-            ItemNbtUtils.updateTag(stack, tag -> tag.putBoolean(VIRTUAL_OEM_TAG, true));
-        }
+    public static boolean isBuiltinAttachment(Identifier attachmentId) {
+        return TimelessAPI.getCommonAttachmentIndex(attachmentId)
+                .map(index -> index.getPojo().isBuiltinAttachment())
+                .orElse(false);
     }
 
-    public static boolean isMarked(ItemStack stack) {
-        return !stack.isEmpty() && ItemNbtUtils.getTag(stack).getBooleanOr(VIRTUAL_OEM_TAG, false);
+    public static void mark(ItemStack attachmentStack) {
+        ItemNbtUtils.updateTag(attachmentStack, tag -> tag.putBoolean(VIRTUAL_OEM_TAG, true));
+    }
+
+    public static boolean isMarked(ItemStack attachmentStack) {
+        return !attachmentStack.isEmpty() && ItemNbtUtils.getTag(attachmentStack).getBooleanOr(VIRTUAL_OEM_TAG, false);
     }
 }

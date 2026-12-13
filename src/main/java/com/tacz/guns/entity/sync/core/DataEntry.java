@@ -16,8 +16,18 @@ public class DataEntry<E extends Entity, T> {
     private boolean dirty;
 
     public DataEntry(SyncedDataKey<E, T> key) {
+        this(key, key.defaultValueSupplier().get(), false);
+    }
+
+    private DataEntry(SyncedDataKey<E, T> key, T value, boolean dirty) {
         this.key = key;
-        this.value = key.defaultValueSupplier().get();
+        this.value = value;
+        this.dirty = dirty;
+    }
+
+    /** Copies the entry/dirty flag, but not the possibly mutable value object. */
+    public DataEntry<E, T> copy() {
+        return new DataEntry<>(this.key, this.value, this.dirty);
     }
 
     public static DataEntry<?, ?> read(FriendlyByteBuf buffer) {

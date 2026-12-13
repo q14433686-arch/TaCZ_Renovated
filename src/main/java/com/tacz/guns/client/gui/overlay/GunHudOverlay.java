@@ -3,8 +3,8 @@ package com.tacz.guns.client.gui.overlay;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
-import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.client.gameplay.ClientAmmoCount;
+import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.client.resource.GunDisplayInstance;
 import com.tacz.guns.client.resource.index.ClientGunIndex;
 import com.tacz.guns.client.resource.pojo.display.gun.AmmoCountStyle;
@@ -43,6 +43,8 @@ public class GunHudOverlay {
     private static final DecimalFormat CURRENT_AMMO_FORMAT_PERCENT = new DecimalFormat("000%");
     private static final DecimalFormat INVENTORY_AMMO_FORMAT = new DecimalFormat("0000");
 
+    private static final int MAX_AMMO_COUNT = 9999;
+
     public static void render(GuiGraphicsExtractor graphics, float partialTick) {
         if (!RenderConfig.GUN_HUD_ENABLE.get()) {
             return;
@@ -69,9 +71,10 @@ public class GunHudOverlay {
         boolean overheatLocked = gunData.hasHeatData() && iGun.isOverheatLocked(stack);
         int cacheInventoryAmmoCount = ClientAmmoCount.getCached(player, stack, iGun);
         int cacheMaxAmmoCount = AttachmentDataUtils.getAmmoCountWithAttachment(stack, gunData);
-        int magazine = useInventoryAmmo ? cacheInventoryAmmoCount : iGun.getCurrentAmmoCount(stack);
-        int chamber = iGun.hasBulletInBarrel(stack) && gunData.getBolt() != Bolt.OPEN_BOLT ? 1 : 0;
-        int ammoCount = (int) Math.min((long) Math.max(0, magazine) + chamber, ClientAmmoCount.MAX_DISPLAY_COUNT);
+
+        int ammoCount = useInventoryAmmo ? cacheInventoryAmmoCount + (iGun.hasBulletInBarrel(stack) && gunData.getBolt() != Bolt.OPEN_BOLT ? 1 : 0) :
+                iGun.getCurrentAmmoCount(stack) + (iGun.hasBulletInBarrel(stack) && gunData.getBolt() != Bolt.OPEN_BOLT ? 1 : 0);
+        ammoCount = Math.min(ammoCount, MAX_AMMO_COUNT);
 
         int width = graphics.guiWidth();
         int height = graphics.guiHeight();
@@ -101,7 +104,7 @@ public class GunHudOverlay {
 
         // 备弹文本: 背包直读模式不显示备弹; 无限备弹显示 ∞
         String inventoryAmmoCountText = useInventoryAmmo ? ""
-                : INVENTORY_AMMO_FORMAT.format(Math.min(cacheInventoryAmmoCount, ClientAmmoCount.MAX_DISPLAY_COUNT));
+                : INVENTORY_AMMO_FORMAT.format(Math.min(cacheInventoryAmmoCount, MAX_AMMO_COUNT));
         if (!useInventoryAmmo && gunData.getReloadData().isInfinite()) {
             inventoryAmmoCountText = "\u221e";
         }

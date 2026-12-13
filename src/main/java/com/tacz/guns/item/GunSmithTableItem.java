@@ -25,7 +25,7 @@ public class GunSmithTableItem extends BlockItem implements BlockItemDataAccesso
 
     public static NonNullList<ItemStack> fillItemCategory() {
         NonNullList<ItemStack> stacks = NonNullList.create();
-        TimelessAPI.getAllCommonBlockIndex().forEach((blockIndex) -> {
+        TimelessAPI.getAllCommonBlockIndex().stream().sorted(com.tacz.guns.util.ContentPackOrder.byNamespace()).forEach((blockIndex) -> {
             ItemStack stack = BlockItemBuilder.create(blockIndex.getValue().getBlock()).setId(blockIndex.getKey()).build();
             stacks.add(stack);
         });
@@ -40,8 +40,9 @@ public class GunSmithTableItem extends BlockItem implements BlockItemDataAccesso
     public Component getName(@Nonnull ItemStack stack) {
         Identifier blockId = this.getBlockId(stack);
         var blockIndex = TimelessAPI.getCommonBlockIndex(blockId);
-        if (blockIndex.isPresent() && blockIndex.get().getPojo().getName() != null) {
-            return Component.translatable(blockIndex.get().getPojo().getName());
+        if (blockIndex.isPresent() && blockIndex.get().getPojo() != null) {
+            String name = blockIndex.get().getPojo().getName();
+            return Component.translatable(name == null || name.isBlank() ? "custom.tacz.error.no_name" : name);
         }
         return super.getName(stack);
     }

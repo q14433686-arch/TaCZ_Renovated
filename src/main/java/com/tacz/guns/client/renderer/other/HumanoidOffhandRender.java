@@ -57,6 +57,7 @@ public class HumanoidOffhandRender {
      * {@code state.id} 反查实体。GUI/展示柜等场景可能没有真实实体，此时直接跳过。</p>
      */
     public static void renderGun(ArmedEntityRenderState state, PoseStack poseStack, SubmitNodeCollector collector, int packedLight) {
+        if (com.tacz.guns.config.client.RenderConfig.DISABLE_THIRD_PERSON_OFFHAND_AND_HOTBAR_GUN_RENDER.get()) return;
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null) {
             return;
@@ -156,7 +157,7 @@ public class HumanoidOffhandRender {
         poseStack.scale(-scale.x(), -scale.y(), scale.z());
         Quaternionf rotation = new Quaternionf();
         MathUtil.toQuaternion((float) Math.toRadians(rotate.x), (float) Math.toRadians(rotate.y), (float) Math.toRadians(rotate.z), rotation);
-        poseStack.mulPose(rotation);
+        poseStack.rotate(rotation);
 
         // 26.2 等价于旧的 ItemRenderer#renderStatic(..., ItemDisplayContext.FIXED, ...)。
         // seed 混入 seedSalt，避免同一实体上多把枪共用 seed。

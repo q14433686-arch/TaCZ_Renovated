@@ -1,14 +1,43 @@
-# TaCZ: Renovated 26.2 兼容矩阵
+# TaCZ: Renovated 26.3 / 26.2 兼容矩阵
 
-适用构建：`1.1.8+neoforge.26.2.R2`（**R2 期快照**；TML / PIP 的专项说明见根 README §2 与
-[`docs/MESH_LOADER.md`](docs/MESH_LOADER.md)）
+当前候选：`1.2.0+neoforge.26.3.R1`（未发布；代码提交 `a6e5784` 已通过 CI，实机验收未完成）。
+下方既有逐 Mod 表格仍是 **26.2 线历史快照**，不表示 26.3 可安装性或兼容性通过。
+TML / PIP 专项说明见根 README §2 与 [`docs/MESH_LOADER.md`](docs/MESH_LOADER.md)。
 
+历史矩阵适用构建：`1.1.8+neoforge.26.2.R2`（**R2 期快照**）。
 游戏 / 加载器：Minecraft 26.2 / NeoForge 26.2.0.64  
 核验日期：2026-08-22（2026-09-02 补：Iris 行实机反馈）
 
 > **状态纪律**：下表的“API 已核”表示发布文件、坐标与源码签名已核对，**不等于游戏内
-> PASS**。旧 L0-L3 回执覆盖 LR 合入前的 26.2 核心候选；当前 R2 候选必须
-> 重跑构建、专服与多人。26.1.2 的 LR 单机/专服 PASS 也不自动继承到 26.2。
+> PASS**。旧 L0-L3 回执覆盖 LR 合入前的 26.2 核心候选；26.3 当前候选必须重新
+> 构建、专服与多人验收。26.1.2 的 LR 单机/专服 PASS 也不自动继承到 26.3。
+
+## 26.3 当前候选增量
+
+- **Iris 1.12 / Vulkan：兼容候选，未验收**。已适配新旧 hand singleton、限制 thermal
+  裸 GL 的后端/上下文、提前处理 scope target resize，并接入 WorldShader 掩码桥与自有
+  HAND 映射的实际 pass 选择候选；部分材质提前登记并有限退避重试。注入点不匹配时
+  跳过新钩子；源码、替身或模拟 mixin 测试都不能证明发行 ABI 或 GPU 行为。
+  开镜、开火或粒子仍可能触发 attachment 崩溃或裁切失效；NeoForge + Iris 启动、首帧、
+  OIT、重载及资源生命周期均未验证。详见[增量记录](docs/records/SISTER_IRIS_112_FOLLOWUP_20261203.md)。
+
+- **Iris 热成像已知问题（未验修复）**：用户报告使用 Iris 与 Complementary Reimagined r5.9.3 时，史莱姆正面发暗；经典和 PIP 均受影响。旧候选已撤回，后续有默认关闭的姊妹深度补偿实验选项，但合成测试发现遮挡反例；本 NeoForge 候选的真实画面与遮挡安全均未验证。见[旧调查](docs/investigations/THERMAL_IRIS_SLIME_20261203.md)和[实验记录](docs/records/THERMAL_EXPERIMENT_OPT_IN_20261203.md)。
+
+- **1.2.0 同步**：JEI observer 与 REI 定向刷新、Iris/vanilla scope/PIP、粒子及
+  非玩家弹药 capability 已随本轮代码提交通过 CI 编译，仍未实机验证。双查看器回退会避免触发全局资源重载；
+  JEI 钩子不可用时条目可能陈旧。CI 已解析并编译 pin 的 REI 坐标，但未验证运行时 ABI。
+  详见 [同步记录](docs/records/SISTER_SYNC_120_263_20261203.md)。
+- **YSM**：TaCZ 状态门面和可选显式渲染握手已接线；已核 ModernYSM 源码自行反射原 API，
+  未证明调用握手。发布构件与跨模组实机均未验收，详见 [YSM 状态](docs/YSM_COMPAT.md)。
+- **KubeJS**：本线 TaCZ→KubeJS 事件镜像为 no-op，插件/脚本桥未实现；原生
+  TaCZ/NeoForge 事件不受该门面影响。这不是 KubeJS 支持或发布构件不可用的结论。
+
+- **Carry On 2.12.0（26.3）**：上游 branch/tag source commit
+  `168f3fb28fd7ff48d342483142469c3023c54ec0` 已核。`PickupHandler#tryPickUpBlock`
+  保存方块与 BE 数据后清除 BE、再以 `removeBlock(pos, false)` 移除根方块；本仓在可达性/通用条件检查后才重定向到匹配 root，并拒绝孤立 companion，保留完整放置空间预检。**仅做源码核对，未实机验证**；
+  需验证两种摆向/三种工作台、拾取/完整放置、空间受阻失败不清数据，以及携带模型/BlockId。
+- `tacz:target` 与 `tacz:statue` 仍保留现有 Carry On 黑名单；本次不改变其对象抓取策略。
+
 
 ## 内置 LRTactical
 
@@ -24,6 +53,15 @@
 
 ## 依赖钉选
 
+> **26.3 增量（2026-09-30，详见 CHANGELOG「姊妹仓 26.3 线增量同步」与
+> PORTING_STATUS「26.3 后续修复」）**：REI `26.3.823`（+Architectury `22.0.3`，
+> maven.shedaniel.me / maven.architectury.dev）与 SSR `26.3-5.2.0+neoforge`
+> （Modrinth maven）已恢复参编；Cloth `26.3.159`；JEI 维持 `31.0.0.5`
+> （jei-26.3-neoforge）。后续发现 Controllable 已发布 `0.26.2+26.3` NeoForge 版：
+> 本线已恢复可选桥的源码接线，用户需自行安装 Controllable 和其所需 Framework
+> `0.13.27+26.3`；尚未实机验证手柄、绑定及震动。构件、API 和测试边界见
+> [审计跟进](docs/records/SISTER_263_AUDIT_FOLLOWUP_20261203.md)。下表为 26.2 历史证据。
+
 | Mod | 26.2 NeoForge 构建 | 本仓接入 | 当前状态 |
 |---|---|---|---|
 | Cloth Config | `26.2.155`，`me.shedaniel.cloth:cloth-config-neoforge:26.2.155` | T 键 / Mods 配置页；缺失时下载提示 | 坐标与 API 已核；未实机 |
@@ -34,7 +72,7 @@
 | REI | `26.2.820` NeoForge，Curse file `8271756` | 工作台、配件/弹药查询、subtype、native recipe-update lifecycle | source/API 已核；未实机 |
 | Architectury API | `21.0.2` NeoForge | REI 26.2.820 的编译/运行依赖 | 按 REI 26.2 source 原始 pin |
 | Iris | `1.11.2` NeoForge 26.2 | 反射 API、HAND/HAND_TRANSLUCENT、shadow、`ShaderCreator#link` 内 fragment `createShader` 直拦截、per-program mask sampler | Iris 26.2 common source/descriptor 已核；Fix-A 的 [`compileJava` + full build CI 已通过](docs/records/REFAB_SYNC_262_MAIN_1B4AF9F_20260909.md)，`HAND_ONLY` / `ALL` / `OFF` **运行期**矩阵待跑。2026-09-02 用户反馈只证明旧桥当时的 PIP/mask 行为，**不是**本次 Fix-A 的 NeoForge PASS。 |
-| Carry On | `2.11.0` NeoForge 26.2 | 多格工作台 root/companion、放置预检、携带模型 BlockId、拾取注入点后移与残缺半边拒绝 | 2.11.0 源码已核（`v2.11.0` blob `c0014165`：`tryPickUpBlock` 签名、`isBlockInDistance`→`canCarryGeneral`→`getCarryData` 顺序、`removeBlock(pos,false)` 收尾）；Mixin 注入为 `require=0`，**是否真的应用待实机日志确认** |
+| Carry On | `2.11.0` NeoForge 26.2 | 多格工作台 root/companion、放置预检、携带模型 BlockId | 2.11.0 descriptor 已核；未实机 |
 | First-person Model | **无 NeoForge 26.2 文件**；2.7.2 只有 Fabric 26.2，NeoForge 止于 26.1.2 | 反射 ActivationHandler 已按 2.7.2 API 预留 | 当前不列为可安装兼容；桥保持 dormant |
 | Not Enough Animations | **无 NeoForge 26.2 文件**；1.12.4 的 NeoForge 文件止于 26.1.2 | 直接手臂提交 guard 已按 1.12.4 API 预留 | 当前不列为可安装兼容；桥保持 dormant |
 | Punchy! | 有 NeoForge 26.2：`2.7d`，Curse file `8697217` | 可选 `@Pseudo` mixin 走 Punchy 既有 blacklist / 让出路径 | API/target 已核；未实机。无 Punchy 时 plugin 不应用 mixin |
@@ -73,6 +111,11 @@
   asset itself was not used as a byte-hash assertion; compile and runtime remain separate
   gates. Full port/disposition and test protocol:
   [`docs/records/REFAB_SYNC_262_MAIN_1B4AF9F_20260909.md`](docs/records/REFAB_SYNC_262_MAIN_1B4AF9F_20260909.md).
+- **Carry On 2.12.0（26.3）**：branch/tag source commit
+  `168f3fb28fd7ff48d342483142469c3023c54ec0`。已核 reach / 通用条件早于 `getCarryData`，
+  随后保存方块实体数据、移除方块实体并调用 `removeBlock(pos, false)`；本仓在该调用点后
+  重定向有效 companion 并拒绝孤立半边。placement 的方块/方块实体顺序也已核；本次仅源码核对，
+  **未作本 mod 的游戏内兼容验收**。
 - **Carry On 2.11.0**：tag `v2.11.0` →
   `b82a8ccfe8b4a9af98b7485826c2162e8faaae81`。已核：
   `PickupHandler#tryPickUpBlock(ServerPlayer,BlockPos,Level,BiFunction)`、
@@ -129,9 +172,9 @@
 3. PAL only：第三人称持枪、切枪、趴姿→站立、淡出重复。
 4. Controllable + Framework：绑定、按住连射、换弹/近战/瞄准、各 fire mode 震动。
 5. Shoulder Surfing 5.0.7：双手枪判定、adaptive aim、free-look、准星。
-6. JEI only / REI only / JEI+REI：默认包的 24 条 ammo 工作台配方、TaCZ Ammo Query、第三方包、远程同步后刷新、工作台 catalyst；专服端不安装 viewer 的场景也要分别验证。
+6. JEI only / REI only / JEI+REI：默认包的 24 条 ammo 工作台配方、TaCZ Ammo Query、第三方包、远程同步后刷新、工作台 catalyst；并用缺失/`null` materials、`[null]`（及尾逗号解析失败）、有效空数组验证整条拒绝/空数组保留、服务端不向旧客户端同步非法 JSON，以及 JEI/REI 不构造坏 recipe。专服端不安装 viewer 的场景也要分别验证。
 7. Iris 1.11.2：无光影/有光影、HAND solid/translucent、shadow、mask mode 泄漏、水/粒子/云；光影下依次验证 `HAND_ONLY`、`ALL`、`OFF`，每次改档重载 shader pack，并保存 debug sampler/validate 日志。不要把别的 NeoForge 版本或 Fabric 分支的结果外推到本线。
-8. Carry On 2.11.0：A/B/C 工作台任一半格搬起、完整放下、阻挡时原子失败、BlockId 模型。
+8. Carry On 2.12.0（26.3）：A/B/C 工作台任一半格搬起，超出 reach 时保持失败，验证两种摆向的 root/companion 校验、孤立 companion 拒绝、权限回调位置、完整放下、阻挡时原子失败及 BlockId 模型。Carry On 2.11.0（26.2）另行按对应运行环境回归。
 9. Vulkan：阶段边界 target 切换、mask debug 预览、无 device loss、镜身/准星/火光裁剪。
 10. LRTactical：单机与专服分别验证 tooltip/HUD、投掷/近战/消耗品、烟雾/闪光、
     index 同步、实体 tracking、分类冷却及至少一个 LR 内容包。
