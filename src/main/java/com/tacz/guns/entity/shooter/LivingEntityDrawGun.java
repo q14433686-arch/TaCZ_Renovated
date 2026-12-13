@@ -1,6 +1,5 @@
 package com.tacz.guns.entity.shooter;
 
-import com.tacz.guns.util.time.GunTime;
 import com.tacz.guns.api.LogicalSide;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.event.common.GunDrawEvent;
@@ -31,26 +30,26 @@ public class LivingEntityDrawGun {
 
         // 更新切枪时间戳
         if (data.drawTimestamp == -1) {
-            data.drawTimestamp = GunTime.nowMillis();
+            data.drawTimestamp = System.currentTimeMillis();
         }
         if (data.heatTimestamp == -1) {
-            data.heatTimestamp = GunTime.nowMillis();
+            data.heatTimestamp = System.currentTimeMillis();
         }
-        long drawTime = GunTime.nowMillis() - data.drawTimestamp;
+        long drawTime = System.currentTimeMillis() - data.drawTimestamp;
         if (drawTime >= 0) {
             // 如果不处于收枪状态，则需要计算收枪时长
             if (drawTime < data.currentPutAwayTimeS * 1000) {
                 // 从开始切枪到现在，抬枪的时间小于收枪需要的时间，则按抬枪时间计算。
-                data.drawTimestamp = GunTime.nowMillis() + drawTime;
+                data.drawTimestamp = System.currentTimeMillis() + drawTime;
             } else {
                 // 从开始切枪到现在，抬枪的时间大于收枪需要的时间，则按收枪时间计算。
-                data.drawTimestamp = GunTime.nowMillis() + (long) (data.currentPutAwayTimeS * 1000);
+                data.drawTimestamp = System.currentTimeMillis() + (long) (data.currentPutAwayTimeS * 1000);
             }
         }
         ItemStack lastItem = data.currentGunItem == null ? ItemStack.EMPTY : data.currentGunItem.get();
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new GunDrawEvent(shooter, lastItem, gunItemSupplier.get(), LogicalSide.SERVER));
         NetworkHandler.sendToTrackingEntity(new ServerMessageGunDraw(shooter.getId(), lastItem, gunItemSupplier.get()), shooter);
-        data.setCurrentGunItem(gunItemSupplier);
+        data.currentGunItem = gunItemSupplier;
         // 刷新配件数据
         AttachmentPropertyManager.postChangeEvent(shooter, gunItemSupplier.get());
         updatePutAwayTime();
@@ -67,7 +66,7 @@ public class LivingEntityDrawGun {
         Identifier gunId = iGun.getGunId(currentGunItem);
         Optional<CommonGunIndex> gunIndex = TimelessAPI.getCommonGunIndex(gunId);
         return gunIndex.map(index -> {
-            long coolDown = (long) (index.getGunData().getDrawTime() * 1000) - (GunTime.nowMillis() - data.drawTimestamp);
+            long coolDown = (long) (index.getGunData().getDrawTime() * 1000) - (System.currentTimeMillis() - data.drawTimestamp);
             // 给 5 ms 的窗口时间，以平衡延迟
             coolDown = coolDown - 5;
             if (coolDown < 0) {

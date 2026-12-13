@@ -11,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
@@ -56,6 +57,11 @@ public final class LrClientEvents {
     @SubscribeEvent
     public static void onRegisterConditionalProperties(RegisterConditionalItemModelPropertyEvent event) {
         ModEntitiesRender.onRegisterConditionalProperties(event);
+    }
+
+    @SubscribeEvent
+    public static void onAddClientReloadListeners(AddClientReloadListenersEvent event) {
+        ModEntitiesRender.onAddClientReloadListeners(event);
     }
 
     @SubscribeEvent

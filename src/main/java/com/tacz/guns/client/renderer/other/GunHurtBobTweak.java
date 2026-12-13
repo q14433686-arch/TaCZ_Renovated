@@ -1,6 +1,6 @@
 package com.tacz.guns.client.renderer.other;
 
-import com.tacz.guns.util.time.GunTime;
+import com.tacz.guns.util.time.ClientGunTime;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.player.LocalPlayer;
@@ -12,7 +12,8 @@ public class GunHurtBobTweak {
 
     public static boolean onHurtBobTweak(LocalPlayer player, PoseStack matrixStack, float partialTicks) {
         // 原版受伤的时长是 500 ms，所以如果大于 500 ms，那么说明不是子弹造成的伤害了
-        if (!GunTime.isWithin(hurtByGunTimeStamp, 500)) {
+        long elapsed = ClientGunTime.nowMillis() - hurtByGunTimeStamp;
+        if (hurtByGunTimeStamp < 0 || elapsed < 0 || elapsed > 500) {
             // 返回 false，让程序调用原版受伤晃动
             return false;
         }
@@ -33,18 +34,13 @@ public class GunHurtBobTweak {
         return true;
     }
 
-    /** Ordinary damage only. Gun-hit-specific bob keeps its existing event path above. */
-    public static float heldGunTilt(float angle, float hurtDirection, double multiplier) {
-        return angle * (float)multiplier * (1f - .5f * Math.abs(Mth.sin(hurtDirection * Mth.DEG_TO_RAD)));
-    }
-
     public static void markTimestamp(float tweakMultiplier) {
-        hurtByGunTimeStamp = GunTime.nowMillis();
+        hurtByGunTimeStamp = ClientGunTime.nowMillis();
         lastTweakMultiplier = tweakMultiplier;
     }
 
     public static void resetTimestamp() {
-        hurtByGunTimeStamp = -1L;
+        hurtByGunTimeStamp = -1;
         lastTweakMultiplier = 0.05f;
     }
 }

@@ -401,7 +401,7 @@ public class MathUtil {
         resultMatrix.m30(resultMatrix.m30() + translation.x);
         resultMatrix.m31(resultMatrix.m31() + translation.y);
         resultMatrix.m32(resultMatrix.m32() + translation.z);
-        resultMatrix.mulPose(qLerped);
+        resultMatrix.rotate(qLerped);
     }
 
     public static Pair<Float, Vector3f> getAngleAndAxis(Quaternionf quaternion) {

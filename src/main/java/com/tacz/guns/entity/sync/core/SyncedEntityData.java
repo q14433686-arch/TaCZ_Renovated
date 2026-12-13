@@ -7,6 +7,7 @@ import it.unimi.dsi.fastutil.ints.Int2ReferenceMap;
 import it.unimi.dsi.fastutil.ints.Int2ReferenceOpenHashMap;
 import it.unimi.dsi.fastutil.objects.*;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.ModList;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import org.apache.commons.lang3.tuple.Pair;
@@ -27,19 +28,16 @@ public class SyncedEntityData {
     private static final Marker SYNCED_ENTITY_DATA_MARKER = MarkerFactory.getMarker("SYNCED_ENTITY_DATA_TAC_COPY");
     private static SyncedEntityData INSTANCE;
 
+    private final Set<SyncedClassKey<?>> registeredClassKeys = new HashSet<>();
     private final Object2ObjectMap<Identifier, SyncedClassKey<?>> idToClassKey = new Object2ObjectOpenHashMap<>();
     private final Object2ObjectMap<String, SyncedClassKey<?>> classNameToClassKey = new Object2ObjectOpenHashMap<>();
     private final Map<String, Boolean> clientClassNameCapabilityCache = new ConcurrentHashMap<>();
     private final Map<String, Boolean> serverClassNameCapabilityCache = new ConcurrentHashMap<>();
 
     private final Set<SyncedDataKey<?, ?>> registeredDataKeys = new HashSet<>();
-    // The wire/disk identity is (class ID, data ID), not the class-key object's identity
-    // or SyncedClassKey.equals(), which deliberately compares only entity class names.
-    private final Map<Identifier, Map<Identifier, SyncedDataKey<?, ?>>> classToKeys = new HashMap<>();
+    private final Reference2ObjectMap<SyncedClassKey<?>, HashMap<Identifier, SyncedDataKey<?, ?>>> classToKeys = new Reference2ObjectOpenHashMap<>();
     private final Reference2IntMap<SyncedDataKey<?, ?>> internalIds = new Reference2IntOpenHashMap<>();
-    // Decoding may read on a network thread while the main thread installs a handshake.
-    // Published maps are never mutated; replace the whole snapshot after validation.
-    private volatile Int2ReferenceMap<SyncedDataKey<?, ?>> syncedIdToKey = new Int2ReferenceOpenHashMap<>();
+    private final Int2ReferenceMap<SyncedDataKey<?, ?>> syncedIdToKey = new Int2ReferenceOpenHashMap<>();
 
     private final AtomicInteger nextIdTracker = new AtomicInteger();
     private final List<Entity> dirtyEntities = new ArrayList<>();
@@ -56,19 +54,11 @@ public class SyncedEntityData {
     }
 
     private <E extends Entity> void registerClassKey(SyncedClassKey<E> classKey) {
-        SyncedClassKey<?> existing = this.idToClassKey.get(classKey.id());
-        if (existing != null) {
-            if (existing.entityClass() != classKey.entityClass()) {
-                throw new IllegalArgumentException(String.format("The synced class key %s is already registered for %s, not %s",
-                        classKey.id(), existing.entityClass().getName(), classKey.entityClass().getName()));
-            }
-            return;
+        if (!this.registeredClassKeys.contains(classKey)) {
+            this.registeredClassKeys.add(classKey);
+            this.idToClassKey.put(classKey.id(), classKey);
+            this.classNameToClassKey.put(classKey.entityClass().getName(), classKey);
         }
-        this.idToClassKey.put(classKey.id(), classKey);
-        this.classNameToClassKey.putIfAbsent(classKey.entityClass().getName(), classKey);
-        // An early lookup may have cached false before this class was registered.
-        this.clientClassNameCapabilityCache.clear();
-        this.serverClassNameCapabilityCache.clear();
     }
 
     /**
@@ -85,16 +75,13 @@ public class SyncedEntityData {
         if (this.registeredDataKeys.contains(dataKey)) {
             throw new IllegalArgumentException(String.format("The synced data key %s for %s is already registered", keyId, classKey.id()));
         }
-        // An ID can be shared by class-key instances for the same entity class, but not
-        // by different entity classes. Other IDs may describe the same entity class.
-        this.registerClassKey(classKey);
+        // Attempt to register the class key. Will ignore if already registered.
+        this.registerClassKey(dataKey.classKey());
         this.registeredDataKeys.add(dataKey);
-        this.classToKeys.computeIfAbsent(classKey.id(), c -> new HashMap<>()).put(keyId, dataKey);
+        this.classToKeys.computeIfAbsent(classKey, c -> new HashMap<>()).put(keyId, dataKey);
         int nextId = this.nextIdTracker.getAndIncrement();
         this.internalIds.put(dataKey, nextId);
-        Int2ReferenceMap<SyncedDataKey<?, ?>> mappings = new Int2ReferenceOpenHashMap<>(this.syncedIdToKey);
-        mappings.put(nextId, dataKey);
-        this.syncedIdToKey = mappings;
+        this.syncedIdToKey.put(nextId, dataKey);
         GunMod.LOGGER.info(SYNCED_ENTITY_DATA_MARKER, "Registered synced data key {} for {}", dataKey.id(), classKey.id());
     }
 
@@ -102,11 +89,15 @@ public class SyncedEntityData {
      * Sets the value of a synced data key to the specified player
      *
      * @param entity the player to assign the value to
-     * @param key    the registered synced data key instance (not just an equal ID)
+     * @param key    a registered synced data key
      * @param value  a new value that matches the synced data key type
      */
     public <E extends Entity, T> void set(E entity, SyncedDataKey<?, ?> key, T value) {
-        this.requireRegisteredKey(key);
+        if (!this.registeredDataKeys.contains(key)) {
+            String keys = this.registeredDataKeys.stream().map(k -> k.pairKey().toString()).collect(Collectors.joining(",", "[", "]"));
+            GunMod.LOGGER.info(SYNCED_ENTITY_DATA_MARKER, "Registered keys before throwing exception: {}", keys);
+            throw new IllegalArgumentException(String.format("The synced data key %s for %s is not registered!", key.id(), key.classKey().id()));
+        }
         DataHolder holder = this.getDataHolder(entity);
         if (holder != null && holder.set(entity, key, value)) {
             if (!entity.level().isClientSide()) {
@@ -121,26 +112,19 @@ public class SyncedEntityData {
      * the player is alive before getting the value.
      *
      * @param entity the player to retrieve the data from
-     * @param key    the registered synced data key instance (not just an equal ID)
+     * @param key    a registered synced data key
      */
     public <E extends Entity, T> T get(E entity, SyncedDataKey<E, T> key) {
-        this.requireRegisteredKey(key);
+        if (!this.registeredDataKeys.contains(key)) {
+            String keys = this.registeredDataKeys.stream().map(k -> k.pairKey().toString()).collect(Collectors.joining(",", "[", "]"));
+            GunMod.LOGGER.info(SYNCED_ENTITY_DATA_MARKER, "Registered keys before throwing exception: {}", keys);
+            throw new IllegalArgumentException(String.format("The synced data key %s for %s is not registered!", key.id(), key.classKey().id()));
+        }
         DataHolder holder = this.getDataHolder(entity);
         return holder != null ? holder.get(key) : key.defaultValueSupplier().get();
     }
 
-    private void requireRegisteredKey(SyncedDataKey<?, ?> key) {
-        // Data keys compare by ID, but the wire-ID map uses reference identity. Accepting
-        // an equal unregistered object could otherwise send ID 0 and use its own serializer.
-        if (!this.internalIds.containsKey(key)) {
-            String keys = this.registeredDataKeys.stream().map(k -> k.pairKey().toString()).collect(Collectors.joining(",", "[", "]"));
-            GunMod.LOGGER.info(SYNCED_ENTITY_DATA_MARKER, "Registered keys before throwing exception: {}", keys);
-            throw new IllegalArgumentException(String.format("The synced data key %s for %s is not the registered instance!", key.id(), key.classKey().id()));
-        }
-    }
-
     public int getInternalId(SyncedDataKey<?, ?> key) {
-        this.requireRegisteredKey(key);
         return this.internalIds.getInt(key);
     }
 
@@ -156,12 +140,11 @@ public class SyncedEntityData {
 
     @Nullable
     public SyncedDataKey<?, ?> getKey(SyncedClassKey<?> classKey, Identifier dataKey) {
-        SyncedClassKey<?> registered = this.idToClassKey.get(classKey.id());
-        if (registered == null || registered.entityClass() != classKey.entityClass()) {
+        Map<Identifier, SyncedDataKey<?, ?>> keys = SyncedEntityData.instance().classToKeys.get(classKey);
+        if (keys == null) {
             return null;
         }
-        Map<Identifier, SyncedDataKey<?, ?>> keys = this.classToKeys.get(classKey.id());
-        return keys == null ? null : keys.get(dataKey);
+        return keys.get(dataKey);
     }
 
     public Set<SyncedDataKey<?, ?>> getKeys() {
@@ -206,8 +189,8 @@ public class SyncedEntityData {
                 .computeIfAbsent(entityClass.getName(), c ->
                 {
                     Class<?> targetClass = entityClass;
-                    // Include Entity itself: third parties may register a key for every entity.
-                    while (targetClass != null && Entity.class.isAssignableFrom(targetClass)) {
+                    while (!targetClass.isAssignableFrom(Entity.class)) // Should be good enough
+                    {
                         if (this.classNameToClassKey.containsKey(targetClass.getName())) {
                             return true;
                         }
@@ -221,37 +204,34 @@ public class SyncedEntityData {
         return client ? this.clientClassNameCapabilityCache : this.serverClassNameCapabilityCache;
     }
 
-    public synchronized boolean updateMappings(Map<Identifier, List<Pair<Identifier, Integer>>> keyMap) {
-        Int2ReferenceMap<SyncedDataKey<?, ?>> mappings = new Int2ReferenceOpenHashMap<>();
-        Set<SyncedDataKey<?, ?>> seenKeys = Collections.newSetFromMap(new IdentityHashMap<>());
+    public boolean updateMappings(Map<Identifier, List<Pair<Identifier, Integer>>> keyMap) {
+        this.syncedIdToKey.clear();
+
         List<Pair<Identifier, Identifier>> missingKeys = new ArrayList<>();
-        for (var entry : keyMap.entrySet()) {
-            Identifier classId = entry.getKey();
-            Map<Identifier, SyncedDataKey<?, ?>> keys = this.classToKeys.get(classId);
-            for (var pair : entry.getValue()) {
-                SyncedDataKey<?, ?> syncedDataKey = keys == null ? null : keys.get(pair.getLeft());
+        keyMap.forEach((classId, list) -> {
+            SyncedClassKey<?> classKey = this.idToClassKey.get(classId);
+            if (classKey == null || !this.classToKeys.containsKey(classKey)) {
+                list.forEach(pair -> missingKeys.add(Pair.of(classId, pair.getLeft())));
+                return;
+            }
+
+            Map<Identifier, SyncedDataKey<?, ?>> keys = this.classToKeys.get(classKey);
+            list.forEach(pair -> {
+                SyncedDataKey<?, ?> syncedDataKey = keys.get(pair.getLeft());
                 if (syncedDataKey == null) {
                     missingKeys.add(Pair.of(classId, pair.getLeft()));
-                    continue;
+                    return;
                 }
-                Integer id = pair.getRight();
-                if (id == null || id < 0 || mappings.containsKey(id.intValue()) || !seenKeys.add(syncedDataKey)) {
-                    GunMod.LOGGER.warn("Received invalid or duplicate synced key mapping: {} / {} -> {}",
-                            classId, pair.getLeft(), id);
-                    return false;
-                }
-                mappings.put(id.intValue(), syncedDataKey);
-            }
-        }
+                this.syncedIdToKey.put((int) pair.getRight(), syncedDataKey);
+            });
+        });
 
         if (!missingKeys.isEmpty()) {
             String keys = missingKeys.stream().map(Object::toString).collect(Collectors.joining(",", "[", "]"));
             GunMod.LOGGER.info(SYNCED_ENTITY_DATA_MARKER, "Received unknown synced keys: {}", keys);
-            return false;
         }
 
-        this.syncedIdToKey = mappings;
-        return true;
+        return missingKeys.isEmpty();
     }
 
     public boolean isDirty() {

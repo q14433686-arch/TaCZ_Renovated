@@ -45,8 +45,6 @@ public final class SyncedEntityDataEvent {
             DataHolder holder = SyncedEntityData.instance().getDataHolder(player);
             if (holder != null) {
                 List<DataEntry<?, ?>> entries = holder.gatherAll();
-                // Initial self-sync must obey the same mode gate as later tick updates.
-                entries.removeIf(entry -> !entry.getKey().syncMode().isSelf());
                 if (!entries.isEmpty()) {
                     PacketDistributor.sendToPlayer((ServerPlayer) player, new ServerMessageUpdateEntityData(player.getId(), entries));
                 }
@@ -66,26 +64,11 @@ public final class SyncedEntityDataEvent {
         if (newHolder == null) {
             return;
         }
-        Map<SyncedDataKey<?, ?>, DataEntry<?, ?>> dataMap = new HashMap<>();
-        oldHolder.dataMap.forEach((key, entry) -> {
-            if (!event.isWasDeath() || key.persistent()) {
-                // A pending update on the old player must not mutate or clean the new entry.
-                // Values themselves may still be mutable and remain shared.
-                dataMap.put(key, entry.copy());
-            }
-        });
-        newHolder.replaceEntries(dataMap);
-        if (!player.level().isClientSide()) {
-            // Entity.equals uses the mutable network ID, which can be reused during respawn.
-            // Remove only these exact objects and move surviving dirty entries to the clone.
-            SyncedEntityData instance = SyncedEntityData.instance();
-            List<Entity> pending = instance.getDirtyEntities();
-            pending.removeIf(entity -> entity == original || entity == player);
-            if (newHolder.isDirty()) {
-                pending.add(player);
-            }
-            instance.setDirty(!pending.isEmpty());
+        Map<SyncedDataKey<?, ?>, DataEntry<?, ?>> dataMap = new HashMap<>(oldHolder.dataMap);
+        if (event.isWasDeath()) {
+            dataMap.entrySet().removeIf(entry -> !entry.getKey().persistent());
         }
+        newHolder.dataMap = dataMap;
     }
 
     @SubscribeEvent

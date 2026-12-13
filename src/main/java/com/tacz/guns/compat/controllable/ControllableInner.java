@@ -2,12 +2,13 @@ package com.tacz.guns.compat.controllable;
 
 import com.mrcrayfish.controllable.Controllable;
 import com.mrcrayfish.controllable.client.binding.ButtonBinding;
+import com.mrcrayfish.controllable.client.binding.context.BindingContext;
 import com.mrcrayfish.controllable.client.binding.context.InGameContext;
 import com.mrcrayfish.controllable.client.binding.handlers.OnPressAndReleaseHandler;
 import com.mrcrayfish.controllable.client.input.Buttons;
 import com.mrcrayfish.controllable.client.input.Controller;
+import com.tacz.guns.GunMod;
 import com.tacz.guns.api.TimelessAPI;
-import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.gun.FireMode;
 import com.tacz.guns.client.input.AimKey;
@@ -20,94 +21,100 @@ import com.tacz.guns.client.input.ReloadKey;
 import com.tacz.guns.client.input.ShootKey;
 import com.tacz.guns.client.input.ZoomKey;
 import com.tacz.guns.client.resource.pojo.display.gun.ControllableData;
-import com.tacz.guns.config.sync.SyncConfig;
-import com.tacz.guns.util.InputExtraCheck;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.common.NeoForge;
-import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
-import java.util.ArrayList;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.common.NeoForge;
+
 import java.util.EnumMap;
-import java.util.List;
 import java.util.Optional;
-import java.util.function.BooleanSupplier;
 
-/** Loaded only on clients that actually have the optional 26.3 NeoForge mod installed. */
+/**
+ * Controllable 0.26.1 bindings and gun-fire rumble integration.
+ *
+ * <p>API verified against MrCrayfish/Controllable tag {@code v0.26.1+26.2},
+ * commit {@code 7333428d29464db914750eac2a039c22102e3e65}: all referenced classes remain
+ * in the multiloader {@code common} module and retain their descriptors.
+ * The only adaptation is the end-client-tick hook: Fabric
+ * {@code ClientTickEvents.END_CLIENT_TICK} -> NeoForge
+ * {@code ClientTickEvent.Post} on the game event bus.</p>
+ */
 public final class ControllableInner {
-    private static final InGameContext CONTEXT = new InGameContext(Identifier.parse("tacz:gun_input")) {
-        @Override public int priority() { return 1; }
-    };
+    public static final BindingContext GUN_KEY_CONFLICT =
+            new GunKeyConflict(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "gun_key"));
+    public static final ButtonBinding AIM = new ButtonBinding(
+            Buttons.LEFT_TRIGGER, "key.tacz.aim.desc", "key.category.tacz", GUN_KEY_CONFLICT,
+            OnPressAndReleaseHandler.create(
+                    context -> Optional.of(() -> AimKey.onAimControllerPress(true)),
+                    context -> AimKey.onAimControllerPress(false)));
+    public static final ButtonBinding SHOOT = new ButtonBinding(
+            Buttons.RIGHT_TRIGGER, "key.tacz.shoot.desc", "key.category.tacz", GUN_KEY_CONFLICT,
+            OnPressAndReleaseHandler.create(context -> Optional.of(() -> {
+            }), context -> true));
+    public static final ButtonBinding RELOAD = new ButtonBinding(
+            Buttons.B, "key.tacz.reload.desc", "key.category.tacz", GUN_KEY_CONFLICT,
+            OnPressAndReleaseHandler.create(
+                    context -> Optional.of(() -> ReloadKey.onReloadControllerPress(true)),
+                    context -> ReloadKey.onReloadControllerPress(false)));
+    public static final ButtonBinding MELEE = new ButtonBinding(
+            Buttons.X, "key.tacz.melee.desc", "key.category.tacz", GUN_KEY_CONFLICT,
+            OnPressAndReleaseHandler.create(
+                    context -> Optional.of(() -> MeleeKey.onMeleeControllerPress(true)),
+                    context -> MeleeKey.onMeleeControllerPress(false)));
+    public static final ButtonBinding ZOOM = new ButtonBinding(
+            Buttons.X, "key.tacz.zoom.desc", "key.category.tacz", GUN_KEY_CONFLICT,
+            OnPressAndReleaseHandler.create(
+                    context -> Optional.of(() -> ZoomKey.onZoomControllerPress(true)),
+                    context -> ZoomKey.onZoomControllerPress(false)));
+    public static final ButtonBinding CRAWL = new ButtonBinding(
+            Buttons.LEFT_THUMB_STICK, "key.tacz.crawl.desc", "key.category.tacz", GUN_KEY_CONFLICT,
+            OnPressAndReleaseHandler.create(
+                    context -> Optional.of(() -> CrawlKey.onCrawlControllerPress(true)),
+                    context -> CrawlKey.onCrawlControllerPress(false)));
+    public static final ButtonBinding FIRE_SELECT = new ButtonBinding(
+            Buttons.DPAD_LEFT, "key.tacz.fire_select.desc", "key.category.tacz", GUN_KEY_CONFLICT,
+            OnPressAndReleaseHandler.create(
+                    context -> Optional.of(() -> FireSelectKey.onFireSelectControllerPress(true)),
+                    context -> FireSelectKey.onFireSelectControllerPress(false)));
+    public static final ButtonBinding INTERACT = new ButtonBinding(
+            -1, "key.tacz.interact.desc", "key.category.tacz", GUN_KEY_CONFLICT,
+            OnPressAndReleaseHandler.create(
+                    context -> Optional.of(() -> InteractKey.onInteractControllerPress(true)),
+                    context -> InteractKey.onInteractControllerPress(false)));
+    public static final ButtonBinding INSPECT = new ButtonBinding(
+            -1, "key.tacz.inspect.desc", "key.category.tacz", GUN_KEY_CONFLICT,
+            OnPressAndReleaseHandler.create(
+                    context -> Optional.of(() -> InspectKey.onInspectControllerPress(true)),
+                    context -> InspectKey.onInspectControllerPress(false)));
 
-    private static boolean gunActive() {
-        var player = Minecraft.getInstance().player;
-        return InputExtraCheck.isInGame() && player != null && !player.isSpectator() && IGun.mainHandHoldGun(player);
-    }
-
-    private static boolean crawlActive() {
-        var player = Minecraft.getInstance().player;
-        return InputExtraCheck.isInGame() && player != null && !player.isSpectator() && !player.isPassenger()
-                && SyncConfig.ENABLE_CRAWL.get() && (IGun.mainHandHoldGun(player) || SyncConfig.ENABLE_CRAWL_WITHOUT_GUN.get());
-    }
-
-    private static ButtonBinding bind(DeviceTracker device, int button, String name, BooleanSupplier active, Runnable press) {
-        var binding = new ButtonBinding(button, "key.tacz." + name + ".desc", "key.category.tacz", CONTEXT,
-                OnPressAndReleaseHandler.create(ctx -> {
-                    // This runs before Controllable marks the accepted binding pressed. Observing
-                    // the device here avoids erasing a fresh press at the subsequent client tick.
-                    device.observe(ctx.controller());
-                    return active.getAsBoolean() ? Optional.of(press) : Optional.empty();
-                }, ctx -> active.getAsBoolean()));
-        Controllable.getBindingRegistry().register(binding);
-        device.bindings.add(binding);
-        return binding;
-    }
-
-    private static final class DeviceTracker {
-        private final List<ButtonBinding> bindings = new ArrayList<>();
-        private Controller previous = Controllable.getController();
-
-        private void observe(Controller current) {
-            if (current != previous) {
-                // Clear stale holds from an unplugged/replaced controller. The input handler can
-                // short-circuit on an old pressed state before our callback; see the audit record.
-                bindings.forEach(ButtonBinding::resetPressedState);
-                previous = current;
-            }
-        }
+    private ControllableInner() {
     }
 
     public static void init() {
-        var device = new DeviceTracker();
-        var aim = bind(device, Buttons.LEFT_TRIGGER, "aim", ControllableInner::gunActive, () -> AimKey.onAimControllerPress(true));
-        var shoot = bind(device, Buttons.RIGHT_TRIGGER, "shoot", ControllableInner::gunActive, () -> {});
-        var crawl = bind(device, Buttons.LEFT_THUMB_STICK, "crawl", ControllableInner::crawlActive, () -> CrawlKey.onCrawlControllerPress(true));
-        bind(device, Buttons.B, "reload", ControllableInner::gunActive, () -> ReloadKey.onReloadControllerPress(true));
-        bind(device, Buttons.X, "melee", () -> gunActive() && !aiming(), () -> MeleeKey.onMeleeControllerPress(true));
-        bind(device, Buttons.X, "zoom", () -> gunActive() && aiming(), () -> ZoomKey.onZoomControllerPress(true));
-        bind(device, Buttons.DPAD_LEFT, "fire_select", ControllableInner::gunActive, () -> FireSelectKey.onFireSelectControllerPress(true));
-        bind(device, -1, "interact", ControllableInner::gunActive, () -> InteractKey.onInteractControllerPress(true));
-        bind(device, -1, "inspect", ControllableInner::gunActive, () -> InspectKey.onInspectControllerPress(true));
-        // Refresh even without a controller: disconnects, GUI transitions and rebinds must clear stale holds.
-        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Pre event) -> {
-            Controller pad = Controllable.getController();
-            device.observe(pad);
-            boolean active = pad != null && gunActive();
-            AimKey.setControllerAimDown(active && heldBinding(pad, aim));
-            ShootKey.shootControllerTick(active && heldBinding(pad, shoot));
-            CrawlKey.setControllerDown(pad != null && crawlActive() && heldBinding(pad, crawl));
-        });
+        Controllable.getBindingRegistry().register(AIM);
+        Controllable.getBindingRegistry().register(SHOOT);
+        Controllable.getBindingRegistry().register(RELOAD);
+        Controllable.getBindingRegistry().register(MELEE);
+        Controllable.getBindingRegistry().register(CRAWL);
+        Controllable.getBindingRegistry().register(ZOOM);
+        Controllable.getBindingRegistry().register(FIRE_SELECT);
+        Controllable.getBindingRegistry().register(INTERACT);
+        Controllable.getBindingRegistry().register(INSPECT);
+
+        // Fabric port uses ClientTickEvents.END_CLIENT_TICK; NeoForge equivalent
+        // is ClientTickEvent.Post on the game event bus (same polling boundary).
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> onClientTickEnd());
     }
 
-    /** Physical inputs must win arbitration; Controllable can also hold one radial binding virtually. */
-    private static boolean heldBinding(Controller pad, ButtonBinding binding) {
-        return binding.isButtonDown()
-                && (Controllable.getInputHandler().getActiveVirtualBinding() == binding
-                    || (!binding.isUnbound() && pad.isButtonPressed(binding.getButton())));
-    }
-
-    private static boolean aiming() {
-        return IClientPlayerGunOperator.fromLocalPlayer(Minecraft.getInstance().player).isAim();
+    private static void onClientTickEnd() {
+        if (!GUN_KEY_CONFLICT.isActive()) {
+            return;
+        }
+        Controller controller = Controllable.getController();
+        if (controller == null) {
+            return;
+        }
+        ShootKey.shootControllerTick(controller.isButtonPressed(SHOOT.getButton()));
     }
 
     public static void rumbleShoot(ItemStack mainHandItem, FireMode fireMode) {
@@ -134,4 +141,14 @@ public final class ControllableInner {
         });
     }
 
+    public static final class GunKeyConflict extends InGameContext {
+        private GunKeyConflict(Identifier id) {
+            super(id);
+        }
+
+        @Override
+        public int priority() {
+            return 1;
+        }
+    }
 }

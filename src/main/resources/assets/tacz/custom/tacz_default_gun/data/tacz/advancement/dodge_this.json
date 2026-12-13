@@ -19,26 +19,30 @@
     "kill": {
       "trigger": "minecraft:player_killed_entity",
       "conditions": {
-        "player": {
-          "type": "minecraft:entity_properties",
-          "entity": "this",
-          "predicate": {
-            "minecraft:equipment": {
-              "mainhand": {
-                "items": [
-                  "tacz:modern_kinetic_gun"
-                ]
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "minecraft:equipment": {
+                "mainhand": {
+                  "items": [
+                    "tacz:modern_kinetic_gun"
+                  ]
+                }
               }
             }
           }
-        },
-        "entity": {
-          "type": "minecraft:entity_properties",
-          "entity": "this",
-          "predicate": {
-            "minecraft:entity_type": "minecraft:enderman"
+        ],
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "minecraft:entity_type": "minecraft:enderman"
+            }
           }
-        }
+        ]
       }
     }
   }

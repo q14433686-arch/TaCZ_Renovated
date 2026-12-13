@@ -1,5 +1,4 @@
 #version 330
-#extension GL_ARB_separate_shader_objects : require
 
 // 瞄准镜「镜内画中画」合成片元着色器。
 //
@@ -13,8 +12,8 @@
 // 也没被 PIP 贴的裂缝。下面那一段就是从 scope_body.fsh 原样搬来的，
 // 改动它时两个文件必须一起改。
 
-#include <minecraft:globals.glsl>
-#include <minecraft:dynamictransforms.glsl>
+#moj_import <minecraft:globals.glsl>
+#moj_import <minecraft:dynamictransforms.glsl>
 
 // 本帧世界画面的拷贝（未含枪与手 —— 拷贝卡在世界画完、视模开画之前）。
 // 名字沿用 vanilla blit 系列的 InSampler，好直接复用 BindGroupLayouts.IN_SAMPLER。
@@ -24,12 +23,9 @@ uniform sampler2D InSampler;
 // 绿通道存开镜进度，见下方收缩逻辑。
 uniform sampler2D ScopeMaskSampler;
 
-// 26.3: 全屏 pass 的 varying 必须显式 location，且要与配对的
-// vanilla core/screenquad.vsh 对齐 —— 它是 layout(location = 0) out vec2 texCoord。
-// 约定同 vanilla blit_screen.fsh。
-layout(location = 0) in vec2 texCoord;
+in vec2 texCoord;
 
-layout(location = 0) out vec4 fragColor;
+out vec4 fragColor;
 
 // ---------------------------------------------------------------------------
 // Catmull-Rom 双三次重建（9 抽头版）
@@ -80,10 +76,6 @@ vec3 sampleCatmullRom(sampler2D tex, vec2 uv, vec2 texSize) {
 
     return max(result, vec3(0.0));
 }
-
-#ifdef TACZ_SCOPE_LENS
-#include <tacz:scope_lens.glsl>
-#endif
 
 void main() {
     // texCoord 与掩码/场景拷贝同为左下原点、同一尺寸比例，
@@ -154,17 +146,6 @@ void main() {
     vec2 center = vec2(0.5);
     vec2 sceneUv = center + (texCoord - center) / magnification;
 
-#ifdef TACZ_SCOPE_LENS
-    vec2 relative = (texCoord - Aperture.xy) / magnification;
-    float ramp = 0.0, edge = 0.0;
-    float reach = 0.465 * max(Optics.z, Sensor.x);
-    if (reach > 0.0) {
-        float distance = edgeDistance(texCoord, reach);
-        if (Optics.z > 0.0) ramp = 1.0 - smoothstep(0.0, min(0.465 * Optics.z, 1.0), distance);
-        if (Sensor.x > 0.0) { float f = distance / (0.155 * Sensor.x); edge = exp(-f*f) * Optics.w; }
-        sceneUv -= relative * Optics.x * ramp;
-    }
-#endif
     // 重建：双三次而不是双线性，基于 InSampler 真实尺寸进行采样
     vec2 inTexSize = vec2(textureSize(InSampler, 0));
     vec3 color = sampleCatmullRom(InSampler, sceneUv, inTexSize);
@@ -193,13 +174,5 @@ void main() {
 
     // alpha 固定 1.0：管线的写掩码是 WRITE_COLOR，alpha 通道压根不会被写入，
     // 这里给什么都不影响结果；写 1.0 只是让「这是一块不透明的实心画面」在源码里读得出来。
-#ifdef TACZ_SCOPE_LENS
-    if (TintMode.w == 0.0 && Optics.y * ramp > 0.0) {
-        vec2 split = relative * Optics.y * ramp;
-        color.r = texture(InSampler, sceneUv - split).r;
-        color.b = texture(InSampler, sceneUv + split).b;
-    }
-    color = lensColor(color, sceneUv, edge);
-#endif
     fragColor = vec4(color, 1.0);
 }

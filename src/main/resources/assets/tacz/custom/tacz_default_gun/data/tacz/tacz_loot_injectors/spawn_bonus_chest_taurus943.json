@@ -9,10 +9,12 @@
         {
           "type": "minecraft:item",
           "name": "tacz:modern_kinetic_gun",
-          "modifier": {
-            "tag": "{GunFireMode:\"SEMI\",GunId:\"tacz:taurus943\"}",
-            "type": "minecraft:set_custom_data"
-          }
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": "{GunFireMode:\"SEMI\",GunId:\"tacz:taurus943\"}"
+            }
+          ]
         }
       ]
     },
@@ -22,18 +24,18 @@
         {
           "type": "minecraft:item",
           "name": "tacz:ammo",
-          "modifier": [
+          "functions": [
             {
-              "tag": "{AmmoId:\"tacz:22wmr\"}",
-              "type": "minecraft:set_custom_data"
+              "function": "minecraft:set_custom_data",
+              "tag": "{AmmoId:\"tacz:22wmr\"}"
             },
             {
+              "function": "minecraft:set_count",
               "count": {
                 "min": 38,
                 "max": 45,
                 "type": "minecraft:uniform"
-              },
-              "type": "minecraft:set_count"
+              }
             }
           ]
         }

@@ -32,7 +32,6 @@ import com.tacz.guns.resource.pojo.data.gun.ExplosionData;
 import com.tacz.guns.resource.pojo.data.gun.ExtraDamage.DistanceDamagePair;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
 import com.tacz.guns.resource.pojo.data.gun.Ignite;
-import com.tacz.guns.util.DamageCooldownUtil;
 import com.tacz.guns.util.EntityUtil;
 import com.tacz.guns.util.ExplodeUtil;
 import com.tacz.guns.util.TacHitResult;
@@ -142,14 +141,6 @@ public class EntityKineticBullet extends Projectile implements IEntityWithComple
     private float cameraXRot;
     private float cameraYRot;
     private Vector3f firstPersonRenderOffset;
-    private org.joml.Quaternionf firstPersonCameraRotation;
-
-    @Nullable
-    public org.joml.Quaternionf getFirstPersonCameraRotation() { return firstPersonCameraRotation; }
-
-    public void setFirstPersonCameraRotation(org.joml.Quaternionfc rotation) {
-        firstPersonCameraRotation = new org.joml.Quaternionf(rotation);
-    }
     // 发射的枪械 ID
     private Identifier gunId = DefaultAssets.EMPTY_GUN_ID;
     // 枪械display ID
@@ -466,8 +457,8 @@ public class EntityKineticBullet extends Projectile implements IEntityWithComple
         }
         // 爆炸逻辑
         if (this.explosion) {
-            // 取消受击间隔
-            DamageCooldownUtil.clear(parts.core());
+            // 取消无敌时间
+            parts.core().invulnerableTime = 0;
             ExplodeUtil.createExplosion(this.getOwner(), this, this.explosionDamage, this.explosionRadius, this.explosionKnockback, this.explosionDestroyBlock, result.getLocation());
         }
         // 只对 LivingEntity 执行击杀判定
@@ -512,8 +503,8 @@ public class EntityKineticBullet extends Projectile implements IEntityWithComple
         }
         // 弹孔与点燃特效
         if (this.level() instanceof ServerLevel serverLevel) {
-            new com.tacz.guns.network.message.ServerMessageBulletHitBlock(hitVec, result.getDirection(), result.getBlockPos(),
-                    this.ammoId.toString(), this.gunId.toString(), this.gunDisplayId.toString()).broadcast(serverLevel, getOwner(), this.igniteEntity);
+            BulletHoleOption bulletHoleOption = new BulletHoleOption(result.getDirection(), result.getBlockPos(), this.ammoId.toString(), this.gunId.toString(), this.gunDisplayId.toString());
+            serverLevel.sendParticles(bulletHoleOption, hitVec.x, hitVec.y, hitVec.z, 1, 0, 0, 0, 0);
             if (this.igniteBlock) {
                 serverLevel.sendParticles(ParticleTypes.LAVA, hitVec.x, hitVec.y, hitVec.z, 1, 0, 0, 0, 0);
             }
@@ -595,12 +586,12 @@ public class EntityKineticBullet extends Projectile implements IEntityWithComple
         // 穿甲伤害和普通伤害的比例计算
         float armorDamagePercent = Mth.clamp(this.armorIgnore, 0.0F, 1.0F);
         float normalDamagePercent = 1 - armorDamagePercent;
-        // 取消受击间隔（26.3 起不止 invulnerableTime，见 DamageCooldownUtil）
-        DamageCooldownUtil.clear(parts.core());
+        // 取消无敌时间
+        parts.core().invulnerableTime = 0;
         // 普通伤害
         parts.hitPart().hurt(source1, damage * normalDamagePercent);
-        // 取消受击间隔（26.3 起不止 invulnerableTime，见 DamageCooldownUtil）
-        DamageCooldownUtil.clear(parts.core());
+        // 取消无敌时间
+        parts.core().invulnerableTime = 0;
         // 穿甲伤害
         parts.hitPart().hurt(source2, damage * armorDamagePercent);
     }
@@ -682,7 +673,6 @@ public class EntityKineticBullet extends Projectile implements IEntityWithComple
 
     public void setCameraYRot(float cameraYRot) {
         this.cameraYRot = cameraYRot;
-        this.firstPersonCameraRotation = null;
     }
 
     public float getCameraXRot() {
@@ -691,7 +681,6 @@ public class EntityKineticBullet extends Projectile implements IEntityWithComple
 
     public void setCameraXRot(float cameraXRot) {
         this.cameraXRot = cameraXRot;
-        this.firstPersonCameraRotation = null;
     }
 
     public Vector3f getFirstPersonRenderOffset() {

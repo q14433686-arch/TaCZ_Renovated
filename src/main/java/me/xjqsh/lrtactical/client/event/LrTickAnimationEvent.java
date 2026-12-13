@@ -3,6 +3,8 @@ package me.xjqsh.lrtactical.client.event;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import com.tacz.guns.client.renderer.item.BuiltinItemRendererRegistry;
 import com.tacz.guns.client.animation.statemachine.GunAnimationConstant;
+import com.tacz.guns.client.event.ClientGunTimeLifecycle;
+import com.tacz.guns.util.time.ClientGunTime;
 import com.tacz.guns.client.renderer.item.AnimateGeoItemRenderer;
 import me.xjqsh.lrtactical.client.renderer.item.ConsumableItemRenderer;
 import me.xjqsh.lrtactical.client.renderer.item.MeleeItemRenderer;
@@ -57,6 +59,9 @@ public final class LrTickAnimationEvent {
      * 表现为静止拉栓反复抖动、一走动（改发 walk/run）反而正常。</p>
      */
     public static void tickAnimation(Minecraft client) {
+        if (client.isPaused() || !ClientGunTime.shouldTick() || ClientGunTimeLifecycle.isWorldEnding(client)) {
+            return;
+        }
         LocalPlayer player = client.player;
         if (player == null) {
             return;
@@ -96,6 +101,10 @@ public final class LrTickAnimationEvent {
      * （{@code visualUpdate} 负责播放动画关键帧上的音效）。
      */
     public static void tickAnimation(RenderFrameEvent event) {
+        Minecraft client = Minecraft.getInstance();
+        if (client.isPaused() || !ClientGunTime.shouldTick() || ClientGunTimeLifecycle.isWorldEnding(client)) {
+            return;
+        }
         // WP-LR2：RenderTickEvent 垫片 → 原生 RenderFrameEvent（C 表；与 tacz
         // TickAnimationEvent 同习语）。Phase.END 语义 = 只在 Pre 相位执行。
         if (event instanceof RenderFrameEvent.Post) {

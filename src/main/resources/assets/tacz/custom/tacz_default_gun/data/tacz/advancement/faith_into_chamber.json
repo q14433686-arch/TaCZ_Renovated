@@ -19,29 +19,26 @@
     "place": {
       "trigger": "minecraft:item_used_on_block",
       "conditions": {
-        "location": {
-          "type": "minecraft:all_of",
-          "terms": [
-            {
-              "type": "minecraft:location_check",
-              "predicate": {
-                "block": {
-                  "blocks": [
-                    "tacz:statue"
-                  ]
-                }
-              }
-            },
-            {
-              "type": "minecraft:match_tool",
-              "predicate": {
-                "items": [
-                  "tacz:modern_kinetic_gun"
+        "location": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "block": {
+                "blocks": [
+                  "tacz:statue"
                 ]
               }
             }
-          ]
-        }
+          },
+          {
+            "condition": "minecraft:match_tool",
+            "predicate": {
+              "items": [
+                "tacz:modern_kinetic_gun"
+              ]
+            }
+          }
+        ]
       }
     }
   }

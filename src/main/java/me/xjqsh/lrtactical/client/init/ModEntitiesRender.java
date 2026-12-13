@@ -64,9 +64,9 @@ public final class ModEntitiesRender {
         event.register(HasCustomDisplayProperty.ID, HasCustomDisplayProperty.MAP_CODEC);
     }
 
-    /** Called by the central client setup after the TaCZ asset listeners are registered. */
+    /** display 资源加载器（assets/lrtactical/display/**）。 */
     public static void onAddClientReloadListeners(AddClientReloadListenersEvent event) {
-        LrClientAssetsManager.INSTANCE.reloadAndRegister(event);
+        LrClientAssetsManager.INSTANCE.reloadAndRegister(event::addListener);
     }
 
     /**

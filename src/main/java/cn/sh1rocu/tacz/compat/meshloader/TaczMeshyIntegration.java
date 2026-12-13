@@ -2,7 +2,6 @@ package cn.sh1rocu.tacz.compat.meshloader;
 
 import cn.sh1rocu.tacz.compat.meshloader.core.PolyMeshSupport;
 import cn.sh1rocu.tacz.compat.meshloader.model.TaczPolyMeshGunModel;
-import cn.sh1rocu.tacz.compat.meshloader.render.PolyMeshTextureState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 
@@ -33,7 +32,7 @@ public final class TaczMeshyIntegration {
     }
 
     /**
-     * 注册资源重载监听器：失效 geo 解析缓存及 GPU 纹理预加载记录。
+     * 注册「资源重载即失效 geo 解析缓存」的监听器。
      *
      * @param register {@code AddClientReloadListenersEvent::addListener}
      */
@@ -47,10 +46,7 @@ public final class TaczMeshyIntegration {
         @Override
         public CompletableFuture<Void> reload(SharedState sharedState, Executor backgroundExecutor,
                                               PreparationBarrier barrier, Executor gameExecutor) {
-            return barrier.wait(null).thenRunAsync(() -> {
-                PolyMeshSupport.invalidateParseCache();
-                PolyMeshTextureState.onResourceReload();
-            }, gameExecutor);
+            return barrier.wait(null).thenRunAsync(PolyMeshSupport::invalidateParseCache, gameExecutor);
         }
     }
 }

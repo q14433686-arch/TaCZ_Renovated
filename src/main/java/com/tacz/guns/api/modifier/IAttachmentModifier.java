@@ -34,14 +34,6 @@ public interface IAttachmentModifier<T, K> {
         return StringUtils.EMPTY;
     }
 
-    default List<String> getOptionalFieldList() {
-        String optionalField = getOptionalFields();
-        if (StringUtils.isEmpty(optionalField)) {
-            return Collections.emptyList();
-        }
-        return Collections.singletonList(optionalField);
-    }
-
     /**
      * Returns whether this modifier has a field in the raw attachment JSON.
      * Implementations with more than one legacy or state-specific field can override

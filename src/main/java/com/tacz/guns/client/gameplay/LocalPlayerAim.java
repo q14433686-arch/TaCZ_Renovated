@@ -1,6 +1,6 @@
 package com.tacz.guns.client.gameplay;
 
-import com.tacz.guns.util.time.GunTime;
+import com.tacz.guns.util.time.ClientGunTime;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.item.IGun;
@@ -31,12 +31,13 @@ public class LocalPlayerAim {
         Identifier gunId = iGun.getGunId(mainHandItem);
         TimelessAPI.getClientGunIndex(gunId).ifPresent(gunIndex -> {
             if (isAim && shouldBlockAim(gunIndex.getGunData())) {
-                if (data.clientIsAiming) ClientPacketDistributor.sendToServer(new ClientMessagePlayerAim(false));
+                if (data.clientIsAiming) {
+                    ClientPacketDistributor.sendToServer(new ClientMessagePlayerAim(false));
+                }
                 data.clientIsAiming = false;
                 return;
             }
             data.clientIsAiming = isAim;
-            // 发送切换开火模式的数据包，通知服务器
             ClientPacketDistributor.sendToServer(new ClientMessagePlayerAim(isAim));
         });
     }
@@ -58,12 +59,14 @@ public class LocalPlayerAim {
             return;
         }
         // 如果正在收枪，则不能瞄准
-        if (GunTime.nowMillis() - data.clientDrawTimestamp < 0) {
+        if (ClientGunTime.nowMillis() - data.clientDrawTimestamp < 0) {
             data.clientIsAiming = false;
         }
         Identifier gunId = iGun.getGunId(mainHandItem);
         TimelessAPI.getCommonGunIndex(gunId).ifPresentOrElse(index -> {
-            if (shouldBlockAim(index.getGunData())) data.clientIsAiming = false;
+            if (shouldBlockAim(index.getGunData())) {
+                data.clientIsAiming = false;
+            }
             float alphaProgress = this.getAlphaProgress(index.getGunData());
             this.aimProgressCalculate(alphaProgress);
         }, () -> {
@@ -74,8 +77,8 @@ public class LocalPlayerAim {
 
     private boolean shouldBlockAim(GunData gun) {
         IGunOperator operator = IGunOperator.fromLivingEntity(player);
-        return data.isTimedStateLocked() || gun.blocksAim(data.clientReloadStarting || operator.getSynReloadState().getStateType().isReloading(),
-                data.isBolting || operator.getSynIsBolting());
+        return gun.blocksAim(data.clientReloadStarting || operator.getSynReloadState().getStateType().isReloading(),
+                data.clientBoltStarting || operator.getSynIsBolting());
     }
 
     private void aimProgressCalculate(float alphaProgress) {
@@ -93,7 +96,7 @@ public class LocalPlayerAim {
                 data.clientAimingProgress = 0;
             }
         }
-        data.clientAimingTimestamp = GunTime.nowMillis();
+        data.clientAimingTimestamp = ClientGunTime.nowMillis();
     }
 
     private float getAlphaProgress(GunData gunData) {
@@ -103,6 +106,6 @@ public class LocalPlayerAim {
             aimTime = operator.getCacheProperty().<Float>getCache(AdsModifier.ID);
         }
         aimTime = Math.max(0, aimTime);
-        return (GunTime.nowMillis() - data.clientAimingTimestamp + 1) / (aimTime * 1000);
+        return (ClientGunTime.nowMillis() - data.clientAimingTimestamp + 1) / (aimTime * 1000);
     }
 }

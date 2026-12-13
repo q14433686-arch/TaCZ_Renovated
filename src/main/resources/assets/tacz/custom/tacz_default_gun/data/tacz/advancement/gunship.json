@@ -19,22 +19,24 @@
     "kill": {
       "trigger": "minecraft:player_killed_entity",
       "conditions": {
-        "player": {
-          "type": "minecraft:entity_properties",
-          "entity": "this",
-          "predicate": {
-            "minecraft:equipment": {
-              "mainhand": {
-                "items": [
-                  "tacz:modern_kinetic_gun"
-                ]
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "minecraft:equipment": {
+                "mainhand": {
+                  "items": [
+                    "tacz:modern_kinetic_gun"
+                  ]
+                }
+              },
+              "minecraft:flags": {
+                "is_fall_flying": true
               }
-            },
-            "minecraft:flags": {
-              "is_fall_flying": true
             }
           }
-        }
+        ]
       }
     }
   }
