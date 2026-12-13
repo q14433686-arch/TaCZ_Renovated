@@ -1,39 +1,33 @@
 package com.tacz.guns.block.entity;
 
-import com.tacz.guns.api.DefaultAssets;
 import com.tacz.guns.init.ModBlocks;
-import com.tacz.guns.inventory.GunSmithTableMenu;
-import cn.sh1rocu.tacz.api.menu.ExtendedMenuProvider;
+
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Set;
-
-public class GunSmithTableBlockEntity extends BlockEntity implements ExtendedMenuProvider<Identifier> {
-    public static final BlockEntityType<GunSmithTableBlockEntity> TYPE = new BlockEntityType<>(GunSmithTableBlockEntity::new,
-            Set.of(ModBlocks.GUN_SMITH_TABLE, ModBlocks.WORKBENCH_111, ModBlocks.WORKBENCH_121, ModBlocks.WORKBENCH_211));
-
+/**
+ * Work package ②: persist table id. Menu provider is work package ③/④
+ * (NeoForge {@code IMenuProvider} / extra-data instead of Fabric {@code ExtendedMenuProvider}).
+ */
+public class GunSmithTableBlockEntity extends BlockEntity {
     private static final String ID_TAG = "BlockId";
 
     @Nullable
     private Identifier id = null;
 
     public GunSmithTableBlockEntity(BlockPos pos, BlockState blockState) {
-        super(TYPE, pos, blockState);
+        super(ModBlocks.GUN_SMITH_TABLE_BE.get(), pos, blockState);
     }
 
     public void setId(Identifier id) {
@@ -52,43 +46,29 @@ public class GunSmithTableBlockEntity extends BlockEntity implements ExtendedMen
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
-    // In Minecraft 26.2+, getRenderBoundingBox() is handled differently
-    // Rendering bounds are now typically managed through BlockEntityRenderers
-
     @Override
-    public Component getDisplayName() {
-        return Component.literal("Gun Smith Table");
-    }
-
-    @Override
-    public Identifier getScreenOpeningData(ServerPlayer serverPlayer) {
-        return this.getId() == null ? DefaultAssets.DEFAULT_BLOCK_ID : this.getId();
-    }
-
-    @Nullable
-    @Override
-    public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
-        return new GunSmithTableMenu(id, inventory, getId());
-    }
-
-    @Override
-    public void loadAdditional(net.minecraft.world.level.storage.ValueInput input) {
-        if (!input.getStringOr(ID_TAG, "").isEmpty()) {
-            this.id = Identifier.tryParse(input.getStringOr(ID_TAG, ""));
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        String raw = input.getStringOr(ID_TAG, "");
+        if (!raw.isEmpty()) {
+            this.id = Identifier.tryParse(raw);
         } else {
-            this.id = DefaultAssets.DEFAULT_BLOCK_ID;
+            // Leave the id unset for naturally placed/legacy tables. The block implementation
+            // resolves the physical workbench to the corresponding gun-pack index id.
+            this.id = null;
         }
     }
 
     @Override
-    protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput output) {
-                if (id != null) {
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        if (id != null) {
             output.putString(ID_TAG, id.toString());
         }
     }
 
     @Override
-    public CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider provider) {
+    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
         return saveWithoutMetadata(provider);
     }
 }

@@ -28,8 +28,6 @@ public class GunPegboardBlockEntity extends DisplayRackBlockEntity {
     @Override public boolean isGlowing() { return getBlockState().getBlock() instanceof GunPegboardBlock b && b.isGlowing(); }
     public int getColor() { return color; }
     public boolean hasInheritedColor() { return inheritedColor; }
-    /** A chunk mesher gets an immutable color snapshot, never a live BE/inventory. */
-    @Override public Integer getRenderData() { return color; }
 
     public void setColor(int rgb, boolean inherited) {
         int next = rgb < 0 ? -1 : rgb & 0xffffff;
