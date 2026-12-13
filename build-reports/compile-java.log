@@ -1,4 +1,4 @@
-commit: 57817a21d196ef313fe1d09ac1fd622140887452
+commit: 8f18de3385f9875a488b682d86b0b252fcf0ffb1
 Downloading https://services.gradle.org/distributions/gradle-9.2.1-bin.zip
 ............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%.............100%
 
@@ -22,41 +22,973 @@ Creating Minecraft artifacts without recompilation.
 Loaded 135 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.22s
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.43s
 [1m*** Started working on [4mdownloadJson[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
   ↓ https://piston-meta.mojang.com/v1/packages/a49f7d618fe9028d0a983d6dc24c8194b0e5dfb7/26.3.json
- [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.07s
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.12s
 [1m*** Started working on [4mdownloadServer[0m[0m
 [1m*** Started working on [4mdownloadClient[0m[0m
   ↓ https://piston-data.mojang.com/v1/objects/33680f5f2ac32864d6d7cf5e56a705fdb3e05f4c/server.jar
   ↓ https://piston-data.mojang.com/v1/objects/e877b6a07acd633fb3bb475002175cec036e7b87/client.jar
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.47s
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.57s
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.81s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.11s
 [1m*** Started working on [4mpreProcessJar[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 2.30s
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 3.13s
 [1m*** Started working on [4mbinaryPatch[0m[0m
   [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.04s
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.94s
 [1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
- [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.64s
+ [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.99s
 [1m*** Started working on [4mapplyDevTransforms[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.52s
-Total runtime: 11.95s
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 3.37s
+Total runtime: 15.78s
 
 
 > Task :compileJava
-Note: Some input files use or override a deprecated API.
-Note: Recompile with -Xlint:deprecation for details.
-Note: Some input files use unchecked or unsafe operations.
-Note: Recompile with -Xlint:unchecked for details.
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/compile_java-1797096854986.json
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:5: error: cannot find symbol
+import com.mojang.blaze3d.PrimitiveTopology;
+                         ^
+  symbol:   class PrimitiveTopology
+  location: package com.mojang.blaze3d
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:6: error: cannot find symbol
+import com.mojang.blaze3d.buffers.GpuBuffer;
+                                 ^
+  symbol:   class GpuBuffer
+  location: package com.mojang.blaze3d.buffers
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:7: error: cannot find symbol
+import com.mojang.blaze3d.pipeline.ColorTargetState;
+                                  ^
+  symbol:   class ColorTargetState
+  location: package com.mojang.blaze3d.pipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:8: error: cannot find symbol
+import com.mojang.blaze3d.pipeline.DepthStencilState;
+                                  ^
+  symbol:   class DepthStencilState
+  location: package com.mojang.blaze3d.pipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:9: error: cannot find symbol
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+                                  ^
+  symbol:   class RenderPipeline
+  location: package com.mojang.blaze3d.pipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:11: error: cannot find symbol
+import com.mojang.blaze3d.systems.CommandEncoder;
+                                 ^
+  symbol:   class CommandEncoder
+  location: package com.mojang.blaze3d.systems
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:12: error: cannot find symbol
+import com.mojang.blaze3d.systems.RenderPass;
+                                 ^
+  symbol:   class RenderPass
+  location: package com.mojang.blaze3d.systems
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:14: error: package com.mojang.blaze3d.textures does not exist
+import com.mojang.blaze3d.textures.FilterMode;
+                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:15: error: package com.mojang.blaze3d.textures does not exist
+import com.mojang.blaze3d.textures.GpuSampler;
+                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:16: error: package com.mojang.blaze3d.textures does not exist
+import com.mojang.blaze3d.textures.GpuTextureView;
+                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:84: error: cannot find symbol
+    private static final RenderPipeline LIT_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+                         ^
+  symbol:   class RenderPipeline
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:100: error: cannot find symbol
+    private static final RenderPipeline EMISSIVE_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+                         ^
+  symbol:   class RenderPipeline
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:143: error: cannot find symbol
+    private static final RenderPipeline LIT_CLIPPED_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+                         ^
+  symbol:   class RenderPipeline
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:997: error: cannot find symbol
+    private static GpuTextureView resolveTextureView(Identifier texture) {
+                   ^
+  symbol:   class GpuTextureView
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1008: error: cannot find symbol
+    private static GpuTextureView resolveLightmap(Minecraft mc) {
+                   ^
+  symbol:   class GpuTextureView
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:163: error: cannot find symbol
+        public final GpuBuffer vertexBuffer;
+                     ^
+  symbol:   class GpuBuffer
+  location: class BakedBone
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:166: error: cannot find symbol
+        BakedBone(GpuBuffer vertexBuffer, int indexCount) {
+                  ^
+  symbol:   class GpuBuffer
+  location: class BakedBone
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/ImpactMarkerRender.java:13: error: cannot find symbol
+import com.tacz.guns.mixin.client.GameRendererProjectionAccessor;
+                                 ^
+  symbol:   class GameRendererProjectionAccessor
+  location: package com.tacz.guns.mixin.client
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/RenderHelper.java:4: error: cannot find symbol
+import com.tacz.guns.client.render.FlashMaterials;
+                                  ^
+  symbol:   class FlashMaterials
+  location: package com.tacz.guns.client.render
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/network/GunPackSyncCodec.java:84: error: cannot find symbol
+    private static void writeString(DataOutputStream out, GunPackSync.BoundedOutputStream bounded, String value, int max) throws IOException {
+                                                                     ^
+  symbol:   class BoundedOutputStream
+  location: class GunPackSync
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/overlay/ScopeMaskDebugOverlay.java:5: error: package com.mojang.blaze3d.textures does not exist
+import com.mojang.blaze3d.textures.FilterMode;
+                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ClientSetupEvent.java:7: error: cannot find symbol
+import com.tacz.guns.client.event.DisplayRackHighlight;
+                                 ^
+  symbol:   class DisplayRackHighlight
+  location: package com.tacz.guns.client.event
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:25: error: cannot find symbol
+import com.tacz.guns.client.render.scope.ScopePipelinePrewarm;
+                                        ^
+  symbol:   class ScopePipelinePrewarm
+  location: package com.tacz.guns.client.render.scope
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextRenderTypes.java:3: error: cannot find symbol
+import com.mojang.blaze3d.pipeline.BindGroupLayout;
+                                  ^
+  symbol:   class BindGroupLayout
+  location: package com.mojang.blaze3d.pipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextRenderTypes.java:4: error: cannot find symbol
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+                                  ^
+  symbol:   class RenderPipeline
+  location: package com.mojang.blaze3d.pipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextRenderTypes.java:79: error: cannot find symbol
+    private static final BindGroupLayout MASK_SAMPLER_LAYOUT =
+                         ^
+  symbol:   class BindGroupLayout
+  location: class ScopeTextRenderTypes
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextRenderTypes.java:91: error: cannot find symbol
+    private static final RenderPipeline CLIPPED_TEXT_PIPELINE =
+                         ^
+  symbol:   class RenderPipeline
+  location: class ScopeTextRenderTypes
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextRenderTypes.java:118: error: cannot find symbol
+    private static final RenderPipeline FINAL_TEXT_PIPELINE =
+                         ^
+  symbol:   class RenderPipeline
+  location: class ScopeTextRenderTypes
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextSubmitter.java:4: error: package com.mojang.blaze3d.textures does not exist
+import com.mojang.blaze3d.textures.FilterMode;
+                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextSubmitter.java:5: error: package com.mojang.blaze3d.textures does not exist
+import com.mojang.blaze3d.textures.GpuTextureView;
+                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextSubmitter.java:78: error: cannot find symbol
+    private static final Map<GpuTextureView, Identifier> PAGE_IDS = new HashMap<>();
+                             ^
+  symbol:   class GpuTextureView
+  location: class ScopeTextSubmitter
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextSubmitter.java:82: error: cannot find symbol
+    private static Identifier pageId(GpuTextureView view) {
+                                     ^
+  symbol:   class GpuTextureView
+  location: class ScopeTextSubmitter
+...[truncated 1693 lines total]...
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/light/SurfaceLights.java:7: error: cannot find symbol
+  import com.tacz.guns.client.render.FlashMaterials;
+                                    ^
+    symbol:   class FlashMaterials
+    location: package com.tacz.guns.client.render
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/light/RackSurfaceLight.java:5: error: cannot find symbol
+  import com.tacz.guns.client.render.FlashMaterials;
+                                    ^
+    symbol:   class FlashMaterials
+    location: package com.tacz.guns.client.render
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/MuzzleFlashRender.java:9: error: cannot find symbol
+  import com.tacz.guns.client.render.FlashMaterials;
+                                    ^
+    symbol:   class FlashMaterials
+    location: package com.tacz.guns.client.render
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java:5: error: cannot find symbol
+  import com.tacz.guns.client.render.FlashMaterials;
+                                    ^
+    symbol:   class FlashMaterials
+    location: package com.tacz.guns.client.render
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java:6: error: cannot find symbol
+  import com.tacz.guns.client.render.OitMaterials;
+                                    ^
+    symbol:   class OitMaterials
+    location: package com.tacz.guns.client.render
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/NativeMuzzleEffects.java:15: error: cannot find symbol
+  import com.tacz.guns.client.render.FlashMaterials;
+                                    ^
+    symbol:   class FlashMaterials
+    location: package com.tacz.guns.client.render
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/shader/ShaderCompat.java:3: error: cannot find symbol
+  import com.mojang.blaze3d.pipeline.RenderPipeline;
+                                    ^
+    symbol:   class RenderPipeline
+    location: package com.mojang.blaze3d.pipeline
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/shader/ShaderCompat.java:31: error: cannot find symbol
+      public static boolean assignPipeline(RenderPipeline pipeline, String program, String debugName) {
+                                           ^
+    symbol:   class RenderPipeline
+    location: class ShaderCompat
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:3: error: cannot find symbol
+  import com.mojang.blaze3d.pipeline.RenderPipeline;
+                                    ^
+    symbol:   class RenderPipeline
+    location: package com.mojang.blaze3d.pipeline
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:15: error: cannot find symbol
+      private static final Set<RenderPipeline> ASSIGNED_SCOPE_PIPELINES = new HashSet<>();
+                               ^
+    symbol:   class RenderPipeline
+    location: class IrisCompat
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:50: error: cannot find symbol
+      public static synchronized boolean assignPipelineToIris(RenderPipeline pipeline,
+                                                              ^
+    symbol:   class RenderPipeline
+    location: class IrisCompat
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:100: error: cannot find symbol
+      public static boolean assignScopePipelineToHand(RenderPipeline pipeline, String debugName) {
+                                                      ^
+    symbol:   class RenderPipeline
+    location: class IrisCompat
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ThermalBodyNodesMixin.java:4: error: cannot find symbol
+  import com.tacz.guns.client.render.scope.ScopeThermalCapture;
+                                          ^
+    symbol:   class ScopeThermalCapture
+    location: package com.tacz.guns.client.render.scope
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ItemInHandRendererMixin.java:16: error: cannot find symbol
+  import net.minecraft.client.renderer.ItemInHandRenderer;
+                                      ^
+    symbol:   class ItemInHandRenderer
+    location: package net.minecraft.client.renderer
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ItemInHandRendererMixin.java:94: error: cannot find symbol
+      private void tacz$submitArmWithAnimatedItem(ItemInHandRenderer instance,
+                                                  ^
+    symbol:   class ItemInHandRenderer
+    location: class ItemInHandRendererMixin
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ThermalEntityMixin.java:6: error: cannot find symbol
+  import com.tacz.guns.client.render.scope.ScopeThermalCapture;
+                                          ^
+    symbol:   class ScopeThermalCapture
+    location: package com.tacz.guns.client.render.scope
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/iris/IrisCompatMixinPlugin.java:3: error: cannot find symbol
+  import com.tacz.guns.compat.iris.IrisWorldHookSignatures;
+                                  ^
+    symbol:   class IrisWorldHookSignatures
+    location: package com.tacz.guns.compat.iris
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/iris/IrisWorldShaderMixin.java:8: error: cannot find symbol
+  import com.tacz.guns.compat.iris.IrisWorldShaderScopeMask;
+                                  ^
+    symbol:   class IrisWorldShaderScopeMask
+    location: package com.tacz.guns.compat.iris
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:97: error: cannot find symbol
+              .withColorTargetState(ColorTargetState.DEFAULT)
+                                    ^
+    symbol:   variable ColorTargetState
+    location: class PolyMeshGpuRenderer
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:96: error: cannot find symbol
+              .withDepthStencilState(DepthStencilState.DEFAULT)
+                                     ^
+    symbol:   variable DepthStencilState
+    location: class PolyMeshGpuRenderer
+  Note: Recompile with -Xlint:unchecked for details.
+  Note: Some input files use or override a deprecated API.
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ItemInHandRendererMixin.java:29: error: cannot find symbol
+  @Mixin(ItemInHandRenderer.class)
+         ^
+    symbol: class ItemInHandRenderer
+  Note: Some input files use unchecked or unsafe operations.
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:14: error: package com.mojang.blaze3d.textures does not exist
+  import com.mojang.blaze3d.textures.FilterMode;
+                                    ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:15: error: package com.mojang.blaze3d.textures does not exist
+  import com.mojang.blaze3d.textures.GpuSampler;
+                                    ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:16: error: package com.mojang.blaze3d.textures does not exist
+  import com.mojang.blaze3d.textures.GpuTextureView;
+                                    ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/overlay/ScopeMaskDebugOverlay.java:5: error: package com.mojang.blaze3d.textures does not exist
+  import com.mojang.blaze3d.textures.FilterMode;
+                                    ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextSubmitter.java:4: error: package com.mojang.blaze3d.textures does not exist
+  import com.mojang.blaze3d.textures.FilterMode;
+                                    ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextSubmitter.java:5: error: package com.mojang.blaze3d.textures does not exist
+  import com.mojang.blaze3d.textures.GpuTextureView;
+                                    ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeMaskTextureHandle.java:4: error: package com.mojang.blaze3d.textures does not exist
+  import com.mojang.blaze3d.textures.FilterMode;
+                                    ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipRenderer.java:15: error: package com.mojang.blaze3d.textures does not exist
+  import com.mojang.blaze3d.textures.FilterMode;
+                                    ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipRenderer.java:16: error: package com.mojang.blaze3d.textures does not exist
+  import com.mojang.blaze3d.textures.GpuTexture;
+                                    ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/iris/IrisWorldShaderMixin.java:21: error: package IrisWorldShaderScopeMask does not exist
+      @Unique private IrisWorldShaderScopeMask.Binding tacz$scopeBinding;
+                                              ^
+  100 errors
 
-[Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/problems/problems-report.html
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to generate a Build Scan (powered by Develocity).
+
+* Exception is:
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileJava'.
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:135)
+	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:133)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:121)
+	at org.gradle.api.internal.tasks.execution.ProblemsTaskPathTrackingTaskExecuter.execute(ProblemsTaskPathTrackingTaskExecuter.java:41)
+	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+	at org.gradle.execution.plan.DefaultNodeExecutor.executeLocalTaskNode(DefaultNodeExecutor.java:55)
+	at org.gradle.execution.plan.DefaultNodeExecutor.execute(DefaultNodeExecutor.java:34)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:355)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:343)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:339)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:84)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:339)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:328)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
+Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
+Note: Recompile with -Xlint:deprecation for details.
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:5: error: cannot find symbol
+import com.mojang.blaze3d.PrimitiveTopology;
+                         ^
+  symbol:   class PrimitiveTopology
+  location: package com.mojang.blaze3d
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:6: error: cannot find symbol
+import com.mojang.blaze3d.buffers.GpuBuffer;
+                                 ^
+  symbol:   class GpuBuffer
+  location: package com.mojang.blaze3d.buffers
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:7: error: cannot find symbol
+import com.mojang.blaze3d.pipeline.ColorTargetState;
+                                  ^
+  symbol:   class ColorTargetState
+  location: package com.mojang.blaze3d.pipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:8: error: cannot find symbol
+import com.mojang.blaze3d.pipeline.DepthStencilState;
+                                  ^
+  symbol:   class DepthStencilState
+  location: package com.mojang.blaze3d.pipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:9: error: cannot find symbol
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+                                  ^
+  symbol:   class RenderPipeline
+  location: package com.mojang.blaze3d.pipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:11: error: cannot find symbol
+import com.mojang.blaze3d.systems.CommandEncoder;
+                                 ^
+  symbol:   class CommandEncoder
+  location: package com.mojang.blaze3d.systems
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:12: error: cannot find symbol
+import com.mojang.blaze3d.systems.RenderPass;
+                                 ^
+  symbol:   class RenderPass
+  location: package com.mojang.blaze3d.systems
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:84: error: cannot find symbol
+    private static final RenderPipeline LIT_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+                         ^
+  symbol:   class RenderPipeline
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:100: error: cannot find symbol
+    private static final RenderPipeline EMISSIVE_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+                         ^
+  symbol:   class RenderPipeline
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:143: error: cannot find symbol
+    private static final RenderPipeline LIT_CLIPPED_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+                         ^
+  symbol:   class RenderPipeline
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:997: error: cannot find symbol
+    private static GpuTextureView resolveTextureView(Identifier texture) {
+                   ^
+  symbol:   class GpuTextureView
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1008: error: cannot find symbol
+    private static GpuTextureView resolveLightmap(Minecraft mc) {
+                   ^
+  symbol:   class GpuTextureView
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:163: error: cannot find symbol
+        public final GpuBuffer vertexBuffer;
+                     ^
+  symbol:   class GpuBuffer
+  location: class BakedBone
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:166: error: cannot find symbol
+        BakedBone(GpuBuffer vertexBuffer, int indexCount) {
+                  ^
+  symbol:   class GpuBuffer
+  location: class BakedBone
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/ImpactMarkerRender.java:13: error: cannot find symbol
+import com.tacz.guns.mixin.client.GameRendererProjectionAccessor;
+                                 ^
+  symbol:   class GameRendererProjectionAccessor
+  location: package com.tacz.guns.mixin.client
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/RenderHelper.java:4: error: cannot find symbol
+import com.tacz.guns.client.render.FlashMaterials;
+                                  ^
+  symbol:   class FlashMaterials
+  location: package com.tacz.guns.client.render
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/network/GunPackSyncCodec.java:84: error: cannot find symbol
+    private static void writeString(DataOutputStream out, GunPackSync.BoundedOutputStream bounded, String value, int max) throws IOException {
+                                                                     ^
+  symbol:   class BoundedOutputStream
+  location: class GunPackSync
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ClientSetupEvent.java:7: error: cannot find symbol
+import com.tacz.guns.client.event.DisplayRackHighlight;
+                                 ^
+  symbol:   class DisplayRackHighlight
+  location: package com.tacz.guns.client.event
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:25: error: cannot find symbol
+import com.tacz.guns.client.render.scope.ScopePipelinePrewarm;
+                                        ^
+  symbol:   class ScopePipelinePrewarm
+  location: package com.tacz.guns.client.render.scope
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextRenderTypes.java:3: error: cannot find symbol
+import com.mojang.blaze3d.pipeline.BindGroupLayout;
+                                  ^
+  symbol:   class BindGroupLayout
+  location: package com.mojang.blaze3d.pipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextRenderTypes.java:4: error: cannot find symbol
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+                                  ^
+  symbol:   class RenderPipeline
+  location: package com.mojang.blaze3d.pipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextRenderTypes.java:79: error: cannot find symbol
+    private static final BindGroupLayout MASK_SAMPLER_LAYOUT =
+                         ^
+  symbol:   class BindGroupLayout
+  location: class ScopeTextRenderTypes
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextRenderTypes.java:91: error: cannot find symbol
+    private static final RenderPipeline CLIPPED_TEXT_PIPELINE =
+                         ^
+  symbol:   class RenderPipeline
+  location: class ScopeTextRenderTypes
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextRenderTypes.java:118: error: cannot find symbol
+    private static final RenderPipeline FINAL_TEXT_PIPELINE =
+                         ^
+  symbol:   class RenderPipeline
+  location: class ScopeTextRenderTypes
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextSubmitter.java:78: error: cannot find symbol
+    private static final Map<GpuTextureView, Identifier> PAGE_IDS = new HashMap<>();
+                             ^
+  symbol:   class GpuTextureView
+  location: class ScopeTextSubmitter
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextSubmitter.java:82: error: cannot find symbol
+    private static Identifier pageId(GpuTextureView view) {
+                                     ^
+  symbol:   class GpuTextureView
+  location: class ScopeTextSubmitter
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextSubmitter.java:184: error: cannot find symbol
+    private static Map<GpuTextureView, List<TextRenderable>> prepare(float x, float y,
+                       ^
+  symbol:   class GpuTextureView
+  location: class ScopeTextSubmitter
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextSubmitter.java:65: error: cannot find symbol
+        void point(GpuTextureView view) {
+                   ^
+  symbol:   class GpuTextureView
+  location: class PageHandle
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeFinalRingOverlay.java:4: error: cannot find symbol
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
+                                 ^
+  symbol:   class GpuBufferSlice
+  location: package com.mojang.blaze3d.buffers
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/snapshot/BedrockRenderSnapshot.java:13: error: cannot find symbol
+import com.tacz.guns.client.model.bedrock.IlluminatedMaterials;
+                                         ^
+  symbol:   class IlluminatedMaterials
+  location: package com.tacz.guns.client.model.bedrock
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/snapshot/BedrockRenderSnapshot.java:17: error: cannot find symbol
+import com.tacz.guns.client.render.FlashMaterials;
+                                  ^
+  symbol:   class FlashMaterials
+  location: package com.tacz.guns.client.render
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeFinalRingOverlay.java:293: error: cannot find symbol
+                                 GpuBufferSlice projection,
+                                 ^
+  symbol:   class GpuBufferSlice
+  location: class HandTransform
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipTarget.java:3: error: cannot find symbol
+import com.mojang.blaze3d.GpuFormat;
+                         ^
+  symbol:   class GpuFormat
+  location: package com.mojang.blaze3d
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipTarget.java:45: error: cannot find symbol
+    private static GpuFormat lastFormat = null;
+                   ^
+  symbol:   class GpuFormat
+  location: class ScopePipTarget
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipTarget.java:74: error: cannot find symbol
+    public static TextureTarget getOrCreate(int width, int height, GpuFormat format, boolean needsDepth) {
+                                                                   ^
+  symbol:   class GpuFormat
+  location: class ScopePipTarget
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipRenderer.java:3: error: cannot find symbol
+import com.mojang.blaze3d.GpuFormat;
+                         ^
+  symbol:   class GpuFormat
+  location: package com.mojang.blaze3d
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipRenderer.java:5: error: cannot find symbol
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
+                                 ^
+  symbol:   class GpuBufferSlice
+  location: package com.mojang.blaze3d.buffers
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipRenderer.java:6: error: cannot find symbol
+import com.mojang.blaze3d.pipeline.BindGroupLayout;
+                                  ^
+  symbol:   class BindGroupLayout
+  location: package com.mojang.blaze3d.pipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipRenderer.java:7: error: cannot find symbol
+import com.mojang.blaze3d.pipeline.ColorTargetState;
+                                  ^
+  symbol:   class ColorTargetState
+  location: package com.mojang.blaze3d.pipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipRenderer.java:8: error: cannot find symbol
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+                                  ^
+  symbol:   class RenderPipeline
+  location: package com.mojang.blaze3d.pipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipRenderer.java:12: error: cannot find symbol
+import com.mojang.blaze3d.systems.CommandEncoder;
+                                 ^
+  symbol:   class CommandEncoder
+  location: package com.mojang.blaze3d.systems
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipRenderer.java:13: error: cannot find symbol
+import com.mojang.blaze3d.systems.RenderPass;
+                                 ^
+  symbol:   class RenderPass
+  location: package com.mojang.blaze3d.systems
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipRenderer.java:161: error: cannot find symbol
+    private static RenderPipeline compositePipeline;
+                   ^
+  symbol:   class RenderPipeline
+  location: class ScopePipRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipRenderer.java:163: error: cannot find symbol
+    private static RenderPipeline compositePipeline() {
+                   ^
+  symbol:   class RenderPipeline
+  location: class ScopePipRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeMaskRenderer.java:3: error: cannot find symbol
+import com.mojang.blaze3d.buffers.GpuBuffer;
+                                 ^
+  symbol:   class GpuBuffer
+  location: package com.mojang.blaze3d.buffers
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeMaskRenderer.java:4: error: cannot find symbol
+import com.mojang.blaze3d.GpuFormat;
+                         ^
+  symbol:   class GpuFormat
+  location: package com.mojang.blaze3d
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeMaskRenderer.java:5: error: cannot find symbol
+import com.mojang.blaze3d.pipeline.ColorTargetState;
+                                  ^
+  symbol:   class ColorTargetState
+  location: package com.mojang.blaze3d.pipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeMaskRenderer.java:6: error: cannot find symbol
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+                                  ^
+  symbol:   class RenderPipeline
+  location: package com.mojang.blaze3d.pipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeMaskRenderer.java:8: error: cannot find symbol
+import com.mojang.blaze3d.systems.CommandEncoder;
+                                 ^
+  symbol:   class CommandEncoder
+  location: package com.mojang.blaze3d.systems
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeMaskRenderer.java:9: error: cannot find symbol
+import com.mojang.blaze3d.systems.RenderPass;
+                                 ^
+  symbol:   class RenderPass
+  location: package com.mojang.blaze3d.systems
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeMaskRenderer.java:15: error: cannot find symbol
+import com.mojang.blaze3d.PrimitiveTopology;
+                         ^
+  symbol:   class PrimitiveTopology
+  location: package com.mojang.blaze3d
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeMaskRenderer.java:105: error: cannot find symbol
+    private static final RenderPipeline MASK_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+                         ^
+  symbol:   class RenderPipeline
+  location: class ScopeMaskRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeMaskTarget.java:3: error: cannot find symbol
+import com.mojang.blaze3d.GpuFormat;
+                         ^
+  symbol:   class GpuFormat
+  location: package com.mojang.blaze3d
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:3: error: cannot find symbol
+import com.mojang.blaze3d.pipeline.BindGroupLayout;
+                                  ^
+  symbol:   class BindGroupLayout
+  location: package com.mojang.blaze3d.pipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:4: error: cannot find symbol
+import com.mojang.blaze3d.pipeline.BlendFunction;
+                                  ^
+  symbol:   class BlendFunction
+  location: package com.mojang.blaze3d.pipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:5: error: cannot find symbol
+import com.mojang.blaze3d.pipeline.ColorTargetState;
+                                  ^
+  symbol:   class ColorTargetState
+  location: package com.mojang.blaze3d.pipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:6: error: cannot find symbol
+import com.mojang.blaze3d.pipeline.DepthStencilState;
+                                  ^
+  symbol:   class DepthStencilState
+  location: package com.mojang.blaze3d.pipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:7: error: cannot find symbol
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+                                  ^
+  symbol:   class RenderPipeline
+  location: package com.mojang.blaze3d.pipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:72: error: cannot find symbol
+    private static final BindGroupLayout MASK_SAMPLER_LAYOUT =
+                         ^
+  symbol:   class BindGroupLayout
+  location: class ScopeBodyRenderTypes
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:76: error: cannot find symbol
+    public static BindGroupLayout maskSamplerLayout() {
+                  ^
+  symbol:   class BindGroupLayout
+  location: class ScopeBodyRenderTypes
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:85: error: cannot find symbol
+    private static RenderPipeline buildPipeline(String name, boolean mask, boolean invert, boolean emissive) {
+                   ^
+  symbol:   class RenderPipeline
+  location: class ScopeBodyRenderTypes
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:113: error: cannot find symbol
+    private static final RenderPipeline CLIPPED_PIPELINE =
+                         ^
+  symbol:   class RenderPipeline
+  location: class ScopeBodyRenderTypes
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:141: error: cannot find symbol
+    private static final RenderPipeline FLASH_TRANSLUCENT_CLIPPED_PIPELINE =
+                         ^
+  symbol:   class RenderPipeline
+  location: class ScopeBodyRenderTypes
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:185: error: cannot find symbol
+    private static final RenderPipeline FLASH_SWIRL_CLIPPED_PIPELINE =
+                         ^
+  symbol:   class RenderPipeline
+  location: class ScopeBodyRenderTypes
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:206: error: cannot find symbol
+    private static final RenderPipeline RETICLE_PIPELINE =
+                         ^
+  symbol:   class RenderPipeline
+  location: class ScopeBodyRenderTypes
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:210: error: cannot find symbol
+    private static final RenderPipeline RETICLE_EMISSIVE_PIPELINE =
+                         ^
+  symbol:   class RenderPipeline
+  location: class ScopeBodyRenderTypes
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:214: error: cannot find symbol
+    private static final RenderPipeline EMISSIVE_PIPELINE =
+                         ^
+  symbol:   class RenderPipeline
+  location: class ScopeBodyRenderTypes
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:232: error: cannot find symbol
+    private static final RenderPipeline RING_FINAL_PIPELINE =
+                         ^
+  symbol:   class RenderPipeline
+  location: class ScopeBodyRenderTypes
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:522: error: cannot find symbol
+    private static RenderType create(String name, RenderPipeline pipeline, Identifier tex, boolean bindMask) {
+                                                  ^
+  symbol:   class RenderPipeline
+  location: class ScopeBodyRenderTypes
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/light/SurfaceLights.java:7: error: cannot find symbol
+import com.tacz.guns.client.render.FlashMaterials;
+                                  ^
+  symbol:   class FlashMaterials
+  location: package com.tacz.guns.client.render
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/light/RackSurfaceLight.java:5: error: cannot find symbol
+import com.tacz.guns.client.render.FlashMaterials;
+                                  ^
+  symbol:   class FlashMaterials
+  location: package com.tacz.guns.client.render
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/MuzzleFlashRender.java:9: error: cannot find symbol
+import com.tacz.guns.client.render.FlashMaterials;
+                                  ^
+  symbol:   class FlashMaterials
+  location: package com.tacz.guns.client.render
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java:5: error: cannot find symbol
+import com.tacz.guns.client.render.FlashMaterials;
+                                  ^
+  symbol:   class FlashMaterials
+  location: package com.tacz.guns.client.render
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java:6: error: cannot find symbol
+import com.tacz.guns.client.render.OitMaterials;
+                                  ^
+  symbol:   class OitMaterials
+  location: package com.tacz.guns.client.render
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/NativeMuzzleEffects.java:15: error: cannot find symbol
+import com.tacz.guns.client.render.FlashMaterials;
+                                  ^
+  symbol:   class FlashMaterials
+  location: package com.tacz.guns.client.render
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/shader/ShaderCompat.java:3: error: cannot find symbol
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+                                  ^
+  symbol:   class RenderPipeline
+  location: package com.mojang.blaze3d.pipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/shader/ShaderCompat.java:31: error: cannot find symbol
+    public static boolean assignPipeline(RenderPipeline pipeline, String program, String debugName) {
+                                         ^
+  symbol:   class RenderPipeline
+  location: class ShaderCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:3: error: cannot find symbol
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+                                  ^
+  symbol:   class RenderPipeline
+  location: package com.mojang.blaze3d.pipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:15: error: cannot find symbol
+    private static final Set<RenderPipeline> ASSIGNED_SCOPE_PIPELINES = new HashSet<>();
+                             ^
+  symbol:   class RenderPipeline
+  location: class IrisCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:50: error: cannot find symbol
+    public static synchronized boolean assignPipelineToIris(RenderPipeline pipeline,
+                                                            ^
+  symbol:   class RenderPipeline
+  location: class IrisCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:100: error: cannot find symbol
+    public static boolean assignScopePipelineToHand(RenderPipeline pipeline, String debugName) {
+                                                    ^
+  symbol:   class RenderPipeline
+  location: class IrisCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ThermalBodyNodesMixin.java:4: error: cannot find symbol
+import com.tacz.guns.client.render.scope.ScopeThermalCapture;
+                                        ^
+  symbol:   class ScopeThermalCapture
+  location: package com.tacz.guns.client.render.scope
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ItemInHandRendererMixin.java:16: error: cannot find symbol
+import net.minecraft.client.renderer.ItemInHandRenderer;
+                                    ^
+  symbol:   class ItemInHandRenderer
+  location: package net.minecraft.client.renderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ItemInHandRendererMixin.java:94: error: cannot find symbol
+    private void tacz$submitArmWithAnimatedItem(ItemInHandRenderer instance,
+                                                ^
+  symbol:   class ItemInHandRenderer
+  location: class ItemInHandRendererMixin
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ThermalEntityMixin.java:6: error: cannot find symbol
+import com.tacz.guns.client.render.scope.ScopeThermalCapture;
+                                        ^
+  symbol:   class ScopeThermalCapture
+  location: package com.tacz.guns.client.render.scope
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/iris/IrisCompatMixinPlugin.java:3: error: cannot find symbol
+import com.tacz.guns.compat.iris.IrisWorldHookSignatures;
+                                ^
+  symbol:   class IrisWorldHookSignatures
+  location: package com.tacz.guns.compat.iris
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/iris/IrisWorldShaderMixin.java:8: error: cannot find symbol
+import com.tacz.guns.compat.iris.IrisWorldShaderScopeMask;
+                                ^
+  symbol:   class IrisWorldShaderScopeMask
+  location: package com.tacz.guns.compat.iris
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:97: error: cannot find symbol
+            .withColorTargetState(ColorTargetState.DEFAULT)
+                                  ^
+  symbol:   variable ColorTargetState
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:96: error: cannot find symbol
+            .withDepthStencilState(DepthStencilState.DEFAULT)
+                                   ^
+  symbol:   variable DepthStencilState
+  location: class PolyMeshGpuRenderer
+Note: Recompile with -Xlint:unchecked for details.
+Note: Some input files use or override a deprecated API.
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ItemInHandRendererMixin.java:29: error: cannot find symbol
+@Mixin(ItemInHandRenderer.class)
+       ^
+  symbol: class ItemInHandRenderer
+Note: Some input files use unchecked or unsafe operations.
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:14: error: package com.mojang.blaze3d.textures does not exist
+import com.mojang.blaze3d.textures.FilterMode;
+                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:15: error: package com.mojang.blaze3d.textures does not exist
+import com.mojang.blaze3d.textures.GpuSampler;
+                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:16: error: package com.mojang.blaze3d.textures does not exist
+import com.mojang.blaze3d.textures.GpuTextureView;
+                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/overlay/ScopeMaskDebugOverlay.java:5: error: package com.mojang.blaze3d.textures does not exist
+import com.mojang.blaze3d.textures.FilterMode;
+                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextSubmitter.java:4: error: package com.mojang.blaze3d.textures does not exist
+import com.mojang.blaze3d.textures.FilterMode;
+                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextSubmitter.java:5: error: package com.mojang.blaze3d.textures does not exist
+import com.mojang.blaze3d.textures.GpuTextureView;
+                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeMaskTextureHandle.java:4: error: package com.mojang.blaze3d.textures does not exist
+import com.mojang.blaze3d.textures.FilterMode;
+                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipRenderer.java:15: error: package com.mojang.blaze3d.textures does not exist
+import com.mojang.blaze3d.textures.FilterMode;
+                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipRenderer.java:16: error: package com.mojang.blaze3d.textures does not exist
+import com.mojang.blaze3d.textures.GpuTexture;
+                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/iris/IrisWorldShaderMixin.java:21: error: package IrisWorldShaderScopeMask does not exist
+    @Unique private IrisWorldShaderScopeMask.Binding tacz$scopeBinding;
+                                            ^
+100 errors
+	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:89)
+	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:50)
+	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
+	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:52)
+	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:38)
+	at org.gradle.api.internal.tasks.compile.AnnotationProcessorDiscoveringCompiler.execute(AnnotationProcessorDiscoveringCompiler.java:52)
+	at org.gradle.api.internal.tasks.compile.AnnotationProcessorDiscoveringCompiler.execute(AnnotationProcessorDiscoveringCompiler.java:38)
+	at org.gradle.api.internal.tasks.compile.ModuleApplicationNameWritingCompiler.execute(ModuleApplicationNameWritingCompiler.java:46)
+	at org.gradle.api.internal.tasks.compile.ModuleApplicationNameWritingCompiler.execute(ModuleApplicationNameWritingCompiler.java:36)
+	at org.gradle.jvm.toolchain.internal.DefaultToolchainJavaCompiler.execute(DefaultToolchainJavaCompiler.java:57)
+	at org.gradle.api.tasks.compile.JavaCompile.lambda$createToolchainCompiler$3(JavaCompile.java:206)
+	at org.gradle.api.internal.tasks.compile.CleaningJavaCompiler.execute(CleaningJavaCompiler.java:53)
+	at org.gradle.api.internal.tasks.compile.incremental.IncrementalCompilerFactory.lambda$createRebuildAllCompiler$0(IncrementalCompilerFactory.java:55)
+	at org.gradle.api.internal.tasks.compile.incremental.SelectiveCompiler.execute(SelectiveCompiler.java:70)
+	at org.gradle.api.internal.tasks.compile.incremental.SelectiveCompiler.execute(SelectiveCompiler.java:44)
+	at org.gradle.api.internal.tasks.compile.incremental.IncrementalResultStoringCompiler.execute(IncrementalResultStoringCompiler.java:66)
+	at org.gradle.api.internal.tasks.compile.incremental.IncrementalResultStoringCompiler.execute(IncrementalResultStoringCompiler.java:52)
+	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler$1.call(CompileJavaBuildOperationReportingCompiler.java:64)
+	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler$1.call(CompileJavaBuildOperationReportingCompiler.java:48)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler.execute(CompileJavaBuildOperationReportingCompiler.java:48)
+	at org.gradle.api.tasks.compile.JavaCompile.performCompilation(JavaCompile.java:224)
+	at org.gradle.api.tasks.compile.JavaCompile.performIncrementalCompilation(JavaCompile.java:165)
+	at org.gradle.api.tasks.compile.JavaCompile.compile(JavaCompile.java:150)
+	at org.gradle.internal.reflect.JavaMethod.invoke(JavaMethod.java:125)
+	at org.gradle.api.internal.project.taskfactory.IncrementalTaskAction.doExecute(IncrementalTaskAction.java:45)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:51)
+	at org.gradle.api.internal.project.taskfactory.IncrementalTaskAction.execute(IncrementalTaskAction.java:26)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:29)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:252)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:29)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:26)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:47)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeAction(TaskExecution.java:237)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeActions(TaskExecution.java:220)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeWithPreviousOutputFiles(TaskExecution.java:203)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.execute(TaskExecution.java:170)
+	at org.gradle.internal.execution.steps.ExecuteStep.executeInternal(ExecuteStep.java:105)
+	at org.gradle.internal.execution.steps.ExecuteStep.access$000(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:59)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:56)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:56)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.CancelExecutionStep.execute(CancelExecutionStep.java:42)
+	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
+	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:50)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:28)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:68)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:38)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:61)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:26)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:69)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:46)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:39)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:28)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:189)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeAndStoreInCache(BuildCacheStep.java:145)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$executeWithCache$4(BuildCacheStep.java:101)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$executeWithCache$5(BuildCacheStep.java:101)
+	at org.gradle.internal.Try$Success.map(Try.java:170)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithCache(BuildCacheStep.java:85)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$0(BuildCacheStep.java:74)
+	at org.gradle.internal.Either$Left.fold(Either.java:116)
+	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:62)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:73)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:48)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:46)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:35)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:75)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:35)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:49)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:27)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:71)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:39)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:64)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:35)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:62)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:40)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:76)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:45)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.executeWithNonEmptySources(AbstractSkipEmptyWorkStep.java:136)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:66)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:38)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:36)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:23)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:75)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:41)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$execute$0(AssignMutableWorkspaceStep.java:35)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:297)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:31)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:22)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:44)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:31)
+	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:64)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:132)
+	... 30 more
+
 
 Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
 
@@ -64,8 +996,8 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 1m 16s
+BUILD FAILED in 1m 26s
 2 actionable tasks: 2 executed
 Configuration cache entry stored.
 
-== job status: success ==
+== job status: failure ==
