@@ -1,1 +1,11 @@
-== errors: 0 ==
+     58 com/tacz/guns/client/particle/NativeMuzzleEffects.java
+     34 com/tacz/guns/client/particle/MuzzleEffectParameters.java
+     32 com/tacz/guns/client/particle/HitSurfaceParticleSpawner.java
+     12 com/tacz/guns/client/particle/LegacyShotLight.java
+      8 com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java
+      4 com/tacz/guns/client/particle/bedrock/particle/world/WorldEmitterManager.java
+      4 com/tacz/guns/client/particle/MuzzleAttachment.java
+      4 com/tacz/guns/client/particle/AnimationParticleDispatcher.java
+      4 com/tacz/guns/client/event/ClientParticleEvents.java
+      2 com/tacz/guns/client/particle/RemoteAnimationParticles.java
+== errors: 162 ==
