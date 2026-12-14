@@ -10,7 +10,7 @@ import com.google.gson.stream.JsonReader;
 import com.mojang.serialization.JsonOps;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.crafting.RecipeCompat;
-import com.tacz.guns.util.CraftingHelper;
+import com.tacz.guns.compat.shim.util.forge.CraftingHelper;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.IoSupplier;

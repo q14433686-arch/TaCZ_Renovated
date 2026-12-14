@@ -1,6 +1,6 @@
 package com.tacz.guns.entity.sync.core;
 
-import net.neoforged.neoforge.common.util.LazyOptional;
+import com.tacz.guns.compat.shim.util.forge.LazyOptional;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;

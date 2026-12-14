@@ -1,7 +1,7 @@
 package com.tacz.guns.util;
 
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import com.tacz.guns.compat.shim.util.itemhandler.IItemHandler;
+import com.tacz.guns.compat.shim.util.itemhandler.ItemHandlerHelper;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.item.IAmmoBox;

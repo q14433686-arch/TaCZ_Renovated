@@ -7,8 +7,8 @@ import com.tacz.guns.init.ModBlocks;
 import com.tacz.guns.inventory.AmmoStorageInventory;
 import com.tacz.guns.inventory.AmmoStorageMenu;
 import com.tacz.guns.util.AmmoStorageHelper;
-import net.neoforged.neoforge.common.extensions.IMenuProviderExtension;
-import cn.sh1rocu.tacz.api.transfer.SidedStorageBlockEntity;
+import com.tacz.guns.compat.shim.api.menu.ExtendedMenuProvider;
+import com.tacz.guns.compat.shim.api.transfer.SidedStorageBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -103,11 +103,6 @@ public class AmmoStorageBlockEntity extends BlockEntity implements ExtendedMenuP
     @Override
     public Component getDisplayName() {
         return Component.translatable("gui.tacz.ammo_storage.title");
-    }
-
-    @Override
-    public BlockPos getScreenOpeningData(ServerPlayer player) {
-        return worldPosition;
     }
 
     @Nullable

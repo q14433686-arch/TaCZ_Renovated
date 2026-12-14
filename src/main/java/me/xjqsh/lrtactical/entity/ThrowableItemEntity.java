@@ -46,7 +46,7 @@ import java.util.function.Predicate;
  *
  * <b>1. {@code IEntityWithComplexSpawn} → {@link IEntityAdditionalSpawnData}</b><br>
  * 前者是 NeoForge 专有接口。本仓库已有等价的 Fabric 实现
- * （{@code cn.sh1rocu.tacz.api.extension}，TACZ 的子弹实体在用），直接复用。
+ * （{@code com.tacz.guns.compat.shim.api.extension}，TACZ 的子弹实体在用），直接复用。
  * 注意其方法签名是 {@link FriendlyByteBuf} 而非 {@code RegistryFriendlyByteBuf}
  * —— 这直接影响下面第 4 点。
  *

@@ -81,7 +81,7 @@ public class EffectCloudGrenadeEntity extends ThrowableItemEntity {
 
     @Override
     protected Item getDefaultItem() {
-        return me.xjqsh.lrtactical.init.ModItems.THROWABLE;
+        return me.xjqsh.lrtactical.init.ModItems.THROWABLE.get();
     }
 
     @Nullable
@@ -160,10 +160,9 @@ public class EffectCloudGrenadeEntity extends ThrowableItemEntity {
                                  double factor, Entity source, EffectCloudThrowableData.CloudData data) {
         for (MobEffectInstance effect : effects) {
             Holder<MobEffect> holder = effect.getEffect();
-            // 26.2: isInstantenous -> isInstantaneous（拼写修正）
+            // 26.2 corrected both historical "Instantenous" spellings.
             if (holder.value().isInstantaneous()) {
                 if (this.level() instanceof ServerLevel serverLevel) {
-                    // 26.2: applyInstantaneousEffect 新增 ServerLevel 首参（字节码确认）
                     holder.value().applyInstantaneousEffect(
                             serverLevel, this, this.getOwner(), target, effect.getAmplifier(), factor);
                 }

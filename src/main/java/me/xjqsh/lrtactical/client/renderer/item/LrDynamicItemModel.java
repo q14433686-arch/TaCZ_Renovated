@@ -104,9 +104,9 @@ public final class LrDynamicItemModel implements ItemModel {
     }
 
     /** 必须在客户端物品 JSON 解码<b>之前</b>调用。 */
-    public static void registerType() {
-        ItemModels.ID_MAPPER.put(TYPE_ID, Unbaked.MAP_CODEC);
-    }
+    // ItemModels.ID_MAPPER 在 26.2 仍非公共注册面；通过 NeoForge 事件注册（B-5）。
+    // 注册改经 RegisterItemModelsEvent（见 ModEntitiesRender#onRegisterItemModels），
+    // 原 registerType() 移除。
 
     @Override
     public void update(ItemStackRenderState state,
