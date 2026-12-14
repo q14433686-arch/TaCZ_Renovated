@@ -6,6 +6,7 @@ import com.tacz.guns.compat.cloth.common.GunClothConfig;
 import com.tacz.guns.compat.cloth.common.OtherClothConfig;
 import me.shedaniel.clothconfig2.api.ConfigBuilder;
 import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
+import net.neoforged.neoforge.common.ModConfigSpec;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -17,7 +18,7 @@ public class MenuIntegration {
         root.setGlobalized(true);
         root.setGlobalizedExpanded(false);
         // 【FCAP 26.x 保存断桥】各 entry 的 saveConsumer 只写内存（ConfigValue.set
-        // 不落盘、ForgeConfigSpec.save() 在新架构下恒 no-op），必须在保存流程的
+        // 不落盘、ModConfigSpec.save() 在新架构下恒 no-op），必须在保存流程的
         // 最后一步显式调 FCAP 自己的 LoadedConfig.save() 写回 TOML —— 否则每次
         // 重启配置回到旧文件值（26.1.2 线先发病，同架构同病）。详见 ConfigPersist。
         root.setSavingRunnable(com.tacz.guns.config.ConfigPersist::saveAll);

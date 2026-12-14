@@ -2,7 +2,6 @@ package com.tacz.guns.config;
 
 import com.electronwill.nightconfig.core.file.CommentedFileConfig;
 import com.tacz.guns.GunMod;
-import fuzs.forgeconfigapiport.fabric.api.v5.ConfigRegistry;
 import net.minecraft.world.level.storage.LevelResource;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -18,15 +17,15 @@ import java.nio.file.Paths;
  * 26.2.x 问题: {@code net.neoforged.fml.config.ModConfig} 构造函数是 package-private,
  * 无法被子类调用 {@code super(type, spec, modId, fileName)}
  * <p>
- * 新实现: 直接用 nightconfig 加载自定义路径的配置文件, 通过 {@link ConfigRegistry} 注册 ForgeConfigSpec
+ * 新实现: 直接用 nightconfig 加载自定义路径的配置文件, 通过 {@link ConfigRegistry} 注册 ModConfigSpec
  * 用于配置事件通知. 不再 hack ConfigTracker.
  */
 public class PreLoadConfig {
-    public static ForgeConfigSpec spec;
-    public static ForgeConfigSpec.BooleanValue override;
+    public static ModConfigSpec spec;
+    public static ModConfigSpec.BooleanValue override;
 
     static {
-        ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
+        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         builder.push("gunpack");
         builder.comment("Enable to preserve local default gun pack edits.\n" +
                 "When disabled, changes to the TACZ version or bundled resources trigger replacement at startup.\n" +

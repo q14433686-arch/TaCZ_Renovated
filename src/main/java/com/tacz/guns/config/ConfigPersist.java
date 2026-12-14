@@ -18,11 +18,11 @@ import java.util.concurrent.ConcurrentHashMap;
  *   <li>{@code ConfigTracker.readConfig} 把 TOML 解析进<b>内存</b>
  *       {@code SynchronizedConfig}（老 Forge 是 {@code CommentedFileConfig} + autosave，
  *       写值自动落盘 —— 断桥正是从丢掉 autosave 开始的）；</li>
- *   <li>{@code ForgeConfigSpec$ConfigValue.set(T)} 只写 {@code spec.childConfig}（内存）
+ *   <li>{@code ModConfigSpec$ConfigValue.set(T)} 只写 {@code spec.childConfig}（内存）
  *       —— Cloth 每个 entry 的 {@code setSaveConsumer(ConfigValue::set)} 改的只是内存
- *       （26.2.x 源码 ForgeConfigSpec.java:899-904 实读：set + cachedValue 后直接
+ *       （26.2.x 源码 ModConfigSpec.java:899-904 实读：set + cachedValue 后直接
  *       return，无任何落盘）；</li>
- *   <li>{@code ForgeConfigSpec.save()} 只在 {@code childConfig instanceof FileConfig}
+ *   <li>{@code ModConfigSpec.save()} 只在 {@code childConfig instanceof FileConfig}
  *       时落盘（:132-137 实读）—— 新架构下 childConfig 永远是 SynchronizedConfig，
  *       <b>恒为静默 no-op</b>；</li>
  *   <li>FCAP 自己的正规保存函数 {@code LoadedConfig.save()}（写 path + 锁内触发

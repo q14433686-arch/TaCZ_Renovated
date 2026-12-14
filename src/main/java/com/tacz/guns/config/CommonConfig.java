@@ -6,8 +6,8 @@ import com.tacz.guns.config.common.OtherConfig;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 public final class CommonConfig {
-    public static ForgeConfigSpec init() {
-        ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
+    public static ModConfigSpec init() {
+        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         GunConfig.init(builder);
         AmmoConfig.init(builder);
         OtherConfig.init(builder);

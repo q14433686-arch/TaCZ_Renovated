@@ -14,25 +14,25 @@ import net.neoforged.neoforge.common.ModConfigSpec;
  */
 public final class MeshyConfig {
 
-    public static ForgeConfigSpec.BooleanValue ENABLE_MESH;
-    public static ForgeConfigSpec.BooleanValue POLY_IN_SHADOW;
-    public static ForgeConfigSpec.DoubleValue MAX_RENDER_DISTANCE;
-    public static ForgeConfigSpec.BooleanValue POLY_IN_PREVIEW;
-    public static ForgeConfigSpec.BooleanValue LOG_STATS;
-    public static ForgeConfigSpec.BooleanValue GPU_BAKING;
-    public static ForgeConfigSpec.BooleanValue GPU_WORLD;
-    public static ForgeConfigSpec.IntValue GPU_LIGHT_CACHE_SIZE;
-    public static ForgeConfigSpec.IntValue GPU_BAKE_BUDGET_PER_FRAME;
-    public static ForgeConfigSpec.BooleanValue GPU_UNDER_SHADERS;
-    public static ForgeConfigSpec.BooleanValue POLY_MIRROR_REVERSE_WINDING;
-    public static ForgeConfigSpec.BooleanValue POLY_INVERT_NORMALS;
-    public static ForgeConfigSpec.BooleanValue POLY_PREFER_PACK_NORMALS;
-    public static ForgeConfigSpec.IntValue GUI_MAX_VERTICES;
-    public static ForgeConfigSpec.IntValue WORLD_MAX_VERTICES;
-    public static ForgeConfigSpec.DoubleValue WORLD_FULL_DETAIL_DISTANCE;
-    public static ForgeConfigSpec.IntValue MAX_MODEL_VERTICES;
+    public static ModConfigSpec.BooleanValue ENABLE_MESH;
+    public static ModConfigSpec.BooleanValue POLY_IN_SHADOW;
+    public static ModConfigSpec.DoubleValue MAX_RENDER_DISTANCE;
+    public static ModConfigSpec.BooleanValue POLY_IN_PREVIEW;
+    public static ModConfigSpec.BooleanValue LOG_STATS;
+    public static ModConfigSpec.BooleanValue GPU_BAKING;
+    public static ModConfigSpec.BooleanValue GPU_WORLD;
+    public static ModConfigSpec.IntValue GPU_LIGHT_CACHE_SIZE;
+    public static ModConfigSpec.IntValue GPU_BAKE_BUDGET_PER_FRAME;
+    public static ModConfigSpec.BooleanValue GPU_UNDER_SHADERS;
+    public static ModConfigSpec.BooleanValue POLY_MIRROR_REVERSE_WINDING;
+    public static ModConfigSpec.BooleanValue POLY_INVERT_NORMALS;
+    public static ModConfigSpec.BooleanValue POLY_PREFER_PACK_NORMALS;
+    public static ModConfigSpec.IntValue GUI_MAX_VERTICES;
+    public static ModConfigSpec.IntValue WORLD_MAX_VERTICES;
+    public static ModConfigSpec.DoubleValue WORLD_FULL_DETAIL_DISTANCE;
+    public static ModConfigSpec.IntValue MAX_MODEL_VERTICES;
 
-    public static void init(ForgeConfigSpec.Builder builder) {
+    public static void init(ModConfigSpec.Builder builder) {
         builder.push("mesh_loader");
 
         builder.comment("Master switch for TacZ Mesh Loader poly_mesh rendering.",
