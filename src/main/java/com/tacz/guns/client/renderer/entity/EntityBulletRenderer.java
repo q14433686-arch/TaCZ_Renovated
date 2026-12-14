@@ -112,6 +112,10 @@ public class EntityBulletRenderer extends EntityRenderer<EntityKineticBullet, En
             if (isFirstPerson && !RenderConfig.FIRST_PERSON_BULLET_TRACER_ENABLE.get()) {
                 return;
             }
+            // 运行时关闭曳光渲染，用于定位「后坐力反馈固定侧偏」的视觉载体。
+            if (RenderConfig.DEBUG_DISABLE_TRACER != null && RenderConfig.DEBUG_DISABLE_TRACER.get()) {
+                return;
+            }
             poseStack.pushPose();
             {
                 float width = 0.005f;
@@ -123,18 +127,28 @@ public class EntityBulletRenderer extends EntityRenderer<EntityKineticBullet, En
                 if (isFirstPerson) {
                     // 实体提交栈只含 entityPos-cameraPos 的世界轴平移；相机旋转由后续
                     // world->view 绘制链统一施加。枪口缓存则经 GunItemRendererWrapper
-                    // 归一化为纯视图空间，因此必须用 camera.rotation()（view->world）
-                    // 旋到世界轴后再平移。直接使用视图向量会产生随 yaw 呈正弦变化的侧偏。
+                    // 归一化为纯视图空间，因此必须旋到世界轴后再平移。
+                    //
+                    // 起点与「视图→世界」朝向一起冻结在首次绘制帧：若每帧都用当前相机朝向，
+                    // 转头中的帧会得到不同方向的偏移，表现为随 yaw 呈正弦变化的侧偏
+                    // （正是"斜向后坐力固定侧偏"的观感来源之一）。
                     Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
-                    Vector3f viewOffset = new Vector3f(GunItemRendererWrapper.muzzleRenderOffset);
-                    if (bullet.getFirstPersonRenderOffset() == null) {
-                        // 保留精确出生帧的诊断快照；定位实际使用当帧枪口，避免转头后
-                        // 长时间沿用旧相机朝向下的缓存。
+                    Vector3f viewOffset = bullet.getFirstPersonRenderOffset();
+                    if (viewOffset == null) {
+                        viewOffset = new Vector3f(GunItemRendererWrapper.muzzleRenderOffset);
                         bullet.setFirstPersonRenderOffset(new Vector3f(viewOffset));
+                        bullet.setFirstPersonCameraRotation(camera.rotation());
                         bullet.setCameraXRot(camera.xRot());
                         bullet.setCameraYRot(camera.yRot());
                     }
-                    Vector3f worldOffset = viewOffset.rotate(camera.rotation());
+                    var rotation = bullet.getFirstPersonCameraRotation();
+                    if (rotation == null) {
+                        // 兼容只有欧拉角的老存档/外挂子弹：由记录的相机角度还原朝向。
+                        rotation = new org.joml.Quaternionf()
+                                .rotationY((float) Math.toRadians(-bullet.getCameraYRot() - 180))
+                                .rotateX((float) Math.toRadians(-bullet.getCameraXRot()));
+                    }
+                    Vector3f worldOffset = new Vector3f(viewOffset).rotate(rotation);
                     // 近端从枪口发出，随后平滑收敛到服务器的真实弹道。
                     double offsetReducer = Math.max(0, (50.0 - disToEye)) / 50.0;
                     poseStack.translate(worldOffset.x() * offsetReducer,
