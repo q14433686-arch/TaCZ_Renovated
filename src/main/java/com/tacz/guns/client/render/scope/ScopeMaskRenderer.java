@@ -71,6 +71,9 @@ import java.util.Optional;
  * </pre>
  */
 public final class ScopeMaskRenderer {
+    private static boolean viewmodelClipMaskLastFrame = false;
+    private static boolean maskBoundsValid = false;
+    private static final float[] MASK_BOUNDS_NDC = new float[4];
     static @org.jetbrains.annotations.Nullable ScopeLensConfig lensThisFrame, lensLastFrame;
 
     /**

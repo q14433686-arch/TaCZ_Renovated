@@ -1,6 +1,7 @@
 package com.tacz.guns.compat.jei.category;
 
 import com.tacz.guns.GunMod;
+import com.tacz.guns.init.ModItems;
 import com.tacz.guns.compat.recipeviewer.GunAttachmentQueryEntry;
 import com.tacz.guns.init.ModCreativeTabs;
 import mezz.jei.api.constants.VanillaTypes;
@@ -30,7 +31,7 @@ public class GunAttachmentQueryCategory implements IRecipeCategory<GunAttachment
 
     public GunAttachmentQueryCategory(IGuiHelper guiHelper) {
         this.slotDraw = guiHelper.getSlotDrawable();
-        this.iconDraw = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK, ModCreativeTabs.GUN_RIFLE_TAB.getIconItem());
+        this.iconDraw = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK, ModItems.ATTACHMENT.get().getDefaultInstance());
     }
 
     @Override

@@ -1,5 +1,7 @@
 package com.tacz.guns.client.resource;
 
+import com.tacz.guns.client.resource.pojo.display.ammo.HitSurfaceParticle;
+
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;

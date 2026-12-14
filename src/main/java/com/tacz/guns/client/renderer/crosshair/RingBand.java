@@ -27,9 +27,10 @@ record RingBand(Matrix3x2f pose, float ix, float iy, float ox, float oy, int col
         var pose = new Matrix3x2f(gui.pose());
         int x = (int) Math.ceil(ox), y = (int) Math.ceil(oy);
         var bounds = new ScreenRectangle(-x, -y, 2*x, 2*y).transformMaxBounds(pose);
-        var scissor = gui.scissorStack.peek();
+        var accessor = (com.tacz.guns.mixin.client.GuiGraphicsExtractorAccessor) gui;
+        var scissor = accessor.tacz$getScissorStack().peek();
         if (scissor != null) bounds = bounds.intersection(scissor);
-        if (bounds != null) gui.guiRenderState.addGuiElement(new RingBand(pose, ix, iy, ox, oy, color, scissor, bounds));
+        if (bounds != null) accessor.tacz$getGuiRenderState().addGuiElement(new RingBand(pose, ix, iy, ox, oy, color, scissor, bounds));
     }
 
     @Override public void buildVertices(VertexConsumer vertices) {

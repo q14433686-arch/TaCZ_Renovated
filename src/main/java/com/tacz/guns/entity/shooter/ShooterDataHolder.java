@@ -178,4 +178,16 @@ public class ShooterDataHolder {
         scriptData = null;
         heatTimestamp = -1;
     }
+    public boolean gunScriptFailed = false;
+    @Nullable
+    public Identifier currentGunId = null;
+    public void cancelGunScriptState() {
+        reloadTimestamp = -1;
+        reloadStateType = ReloadState.StateType.NOT_RELOADING;
+        boltTimestamp = -1;
+        isBolting = false;
+        meleePrepTickCount = -1;
+        scriptData = null;
+    }
+    public long drawGeneration() { return drawGeneration; }
 }

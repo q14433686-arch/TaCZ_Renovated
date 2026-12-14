@@ -156,12 +156,31 @@ public final class IrisCompat {
         return false;
     }
     public static boolean hasActiveIrisPack() {
-        return FabricLoader.getInstance().isModLoaded(CompatRegistry.IRIS) && isUsingRenderPack();
+        return ModList.get().isLoaded(CompatRegistry.IRIS) && isUsingRenderPack();
     }
     public static void assignEmissivePipeline(RenderPipeline pipeline) {
         tryAssignPipeline(pipeline, "EMISSIVE_ENTITIES");
     }
     public static void assignEntityPipeline(RenderPipeline pipeline, boolean hand, boolean emissive) {
         tryAssignPipeline(pipeline, hand ? "HAND" : emissive ? "EMISSIVE_ENTITIES" : "ENTITIES");
+    }
+    private static void tryAssignPipeline(RenderPipeline pipeline, String program) {
+        if (!ModList.get().isLoaded(CompatRegistry.IRIS)) return;
+        try {
+            if (!assignProgram(pipeline, program)) GunMod.LOGGER.warn("Iris cannot assign {} to {}", pipeline.getLocation(), program);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            GunMod.LOGGER.warn("Cannot assign {} to Iris {}", pipeline.getLocation(), program, e);
+        }
+    }
+
+    private static boolean assignProgram(RenderPipeline pipeline, String program) throws ReflectiveOperationException {
+        Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
+        Object instance = api.getMethod("getInstance").invoke(null);
+        if ((Integer) api.getMethod("getMinorApiRevision").invoke(instance) < 3) return false;
+        Class<?> programs = Class.forName("net.irisshaders.iris.api.v0.IrisProgram");
+        @SuppressWarnings({"unchecked", "rawtypes"})
+        Object selected = Enum.valueOf((Class<? extends Enum>) programs.asSubclass(Enum.class), program);
+        api.getMethod("assignPipeline", RenderPipeline.class, programs).invoke(instance, pipeline, selected);
+        return true;
     }
 }

@@ -482,4 +482,11 @@ public class GunItemRendererWrapper extends AnimateGeoItemRenderer<BedrockGunMod
         return new Matrix4f().rotation(Minecraft.getInstance().gameRenderer.mainCamera().rotation())
                 .scale(1, 1, 1 / muzzleWorldScale()).mul(new Matrix4f(handBasePoseEntry).invert()).mul(locator);
     }
+    private static final Matrix4f handBasePoseEntry = new Matrix4f();
+
+    public static float muzzleWorldScale() {
+        double ratio = Math.tan(Math.toRadians(CameraSetupEvent.WORLD_FOV_DYNAMICS.get()) / 2)
+                / Math.tan(Math.toRadians(CameraSetupEvent.ITEM_MODEL_FOV_DYNAMICS.get()) / 2);
+        return Double.isFinite(ratio) && ratio > 0 ? (float) ratio : 1f;
+    }
 }
