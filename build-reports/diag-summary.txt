@@ -1,2 +1,1 @@
-      8 com/tacz/guns/crafting/RecipeCompat.java
-== errors: 8 ==
+== errors: 0 ==
