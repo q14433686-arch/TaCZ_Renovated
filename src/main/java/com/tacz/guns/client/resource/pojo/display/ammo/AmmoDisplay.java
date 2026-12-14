@@ -1,5 +1,7 @@
 package com.tacz.guns.client.resource.pojo.display.ammo;
 
+import java.util.List;
+
 import com.google.gson.annotations.SerializedName;
 import com.tacz.guns.client.resource.pojo.display.IDisplay;
 import net.minecraft.resources.Identifier;
@@ -35,6 +37,17 @@ public class AmmoDisplay implements IDisplay {
     @Nullable
     @SerializedName("transform")
     private AmmoTransform transform;
+
+    @Nullable
+    @SerializedName("hit_surface_particles")
+    private List<HitSurfaceParticle> hitSurfaceParticles;
+
+    @Nullable
+    @SerializedName("hit_block_particle_count")
+    private Integer hitBlockParticleCount;
+
+    @SerializedName("enable_bullet_hole")
+    private boolean bulletHoleEnabled = true;
 
     public Identifier getModelLocation() {
         return modelLocation;

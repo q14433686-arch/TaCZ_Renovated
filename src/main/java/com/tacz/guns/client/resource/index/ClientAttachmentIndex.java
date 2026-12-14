@@ -54,6 +54,7 @@ public class ClientAttachmentIndex {
     private volatile boolean modelsLoadFailed = false;
     private volatile CompletableFuture<Void> warmUpTask = null;
 
+    private float muzzleFlashOffset;
     private ClientAttachmentIndex() {
     }
 

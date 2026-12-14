@@ -1,5 +1,8 @@
 package com.tacz.guns.client.renderer.snapshot;
 
+import org.joml.Matrix4fc;
+import org.jetbrains.annotations.Nullable;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.tacz.guns.client.model.FunctionalBedrockPart;
@@ -256,5 +259,14 @@ public final class BedrockRenderSnapshot {
 
     public void writeFilteredReticle(VertexConsumer consumer, @Nullable Matrix4fc clip, int width, int height) {
         ReticleCoverage.write(drawCommands, consumer, clip, width, height);
+    }
+
+    /**
+     * 分层提交快照。26.2 本线尚未在 DrawCommand 上区分蚀刻/发光层，
+     * 因此整体提交一次（{@code emissive=false}）；保留签名以与姊妹线同构。
+     */
+    public void submitLayers(java.util.function.BiConsumer<BedrockRenderSnapshot, Boolean> submit) {
+        if (drawCommands.isEmpty()) return;
+        submit.accept(this, false);
     }
 }

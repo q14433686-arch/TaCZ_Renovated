@@ -1,6 +1,7 @@
 package com.tacz.guns.api.client.animation;
 
 import com.tacz.guns.util.math.MathUtil;
+import java.util.List;
 import com.tacz.guns.util.time.ClientGunTime;
 import net.minecraft.client.Minecraft;
 
@@ -68,6 +69,8 @@ public class ObjectAnimationRunner {
      * 当前动画播放进度
      */
     private long progressNs;
+    private final List<AnimationParticleEvent> pendingParticles = new java.util.ArrayList<>();
+    private boolean firstParticleUpdate = true;
     private boolean isTransitioning = false;
     @Nullable
     private ObjectAnimationRunner transitionTo;
@@ -467,5 +470,11 @@ public class ObjectAnimationRunner {
         lastUpdateNs = now;
         lastUpdateEpoch = epoch;
         return elapsed;
+    }
+
+    public List<AnimationParticleEvent> consumeParticleEvents() {
+        var result = List.copyOf(pendingParticles);
+        pendingParticles.clear();
+        return result;
     }
 }

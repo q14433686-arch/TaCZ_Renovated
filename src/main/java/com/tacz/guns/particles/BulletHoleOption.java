@@ -50,13 +50,23 @@ public class BulletHoleOption implements ParticleOptions {
         this.gunDisplayId = gunDisplayId;
     }
 
+    /** 燃烧弹命中：贴花走余烬材质而不是普通弹孔。 */
+    private final boolean incendiary;
+
     public BulletHoleOption(Direction dir, BlockPos pos, String ammoId, String gunId, String gunDisplayId) {
+        this(dir, pos, ammoId, gunId, gunDisplayId, false);
+    }
+
+    public BulletHoleOption(Direction dir, BlockPos pos, String ammoId, String gunId, String gunDisplayId, boolean incendiary) {
+        this.incendiary = incendiary;
         this.direction = dir;
         this.pos = pos;
         this.ammoId = ammoId;
         this.gunId = gunId;
         this.gunDisplayId = gunDisplayId;
     }
+
+    public boolean isIncendiary() { return incendiary; }
 
     public Direction getDirection() {
         return this.direction;

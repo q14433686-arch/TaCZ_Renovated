@@ -27,6 +27,15 @@ public class ModItems {
     public static final DeferredItem<AttachmentItem> ATTACHMENT =
             ITEMS.registerItem("attachment", AttachmentItem::new);
 
+    public static final DeferredItem<com.tacz.guns.item.AmmoStorageBlockItem> AMMO_STORAGE =
+            ITEMS.registerItem("ammo_storage",
+                    props -> new com.tacz.guns.item.AmmoStorageBlockItem(ModBlocks.AMMO_STORAGE.get(), props.stacksTo(1)));
+    public static final DeferredItem<com.tacz.guns.item.AmmoStorageBlockItem> AMMO_STORAGE_GOLD =
+            ITEMS.registerItem("ammo_storage_gold",
+                    props -> new com.tacz.guns.item.AmmoStorageBlockItem(ModBlocks.AMMO_STORAGE_GOLD.get(), props.stacksTo(1)));
+    public static final DeferredItem<com.tacz.guns.item.AmmoStorageBlockItem> AMMO_STORAGE_DIAMOND =
+            ITEMS.registerItem("ammo_storage_diamond",
+                    props -> new com.tacz.guns.item.AmmoStorageBlockItem(ModBlocks.AMMO_STORAGE_DIAMOND.get(), props.stacksTo(1)));
     public static final DeferredItem<GunSmithTableItem> GUN_SMITH_TABLE =
             ITEMS.registerItem("gun_smith_table",
                     props -> new DefaultTableItem(ModBlocks.GUN_SMITH_TABLE.get(), props));

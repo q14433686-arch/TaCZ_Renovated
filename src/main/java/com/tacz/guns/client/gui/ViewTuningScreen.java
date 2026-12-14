@@ -75,7 +75,7 @@ public final class ViewTuningScreen extends Screen {
             Button button = Button.builder(title, b -> open(pause))
                     .bounds(4, screen.height - 24, mc.font.width(title) + 16, 20).build();
             if (screen instanceof net.minecraft.client.gui.screens.Screen self) {
-                self.addRenderableWidget(button);
+                ((com.tacz.guns.mixin.client.ScreenAccessor) self).tacz$getRenderables().add(button);
             }
         }
     }

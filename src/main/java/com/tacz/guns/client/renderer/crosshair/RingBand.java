@@ -28,7 +28,8 @@ record RingBand(Matrix3x2f pose, float ix, float iy, float ox, float oy, int col
         int x = (int) Math.ceil(ox), y = (int) Math.ceil(oy);
         var bounds = new ScreenRectangle(-x, -y, 2*x, 2*y).transformMaxBounds(pose);
         var accessor = (com.tacz.guns.mixin.client.GuiGraphicsExtractorAccessor) gui;
-        var scissor = accessor.tacz$getScissorStack().peek();
+        var scissor = ((net.minecraft.client.gui.GuiGraphicsExtractor.ScissorStack)
+                accessor.tacz$getScissorStack()).peek();
         if (scissor != null) bounds = bounds.intersection(scissor);
         if (bounds != null) accessor.tacz$getGuiRenderState().addGuiElement(new RingBand(pose, ix, iy, ox, oy, color, scissor, bounds));
     }

@@ -1,5 +1,7 @@
 package com.tacz.guns.client.render.scope;
 
+import com.tacz.guns.client.resource.pojo.display.attachment.ScopeLensConfig;
+
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.pipeline.ColorTargetState;

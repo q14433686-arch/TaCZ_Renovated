@@ -39,6 +39,7 @@ public class GunSmithTableMenu extends AbstractContainerMenu {
     private final Identifier blockId;
     private final RecipeFilter filter;
 
+    @Nullable private Identifier requestedRecipe;
     public GunSmithTableMenu(int id, Inventory inventory, @Nullable Identifier resourceLocation) {
         super(TYPE, id);
         this.blockId = resourceLocation;

@@ -101,6 +101,7 @@ public class GunDisplayInstance {
     private @Nullable LaserConfig laserConfig;
     private boolean enableTransparency;
 
+    private boolean omittedMuzzleFlash;
     GunDisplayInstance(Identifier displayId, GunDisplay display) {
         this.displayId = displayId;
         this.display = Objects.requireNonNull(display, "display");

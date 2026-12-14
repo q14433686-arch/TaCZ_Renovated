@@ -1,5 +1,8 @@
 package com.tacz.guns.client.resource.pojo.display.gun;
 
+import java.util.List;
+import com.tacz.guns.client.resource.pojo.display.ammo.HitSurfaceParticle;
+
 import com.google.gson.annotations.SerializedName;
 import com.tacz.guns.client.resource.pojo.display.ammo.AmmoParticle;
 
@@ -13,6 +16,10 @@ public class GunAmmo {
     @Nullable
     @SerializedName("particle")
     private AmmoParticle particle = null;
+
+    @Nullable
+    @SerializedName("hit_surface_particles")
+    private List<HitSurfaceParticle> hitSurfaceParticles = null;
 
     @Nullable
     public String getTracerColor() {

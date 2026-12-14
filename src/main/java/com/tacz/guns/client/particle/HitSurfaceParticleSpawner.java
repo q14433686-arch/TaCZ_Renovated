@@ -95,7 +95,7 @@ public final class HitSurfaceParticleSpawner {
 
     private static int spawnDisplayParticle(ParticleEngine particleEngine, RandomSource random, BlockState blockState, Vec3 hitPos, Vec3 normal, HitSurfaceParticle particle, int maxCount, ClientLevel level) {
         ParticleOptions options = parseParticle(level, blockState, particle);
-        if (options == null || options.getType() == ModParticles.BULLET_HOLE || maxCount <= 0) {
+        if (options == null || options.getType() == ModParticles.BULLET_HOLE.get() || maxCount <= 0) {
             return 0;
         }
         int count = Math.min(randomCount(random, particle), maxCount);
@@ -184,9 +184,7 @@ public final class HitSurfaceParticleSpawner {
     private static void applyParticleOverrides(Particle result, HitSurfaceParticle particle) {
         result.setLifetime(particle.getLifeTime());
         String color = particle.getColor();
-        if (result instanceof SingleQuadParticle quad) {
-            if (particle.getAlpha() != null) quad.setAlpha(particle.getAlpha());
-        }
+        // SingleQuadParticle#setAlpha 在 26.2 是 protected；颜色/透明度统一走 setColor。
         if (result instanceof SingleQuadParticle quad && StringUtils.isNotBlank(color)) {
             float[] rgb = ColorHex.colorTextToRbgFloatArray(color);
             quad.setColor(rgb[0], rgb[1], rgb[2]);

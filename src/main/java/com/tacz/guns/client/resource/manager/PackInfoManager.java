@@ -21,6 +21,8 @@ import java.util.Map;
 public class PackInfoManager extends SimplePreparableReloadListener<Map<String, PackInfo>> {
     private static final Marker MARKER = MarkerFactory.getMarker("PackInfoLoader");
     private static final String PACK_INFO_NAME = "gunpack_info.json";
+    private long reloadVersion;
+
     private final Map<String, PackInfo> dataMap = Maps.newHashMap();
 
     @Override
