@@ -1,55 +1,44 @@
      20 com/tacz/guns/mixin/client/ar/BedrockPartMixin.java
+     20 com/tacz/guns/client/sound/SoundPlayManager.java
+     18 com/tacz/guns/client/event/ClientGameEvents.java
      12 com/tacz/guns/compat/playeranimator/animation/AnimationManager.java
-     10 com/tacz/guns/entity/TargetMinecart.java
-     10 com/tacz/guns/crafting/AmmoStorageUpgradeRecipe.java
-      8 me/xjqsh/lrtactical/item/ThrowableItem.java
-      8 me/xjqsh/lrtactical/EquipmentMod.java
-      8 com/tacz/guns/init/ModBlocks.java
-      6 me/xjqsh/lrtactical/client/init/ModEntitiesRender.java
-      6 com/tacz/guns/item/AmmoStorageBlockItem.java
-      6 com/tacz/guns/client/gui/GunRefitScreen.java
+      8 com/tacz/guns/client/model/functional/ShellRender.java
+      8 com/tacz/guns/client/init/ClientSetupEvent.java
+      8 com/tacz/guns/client/event/FirstPersonRenderGunEvent.java
+      8 com/tacz/guns/block/TargetBlock.java
+      6 com/tacz/guns/crafting/GunSmithTableSerializer.java
+      6 com/tacz/guns/client/render/scope/ScopePipResourceProbe.java
+      6 com/tacz/guns/client/event/ClientGunTimeLifecycle.java
       6 com/tacz/guns/client/compat/RecipeViewerReloadBridge.java
-      4 com/tacz/guns/resource/CommonAssetsManager.java
-      4 com/tacz/guns/network/NetworkHandler.java
-      4 com/tacz/guns/inventory/GunSmithTableMenu.java
-      4 com/tacz/guns/crafting/GunSmithTableSerializer.java
-      4 com/tacz/guns/config/PreLoadConfig.java
+      4 com/tacz/guns/resource/modifier/custom/InaccuracyModifier.java
       4 com/tacz/guns/compat/playeranimator/animation/AnimationDataRegisterFactory.java
-      4 com/tacz/guns/client/resource/GunDisplayInstance.java
-      2 me/xjqsh/lrtactical/entity/SmokeGrenadeEntity.java
-      2 me/xjqsh/lrtactical/client/resource/manager/ThrowableDisplayManager.java
-      2 me/xjqsh/lrtactical/client/resource/manager/MeleeDisplayManager.java
-      2 me/xjqsh/lrtactical/client/resource/manager/ConsumableDisplayManager.java
-      2 com/tacz/guns/resource/pojo/data/block/TabConfig.java
+      4 com/tacz/guns/client/resource/ClientIndexManager.java
+      4 com/tacz/guns/client/render/scope/ScopeFinalRingOverlay.java
+      4 com/tacz/guns/client/init/ModContainerScreen.java
+      4 com/tacz/guns/client/gui/GunRefitScreen.java
+      2 me/xjqsh/lrtactical/entity/StunGrenadeEntity.java
+      2 me/xjqsh/lrtactical/entity/GrenadeEntity.java
+      2 me/xjqsh/lrtactical/entity/EffectCloudGrenadeEntity.java
+      2 com/tacz/guns/resource/pojo/data/gun/InaccuracyType.java
+      2 com/tacz/guns/resource/network/CommonNetworkCache.java
       2 com/tacz/guns/resource/modifier/AttachmentPropertyManager.java
-      2 com/tacz/guns/resource/manager/RecipeFilterManager.java
-      2 com/tacz/guns/resource/manager/CommonDataManager.java
-      2 com/tacz/guns/resource/manager/AttachmentsTagManager.java
-      2 com/tacz/guns/network/message/ServerMessageUpdateEntityData.java
-      2 com/tacz/guns/network/message/ServerMessageSyncGunPack.java
-      2 com/tacz/guns/network/message/ClientMessageUnloadAttachment.java
-      2 com/tacz/guns/network/message/ClientMessageSyncBaseTimestamp.java
-      2 com/tacz/guns/network/message/ClientMessageSelectRefitOption.java
-      2 com/tacz/guns/network/message/ClientMessageRefitGun.java
-      2 com/tacz/guns/network/message/ClientMessageLaserColor.java
-      2 com/tacz/guns/network/message/ClientMessageInstallVirtualAttachment.java
-      2 com/tacz/guns/item/ModernKineticGunScriptAPI.java
-      2 com/tacz/guns/item/AmmoBoxItem.java
-      2 com/tacz/guns/init/CommonRegistry.java
-      2 com/tacz/guns/event/EntityDamageEvent.java
-      2 com/tacz/guns/crafting/PartialNbtIngredient.java
-      2 com/tacz/guns/command/sub/PegboardStressCommand.java
-      2 com/tacz/guns/client/resource/ClientIndexManager.java
-      2 com/tacz/guns/client/resource/ClientAssetsManager.java
+      2 com/tacz/guns/resource/manager/TableRecipeManager.java
+      2 com/tacz/guns/resource/CommonAssetsManager.java
+      2 com/tacz/guns/particles/BulletHoleOption.java
       2 com/tacz/guns/client/renderer/item/DroppedGunSprite.java
+      2 com/tacz/guns/client/render/scope/ScopePipRenderer.java
+      2 com/tacz/guns/client/render/light/SurfaceLights.java
       2 com/tacz/guns/client/model/BedrockAttachmentModel.java
       2 com/tacz/guns/client/model/BedrockAnimatedModel.java
       2 com/tacz/guns/client/input/GunInputHandler.java
+      2 com/tacz/guns/client/init/GunPegboardColors.java
       2 com/tacz/guns/client/gui/ViewTuningScreen.java
+      2 com/tacz/guns/client/event/CommonNetworkCacheEvent.java
+      2 com/tacz/guns/client/animation/third/InnerThirdPersonManager.java
       2 com/tacz/guns/client/animation/statemachine/GunAnimationStateContext.java
-      2 com/tacz/guns/block/entity/GunSmithTableBlockEntity.java
-      2 com/tacz/guns/block/entity/GunPegboardBlockEntity.java
-      2 com/tacz/guns/block/entity/GunDisplayCaseBlockEntity.java
-      2 com/tacz/guns/block/entity/AmmoStorageBlockEntity.java
-      2 com/tacz/guns/api/item/gun/AbstractGunItem.java
+      2 com/tacz/guns/client/GunModClient.java
+      2 com/tacz/guns/block/entity/StatueBlockEntity.java
+      2 com/tacz/guns/block/StatueBlock.java
+      2 com/tacz/guns/api/item/builder/AttachmentItemBuilder.java
+      2 com/tacz/guns/api/item/builder/AmmoItemBuilder.java
 == errors: 200 ==
