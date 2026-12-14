@@ -1,20 +1,5 @@
-     10 com/tacz/guns/crafting/AmmoStorageUpgradeRecipe.java
-      8 com/tacz/guns/client/resource/pojo/display/ammo/AmmoDisplay.java
-      6 com/tacz/guns/client/resource/pojo/display/gun/GunAmmo.java
-      4 com/tacz/guns/client/renderer/snapshot/BedrockRenderSnapshot.java
-      4 com/tacz/guns/client/particle/HitSurfaceParticleSpawner.java
-      4 com/tacz/guns/api/client/animation/AnimationController.java
-      2 com/tacz/guns/network/message/ServerMessageBulletHitBlock.java
-      2 com/tacz/guns/mixin/client/GuiGraphicsExtractorAccessor.java
-      2 com/tacz/guns/inventory/GunSmithTableMenu.java
+      2 com/tacz/guns/particles/BulletHoleOption.java
       2 com/tacz/guns/config/client/RenderConfig.java
-      2 com/tacz/guns/command/sub/PegboardStressCommand.java
-      2 com/tacz/guns/client/resource/manager/PackInfoManager.java
-      2 com/tacz/guns/client/resource/index/ClientAttachmentIndex.java
-      2 com/tacz/guns/client/resource/GunDisplayInstance.java
       2 com/tacz/guns/client/renderer/item/DroppedGunSprite.java
-      2 com/tacz/guns/client/render/scope/ScopeMaskRenderer.java
-      2 com/tacz/guns/client/render/scope/ReticleGeometry.java
-      2 com/tacz/guns/client/gui/ViewTuningScreen.java
-      2 com/tacz/guns/block/entity/GunDisplayCaseBlockEntity.java
-== errors: 62 ==
+      2 com/tacz/guns/client/renderer/crosshair/RingBand.java
+== errors: 8 ==
