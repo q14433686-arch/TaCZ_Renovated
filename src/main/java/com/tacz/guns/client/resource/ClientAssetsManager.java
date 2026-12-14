@@ -59,7 +59,8 @@ public enum ClientAssetsManager {
             .setStrictness(com.google.gson.Strictness.LENIENT)
             .registerTypeAdapter(Identifier.class, new IdentifierSerializer())
             // 音效既可是字符串（旧写法），也可是带 volume/pitch 与随机范围的对象。
-            .registerTypeAdapter(SoundData.class, new SoundData.Deserializer())
+            .registerTypeAdapter(com.tacz.guns.client.resource.pojo.display.SoundData.class,
+                    new com.tacz.guns.client.resource.pojo.display.SoundData.Deserializer())
             .registerTypeAdapter(CubesItem.class, new CubesItem.Deserializer())
             .registerTypeAdapter(Vector3f.class, new Vector3fSerializer())
             .registerTypeAdapter(CommonTransformObject.class, new CommonTransformObject.Serializer())
