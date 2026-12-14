@@ -241,10 +241,14 @@ public class BedrockGunModel extends BedrockAnimatedModel {
         return (IMirrorGeometry) () -> magazineNode;
     }
 
+    private @Nullable com.tacz.guns.client.model.functional.ImpactMarkerRender impactMarker;
+
     /**
      * 添加枪械自定义的文本显示
      */
     public void setTextShowList(Map<String, TextShow> textShowList) {
+        impactMarker = com.tacz.guns.client.model.functional.ImpactMarkerRender.of(
+                getPath(modelMap.get(com.tacz.guns.client.model.functional.ImpactMarkerRender.NODE)), textShowList);
         textShowList.forEach((name, textShow) -> this.setFunctionalRenderer(name, bedrockPart -> new TextShowRender(this, textShow, currentGunItem)));
     }
 
@@ -256,6 +260,7 @@ public class BedrockGunModel extends BedrockAnimatedModel {
         }
         currentGunItem = gunItem;
         currentExtendMagLevel = 0;
+        renderMount = false;
         adapterToRender.clear();
         // 更新配件物品的缓存，以供渲染使用
         for (AttachmentType type : AttachmentType.values()) {
@@ -339,6 +344,9 @@ public class BedrockGunModel extends BedrockAnimatedModel {
                 : ScopeBodyRenderTypes.clipForViewmodel(renderType, gunTexture,
                         transformType != null && transformType.firstPerson());
         super.submit(poseStack, transformType, collector, bodyType, light, overlay);
+        com.tacz.guns.client.particle.AnimationParticleDispatcher.submit(gunItem, this, poseStack, transformType, collector, light);
+        if (impactMarker != null && transformType != null && transformType.firstPerson())
+            impactMarker.submit(gunItem, poseStack, collector, false, overlay);
     }
 
 

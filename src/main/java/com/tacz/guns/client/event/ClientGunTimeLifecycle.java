@@ -103,6 +103,8 @@ public final class ClientGunTimeLifecycle {
         FirstPersonRenderGunEvent.resetTimestamps();
         CameraSetupEvent.resetTimestamp();
         MuzzleFlashRender.resetTimestamps();
+        com.tacz.guns.client.particle.NativeMuzzleEffects.clear();
+        com.tacz.guns.client.render.scope.ScopePipRenderer.invalidateLensResources();
         GunHurtBobTweak.resetTimestamp();
         GunItemRendererWrapper.clearSessionState();
         JumpSwayUtil.resetTimestamps();

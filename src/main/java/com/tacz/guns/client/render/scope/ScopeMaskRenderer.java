@@ -301,8 +301,11 @@ public final class ScopeMaskRenderer {
      * <p>刻意<b>不</b>放在手部 pass 里：Iris 一帧有两次手部 pass，放那儿会被第二次抹掉。
      */
     public static void beginFrame() {
+        lensLastFrame = lensThisFrame;
+        lensThisFrame = null;
         maskDrawnLastFrame = maskDrawnThisFrame;
         maskDrawnThisFrame = false;
+        viewmodelClipMaskLastFrame = viewmodelClipMaskThisFrame;
         viewmodelClipMaskThisFrame = false;
         compositedThisFrame = false;
     }
@@ -498,6 +501,9 @@ public final class ScopeMaskRenderer {
                 // 走到这里 pass 已经关闭、绘制已提交 —— 掩码 target 里确实有东西了。
                 // 镜内画中画的合成阶段就等这一位。
                 maskDrawnThisFrame = true;
+                // 镜片配置随本帧掩码一起定格：合成阶段（ScopeLensFrame.current）要求
+                // 「本帧画过掩码」与「lensThisFrame 与预期一致」同时成立。
+                lensThisFrame = ScopeMaskGeometry.lens();
                 if (!loggedSuccess) {
                     loggedSuccess = true;
                     // 凸包 / 描摹 计数是判断「掩码到底是孔径填充还是只剩板条」的唯一线索：
@@ -554,6 +560,11 @@ public final class ScopeMaskRenderer {
     private static MeshData buildMesh() {
         BufferBuilder builder = new BufferBuilder(SCRATCH, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION);
         boolean hullFill = RenderConfig.SCOPE_MASK_HULL_FILL.get();
+        // 每帧重算目镜屏幕包围盒（供合成阶段开硬件剪裁）。
+        // 无论走凸包还是逐立方体描摹，都要算 —— 那道底线不能只在其中一条路上生效。
+        maskBoundsValid = false;
+        var projection = ScopeProjection.current();
+        if (projection != null) computeMaskBounds(projection);
         for (ScopeMaskGeometry.Entry entry : ScopeMaskGeometry.entries()) {
             if (hullFill && writeHullFill(builder, entry.pose(), entry.cubes())) {
                 hullFilledEntries++;
@@ -900,4 +911,64 @@ public final class ScopeMaskRenderer {
         return MASK_BOUNDS_NDC;
     }
     public static boolean wasViewmodelClipMaskLastFrame() { return viewmodelClipMaskLastFrame; }
+
+    /**
+     * 包围盒顶点的 NDC 合理上限。
+     *
+     * <p>姊妹仓 26.2 用 {@code NDC_SANITY_LIMIT = 2.0}，但那是同时管凸包与包围盒的
+     * 单一常数；本仓的凸包改在斜率空间做（{@link #SLOPE_SANITY_LIMIT}），换算到 NDC
+     * 后合法范围大得多（变焦还会把 P 一起放大）。包围盒若沿用 2.0，高倍开镜时真实
+     * 掩码顶点会被整批丢掉 —— 算出来的小盒子反过来把镜片边缘剪掉，正是这道
+     * 硬件剪裁最不能犯的错。取 64：覆盖合法范围（≈3 × 放大后的 P）好几倍，
+     * 同时仍然挡掉近平面伪影那种 NDC 上百上千的垃圾点。
+     */
+    private static final float BOUNDS_NDC_SANITY_LIMIT = 64.0f;
+
+    /** 把一个 NDC 点并入本帧包围盒。 */
+    private static void accumulateBounds(float ndcX, float ndcY) {
+        if (!maskBoundsValid) {
+            maskBoundsValid = true;
+            MASK_BOUNDS_NDC[0] = ndcX;
+            MASK_BOUNDS_NDC[1] = ndcY;
+            MASK_BOUNDS_NDC[2] = ndcX;
+            MASK_BOUNDS_NDC[3] = ndcY;
+            return;
+        }
+        MASK_BOUNDS_NDC[0] = Math.min(MASK_BOUNDS_NDC[0], ndcX);
+        MASK_BOUNDS_NDC[1] = Math.min(MASK_BOUNDS_NDC[1], ndcY);
+        MASK_BOUNDS_NDC[2] = Math.max(MASK_BOUNDS_NDC[2], ndcX);
+        MASK_BOUNDS_NDC[3] = Math.max(MASK_BOUNDS_NDC[3], ndcY);
+    }
+
+    /**
+     * NDC bounds use the very same projection as the hull and the current mask draw.
+     */
+    private static void computeMaskBounds(org.joml.Matrix4fc proj) {
+        Vector4f tmp = new Vector4f();
+        for (ScopeMaskGeometry.Entry entry : ScopeMaskGeometry.entries()) {
+            for (BedrockCube cube : entry.cubes()) {
+                for (var polygon : cube.getPolygons()) {
+                    if (polygon == null) {
+                        continue;
+                    }
+                    for (var vertex : polygon.vertices) {
+                        tmp.set(vertex.pos.x() / 16.0F, vertex.pos.y() / 16.0F, vertex.pos.z() / 16.0F, 1.0F);
+                        tmp.mul(entry.pose());
+                        tmp.mul(proj);
+                        if (tmp.w <= 1.0e-6f) {
+                            continue;
+                        }
+                        float ndcX = tmp.x() / tmp.w;
+                        float ndcY = tmp.y() / tmp.w;
+                        if (!Float.isFinite(ndcX) || !Float.isFinite(ndcY)
+                                || Math.abs(ndcX) > BOUNDS_NDC_SANITY_LIMIT
+                                || Math.abs(ndcY) > BOUNDS_NDC_SANITY_LIMIT) {
+                            continue;
+                        }
+                        accumulateBounds(ndcX, ndcY);
+                    }
+                }
+            }
+        }
+    }
 }

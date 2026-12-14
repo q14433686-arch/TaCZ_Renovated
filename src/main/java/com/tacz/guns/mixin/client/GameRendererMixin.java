@@ -149,6 +149,10 @@ public abstract class GameRendererMixin {
         // 【光影路径】无光影时这一句立即返回（合成仍在阶段边界完成，
         // 那里才能让准星盖在 PIP 之上）。
         ScopePipRenderer.compositeAfterLevelUnderShaders();
+        // 【光影后置准星 · ScopeFinalOverlayState】IReticleRenderer 在光影下把分划
+        // 快照排进 ScopeFinalOverlayState（不烘进随后会被热成像重画的场景）。
+        // 必须紧跟合成（同一注入点内）重画到合成之上；队列为空时立即返回。
+        com.tacz.guns.client.render.scope.ScopeFinalOverlayState.renderAfterLevelComposite();
         // 【遮光环最终覆盖】光影下上面那次合成画在手持【之后】
         // （Iris 把整个手部 pass 搬进了 LevelRenderer#render），会把刚画好的
         // 物理目镜框整片盖掉 —— 孔径里那一圈变成放大的世界，对着光就是
@@ -221,13 +225,20 @@ public abstract class GameRendererMixin {
     private void tacz$beginScopeFrame(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo ci) {
         // 帧内记忆值归零（"这一帧有没有用光影包"每帧只反射问一次）。
         com.tacz.guns.compat.iris.IrisCompat.beginFrame();
-        ScopePipRenderer.beginFrame();
+        // 掩码必须先于 PIP 归零：ScopePipRenderer.beginFrame 里 ScopeLensFrame.beginFrame
+        // 要读掩码刚快照出来的上一帧 lensLastFrame，顺序反了会读到隔帧的旧值。
         ScopeMaskRenderer.beginFrame();
+        ScopePipRenderer.beginFrame();
         // poly_mesh GPU 绘制表：与掩码同点归零，一帧内单调累积、手部 pass 消费。
         PolyMeshGpuRenderer.beginFrame();
+        // 光影后置目镜框/准星队列：帧首清空，残留快照绝不许画到下一帧
+        //（某帧排了队但没走到合成点时，这里兜底）。
+        com.tacz.guns.client.render.scope.ScopeFinalOverlayState.beginFrame();
         // 瞄具那套 Iris 管线在这里预热：extract 在世界渲染之前，不在任何 render pass 内，
         // 也不在镜内那一遍里 —— 是做「编译整份 shaderpack」这种重活的唯一安全位置。
         ScopePipRenderer.prewarmShaderPipelineIfNeeded();
+        // 【诊断】GPU 纹理字节数脉冲探针（默认关）。
+        com.tacz.guns.client.render.scope.ScopePipResourceProbe.beginFrame();
         ScopePipTrace.beginFrame();
     }
 }

@@ -35,6 +35,11 @@ public class AttachmentDisplay implements IDisplay {
 
     @SerializedName("show_muzzle")
     private boolean showMuzzle = false;
+    @SerializedName("muzzle_flash_offset")
+    private float muzzleFlashOffset;
+    public float getMuzzleFlashOffset() {
+        return Float.isFinite(muzzleFlashOffset) && muzzleFlashOffset >= 0 ? muzzleFlashOffset : 0;
+    }
 
     @SerializedName("show_mount")
     private boolean showMount = true;
@@ -52,6 +57,11 @@ public class AttachmentDisplay implements IDisplay {
 
     @SerializedName("scope")
     private boolean isScope = false;
+
+    @SerializedName("scope_lens")
+    private ScopeLensConfig scopeLens = new ScopeLensConfig();
+
+    public ScopeLensConfig getScopeLens() { return scopeLens; }
 
     @SerializedName("sight")
     private boolean isSight = false;
@@ -170,6 +180,8 @@ public class AttachmentDisplay implements IDisplay {
 
     @Override
     public void init() {
+        if (scopeLens == null) scopeLens = new ScopeLensConfig();
+        scopeLens.init();
         if (slotTextureLocation != null) {
             slotTextureLocation = converter.idToFile(slotTextureLocation);
         }

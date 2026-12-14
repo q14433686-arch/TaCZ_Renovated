@@ -119,6 +119,7 @@ public class ClientAttachmentIndex {
         index.isSight = display.isSight();
         index.adapterNodeName = display.getAdapterNodeName();
         index.showMuzzle = display.isShowMuzzle();
+        index.muzzleFlashOffset = display.getMuzzleFlashOffset();
         index.showMount = display.isShowMount();
         index.laserConfig = display.getLaserConfig();
         return display;
@@ -163,6 +164,7 @@ public class ClientAttachmentIndex {
         index.attachmentModel = getOrLoadAttachmentModel(display.getModel());
         if (index.attachmentModel != null) {
             index.attachmentModel.setIsScope(display.isScope());
+            index.attachmentModel.setScopeLens(display.getScopeLens());
             index.attachmentModel.setIsSight(display.isSight());
         }
         index.modelTexture = display.getTexture();
