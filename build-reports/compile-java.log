@@ -1,4 +1,4 @@
-commit: 62bba96dfe07914791bf21b61fca32f97e9ffd91
+commit: cad189aab5475b490b61baab41b3b831b8c0a4f0
 Downloading https://services.gradle.org/distributions/gradle-9.2.1-bin.zip
 ............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%.............100%
 
@@ -22,384 +22,324 @@ Creating Minecraft artifacts without recompilation.
 Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.31s
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.55s
 [1m*** Started working on [4mdownloadJson[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
   ↓ https://piston-meta.mojang.com/v1/packages/b8e468c898065999058a254550f4bfd8266ffa89/26.2.json
- [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.12s
-[1m*** Started working on [4mdownloadClient[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.14s
 [1m*** Started working on [4mdownloadServer[0m[0m
+[1m*** Started working on [4mdownloadClient[0m[0m
   ↓ https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar
   ↓ https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.80s
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.94s
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.81s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.08s
 [1m*** Started working on [4mpreProcessJar[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.16:fatjar
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 2.99s
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 3.01s
 [1m*** Started working on [4mbinaryPatch[0m[0m
   [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 4.41s
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.76s
 [1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
- [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.90s
+ [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.89s
 [1m*** Started working on [4mapplyDevTransforms[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 3.29s
-Total runtime: 15.65s
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 3.30s
+Total runtime: 15.44s
 
 
 > Task :compileJava
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/core/PolyMesh.java:152: error: package net.minecraftforge.common.ForgeConfigSpec does not exist
-    private static boolean readToggle(net.minecraftforge.common.ForgeConfigSpec.BooleanValue value, boolean fallback) {
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/item/gun/AbstractGunItem.java:38: error: cannot find symbol
+public abstract class AbstractGunItem extends Item implements IGun, IAnimationItem, IItem {
+                                                                                    ^
+  symbol: class IItem
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/TargetMinecart.java:41: error: cannot find symbol
+public class TargetMinecart extends AbstractMinecart implements ITargetEntity, IMinecart {
                                                                                ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/manager/AttachmentScriptManager.java:10: error: cannot find symbol
-import org.luaj.vm2.lib.jse.JseStringLib;
-                           ^
-  symbol:   class JseStringLib
-  location: package org.luaj.vm2.lib.jse
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/network/GunPackSyncCodec.java:84: error: cannot find symbol
-    private static void writeString(DataOutputStream out, GunPackSync.BoundedOutputStream bounded, String value, int max) throws IOException {
-                                                                     ^
-  symbol:   class BoundedOutputStream
-  location: class GunPackSync
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/network/message/AnimationParticleMessages.java:8: error: package net.fabricmc.fabric.api.networking.v1 does not exist
-import net.fabricmc.fabric.api.networking.v1.*;
-                                         ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/compat/RecipeViewerReloadBridge.java:21: error: cannot find symbol
-@Environment(EnvType.CLIENT)
- ^
-  symbol: class Environment
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/input/GunInputHandler.java:3: error: cannot find symbol
-import cn.sh1rocu.tacz.api.event.InputEvent;
-                                ^
-  symbol:   class InputEvent
-  location: package cn.sh1rocu.tacz.api.event
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/util/GunSmithTableResultInfo.java:6: error: package dev.latvian.mods.kubejs.item does not exist
-import dev.latvian.mods.kubejs.item.ItemStackJS;
-                                   ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/util/GunSmithTableResultInfo.java:7: error: package dev.latvian.mods.kubejs.item does not exist
-import dev.latvian.mods.kubejs.item.OutputItem;
-                                   ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/util/GunSmithTableResultInfo.java:8: error: package dev.latvian.mods.kubejs.registry does not exist
-import dev.latvian.mods.kubejs.registry.RegistryInfo;
-                                       ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/util/GunSmithTableResultInfo.java:9: error: package dev.latvian.mods.kubejs.util does not exist
-import dev.latvian.mods.kubejs.util.JsonIO;
-                                   ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/util/GunSmithTableResultInfo.java:10: error: package dev.latvian.mods.kubejs.util does not exist
-import dev.latvian.mods.kubejs.util.UtilsJS;
-                                   ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessClientEvents.java:8: error: package dev.latvian.mods.kubejs.event does not exist
-import dev.latvian.mods.kubejs.event.EventHandler;
-                                    ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessClientEvents.java:9: error: package dev.latvian.mods.kubejs.script does not exist
-import dev.latvian.mods.kubejs.script.ScriptType;
-                                     ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessClientEvents.java:10: error: package dev.latvian.mods.kubejs.script does not exist
-import dev.latvian.mods.kubejs.script.ScriptTypePredicate;
-                                     ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessKubeJSEventRegister.java:4: error: package dev.latvian.mods.kubejs.event does not exist
-import dev.latvian.mods.kubejs.event.EventHandler;
-                                    ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessKubeJSEventRegister.java:5: error: package dev.latvian.mods.kubejs.event does not exist
-import dev.latvian.mods.kubejs.event.Extra;
-                                    ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessKubeJSEventRegister.java:6: error: package dev.latvian.mods.kubejs.script does not exist
-import dev.latvian.mods.kubejs.script.ScriptTypeHolder;
-                                     ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessKubeJSEventRegister.java:7: error: package dev.latvian.mods.kubejs.script does not exist
-import dev.latvian.mods.kubejs.script.ScriptTypePredicate;
-                                     ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessClientEvents.java:19: error: cannot find symbol
-    public static final EventHandler BEFORE_RENDER_HAND = INSTANCE.registerTimelessEvent(
+  symbol: class IMinecart
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/AttachmentItem.java:30: error: cannot find symbol
+public class AttachmentItem extends Item implements AttachmentItemDataAccessor, IItem {
+                                                                                ^
+  symbol: class IItem
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/GunSmithTableItem.java:24: error: cannot find symbol
+public class GunSmithTableItem extends BlockItem implements BlockItemDataAccessor, IItem {
+                                                                                   ^
+  symbol: class IItem
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/AmmoItem.java:34: error: cannot find symbol
+public class AmmoItem extends Item implements AmmoItemDataAccessor, IItem {
+                                                                    ^
+  symbol: class IItem
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/AmmoBoxItem.java:28: error: cannot find symbol
+public class AmmoBoxItem extends Item implements AmmoBoxItemDataAccessor, IItem {
+                                                                          ^
+  symbol: class IItem
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/BedrockAnimatedModel.java:94: error: cannot find symbol
+                && !com.tacz.guns.client.renderer.item.GunItemRendererWrapper.recoilDebugExpectedCleanOwner()) {
+                                                                             ^
+  symbol:   method recoilDebugExpectedCleanOwner()
+  location: class GunItemRendererWrapper
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/renderer/JumpSwayUtil.java:68: error: cannot find symbol
+        JUMPING_DYNAMICS.reset(0);
                         ^
-  symbol:   class EventHandler
-  location: class TimelessClientEvents
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessClientEvents.java:25: error: cannot find symbol
-    public static final EventHandler RENDER_ITEM_IN_HAND_BOB_HURT = INSTANCE.registerTimelessEvent(
-                        ^
-  symbol:   class EventHandler
-  location: class TimelessClientEvents
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessClientEvents.java:32: error: cannot find symbol
-    public static final EventHandler RENDER_ITEM_IN_HAND_BOB_VIEW = INSTANCE.registerTimelessEvent(
-                        ^
-  symbol:   class EventHandler
-  location: class TimelessClientEvents
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessClientEvents.java:39: error: cannot find symbol
-    public static final EventHandler RENDER_LEVEL_BOB_HURT = INSTANCE.registerTimelessEvent(
-                        ^
-  symbol:   class EventHandler
-  location: class TimelessClientEvents
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessClientEvents.java:46: error: cannot find symbol
-    public static final EventHandler RENDER_LEVEL_BOB_VIEW = INSTANCE.registerTimelessEvent(
-                        ^
-  symbol:   class EventHandler
-  location: class TimelessClientEvents
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessClientEvents.java:53: error: cannot find symbol
-    public static final EventHandler SWAP_ITEM_WITH_OFF_HAND = INSTANCE.registerTimelessEvent(
-                        ^
-  symbol:   class EventHandler
-  location: class TimelessClientEvents
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessClientEvents.java:75: error: cannot find symbol
-    public ScriptTypePredicate getScriptType() {
-           ^
-  symbol:   class ScriptTypePredicate
-  location: class TimelessClientEvents
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessKubeJSEventRegister.java:19: error: cannot find symbol
-    ScriptTypePredicate getScriptType();
+  symbol:   method reset(int)
+  location: variable JUMPING_DYNAMICS of type SecondOrderDynamics
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/pojo/data/gun/InaccuracyType.java:53: error: cannot find symbol
+        if (!livingEntity.onGround() && com.tacz.guns.config.sync.SyncConfig.USE_HIP_FIRE_INACCURACY_WHILE_AIRBORNE.get()) {
+                                                                            ^
+  symbol:   variable USE_HIP_FIRE_INACCURACY_WHILE_AIRBORNE
+  location: class SyncConfig
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/BedrockAttachmentModel.java:152: error: cannot find symbol
+        if (!ClientConfig.isLoaded() || !RenderConfig.ENABLE_OCULAR_INFLATE.get()) return 0;
+                         ^
+  symbol:   method isLoaded()
+  location: class ClientConfig
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/AmmoStorageBlockEntity.java:41: error: cannot find symbol
+        super(com.tacz.guns.init.ModBlocks.AMMO_STORAGE_BE.get(), pos, state);
+                                                          ^
+  symbol:   method get()
+  location: variable AMMO_STORAGE_BE of type BlockEntityType<AmmoStorageBlockEntity>
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/GunAmmoUnloadHelper.java:55: error: cannot find symbol
+                IItemHandler inventory = shooter.tacz$getItemHandler(null).orElse(null);
+                                                ^
+  symbol:   method tacz$getItemHandler(<null>)
+  location: variable shooter of type LivingEntity
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/item/gun/AbstractGunItem.java:249: error: no suitable method found for consumeAmmo(IItemHandler,ItemStack,int)
+        return AmmoSourceRegistry.consumeAmmo(itemHandler, gunItem, needAmmoCount);
+                                 ^
+    method AmmoSourceRegistry.consumeAmmo(LivingEntity,ItemStack,int) is not applicable
+      (argument mismatch; IItemHandler cannot be converted to LivingEntity)
+    method AmmoSourceRegistry.consumeAmmo(ResourceHandler<ItemResource>,ItemStack,int) is not applicable
+      (argument mismatch; IItemHandler cannot be converted to ResourceHandler<ItemResource>)
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/item/gun/AbstractGunItem.java:373: error: method does not override or implement a method from a supertype
+    @Override
     ^
-  symbol:   class ScriptTypePredicate
-  location: interface TimelessKubeJSEventRegister
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/GunKubeJSEvents.java:12: error: package dev.latvian.mods.kubejs.event does not exist
-import dev.latvian.mods.kubejs.event.EventExit;
-                                    ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/GunKubeJSEvents.java:13: error: package dev.latvian.mods.kubejs.event does not exist
-import dev.latvian.mods.kubejs.event.EventGroup;
-                                    ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/GunKubeJSEvents.java:14: error: package dev.latvian.mods.kubejs.event does not exist
-import dev.latvian.mods.kubejs.event.EventJS;
-                                    ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/GunKubeJSEvents.java:15: error: package dev.latvian.mods.kubejs.script does not exist
-import dev.latvian.mods.kubejs.script.ScriptType;
-                                     ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/GunKubeJSEvents.java:16: error: package dev.latvian.mods.kubejs.script does not exist
-import dev.latvian.mods.kubejs.script.ScriptTypeHolder;
-                                     ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/GunKubeJSEvents.java:17: error: package dev.latvian.mods.rhino.util does not exist
-import dev.latvian.mods.rhino.util.HideFromJS;
-                                  ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/GunKubeJSEvents.java:27: error: cannot find symbol
-    public static abstract class GunEventJS<E extends BaseEvent> extends EventJS implements TimelessForgeEventWrappers.ForgeEventWrapper<E> {
-                                                                         ^
-  symbol:   class EventJS
-  location: class GunKubeJSEvents
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessKubeJSEventRegister.java:21: error: cannot find symbol
-    default <E extends BaseEvent> EventHandler registerTimelessEvent(
-                                  ^
-  symbol:   class EventHandler
-  location: interface TimelessKubeJSEventRegister
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessKubeJSEventRegister.java:30: error: cannot find symbol
-    default <E extends BaseEvent> EventHandler registerTimelessEvent(
-                                  ^
-  symbol:   class EventHandler
-  location: interface TimelessKubeJSEventRegister
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessKubeJSEventRegister.java:45: error: cannot find symbol
-    default <E extends BaseEvent> EventHandler registerTimelessCommonEvent(
-                                  ^
-  symbol:   class EventHandler
-  location: interface TimelessKubeJSEventRegister
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessKubeJSEventRegister.java:54: error: cannot find symbol
-    default <E extends BaseEvent> EventHandler registerTimelessCommonEvent(
-                                  ^
-  symbol:   class EventHandler
-  location: interface TimelessKubeJSEventRegister
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessKubeJSEventRegister.java:74: error: cannot find symbol
-    default <E extends BaseEvent> EventHandler registerEventJS(String id, Class<? extends GunKubeJSEvents.GunEventJS<E>> eventJSClass, boolean hasResult) {
-                                  ^
-  symbol:   class EventHandler
-...[truncated 1501 lines total]...
-    symbol:   class EventHandler
-    location: class TimelessServerEvents
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessServerEvents.java:45: error: cannot find symbol
-      public ScriptTypePredicate getScriptType() {
-             ^
-    symbol:   class ScriptTypePredicate
-    location: class TimelessServerEvents
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessRecipeJS.java:59: error: cannot find symbol
-      public InputItem readInputItem(Object from) {
-             ^
-    symbol:   class InputItem
-    location: class TimelessRecipeJS
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessRecipeJS.java:76: error: cannot find symbol
-      public JsonElement writeInputItem(InputItem value) {
-                                        ^
-    symbol:   class InputItem
-    location: class TimelessRecipeJS
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessRecipeJS.java:89: error: cannot find symbol
-      public OutputItem readOutputItem(Object from) {
-             ^
-    symbol:   class OutputItem
-    location: class TimelessRecipeJS
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessRecipeJS.java:137: error: cannot find symbol
-      public JsonElement writeOutputItem(OutputItem value) {
-                                         ^
-    symbol:   class OutputItem
-    location: class TimelessRecipeJS
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessGunSmithTableRecipeSchema.java:10: error: cannot find symbol
-      RecipeKey<GunSmithTableResultInfo> RESULT = GunSmithTableResultComponents.RESULT_INFO.key("result");
-      ^
-    symbol:   class RecipeKey
-    location: interface TimelessGunSmithTableRecipeSchema
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessGunSmithTableRecipeSchema.java:11: error: cannot find symbol
-      RecipeKey<InputItem[]> MATERIALS = ItemComponents.INPUT_ARRAY.key("materials");
-      ^
-    symbol:   class RecipeKey
-    location: interface TimelessGunSmithTableRecipeSchema
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessGunSmithTableRecipeSchema.java:11: error: cannot find symbol
-      RecipeKey<InputItem[]> MATERIALS = ItemComponents.INPUT_ARRAY.key("materials");
-                ^
-    symbol:   class InputItem
-    location: interface TimelessGunSmithTableRecipeSchema
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessGunSmithTableRecipeSchema.java:13: error: cannot find symbol
-      RecipeSchema SCHEMA = new RecipeSchema(TimelessRecipeJS.class, TimelessRecipeJS::new, RESULT, MATERIALS);
-      ^
-    symbol:   class RecipeSchema
-    location: interface TimelessGunSmithTableRecipeSchema
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/GunSmithTableResultComponents.java:10: error: cannot find symbol
-      public static final RecipeComponent<GunSmithTableResultInfo> RESULT_INFO = new RecipeComponent<>() {
-                          ^
-    symbol:   class RecipeComponent
-    location: class GunSmithTableResultComponents
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AdjustmentYRotModifier.java:64: error: cannot find symbol
-      public static AdjustmentModifier getModifier(Player player) {
-                    ^
-    symbol:   class AdjustmentModifier
-    location: class AdjustmentYRotModifier
-  Note: Recompile with -Xlint:unchecked for details.
-  Note: Some input files use or override a deprecated API.
-  Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/compat/RecipeViewerReloadBridge.java:21: error: cannot find symbol
-  @Environment(EnvType.CLIENT)
-   ^
-    symbol: class Environment
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessRecipeJS.java:31: error: cannot find symbol
-  public class TimelessRecipeJS extends RecipeJS {
-                                        ^
-    symbol: class RecipeJS
-  Note: Some input files use unchecked or unsafe operations.
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/core/PolyMesh.java:152: error: package net.minecraftforge.common.ForgeConfigSpec does not exist
-      private static boolean readToggle(net.minecraftforge.common.ForgeConfigSpec.BooleanValue value, boolean fallback) {
-                                                                                 ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/network/message/AnimationParticleMessages.java:8: error: package net.fabricmc.fabric.api.networking.v1 does not exist
-  import net.fabricmc.fabric.api.networking.v1.*;
-                                           ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/util/GunSmithTableResultInfo.java:6: error: package dev.latvian.mods.kubejs.item does not exist
-  import dev.latvian.mods.kubejs.item.ItemStackJS;
-                                     ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/util/GunSmithTableResultInfo.java:7: error: package dev.latvian.mods.kubejs.item does not exist
-  import dev.latvian.mods.kubejs.item.OutputItem;
-                                     ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/util/GunSmithTableResultInfo.java:8: error: package dev.latvian.mods.kubejs.registry does not exist
-  import dev.latvian.mods.kubejs.registry.RegistryInfo;
-                                         ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/util/GunSmithTableResultInfo.java:9: error: package dev.latvian.mods.kubejs.util does not exist
-  import dev.latvian.mods.kubejs.util.JsonIO;
-                                     ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/util/GunSmithTableResultInfo.java:10: error: package dev.latvian.mods.kubejs.util does not exist
-  import dev.latvian.mods.kubejs.util.UtilsJS;
-                                     ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessClientEvents.java:8: error: package dev.latvian.mods.kubejs.event does not exist
-  import dev.latvian.mods.kubejs.event.EventHandler;
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/item/gun/AbstractGunItem.java:378: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/manager/CommonDataManager.java:63: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/manager/RecipeFilterManager.java:104: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/manager/AttachmentsTagManager.java:111: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/CommonAssetsManager.java:192: error: constructor TableRecipeManager in class TableRecipeManager cannot be applied to given types;
+        tableRecipe = registerNetwork(new TableRecipeManager(), register);
                                       ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessClientEvents.java:9: error: package dev.latvian.mods.kubejs.script does not exist
-  import dev.latvian.mods.kubejs.script.ScriptType;
-                                       ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessClientEvents.java:10: error: package dev.latvian.mods.kubejs.script does not exist
-  import dev.latvian.mods.kubejs.script.ScriptTypePredicate;
-                                       ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessKubeJSEventRegister.java:4: error: package dev.latvian.mods.kubejs.event does not exist
-  import dev.latvian.mods.kubejs.event.EventHandler;
-                                      ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessKubeJSEventRegister.java:5: error: package dev.latvian.mods.kubejs.event does not exist
-  import dev.latvian.mods.kubejs.event.Extra;
-                                      ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessKubeJSEventRegister.java:6: error: package dev.latvian.mods.kubejs.script does not exist
-  import dev.latvian.mods.kubejs.script.ScriptTypeHolder;
-                                       ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessKubeJSEventRegister.java:7: error: package dev.latvian.mods.kubejs.script does not exist
-  import dev.latvian.mods.kubejs.script.ScriptTypePredicate;
-                                       ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/GunKubeJSEvents.java:12: error: package dev.latvian.mods.kubejs.event does not exist
-  import dev.latvian.mods.kubejs.event.EventExit;
-                                      ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/GunKubeJSEvents.java:13: error: package dev.latvian.mods.kubejs.event does not exist
-  import dev.latvian.mods.kubejs.event.EventGroup;
-                                      ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/GunKubeJSEvents.java:14: error: package dev.latvian.mods.kubejs.event does not exist
-  import dev.latvian.mods.kubejs.event.EventJS;
-                                      ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/GunKubeJSEvents.java:15: error: package dev.latvian.mods.kubejs.script does not exist
-  import dev.latvian.mods.kubejs.script.ScriptType;
-                                       ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/GunKubeJSEvents.java:16: error: package dev.latvian.mods.kubejs.script does not exist
-  import dev.latvian.mods.kubejs.script.ScriptTypeHolder;
-                                       ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/GunKubeJSEvents.java:17: error: package dev.latvian.mods.rhino.util does not exist
-  import dev.latvian.mods.rhino.util.HideFromJS;
-                                    ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessCommonEvents.java:5: error: package dev.latvian.mods.kubejs.event does not exist
-  import dev.latvian.mods.kubejs.event.EventHandler;
-                                      ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessCommonEvents.java:6: error: package dev.latvian.mods.kubejs.script does not exist
-  import dev.latvian.mods.kubejs.script.ScriptTypePredicate;
-                                       ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessServerEvents.java:6: error: package dev.latvian.mods.kubejs.event does not exist
-  import dev.latvian.mods.kubejs.event.EventHandler;
-                                      ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessServerEvents.java:7: error: package dev.latvian.mods.kubejs.script does not exist
-  import dev.latvian.mods.kubejs.script.ScriptType;
-                                       ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessServerEvents.java:8: error: package dev.latvian.mods.kubejs.script does not exist
-  import dev.latvian.mods.kubejs.script.ScriptTypePredicate;
-                                       ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessRecipeJS.java:16: error: package dev.latvian.mods.kubejs.item does not exist
-  import dev.latvian.mods.kubejs.item.InputItem;
-                                     ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessRecipeJS.java:17: error: package dev.latvian.mods.kubejs.item does not exist
-  import dev.latvian.mods.kubejs.item.OutputItem;
-                                     ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessRecipeJS.java:18: error: package dev.latvian.mods.kubejs.recipe does not exist
-  import dev.latvian.mods.kubejs.recipe.RecipeExceptionJS;
-                                       ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessRecipeJS.java:19: error: package dev.latvian.mods.kubejs.recipe does not exist
-  import dev.latvian.mods.kubejs.recipe.RecipeJS;
-                                       ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessRecipeJS.java:20: error: package dev.latvian.mods.kubejs.registry does not exist
-  import dev.latvian.mods.kubejs.registry.RegistryInfo;
-                                         ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessRecipeJS.java:21: error: package dev.latvian.mods.kubejs.util does not exist
-  import dev.latvian.mods.kubejs.util.JsonIO;
-                                     ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessGunSmithTableRecipeSchema.java:4: error: package dev.latvian.mods.kubejs.item does not exist
-  import dev.latvian.mods.kubejs.item.InputItem;
-                                     ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessGunSmithTableRecipeSchema.java:5: error: package dev.latvian.mods.kubejs.recipe does not exist
-  import dev.latvian.mods.kubejs.recipe.RecipeKey;
-                                       ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessGunSmithTableRecipeSchema.java:6: error: package dev.latvian.mods.kubejs.recipe.component does not exist
-  import dev.latvian.mods.kubejs.recipe.component.ItemComponents;
-                                                 ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessGunSmithTableRecipeSchema.java:7: error: package dev.latvian.mods.kubejs.recipe.schema does not exist
-  import dev.latvian.mods.kubejs.recipe.schema.RecipeSchema;
+  required: Predicate<Identifier>
+  found:    no arguments
+  reason: actual and formal argument lists differ in length
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/CommonAssetsManager.java:444: error: cannot find symbol
+        event.sendRecipes(ModRecipe.GUN_SMITH_TABLE_CRAFTING.get());
+                                                            ^
+  symbol:   method get()
+  location: variable GUN_SMITH_TABLE_CRAFTING of type RecipeType<GunSmithTableRecipe>
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/TargetMinecart.java:104: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/init/ModBlocks.java:41: error: cannot find symbol
+    public static final BlockEntityType<AmmoStorageBlockEntity> AMMO_STORAGE_BE = registerBlockEntity("ammo_storage", AmmoStorageBlockEntity.TYPE);
+                                                                                                                                            ^
+  symbol:   variable TYPE
+  location: class AmmoStorageBlockEntity
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/init/ModBlocks.java:47: error: cannot find symbol
+    public static final BlockEntityType<GunPegboardBlockEntity> GUN_PEGBOARD_BE = registerBlockEntity("gun_pegboard", GunPegboardBlockEntity.TYPE);
+                                                                                                                                            ^
+  symbol:   variable TYPE
+  location: class GunPegboardBlockEntity
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/init/ModBlocks.java:58: error: cannot find symbol
+    public static BlockEntityType<GunSmithTableBlockEntity> GUN_SMITH_TABLE_BE = registerBlockEntity("gun_smith_table", GunSmithTableBlockEntity.TYPE);
+                                                                                                                                                ^
+  symbol:   variable TYPE
+  location: class GunSmithTableBlockEntity
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunPegboardBlockEntity.java:25: error: cannot find symbol
+    public GunPegboardBlockEntity(BlockPos pos, BlockState state) { super(com.tacz.guns.init.ModBlocks.GUN_PEGBOARD_BE.get(), pos, state, SLOT_COUNT); }
+                                                                                                                      ^
+  symbol:   method get()
+  location: variable GUN_PEGBOARD_BE of type BlockEntityType<GunPegboardBlockEntity>
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunSmithTableBlockEntity.java:30: error: cannot find symbol
+        super(ModBlocks.GUN_SMITH_TABLE_BE.get(), pos, blockState);
+                                          ^
+  symbol:   method get()
+  location: variable GUN_SMITH_TABLE_BE of type BlockEntityType<GunSmithTableBlockEntity>
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/AttachmentItem.java:78: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/GunSmithTableItem.java:29: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/init/CommonRegistry.java:44: error: incompatible types: Attribute cannot be converted to Holder<Attribute>
+        event.getTypes().forEach(type -> event.add(type, ModAttributes.BULLET_RESISTANCE));
+                                                                      ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/GunSmithTableMenu.java:99: error: cannot find symbol
+        if (TableRecipe.validationError(pojo) != null) {
+                       ^
+  symbol:   method validationError(TableRecipe)
+  location: class TableRecipe
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/GunSmithTableMenu.java:132: error: cannot find symbol
+            recipe.resolveIngredients(serverLevel.registryAccess());
+                  ^
+  symbol:   method resolveIngredients(RegistryAccess)
+  location: variable recipe of type GunSmithTableRecipe
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/event/EntityDamageEvent.java:19: error: incompatible types: Attribute cannot be converted to Holder<Attribute>
+            AttributeInstance resistance = living.getAttribute(ModAttributes.BULLET_RESISTANCE);
+                                                                            ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/PartialNbtIngredient.java:84: error: cannot find symbol
+        return ModRecipe.PARTIAL_NBT_INGREDIENT.get();
+                        ^
+  symbol:   variable PARTIAL_NBT_INGREDIENT
+  location: class ModRecipe
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/network/message/ClientMessageUnloadAttachment.java:27: error: cannot find symbol
+        ByteBufCodecs.fromCodec(AttachmentType.CODEC), message -> message.attachmentType,
                                               ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/GunSmithTableResultComponents.java:5: error: package dev.latvian.mods.kubejs.recipe does not exist
-  import dev.latvian.mods.kubejs.recipe.RecipeJS;
-                                       ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/GunSmithTableResultComponents.java:6: error: package dev.latvian.mods.kubejs.recipe.component does not exist
-  import dev.latvian.mods.kubejs.recipe.component.ComponentRole;
-                                                 ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/GunSmithTableResultComponents.java:7: error: package dev.latvian.mods.kubejs.recipe.component does not exist
-  import dev.latvian.mods.kubejs.recipe.component.RecipeComponent;
-                                                 ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AdjustmentYRotModifier.java:6: error: package dev.kosmx.playerAnim.api.layered.modifier does not exist
-  import dev.kosmx.playerAnim.api.layered.modifier.AdjustmentModifier;
-                                                  ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AdjustmentYRotModifier.java:7: error: package dev.kosmx.playerAnim.core.util does not exist
-  import dev.kosmx.playerAnim.core.util.Vec3f;
-                                       ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AdjustmentYRotModifier.java:16: error: package AdjustmentModifier does not exist
-  public class AdjustmentYRotModifier implements Function<String, Optional<AdjustmentModifier.PartModifier>> {
-                                                                                             ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AdjustmentYRotModifier.java:24: error: package AdjustmentModifier does not exist
-      public Optional<AdjustmentModifier.PartModifier> apply(String partName) {
-                                        ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AnimationManager.java:13: error: package dev.kosmx.playerAnim.api.layered does not exist
-  import dev.kosmx.playerAnim.api.layered.IAnimation;
+  symbol:   variable CODEC
+  location: class AttachmentType
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/network/message/ClientMessageLaserColor.java:28: error: invalid method reference
+...[truncated 1681 lines total]...
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:120: error: cannot find symbol
+          CrawlKey.onCrawlPress(event);
+                  ^
+    symbol:   method onCrawlPress(Key)
+    location: class CrawlKey
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:121: error: cannot find symbol
+          FireSelectKey.onFireSelectKeyPress(event);
+                       ^
+    symbol:   method onFireSelectKeyPress(Key)
+    location: class FireSelectKey
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:122: error: cannot find symbol
+          InspectKey.onInspectPress(event);
+                    ^
+    symbol:   method onInspectPress(Key)
+    location: class InspectKey
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:124: error: cannot find symbol
+          MeleeKey.onMeleeKeyPress(event);
+                  ^
+    symbol:   method onMeleeKeyPress(Key)
+    location: class MeleeKey
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:132: error: cannot find symbol
+          AimKey.onAimPress(event);
+                ^
+    symbol:   method onAimPress(Post)
+    location: class AimKey
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:133: error: cannot find symbol
+          FireSelectKey.onFireSelectMousePress(event);
+                       ^
+    symbol:   method onFireSelectMousePress(Post)
+    location: class FireSelectKey
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:135: error: cannot find symbol
+          MeleeKey.onMeleeMousePress(event);
+                  ^
+    symbol:   method onMeleeMousePress(Post)
+    location: class MeleeKey
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:208: error: cannot find symbol
+          CommonNetworkCacheEvent.onClientPlayerLoggingOut(event);
+                                 ^
+    symbol:   method onClientPlayerLoggingOut(LoggingOut)
+    location: class CommonNetworkCacheEvent
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/CommonNetworkCacheEvent.java:26: error: cannot find symbol
+          ServerMessageSyncGunPackPart.clearPendingSync();
+                                      ^
+    symbol:   method clearPendingSync()
+    location: class ServerMessageSyncGunPackPart
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/FirstPersonRenderGunEvent.java:138: error: cannot find symbol
+          GunItemRendererWrapper.debugCase08ChainP2(poseStack);
+                                ^
+    symbol:   method debugCase08ChainP2(PoseStack)
+    location: class GunItemRendererWrapper
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/FirstPersonRenderGunEvent.java:565: error: cannot find symbol
+          GunItemRendererWrapper.copyHandBaseRotation(baseR);
+                                ^
+    symbol:   method copyHandBaseRotation(Matrix3f)
+    location: class GunItemRendererWrapper
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGunTimeLifecycle.java:59: error: cannot find symbol
+          KeepingItemRenderer.getRenderer().clearKeptItem();
+                                           ^
+    symbol:   method clearKeptItem()
+    location: interface KeepingItemRenderer
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGunTimeLifecycle.java:92: error: cannot find symbol
+          CommonNetworkCacheEvent.clearClientCaches();
+                                 ^
+    symbol:   method clearClientCaches()
+    location: class CommonNetworkCacheEvent
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGunTimeLifecycle.java:93: error: cannot find symbol
+          DelayedTask.clear();
+                     ^
+    symbol:   method clear()
+    location: class DelayedTask
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGunTimeLifecycle.java:94: error: cannot find symbol
+          KeepingItemRenderer.getRenderer().clearKeptItem();
+                                           ^
+    symbol:   method clearKeptItem()
+    location: interface KeepingItemRenderer
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/animation/third/InnerThirdPersonManager.java:23: error: cannot find symbol
+          } else if (PlayerAnimatorCompat.updatePlayerLayers(entityIn)) return;
                                          ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AnimationManager.java:14: error: package dev.kosmx.playerAnim.api.layered does not exist
-  import dev.kosmx.playerAnim.api.layered.KeyframeAnimationPlayer;
-                                         ^
+    symbol:   method updatePlayerLayers(LivingEntity)
+    location: class PlayerAnimatorCompat
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeFinalRingOverlay.java:256: error: cannot find symbol
+                          ScopeBodyRenderTypes.ringFinal(draw.texture()),
+                                              ^
+    symbol:   method ringFinal(Identifier)
+    location: class ScopeBodyRenderTypes
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeFinalRingOverlay.java:265: error: cannot find symbol
+                      if (!ScopeTextSubmitter.submitOrdered(textCollector, draw.pose(), draw.x(), draw.y(),
+                                             ^
+    symbol:   method submitOrdered(OrderedSubmitNodeCollector,PoseStack,float,float,FormattedCharSequence,boolean,int,int)
+    location: class ScopeTextSubmitter
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipResourceProbe.java:105: error: cannot find symbol
+          int mapSize = IrisScopePipelineCompat.pipelineMapSize();
+                                               ^
+    symbol:   method pipelineMapSize()
+    location: class IrisScopePipelineCompat
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipResourceProbe.java:107: error: cannot find symbol
+              Object scope = IrisScopePipelineCompat.scopePipeline();
+                                                    ^
+    symbol:   method scopePipeline()
+    location: class IrisScopePipelineCompat
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipResourceProbe.java:108: error: cannot find symbol
+              Object main = IrisScopePipelineCompat.mainPipeline();
+                                                   ^
+    symbol:   method mainPipeline()
+    location: class IrisScopePipelineCompat
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipRenderer.java:421: error: cannot find symbol
+                      IrisScopePipelineCompat.releaseScopePipelineIfPresent();
+                                             ^
+    symbol:   method releaseScopePipelineIfPresent()
+    location: class IrisScopePipelineCompat
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/init/CommonRegistry.java:44: error: incompatible types: Attribute cannot be converted to Holder<Attribute>
+          event.getTypes().forEach(type -> event.add(type, ModAttributes.BULLET_RESISTANCE));
+                                                                        ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/event/EntityDamageEvent.java:19: error: incompatible types: Attribute cannot be converted to Holder<Attribute>
+              AttributeInstance resistance = living.getAttribute(ModAttributes.BULLET_RESISTANCE);
+                                                                              ^
+  Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/item/gun/AbstractGunItem.java:38: error: cannot find symbol
+  public abstract class AbstractGunItem extends Item implements IGun, IAnimationItem, IItem {
+                                                                                      ^
+    symbol: class IItem
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/TargetMinecart.java:41: error: cannot find symbol
+  public class TargetMinecart extends AbstractMinecart implements ITargetEntity, IMinecart {
+                                                                                 ^
+    symbol: class IMinecart
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/AttachmentItem.java:30: error: cannot find symbol
+  public class AttachmentItem extends Item implements AttachmentItemDataAccessor, IItem {
+                                                                                  ^
+    symbol: class IItem
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/GunSmithTableItem.java:24: error: cannot find symbol
+  public class GunSmithTableItem extends BlockItem implements BlockItemDataAccessor, IItem {
+                                                                                     ^
+    symbol: class IItem
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/AmmoItem.java:34: error: cannot find symbol
+  public class AmmoItem extends Item implements AmmoItemDataAccessor, IItem {
+                                                                      ^
+    symbol: class IItem
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/AmmoBoxItem.java:28: error: cannot find symbol
+  public class AmmoBoxItem extends Item implements AmmoBoxItemDataAccessor, IItem {
+                                                                            ^
+    symbol: class IItem
   100 errors
 
 * Try:
@@ -442,425 +382,485 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compile
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
 Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/CommonAssetsManager.java:192: error: constructor TableRecipeManager in class TableRecipeManager cannot be applied to given types;
+        tableRecipe = registerNetwork(new TableRecipeManager(), register);
+                                      ^
+  required: Predicate<Identifier>
+  found:    no arguments
+  reason: actual and formal argument lists differ in length
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/GunRefitScreen.java:262: error: constructor ClientMessageInstallVirtualAttachment in record ClientMessageInstallVirtualAttachment cannot be applied to given types;
+        ClientPacketDistributor.sendToServer(new ClientMessageInstallVirtualAttachment(slot, gunId, type, id));
+                                             ^
+  required: int,AttachmentType,Identifier
+  found:    int,Identifier,AttachmentType,Identifier
+  reason: actual and formal argument lists differ in length
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:125: error: method onRefitPress in class RefitKey cannot be applied to given types;
+        RefitKey.onRefitPress(event);
+                ^
+  required: no arguments
+  found:    Key
+  reason: actual and formal argument lists differ in length
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/item/gun/AbstractGunItem.java:249: error: no suitable method found for consumeAmmo(IItemHandler,ItemStack,int)
+        return AmmoSourceRegistry.consumeAmmo(itemHandler, gunItem, needAmmoCount);
+                                 ^
+    method AmmoSourceRegistry.consumeAmmo(LivingEntity,ItemStack,int) is not applicable
+      (argument mismatch; IItemHandler cannot be converted to LivingEntity)
+    method AmmoSourceRegistry.consumeAmmo(ResourceHandler<ItemResource>,ItemStack,int) is not applicable
+      (argument mismatch; IItemHandler cannot be converted to ResourceHandler<ItemResource>)
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/GunRefitScreen.java:219: error: no suitable constructor found for InventoryAttachmentSlot(int,int,ItemStack,(b)->reque[...]ck()))
+                this.addRenderableWidget(new InventoryAttachmentSlot(startX, y, entry.stack(), b ->
+                                         ^
+    constructor InventoryAttachmentSlot.InventoryAttachmentSlot(int,int,int,Inventory,OnPress) is not applicable
+      (actual and formal argument lists differ in length)
+    constructor InventoryAttachmentSlot.InventoryAttachmentSlot(int,int,ItemStack,Inventory,OnPress) is not applicable
+      (actual and formal argument lists differ in length)
 Note: Recompile with -Xlint:deprecation for details.
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/manager/AttachmentScriptManager.java:10: error: cannot find symbol
-import org.luaj.vm2.lib.jse.JseStringLib;
-                           ^
-  symbol:   class JseStringLib
-  location: package org.luaj.vm2.lib.jse
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/network/GunPackSyncCodec.java:84: error: cannot find symbol
-    private static void writeString(DataOutputStream out, GunPackSync.BoundedOutputStream bounded, String value, int max) throws IOException {
-                                                                     ^
-  symbol:   class BoundedOutputStream
-  location: class GunPackSync
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/input/GunInputHandler.java:3: error: cannot find symbol
-import cn.sh1rocu.tacz.api.event.InputEvent;
-                                ^
-  symbol:   class InputEvent
-  location: package cn.sh1rocu.tacz.api.event
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessClientEvents.java:19: error: cannot find symbol
-    public static final EventHandler BEFORE_RENDER_HAND = INSTANCE.registerTimelessEvent(
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/network/message/ClientMessageLaserColor.java:28: error: invalid method reference
+        ByteBufCodecs.map(HashMap::new, ByteBufCodecs.idMapper(AttachmentType::fromId, AttachmentType::ordinal), ByteBufCodecs.INT), message -> message.colorMap,
+                                                               ^
+  cannot find symbol
+    symbol:   method fromId()
+    location: class AttachmentType
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/pojo/data/gun/InaccuracyType.java:53: error: cannot find symbol
+        if (!livingEntity.onGround() && com.tacz.guns.config.sync.SyncConfig.USE_HIP_FIRE_INACCURACY_WHILE_AIRBORNE.get()) {
+                                                                            ^
+  symbol:   variable USE_HIP_FIRE_INACCURACY_WHILE_AIRBORNE
+  location: class SyncConfig
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/init/ModBlocks.java:41: error: cannot find symbol
+    public static final BlockEntityType<AmmoStorageBlockEntity> AMMO_STORAGE_BE = registerBlockEntity("ammo_storage", AmmoStorageBlockEntity.TYPE);
+                                                                                                                                            ^
+  symbol:   variable TYPE
+  location: class AmmoStorageBlockEntity
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/init/ModBlocks.java:47: error: cannot find symbol
+    public static final BlockEntityType<GunPegboardBlockEntity> GUN_PEGBOARD_BE = registerBlockEntity("gun_pegboard", GunPegboardBlockEntity.TYPE);
+                                                                                                                                            ^
+  symbol:   variable TYPE
+  location: class GunPegboardBlockEntity
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/init/ModBlocks.java:58: error: cannot find symbol
+    public static BlockEntityType<GunSmithTableBlockEntity> GUN_SMITH_TABLE_BE = registerBlockEntity("gun_smith_table", GunSmithTableBlockEntity.TYPE);
+                                                                                                                                                ^
+  symbol:   variable TYPE
+  location: class GunSmithTableBlockEntity
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/PartialNbtIngredient.java:84: error: cannot find symbol
+        return ModRecipe.PARTIAL_NBT_INGREDIENT.get();
                         ^
-  symbol:   class EventHandler
-  location: class TimelessClientEvents
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessClientEvents.java:25: error: cannot find symbol
-    public static final EventHandler RENDER_ITEM_IN_HAND_BOB_HURT = INSTANCE.registerTimelessEvent(
+  symbol:   variable PARTIAL_NBT_INGREDIENT
+  location: class ModRecipe
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/network/message/ClientMessageUnloadAttachment.java:27: error: cannot find symbol
+        ByteBufCodecs.fromCodec(AttachmentType.CODEC), message -> message.attachmentType,
+                                              ^
+  symbol:   variable CODEC
+  location: class AttachmentType
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/network/message/ServerMessageUpdateEntityData.java:26: error: cannot find symbol
+        DataEntry.STREAM_CODEC.apply(ByteBufCodecs.collection(NonNullList::createWithCapacity)), message -> message.entries,
+                 ^
+  symbol:   variable STREAM_CODEC
+  location: class DataEntry
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/network/message/ServerMessageSyncGunPack.java:22: error: cannot find symbol
+        ByteBufCodecs.map(HashMap::new, ByteBufCodecs.fromCodec(DataType.CODEC),
+                                                                        ^
+  symbol:   variable CODEC
+  location: class DataType
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/network/message/ClientMessageRefitGun.java:29: error: cannot find symbol
+        ByteBufCodecs.fromCodec(AttachmentType.CODEC), message -> message.attachmentType,
+                                              ^
+  symbol:   variable CODEC
+  location: class AttachmentType
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/network/NetworkHandler.java:50: error: cannot find symbol
+        registrar.optional().playToServer(ClientMessageInstallVirtualAttachment.TYPE, ClientMessageInstallVirtualAttachment.STREAM_CODEC, ClientMessageInstallVirtualAttachment::handle);
+                                                                                                                           ^
+  symbol:   variable STREAM_CODEC
+  location: class ClientMessageInstallVirtualAttachment
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/network/NetworkHandler.java:67: error: cannot find symbol
+        registrar.optional().playToServer(ClientMessageSelectRefitOption.TYPE, ClientMessageSelectRefitOption.STREAM_CODEC, ClientMessageSelectRefitOption::handle);
+                                                                                                             ^
+  symbol:   variable STREAM_CODEC
+  location: class ClientMessageSelectRefitOption
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/network/message/ClientMessageSelectRefitOption.java:39: error: ServerMessageRefreshRefitScreen() has private access in ServerMessageRefreshRefitScreen
+        NetworkHandler.sendToClientPlayer(new ServerMessageRefreshRefitScreen(), player);
+                                          ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/network/message/ClientMessageInstallVirtualAttachment.java:51: error: ServerMessageRefreshRefitScreen() has private access in ServerMessageRefreshRefitScreen
+        NetworkHandler.sendToClientPlayer(new ServerMessageRefreshRefitScreen(), player);
+                                          ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/ClientIndexManager.java:78: error: CACHED_PARAMETERS has private access in CreativeModeTabs
+        CreativeModeTabs.CACHED_PARAMETERS = null;
                         ^
-  symbol:   class EventHandler
-  location: class TimelessClientEvents
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessClientEvents.java:32: error: cannot find symbol
-    public static final EventHandler RENDER_ITEM_IN_HAND_BOB_VIEW = INSTANCE.registerTimelessEvent(
-                        ^
-  symbol:   class EventHandler
-  location: class TimelessClientEvents
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessClientEvents.java:39: error: cannot find symbol
-    public static final EventHandler RENDER_LEVEL_BOB_HURT = INSTANCE.registerTimelessEvent(
-                        ^
-  symbol:   class EventHandler
-  location: class TimelessClientEvents
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessClientEvents.java:46: error: cannot find symbol
-    public static final EventHandler RENDER_LEVEL_BOB_VIEW = INSTANCE.registerTimelessEvent(
-                        ^
-  symbol:   class EventHandler
-  location: class TimelessClientEvents
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessClientEvents.java:53: error: cannot find symbol
-    public static final EventHandler SWAP_ITEM_WITH_OFF_HAND = INSTANCE.registerTimelessEvent(
-                        ^
-  symbol:   class EventHandler
-  location: class TimelessClientEvents
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessClientEvents.java:75: error: cannot find symbol
-    public ScriptTypePredicate getScriptType() {
-           ^
-  symbol:   class ScriptTypePredicate
-  location: class TimelessClientEvents
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessKubeJSEventRegister.java:19: error: cannot find symbol
-    ScriptTypePredicate getScriptType();
-    ^
-  symbol:   class ScriptTypePredicate
-  location: interface TimelessKubeJSEventRegister
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/GunKubeJSEvents.java:27: error: cannot find symbol
-    public static abstract class GunEventJS<E extends BaseEvent> extends EventJS implements TimelessForgeEventWrappers.ForgeEventWrapper<E> {
-                                                                         ^
-  symbol:   class EventJS
-  location: class GunKubeJSEvents
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessKubeJSEventRegister.java:21: error: cannot find symbol
-    default <E extends BaseEvent> EventHandler registerTimelessEvent(
-                                  ^
-  symbol:   class EventHandler
-  location: interface TimelessKubeJSEventRegister
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessKubeJSEventRegister.java:30: error: cannot find symbol
-    default <E extends BaseEvent> EventHandler registerTimelessEvent(
-                                  ^
-  symbol:   class EventHandler
-  location: interface TimelessKubeJSEventRegister
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessKubeJSEventRegister.java:45: error: cannot find symbol
-    default <E extends BaseEvent> EventHandler registerTimelessCommonEvent(
-                                  ^
-  symbol:   class EventHandler
-  location: interface TimelessKubeJSEventRegister
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessKubeJSEventRegister.java:54: error: cannot find symbol
-    default <E extends BaseEvent> EventHandler registerTimelessCommonEvent(
-                                  ^
-  symbol:   class EventHandler
-  location: interface TimelessKubeJSEventRegister
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessKubeJSEventRegister.java:74: error: cannot find symbol
-    default <E extends BaseEvent> EventHandler registerEventJS(String id, Class<? extends GunKubeJSEvents.GunEventJS<E>> eventJSClass, boolean hasResult) {
-                                  ^
-  symbol:   class EventHandler
-  location: interface TimelessKubeJSEventRegister
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/GunKubeJSEvents.java:54: error: cannot find symbol
-        public ScriptTypeHolder getTypeHolder() {
-               ^
-  symbol:   class ScriptTypeHolder
-  location: class GunEventJS<E>
-  where E is a type-variable:
-    E extends BaseEvent declared in class GunEventJS
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/GunKubeJSEvents.java:59: error: cannot find symbol
-        public Object cancel() throws EventExit {
-                                      ^
-  symbol:   class EventExit
-  location: class GunEventJS<E>
-  where E is a type-variable:
-    E extends BaseEvent declared in class GunEventJS
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/GunKubeJSEvents.java:25: error: cannot find symbol
-    public static final EventGroup GROUP = EventGroup.of("TimelessGunEvents");
-                        ^
-  symbol:   class EventGroup
-  location: class GunKubeJSEvents
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessCommonEvents.java:15: error: cannot find symbol
-    public static final EventHandler ENTITY_HURT_BY_GUN_PRE = INSTANCE.registerTimelessCommonEvent(
-                        ^
-  symbol:   class EventHandler
-  location: class TimelessCommonEvents
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessCommonEvents.java:22: error: cannot find symbol
-    public static final EventHandler ENTITY_HURT_BY_GUN_POST = INSTANCE.registerTimelessCommonEvent(
-                        ^
-  symbol:   class EventHandler
-  location: class TimelessCommonEvents
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessCommonEvents.java:28: error: cannot find symbol
-    public static final EventHandler ENTITY_KILL_BY_GUN = INSTANCE.registerTimelessCommonEvent(
-                        ^
-  symbol:   class EventHandler
-  location: class TimelessCommonEvents
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessCommonEvents.java:34: error: cannot find symbol
-    public static final EventHandler GUN_DRAW = INSTANCE.registerTimelessCommonEvent(
-                        ^
-  symbol:   class EventHandler
-  location: class TimelessCommonEvents
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessCommonEvents.java:40: error: cannot find symbol
-    public static final EventHandler GUN_FINISH_RELOAD = INSTANCE.registerTimelessCommonEvent(
-                        ^
-  symbol:   class EventHandler
-  location: class TimelessCommonEvents
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessCommonEvents.java:47: error: cannot find symbol
-    public static final EventHandler GUN_FIRE = INSTANCE.registerTimelessCommonEvent(
-                        ^
-  symbol:   class EventHandler
-  location: class TimelessCommonEvents
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessCommonEvents.java:54: error: cannot find symbol
-    public static final EventHandler GUN_FIRE_SELECT = INSTANCE.registerTimelessCommonEvent(
-                        ^
-  symbol:   class EventHandler
-  location: class TimelessCommonEvents
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessCommonEvents.java:61: error: cannot find symbol
-    public static final EventHandler GUN_MELEE = INSTANCE.registerTimelessCommonEvent(
-                        ^
-  symbol:   class EventHandler
-  location: class TimelessCommonEvents
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessCommonEvents.java:68: error: cannot find symbol
-    public static final EventHandler GUN_RELOAD = INSTANCE.registerTimelessCommonEvent(
-                        ^
-  symbol:   class EventHandler
-  location: class TimelessCommonEvents
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessCommonEvents.java:75: error: cannot find symbol
-    public static final EventHandler GUN_SHOOT = INSTANCE.registerTimelessCommonEvent(
-                        ^
-  symbol:   class EventHandler
-  location: class TimelessCommonEvents
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessCommonEvents.java:97: error: cannot find symbol
-    public ScriptTypePredicate getScriptType() {
-           ^
-  symbol:   class ScriptTypePredicate
-  location: class TimelessCommonEvents
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/GunKubeJSEvents.java:93: error: cannot find symbol
-        public ScriptTypeHolder getTypeHolder() {
-               ^
-  symbol:   class ScriptTypeHolder
-  location: class EntityHurtByGunPreEventJS
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/GunKubeJSEvents.java:110: error: cannot find symbol
-        public ScriptTypeHolder getTypeHolder() {
-               ^
-  symbol:   class ScriptTypeHolder
-  location: class EntityHurtByGunPostEventJS
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/GunKubeJSEvents.java:127: error: cannot find symbol
-        public ScriptTypeHolder getTypeHolder() {
-               ^
-  symbol:   class ScriptTypeHolder
-  location: class EntityKillByGunEventJS
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/GunKubeJSEvents.java:145: error: cannot find symbol
-        public ScriptTypeHolder getTypeHolder() {
-               ^
-  symbol:   class ScriptTypeHolder
-  location: class GunDrawEventJS
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/GunKubeJSEvents.java:162: error: cannot find symbol
-        public ScriptTypeHolder getTypeHolder() {
-               ^
-  symbol:   class ScriptTypeHolder
-  location: class GunFinishReloadEventJS
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/GunKubeJSEvents.java:180: error: cannot find symbol
-        public ScriptTypeHolder getTypeHolder() {
-               ^
-  symbol:   class ScriptTypeHolder
-  location: class GunFireEventJS
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/GunKubeJSEvents.java:198: error: cannot find symbol
-        public ScriptTypeHolder getTypeHolder() {
-               ^
-  symbol:   class ScriptTypeHolder
-  location: class GunFireSelectEventJS
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/GunKubeJSEvents.java:216: error: cannot find symbol
-        public ScriptTypeHolder getTypeHolder() {
-               ^
-  symbol:   class ScriptTypeHolder
-  location: class GunMeleeEventJS
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/GunKubeJSEvents.java:234: error: cannot find symbol
-        public ScriptTypeHolder getTypeHolder() {
-               ^
-  symbol:   class ScriptTypeHolder
-  location: class GunReloadEventJS
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/GunKubeJSEvents.java:252: error: cannot find symbol
-        public ScriptTypeHolder getTypeHolder() {
-               ^
-  symbol:   class ScriptTypeHolder
-  location: class GunShootEventJS
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessServerEvents.java:17: error: cannot find symbol
-    public static final EventHandler ATTACHMENT_PROPERTY = INSTANCE.registerTimelessEvent(
-                        ^
-  symbol:   class EventHandler
-  location: class TimelessServerEvents
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessServerEvents.java:23: error: cannot find symbol
-    public static final EventHandler AMMO_HIT_BLOCK = INSTANCE.registerTimelessEvent(
-                        ^
-  symbol:   class EventHandler
-  location: class TimelessServerEvents
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessServerEvents.java:45: error: cannot find symbol
-    public ScriptTypePredicate getScriptType() {
-           ^
-  symbol:   class ScriptTypePredicate
-  location: class TimelessServerEvents
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessRecipeJS.java:59: error: cannot find symbol
-    public InputItem readInputItem(Object from) {
-           ^
-  symbol:   class InputItem
-  location: class TimelessRecipeJS
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessRecipeJS.java:76: error: cannot find symbol
-    public JsonElement writeInputItem(InputItem value) {
-                                      ^
-  symbol:   class InputItem
-  location: class TimelessRecipeJS
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessRecipeJS.java:89: error: cannot find symbol
-    public OutputItem readOutputItem(Object from) {
-           ^
-  symbol:   class OutputItem
-  location: class TimelessRecipeJS
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessRecipeJS.java:137: error: cannot find symbol
-    public JsonElement writeOutputItem(OutputItem value) {
-                                       ^
-  symbol:   class OutputItem
-  location: class TimelessRecipeJS
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessGunSmithTableRecipeSchema.java:10: error: cannot find symbol
-    RecipeKey<GunSmithTableResultInfo> RESULT = GunSmithTableResultComponents.RESULT_INFO.key("result");
-    ^
-  symbol:   class RecipeKey
-  location: interface TimelessGunSmithTableRecipeSchema
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessGunSmithTableRecipeSchema.java:11: error: cannot find symbol
-    RecipeKey<InputItem[]> MATERIALS = ItemComponents.INPUT_ARRAY.key("materials");
-    ^
-  symbol:   class RecipeKey
-  location: interface TimelessGunSmithTableRecipeSchema
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessGunSmithTableRecipeSchema.java:11: error: cannot find symbol
-    RecipeKey<InputItem[]> MATERIALS = ItemComponents.INPUT_ARRAY.key("materials");
-              ^
-  symbol:   class InputItem
-  location: interface TimelessGunSmithTableRecipeSchema
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessGunSmithTableRecipeSchema.java:13: error: cannot find symbol
-    RecipeSchema SCHEMA = new RecipeSchema(TimelessRecipeJS.class, TimelessRecipeJS::new, RESULT, MATERIALS);
-    ^
-  symbol:   class RecipeSchema
-  location: interface TimelessGunSmithTableRecipeSchema
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/GunSmithTableResultComponents.java:10: error: cannot find symbol
-    public static final RecipeComponent<GunSmithTableResultInfo> RESULT_INFO = new RecipeComponent<>() {
-                        ^
-  symbol:   class RecipeComponent
-  location: class GunSmithTableResultComponents
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AdjustmentYRotModifier.java:64: error: cannot find symbol
-    public static AdjustmentModifier getModifier(Player player) {
-                  ^
-  symbol:   class AdjustmentModifier
-  location: class AdjustmentYRotModifier
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/ViewTuningScreen.java:78: error: <T>addRenderableWidget(T) has protected access in Screen
+                self.addRenderableWidget(button);
+                    ^
+  where T is a type-variable:
+    T extends GuiEventListener,Renderable,NarratableEntry declared in method <T>addRenderableWidget(T)
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ModContainerScreen.java:11: error: <M,U>register(MenuType<? extends M>,ScreenConstructor<M,U>) has private access in MenuScreens
+        MenuScreens.register(AmmoStorageMenu.TYPE, AmmoStorageScreen::new);
+                   ^
+  where M,U are type-variables:
+    M extends AbstractContainerMenu declared in method <M,U>register(MenuType<? extends M>,ScreenConstructor<M,U>)
+    U extends Screen,MenuAccess<M> declared in method <M,U>register(MenuType<? extends M>,ScreenConstructor<M,U>)
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ModContainerScreen.java:12: error: <M,U>register(MenuType<? extends M>,ScreenConstructor<M,U>) has private access in MenuScreens
+        MenuScreens.register(GunSmithTableMenu.TYPE, GunSmithTableScreen::new);
+                   ^
+  where M,U are type-variables:
+    M extends AbstractContainerMenu declared in method <M,U>register(MenuType<? extends M>,ScreenConstructor<M,U>)
+    U extends Screen,MenuAccess<M> declared in method <M,U>register(MenuType<? extends M>,ScreenConstructor<M,U>)
 Note: Recompile with -Xlint:unchecked for details.
 Note: Some input files use or override a deprecated API.
-Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/compat/RecipeViewerReloadBridge.java:21: error: cannot find symbol
-@Environment(EnvType.CLIENT)
- ^
-  symbol: class Environment
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessRecipeJS.java:31: error: cannot find symbol
-public class TimelessRecipeJS extends RecipeJS {
-                                      ^
-  symbol: class RecipeJS
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/item/gun/AbstractGunItem.java:373: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/item/gun/AbstractGunItem.java:378: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/manager/CommonDataManager.java:63: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/manager/RecipeFilterManager.java:104: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/manager/AttachmentsTagManager.java:111: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/TargetMinecart.java:104: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/AttachmentItem.java:78: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/GunSmithTableItem.java:29: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/AmmoItem.java:137: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/AmmoBoxItem.java:231: error: method does not override or implement a method from a supertype
+    @Override
+    ^
 Note: Some input files use unchecked or unsafe operations.
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/core/PolyMesh.java:152: error: package net.minecraftforge.common.ForgeConfigSpec does not exist
-    private static boolean readToggle(net.minecraftforge.common.ForgeConfigSpec.BooleanValue value, boolean fallback) {
-                                                                               ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/network/message/AnimationParticleMessages.java:8: error: package net.fabricmc.fabric.api.networking.v1 does not exist
-import net.fabricmc.fabric.api.networking.v1.*;
-                                         ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/util/GunSmithTableResultInfo.java:6: error: package dev.latvian.mods.kubejs.item does not exist
-import dev.latvian.mods.kubejs.item.ItemStackJS;
-                                   ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/util/GunSmithTableResultInfo.java:7: error: package dev.latvian.mods.kubejs.item does not exist
-import dev.latvian.mods.kubejs.item.OutputItem;
-                                   ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/util/GunSmithTableResultInfo.java:8: error: package dev.latvian.mods.kubejs.registry does not exist
-import dev.latvian.mods.kubejs.registry.RegistryInfo;
-                                       ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/util/GunSmithTableResultInfo.java:9: error: package dev.latvian.mods.kubejs.util does not exist
-import dev.latvian.mods.kubejs.util.JsonIO;
-                                   ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/util/GunSmithTableResultInfo.java:10: error: package dev.latvian.mods.kubejs.util does not exist
-import dev.latvian.mods.kubejs.util.UtilsJS;
-                                   ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessClientEvents.java:8: error: package dev.latvian.mods.kubejs.event does not exist
-import dev.latvian.mods.kubejs.event.EventHandler;
-                                    ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessClientEvents.java:9: error: package dev.latvian.mods.kubejs.script does not exist
-import dev.latvian.mods.kubejs.script.ScriptType;
-                                     ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessClientEvents.java:10: error: package dev.latvian.mods.kubejs.script does not exist
-import dev.latvian.mods.kubejs.script.ScriptTypePredicate;
-                                     ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessKubeJSEventRegister.java:4: error: package dev.latvian.mods.kubejs.event does not exist
-import dev.latvian.mods.kubejs.event.EventHandler;
-                                    ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessKubeJSEventRegister.java:5: error: package dev.latvian.mods.kubejs.event does not exist
-import dev.latvian.mods.kubejs.event.Extra;
-                                    ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessKubeJSEventRegister.java:6: error: package dev.latvian.mods.kubejs.script does not exist
-import dev.latvian.mods.kubejs.script.ScriptTypeHolder;
-                                     ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessKubeJSEventRegister.java:7: error: package dev.latvian.mods.kubejs.script does not exist
-import dev.latvian.mods.kubejs.script.ScriptTypePredicate;
-                                     ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/GunKubeJSEvents.java:12: error: package dev.latvian.mods.kubejs.event does not exist
-import dev.latvian.mods.kubejs.event.EventExit;
-                                    ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/GunKubeJSEvents.java:13: error: package dev.latvian.mods.kubejs.event does not exist
-import dev.latvian.mods.kubejs.event.EventGroup;
-                                    ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/GunKubeJSEvents.java:14: error: package dev.latvian.mods.kubejs.event does not exist
-import dev.latvian.mods.kubejs.event.EventJS;
-                                    ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/GunKubeJSEvents.java:15: error: package dev.latvian.mods.kubejs.script does not exist
-import dev.latvian.mods.kubejs.script.ScriptType;
-                                     ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/GunKubeJSEvents.java:16: error: package dev.latvian.mods.kubejs.script does not exist
-import dev.latvian.mods.kubejs.script.ScriptTypeHolder;
-                                     ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/GunKubeJSEvents.java:17: error: package dev.latvian.mods.rhino.util does not exist
-import dev.latvian.mods.rhino.util.HideFromJS;
-                                  ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessCommonEvents.java:5: error: package dev.latvian.mods.kubejs.event does not exist
-import dev.latvian.mods.kubejs.event.EventHandler;
-                                    ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessCommonEvents.java:6: error: package dev.latvian.mods.kubejs.script does not exist
-import dev.latvian.mods.kubejs.script.ScriptTypePredicate;
-                                     ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessServerEvents.java:6: error: package dev.latvian.mods.kubejs.event does not exist
-import dev.latvian.mods.kubejs.event.EventHandler;
-                                    ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessServerEvents.java:7: error: package dev.latvian.mods.kubejs.script does not exist
-import dev.latvian.mods.kubejs.script.ScriptType;
-                                     ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/events/TimelessServerEvents.java:8: error: package dev.latvian.mods.kubejs.script does not exist
-import dev.latvian.mods.kubejs.script.ScriptTypePredicate;
-                                     ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessRecipeJS.java:16: error: package dev.latvian.mods.kubejs.item does not exist
-import dev.latvian.mods.kubejs.item.InputItem;
-                                   ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessRecipeJS.java:17: error: package dev.latvian.mods.kubejs.item does not exist
-import dev.latvian.mods.kubejs.item.OutputItem;
-                                   ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessRecipeJS.java:18: error: package dev.latvian.mods.kubejs.recipe does not exist
-import dev.latvian.mods.kubejs.recipe.RecipeExceptionJS;
-                                     ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessRecipeJS.java:19: error: package dev.latvian.mods.kubejs.recipe does not exist
-import dev.latvian.mods.kubejs.recipe.RecipeJS;
-                                     ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessRecipeJS.java:20: error: package dev.latvian.mods.kubejs.registry does not exist
-import dev.latvian.mods.kubejs.registry.RegistryInfo;
-                                       ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessRecipeJS.java:21: error: package dev.latvian.mods.kubejs.util does not exist
-import dev.latvian.mods.kubejs.util.JsonIO;
-                                   ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessGunSmithTableRecipeSchema.java:4: error: package dev.latvian.mods.kubejs.item does not exist
-import dev.latvian.mods.kubejs.item.InputItem;
-                                   ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessGunSmithTableRecipeSchema.java:5: error: package dev.latvian.mods.kubejs.recipe does not exist
-import dev.latvian.mods.kubejs.recipe.RecipeKey;
-                                     ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessGunSmithTableRecipeSchema.java:6: error: package dev.latvian.mods.kubejs.recipe.component does not exist
-import dev.latvian.mods.kubejs.recipe.component.ItemComponents;
-                                               ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/TimelessGunSmithTableRecipeSchema.java:7: error: package dev.latvian.mods.kubejs.recipe.schema does not exist
-import dev.latvian.mods.kubejs.recipe.schema.RecipeSchema;
-                                            ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/GunSmithTableResultComponents.java:5: error: package dev.latvian.mods.kubejs.recipe does not exist
-import dev.latvian.mods.kubejs.recipe.RecipeJS;
-                                     ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/GunSmithTableResultComponents.java:6: error: package dev.latvian.mods.kubejs.recipe.component does not exist
-import dev.latvian.mods.kubejs.recipe.component.ComponentRole;
-                                               ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/kubejs/recipe/GunSmithTableResultComponents.java:7: error: package dev.latvian.mods.kubejs.recipe.component does not exist
-import dev.latvian.mods.kubejs.recipe.component.RecipeComponent;
-                                               ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AdjustmentYRotModifier.java:6: error: package dev.kosmx.playerAnim.api.layered.modifier does not exist
-import dev.kosmx.playerAnim.api.layered.modifier.AdjustmentModifier;
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/BedrockAnimatedModel.java:94: error: cannot find symbol
+                && !com.tacz.guns.client.renderer.item.GunItemRendererWrapper.recoilDebugExpectedCleanOwner()) {
+                                                                             ^
+  symbol:   method recoilDebugExpectedCleanOwner()
+  location: class GunItemRendererWrapper
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/renderer/JumpSwayUtil.java:68: error: cannot find symbol
+        JUMPING_DYNAMICS.reset(0);
+                        ^
+  symbol:   method reset(int)
+  location: variable JUMPING_DYNAMICS of type SecondOrderDynamics
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/BedrockAttachmentModel.java:152: error: cannot find symbol
+        if (!ClientConfig.isLoaded() || !RenderConfig.ENABLE_OCULAR_INFLATE.get()) return 0;
+                         ^
+  symbol:   method isLoaded()
+  location: class ClientConfig
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/AmmoStorageBlockEntity.java:41: error: cannot find symbol
+        super(com.tacz.guns.init.ModBlocks.AMMO_STORAGE_BE.get(), pos, state);
+                                                          ^
+  symbol:   method get()
+  location: variable AMMO_STORAGE_BE of type BlockEntityType<AmmoStorageBlockEntity>
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/GunAmmoUnloadHelper.java:55: error: cannot find symbol
+                IItemHandler inventory = shooter.tacz$getItemHandler(null).orElse(null);
                                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AdjustmentYRotModifier.java:7: error: package dev.kosmx.playerAnim.core.util does not exist
-import dev.kosmx.playerAnim.core.util.Vec3f;
-                                     ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AdjustmentYRotModifier.java:16: error: package AdjustmentModifier does not exist
-public class AdjustmentYRotModifier implements Function<String, Optional<AdjustmentModifier.PartModifier>> {
-                                                                                           ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AdjustmentYRotModifier.java:24: error: package AdjustmentModifier does not exist
-    public Optional<AdjustmentModifier.PartModifier> apply(String partName) {
-                                      ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AnimationManager.java:13: error: package dev.kosmx.playerAnim.api.layered does not exist
-import dev.kosmx.playerAnim.api.layered.IAnimation;
+  symbol:   method tacz$getItemHandler(<null>)
+  location: variable shooter of type LivingEntity
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/CommonAssetsManager.java:444: error: cannot find symbol
+        event.sendRecipes(ModRecipe.GUN_SMITH_TABLE_CRAFTING.get());
+                                                            ^
+  symbol:   method get()
+  location: variable GUN_SMITH_TABLE_CRAFTING of type RecipeType<GunSmithTableRecipe>
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunPegboardBlockEntity.java:25: error: cannot find symbol
+    public GunPegboardBlockEntity(BlockPos pos, BlockState state) { super(com.tacz.guns.init.ModBlocks.GUN_PEGBOARD_BE.get(), pos, state, SLOT_COUNT); }
+                                                                                                                      ^
+  symbol:   method get()
+  location: variable GUN_PEGBOARD_BE of type BlockEntityType<GunPegboardBlockEntity>
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunSmithTableBlockEntity.java:30: error: cannot find symbol
+        super(ModBlocks.GUN_SMITH_TABLE_BE.get(), pos, blockState);
+                                          ^
+  symbol:   method get()
+  location: variable GUN_SMITH_TABLE_BE of type BlockEntityType<GunSmithTableBlockEntity>
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/GunSmithTableMenu.java:99: error: cannot find symbol
+        if (TableRecipe.validationError(pojo) != null) {
+                       ^
+  symbol:   method validationError(TableRecipe)
+  location: class TableRecipe
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/GunSmithTableMenu.java:132: error: cannot find symbol
+            recipe.resolveIngredients(serverLevel.registryAccess());
+                  ^
+  symbol:   method resolveIngredients(RegistryAccess)
+  location: variable recipe of type GunSmithTableRecipe
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/network/message/ClientMessageSyncBaseTimestamp.java:35: error: cannot find symbol
+            dataHolder.rebaseTimestamp(timestamp);
+                      ^
+  symbol:   method rebaseTimestamp(long)
+  location: variable dataHolder of type ShooterDataHolder
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/network/NetworkHandler.java:93: error: cannot find symbol
+        com.tacz.guns.network.message.AnimationParticleMessages.register(registrar);
+                                                               ^
+  symbol:   method register(PayloadRegistrar)
+  location: class AnimationParticleMessages
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/GunRefitScreen.java:145: error: cannot find symbol
+                    if (tooltipWidget instanceof InventoryAttachmentSlot slot && slot.isVirtual()) {
+                                                                                     ^
+  symbol:   method isVirtual()
+  location: variable slot of type InventoryAttachmentSlot
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/GunSmithTableScreen.java:143: error: cannot find symbol
+            if (TableRecipe.validationError(pojo) != null) {
+                           ^
+  symbol:   method validationError(TableRecipe)
+  location: class TableRecipe
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/GunSmithTableScreen.java:157: error: cannot find symbol
+                recipe.resolveIngredients(Minecraft.getInstance().level.registryAccess());
+                      ^
+  symbol:   method resolveIngredients(RegistryAccess)
+  location: variable recipe of type GunSmithTableRecipe
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/GunSmithTableScreen.java:280: error: cannot find symbol
+            if (TableRecipe.validationError(pojo) == null) {
+                           ^
+  symbol:   method validationError(TableRecipe)
+  location: class TableRecipe
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/GunSmithTableScreen.java:284: error: cannot find symbol
+                    recipe.resolveIngredients(Minecraft.getInstance().level.registryAccess());
+                          ^
+  symbol:   method resolveIngredients(RegistryAccess)
+  location: variable recipe of type GunSmithTableRecipe
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ClientSetupEvent.java:134: error: cannot find symbol
+        ScopeMaskRenderer.registerPipeline(event);
+                         ^
+  symbol:   method registerPipeline(RegisterRenderPipelinesEvent)
+  location: class ScopeMaskRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ClientSetupEvent.java:135: error: cannot find symbol
+        ScopeBodyRenderTypes.registerPipelines(event);
+                            ^
+  symbol:   method registerPipelines(RegisterRenderPipelinesEvent)
+  location: class ScopeBodyRenderTypes
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ClientSetupEvent.java:137: error: cannot find symbol
+        ScopeTextRenderTypes.registerPipeline(event);
+                            ^
+  symbol:   method registerPipeline(RegisterRenderPipelinesEvent)
+  location: class ScopeTextRenderTypes
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ClientSetupEvent.java:139: error: cannot find symbol
+        ScopePipRenderer.registerPipeline(event);
+                        ^
+  symbol:   method registerPipeline(RegisterRenderPipelinesEvent)
+  location: class ScopePipRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ClientSetupEvent.java:169: error: cannot find symbol
+        BuiltinItemRendererRegistry.INSTANCE.register(ModItems.MODERN_KINETIC_GUN.get(), GunItemRendererWrapper.INSTANCE.get());
+                                                                                 ^
+  symbol:   method get()
+  location: variable MODERN_KINETIC_GUN of type ModernKineticGunItem
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ClientSetupEvent.java:170: error: cannot find symbol
+        BuiltinItemRendererRegistry.INSTANCE.register(ModItems.AMMO.get(), AmmoItemRenderer.INSTANCE.get());
+                                                                   ^
+  symbol:   method get()
+  location: variable AMMO of type Item
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ClientSetupEvent.java:171: error: cannot find symbol
+        BuiltinItemRendererRegistry.INSTANCE.register(ModItems.ATTACHMENT.get(), AttachmentItemRenderer.INSTANCE.get());
+                                                                         ^
+  symbol:   method get()
+  location: variable ATTACHMENT of type AttachmentItem
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ClientSetupEvent.java:172: error: cannot find symbol
+        BuiltinItemRendererRegistry.INSTANCE.register(ModItems.GUN_SMITH_TABLE.get(), GunSmithTableItemRenderer.INSTANCE.get());
+                                                                              ^
+  symbol:   method get()
+  location: variable GUN_SMITH_TABLE of type GunSmithTableItem
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ClientSetupEvent.java:173: error: cannot find symbol
+        BuiltinItemRendererRegistry.INSTANCE.register(ModItems.WORKBENCH_111.get(), GunSmithTableItemRenderer.INSTANCE.get());
+                                                                            ^
+  symbol:   method get()
+  location: variable WORKBENCH_111 of type GunSmithTableItem
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ClientSetupEvent.java:174: error: cannot find symbol
+        BuiltinItemRendererRegistry.INSTANCE.register(ModItems.WORKBENCH_211.get(), GunSmithTableItemRenderer.INSTANCE.get());
+                                                                            ^
+  symbol:   method get()
+  location: variable WORKBENCH_211 of type GunSmithTableItem
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ClientSetupEvent.java:175: error: cannot find symbol
+        BuiltinItemRendererRegistry.INSTANCE.register(ModItems.WORKBENCH_121.get(), GunSmithTableItemRenderer.INSTANCE.get());
+                                                                            ^
+  symbol:   method get()
+  location: variable WORKBENCH_121 of type GunSmithTableItem
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ParticleFactories.java:15: error: cannot find symbol
+        event.registerSpecial(ModParticles.BULLET_HOLE.get(), new BulletHoleParticle.Provider());
+                                                      ^
+  symbol:   method get()
+  location: variable BULLET_HOLE of type ParticleType<BulletHoleOption>
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ModEntitiesRender.java:23: error: cannot find symbol
+        event.registerBlockEntityRenderer(ModBlocks.GUN_SMITH_TABLE_BE.get(), GunSmithTableRenderer::new);
+                                                                      ^
+  symbol:   method get()
+  location: variable GUN_SMITH_TABLE_BE of type BlockEntityType<GunSmithTableBlockEntity>
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ModEntitiesRender.java:24: error: cannot find symbol
+        event.registerBlockEntityRenderer(ModBlocks.TARGET_BE.get(), TargetRenderer::new);
+                                                             ^
+  symbol:   method get()
+  location: variable TARGET_BE of type BlockEntityType<TargetBlockEntity>
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ModEntitiesRender.java:25: error: cannot find symbol
+        event.registerBlockEntityRenderer(ModBlocks.STATUE_BE.get(), StatueRenderer::new);
+                                                             ^
+  symbol:   method get()
+  location: variable STATUE_BE of type BlockEntityType<StatueBlockEntity>
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/GunPegboardColors.java:30: error: cannot find symbol
+                Object data = view.getBlockEntityRenderData(pos);
+                                  ^
+  symbol:   method getBlockEntityRenderData(BlockPos)
+  location: variable view of type BlockAndTintGetter
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/GunPegboardColors.java:33: error: cannot find symbol
+        }), ModBlocks.GUN_PEGBOARD.get(), ModBlocks.GLOW_GUN_PEGBOARD.get());
+                                  ^
+  symbol:   method get()
+  location: variable GUN_PEGBOARD of type Block
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/GunPegboardColors.java:33: error: cannot find symbol
+        }), ModBlocks.GUN_PEGBOARD.get(), ModBlocks.GLOW_GUN_PEGBOARD.get());
+                                                                     ^
+  symbol:   method get()
+  location: variable GLOW_GUN_PEGBOARD of type Block
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/GunModClient.java:22: error: cannot find symbol
+            com.tacz.guns.compat.cloth.MenuIntegration.registerModsPage(container);
+                                                      ^
+  symbol:   method registerModsPage(ModContainer)
+  location: class MenuIntegration
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/GunModClient.java:24: error: cannot find symbol
+            com.tacz.guns.client.gui.compat.ClothConfigScreen.registerNoClothConfigPage(container);
+                                                             ^
+  symbol:   method registerNoClothConfigPage(ModContainer)
+  location: class ClothConfigScreen
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:120: error: cannot find symbol
+        CrawlKey.onCrawlPress(event);
+                ^
+  symbol:   method onCrawlPress(Key)
+  location: class CrawlKey
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:121: error: cannot find symbol
+        FireSelectKey.onFireSelectKeyPress(event);
+                     ^
+  symbol:   method onFireSelectKeyPress(Key)
+  location: class FireSelectKey
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:122: error: cannot find symbol
+        InspectKey.onInspectPress(event);
+                  ^
+  symbol:   method onInspectPress(Key)
+  location: class InspectKey
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:124: error: cannot find symbol
+        MeleeKey.onMeleeKeyPress(event);
+                ^
+  symbol:   method onMeleeKeyPress(Key)
+  location: class MeleeKey
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:132: error: cannot find symbol
+        AimKey.onAimPress(event);
+              ^
+  symbol:   method onAimPress(Post)
+  location: class AimKey
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:133: error: cannot find symbol
+        FireSelectKey.onFireSelectMousePress(event);
+                     ^
+  symbol:   method onFireSelectMousePress(Post)
+  location: class FireSelectKey
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:135: error: cannot find symbol
+        MeleeKey.onMeleeMousePress(event);
+                ^
+  symbol:   method onMeleeMousePress(Post)
+  location: class MeleeKey
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:208: error: cannot find symbol
+        CommonNetworkCacheEvent.onClientPlayerLoggingOut(event);
+                               ^
+  symbol:   method onClientPlayerLoggingOut(LoggingOut)
+  location: class CommonNetworkCacheEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/CommonNetworkCacheEvent.java:26: error: cannot find symbol
+        ServerMessageSyncGunPackPart.clearPendingSync();
+                                    ^
+  symbol:   method clearPendingSync()
+  location: class ServerMessageSyncGunPackPart
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/FirstPersonRenderGunEvent.java:138: error: cannot find symbol
+        GunItemRendererWrapper.debugCase08ChainP2(poseStack);
+                              ^
+  symbol:   method debugCase08ChainP2(PoseStack)
+  location: class GunItemRendererWrapper
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/FirstPersonRenderGunEvent.java:565: error: cannot find symbol
+        GunItemRendererWrapper.copyHandBaseRotation(baseR);
+                              ^
+  symbol:   method copyHandBaseRotation(Matrix3f)
+  location: class GunItemRendererWrapper
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGunTimeLifecycle.java:59: error: cannot find symbol
+        KeepingItemRenderer.getRenderer().clearKeptItem();
+                                         ^
+  symbol:   method clearKeptItem()
+  location: interface KeepingItemRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGunTimeLifecycle.java:92: error: cannot find symbol
+        CommonNetworkCacheEvent.clearClientCaches();
+                               ^
+  symbol:   method clearClientCaches()
+  location: class CommonNetworkCacheEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGunTimeLifecycle.java:93: error: cannot find symbol
+        DelayedTask.clear();
+                   ^
+  symbol:   method clear()
+  location: class DelayedTask
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGunTimeLifecycle.java:94: error: cannot find symbol
+        KeepingItemRenderer.getRenderer().clearKeptItem();
+                                         ^
+  symbol:   method clearKeptItem()
+  location: interface KeepingItemRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/animation/third/InnerThirdPersonManager.java:23: error: cannot find symbol
+        } else if (PlayerAnimatorCompat.updatePlayerLayers(entityIn)) return;
                                        ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AnimationManager.java:14: error: package dev.kosmx.playerAnim.api.layered does not exist
-import dev.kosmx.playerAnim.api.layered.KeyframeAnimationPlayer;
-                                       ^
+  symbol:   method updatePlayerLayers(LivingEntity)
+  location: class PlayerAnimatorCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeFinalRingOverlay.java:256: error: cannot find symbol
+                        ScopeBodyRenderTypes.ringFinal(draw.texture()),
+                                            ^
+  symbol:   method ringFinal(Identifier)
+  location: class ScopeBodyRenderTypes
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeFinalRingOverlay.java:265: error: cannot find symbol
+                    if (!ScopeTextSubmitter.submitOrdered(textCollector, draw.pose(), draw.x(), draw.y(),
+                                           ^
+  symbol:   method submitOrdered(OrderedSubmitNodeCollector,PoseStack,float,float,FormattedCharSequence,boolean,int,int)
+  location: class ScopeTextSubmitter
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipResourceProbe.java:105: error: cannot find symbol
+        int mapSize = IrisScopePipelineCompat.pipelineMapSize();
+                                             ^
+  symbol:   method pipelineMapSize()
+  location: class IrisScopePipelineCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipResourceProbe.java:107: error: cannot find symbol
+            Object scope = IrisScopePipelineCompat.scopePipeline();
+                                                  ^
+  symbol:   method scopePipeline()
+  location: class IrisScopePipelineCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipResourceProbe.java:108: error: cannot find symbol
+            Object main = IrisScopePipelineCompat.mainPipeline();
+                                                 ^
+  symbol:   method mainPipeline()
+  location: class IrisScopePipelineCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipRenderer.java:421: error: cannot find symbol
+                    IrisScopePipelineCompat.releaseScopePipelineIfPresent();
+                                           ^
+  symbol:   method releaseScopePipelineIfPresent()
+  location: class IrisScopePipelineCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/init/CommonRegistry.java:44: error: incompatible types: Attribute cannot be converted to Holder<Attribute>
+        event.getTypes().forEach(type -> event.add(type, ModAttributes.BULLET_RESISTANCE));
+                                                                      ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/event/EntityDamageEvent.java:19: error: incompatible types: Attribute cannot be converted to Holder<Attribute>
+            AttributeInstance resistance = living.getAttribute(ModAttributes.BULLET_RESISTANCE);
+                                                                            ^
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/item/gun/AbstractGunItem.java:38: error: cannot find symbol
+public abstract class AbstractGunItem extends Item implements IGun, IAnimationItem, IItem {
+                                                                                    ^
+  symbol: class IItem
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/TargetMinecart.java:41: error: cannot find symbol
+public class TargetMinecart extends AbstractMinecart implements ITargetEntity, IMinecart {
+                                                                               ^
+  symbol: class IMinecart
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/AttachmentItem.java:30: error: cannot find symbol
+public class AttachmentItem extends Item implements AttachmentItemDataAccessor, IItem {
+                                                                                ^
+  symbol: class IItem
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/GunSmithTableItem.java:24: error: cannot find symbol
+public class GunSmithTableItem extends BlockItem implements BlockItemDataAccessor, IItem {
+                                                                                   ^
+  symbol: class IItem
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/AmmoItem.java:34: error: cannot find symbol
+public class AmmoItem extends Item implements AmmoItemDataAccessor, IItem {
+                                                                    ^
+  symbol: class IItem
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/AmmoBoxItem.java:28: error: cannot find symbol
+public class AmmoBoxItem extends Item implements AmmoBoxItemDataAccessor, IItem {
+                                                                          ^
+  symbol: class IItem
 100 errors
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:89)
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:50)
@@ -996,7 +996,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 1m 5s
+BUILD FAILED in 1m 11s
 2 actionable tasks: 2 executed
 Configuration cache entry stored.
 
