@@ -1,6 +1,5 @@
 package com.tacz.guns.client.compat;
 
-import cn.sh1rocu.tacz.compat.rei.ReiPackRefresh;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.resource.CommonAssetsManager;
 import net.minecraft.client.Minecraft;
@@ -18,7 +17,6 @@ import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
  * <p>JEI uses its lifecycle listener. REI's server displays are one-shot additions to the current
  * holder, not registrations replayed by plugins. Only replace our own gun-pack entries there.</p>
  */
-@Environment(EnvType.CLIENT)
 public final class RecipeViewerReloadBridge {
     // This listener belongs to JEI's client lifecycle, not a connection. Keep it across clear().
     private static ResourceManagerReloadListener jeiReloadListener;
@@ -56,13 +54,8 @@ public final class RecipeViewerReloadBridge {
         }
 
         if (reiPending) {
-            try {
-                reiPending = !ReiPackRefresh.refreshWhenReady();
-            } catch (RuntimeException | LinkageError ex) {
-                reiPending = false;
-                // Never use a destructive full reload as a fallback on an unfamiliar REI runtime.
-                GunMod.LOGGER.warn("[TACZ Recipe Viewer] Could not refresh REI gun-pack entries; leaving server displays alone.", ex);
-            }
+            // 26.2 的 NeoForge 侧没有 REI 兼容层；REI 走下面的 JEI 生命周期刷新/一次资源重载兜底。
+            reiPending = false;
         }
         if (!reloadRequested) return;
         reloadRequested = false;

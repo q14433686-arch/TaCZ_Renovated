@@ -149,7 +149,7 @@ public class PolyMesh {
     }
 
     /** 配置尚未加载时（理论上不发生：资源加载晚于 mod init）退回默认值。 */
-    private static boolean readToggle(net.minecraftforge.common.ForgeConfigSpec.BooleanValue value, boolean fallback) {
+    private static boolean readToggle(net.neoforged.neoforge.common.ModConfigSpec.BooleanValue value, boolean fallback) {
         try {
             return value.get();
         } catch (Throwable t) {

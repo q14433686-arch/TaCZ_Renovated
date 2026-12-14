@@ -5,7 +5,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
-import net.fabricmc.fabric.api.networking.v1.*;
+import com.tacz.guns.network.NetworkHandler;
 import com.tacz.guns.api.item.IGun;
 import java.util.*;
 
@@ -36,7 +36,10 @@ public final class AnimationParticleMessages {
         if(old==null||tick<old.window||tick-old.window>=20)old=new Rate(tick,0);
         if(old.count>=64)return;RATES.put(sender,new Rate(old.window,old.count+1));
         var delivery=new Delivery(sender.getId(),request.gun,request.token);
-        for(var target:PlayerLookup.tracking(sender))if(target!=sender&&target.distanceToSqr(sender)<=128*128
-                &&ServerPlayNetworking.canSend(target,Delivery.TYPE))ServerPlayNetworking.send(target,delivery);
+        for(var target:sender.level().getServer().getPlayerList().getPlayers()) {
+            if(target!=sender&&target.level()==sender.level()&&target.distanceToSqr(sender)<=128*128) {
+                NetworkHandler.sendToClientPlayer(delivery,target);
+            }
+        }
     }
 }
