@@ -16,6 +16,32 @@ public class RenderConfig {
     public static ModConfigSpec.BooleanValue ILLUMINATED_REAL_SKY;
     public static ModConfigSpec.BooleanValue RENDER_CREATIVE_PACK_SIDEBAR;
     public static ModConfigSpec.BooleanValue SCOPE_PIP_DEBUG_GPU_MEM;
+    public static ModConfigSpec.BooleanValue DISABLE_THIRD_PERSON_OFFHAND_AND_HOTBAR_GUN_RENDER;
+    public static ModConfigSpec.DoubleValue GUN_HURT_BOB_MULTIPLIER;
+    public static ModConfigSpec.BooleanValue ENABLE_OCULAR_INFLATE;
+    public static ModConfigSpec.DoubleValue OCULAR_INFLATE;
+    public static ModConfigSpec.BooleanValue SCOPE_SIGHT_RETICLE_CLIP;
+    public static ModConfigSpec.BooleanValue TRACER_DEBUG;
+    public static ModConfigSpec.ConfigValue<String> TRACER_DEBUG_GUN;
+    public static ModConfigSpec.IntValue TRACER_DEBUG_INTERVAL_MS;
+    public static ModConfigSpec.IntValue TRACER_DEBUG_FIRST_TICKS;
+    public static ModConfigSpec.BooleanValue SHELL_EJECTION_DEBUG;
+    public static ModConfigSpec.ConfigValue<String> SHELL_EJECTION_DEBUG_GUN;
+    public static ModConfigSpec.IntValue SHELL_EJECTION_DEBUG_INTERVAL_MS;
+    public static ModConfigSpec.BooleanValue LASER_DEBUG;
+    public static ModConfigSpec.BooleanValue RECOIL_DEBUG;
+    public static ModConfigSpec.BooleanValue DEBUG_DISABLE_SHELL;
+    public static ModConfigSpec.BooleanValue DEBUG_DISABLE_TRACER;
+    public static ModConfigSpec.BooleanValue DEBUG_DISABLE_CAMERA_ANIM;
+    public static ModConfigSpec.BooleanValue HAND_VIEW_LOCK_FIX;
+    public static ModConfigSpec.BooleanValue HAND_VIEW_LOCK_NORMALIZE;
+    public static ModConfigSpec.BooleanValue CONSTRAINT_BASE_COMPENSATE;
+    public static ModConfigSpec.IntValue CONSTRAINT_COMPENSATE_MODE;
+    public static ModConfigSpec.BooleanValue IRIS_HAND_PHASE_SPLIT_FIX;
+    public static ModConfigSpec.BooleanValue YSM_COMPAT;
+    public static ModConfigSpec.DoubleValue AIMING_SWAY_INTENSITY;
+    public static ModConfigSpec.BooleanValue SCOPE_PIP_RELEASE_IDLE_PIPELINE;
+    public static ModConfigSpec.IntValue SCOPE_PIP_IDLE_RELEASE_DELAY_FRAMES;
     public static ModConfigSpec.BooleanValue MUZZLE_SURFACE_LIGHT;
     public static ModConfigSpec.BooleanValue EXPLOSION_SURFACE_LIGHT;
     public static ModConfigSpec.BooleanValue DEBUG_DISABLE_MUZZLE_FLASH;
@@ -216,6 +242,22 @@ public class RenderConfig {
         TARGET_RENDER_DISTANCE = builder.defineInRange("TargetRenderDistance", 128, 0, Integer.MAX_VALUE);
 
         builder.comment("Whether or not to render first person bullet trail");
+        DISABLE_THIRD_PERSON_OFFHAND_AND_HOTBAR_GUN_RENDER = builder.comment("Disable third-person rendering of guns stored in the offhand and unselected hotbar slots. Main-hand gun rendering is unaffected.").define("DisableThirdPersonOffhandAndHotbarGunRender", false);
+        GUN_HURT_BOB_MULTIPLIER = builder.comment("First-person vanilla hurt tilt multiplier while holding a gun in the main hand. 0 disables it, 1 preserves vanilla side-hit strength. Front/back hits use half this multiplier, with smooth transitions for diagonal hits. Multiplies the vanilla Damage Tilt setting; gunshot-specific hurt effects keep their gun data settings.").defineInRange("GunHurtBobMultiplier", 0.1, 0, 1);
+
+        // 特性与调试分离：ENABLE_OCULAR_INFLATE 控制「烘焙时外扩目镜方块」这一步本身，
+        // OCULAR_INFLATE 只是扩多少；改完需重载客户端资源。
+        ENABLE_OCULAR_INFLATE = builder.comment("Try enabling this if you see flickering black spots when aiming through a scope. Expands ocular cubes during model baking to close small gaps. Reload client resources after changing this setting.")
+                .define("EnableOcularInflate", true);
+        OCULAR_INFLATE = builder.comment("Extra inflate added to ocular cubes in Bedrock model units. Requires EnableOcularInflate. Reload client resources after changing this setting.")
+                .defineInRange("OcularInflate", 0.0005, 0.0, (double) Float.MAX_VALUE);
+
+        // 低倍通道只建 reticle-only 掩码：false = 旧行为（低倍准星可溢出镜片）。
+        SCOPE_SIGHT_RETICLE_CLIP = builder
+                .comment("[FIX] Keep constraining the reticle inside the ocular while aiming through a",
+                        "low-power/red-dot sight (reticle-only mask, body left unclipped).",
+                        "Default on; set false to restore the uncontained low-power reticle.")
+                .define("ScopeSightReticleClip", true);
         FIRST_PERSON_BULLET_TRACER_ENABLE = builder.define("FirstPersonBulletTracerEnable", true);
 
         builder.comment("Disable the interact hud text in center of the screen");
@@ -364,6 +406,88 @@ public class RenderConfig {
         EXPLOSION_SURFACE_LIGHT = builder.comment("Project a short-range pulse for standard explosion notifications (including TNT) and tracked LR stun bursts.").define("ExplosionSurfaceLight", false);
         DEBUG_DISABLE_MUZZLE_FLASH = builder
                 .define("DebugDisableMuzzleFlash", false);
+        TRACER_DEBUG = builder
+                .comment("[DEBUG] Log first-person tracer/bullet trail origin diagnostics. Default off.")
+                .define("TracerDebug", false);
+        TRACER_DEBUG_GUN = builder
+                .comment("[DEBUG] Optional gun id filter for TracerDebug. Empty = all guns; accepts full id such as hamster:mp18 or path only such as mp18.")
+                .define("TracerDebugGun", "");
+        TRACER_DEBUG_INTERVAL_MS = builder
+                .comment("[DEBUG] Minimum interval between tracer debug log lines after the first few bullet ticks, in milliseconds.")
+                .defineInRange("TracerDebugIntervalMs", 500, 50, 10000);
+        TRACER_DEBUG_FIRST_TICKS = builder
+                .comment("[DEBUG] Always log at most once per bullet tick for the first N ticks. Set 0 to use only TracerDebugIntervalMs.")
+                .defineInRange("TracerDebugFirstTicks", 3, 0, 20);
+
+        SHELL_EJECTION_DEBUG = builder
+                .comment("[DEBUG] Log first-person shell ejection capture/submit diagnostics. Useful for shader hand-pass issues. Default off.")
+                .define("ShellEjectionDebug", false);
+        SHELL_EJECTION_DEBUG_GUN = builder
+                .comment("[DEBUG] Optional gun id filter for ShellEjectionDebug. Empty = all guns; accepts full id such as hamster:mp18 or path only such as mp18.")
+                .define("ShellEjectionDebugGun", "");
+        SHELL_EJECTION_DEBUG_INTERVAL_MS = builder
+                .comment("[DEBUG] Minimum interval between shell ejection debug log lines, in milliseconds.")
+                .defineInRange("ShellEjectionDebugIntervalMs", 250, 50, 10000);
+
+        // 激光改色在 NVIDIA + Iris 下不生效一案的二分探针：记录每次提交写入的顶点色与光影状态。
+        LASER_DEBUG = builder
+                .comment("[DEBUG] Log the laser beam vertex color at each submit (throttled 1s),",
+                        "to bisect the 'laser recolor has no effect on NVIDIA + shader pack' issue. Default off.")
+                .define("LaserDebug", false);
+
+        RECOIL_DEBUG = builder
+                .comment("[DEBUG] Log camera recoil diagnostics: per-shot recoil spline envelopes and per-frame",
+                        "pitch/yaw deltas applied to the player rotation with facing + iris state, plus the level/item",
+                        "camera-animation quaternions. Used to trace direction-bias of recoil feedback vs facing. Default off.")
+                .define("RecoilDebug", false);
+
+        // 斜向「后坐力反馈固定侧偏」的载体隔离开关：关掉哪一项后偏转消失，哪一项就是载体。
+        DEBUG_DISABLE_SHELL = builder
+                .define("DebugDisableShell", false);
+        DEBUG_DISABLE_TRACER = builder
+                .define("DebugDisableTracer", false);
+        DEBUG_DISABLE_CAMERA_ANIM = builder
+                .define("DebugDisableCameraAnim", false);
+
+        // 手部锁视角强制（默认关：26.2 的 RenderSystem modelView 对手部 pass 仅为兼容保留）。
+        HAND_VIEW_LOCK_FIX = builder
+                .comment("[EXPERIMENT] Force-lock first-person hand view via the RenderSystem modelView matrix.",
+                        "26.2 keeps that matrix compat-only for the hand pass, so this lock defaults to OFF.",
+                        "Enable only for A/B experiments.")
+                .define("HandViewLockFix", false);
+
+        // 光影枪身闪烁：视模只走 Iris 实心手部 pass，跳过半透明手部 pass 的重复提交。
+        IRIS_HAND_PHASE_SPLIT_FIX = builder
+                .comment("[FIX] Submit TACZ first-person viewmodels only to the Iris solid hand pass",
+                        "(gbuffers_hand), skipping the translucent hand pass (gbuffers_hand_water) where",
+                        "Iris's own solid-item cancellation never applies because TACZ replaces the",
+                        "submitArmWithItem call. With labPBR/SEUS PBR shader packs the duplicate water-pass",
+                        "copy is lit differently and shows up as whole-body brightness flicker on light",
+                        "reflections. Default ON; set false to revert.")
+                .define("IrisHandPhaseSplitFix", true);
+
+        // 已废弃：不再被任何代码读取，保留注册只为旧配置文件能干净加载。
+        CONSTRAINT_BASE_COMPENSATE = builder
+                .comment("[DEPRECATED] No longer read by any code. Kept only so existing",
+                        "config files load cleanly. Use ConstraintCompensateMode (0/1/2/3) instead.")
+                .define("ConstraintBaseCompensate", true);
+
+        // 约束位移写回形式：0=plain（即时回退档），1=旧三明治（已否决），2=姿态帧共轭（已否决），
+        // 3=默认，把作者系数 C=diag(-1,-1,1)*D 在实时姿态帧里共轭。
+        CONSTRAINT_COMPENSATE_MODE = builder
+                .comment("[FIX] Constraint-translation write form:",
+                        "0 = plain (instant fallback; known cost: diagonal ADS recoil leak),",
+                        "1 = legacy B^T-diag-B^T sandwich (REJECTED: facing-locked rotation),",
+                        "2 = pose-frame conjugate (REJECTED: leak fixed but rotation returned),",
+                        "3 = DEFAULT: conjugates the authored coefficient C=diag(-1,-1,1)*D inside the live pose frame.",
+                        "The old ConstraintBaseCompensate boolean is deprecated and fully ignored.")
+                .defineInRange("ConstraintCompensateMode", 3, 0, 3);
+
+        HAND_VIEW_LOCK_NORMALIZE = builder
+                .comment("[FIX] Strip any 3x3 scale from the captured modelView before composing the",
+                        "hand-view lock matrix. Only effective when HandViewLockFix is on. Default on.")
+                .define("HandViewLockNormalize", true);
+
         EXPERIMENTAL_SCOPE_LENS = builder.comment("Enable scope lens effects configured by each attachment display. Uses the existing scope window and keeps the normal aiming magnification.")
                 .define("EnableExperimentalScopeLens", true);
         SCOPE_THERMAL_ENABLE = builder.comment("Allow thermal imaging for attachments whose display selects a thermal vision mode. Disabling this uses their normal optical lens and skips thermal entity capture. Requires EnableExperimentalScopeLens.")
@@ -377,6 +501,24 @@ RENDER_MUZZLE_SMOKE = builder.comment("Whether or not to render the renew (snows
 DROPPED_GUN_SPRITE_DISTANCE = builder.comment("Without a usable pack LOD, draw dropped guns as their slot icon from this distance (blocks).",
                 "-1: disable, 0: even nearby. Does not affect held guns, previews or racks.")
                 .defineInRange("DroppedGunSpriteDistance", DEFAULT_DROPPED_GUN_SPRITE_DISTANCE, -1, Integer.MAX_VALUE);
+
+        AIMING_SWAY_INTENSITY = builder
+                .comment("[FEATURE] Global multiplier for the gun's aiming sway (breathing/idle drift) while ADS.",
+                        "1.0 keeps the pack-authored intensity, 0 disables sway entirely.")
+                .defineInRange("AimingSwayIntensity", 1.0, 0.0, 4.0);
+
+        SCOPE_PIP_RELEASE_IDLE_PIPELINE = builder
+                .comment("[PERF] Release the offscreen scope composite pipeline after the scope has been idle",
+                        "for a while, instead of holding GPU resources per attachment for the whole session.",
+                        "Pipelines are recreated on demand. Default on.")
+                .define("ScopePipReleaseIdlePipeline", true);
+        SCOPE_PIP_IDLE_RELEASE_DELAY_FRAMES = builder
+                .comment("[PERF] Frames of inactivity before the idle scope composite pipeline is released.")
+                .defineInRange("ScopePipIdleReleaseDelayFrames", 600, 20, 20000);
+
+        // 只在已装的 Yes Steve Model 本帧请求时才让出第一人称枪械渲染。
+        YSM_COMPAT = builder.comment("Yield the first-person gun render only if the installed Yes Steve Model requests it this tick.")
+                .define("YsmCompat", true);
 
         builder.pop();
     }
