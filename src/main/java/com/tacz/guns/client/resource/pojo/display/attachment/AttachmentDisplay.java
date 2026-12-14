@@ -57,6 +57,9 @@ public class AttachmentDisplay implements IDisplay {
 
     @SerializedName("fov")
     private float fov = 70;
+    /** 非开镜时瞄准镜在视图里的额外抬高（基岩模型单位 /16）。 */
+    @SerializedName("idle_scope_height_adjust")
+    private float idleScopeHeightAdjust;
 
     @SerializedName("views_fov")
     @Nullable
@@ -124,6 +127,10 @@ public class AttachmentDisplay implements IDisplay {
 
     public boolean isSight() {
         return isSight;
+    }
+
+    public float getIdleScopeHeightAdjust() {
+        return Float.isFinite(idleScopeHeightAdjust) ? idleScopeHeightAdjust : 0;
     }
 
     public float getFov() {

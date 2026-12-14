@@ -40,6 +40,7 @@ public class ClientAttachmentIndex {
     private Identifier slotTexture;
     private AttachmentData data;
     private float[] viewsFov;
+    private float idleScopeHeightAdjust;
     private float @Nullable [] zoom;
     private int[] views;
     private boolean isScope;
@@ -85,6 +86,7 @@ public class ClientAttachmentIndex {
         AttachmentDisplay display = ClientAssetsManager.INSTANCE.getAttachmentDisplay(pojoDisplay);
         Preconditions.checkArgument(display != null, "there is no corresponding display file");
         index.display = display;
+        index.idleScopeHeightAdjust = display.getIdleScopeHeightAdjust();
         index.viewsFov = display.getViewsFov();
         if (index.viewsFov == null) {
             Preconditions.checkArgument(display.getFov() > 0, "fov must > 0");
@@ -327,6 +329,11 @@ public class ClientAttachmentIndex {
 
     public Identifier getSlotTexture() {
         return slotTexture;
+    }
+
+    /** 非开镜时瞄准镜的额外抬高（基岩模型单位）。 */
+    public float getIdleScopeHeightAdjust() {
+        return idleScopeHeightAdjust;
     }
 
     public float[] getViewsFov() {

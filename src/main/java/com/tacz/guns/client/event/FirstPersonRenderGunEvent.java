@@ -19,6 +19,7 @@ import com.tacz.guns.client.model.bedrock.BedrockPart;
 import com.tacz.guns.client.model.functional.MuzzleFlashRender;
 import com.tacz.guns.client.renderer.item.GunItemRendererWrapper;
 import com.tacz.guns.client.resource.index.ClientAttachmentIndex;
+import com.tacz.guns.client.resource.pojo.display.gun.AdsPath;
 import com.tacz.guns.entity.EntityKineticBullet;
 import com.tacz.guns.util.math.Easing;
 import com.tacz.guns.util.math.MathUtil;
@@ -166,6 +167,7 @@ public class FirstPersonRenderGunEvent {
         CompoundTag scopeTag = iGun.getAttachmentTag(stack, AttachmentType.SCOPE);
         int zoomNumber = AttachmentItemDataAccessor.getZoomNumberFromTag(scopeTag);
         int viewIndex = 1;
+        ClientAttachmentIndex scopeIndex = null;
         if (DefaultAssets.isEmptyAttachmentId(scopeId)) {
             // 未安装瞄具，使用机瞄定位组
             aimingNodePath = model.getIronSightPath();
@@ -176,6 +178,7 @@ public class FirstPersonRenderGunEvent {
                 aimingNodePath = new ArrayList<>(scopeNodePath);
                 Optional<ClientAttachmentIndex> indexOptional = TimelessAPI.getClientAttachmentIndex(scopeId);
                 if (indexOptional.isPresent()) {
+                    scopeIndex = indexOptional.get();
                     BedrockAttachmentModel attachmentModel = indexOptional.get().getAttachmentModel();
                     int[] views = indexOptional.get().getViews();
                     viewIndex = views[zoomNumber % views.length] - 1;
@@ -210,9 +213,28 @@ public class FirstPersonRenderGunEvent {
             oldViewIndex = view_interpret;
             currentViewIndex = viewIndex;
         }
-        // 应用瞄准变换
-        MathUtil.applyMatrixLerp(transformMatrix, getPositioningNodeInverse(idleNodePath), transformMatrix, (1 - refitScreenOpeningProgress));
-        MathUtil.applyMatrixLerp(transformMatrix, aimingViewMatrix, transformMatrix, (1 - refitScreenOpeningProgress) * aimingProgress);
+        // 应用瞄准变换。枪包可用 ads_path 给 x/y/z/rotation 各自配一条曲线，
+        // 让「横移、抬枪、前推、旋转」按不同时间窗到达同一个瞄准终点；未配置时
+        // rotation 与位移共用同一个开镜进度，即原有行为。
+        Matrix4f idleViewMatrix = getPositioningNodeInverse(idleNodePath);
+        AdsPath adsPath = TimelessAPI.getGunDisplay(stack).map(GunDisplayInstance::getAdsPath).orElse(null);
+        float positioningWeight = 1 - refitScreenOpeningProgress;
+        MathUtil.applyMatrixLerp(transformMatrix, idleViewMatrix, transformMatrix, positioningWeight);
+        float rotationProgress = adsPath == null ? aimingProgress : adsPath.rotation(aimingProgress);
+        MathUtil.applyMatrixLerp(transformMatrix, aimingViewMatrix, transformMatrix, positioningWeight * rotationProgress);
+        if (adsPath != null) {
+            // 保留旋转插值，位移各轴按自己的时间窗收敛到同一终点。
+            transformMatrix.m30(transformMatrix.m30() + (aimingViewMatrix.m30() - idleViewMatrix.m30())
+                    * (adsPath.x(aimingProgress) - rotationProgress) * positioningWeight);
+            transformMatrix.m31(transformMatrix.m31() + (aimingViewMatrix.m31() - idleViewMatrix.m31())
+                    * (adsPath.y(aimingProgress) - rotationProgress) * positioningWeight);
+            transformMatrix.m32(transformMatrix.m32() + (aimingViewMatrix.m32() - idleViewMatrix.m32())
+                    * (adsPath.z(aimingProgress) - rotationProgress) * positioningWeight);
+        }
+        // 非开镜时把瞄准镜按 display 配置抬高，避免镜筒压进机瞄视野。
+        float idleScopeHeightAdjust = scopeIndex == null ? 0f : scopeIndex.getIdleScopeHeightAdjust() / 16.0f;
+        float heightProgress = adsPath == null ? aimingProgress : adsPath.y(aimingProgress);
+        transformMatrix.m31(transformMatrix.m31() + idleScopeHeightAdjust * (1 - heightProgress));
         // 应用改装界面开启时的定位
         float refitTransformProgress = (float) Easing.easeOutCubic(RefitTransform.getTransformProgress());
         AttachmentType oldType = RefitTransform.getOldTransformType();
