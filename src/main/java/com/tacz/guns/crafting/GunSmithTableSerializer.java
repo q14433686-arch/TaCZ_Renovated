@@ -49,10 +49,10 @@ public final class GunSmithTableSerializer {
      * 不解释任何语义，因此对任意扩展字段都是无损的。</p>
      */
     private static final Codec<JsonElement> SPEC_CODEC = Codec.PASSTHROUGH.xmap(
-            dynamic -> ((com.mojang.serialization.Dynamic<JsonElement>) dynamic)
-                    .convert(com.mojang.serialization.JsonOps.INSTANCE)
-                    .result().orElseGet(com.google.gson.JsonNull::new),
-            element -> new com.mojang.serialization.Dynamic<>(com.mojang.serialization.JsonOps.INSTANCE, element));
+            // JsonOps 下 PASSTHROUGH 的载荷本身就是 JsonElement，原样取出即可。
+            com.mojang.serialization.Dynamic::getValue,
+            element -> new com.mojang.serialization.Dynamic<>(
+                    com.mojang.serialization.JsonOps.INSTANCE, element));
 
     private static final Codec<Identifier> GROUP_CODEC = Codec.STRING.xmap(
             RecipeCompat::parseGroup,
