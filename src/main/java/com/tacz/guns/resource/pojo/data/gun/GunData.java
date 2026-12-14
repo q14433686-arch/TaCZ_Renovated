@@ -29,6 +29,9 @@ import java.util.Objects;
 import java.util.Set;
 
 public class GunData {
+    @com.google.gson.annotations.SerializedName("recoil_push")
+    private GunRecoilPushData recoilPushData;
+
     @SerializedName("ammo")
     private Identifier ammoId = null;
 
@@ -458,5 +461,10 @@ public class GunData {
             return 300;
         }
         return 60_000L / burstData.getBpm();
+    }
+
+
+    public @org.jetbrains.annotations.Nullable GunRecoilPushData getRecoilPushData() {
+        return recoilPushData;
     }
 }

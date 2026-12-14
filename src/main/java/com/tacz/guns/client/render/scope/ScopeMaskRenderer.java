@@ -71,6 +71,7 @@ import java.util.Optional;
  * </pre>
  */
 public final class ScopeMaskRenderer {
+    static @org.jetbrains.annotations.Nullable ScopeLensConfig lensThisFrame, lensLastFrame;
 
     /**
      * 掩码管线。
@@ -887,4 +888,11 @@ public final class ScopeMaskRenderer {
             }
         }
     }
+    public static boolean hasMaskBounds() {
+        return maskBoundsValid;
+    }
+    public static float[] maskBoundsNdc() {
+        return MASK_BOUNDS_NDC;
+    }
+    public static boolean wasViewmodelClipMaskLastFrame() { return viewmodelClipMaskLastFrame; }
 }

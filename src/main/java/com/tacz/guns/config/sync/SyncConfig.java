@@ -8,6 +8,9 @@ import java.util.List;
 public class SyncConfig {
     // 交互键的判断是在客户端执行的，但是需要服务端来控制
     public static ModConfigSpec.ConfigValue<List<String>> INTERACT_KEY_WHITELIST_BLOCKS;
+    public static ModConfigSpec.ConfigValue<List<String>> GUN_PEGBOARD_WHITELIST_ITEMS;
+    public static ModConfigSpec.ConfigValue<List<String>> GUN_PEGBOARD_BLACKLIST_ITEMS;
+    public static ModConfigSpec.IntValue BULLET_HIT_BLOCK_EFFECT_SEND_DISTANCE;
     public static ModConfigSpec.ConfigValue<List<String>> INTERACT_KEY_WHITELIST_ENTITIES;
     public static ModConfigSpec.ConfigValue<List<String>> INTERACT_KEY_BLACKLIST_BLOCKS;
     public static ModConfigSpec.ConfigValue<List<String>> INTERACT_KEY_BLACKLIST_ENTITIES;
@@ -99,6 +102,10 @@ public class SyncConfig {
                 " which may lead to potential for cheating." +
                 " Only consider to close this when you can't shoot at all sometimes.");
         SERVER_SHOOT_COOLDOWN_V = builder.define("ServerShootCooldownCheck", true);
+        GUN_PEGBOARD_WHITELIST_ITEMS = builder.comment("Extra item ids allowed on the gun pegboard, in addition to TACZ guns, attachments, ammo, and ammo boxes").define("GunPegboardWhitelistItems", Lists.newArrayList());
+        GUN_PEGBOARD_BLACKLIST_ITEMS = builder.comment("Item ids denied on the gun pegboard. This list takes priority over the default allowed TACZ item types and whitelist").define("GunPegboardBlacklistItems", Lists.newArrayList());
+        BULLET_HIT_BLOCK_EFFECT_SEND_DISTANCE = builder.comment("The farthest distance for the server to send bullet hit block effect packets, 0 means no limit").defineInRange("BulletHitBlockEffectSendDistance", 128, 0, Integer.MAX_VALUE);
+
         builder.pop();
     }
 }

@@ -216,4 +216,48 @@ public final class IrisScopePipelineCompat {
                     + "on first aim instead (expect one stutter).", t);
         }
     }
+    public static int pipelineMapSize() {
+        if (!resolveHandles() || pipelinesMapField == null) {
+            return -1;
+        }
+        try {
+            Object manager = getPipelineManager.invoke(null);
+            if (manager == null) {
+                return -1;
+            }
+            return ((Map<?, ?>) pipelinesMapField.get(manager)).size();
+        } catch (Throwable ignored) {
+            return -1;
+        }
+    }
+    public static Object scopePipeline() {
+        if (!resolveHandles() || pipelinesMapField == null) {
+            return null;
+        }
+        Object id = scopeDimensionId();
+        if (id == null) {
+            return null;
+        }
+        try {
+            Object manager = getPipelineManager.invoke(null);
+            if (manager == null) {
+                return null;
+            }
+            Map<?, ?> pipelines = (Map<?, ?>) pipelinesMapField.get(manager);
+            return pipelines.get(id);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+    public static Object mainPipeline() {
+        if (!resolveHandles()) {
+            return null;
+        }
+        try {
+            Object manager = getPipelineManager.invoke(null);
+            return manager == null ? null : getPipelineNullable.invoke(manager);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
 }

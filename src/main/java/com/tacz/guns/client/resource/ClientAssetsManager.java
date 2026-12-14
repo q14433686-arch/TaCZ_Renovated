@@ -226,4 +226,7 @@ public enum ClientAssetsManager {
             throw new RuntimeException(e);
         }
     }
+    public long getPackInfoReloadVersion() {
+        return packInfo == null ? 0 : packInfo.getReloadVersion();
+    }
 }

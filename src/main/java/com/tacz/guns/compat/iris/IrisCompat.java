@@ -155,4 +155,13 @@ public final class IrisCompat {
     public static boolean endBatch(SubmitNodeCollector collector) {
         return false;
     }
+    public static boolean hasActiveIrisPack() {
+        return FabricLoader.getInstance().isModLoaded(CompatRegistry.IRIS) && isUsingRenderPack();
+    }
+    public static void assignEmissivePipeline(RenderPipeline pipeline) {
+        tryAssignPipeline(pipeline, "EMISSIVE_ENTITIES");
+    }
+    public static void assignEntityPipeline(RenderPipeline pipeline, boolean hand, boolean emissive) {
+        tryAssignPipeline(pipeline, hand ? "HAND" : emissive ? "EMISSIVE_ENTITIES" : "ENTITIES");
+    }
 }

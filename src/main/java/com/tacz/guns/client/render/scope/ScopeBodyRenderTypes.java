@@ -537,4 +537,22 @@ public final class ScopeBodyRenderTypes {
                         .useOverlay()
                         .createRenderSetup());
     }
+    public static boolean isClippedBody(RenderType type, Identifier texture) {
+        return BODY_CACHE.get(texture) == type;
+    }
+    public static RenderType swirlClipped(Identifier texture, float offset) {
+        ensureIrisCompatibility();
+        return FLASH_SWIRL_CACHE.computeIfAbsent(new Swirl(texture, offset),
+                tex -> RenderType.create("tacz_scope_flash_swirl_clipped",
+                        RenderSetup.builder(FLASH_SWIRL_CLIPPED_PIPELINE)
+                                .withTexture("Sampler0", tex.texture())
+                                .withTexture(MASK_SAMPLER, ScopeMaskTextureHandle.ID)
+                                .setTextureTransform(new TextureTransform.OffsetTextureTransform(tex.offset(), tex.offset()))
+                                .useLightmap()
+                                .useOverlay()
+                                .sortOnUpload()
+                                .createRenderSetup()));
+    }
+
+    static boolean usesReticleCoverage(RenderType type) { return type.pipeline() == FINAL_RETICLE_EMISSIVE || type.pipeline() == FINAL_RETICLE; }
 }

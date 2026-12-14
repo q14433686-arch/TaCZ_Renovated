@@ -70,4 +70,8 @@ public class AttachmentCacheProperty {
         }
         cacheValues.get(key.name()).setValue(value);
     }
+    public <T> T getCacheOrDefault(GunProperty<T> key, T fallback) {
+        var cached = cacheValues.get(key.name());
+        return cached != null && key.type().isInstance(cached.getValue()) ? key.type().cast(cached.getValue()) : fallback;
+    }
 }

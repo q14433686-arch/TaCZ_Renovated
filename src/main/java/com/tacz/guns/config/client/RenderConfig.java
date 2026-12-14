@@ -5,6 +5,14 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 public class RenderConfig {
     public static ModConfigSpec.BooleanValue ENABLE_LASER_FADE_OUT;
+    public static ModConfigSpec.BooleanValue ILLUMINATED_REAL_SKY;
+    public static ModConfigSpec.BooleanValue RENDER_CREATIVE_PACK_SIDEBAR;
+    public static ModConfigSpec.BooleanValue SCOPE_PIP_DEBUG_GPU_MEM;
+    public static ModConfigSpec.BooleanValue MUZZLE_SURFACE_LIGHT;
+    public static ModConfigSpec.BooleanValue EXPLOSION_SURFACE_LIGHT;
+    public static ModConfigSpec.BooleanValue DEBUG_DISABLE_MUZZLE_FLASH;
+    public static ModConfigSpec.BooleanValue EXPERIMENTAL_SCOPE_LENS;
+    public static ModConfigSpec.BooleanValue SCOPE_THERMAL_ENABLE;
     public static ModConfigSpec.IntValue GUN_LOD_RENDER_DISTANCE;
     public static ModConfigSpec.IntValue BULLET_HOLE_PARTICLE_LIFE;
     public static ModConfigSpec.DoubleValue BULLET_HOLE_PARTICLE_FADE_THRESHOLD;
@@ -334,6 +342,24 @@ public class RenderConfig {
                 .comment("[Diagnostics] Paint everything the composite covers in solid magenta.",
                         "Whole screen turning magenta = the composite is not constrained by the mask.")
                 .define("ScopePipDebugPaintLens", false);
+
+        ILLUMINATED_REAL_SKY = builder.define("IlluminatedRealSky", false);
+        RENDER_CREATIVE_PACK_SIDEBAR = builder.comment("Whether or not to display the content pack sidebar in TACZ creative tabs. Disabling this also restores all items in the current tab.")
+                .define("RenderCreativePackSidebar", true);
+        SCOPE_PIP_DEBUG_GPU_MEM = builder
+                .comment("[DEBUG] Every 600 frames log the scope/main Iris pipelines' retained GPU texture",
+                        "bytes and the lifetime scope pass count. Quantifies whether the decay accumulates",
+                        "on the GPU side (the CPU-side structure probes on the sister branch all came back flat).",
+                        "If your MC has no GpuTexture#getMemorySize the byte fields log -1; also watch F3 VRAM.")
+                .define("ScopePipDebugGpuMem", false);
+        MUZZLE_SURFACE_LIGHT = builder.comment("Briefly light nearby terrain, world entities and displayed objects on a successful shot (client visual only).").define("MuzzleSurfaceLight", false);
+        EXPLOSION_SURFACE_LIGHT = builder.comment("Project a short-range pulse for standard explosion notifications (including TNT) and tracked LR stun bursts.").define("ExplosionSurfaceLight", false);
+        DEBUG_DISABLE_MUZZLE_FLASH = builder
+                .define("DebugDisableMuzzleFlash", false);
+        EXPERIMENTAL_SCOPE_LENS = builder.comment("Enable scope lens effects configured by each attachment display. Uses the existing scope window and keeps the normal aiming magnification.")
+                .define("EnableExperimentalScopeLens", true);
+        SCOPE_THERMAL_ENABLE = builder.comment("Allow thermal imaging for attachments whose display selects a thermal vision mode. Disabling this uses their normal optical lens and skips thermal entity capture. Requires EnableExperimentalScopeLens.")
+                .define("EnableScopeThermal", true);
 
         builder.pop();
     }

@@ -3,6 +3,7 @@ package com.tacz.guns.init;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.crafting.GunSmithTableRecipe;
 import com.tacz.guns.crafting.GunSmithTableSerializer;
+import com.tacz.guns.crafting.AmmoStorageUpgradeRecipe;
 import com.tacz.guns.crafting.PartialNbtIngredient;
 
 import net.minecraft.core.registries.Registries;
@@ -27,6 +28,8 @@ public class ModRecipe {
     public static final DeferredHolder<IngredientType<?>, IngredientType<PartialNbtIngredient>> PARTIAL_NBT_INGREDIENT =
             INGREDIENT_TYPES.register("partial_nbt", () -> new IngredientType<>(PartialNbtIngredient.CODEC));
 
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<AmmoStorageUpgradeRecipe>> AMMO_STORAGE_UPGRADE =
+            RECIPE_SERIALIZERS.register("ammo_storage_upgrade", AmmoStorageUpgradeRecipe::serializer);
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<GunSmithTableRecipe>> GUN_SMITH_TABLE_RECIPE_SERIALIZER =
             RECIPE_SERIALIZERS.register("gun_smith_table_crafting", GunSmithTableSerializer::create);
 

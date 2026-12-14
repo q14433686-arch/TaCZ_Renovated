@@ -253,4 +253,8 @@ public final class BedrockRenderSnapshot {
             poseStack.popPose();
         }
     }
+
+    public void writeFilteredReticle(VertexConsumer consumer, @Nullable Matrix4fc clip, int width, int height) {
+        ReticleCoverage.write(drawCommands, consumer, clip, width, height);
+    }
 }

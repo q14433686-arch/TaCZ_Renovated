@@ -4,6 +4,10 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 public class GunConfig {
     public static ModConfigSpec.IntValue DEFAULT_GUN_FIRE_SOUND_DISTANCE;
+    public static final int MAX_GUN_SOUND_MOB_ANGER_DISTANCE = 64;
+    public static ModConfigSpec.IntValue DEFAULT_GUN_SOUND_HOSTILE_MOB_ANGER_DISTANCE;
+    public static ModConfigSpec.IntValue DEFAULT_GUN_SOUND_NEUTRAL_MOB_ANGER_DISTANCE;
+    public static ModConfigSpec.BooleanValue ENABLE_GUN_SOUND_ANGER;
     public static ModConfigSpec.IntValue DEFAULT_GUN_SILENCE_SOUND_DISTANCE;
     public static ModConfigSpec.IntValue DEFAULT_GUN_OTHER_SOUND_DISTANCE;
     public static ModConfigSpec.BooleanValue CREATIVE_PLAYER_CONSUME_AMMO;
@@ -26,6 +30,10 @@ public class GunConfig {
 
         builder.comment("Auto reload all the guns in player inventory, useful for pvp servers");
         AUTO_RELOAD_WHEN_RESPAWN = builder.define("AutoReloadWhenRespawn", false);
+
+        ENABLE_GUN_SOUND_ANGER = builder.define("EnableGunSoundAnger", true);
+        DEFAULT_GUN_SOUND_NEUTRAL_MOB_ANGER_DISTANCE = builder.defineInRange("DefaultGunSoundNeutralMobAngerDistance", 24, 0, MAX_GUN_SOUND_MOB_ANGER_DISTANCE);
+        DEFAULT_GUN_SOUND_HOSTILE_MOB_ANGER_DISTANCE = builder.defineInRange("DefaultGunSoundHostileMobAngerDistance", 32, 0, MAX_GUN_SOUND_MOB_ANGER_DISTANCE);
 
         builder.pop();
     }

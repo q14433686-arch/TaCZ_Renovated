@@ -378,4 +378,5 @@ public class ClientAttachmentIndex {
     public @Nullable LaserConfig getLaserConfig() {
         return laserConfig;
     }
+    public float getMuzzleFlashOffset() { return muzzleFlashOffset; }
 }

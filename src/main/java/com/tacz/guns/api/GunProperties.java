@@ -260,4 +260,6 @@ public class GunProperties {
 
     private GunProperties() {
     }
+    public static final GunProperty<GunRecoilPushData> RECOIL_PUSH = GunProperty.of("recoil_push", GunRecoilPushData.class);
+
 }

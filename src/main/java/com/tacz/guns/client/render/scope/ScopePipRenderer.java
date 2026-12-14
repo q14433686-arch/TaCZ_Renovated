@@ -1226,4 +1226,10 @@ public final class ScopePipRenderer {
         return RenderConfig.SCOPE_PIP_ALLOW_SHADER_PACKS != null
                 && RenderConfig.SCOPE_PIP_ALLOW_SHADER_PACKS.get();
     }
+    public static long frameNumber() { return frameIndex; }
+    public static boolean opaqueCameraMedium() {
+        var mc = Minecraft.getInstance();
+        return mc.player != null && mc.options.getCameraType().isFirstPerson()
+                && mc.player.isEyeInFluid(net.minecraft.tags.FluidTags.LAVA);
+    }
 }

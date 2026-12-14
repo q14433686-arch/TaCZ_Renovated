@@ -44,4 +44,7 @@ public class Modifier {
     public void setPercent(double percent) {
         this.percent = percent;
     }
+    public void compileFunction() {
+        compiledFunction = AttachmentScriptManager.compile(function);
+    }
 }

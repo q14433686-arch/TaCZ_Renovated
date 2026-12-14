@@ -12,7 +12,8 @@ import java.util.List;
 /**
  * 挂板染色：颜色来自方块实体的渲染数据（{@code getRenderData()}），
  * 26.2 里通过 {@link RegisterColorHandlersEvent.BlockTintSources} 注册，而不是 Fabric 的
- * {@code BlockColorRegistry}。方块实体数据用原版的 {@code getBlockEntityRenderData}。
+ * {@code BlockColorRegistry}。Fabric 的 {@code getBlockEntityRenderData} 在本线不存在，
+ * 这里直接查方块实体并读其颜色。
  */
 public final class GunPegboardColors {
     private GunPegboardColors() {
@@ -27,8 +28,11 @@ public final class GunPegboardColors {
 
             @Override
             public int colorInWorld(BlockState state, BlockAndTintGetter view, BlockPos pos) {
-                Object data = view.getBlockEntityRenderData(pos);
-                return data instanceof Integer rgb && rgb >= 0 ? 0xff000000 | rgb : -1;
+                if (view.getBlockEntity(pos) instanceof com.tacz.guns.block.entity.GunPegboardBlockEntity pegboard) {
+                    int rgb = pegboard.getColor();
+                    return rgb >= 0 ? 0xff000000 | rgb : -1;
+                }
+                return -1;
             }
         }), ModBlocks.GUN_PEGBOARD.get(), ModBlocks.GLOW_GUN_PEGBOARD.get());
     }

@@ -42,4 +42,7 @@ public class AttachmentData {
     public Map<String, JsonProperty<?>> getModifier() {
         return modifier;
     }
+    public float getFlashHider() {
+        return hasFlashHider() ? flashHider : 1.0f;
+    }
 }

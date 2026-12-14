@@ -22,6 +22,11 @@ public class TextShow {
     @SerializedName("text")
     private String textKey = StringUtils.EMPTY;
 
+    @SerializedName("rangefinder")
+    private com.tacz.guns.client.resource.pojo.display.gun.Rangefinder rangefinder;
+
+    public @org.jetbrains.annotations.Nullable Rangefinder getRangefinder() { return rangefinder; }
+
     /** 默认白色。<b>必须带 alpha</b>，原因见 {@link #setColorInt(int)}。 */
     private volatile int colorInt = 0xFFFFFFFF;
 
@@ -70,4 +75,5 @@ public class TextShow {
     public void setColorInt(int colorInt) {
         this.colorInt = 0xFF000000 | colorInt;
     }
+
 }

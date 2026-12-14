@@ -17,4 +17,17 @@ public class MuzzleFlash {
     public float getScale() {
         return scale;
     }
+    public boolean isRenew() {
+        return getType() == Type.RENEW;
+    }
+    public boolean hasFlashLightLevel() { return flashLightLevel != null; }
+    public int getFlashLightLevel() {
+        return Math.max(0, Math.min(15, flashLightLevel == null ? 15 : flashLightLevel));
+    }
+    public Identifier getFirstPersonFlashId() {
+        return firstPersonFlash;
+    }
+    public Identifier getThirdPersonFlashId() {
+        return thirdPersonFlash;
+    }
 }

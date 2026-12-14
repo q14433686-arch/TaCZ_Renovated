@@ -35,4 +35,16 @@ public class AttachmentDataManager extends CommonDataManager<AttachmentData> {
         }
         return data;
     }
+    public static void initModifiers(AttachmentData data, JsonElement element, Gson gson) {
+        if (data == null || !element.isJsonObject()) return;
+        JsonObject fields = element.getAsJsonObject();
+        String json = gson.toJson(element);
+        AttachmentPropertyManager.getModifiers().forEach((key, modifier) -> {
+            if (fields.has(key) || modifier.getOptionalFieldList().stream().anyMatch(fields::has)) {
+                JsonProperty<?> property = modifier.readJson(json);
+                property.initComponents();
+                data.addModifier(key, property);
+            }
+        });
+    }
 }

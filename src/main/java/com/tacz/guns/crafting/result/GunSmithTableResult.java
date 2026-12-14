@@ -2,7 +2,7 @@ package com.tacz.guns.crafting.result;
 
 import com.google.gson.JsonElement;
 import com.tacz.guns.GunMod;
-import com.tacz.guns.util.CraftingHelper;
+import com.tacz.guns.compat.shim.util.forge.CraftingHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;

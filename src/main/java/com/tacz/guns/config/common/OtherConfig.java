@@ -4,6 +4,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 public class OtherConfig {
     public static ModConfigSpec.BooleanValue DEFAULT_PACK_DEBUG;
+    public static ModConfigSpec.BooleanValue HIDE_GUN_PACK_COMPATIBILITY_WARNING;
     public static ModConfigSpec.IntValue TARGET_SOUND_DISTANCE;
     public static ModConfigSpec.DoubleValue SERVER_HITBOX_OFFSET;
     public static ModConfigSpec.BooleanValue SERVER_HITBOX_LATENCY_FIX;
@@ -20,6 +21,9 @@ public class OtherConfig {
         TARGET_SOUND_DISTANCE = builder.defineInRange("TargetSoundDistance", 128, 0, Integer.MAX_VALUE);
 
         serverConfig(builder);
+
+        HIDE_GUN_PACK_COMPATIBILITY_WARNING = builder.comment("Hide warnings about gun packs that may need conversion for this Minecraft version.")
+                .define("HideGunPackCompatibilityWarning", false);
 
         builder.pop();
     }
