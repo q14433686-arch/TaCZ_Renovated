@@ -53,9 +53,9 @@ import java.text.DecimalFormat;
  *       {@code scale} 只接受两个分量。</li>
  * </ul>
  *
- * <p><b>tick 来源</b>：上游旧版本用 {@code mc.gui.getGuiTicks()}。26.2 将该方法搬到
- * {@code Hud}（{@code Gui#hud} 字段与 {@code Hud#getGuiTicks()} 均公开），故使用
- * {@code mc.gui.hud.getGuiTicks()}。用 GUI tick 而不是 {@code player.tickCount}
+ * <p><b>tick 来源</b>：上游用 {@code mc.gui.getGuiTicks()}。26.2 该方法搬到了
+ * {@code Hud} 上（{@code Gui#hud} 字段公开，{@code Hud#getGuiTicks()} 公开，均已字节码确认），
+ * 故走 {@code mc.gui.hud.getGuiTicks()}。用 GUI tick 而不是 {@code player.tickCount}
  * 才能保证暂停时闪烁停下，与上游一致。</p>
  */
 public class HeatBarOverlay {

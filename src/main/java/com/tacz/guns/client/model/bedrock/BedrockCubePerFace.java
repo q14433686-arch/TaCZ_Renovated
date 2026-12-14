@@ -57,7 +57,8 @@ public class BedrockCubePerFace implements BedrockCube {
 
     private BedrockPolygon getTexturedQuad(BedrockVertex[] positionsIn, float texWidth, float texHeight, Direction direction, FaceUVsItem faces) {
         FaceItem face = faces.getFace(direction);
-        // A missing face is not geometry, including for projected ocular bounds.
+        // Absent faces must not contribute a point at the bone pivot to the ocular hull.
+        // Keep all six directional slots; a real face with zero UV extent is still geometry.
         if (face == FaceItem.EMPTY) return new BedrockPolygon(direction);
         float u1 = face.getUv()[0];
         float v1 = face.getUv()[1];

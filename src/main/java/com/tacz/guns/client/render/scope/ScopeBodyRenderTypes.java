@@ -1,5 +1,8 @@
 package com.tacz.guns.client.render.scope;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.AddressMode;
+import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.pipeline.BindGroupLayout;
 import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.ColorTargetState;
@@ -13,7 +16,6 @@ import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.TextureTransform;
 import net.minecraft.resources.Identifier;
-import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -215,29 +217,64 @@ public final class ScopeBodyRenderTypes {
             buildPipeline("scope_reticle_emissive", false, false, true);
 
     /**
-     * 【遮光环最终覆盖】物理目镜框的「无掩码 + 无雾」管线。
+     * 【光影后置目镜框】PIP 合成之后重画 ocular_ring 的专用管线。
      *
-     * <p>与 {@link #CLIPPED_PIPELINE} 的差异只有着色器：{@code core/scope_ring_final}
-     * 是 {@code core/scope_body} 去掉 SCOPE_MASK 那一段、再去掉 {@code apply_fog}
-     * 之后的形态（见该文件的头注释）。顶点着色器仍复用 {@code core/scope_body}
-     * （与 vanilla entity.vsh 逐字节相同）。</p>
+     * <p>配方 = vanilla ENTITY_CUTOUT（ENTITY_SNIPPET + ALPHA_CUTOUT 0.1 +
+     * PER_FACE_LIGHTING + SAMPLER1 + Cull(false)，与 {@code buildPipeline}
+     * 的非 emissive 分支同一份抄本），只differ两处：
+     * <ul>
+     *   <li>片元换成 {@code core/scope_ring_final}（entity.fsh 去掉 apply_fog —
+     *       此刻画的是 Iris 收工后的纯前景层，世界雾参数会把框染色）；</li>
+     *   <li>深度测试 ALWAYS_PASS、不写深度 —— 主 target 的深度缓冲经过整条
+     *       Iris 管线后内容不可预期，被判「遮挡」整个框就消失；它是最后一层
+     *       前景，无条件通过即可（1.21.11 母本 FINAL_OCULAR_RING_PIPELINE
+     *       的 NO_DEPTH_TEST + depthWrite=false 同义）。</li>
+     * </ul>
      *
-     * <h2>刻意<b>不</b>注册给 Iris 的 HAND 程序</h2>
-     * 下面 {@link #ensureIrisCompatibility} 给每条自定义管线都做了
-     * {@code assignScopePipelineToHand}，唯独这条<b>不能做</b>：本管线的全部意义就是
-     * 在 Iris 收工<b>之后</b>、用手持那一遍冻结下来的投影/模型视图直接画到主画面上。
-     * 一旦交给 Iris 接管，它就会被塞回光影管线里 —— 既拿不到无雾语义，
-     * 也会被 {@code ScopeFinalRingOverlay} 想躲开的那些后置 pass 再盖一次。
+     * <p><b>刻意不注册给 Iris HAND 程序</b>（对比 {@link #ensureIrisCompatibility}
+     * 里的其他管线）：绘制发生在 isRenderingWorld=false 之后，注册了反而被塞回
+     * 光影管线，既失去无雾语义又会被后置 pass 再盖一次。</p>
      */
-    private static final RenderPipeline RING_FINAL_PIPELINE =
+
+    private static RenderPipeline finalReticlePipeline(boolean emissive) {
+        var b = RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
+                .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "pipeline/scope_reticle_final_" + emissive))
+                .withVertexShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_body"))
+                .withFragmentShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_ring_final"))
+                .withShaderDefine("RETICLE_COVERAGE").withShaderDefine("SCOPE_MASK")
+                .withBindGroupLayout(BindGroupLayouts.SAMPLER1).withBindGroupLayout(MASK_SAMPLER_LAYOUT)
+                .withCull(false).withDepthStencilState(new DepthStencilState(
+                        com.mojang.blaze3d.platform.CompareOp.ALWAYS_PASS, false))
+                .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT));
+        if (emissive) b.withShaderDefine("EMISSIVE").withShaderDefine("NO_CARDINAL_LIGHTING");
+        else b.withShaderDefine("PER_FACE_LIGHTING");
+        return b.build();
+    }
+    private static final RenderPipeline FINAL_RETICLE = finalReticlePipeline(false), FINAL_RETICLE_EMISSIVE = finalReticlePipeline(true);
+    private static final Map<String, RenderType> FINAL_RETICLES = new HashMap<>();
+    static boolean usesReticleCoverage(RenderType type) { return type.pipeline() == FINAL_RETICLE_EMISSIVE || type.pipeline() == FINAL_RETICLE; }
+
+    public static RenderType finalReticle(Identifier texture, boolean emissive) {
+        return FINAL_RETICLES.computeIfAbsent(texture + ":" + emissive, key -> RenderType.create("tacz_final_reticle",
+                RenderSetup.builder(emissive ? FINAL_RETICLE_EMISSIVE : FINAL_RETICLE)
+                        // The final shader integrates covered texels itself; no bilinear bleed from adjacent UV islands.
+                        .withTexture("Sampler0", texture, () -> RenderSystem.getSamplerCache().getSampler(
+                                AddressMode.REPEAT, AddressMode.REPEAT, FilterMode.NEAREST, FilterMode.NEAREST, false))
+                        .withTexture(MASK_SAMPLER, ScopeMaskTextureHandle.ID)
+                        .useLightmap().useOverlay().createRenderSetup()));
+    }
+
+    private static final RenderPipeline FINAL_OCULAR_RING_PIPELINE =
             RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
-                    .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "pipeline/scope_ring_final"))
+                    .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "pipeline/scope_final_ocular_ring"))
                     .withVertexShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_body"))
                     .withFragmentShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_ring_final"))
                     .withShaderDefine("ALPHA_CUTOUT", 0.1F)
                     .withShaderDefine("PER_FACE_LIGHTING")
                     .withBindGroupLayout(BindGroupLayouts.SAMPLER1)
                     .withCull(false)
+                    .withDepthStencilState(new DepthStencilState(
+                            com.mojang.blaze3d.platform.CompareOp.ALWAYS_PASS, false))
                     .build();
 
     /**
@@ -302,26 +339,16 @@ public final class ScopeBodyRenderTypes {
      * 用无上限的 HashMap 不会有内存问题。
      */
     private static final Map<Identifier, RenderType> BODY_CACHE = new HashMap<>();
+    private static final Map<Identifier, RenderType> ARM_CACHE = new HashMap<>();
     private static final Map<Identifier, RenderType> RETICLE_CACHE = new HashMap<>();
     private static final Map<Identifier, RenderType> RETICLE_EMISSIVE_CACHE = new HashMap<>();
     private static final Map<Identifier, RenderType> EMISSIVE_CACHE = new HashMap<>();
     private static final Map<Identifier, RenderType> FLASH_TRANSLUCENT_CACHE = new HashMap<>();
-    private static final Map<Identifier, RenderType> ARM_CACHE = new HashMap<>();
-    private static final Map<Identifier, RenderType> FLASH_SWIRL_CACHE = new HashMap<>();
-    private static final Map<Identifier, RenderType> RING_FINAL_CACHE = new HashMap<>();
+    private record Swirl(Identifier texture, float offset) {}
+    private static final Map<Swirl, RenderType> FLASH_SWIRL_CACHE = new HashMap<>();
+    private static final Map<Identifier, RenderType> FINAL_RING_CACHE = new HashMap<>();
 
     private ScopeBodyRenderTypes() {
-    }
-
-    /** Registers all custom mask-aware pipelines through NeoForge's 26.2 mod-bus API. */
-    public static void registerPipelines(RegisterRenderPipelinesEvent event) {
-        event.registerPipeline(CLIPPED_PIPELINE);
-        event.registerPipeline(FLASH_TRANSLUCENT_CLIPPED_PIPELINE);
-        event.registerPipeline(FLASH_SWIRL_CLIPPED_PIPELINE);
-        event.registerPipeline(RETICLE_PIPELINE);
-        event.registerPipeline(RETICLE_EMISSIVE_PIPELINE);
-        event.registerPipeline(EMISSIVE_PIPELINE);
-        event.registerPipeline(RING_FINAL_PIPELINE);
     }
 
     /**
@@ -329,6 +356,20 @@ public final class ScopeBodyRenderTypes {
      *
      * <p>等价于上游 {@code scope_body: stencilFunc(GL_EQUAL, 0)}。
      */
+    /**
+     * 【光影后置目镜框】的 RenderType。用于 {@code ScopeFinalOverlayState} 在
+     * PIP 合成之后重画 ocular_ring。<b>不</b>调 ensureIrisCompatibility ——
+     * 这条管线刻意不进 Iris（见 FINAL_OCULAR_RING_PIPELINE 注释）。
+     */
+    public static RenderType finalOcularRing(Identifier texture) {
+        return FINAL_RING_CACHE.computeIfAbsent(texture,
+                tex -> create("tacz_scope_final_ocular_ring", FINAL_OCULAR_RING_PIPELINE, tex, false));
+    }
+
+    public static boolean isClippedBody(RenderType type, Identifier texture) {
+        return BODY_CACHE.get(texture) == type;
+    }
+
     public static RenderType clipped(Identifier texture) {
         ensureIrisCompatibility();
         return BODY_CACHE.computeIfAbsent(texture,
@@ -359,18 +400,6 @@ public final class ScopeBodyRenderTypes {
         ensureIrisCompatibility();
         return EMISSIVE_CACHE.computeIfAbsent(texture,
                 tex -> create("tacz_scope_reticle_emissive", EMISSIVE_PIPELINE, tex, false));
-    }
-
-    /**
-     * 【遮光环最终覆盖】物理目镜框：不裁、不过雾，画在光影收工与镜内合成之后。
-     *
-     * <p>见 {@link ScopeFinalRingOverlay} 与 {@code core/scope_ring_final.fsh} 的头注释。
-     * 这里复用 {@link #create} 的 {@code bindMask=false} 分支 —— 该管线没有声明
-     * 掩码采样器，多绑一个反而会抛 {@code Missing sampler}。</p>
-     */
-    public static RenderType ringFinal(Identifier texture) {
-        return RING_FINAL_CACHE.computeIfAbsent(texture,
-                tex -> create("tacz_scope_ring_final", RING_FINAL_PIPELINE, tex, false));
     }
 
     /**
@@ -406,8 +435,6 @@ public final class ScopeBodyRenderTypes {
      * <p>调用方须先过 {@link #maskReadyForViewmodel}，任一不满足退回
      * vanilla {@code entityTranslucent} —— 与枪身/火光同一失败哲学：
      * 特性坏掉最多回到「镜内见手臂」的现状，绝不画错模型。</p>
-     *
-     * <p>同步自姊妹分支 {@code arena/01a04e96} 的 {@code 94179d4}（她侧已 PASS）。</p>
      */
     public static RenderType armClipped(Identifier skinTexture) {
         ensureIrisCompatibility();
@@ -424,23 +451,24 @@ public final class ScopeBodyRenderTypes {
     }
 
     /**
-     * 枪口火光【辉光涡旋层】：只在目镜<b>没盖到</b>处绘制，叠加发光观感与
-     * vanilla {@code RenderTypes.energySwirl(tex, 1, 1)} 逐状态一致。
-     *
-     * <p>RenderSetup 显式对照 vanilla energySwirl 的方法体字节码：
-     * Sampler0 + OffsetTextureTransform(1,1)（UV 滚动）+ useLightmap + useOverlay
-     * + sortOnUpload，再补一个掩码采样器绑定（管线里声明了就必须绑，r52 的教训）。</p>
+     * 裁剪版原生枪焰使用固定的零 UV 偏移；SBM 2.6.3 的 energy_swirl 则传 (1,1)。
+     * 二者共用管线但不共用错误的纹理矩阵。这不是一个随时间滚动的参数。
+     * 保留 Sampler0、lightmap、overlay、排序以及镜片掩码采样器。
      *
      * <p>调用方须先过 {@link #maskReadyForViewmodel}。 </p>
      */
     public static RenderType flashSwirlClipped(Identifier texture) {
+        return swirlClipped(texture, 0);
+    }
+
+    public static RenderType swirlClipped(Identifier texture, float offset) {
         ensureIrisCompatibility();
-        return FLASH_SWIRL_CACHE.computeIfAbsent(texture,
+        return FLASH_SWIRL_CACHE.computeIfAbsent(new Swirl(texture, offset),
                 tex -> RenderType.create("tacz_scope_flash_swirl_clipped",
                         RenderSetup.builder(FLASH_SWIRL_CLIPPED_PIPELINE)
-                                .withTexture("Sampler0", tex)
+                                .withTexture("Sampler0", tex.texture())
                                 .withTexture(MASK_SAMPLER, ScopeMaskTextureHandle.ID)
-                                .setTextureTransform(new TextureTransform.OffsetTextureTransform(1.0F, 1.0F))
+                                .setTextureTransform(new TextureTransform.OffsetTextureTransform(tex.offset(), tex.offset()))
                                 .useLightmap()
                                 .useOverlay()
                                 .sortOnUpload()
@@ -448,11 +476,17 @@ public final class ScopeBodyRenderTypes {
     }
 
     /**
-     * 「本帧第一人称视模上，目镜掩码是否就绪且允许裁视模」的统一判定。
+     * 「本帧第一人称视模上，目镜掩码是否就绪<b>且允许裁视模</b>」的统一判定。
      *
-     * <p>几何存在不等于允许裁视模：低倍 sight 会生成 reticle-only mask，但上游
-     * {@code renderSight} 不裁镜身/枪身/配件/火光。调用方必须同时看到
-     * {@link ScopeMaskGeometry#isViewmodelClipEnabled()} 才能换 outside-mask 类型。</p>
+     * <p>供火光这类【不想换镜像身贴图管线、只想换个同源裁剪版】的调用点使用。
+     * 与 {@link #clipForViewmodel} 的前置条件完全同一份：任一不满足务必退回
+     * 原版渲染类型。</p>
+     *
+     * <p><b>「有几何」不等于「可以裁视模」</b>（案例⑨ 第四轮）：低倍 sight 通道
+     * 会生成 reticle-only 掩码（只为准星约束服务），而上游 {@code renderSight}
+     * 不裁镜身/枪身/配件/火光。因此这里必须同时看到
+     * {@link ScopeMaskGeometry#isViewmodelClipEnabled()} 才允许换 outside-mask 类型 ——
+     * 否则枪身会在低倍镜片投影内被啃出一个洞。</p>
      */
     public static boolean maskReadyForViewmodel(boolean appliesToFirstPersonViewmodel) {
         if (!appliesToFirstPersonViewmodel) {
@@ -472,24 +506,22 @@ public final class ScopeBodyRenderTypes {
     }
 
     /**
-     * 视模裁剪判定的<b>绘制时</b>变体（供 executeSolid 之后才绘制的消费者：
-     * GPU mesh 手部表，自定义 pass 与 Iris RenderType 两路）。
+     * {@link #maskReadyForViewmodel} 的<b>绘制期</b>变体 —— 给跑在
+     * {@code executeSolid} <b>之后</b>的调用点用（目前只有 mesh 的 GPU 手部表）。
      *
-     * <h2>为什么必须与 {@link #maskReadyForViewmodel} 分开（2026-09-02 实机案）</h2>
-     * mesh 手部表的绘制点在 {@code renderAllFeatures} 的 executeSolid <b>之后</b>，
-     * 而阶段边界的掩码绘制（executeSolid 之前）已在 finally 里把
-     * {@code ScopeMaskGeometry} 消费清空 —— 绘制时若仍查活几何，
-     * {@code isEmpty()} 恒真 ⇒ 判定恒 false ⇒ <b>mesh 枪身从未被裁</b>：
-     * 主画面上枪管一直穿进镜片画面；只有二次渲染的镜内画面恰好是
-     * 不含视模的整幅世界渲染，才「看起来裁了」。用户实机看到的
-     * 「枪身仅二次渲染时被高倍镜裁切」即此症状（裁切本身是正确行为，
-     * 缺的是其他形态下的裁切）。
+     * <h2>为什么不能直接复用上面那个</h2>
+     * 上面那个问的是 {@code ScopeMaskGeometry} 的<b>当场</b>状态，而
+     * {@code ScopeMaskRenderer.renderAtPhaseBoundary()} 在 {@code finally} 里
+     * 无条件清空几何（防掩码粘住），清空点就在 {@code executeSolid} 之前。
+     * 于是绘制期读到的 {@code isEmpty()} 恒为 true、判定<b>恒 false</b> ——
+     * mesh 枪身裁剪自实装起从未生效过（症状：主画面枪管一直穿进镜片画面；
+     * 而二次渲染的镜内画面本来就不含视模，枪身「消失」看着像裁了，掩盖了病情）。
      *
-     * <p>绘制时改看<b>帧快照</b>：本帧阶段边界是否成功画过允许裁视模的
-     * 掩码（{@code ScopeMaskRenderer#hasViewmodelClipMaskThisFrame}，
-     * 在画掩码时、清空之前记下）—— 与 submit 时查活几何语义等价，
-     * 与 cube 的 {@code clipForViewmodel} 同开同关。其余 gate 逐字一致。
-     * EMISSIVE 回退档不裁的事由在调用方（lightmap 取不到已降级，宁简勿繁）。</p>
+     * <p>本变体把「掩码就绪」改问 {@code ScopeMaskRenderer} 的<b>帧快照</b>
+     * {@link ScopeMaskRenderer#isViewmodelClipMaskThisFrame()}（掩码画成那一刻
+     * 记下的 {@code isViewmodelClipEnabled}）。其余闸门逐条与 submit 期版本相同 ——
+     * 配置关、光影回退、低倍 reticle-only 掩码不许裁枪身、掩码 target 未就绪，
+     * 一个都不少，两条路径因此<b>同开同关</b>。</p>
      */
     public static boolean maskReadyForViewmodelAtDraw() {
         if (!com.tacz.guns.config.client.RenderConfig.SCOPE_MASK_ENABLE.get()) {
@@ -498,15 +530,20 @@ public final class ScopeBodyRenderTypes {
         if (IrisCompat.shouldDisableScopeMaskUnderShaderPack()) {
             return false;
         }
-        if (!ScopeMaskRenderer.hasViewmodelClipMaskThisFrame()) {
+        if (!ScopeMaskRenderer.isViewmodelClipMaskThisFrame()) {
             return false;
         }
         return ScopeMaskTextureHandle.syncToMaskTarget();
     }
 
     /**
-     * {@link #clipForViewmodel} 的绘制时变体（GPU mesh 手部表的 Iris RenderType 路）。
-     * 判据换成 {@link #maskReadyForViewmodelAtDraw()}，其余逐字一致。
+     * {@link #clipForViewmodel} 的<b>绘制期</b>变体：判据换成
+     * {@link #maskReadyForViewmodelAtDraw()}，其余语义逐位相同
+     * （不满足条件原样返回 {@code original}）。
+     *
+     * <p>调用点必须确实是第一人称手持视模的绘制 —— 本变体不再收 {@code applies}
+     * 参数，因为绘制期的调用点只有 mesh 的手部表（世界表刻意不裁：
+     * 世界枪本就该出现在镜内画面里）。</p>
      */
     public static RenderType clipForViewmodelAtDraw(RenderType original,
                                                     @javax.annotation.Nullable Identifier texture) {

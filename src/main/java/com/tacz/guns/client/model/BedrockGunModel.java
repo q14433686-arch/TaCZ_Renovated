@@ -9,17 +9,13 @@ import com.tacz.guns.api.client.animation.ObjectAnimationChannel;
 import com.tacz.guns.api.item.IAttachment;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.attachment.AttachmentType;
-import com.tacz.guns.client.gameplay.ClientAmmoCount;
 import com.tacz.guns.client.model.bedrock.BedrockPart;
 import com.tacz.guns.client.model.bedrock.ModelRendererWrapper;
 import com.tacz.guns.client.model.functional.*;
 import com.tacz.guns.client.model.listener.model.ModelAdditionalMagazineListener;
-import com.tacz.guns.client.render.scope.ScopeBodyRenderTypes;
 import com.tacz.guns.client.resource.pojo.display.gun.TextShow;
 import com.tacz.guns.client.resource.pojo.model.BedrockModelPOJO;
 import com.tacz.guns.client.resource.pojo.model.BedrockVersion;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
@@ -35,6 +31,7 @@ import static com.tacz.guns.client.model.GunModelConstant.*;
 public class BedrockGunModel extends BedrockAnimatedModel {
     protected final EnumMap<AttachmentType, List<BedrockPart>> refitAttachmentViewPath = Maps.newEnumMap(AttachmentType.class);
     private final EnumMap<AttachmentType, ItemStack> currentAttachmentItem = Maps.newEnumMap(AttachmentType.class);
+    private @Nullable ImpactMarkerRender impactMarker;
     private final Set<String> adapterToRender = Sets.newHashSet();
     private final ArrayList<ShellRender> shellRenderList = new ArrayList<>();
 
@@ -62,7 +59,6 @@ public class BedrockGunModel extends BedrockAnimatedModel {
 
     private boolean renderHand = true;
     private boolean renderMount;
-    private boolean localViewmodel;
     private ItemStack currentGunItem;
     private int currentExtendMagLevel = 0;
 
@@ -81,9 +77,9 @@ public class BedrockGunModel extends BedrockAnimatedModel {
         // 枪管内的子弹，用于闭膛待机枪械
         this.setFunctionalRenderer(BULLET_IN_BARREL, bedrockPart -> ammoHiddenRender(bedrockPart, iGun -> iGun.hasBulletInBarrel(currentGunItem)));
         // 弹匣内子弹
-        this.setFunctionalRenderer(BULLET_IN_MAG, bedrockPart -> ammoHiddenRender(bedrockPart, iGun -> currentMagazine(iGun) > 0));
+        this.setFunctionalRenderer(BULLET_IN_MAG, bedrockPart -> ammoHiddenRender(bedrockPart, iGun -> iGun.getCurrentAmmoCount(currentGunItem) > 0));
         // 机枪弹链
-        this.setFunctionalRenderer(BULLET_CHAIN, bedrockPart -> ammoHiddenRender(bedrockPart, iGun -> currentMagazine(iGun) > 0));
+        this.setFunctionalRenderer(BULLET_CHAIN, bedrockPart -> ammoHiddenRender(bedrockPart, iGun -> iGun.getCurrentAmmoCount(currentGunItem) > 0));
         // 有通用瞄具时显示，用于放瞄具的导轨（如 AKM 的导轨）
         this.setFunctionalRenderer(MOUNT, bedrockPart -> scopeHiddenRender(bedrockPart, scopeItem -> scopeItem != null && !scopeItem.isEmpty() && renderMount));
         // 无瞄具时可见，通常用于 M4 上
@@ -145,8 +141,9 @@ public class BedrockGunModel extends BedrockAnimatedModel {
         ModelRendererWrapper rendererWrapper = modelMap.get(SHELL_ORIGIN_NODE);
         int i = 1;
         while (rendererWrapper != null) {
-            ShellRender shellRender = new ShellRender(this);
-            this.setFunctionalRenderer(rendererWrapper.getModelRenderer().name, bedrockPart -> shellRender);
+            String shellNodeName = rendererWrapper.getModelRenderer().name;
+            ShellRender shellRender = new ShellRender(this, shellNodeName, shellRenderList.size());
+            this.setFunctionalRenderer(shellNodeName, bedrockPart -> shellRender);
             shellRenderList.add(shellRender);
             rendererWrapper = modelMap.get(SHELL_ORIGIN_NODE_PREFIX + i);
             i++;
@@ -245,6 +242,7 @@ public class BedrockGunModel extends BedrockAnimatedModel {
      * 添加枪械自定义的文本显示
      */
     public void setTextShowList(Map<String, TextShow> textShowList) {
+        impactMarker = ImpactMarkerRender.of(getPath(modelMap.get(ImpactMarkerRender.NODE)), textShowList);
         textShowList.forEach((name, textShow) -> this.setFunctionalRenderer(name, bedrockPart -> new TextShowRender(this, textShow, currentGunItem)));
     }
 
@@ -256,6 +254,7 @@ public class BedrockGunModel extends BedrockAnimatedModel {
         }
         currentGunItem = gunItem;
         currentExtendMagLevel = 0;
+        renderMount = false;
         adapterToRender.clear();
         // 更新配件物品的缓存，以供渲染使用
         for (AttachmentType type : AttachmentType.values()) {
@@ -301,27 +300,29 @@ public class BedrockGunModel extends BedrockAnimatedModel {
     }
 
     /**
-     * First-person overload carrying the gun texture so the body can switch to a mask-aware
-     * pipeline after the scope attachment has registered this frame's ocular geometry.
+     * 带贴图参数的提交：枪身可能要在「开镜当帧」换成被目镜掩码裁剪的 RenderType，
+     * 而裁剪版按贴图构造（见 {@code ScopeBodyRenderTypes#clipForViewmodel}）。
+     *
+     * @param gunTexture 枪身贴图；为 {@code null} 时不做镜内裁剪（回退旧行为）
      */
     public void submit(PoseStack poseStack,
                        ItemStack gunItem,
                        ItemDisplayContext transformType,
                        SubmitNodeCollector collector,
                        RenderType renderType,
-                       @Nullable Identifier gunTexture,
+                       @javax.annotation.Nullable net.minecraft.resources.Identifier gunTexture,
                        int light,
                        int overlay) {
         if (!prepareRenderState(gunItem)) {
             return;
         }
-        localViewmodel = transformType != null && transformType.firstPerson();
         if (laserBeamPaths != null) {
             BeamRenderer.renderLaserBeam(gunItem, poseStack, transformType, laserBeamPaths, collector);
         }
 
-        // The scope must submit first: it registers the active ocular in ScopeMaskGeometry.
-        // Gun body and later functional attachments can then select the same outside-mask pipeline.
+        // A6 baseline: submit the scope as normal geometry without raw-GL stencil clipping. This
+        // keeps the scope body/ring/reticle visible on both backends; a PIP implementation can
+        // replace this ordered fallback later without blocking the core gun model.
         ItemStack scope = currentAttachmentItem.get(AttachmentType.SCOPE);
         if (scopePosPath != null && scope != null && !scope.isEmpty()) {
             PoseStack scopePose = new PoseStack();
@@ -334,21 +335,19 @@ public class BedrockGunModel extends BedrockAnimatedModel {
                     transformType, collector, light, overlay);
         }
 
-        RenderType bodyType = gunTexture == null
-                ? renderType
-                : ScopeBodyRenderTypes.clipForViewmodel(renderType, gunTexture,
-                        transformType != null && transformType.firstPerson());
-        super.submit(poseStack, transformType, collector, bodyType, light, overlay);
+        // 【镜内裁切 · 枪身】这一步必须排在瞄具提交之后：是否裁剪取决于
+        // 「本帧有没有目镜几何登记进掩码清单」，而登记发生在上面瞄具提交的内部。
+        // （调用方 wrapper 在调本方法之前就组好了 renderType，那时清单还是空的，
+        //  所以裁剪判断只能在这里做，不能上提到 wrapper。）
+        super.submit(poseStack, transformType, collector,
+                com.tacz.guns.client.render.scope.ScopeBodyRenderTypes.clipForViewmodel(
+                        renderType, gunTexture, transformType != null && transformType.firstPerson()),
+                light, overlay);
+        com.tacz.guns.client.particle.AnimationParticleDispatcher.submit(gunItem, this, poseStack, transformType, collector, light);
+        if (impactMarker != null && transformType != null && transformType.firstPerson())
+            impactMarker.submit(gunItem, poseStack, collector, false, overlay);
     }
 
-
-    private int currentMagazine(IGun gun) {
-        LocalPlayer player = Minecraft.getInstance().player;
-        // Third-person/world models do not identify their owner; never use the viewer's inventory there.
-        return localViewmodel && player != null
-                ? ClientAmmoCount.magazine(player, currentGunItem, gun)
-                : gun.getCurrentAmmoCount(currentGunItem);
-    }
 
     @Nullable
     private IFunctionalRenderer ammoHiddenRender(BedrockPart bedrockPart, Predicate<IGun> predicate) {

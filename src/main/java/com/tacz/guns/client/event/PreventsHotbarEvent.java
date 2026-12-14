@@ -9,9 +9,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 public class PreventsHotbarEvent {
     public static void onRenderHotbarEvent(AtomicBoolean cancelled) {
-        // NeoForge's RenderGuiLayerEvent.Pre forwards this decision for each HUD layer.
-        // In 26.2 the HUD lives in Hud rather than Minecraft/Gui extraction internals, so the
-        // loader event is the stable cancellation surface and needs no vanilla mixin.
+        // 在役路径：GuiMixin 于 Hud#extractRenderState HEAD 调用；返回 true 会取消
+        // 本帧整个原版 HUD 提取。两个全屏 TACZ 容器自行绘制界面，因此这里用于
+        // 避免背后的快捷栏/HUD 透出，并非尚未接线的测试桩。
         Screen screen = Minecraft.getInstance().gui.screen();
         // 枪械合成台界面关闭背景
         if (screen instanceof GunSmithTableScreen) {

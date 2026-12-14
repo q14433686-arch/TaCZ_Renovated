@@ -16,8 +16,6 @@ public class ConstraintRotateListener implements AnimationListener {
         if (values.length == 4) {
             values = MathUtil.toEulerAngles(values);
         }
-        // These angles are limits, not orientations. Wrapping -10° to 350°
-        // accidentally removes nearly all of the intended constraint.
         float x = (float) Math.abs(Math.toDegrees(values[0]));
         float y = (float) Math.abs(Math.toDegrees(values[1]));
         float z = (float) Math.abs(Math.toDegrees(values[2]));
@@ -25,7 +23,8 @@ public class ConstraintRotateListener implements AnimationListener {
             constraint.rotationConstraint.set(
                     Math.max(constraint.rotationConstraint.x(), x),
                     Math.max(constraint.rotationConstraint.y(), y),
-                    Math.max(constraint.rotationConstraint.z(), z));
+                    Math.max(constraint.rotationConstraint.z(), z)
+            );
         } else {
             constraint.rotationConstraint.set(x, y, z);
         }
