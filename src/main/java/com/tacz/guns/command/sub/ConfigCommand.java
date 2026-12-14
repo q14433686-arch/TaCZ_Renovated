@@ -1,6 +1,6 @@
 package com.tacz.guns.command.sub;
 
-import com.tacz.guns.compat.shim.util.forge.EnumArgument;
+import net.neoforged.neoforge.server.command.EnumArgument;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;

@@ -20,16 +20,7 @@ public final class CommonRegistry {
     }
 
     public static void onSetupEvent(FMLCommonSetupEvent event) {
-        // 触发器的注册同样必须发生在注册窗口内，因此并入 enqueueWork。
-        event.enqueueWork(() -> {
-            net.minecraft.core.Registry.register(net.minecraft.core.registries.BuiltInRegistries.TRIGGER_TYPES,
-                    net.minecraft.resources.Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "target_hit"),
-                    com.tacz.guns.advancement.TargetHitTrigger.INSTANCE);
-            net.minecraft.core.Registry.register(net.minecraft.core.registries.BuiltInRegistries.TRIGGER_TYPES,
-                    net.minecraft.resources.Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "gun_refit"),
-                    com.tacz.guns.advancement.GunRefitTrigger.INSTANCE);
-            ModSyncedEntityData.init();
-        });
+        event.enqueueWork(ModSyncedEntityData::init);
     }
 
     public static void onLoadComplete(FMLLoadCompleteEvent event) {

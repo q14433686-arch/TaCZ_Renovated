@@ -9,31 +9,11 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * 镜内那一遍不推进 Voxy 的<b>节点管理</b>（流式加载与淘汰）。
+ * 镜内那一遍不再额外跑一次 Voxy 的节点流式加载 / 驱逐 tick。
  *
- * <h2>它修的是什么</h2>
- * 症状：镜内画面里 LOD 方块<b>闪烁</b>，超出原版渲染距离的 LOD 区域<b>出现空洞</b>。
- *
- * <p>成因在 {@code AbstractRenderPipeline.innerPrimaryWork}（0.2.19 源码 200-227 行）——
- * 它每个视口都要跑一遍，而里面这三件事是<b>全局共享、有状态</b>的：
- * <pre>
- * this.nodeManager.tick(traversal.getNodeBuffer(), nodeCleaner);   // 流式加载 / 淘汰
- * this.nodeCleaner.tick(traversal.getNodeBuffer());                // visibilityId++ 然后按可见世代淘汰几何
- * this.traversal.doTraversal(viewport);                            // 逐视口，产出这个视口要画什么
- * </pre>
- *
- * <p>一帧跑两遍（主画面 + 镜内）就等于把<b>淘汰的节奏加倍</b>：
- * {@code NodeCleaner.tick} 每次都 {@code visibilityId++}，节点按「多久没被看见」老化，
- * 于是只在主画面里可见的节点会被镜内那一遍的世代推进给提前淘汰掉 ——
- * 下一帧又被重新请求回来。看到的就是<b>闪烁</b>；来不及补回来的那些就是<b>空洞</b>。
- *
- * <h2>做法：只拦「推进状态」的两个 tick，保留 doTraversal</h2>
- * {@code doTraversal(viewport)} 必须照跑 —— 它是逐视口的，产出的是「这个视口画什么」，
- * 不跑镜内就没有东西可画。而两个 {@code tick} 是<b>与视口无关</b>的全局推进，
- * 每帧只该发生一次，交给主画面那一遍去做就够了。
- *
- * <p>两种模式都拦：不论 Voxy 用的是主管线还是瞄具那套，
- * 一帧两次推进全局节点状态都是错的。
+ * <p>这个 tick 的语义是「每帧一次」：它按帧推进 LOD 区块的加载与驱逐。
+ * 二次渲染模式下同一帧里会走两遍世界渲染，于是驱逐速率被<b>翻倍</b> ——
+ * 表现为视距之外 LOD 区块闪烁、出现空洞。
  */
 @Mixin(targets = {
         "me.cortex.voxy.client.core.rendering.hierachical.AsyncNodeManager",

@@ -1,35 +1,36 @@
 package com.tacz.guns.client.event;
 
-import com.tacz.guns.client.compat.RecipeViewerReloadBridge;
+import com.tacz.guns.client.gameplay.LocalPlayerDataHolder;
+import com.tacz.guns.client.network.ClientPacketHandlers;
 import com.tacz.guns.client.resource.ClientIndexManager;
-import com.tacz.guns.network.message.ServerMessageSyncGunPackPart;
 import com.tacz.guns.resource.CommonAssetsManager;
 import com.tacz.guns.resource.network.CommonNetworkCache;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 
-public class CommonNetworkCacheEvent {
-    /** Transport close (possibly off-thread). Never clear the snapshot of a newer server. */
-    public static void onDisconnect(ClientPacketListener handler, Minecraft client) {
-        // Packet application, viewer state and the chunk receiver are game-thread owned.
-        client.execute(() -> {
-            var current = client.getConnection();
-            if (current == null || current == handler) onLocalLogout(handler.getConnection());
-        });
+/** Clears client-side synchronized pack state whenever the client leaves a world. */
+public final class CommonNetworkCacheEvent {
+    private CommonNetworkCacheEvent() {
     }
 
-    /** Also called synchronously from both native client-level teardown paths. A voluntary
-     * disconnect may discard queued client tasks; it must still retire the departing remote
-     * server's indexes. A memory connection shares CommonAssetsManager with its server. */
-    public static void onLocalLogout(net.minecraft.network.Connection connection) {
-        if (connection == null) return;
-        ServerMessageSyncGunPackPart.clearPendingSync();
-        RecipeViewerReloadBridge.clear();
-        if (connection.isMemoryConnection()) {
-            return;
+    public static void onClientPlayerLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        // An integrated server shares the static CommonAssetsManager instance with the
+        // client, so do not clear that server-owned instance while it is still shutting
+        // down. The client network cache must nevertheless be cleared on memory
+        // connections; otherwise the next world in the same JVM can reuse the previous
+        // world's gun state and recipe/index data.
+        if (event.getConnection() != null && !event.getConnection().isMemoryConnection()) {
+            CommonAssetsManager.clearInstance();
         }
-        CommonAssetsManager.clearInstance();
+        clearClientCaches();
+    }
+
+    /** Also used before play-to-configuration, which has no LoggingOut event. */
+    public static void clearClientCaches() {
+        ClientPacketHandlers.clearPendingGunPackSync();
         CommonNetworkCache.INSTANCE.clear();
         ClientIndexManager.clear();
+        // Reset the static base timestamp so a stale value from a previous world does
+        // not corrupt the first shoot packet sent after joining the next world.
+        LocalPlayerDataHolder.clientBaseTimestamp = -1L;
     }
 }

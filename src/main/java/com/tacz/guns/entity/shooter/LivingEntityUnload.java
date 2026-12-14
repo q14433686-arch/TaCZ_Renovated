@@ -5,6 +5,7 @@ import com.tacz.guns.api.item.gun.AbstractGunItem;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
+/** Server-side action gate; never trusts a client prediction or a stale drawn stack. */
 public class LivingEntityUnload {
     private final LivingEntity shooter;
     private final ShooterDataHolder data;
@@ -35,9 +36,8 @@ public class LivingEntityUnload {
             return;
         }
         var index = TimelessAPI.getCommonGunIndex(gun.getGunId(stack)).orElse(null);
-        if (index == null || !index.canUnloadAmmo()) {
-            return;
+        if (index != null && index.canUnloadAmmo()) {
+            gun.unloadAmmo(data, stack, shooter);
         }
-        gun.unloadAmmo(data, stack, shooter);
     }
 }

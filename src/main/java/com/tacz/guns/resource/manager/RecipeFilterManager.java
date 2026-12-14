@@ -100,9 +100,4 @@ public class RecipeFilterManager extends SimplePreparableReloadListener<Map<Iden
     }
 
     public static final Identifier ID = Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "recipe_filter_manager");
-
-    @Override
-    public Identifier getFabricId() {
-        return ID;
-    }
 }

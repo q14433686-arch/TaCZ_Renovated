@@ -12,7 +12,7 @@ import net.minecraft.resources.Identifier;
  * <h2>为什么需要这个类</h2>
  *
  * <p>上游 1.21.1 的枪械工作台一共有 <b>9 个</b>贴图按钮，全部走它自带的
- * {@code com.tacz.guns.compat.shim.util.forge.ImageButton}，UV 直接指向
+ * {@code cn.sh1rocu.tacz.util.forge.ImageButton}，UV 直接指向
  * {@code textures/gui/gun_smith_table.png} 里画好的按钮图案：</p>
  *
  * <table border="1">

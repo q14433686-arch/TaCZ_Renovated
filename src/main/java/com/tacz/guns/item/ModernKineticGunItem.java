@@ -1,6 +1,5 @@
 package com.tacz.guns.item;
 
-import com.tacz.guns.util.time.GunTime;
 import com.google.common.base.Suppliers;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.api.DefaultAssets;
@@ -63,6 +62,7 @@ public class ModernKineticGunItem extends AbstractGunItem implements GunItemData
         super(properties.stacksTo(1));
     }
 
+    /** Server inventory cooling is separate from the held-gun/script cooling path. */
     @Override
     public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
         super.inventoryTick(stack, level, entity, slot);
@@ -174,11 +174,7 @@ public class ModernKineticGunItem extends AbstractGunItem implements GunItemData
                     Varargs varargs = func.invoke(CoerceJavaToLua.coerce(api));
                     int typeOrdinary = varargs.arg(1).checkint();
                     long countDown = varargs.arg(2).checklong();
-                    var types = ReloadState.StateType.values();
-                    if (typeOrdinary < 0 || typeOrdinary >= types.length) {
-                        throw new LuaError("invalid tick_reload state: " + typeOrdinary);
-                    }
-                    reloadState.setStateType(types[typeOrdinary]);
+                    reloadState.setStateType(ReloadState.StateType.values()[typeOrdinary]);
                     reloadState.setCountDown(countDown);
                     return reloadState;
                 })
@@ -210,14 +206,12 @@ public class ModernKineticGunItem extends AbstractGunItem implements GunItemData
         api.setItemStack(gunItem);
         api.setShooter(shooter);
         api.setDataHolder(dataHolder);
-
         CommonGunIndex gunIndex = api.getGunIndex();
         if (gunIndex == null || !gunIndex.canUnloadAmmo()) {
             return;
         }
         resolveScriptFunction(gunIndex, "unload_ammo")
-                .ifPresentOrElse(
-                        func -> func.call(CoerceJavaToLua.coerce(api)),
+                .ifPresentOrElse(func -> func.call(CoerceJavaToLua.coerce(api)),
                         () -> super.unloadAmmo(dataHolder, gunItem, shooter));
     }
 
@@ -291,9 +285,9 @@ public class ModernKineticGunItem extends AbstractGunItem implements GunItemData
     }
 
     public void tickLocked(IGun iGun, ItemStack gunStack, GunHeatData heatData, long heatTimestamp) {
-        if (GunTime.nowMillis() - heatTimestamp >= heatData.getOverHeatTime()) {
+        if (System.currentTimeMillis() - heatTimestamp >= heatData.getOverHeatTime()) {
             float heatAmount = iGun.getHeatAmount(gunStack)
-                    - ((float) (GunTime.nowMillis() - heatTimestamp) / 10000f)
+                    - ((float) (System.currentTimeMillis() - heatTimestamp) / 10000f)
                     * heatData.getCoolingMultiplier();
 
             iGun.setHeatAmount(gunStack, heatAmount);
@@ -304,9 +298,9 @@ public class ModernKineticGunItem extends AbstractGunItem implements GunItemData
     }
 
     public void tickNormal(IGun iGun, ItemStack gunStack, GunHeatData heatData, long heatTimestamp) {
-        if (GunTime.nowMillis() - heatTimestamp >= heatData.getCoolingDelay()) {
+        if (System.currentTimeMillis() - heatTimestamp >= heatData.getCoolingDelay()) {
             float heatAmount = iGun.getHeatAmount(gunStack)
-                    - ((float) (GunTime.nowMillis() - heatTimestamp) / 10000f)
+                    - ((float) (System.currentTimeMillis() - heatTimestamp) / 10000f)
                     * heatData.getCoolingMultiplier();
 
             iGun.setHeatAmount(gunStack, heatAmount);
@@ -474,14 +468,7 @@ public class ModernKineticGunItem extends AbstractGunItem implements GunItemData
         boolean infinite = data.getReloadData().isInfinite();
         needConsumeAmmo = needConsumeAmmo && !infinite;
         switch (data.getReloadData().getType()) {
-            case MAGAZINE -> {
-                if (needConsumeAmmo) {
-                    int consumedAmount = api.consumeAmmoFromPlayer(needAmmoCount);
-                    api.putAmmoInMagazine(consumedAmount);
-                } else {
-                    api.putAmmoInMagazine(needAmmoCount);
-                }
-            }
+            case MAGAZINE -> api.loadMagazineFromReserve(needAmmoCount);
             case FUEL -> {
                 if (needConsumeAmmo) {
                     int consumedAmount = api.consumeAmmoFromPlayer(1);
@@ -500,18 +487,14 @@ public class ModernKineticGunItem extends AbstractGunItem implements GunItemData
                 }
             }
             default -> {
-                // 未知类型，按 MAGAZINE 逻辑兜底
-                if (needConsumeAmmo) {
-                    int consumedAmount = api.consumeAmmoFromPlayer(needAmmoCount);
-                    api.putAmmoInMagazine(consumedAmount);
-                } else {
-                    api.putAmmoInMagazine(needAmmoCount);
-                }
+                // 手动及未知类型按物理弹匣结算，勿预支超出容量的弹药。
+                api.loadMagazineFromReserve(needAmmoCount);
             }
         }
         // 如果不是战术换弹，需要将弹匣中的一枚子弹放到枪膛中
         Bolt boltType = api.getGunIndex().getGunData().getBolt();
-        if (!isTactical && (boltType == Bolt.MANUAL_ACTION || boltType == Bolt.CLOSED_BOLT)) {
+        if (!isTactical && !api.hasAmmoInBarrel()
+                && (boltType == Bolt.MANUAL_ACTION || boltType == Bolt.CLOSED_BOLT)) {
             int i = api.removeAmmoFromMagazine(1);
             if (i != 0) {
                 api.setAmmoInBarrel(true);
@@ -653,10 +636,11 @@ public class ModernKineticGunItem extends AbstractGunItem implements GunItemData
         });
     }
 
-    /**
-     * Upstream 1.21.1 / 1.1.8-hotfix leaves weapon progression as a dormant API
-     * scaffold: there is no XP writer, curve, cap, stat modifier, or level-up packet
-     * sender. Returning zero here is therefore upstream behavior, not a lost port.
+    /*
+     * Weapon leveling is only a reserved API in TACZ 1.1.8: the official 1.20.1 tree and the
+     * Refabricated 1.21.1 tree both return zero here, never write GunLevelExp, and never send the
+     * level-up packet. A max level of zero is therefore the explicit "progression disabled" value,
+     * not a missing piece of this 26.1.2 port.
      */
     @Override
     public int getLevel(int exp) {

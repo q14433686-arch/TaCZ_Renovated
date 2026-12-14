@@ -9,8 +9,11 @@ import net.neoforged.neoforge.common.ModConfigSpec;
  * <p>collector（VertexConsumer）渲染路径 + 解析缓存 + 顶点预算闸门，
  * 外加第一人称 GPU 静态烘焙（{@code MeshGpuBaking}，见
  * {@code PolyMeshGpuRenderer} —— 只收手部 pass，规避关 PR
- * #33/#69/#70/#71 的世界 pass 泄漏）。光影下默认回退 collector，
- * {@code MeshGpuUnderShaders} 是实验性强开。</p>
+ * #33/#69/#70/#71 的世界 pass 泄漏）。光影下默认走 vanilla RenderType
+ * 路线让 Iris 接管，{@code MeshGpuUnderShaders} 是实验性的 raw pass 强开。
+ *
+ * <p>两个键都有真实读者（{@code PolyMeshGpuRenderer}），不是「注册了没人读」的
+ * 配置陷阱 —— 本仓有 HandViewLockFix 案底，新增键一律先确认消费点。</p>
  */
 public final class MeshyConfig {
 
@@ -24,9 +27,6 @@ public final class MeshyConfig {
     public static ModConfigSpec.IntValue GPU_LIGHT_CACHE_SIZE;
     public static ModConfigSpec.IntValue GPU_BAKE_BUDGET_PER_FRAME;
     public static ModConfigSpec.BooleanValue GPU_UNDER_SHADERS;
-    public static ModConfigSpec.BooleanValue POLY_MIRROR_REVERSE_WINDING;
-    public static ModConfigSpec.BooleanValue POLY_INVERT_NORMALS;
-    public static ModConfigSpec.BooleanValue POLY_PREFER_PACK_NORMALS;
     public static ModConfigSpec.IntValue GUI_MAX_VERTICES;
     public static ModConfigSpec.IntValue WORLD_MAX_VERTICES;
     public static ModConfigSpec.DoubleValue WORLD_FULL_DETAIL_DISTANCE;
@@ -59,13 +59,14 @@ public final class MeshyConfig {
         builder.comment("GPU static baking for FIRST-PERSON only: vertices stay in bone-local",
                 "space in a resident VBO; each frame uploads O(bones) matrices instead of",
                 "transforming every vertex on the CPU.",
-                "World/GUI/drops stay on the collector path so they cannot leak into",
-                "the world pass (that was the closed PRs' wrong-screenshot bug).",
+                "World contexts have their own toggle below (MeshGpuWorld); GUI",
+                "previews and translucent bones stay on the collector path so",
+                "nothing can leak into the world pass (closed PRs' bug).",
                 "Falls back to the collector path if the GPU pass fails.");
         GPU_BAKING = builder.define("MeshGpuBaking", true);
 
-        builder.comment("GPU static baking for WORLD contexts too: third-person guns held by",
-                "other players, dropped items, item frames and display statues draw from",
+        builder.comment("GPU static baking for WORLD contexts: third-person (other players),",
+                "dropped items, item frames and display statues draw from",
                 "the same resident VBOs, uploading O(bones) matrices per gun per frame",
                 "instead of transforming every vertex on the CPU. This is what makes",
                 "multiplayer with many high-poly mesh guns playable. Light is handled by",
@@ -117,28 +118,6 @@ public final class MeshyConfig {
         builder.comment("Soft warning threshold logged once per geo at load time.",
                 "Does not change rendering; tells pack authors the model is too dense.");
         MAX_MODEL_VERTICES = builder.defineInRange("MeshMaxModelVertices", 120000, 0, 10_000_000);
-
-        builder.comment("Reverse the emit winding of Y-mirrored poly meshes. DEFAULT OFF -",
-                "the sister 1.21.11 branch field-tested ON and got near-black guns: the",
-                "collector path's entityCutout culls backfaces, and with reversal the",
-                "culled side is the outward one (same-pack/same-shader Forge control",
-                "confirmed 'off is correct' - real packs' winding is already consistent",
-                "with the mirror). Kept as a diagnostic toggle only.",
-                "Requires resource reload to take effect.");
-        POLY_MIRROR_REVERSE_WINDING = builder.define("MeshPolyMirrorReverseWinding", false);
-
-        builder.comment("Diagnostic: flip all baked poly_mesh normals. Only for testing packs",
-                "whose meshes were authored inside-out. Requires resource reload.");
-        POLY_INVERT_NORMALS = builder.define("MeshPolyInvertNormals", false);
-
-        builder.comment("Use the gun pack's own 'normals' arrays (smooth shading) instead of",
-                "flat face normals. Upstream TML always forced flat shading, so curved",
-                "surfaces show faceted highlights under shader packs. Off by default",
-                "because most packs were authored against flat shading.",
-                "Requires resource reload.");
-        POLY_PREFER_PACK_NORMALS = builder.define("MeshPolyPreferPackNormals", false);
-
-
 
         builder.pop();
     }

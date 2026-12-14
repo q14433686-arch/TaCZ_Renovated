@@ -22,8 +22,5 @@ public enum GunTabType {
     RPG,
 
     @SerializedName("mg")
-    MG,
-
-    @SerializedName("dmr")
-    DMR
+    MG
 }

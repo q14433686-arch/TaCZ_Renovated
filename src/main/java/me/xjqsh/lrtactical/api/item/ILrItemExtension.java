@@ -5,7 +5,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * WP-LR2：替代 refab 垫片 {@code com.tacz.guns.compat.shim.api.extension.IItem} 的 LR 本地接口。
+ * WP-LR2：替代 refab 垫片 {@code cn.sh1rocu.tacz.api.extension.IItem} 的 LR 本地接口。
  *
  * <p>{@link #getCustomRenderer()} 返回类型是客户端类——按本仓纪律这是"惰性解析安全型"：
  * 仅 {@code ModEntitiesRender.registerItemRenderers}（客户端启动链）调用，

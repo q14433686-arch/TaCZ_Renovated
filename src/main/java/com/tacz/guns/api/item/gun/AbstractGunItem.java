@@ -1,24 +1,23 @@
 package com.tacz.guns.api.item.gun;
 
-import com.tacz.guns.compat.shim.util.itemhandler.IItemHandler;
-import com.tacz.guns.compat.shim.util.itemhandler.ItemHandlerHelper;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.entity.ReloadState;
 import com.tacz.guns.api.item.*;
 import com.tacz.guns.api.item.ammo.AmmoSourceRegistry;
 import com.tacz.guns.api.item.attachment.AttachmentType;
-import com.tacz.guns.api.item.builder.AmmoItemBuilder;
 import com.tacz.guns.api.item.builder.GunItemBuilder;
-import com.tacz.guns.util.DefaultGunAttachments;
-import com.tacz.guns.client.renderer.item.GunItemRendererWrapper;
 import com.tacz.guns.entity.shooter.ShooterDataHolder;
 import com.tacz.guns.inventory.tooltip.GunTooltip;
 import com.tacz.guns.resource.index.CommonGunIndex;
 import com.tacz.guns.resource.pojo.data.gun.FeedType;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
-import com.tacz.guns.util.SlotAdapterHelper;
 import com.tacz.guns.util.AttachmentDataUtils;
-import com.tacz.guns.client.renderer.item.BuiltinItemRendererRegistry;
+import com.tacz.guns.util.GunAmmoUnloadHelper;
+import com.tacz.guns.util.SlotAdapterHelper;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -29,19 +28,17 @@ import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-import org.apache.commons.lang3.StringUtils;
 import javax.annotation.Nonnull;
-import com.tacz.guns.util.ContentPackOrder;
 import java.util.*;
 import java.util.function.Supplier;
 
-public abstract class AbstractGunItem extends Item implements IGun, IAnimationItem, IItem {
+public abstract class AbstractGunItem extends Item implements IGun, IAnimationItem {
     protected AbstractGunItem(Properties pProperties) {
         super(pProperties);
     }
 
     private static Comparator<Map.Entry<Identifier, CommonGunIndex>> idNameSort() {
-        return ContentPackOrder.byPackThenSort(CommonGunIndex::getSort);
+        return Comparator.comparingInt(m -> m.getValue().getSort());
     }
 
     /**
@@ -80,11 +77,12 @@ public abstract class AbstractGunItem extends Item implements IGun, IAnimationIt
      */
     public abstract void interruptReload(ShooterDataHolder dataHolder, ItemStack gunItem, LivingEntity shooter);
 
+    /** Handle an explicit unload action. Scripted guns may override this entry point. */
     public void unloadAmmo(ShooterDataHolder dataHolder, ItemStack gunItem, LivingEntity shooter) {
         unloadAmmo(gunItem, shooter, true, -1);
     }
 
-    /** Settlement only; Lua calls this overload without recursively invoking unload_ammo. */
+    /** Server-side settlement only; this overload does not invoke the gun's Lua callback. */
     public int unloadAmmo(ItemStack gunItem, LivingEntity shooter, boolean chamber, int amount) {
         return TimelessAPI.getCommonGunIndex(getGunId(gunItem))
                 .map(index -> com.tacz.guns.util.GunAmmoUnloadHelper.unloadAmmo(shooter, gunItem, this, index, chamber, amount))
@@ -172,55 +170,60 @@ public abstract class AbstractGunItem extends Item implements IGun, IAnimationIt
      */
     @Override
     public void dropAllAmmo(Player player, ItemStack gunItem) {
-        // 背包直读时不调用退弹
-        if (useInventoryAmmo(gunItem)) {
+        // Public callers can run on either side; never settle or mutate ammo on the client.
+        if (player.level().isClientSide() || useInventoryAmmo(gunItem)) {
             return;
         }
-        // 上游遗留边界（经签名与数据流复核）：这里仍只接受 Player，且只退弹匣内
-        // getCurrentAmmoCount() 记录的弹药；hasBulletInBarrel() 从未读取或清空。
-        // 当前两个调用方都是玩家在改装/卸下弹匣配件时触发，所以“改为 LivingEntity”
-        // 不是现有玩家流程的缺口；“不会退枪膛内弹药”也与本方法 Javadoc 一致。
         int ammoCount = getCurrentAmmoCount(gunItem);
         if (ammoCount <= 0) {
             return;
         }
         Identifier gunId = getGunId(gunItem);
         TimelessAPI.getCommonGunIndex(gunId).ifPresent(index -> {
-            // 如果使用的是虚拟备弹，返还至虚拟备弹
+            var reload = index.getGunData().getReloadData();
+            // Keep the legacy dummy-before-creative priority, but only debit what the
+            // reserve actually accepts. Full reserves must not destroy loaded rounds.
             if (useDummyAmmo(gunItem)) {
-                setCurrentAmmoCount(gunItem, 0);
-                // 燃料罐类型的换弹不返还
-                if (index.getGunData().getReloadData().getType().equals(FeedType.FUEL)) {
+                if (reload.getType() == FeedType.FUEL || reload.isInfinite()) {
+                    setCurrentAmmoCount(gunItem, 0);
                     return;
                 }
-                addDummyAmmoAmount(gunItem, ammoCount);
+                int reserve = getDummyAmmoAmount(gunItem);
+                long limit = hasMaxDummyAmmo(gunItem) ? getMaxDummyAmmoAmount(gunItem) : Integer.MAX_VALUE;
+                if (reserve < 0 || limit < 0) return;
+                int offered = (int) Math.min(ammoCount, Math.max(0L, limit - reserve));
+                if (offered > 0) {
+                    addDummyAmmoAmount(gunItem, offered);
+                    int accepted = (int) Math.max(0L, Math.min((long) offered,
+                            (long) getDummyAmmoAmount(gunItem) - reserve));
+                    setCurrentAmmoCount(gunItem, ammoCount - accepted);
+                }
                 return;
             }
 
-            Identifier ammoId = index.getGunData().getAmmoId();
-            // 创造模式类型的换弹，只填满子弹总数，不进行任何卸载弹药逻辑
+            // Creative refits keep their existing behavior of filling the new capacity.
             if (player.isCreative()) {
-                int maxAmmCount = AttachmentDataUtils.getAmmoCountWithAttachment(gunItem, index.getGunData());
-                setCurrentAmmoCount(gunItem, maxAmmCount);
+                int maxAmmoCount = AttachmentDataUtils.getAmmoCountWithAttachment(gunItem, index.getGunData());
+                setCurrentAmmoCount(gunItem, maxAmmoCount);
                 return;
             }
-            // 燃料罐类型的只清空不返还
-            if (index.getGunData().getReloadData().getType().equals(FeedType.FUEL)) {
+            // Free reloads and fuel must not become physical ammunition or addon credits.
+            if (reload.getType() == FeedType.FUEL || reload.isInfinite()) {
                 setCurrentAmmoCount(gunItem, 0);
                 return;
             }
-            TimelessAPI.getCommonAmmoIndex(ammoId).ifPresent(ammoIndex -> {
-                int stackSize = ammoIndex.getStackSize();
-                int tmpAmmoCount = ammoCount;
-                int roundCount = tmpAmmoCount / (stackSize + 1);
-                for (int i = 0; i <= roundCount; i++) {
-                    int count = Math.min(tmpAmmoCount, stackSize);
-                    ItemStack ammoItem = AmmoItemBuilder.create().setId(ammoId).setCount(count).build();
-                    ItemHandlerHelper.giveItemToPlayer(player, ammoItem);
-                    tmpAmmoCount -= stackSize;
-                }
-                setCurrentAmmoCount(gunItem, 0);
-            });
+            // 1.2：被选中的外接弹药源对这笔退款**有所有权**，哪怕它全数拒绝 ——
+            // 不能再回落到原版背包/地面掉落，否则等于凭空造物。
+            var customSource = AmmoSourceRegistry.findCustomAmmoSourceForRefund(player, gunItem);
+            if (customSource.isPresent()) {
+                int returned = AmmoSourceRegistry.returnAmmoToSource(customSource.get(), player, gunItem, ammoCount);
+                setCurrentAmmoCount(gunItem, ammoCount - returned);
+                return;
+            }
+            // 共用结算：算进背包放不下的部分，并且只有在服务端真的接受了掉落物实体
+            // 之后才从弹匣里扣。旧实现在这里按 stackSize 逐个 placeItemBackInInventory，
+            // 既不知道背包满了会掉在地上，也不会修正弹匣余量。
+            GunAmmoUnloadHelper.unloadAmmo(player, gunItem, this, index, false, -1);
         });
     }
 
@@ -233,7 +236,7 @@ public abstract class AbstractGunItem extends Item implements IGun, IAnimationIt
      * @return 寻找到的弹药 (物品) 数量
      */
     @Deprecated
-    public int findAndExtractInventoryAmmos(IItemHandler itemHandler, ItemStack gunItem, int needAmmoCount) {
+    public int findAndExtractInventoryAmmos(ResourceHandler<ItemResource> itemHandler, ItemStack gunItem, int needAmmoCount) {
         return findAndExtractInventoryAmmo(itemHandler, gunItem, needAmmoCount);
     }
 
@@ -245,7 +248,7 @@ public abstract class AbstractGunItem extends Item implements IGun, IAnimationIt
      * @param needAmmoCount 需要的弹药 (物品) 数量
      * @return 寻找到的弹药 (物品) 数量
      */
-    public int findAndExtractInventoryAmmo(IItemHandler itemHandler, ItemStack gunItem, int needAmmoCount) {
+    public int findAndExtractInventoryAmmo(ResourceHandler<ItemResource> itemHandler, ItemStack gunItem, int needAmmoCount) {
         return AmmoSourceRegistry.consumeAmmo(itemHandler, gunItem, needAmmoCount);
     }
 
@@ -257,9 +260,13 @@ public abstract class AbstractGunItem extends Item implements IGun, IAnimationIt
      * @return 找到的弹药(物品)数量
      */
     public int findAndExtractDummyAmmo(ItemStack gunItem, int needAmmoCount) {
-        int dummyAmmoCount = getDummyAmmoAmount(gunItem);
-        int extractCount = Math.min(dummyAmmoCount, needAmmoCount);
-        addDummyAmmoAmount(gunItem, -extractCount);
+        if (needAmmoCount <= 0) {
+            return 0;
+        }
+        int extractCount = Math.min(Math.max(0, getDummyAmmoAmount(gunItem)), needAmmoCount);
+        if (extractCount > 0) {
+            addDummyAmmoAmount(gunItem, -extractCount);
+        }
         return extractCount;
     }
 
@@ -271,7 +278,10 @@ public abstract class AbstractGunItem extends Item implements IGun, IAnimationIt
         IAttachment iAttachment = IAttachment.getIAttachmentOrNull(attachmentItem);
         IGun iGun = IGun.getIGunOrNull(gun);
         if (iGun != null && iAttachment != null) {
-            return SlotAdapterHelper.allowsAttachment(gun, iAttachment.getType(attachmentItem), iAttachment.getAttachmentId(attachmentItem));
+            // Slot adapters can widen one slot of a gun; the adapter index still decides which
+            // attachment IDs it allows, and the selection is re-validated on every read.
+            return SlotAdapterHelper.allowsAttachment(gun,
+                    iAttachment.getType(attachmentItem), iAttachment.getAttachmentId(attachmentItem));
         }
         return false;
     }
@@ -296,48 +306,20 @@ public abstract class AbstractGunItem extends Item implements IGun, IAnimationIt
     }
 
     /**
-     * 获取枪械的显示名称。
-     *
-     * <h2>为什么读 common 索引而不是 client 索引</h2>
-     * {@code Item#getName(ItemStack)} 是<b>双端公共方法</b>：{@code /give} 的回执消息、
-     * 容器标题、铁砧改名、死亡消息、以及别的 mod 在服务端读 {@code ItemStack#getHoverName}
-     * 的路径都会调用它。此前这里挂着 {@code @Environment(EnvType.CLIENT)} 并读
-     * {@code getClientGunIndex}，这在专用服务器上是错的，而且错法与直觉相反：
-     *
-     * <ul>
-     *   <li><b>fabric-loader 会剥离成员上的 {@code @Environment}。</b>
-     *       {@code MinecraftGameProvider#getBuiltinTransforms} 对所有非 Minecraft 的
-     *       mod 类返回 {@code STRIP_ENVIRONMENT}，{@code EnvironmentStrippingData} +
-     *       {@code ClassStripper} 会把环境不匹配的<b>方法/字段整体删掉</b>
-     *       （2026-08-21 读 fabric-loader master 源码确认；loader pin 为 0.19.3）。
-     *       所以专服上这个覆写<b>根本不存在</b>，调用落回 {@code Item#getName}，
-     *       枪械在所有服务端路径上显示的是原版兜底名（如 {@code item.tacz.modern_kinetic_gun}），
-     *       而不是枪包里的名字 —— 这是<b>静默的显示不一致</b>，不是崩服。</li>
-     *   <li>反过来，一旦有人只删注解、不改实现（很容易发生：注解看着像纯文档），
-     *       这行就会在专服上真的去加载
-     *       {@code com.tacz.guns.client.resource.index.ClientGunIndex}，
-     *       那才是 {@code NoClassDefFoundError}。</li>
-     * </ul>
-     *
-     * <p>两种失败模式的根因相同：<b>双端公共方法不该依赖 client 侧索引</b>。
-     * common 与 client 索引读的是同一份 index json、同一个 {@code name} 翻译键
-     * （{@code ClientGunIndex#getName} 也只是把 {@code GunIndexPOJO#getName} 抄一份），
-     * 客户端渲染聊天/GUI 组件时自行翻译，因此客户端显示结果不变、无需 dist 分支，
-     * 而服务端从此拿到与客户端一致的名字。
-     *
-     * <p>多人游戏客户端上 {@code CommonAssetsManager.get()} 会回退到
-     * {@code CommonNetworkCache}（服务端 datapack sync 时下发的同一份 index json），
-     * 因此纯客户端环境同样取得到 common 索引。
+     * 获取枪械的显示名称
      */
     @Override
     @Nonnull
+    // 2026-08-21 专服实测崩溃修复：getName 是双端公共方法（/give 回显、容器标题、聊天
+    // hover 等服务端路径都会调）。26.1+ 不再依赖 @OnlyIn 剥离成员，方法体引用 client
+    // 索引类在 dedicated 上会抛 NoClassDefFoundError。改走 common 索引：与 client 索引
+    // 读同一份 index json，翻译键一致，双端安全。
+    // 证据：docs/records/SERVER_TEST_20260821_DEDICATED.md。
     public Component getName(@Nonnull ItemStack stack) {
         Identifier gunId = this.getGunId(stack);
-        Optional<CommonGunIndex> gunIndex = TimelessAPI.getCommonGunIndex(gunId);
-        if (gunIndex.isPresent() && gunIndex.get().getPojo() != null) {
-            String name = gunIndex.get().getPojo().getName();
-            // 与 ClientGunIndex 的兜底保持一致：名字缺失时显示 no_name 提示键
-            return Component.translatable(StringUtils.isBlank(name) ? "custom.tacz.error.no_name" : name);
+        var gunIndex = TimelessAPI.getCommonGunIndex(gunId);
+        if (gunIndex.isPresent() && gunIndex.get().getPojo().getName() != null) {
+            return Component.translatable(gunIndex.get().getPojo().getName());
         }
         return super.getName(stack);
     }
@@ -355,7 +337,7 @@ public abstract class AbstractGunItem extends Item implements IGun, IAnimationIt
             if (key.equals(indexType)) {
                 ItemStack itemStack = GunItemBuilder.create()
                         .setId(entry.getKey())
-                        .putAllVirtualAttachment(DefaultGunAttachments.defaults(entry.getKey()))
+                        .withDefaultAttachments()
                         .setFireMode(gunData.getFireModeSet().get(0))
                         .setAmmoCount(gunData.getAmmoAmount())
                         .setHeatData(gunData.hasHeatData())
@@ -365,19 +347,6 @@ public abstract class AbstractGunItem extends Item implements IGun, IAnimationIt
             }
         });
         return stacks;
-    }
-
-    /**
-     * 阻止玩家手臂挥动
-     */
-    @Override
-    public boolean tacz$onEntitySwing(ItemStack stack, LivingEntity entity) {
-        return true;
-    }
-
-    @Override
-    public BuiltinItemRendererRegistry.DynamicItemRenderer getCustomRenderer() {
-        return GunItemRendererWrapper.INSTANCE.get();
     }
 
     /**

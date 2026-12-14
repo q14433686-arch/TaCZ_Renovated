@@ -12,6 +12,8 @@ import com.tacz.guns.resource.modifier.AttachmentCacheProperty;
 import com.tacz.guns.resource.modifier.AttachmentPropertyManager;
 import com.tacz.guns.resource.pojo.data.attachment.Modifier;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -49,12 +51,13 @@ public class RpmModifier implements IAttachmentModifier<Modifier, Integer> {
     }
 
     @Override
+    @OnlyIn(Dist.CLIENT)
     public List<DiagramsData> getPropertyDiagramsData(ItemStack gunItem, GunData gunData, AttachmentCacheProperty cacheProperty) {
         IGun iGun = Objects.requireNonNull(IGun.getIGunOrNull(gunItem));
         FireMode fireMode = iGun.getFireMode(gunItem);
 
-        int rpm = getDisplayRpm(gunData, fireMode, cacheProperty, false);
-        int modifiedValue = getDisplayRpm(gunData, fireMode, cacheProperty, true);
+        int rpm = gunData.getRoundsPerMinute(fireMode);
+        int modifiedValue = cacheProperty.<Integer>getCache(RpmModifier.ID);
         int rpmModifier = modifiedValue - rpm;
 
         double rpmPercent = Math.min(rpm / 1200.0, 1);
@@ -70,14 +73,8 @@ public class RpmModifier implements IAttachmentModifier<Modifier, Integer> {
         return Collections.singletonList(diagramsData);
     }
 
-    private static int getDisplayRpm(GunData gunData, FireMode fireMode, AttachmentCacheProperty cacheProperty, boolean modified) {
-        if (fireMode == FireMode.BURST) {
-            return Math.max(gunData.getBurstData().getBpm(), 1);
-        }
-        return modified ? cacheProperty.<Integer>getCache(RpmModifier.ID) : gunData.getRoundsPerMinute(fireMode);
-    }
-
     @Override
+    @OnlyIn(Dist.CLIENT)
     public int getDiagramsDataSize() {
         return 1;
     }

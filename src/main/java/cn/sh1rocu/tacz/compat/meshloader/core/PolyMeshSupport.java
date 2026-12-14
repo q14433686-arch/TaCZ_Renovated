@@ -42,12 +42,11 @@ public final class PolyMeshSupport {
         return Minecraft.getInstance().getResourceManager().getResource(toGeoPath(modelId)).isPresent();
     }
 
-    private static volatile Map<Identifier, Map<String, List<PolyMesh>>> parseCache = new ConcurrentHashMap<>();
+    private static final Map<Identifier, Map<String, List<PolyMesh>>> PARSE_CACHE = new ConcurrentHashMap<>();
     private static final Set<Identifier> LOGGED_GEO = ConcurrentHashMap.newKeySet();
 
     public static void invalidateParseCache() {
-        // A parse already in flight can only publish into its old map.
-        parseCache = new ConcurrentHashMap<>();
+        PARSE_CACHE.clear();
         LOGGED_GEO.clear();
     }
 
@@ -58,8 +57,14 @@ public final class PolyMeshSupport {
 
     @Nullable
     public static PolyMeshModel load(Identifier geoPath, Supplier<List<IPolyMeshBone>> rootChildren) {
-        var meshMap = parseCache.computeIfAbsent(geoPath, PolyMeshSupport::parseMeshMap);
-        if (meshMap == null || meshMap.isEmpty()) return null;
+        Map<String, List<PolyMesh>> meshMap = PARSE_CACHE.get(geoPath);
+        if (meshMap == null) {
+            meshMap = parseMeshMap(geoPath);
+            if (meshMap == null) {
+                return null;
+            }
+            PARSE_CACHE.put(geoPath, meshMap);
+        }
         return new PolyMeshModel(dummyRoot(rootChildren), meshMap);
     }
 

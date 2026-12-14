@@ -2,6 +2,9 @@ package com.tacz.guns.api.modifier;
 
 import com.tacz.guns.resource.modifier.AttachmentCacheProperty;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
+import com.google.gson.JsonObject;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.world.item.ItemStack;
 import org.apache.commons.lang3.StringUtils;
 
@@ -31,12 +34,16 @@ public interface IAttachmentModifier<T, K> {
         return StringUtils.EMPTY;
     }
 
-    default List<String> getOptionalFieldList() {
-        String optionalField = getOptionalFields();
-        if (StringUtils.isEmpty(optionalField)) {
-            return Collections.emptyList();
-        }
-        return Collections.singletonList(optionalField);
+    /**
+     * Returns whether this modifier has a field in the raw attachment JSON.
+     * Implementations with more than one legacy or state-specific field can override
+     * this hook so their {@link #readJson(String)} method is still invoked when the
+     * primary id is absent.
+     */
+    default boolean hasJsonField(JsonObject jsonObject) {
+        String optionalFields = getOptionalFields();
+        return jsonObject.has(getId())
+                || !StringUtils.isEmpty(optionalFields) && jsonObject.has(optionalFields);
     }
 
     /**
@@ -67,6 +74,7 @@ public interface IAttachmentModifier<T, K> {
     /**
      * 获取改装界面的配置属性条相关数据
      */
+    @OnlyIn(Dist.CLIENT)
     default List<DiagramsData> getPropertyDiagramsData(ItemStack gunItem, GunData gunData, AttachmentCacheProperty cacheProperty) {
         return Collections.emptyList();
     }
@@ -74,6 +82,7 @@ public interface IAttachmentModifier<T, K> {
     /**
      * 用于获取改装界面的配置属性条个数，用于按钮的偏移
      */
+    @OnlyIn(Dist.CLIENT)
     default int getDiagramsDataSize() {
         return 0;
     }
@@ -90,6 +99,7 @@ public interface IAttachmentModifier<T, K> {
      * @param defaultString    等于默认数值时，显示的文本
      * @param positivelyBetter true 时，大于默认数值显示为绿色，否则显示红色
      */
+    @OnlyIn(Dist.CLIENT)
     record DiagramsData(double defaultPercent, double modifierPercent, Number modifier,
                         String titleKey, String positivelyString,
                         String negativeString, String defaultString,

@@ -1,14 +1,13 @@
 package com.tacz.guns.block;
 
 import com.mojang.serialization.MapCodec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.state.BlockState;
 
-/**
- * 单方块的枪械工作台
- */
+/** Single-block gun smith table. Fabric 26.1.2 semantics. */
 public class GunSmithTableBlockA extends AbstractGunSmithTableBlock {
     public static final MapCodec<GunSmithTableBlockA> CODEC = simpleCodec(GunSmithTableBlockA::new);
 

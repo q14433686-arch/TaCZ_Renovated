@@ -409,36 +409,4 @@ public final class ClientPacketHandlers {
         // network timestamp check (alpha out of [-300, 300+2*tick]).
         ClientPacketDistributor.sendToServer(ClientMessageSyncBaseTimestamp.INSTANCE);
     }
-
-    /** 1.2：动画粒子投递与枪械动作后置通知（服务端已在网络线程入队）。 */
-    public static void onAnimationParticle(com.tacz.guns.network.message.AnimationParticleMessages.Delivery message) {
-        // B 批（远程动画粒子）尚未落地：反射调用，类缺失时静默跳过而不是编译期硬依赖。
-        try {
-            Class.forName("com.tacz.guns.client.particle.RemoteAnimationParticles")
-                    .getMethod("accept", com.tacz.guns.network.message.AnimationParticleMessages.Delivery.class)
-                    .invoke(null, message);
-        } catch (ClassNotFoundException | NoClassDefFoundError ignored) {
-            // particle batch not installed
-        } catch (ReflectiveOperationException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    public static void onGunActionPost(com.tacz.guns.network.message.event.ServerMessageGunActionPost message) {
-        net.minecraft.client.player.LocalPlayer player = Minecraft.getInstance().player;
-        if (player != null) message.handle(player);
-    }
-
-    /** 1.2：背包警告列表（只含显示名）。 */
-    public static void onPackWarnings(java.util.List<String> packs) {
-        // 提示 UI 与 D 批的包兼容提示尚未落地：反射调用，缺失时静默跳过。
-        try {
-            Class.forName("com.tacz.guns.client.event.PackCompatibilityNotice")
-                    .getMethod("accept", java.util.List.class).invoke(null, packs);
-        } catch (ClassNotFoundException | NoClassDefFoundError ignored) {
-            // notice screen batch not installed
-        } catch (ReflectiveOperationException e) {
-            throw new RuntimeException(e);
-        }
-    }
 }

@@ -2,7 +2,6 @@ package com.tacz.guns.client.resource.pojo.display.gun;
 
 import com.google.common.collect.Maps;
 import com.google.gson.annotations.SerializedName;
-import com.tacz.guns.client.resource.pojo.display.SoundData;
 import com.tacz.guns.api.item.gun.FireMode;
 import com.tacz.guns.client.resource.pojo.display.IDisplay;
 import com.tacz.guns.client.resource.pojo.display.LaserConfig;
@@ -23,19 +22,8 @@ public class GunDisplay implements IDisplay {
     private Identifier modelTexture;
     @SerializedName("iron_zoom")
     private float ironZoom = 1.2f;
-    @SerializedName("model_fov")
-    private float modelFov = 70f;
     @SerializedName("zoom_model_fov")
     private float zoomModelFov = 70f;
-    @Nullable
-    @SerializedName("ads_path")
-    private AdsPath adsPath;
-    @Nullable
-    @SerializedName("ads_fov")
-    private AdsFov adsFov;
-    @Nullable
-    @SerializedName("ads_preset")
-    private Identifier adsPreset;
     @Nullable
     @SerializedName("lod")
     private GunLod gunLod;
@@ -81,7 +69,7 @@ public class GunDisplay implements IDisplay {
     private boolean playerAnimator3rdFixedHand = false;
     @Nullable
     @SerializedName("sounds")
-    private Map<String, SoundData> sounds;
+    private Map<String, Identifier> sounds;
     @Nullable
     @SerializedName("preload_sounds")
     private List<String> preloadSounds;
@@ -94,12 +82,9 @@ public class GunDisplay implements IDisplay {
     @Nullable
     @SerializedName("ammo")
     private GunAmmo gunAmmo;
-    // Gson leaves an omitted field alone, but writes null for an explicit JSON null.
-    // Both remain "no native effect"; only an omitted field may opt into launcher spill.
-    private static final MuzzleFlash ABSENT_FLASH = new MuzzleFlash();
     @Nullable
     @SerializedName("muzzle_flash")
-    private MuzzleFlash muzzleFlash = ABSENT_FLASH;
+    private MuzzleFlash muzzleFlash;
     @SerializedName("offhand_show")
     private LayerGunShow offhandShow = new LayerGunShow();
     @Nullable
@@ -189,10 +174,6 @@ public class GunDisplay implements IDisplay {
 
     @Nullable
     public Map<String, Identifier> getSounds() {
-        return sounds == null ? null : Maps.transformValues(sounds, SoundData::getSound);
-    }
-
-    public Map<String, SoundData> getSoundData() {
         return sounds;
     }
 
@@ -218,11 +199,7 @@ public class GunDisplay implements IDisplay {
 
     @Nullable
     public MuzzleFlash getMuzzleFlash() {
-        return omitsMuzzleFlash() ? null : muzzleFlash;
-    }
-
-    public boolean omitsMuzzleFlash() {
-        return muzzleFlash == ABSENT_FLASH;
+        return muzzleFlash;
     }
 
     public LayerGunShow getOffhandShow() {
@@ -238,25 +215,8 @@ public class GunDisplay implements IDisplay {
         return ironZoom;
     }
 
-    public float getModelFov() {
-        return modelFov;
-    }
-
     public float getZoomModelFov() {
         return zoomModelFov;
-    }
-
-    @Nullable
-    public AdsPath getAdsPath() {
-        return adsPath;
-    }
-
-    public @Nullable AdsFov getAdsFov() {
-        return adsFov;
-    }
-
-    public @Nullable Identifier getAdsPreset() {
-        return adsPreset;
     }
 
     public Map<String, TextShow> getTextShows() {
@@ -309,7 +269,6 @@ public class GunDisplay implements IDisplay {
         if (gunLod != null && gunLod.modelTexture != null) {
             gunLod.modelTexture = converter.idToFile(gunLod.modelTexture);
         }
-        if (shellEjection != null) shellEjection.init();
         if (muzzleFlash != null && muzzleFlash.texture != null) {
             muzzleFlash.texture = converter.idToFile(muzzleFlash.texture);
         }

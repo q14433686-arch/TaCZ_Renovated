@@ -32,16 +32,13 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
- * Compile-level prototype for the 26.2 item model bridge.
+ * Production 26.1.2 item-model bridge for TACZ's dynamic renderers.
  *
- * <p>This replaces the removed BuiltinItemRendererRegistry integration with a
- * custom ItemModel type. ItemModel.update still has the ItemDisplayContext, so
- * it can freeze both the stack and context into an immutable argument before
- * the delayed SpecialModelRenderer submit phase.</p>
- *
- * <p>Do not treat this class as a complete rendering migration. The existing
- * renderers still need to stop calling the deprecated no-op BedrockModel.render
- * path and must snapshot mutable Bedrock model state before deferred submission.</p>
+ * <p>This replaces the removed BuiltinItemRendererRegistry integration with a custom
+ * {@link ItemModel} type. {@link #update} freezes both the stack and display context into an
+ * immutable argument; the special renderer then routes gun, attachment, ammo and workbench models
+ * through their collector-aware submission methods. Bedrock geometry and functional nodes are
+ * captured as immutable snapshots before delayed drawing.</p>
  */
 public final class TaczDynamicItemModel implements ItemModel {
     public static final Identifier TYPE_ID = Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "dynamic_item");
@@ -130,7 +127,7 @@ public final class TaczDynamicItemModel implements ItemModel {
 
     /** Must run during client initialization, before client item JSON files are decoded. */
     public static void registerType() {
-        ItemModels.ID_MAPPER.put(TYPE_ID, Unbaked.MAP_CODEC);
+        // Registered via RegisterItemModelsEvent (ItemModels.ID_MAPPER is private in 26.1.2).
     }
 
     @Override
@@ -149,18 +146,11 @@ public final class TaczDynamicItemModel implements ItemModel {
             state.setAnimated();
         }
 
+        RenderArgument argument = new RenderArgument(stack.copy(), displayContext);
         layer.setExtents(EXTENTS);
         layer.setLocalTransform(this.transformation);
+        layer.setupSpecialModel(SPECIAL_RENDERER, argument);
         this.properties.applyToLayer(layer, displayContext);
-
-        Identifier sprite = DroppedGunSprite.select(stack, displayContext, owner);
-        if (sprite != null) {
-            // Freeze only the appearance, not the entity, a mutable stack, or a high-detail rig.
-            layer.setupSpecialModel(DroppedGunSprite.INSTANCE, sprite);
-            state.appendModelIdentityElement(sprite);
-            return;
-        }
-        layer.setupSpecialModel(SPECIAL_RENDERER, new RenderArgument(stack.copy(), displayContext));
 
         // 26.2 修复：物品栏图标空白的根因。
         //
@@ -210,10 +200,6 @@ public final class TaczDynamicItemModel implements ItemModel {
     public record RenderArgument(ItemStack stack, ItemDisplayContext displayContext) {
     }
 
-    static void visitExtents(Consumer<Vector3fc> output) {
-        for (var extent : EXTENTS.get()) output.accept(extent);
-    }
-
     private static final class TaczSpecialRenderer implements SpecialModelRenderer<RenderArgument> {
         @Override
         public void submit(RenderArgument argument,
@@ -232,7 +218,9 @@ public final class TaczDynamicItemModel implements ItemModel {
 
         @Override
         public void getExtents(Consumer<Vector3fc> output) {
-            visitExtents(output);
+            for (Vector3fc extent : EXTENTS.get()) {
+                output.accept(extent);
+            }
         }
 
         @Override

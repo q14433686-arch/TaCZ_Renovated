@@ -3,6 +3,7 @@ package com.tacz.guns.mixin.client;
 import cn.sh1rocu.tacz.compat.meshloader.render.PolyMeshGpuRenderer;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.client.render.scope.ScopeMaskRenderer;
+import com.tacz.guns.client.render.scope.ScopeFinalRingOverlay;
 import com.tacz.guns.client.render.scope.ScopePipRenderer;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.feature.FeatureFrameContext;
@@ -17,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * 在 {@code renderAllFeatures} 的<b>阶段边界</b>插入瞄具掩码 pass。
+ * 在 {@code renderAllFeatures} 的<b>阶段边界</b>插入瞄具掩码 pass 与镜内画中画的合成。
  *
  * <h2>为什么必须是这个位置</h2>
  * 26.2 的绘制结构（字节码确认）：
@@ -47,14 +48,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * <h2>地基已验证</h2>
  * 上一轮用一个空 pass 探针单独验过这个时机（实测预览块变绿），
  * 证明「阶段边界切 OutputTarget」不会重演 r51 的设备丢失。
- * 结论既已固化，探针便功成身退，本轮由 {@link ScopeMaskRenderer} 画真几何。
  *
  * <h2>注入点选择</h2>
  * 用 {@code INVOKE + executeSolid} 而不是 {@code HEAD}：
  * {@code HEAD} 处 {@code prepareFrame} 还没跑，
  * 而 {@code prepareFrame} 里有 {@code stagedVertexBuffer.upload()}；
- * 将来真正画掩码几何时必须在 upload <b>之后</b>才能拿到顶点数据。
- * 现在就把位置定对，避免后续再搬一次。
+ * 掩码几何必须在 upload <b>之后</b>才能拿到顶点数据。
  *
  * <p>{@code shift = BEFORE} 保证掩码在 solid 之前完成 —— 镜身在 solid 阶段绘制，
  * 采样掩码时它必须已经就绪。</p>
@@ -85,16 +84,13 @@ public abstract class FeatureRenderDispatcherMixin {
      *
      * <p>结果就是：{@code ScopePipRenderer} 那边明明捕获了异常、打印了
      * 「PIP disabled, falling back to whole-screen FOV zoom」，游戏却仍旧崩了，
-     * 而且崩溃报告里<b>只剩这个二次错误</b>，真正的病因（通常在 Voxy 或 Iris 那侧）
-     * 一个字都看不见。修这一处，等于让所有镜内渲染的失败都退回成「这一帧没有 PIP」，
-     * 同时把真实原因完整留在日志里。
+     * 而且崩溃报告里<b>只剩这个二次错误</b>，真正的病因一个字都看不见。
      *
      * <h2>为什么调 close() 而不是把 context 抹成 null</h2>
      * {@code close()} 做的是<b>真正的收尾</b>：给每个 FeatureRenderer 调
      * {@code finishExecute(context)}、给 {@code stagedVertexBuffer} 调 {@code endDraw()}
      * （与 {@code prepareFrameWithContext} 里的 {@code upload()} 配对）、
-     * 再清掉本帧攒下的 submit 列表。直接抹字段会把这些全跳过 ——
-     * 顶点缓冲一直停在 draw 状态，下一帧照样出问题。
+     * 再清掉本帧攒下的 submit 列表。直接抹字段会把这些全跳过。
      *
      * <h2>为什么只在「刚失败过」时才动它</h2>
      * 这个标志由 {@code ScopePipRenderer} 在它自己的 catch 里置位，取一次即清。
@@ -108,8 +104,7 @@ public abstract class FeatureRenderDispatcherMixin {
         if (!ScopePipRenderer.consumePreparedFrameLeak()) {
             return;
         }
-        // 失败发生在 prepareFrame 之前（比如投影都没建起来）时这里是 null，
-        // 什么都没漏，直接放行。
+        // 失败发生在 prepareFrame 之前（比如投影都没建起来）时这里是 null，什么都没漏。
         if (((PreparedFrameAccessor) this.preparedFrame).tacz$context() == null) {
             return;
         }
@@ -123,6 +118,7 @@ public abstract class FeatureRenderDispatcherMixin {
         }
     }
 
+    /** 记住「当前正在准备哪一个 storage」，镜内那一遍据此只保留主画面那一份提交节点。 */
     @Inject(method = "prepareFrameWithContext", at = @At("HEAD"))
     private void tacz$trackPreparingStorage(
             FeatureFrameContext context,
@@ -149,23 +145,21 @@ public abstract class FeatureRenderDispatcherMixin {
     )
     private void tacz$scopeMaskAtPhaseBoundary(SubmitNodeStorage storage, CallbackInfo ci) {
         // 【Step 2】画真正的目镜掩码。
-        //
-        // 上一轮的空 pass 探针已证明这个时机安全（实测预览块变绿），
-        // 结论固化后探针即删除，不留死代码。
         ScopeMaskRenderer.renderAtPhaseBoundary();
+        // 【遮光环最终覆盖】就在此刻快照手持那一遍的投影/模型视图 —— 再晚一点
+        // （手部几何画完之后）这两个矩阵就被还原成世界的了，延后重画会飘。
+        if (ScopeMaskRenderer.isInHandPass()) {
+            ScopeFinalRingOverlay.captureHandTransform();
+        }
         // 【镜内画中画】紧跟掩码之后合成。三者的先后关系是硬约束：
         //
         //   掩码           -> 知道镜内是哪些像素
-        //   合成（这一句）  -> 那些像素被贴上离屏渲染的放大世界
+        //   合成（这一句）  -> 那些像素被贴上放大后的世界
         //   executeSolid…  -> 镜身在镜内 discard（PIP 画面得以留住）；
         //                     准星反向裁剪只画镜内（浮在 PIP 画面之上）
         //
         // 往前挪掩码还没就绪，往后挪（比如手持渲染之后）准星会被 PIP 盖掉。
         ScopePipRenderer.compositeAtPhaseBoundary();
-        // 【光影后置目镜框 · 坑 B】手持投影/模型视图必须在这里（阶段边界，
-        // 与掩码同点）抓 —— submit 阶段 RenderSystem 里挂的还是世界那套矩阵，
-        // 拿去画目镜框会整个飘出画面。内部自判手部 pass + 队列非空，无光影零开销。
-        com.tacz.guns.client.render.scope.ScopeFinalOverlayState.capturePhaseBoundaryTransform();
     }
 
     /**
@@ -179,14 +173,14 @@ public abstract class FeatureRenderDispatcherMixin {
      * 世界表（WORLD_DRAWS）的消费点因此在 {@code PreparedFrameSolidMixin}
      * （executeSolid RETURN，调用者判据见 {@code LevelRendererWorldPassMixin}）。</p>
      *
-     * <p>关 PR 画在 executeSolid 之前、并且用一张全局 WORLD 表，GUI/掉落物
-     * 会在世界 pass 里被画出去。这里只在手部 pass 消费 HAND_DRAWS
-     * （{@code renderAfterSolid} 内部判 {@code isInHandPass}），
-     * 其余调用者直接把手部残留清空。</p>
+     * <p>关 PR（#33/#69/#70/#71）画在 executeSolid 之前、并且用一张全局 WORLD 表，
+     * GUI / 掉落物于是会在<b>世界</b> pass 里被画出去（这就是「贴图不对」那类症状）。
+     * 这里只在手部 pass 消费 HAND_DRAWS（{@code renderAfterSolid} 内部判
+     * {@code ScopeMaskRenderer#isInHandPass}），其余调用者直接把手部残留清空。</p>
      *
      * <p>时机安全性与上面掩码同理：executeSolid 返回后不在任何 render pass 内，
-     * {@code createRenderPass} 的 isInRenderPass 断言不会触发；且立方体几何
-     * 已进深度缓冲，GPU poly 用同一张 depth view 做深度测试即可正确遮挡。</p>
+     * {@code createRenderPass} 的 isInRenderPass 断言不会触发；且立方体几何已进深度
+     * 缓冲，GPU poly 用同一张 depth view 做深度测试即可正确遮挡。</p>
      */
     @Inject(
             method = "renderAllFeatures",

@@ -39,7 +39,7 @@ public final class PolyRenderPolicy {
     /**
      * 世界语境（第三人称/掉落物/展示台）的<b>近距离全模豁免</b>：
      * 相机距离小于 {@code MeshWorldFullDetailDistance} 时，
-     * {@code MeshWorldMaxVertices} 顶点预算不生效——眼前的枪永远画全模，
+     * {@code MeshWorldMaxVertices} 顶点预算不生效 —— 眼前的枪永远画全模，
      * 预算只保护远处/密集场景。0 = 关闭豁免（回到旧的一刀切预算）。
      *
      * <p>距离与 {@link #withinDistance} 同源：pose 平移量即相机空间距离。

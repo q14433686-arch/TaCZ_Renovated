@@ -20,24 +20,20 @@ import org.jetbrains.annotations.Nullable;
  *
  * <h2>为什么不是「再渲染一遍世界」</h2>
  * 第一版确实那么做（重定向 {@code GameRenderer#mainRenderTarget()} 后再跑一次
- * {@code LevelRenderer#render}）。它在纯原版渲染下成立，但**与 Sodium 不兼容**：
- * Sodium 完全接管地形渲染，不走
- * {@code ChunkSectionLayerGroup#outputTarget() → gameRenderer.mainRenderTarget()}
- * 这条路，于是重定向对地形无效。实测症状正是：
- * 镜内只有原版路径的实体/粒子/天空被放大、地形没有（「画面糊在一起」），
- * 同时一帧内两次驱动 {@code LevelRenderer#render} 打乱了 Sodium 与
- * ImmediatelyFast 的逐帧状态，导致<b>镜外</b>的实体也一并消失。
- *
- * <p>拷贝方案没有这个问题：它只读<b>最终的颜色缓冲</b>，
- * 至于那些像素是 Sodium 画的还是原版画的，完全无所谓。
+ * {@code LevelRenderer#render}）。它在纯原版渲染下成立，但与接管地形的渲染器不兼容，
+ * 且一帧内两次驱动 {@code LevelRenderer#render} 会打乱第三方渲染器的逐帧状态。
+ * 拷贝方案只读<b>最终的颜色缓冲</b>，至于那些像素是谁画的完全无所谓。
  *
  * <h2>尺寸与格式：与主帧缓冲严格一致</h2>
  * 拷贝是逐像素的 {@code copyTextureToTexture}，源和目标必须同格式；
  * 尺寸也取满，<b>不做任何降采样</b> —— 镜内画面本来就要放大一个中心裁切区，
- * 源头再降分辨率只会雪上加霜，而一次全屏拷贝的开销与「多渲一遍世界」不在一个量级，
- * 没有省的必要。
+ * 源头再降分辨率只会雪上加霜，而一次全屏拷贝的开销与「多渲一遍世界」不在一个量级。
  *
  * <p>不需要深度附件：这里存的是一张已完成的二维图像，不参与任何深度测试。
+ *
+ * <p><b>移植说明</b>：本文件随 26.2 姊妹分支
+ * {@code TaCZ_Refabricated_Unofficial} 的镜内 PIP 一族同步而来，
+ * 只去掉了 Fabric 的 {@code @Environment} 注解，逻辑未改。
  */
 public final class ScopePipTarget {
 
@@ -55,7 +51,7 @@ public final class ScopePipTarget {
     /**
      * 重建代数：每次真正 new 一个 target 就 +1。
      *
-     * <p>给「隔帧渲染」（ScopePipRerenderInterval）用的：复用上一帧的镜内画面
+     * <p>给「隔帧渲染」（{@code ScopePipRerenderInterval}）用的：复用上一帧的镜内画面
      * 前提是那张画面还躺在<b>同一个</b>纹理里 —— 窗口缩放/格式变化触发重建后，
      * 新纹理里是未定义内容，绝不能当「上一帧」端出去。比较代数比比较引用可靠：
      * 引用相等无法区分「同一个对象」与「销毁后恰好复用了同地址」这种理论坑，
@@ -113,7 +109,7 @@ public final class ScopePipTarget {
         return failed ? null : target;
     }
 
-    /** 当前 target 是第几次分配出来的。target 为 null 时也照常返回，调用方自行搭配 current() 判空。 */
+    /** 当前 target 是第几次分配出来的。target 为 null 时也照常返回，调用方自行搭配 {@link #current()} 判空。 */
     public static int generation() {
         return generation;
     }
