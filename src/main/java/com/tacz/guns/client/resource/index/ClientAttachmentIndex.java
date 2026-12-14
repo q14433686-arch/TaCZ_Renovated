@@ -7,6 +7,7 @@ import com.tacz.guns.client.model.BedrockAttachmentModel;
 import com.tacz.guns.client.resource.ClientAssetLoadDispatcher;
 import com.tacz.guns.client.resource.ClientAssetsManager;
 import com.tacz.guns.client.resource.pojo.display.LaserConfig;
+import com.tacz.guns.client.resource.pojo.display.SoundData;
 import com.tacz.guns.client.resource.pojo.display.attachment.AttachmentDisplay;
 import com.tacz.guns.client.resource.pojo.display.attachment.AttachmentLod;
 import com.tacz.guns.client.resource.pojo.display.gun.TextShow;
@@ -49,7 +50,7 @@ public class ClientAttachmentIndex {
     private boolean showMount;
     private @Nullable String adapterNodeName;
     private @Nullable String tooltipKey;
-    private Map<String, Identifier> sounds;
+    private Map<String, SoundData> sounds;
     private @Nullable LaserConfig laserConfig;
     private volatile boolean modelsLoaded = false;
     private volatile boolean modelsLoadFailed = false;
@@ -292,7 +293,7 @@ public class ClientAttachmentIndex {
 
 
     private static void checkSounds(AttachmentDisplay display, ClientAttachmentIndex index) {
-        Map<String, Identifier> displaySounds = display.getSounds();
+        Map<String, SoundData> displaySounds = display.getSoundData();
         if (displaySounds == null) {
             index.sounds = Maps.newHashMap();
             return;
@@ -380,6 +381,11 @@ public class ClientAttachmentIndex {
     }
 
     public Map<String, Identifier> getSounds() {
+        return sounds == null ? null : Maps.transformValues(sounds, SoundData::getSound);
+    }
+
+    /** 音效名 → 完整音效配置（含 volume/pitch 与随机范围）。 */
+    public Map<String, SoundData> getSoundData() {
         return sounds;
     }
 

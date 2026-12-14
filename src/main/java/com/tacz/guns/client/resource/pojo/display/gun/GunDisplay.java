@@ -5,6 +5,7 @@ import com.google.gson.annotations.SerializedName;
 import com.tacz.guns.api.item.gun.FireMode;
 import com.tacz.guns.client.resource.pojo.display.IDisplay;
 import com.tacz.guns.client.resource.pojo.display.LaserConfig;
+import com.tacz.guns.client.resource.pojo.display.SoundData;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
@@ -79,7 +80,7 @@ public class GunDisplay implements IDisplay {
     private boolean playerAnimator3rdFixedHand = false;
     @Nullable
     @SerializedName("sounds")
-    private Map<String, Identifier> sounds;
+    private Map<String, SoundData> sounds;
     @Nullable
     @SerializedName("preload_sounds")
     private List<String> preloadSounds;
@@ -182,8 +183,18 @@ public class GunDisplay implements IDisplay {
         return thirdPersonAnimation;
     }
 
+    /**
+     * 音效名 → 音效 id。保留旧签名：绝大多数调用方只关心「放哪个声音」。
+     * 需要响度/音调抖动时用 {@link #getSoundData()}。
+     */
     @Nullable
     public Map<String, Identifier> getSounds() {
+        return sounds == null ? null : Maps.transformValues(sounds, SoundData::getSound);
+    }
+
+    /** 音效名 → 完整音效配置（含 volume/pitch 与随机范围）。 */
+    @Nullable
+    public Map<String, SoundData> getSoundData() {
         return sounds;
     }
 

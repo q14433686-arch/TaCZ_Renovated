@@ -17,8 +17,12 @@ public class ClientPreventGunClick {
         if (player == null) {
             return;
         }
-        // 当交互键按下时，允许交互
-        if (InteractKey.INTERACT_KEY.isDown()) {
+        // 当交互键按下时，允许交互。
+        // 另外两种情形也必须放行，否则「交互键 = 使用键」（默认都是 O）的玩家永远打不开箱子/门：
+        //  · isDispatchingUse()：这次 use 是本模组交互键主动派发的；
+        //  · sharesUseBinding(...)：交互键与使用键同绑一键，原版已经在处理这次点击了。
+        if (InteractKey.INTERACT_KEY.isDown() || event.isUseItem()
+                && (InteractKey.isDispatchingUse() || InteractKey.sharesUseBinding(event.getKeyMapping()))) {
             return;
         }
         // 只要主手有枪，那么禁止交互

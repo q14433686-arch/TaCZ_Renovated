@@ -58,6 +58,8 @@ public enum ClientAssetsManager {
     public static final Gson GSON = new GsonBuilder()
             .setStrictness(com.google.gson.Strictness.LENIENT)
             .registerTypeAdapter(Identifier.class, new IdentifierSerializer())
+            // 音效既可是字符串（旧写法），也可是带 volume/pitch 与随机范围的对象。
+            .registerTypeAdapter(SoundData.class, new SoundData.Deserializer())
             .registerTypeAdapter(CubesItem.class, new CubesItem.Deserializer())
             .registerTypeAdapter(Vector3f.class, new Vector3fSerializer())
             .registerTypeAdapter(CommonTransformObject.class, new CommonTransformObject.Serializer())
