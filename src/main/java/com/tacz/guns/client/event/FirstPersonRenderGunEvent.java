@@ -217,7 +217,7 @@ public class FirstPersonRenderGunEvent {
         // 让「横移、抬枪、前推、旋转」按不同时间窗到达同一个瞄准终点；未配置时
         // rotation 与位移共用同一个开镜进度，即原有行为。
         Matrix4f idleViewMatrix = getPositioningNodeInverse(idleNodePath);
-        AdsPath adsPath = TimelessAPI.getGunDisplay(stack).map(GunDisplayInstance::getAdsPath).orElse(null);
+        AdsPath adsPath = TimelessAPI.getGunDisplay(stack).map(com.tacz.guns.client.resource.GunDisplayInstance::getAdsPath).orElse(null);
         float positioningWeight = 1 - refitScreenOpeningProgress;
         MathUtil.applyMatrixLerp(transformMatrix, idleViewMatrix, transformMatrix, positioningWeight);
         float rotationProgress = adsPath == null ? aimingProgress : adsPath.rotation(aimingProgress);
