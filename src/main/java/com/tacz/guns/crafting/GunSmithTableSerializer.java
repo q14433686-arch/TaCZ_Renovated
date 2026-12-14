@@ -49,7 +49,9 @@ public final class GunSmithTableSerializer {
      * 不解释任何语义，因此对任意扩展字段都是无损的。</p>
      */
     private static final Codec<JsonElement> SPEC_CODEC = Codec.PASSTHROUGH.xmap(
-            dynamic -> dynamic.convert(com.mojang.serialization.JsonOps.INSTANCE).getOrThrow(),
+            dynamic -> ((com.mojang.serialization.Dynamic<JsonElement>) dynamic)
+                    .convert(com.mojang.serialization.JsonOps.INSTANCE)
+                    .result().orElseGet(com.google.gson.JsonNull::new),
             element -> new com.mojang.serialization.Dynamic<>(com.mojang.serialization.JsonOps.INSTANCE, element));
 
     private static final Codec<Identifier> GROUP_CODEC = Codec.STRING.xmap(
@@ -110,8 +112,9 @@ public final class GunSmithTableSerializer {
                 type = GunSmithTableResult.ATTACHMENT;
                 id = attachment.getAttachmentId(stack);
             }
-            Optional<JsonObject> spec = GunSmithTableResult.CUSTOM.equals(type)
-                    ? Optional.ofNullable(recipe.getResult().encodeSpec()).map(JsonElement::getAsJsonObject)
+            // 自定义结果保留配方原文：只留 ItemStack 会在同步时丢掉物品组件与 NBT。
+            Optional<JsonElement> spec = GunSmithTableResult.CUSTOM.equals(type)
+                    ? Optional.ofNullable(recipe.getResult().encodeSpec())
                     : Optional.empty();
             return new ResultSpec(type, id, Math.max(1, stack.getCount()), 0,
                     Optional.ofNullable(recipe.getResult().getGroup()), Map.of(), spec);
