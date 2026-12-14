@@ -324,7 +324,7 @@ public final class ClientPacketHandlers {
         }
         CommonNetworkCache.INSTANCE.fromNetwork(cache);
         var wireRecipes = cache.getOrDefault(DataType.RECIPES, Map.of());
-        GunMod.LOGGER.info("[TaCZ Workbench Sync] {} table recipes from server; tacz namespace: received {}, decoded {}; {} workbenches",
+        com.tacz.guns.GunMod.LOGGER.info("[TaCZ Workbench Sync] {} table recipes from server; tacz namespace: received {}, decoded {}; {} workbenches",
                 wireRecipes.size(),
                 com.tacz.guns.resource.network.WorkbenchRecipeCounts.inTaczNamespace(wireRecipes.keySet()),
                 com.tacz.guns.resource.network.WorkbenchRecipeCounts.inTaczNamespace(
