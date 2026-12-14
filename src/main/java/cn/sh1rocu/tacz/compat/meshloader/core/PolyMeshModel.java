@@ -25,6 +25,10 @@ import java.util.function.Predicate;
  * <p>骨骼树遍历只下潜「子树里有网格」的分支（{@code meshAncestorBones} 预计算），
  * 高骨骼数模型的每帧遍历成本因此与网格骨骼数相关而非总骨骼数。</p>
  *
+ * <p>{@code visitBones} 的 visitor 返回 false 只表示「不要继续往下走」，
+ * 不要用它表达「这根骨骼不画」——父骨骼一旦返回 false 会把整棵子树剪掉
+ * （关 PR #33 的坑之一）。</p>
+ *
  * <p>移植自 VellEagle/TacZMeshLoader 1.21.1_fabric (GPL-3.0)。</p>
  */
 public class PolyMeshModel {
@@ -196,8 +200,7 @@ public class PolyMeshModel {
 
     /**
      * 遍历骨骼树（GPU 路径按骨骼登记绘制项用）。回调在骨骼变换已压入
-     * poseStack 之后触发。visitor 返回 false = 不要继续往下走（<b>不是</b>「这根不画」——
-     * 父骨骼返回 false 会把整棵子树剪掉，关 PR #33 的坑之一）。
+     * poseStack 之后触发。visitor 返回 false = 不要继续往下走（不是「这根不画」）。
      */
     public void visitBones(PoseStack poseStack, boolean checkExcluded, BiPredicate<String, PoseStack> visitor) {
         visitBone(root, poseStack, checkExcluded, visitor);
@@ -232,7 +235,9 @@ public class PolyMeshModel {
         if (meshes == null || meshes.isEmpty()) {
             return;
         }
-        int actualLight = (bone.isIlluminated() || illuminatedBones.contains(bone.getName())) ? FULL_BRIGHT : light;
+        // 光影下发光骨骼 sky 列走环境真值（IlluminatedRealSky，与立方体层同一开关）。
+        int actualLight = (bone.isIlluminated() || illuminatedBones.contains(bone.getName()))
+                ? com.tacz.guns.util.IlluminatedLights.resolve(light) : light;
         PolyMeshSnapshot.Command command = new PolyMeshSnapshot.Command(
                 new Matrix4f(poseStack.last().pose()),
                 new Matrix3f(poseStack.last().normal()),

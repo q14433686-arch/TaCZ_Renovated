@@ -30,7 +30,7 @@ public class AttachmentQueryCategory implements IRecipeCategory<AttachmentQueryE
 
     public AttachmentQueryCategory(IGuiHelper guiHelper) {
         this.slotDraw = guiHelper.getSlotDrawable();
-        this.iconDraw = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK, ModCreativeTabs.ATTACHMENT_SCOPE_TAB.get().getIconItem());
+        this.iconDraw = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK, ModCreativeTabs.ATTACHMENT_SCOPE_TAB.getIconItem());
     }
 
     @Override

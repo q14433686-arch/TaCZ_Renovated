@@ -127,18 +127,22 @@ public final class PolyMeshGpuRenderer {
      * 就得到与 LIT_PIPELINE 语义一致、只多一步「孔径内 discard」的管线。
      * 掩码纹理在 pass 内直接绑定，与镜身/火光同一张、同一帧语义。</p>
      *
-     * <p>启用判据与 collector 枪身裁剪<b>同开同关</b>，但用的是<b>绘制时变体</b>
-     * {@code ScopeBodyRenderTypes.maskReadyForViewmodelAtDraw()}：同义前置
-     * （掩码开关/光影回退/低倍 sight 的 reticle-only 掩码不许裁枪身/掩码
-     * target 就绪），差别只在「掩码就绪」怎么证 —— 手部表画在 executeSolid
-     * 之后，那时阶段边界已把目镜几何消费清空，查活几何恒空（R5 移植的
-     * 原写法 {@code maskReadyForViewmodel(true)} 因此<b>判定恒 false</b>，
-     * 裁剪被静默禁用，2026-09-02 实机案）；变体改看「本帧画过允许裁视模
-     * 的掩码」帧快照（{@code ScopeMaskRenderer#hasViewmodelClipMaskThisFrame}），
-     * 与 submit 时查活几何语义等价，两条路径的裁剪行为永远同时开关。</p>
+     * <p>启用判据用 {@code ScopeBodyRenderTypes.maskReadyForViewmodelAtDraw()} ——
+     * 与 collector 枪身裁剪<b>同一组</b>前置（掩码开关/光影回退/低倍 sight 的
+     * reticle-only 掩码不许裁枪身/掩码 target 就绪），两条路径的裁剪行为
+     * 同开同关，不会出现「立方体裁了 mesh 没裁」的分叉。</p>
+     *
+     * <p><b>为什么是 AtDraw 变体（2026-09-02 修复：裁剪自实装起从未生效）</b>：
+     * 初版直接调 submit 期那个 {@code maskReadyForViewmodel(true)}，但它问的是
+     * {@code ScopeMaskGeometry} 的当场状态，而 {@code ScopeMaskRenderer.renderAtPhaseBoundary()}
+     * 在 {@code finally} 里无条件清空几何（防掩码粘住），清空点在 {@code executeSolid}
+     * <b>之前</b>、本类的绘制点在其<b>之后</b> ⇒ {@code isEmpty()} 恒 true ⇒
+     * 判定恒 false ⇒ 从未裁过。AtDraw 变体改问 {@code ScopeMaskRenderer} 的帧快照
+     * （掩码画成那一刻记下的 {@code isViewmodelClipEnabled}），其余闸门逐条相同。
+     * 姊妹线（26.2 Neo）同架构同移植同病，同法同修。</p>
      *
      * <p>光影下不走本管线（useRenderTypeRoute 走 RenderType 路线），那一侧由
-     * clipForViewmodelAtDraw 替换 renderType 覆盖（见 drawViaRenderTypeCore）。</p>
+     * clipForViewmodel 替换 renderType 覆盖（见 drawViaRenderTypeCore）。</p>
      */
     private static final RenderPipeline LIT_CLIPPED_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
             .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "pipeline/mesh_entity_scope_clipped"))
@@ -174,6 +178,25 @@ public final class PolyMeshGpuRenderer {
     }
 
     public record DrawEntry(Matrix4f model, Identifier texture, BakedBone bone) {
+    }
+
+    /**
+     * 「镜内裁剪真的生效了」的一次性播报。
+     *
+     * <p>为什么值得单独一行：这条判据曾经<b>恒 false</b>（判定时机在几何被清空之后），
+     * 而「没裁」在画面上极难与「镜内画面本来就不含视模」区分 —— 二次渲染那一遍
+     * 渲染的是不含视模的整幅世界，枪身在镜内「消失」看着正像裁掉了。有了这一行，
+     * 「裁剪是否生效」在日志里就是直接事实，不必靠观感反推。</p>
+     */
+    private static boolean loggedOcularClipActive = false;
+
+    private static void logOcularClipActiveOnce(String route) {
+        if (!loggedOcularClipActive) {
+            loggedOcularClipActive = true;
+            LOGGER.info("[TacZMeshLoader] GPU hand mesh pass: ocular clip ACTIVE ({} route) - the "
+                    + "draw-time gate read ScopeMaskRenderer's per-frame viewmodel-clip snapshot, so "
+                    + "in-lens mesh gun pixels are discarded like the cube gun body. (logged once)", route);
+        }
     }
 
     /** 仅第一人称手部。世界/GUI 禁止写入。 */
@@ -214,14 +237,6 @@ public final class PolyMeshGpuRenderer {
     /** 世界表在<b>自定义 pass</b>（无光影/强制自定义）上的首画；与手部的首画各记一次。 */
     private static boolean loggedFirstWorldDrawCustomPass = false;
     private static boolean loggedFirstWorldDraw = false;
-    /**
-     * 手部表<b>目镜裁剪真正生效</b>的首帧证据（2026-09-02 实机案配套）。
-     *
-     * <p>R5 移植的裁剪判据被时序静默禁用（绘制时查活几何恒空），用户只能靠
-     * 画面反推、上一轮据此误判方向。这一行把「裁剪生效了」变成日志里的
-     * 直接事实：开了高倍镜、mesh 枪在手，这行应恰好出现一次。</p>
-     */
-    private static boolean loggedHandClipActive = false;
     /**
      * 镜内那一遍（PIP 二次渲染）首次「提交 + 绘制」世界表时记一条 info。
      *
@@ -300,23 +315,34 @@ public final class PolyMeshGpuRenderer {
      *
      * <p>提交侧闸门 —— 关 PR 世界表泄漏的每个入口都在这里逐个封死：</p>
      * <ul>
-     *   <li>{@code MeshGpuWorld} 打开、GPU 路径本会话可用、<b>世界</b> flush 钩子存活
-     *       （{@link #worldFlushAlive()}，与手部同一手法：钩子失联就回 collector，
-     *       最坏是这一帧没吃到 GPU，绝不会「整把枪消失」）；</li>
-     *   <li><b>不在</b>手部 pass —— 手部有自己的表与自己的 flush 时刻；</li>
-     *   <li><b>不在</b> Screen 提取窗口 —— {@link ScreenRenderTracker} 框住 {@code Screen}
-     *       的 extract 阶段，背包人偶 / 枪匠桌预览这类 GUI 内嵌 3D 的 submit 全在里面；
-     *       它们的 pose 带 GUI 投影，落进世界表就是「枪画进世界」事故。
-     *       延迟的枪匠桌 PIP 在调用方按 transformType 和 RenderDistance 的绘制作用域另行拦截；
-     *       不使用旧的 100ms 时间戳，避免误伤菜单后面的世界物品；</li>
-     *   <li><b>允许</b>镜内那一遍（PIP 二次渲染）—— 1.21.11 的 {@code LevelRenderer#renderLevel}
-     *       每次调用都自带提取（没有 26.x 的先 extract 后 render 分离），镜内那遍会<b>重新</b>
-     *       提交一次世界；若在这里拒收，镜内那遍只能回 collector + 顶点预算，远处的世界 mesh
-     *       枪就会被预算打成立方体（「镜内未烘焙」），主画面那遍反而正常。消费侧（
-     *       {@link #renderAtWorldFlush}）已改为镜内那遍画完即清表，主画面会重新提取提交；</li>
-     *   <li><b>不在</b>阴影 pass —— Iris 阴影遍的投影/MV 是太阳视角，登记进主视角的表必画错；</li>
-     *   <li>光影下额外要求 {@code MeshGpuWorldUnderShaders}（R3 起默认开，见 {@link #worldGpuAllowed}）。</li>
-
+     *   <li>配置 {@code MeshGpuWorld} 打开、GPU 路径本会话可用；</li>
+     *   <li><b>不在</b>手部 pass（手部有自己的表；这里进来的只能是世界提取阶段）；</li>
+     *   <li><b>不在</b> Screen 提取窗口 —— {@link ScreenRenderTracker} 精确框住
+     *       {@code Screen} 的 extract 阶段，背包人偶/枪匠桌预览这类 GUI 内嵌 3D
+     *       的 submit 全落在这个窗口里；它们的 pose 是 GUI 投影，落进世界表就是
+     *       关 PR 的「枪画进世界」事故。（历史上 {@code RenderDistance.isGuiRender()}
+     *       是 100ms 时间戳窗口，开着菜单时世界提取也会命中；现已按上游 1.2.0
+     *       改为精确作用域，但这里仍只认 {@link ScreenRenderTracker}。）</li>
+     *   <li><b>允许</b>镜内那一遍（PIP 二次渲染）—— 这条闸门在 2026-09-02 被
+     *       <b>实机日志推翻后删除</b>。原以为「世界提交只发生在 extract 阶段、
+     *       镜内那遍只是重画同一批节点」，但用户实机 latest.log 打出了本类自己的
+     *       哨兵行（{@code A world mesh submit was attempted inside the scope PIP
+     *       re-render pass}）：<b>镜内那遍确实在重新提交世界 mesh 枪</b>。
+     *       机理（与本仓既有取证一致，此前被我读反）：extract 阶段产出的是
+     *       <b>提交节点</b>（{@code SubmitNodeStorage} 里的 {@code Submit} +
+     *       {@code ItemStackRenderState}/{@code GunModelSubmit} 载荷，见
+     *       {@code SCOPE_PIP_FPS_DECAY_INVESTIGATION_2026_08_29.md} §4.5 的
+     *       VisualVM 指纹），而<b>把节点画出来的那一步在每一遍 render 里各跑一次</b>
+     *       —— 枪模的 {@code submit}（也就是本方法的调用点）就在那一步里。
+     *       于是在这里拒收 ⇒ 镜内那遍只能回 collector + 顶点预算 ⇒
+     *       超过 {@code MeshWorldMaxVertices} 的高模枪被打成裸立方体，而主画面
+     *       那遍照常 GPU 烘焙 —— 正是用户回报的「镜内不烘焙、退镜/关二次渲染
+     *       就正常」。与 1.21.11 {@code 237dc153} / 26.1.2 {@code db360639}
+     *       同因同修。消费侧（{@link #renderWorldAfterSolid}）同步改为
+     *       「镜内那遍画完即清表」；</li>
+     *   <li><b>不在</b>阴影 pass —— Iris 阴影遍的投影/MV 是太阳视角，
+     *       登记进主视角的表必然画错；{@code MeshPolyInShadow=false} 时提交
+     *       在 {@code PolyRenderPolicy} 就被拦了，这里是 true 时的第二道保险。</li>
      * </ul>
      */
     public static boolean shouldSubmitGpuWorld() {
@@ -357,9 +383,10 @@ public final class PolyMeshGpuRenderer {
         }
         // 光影下 GPU 路径默认【走 vanilla RenderType 管道】而非自定义 pass：
         // RenderType.prepare() + PreparedRenderType.drawFromBuffer() 用的是
-        // entityCutout 的 RenderPipeline —— Iris 26.2 在初始化时自动将该管线归入
-        // HAND program（抛壳/火光同一条兼容链路），枪体因此拿到光影光照。
-        // 顶点常驻 VBO 不变，每帧仍只写 O(骨骼) 个 DynamicTransforms。
+        // entityCutout 的 RenderPipeline —— Iris 26.2 的 IrisPipelines 静态表
+        // 已内置该管线的映射，且按「绘制时刻 HandRenderer 是否活跃」逐 draw 分派
+        // （手部 pass → gbuffers_hand，否则 → gbuffers_entities），Iris 按管线拦截，
+        // 枪体因此拿到光影光照。顶点常驻 VBO 不变，每帧仍只写 O(骨骼) 个 DynamicTransforms。
         // MeshGpuUnderShaders=true 时改走自定义 pass（绕开光影管线，无光影光照，
         // 但绘制语义与无光影路径逐位一致 —— 留作排查光影兼容问题的对照组）。
         return true;
@@ -708,10 +735,13 @@ public final class PolyMeshGpuRenderer {
      * 【光影路径】vanilla RenderType 管道变体：常驻 VBO + 官方 prepare()/drawFromBuffer。
      *
      * <h2>为什么这条路在 Iris 下能拿到光影光照</h2>
-     * Iris 按 {@code RenderPipeline} 对象拦截绘制（本仓证据链：抛壳/火光用 vanilla
-     * ENTITY_CUTOUT 提交，Iris 26.2 自动将该管线归入 HAND program，光影下渲染正确）。
-     * 这里用 {@code RenderTypes.entityCutout} —— 管线正是 ENTITY_CUTOUT，Iris 对它的
-     * 接管方式与 vanilla 立方体/collector poly 完全一致。
+     * Iris 按 {@code RenderPipeline} 对象拦截绘制：vanilla ENTITY_CUTOUT 在 Iris 26.2
+     * 的 {@code IrisPipelines} 静态表里预注册为 {@code getCutout(p)}，手部 pass 内
+     * 逐 draw 分派到 gbuffers_hand（抛壳/火光用同一条管线提交，光影下渲染正确）。
+     * 这里用 {@code RenderTypes.entityCutout} —— 管线正是那条 ENTITY_CUTOUT，
+     * Iris 对它的接管方式与 vanilla 立方体/collector poly 完全一致。
+     * （早前这里还会先调 {@code IrisCompat.assignCommonEntityPipelinesToHandIfNeeded()}，
+     * 对已预注册的管线那是 no-op，已移除。）
      *
      * <h2>每骨骼矩阵怎么进去（字节码依据：RenderType.prepare() 偏移 55-58）</h2>
      * prepare() 内部 {@code getModelViewMatrixCopy() -> writeDynamicTransforms(mv)}
@@ -729,6 +759,10 @@ public final class PolyMeshGpuRenderer {
      * UV2=量化光照，语义同 collector 写入。
      */
     private static void drawListViaRenderType(List<DrawEntry> draws) {
+        // 不再调 IrisCompat.assignCommonEntityPipelinesToHandIfNeeded()：ENTITY_CUTOUT 在
+        // Iris 26.2 静态表里本就按「绘制时刻是否在手部 pass」分派到 gbuffers_hand，
+        // 那次 assign 对已注册管线是 no-op（抛 already assigned 被吞），见下方
+        // drawWorldListViaRenderType 的 javadoc 与 IrisCompat 的说明。
         long totalIndices = drawViaRenderTypeCore(draws, true);
         if (!loggedFirstIrisDraw) {
             loggedFirstIrisDraw = true;
@@ -752,10 +786,9 @@ public final class PolyMeshGpuRenderer {
      * 消费（HandRenderer 非活跃）⇒ 必然落 entities 程序。（源码依据：
      * IrisPipelines.java 26.2 分支 assignToMain/getCutout/assignPipeline 三段。）
      *
-     * <p>与手部变体唯一的语义差异：世界 pass 里 ENTITY_CUTOUT 就是 vanilla 世界
-     * 实体在用的管线，Iris 对它的默认接管（gbuffers_entities 链路）正是我们想要的。
-     * 绘制机制（prepare() 压栈取 MV × drawFromBuffer）与手部完全同构，两层变换
-     * 定理不区分 pass。</p>
+     * <p>世界 pass 里 ENTITY_CUTOUT 就是 vanilla 世界实体在用的管线，Iris 对它的
+     * 默认接管（gbuffers_entities 链路）正是我们想要的。绘制机制（prepare() 压栈取
+     * MV × drawFromBuffer）与手部变体完全同构，两层变换定理不区分 pass。</p>
      */
     private static void drawWorldListViaRenderType(List<DrawEntry> draws) {
         long totalIndices = drawViaRenderTypeCore(draws, false);
@@ -781,22 +814,24 @@ public final class PolyMeshGpuRenderer {
         long totalIndices = 0;
         for (Map.Entry<Identifier, List<DrawEntry>> group : byTexture.entrySet()) {
             // 【开镜 mesh 枪身裁剪 · 光影侧】与 collector 枪身完全同一份机制：
-            // 裁剪变体在掩码就绪时把 entityCutout 换成 scope_body_clipped
+            // 掩码就绪时把 entityCutout 换成 scope_body_clipped
             // （= entityCutout 配方 + SCOPE_MASK discard，视觉逐状态一致）。
             // 该管线已由 assignScopePipelineToHand 归入 Iris HAND program，
             // IrisScopeMaskState 对它写 tacz_ScopeMaskMode=1 —— 立方体枪身在
             // 光影下裁剪正确走的就是这条已实证链路，mesh 只是同车。
             // 掩码不就绪/未开镜时原样返回 entityCutout，行为与改动前逐位相同。
             //
-            // 【判据必须用绘制时变体（2026-09-02 实机案）】手部表画在
-            // executeSolid 之后，那时阶段边界已把目镜几何消费清空 ——
-            // 若用 submit 时的 clipForViewmodel（查活几何）判定恒 false，
-            // mesh 枪身从未被裁。clipForViewmodelAtDraw 改看「本帧画过
-            // 允许裁视模的掩码」帧快照，与 cube 同开同关。
-            RenderType renderType = handPass
-                    ? com.tacz.guns.client.render.scope.ScopeBodyRenderTypes.clipForViewmodelAtDraw(
-                            RenderTypes.entityCutout(group.getKey()), group.getKey())
-                    : RenderTypes.entityCutout(group.getKey());
+            // 【2026-09-02 修复】改用 AtDraw 变体（判据问帧快照而非已被清空的
+            // ScopeMaskGeometry），与自定义 pass 那一路同因同修。
+            RenderType vanillaType = RenderTypes.entityCutout(group.getKey());
+            RenderType renderType = vanillaType;
+            if (handPass) {
+                renderType = com.tacz.guns.client.render.scope.ScopeBodyRenderTypes
+                        .clipForViewmodelAtDraw(vanillaType, group.getKey());
+                if (renderType != vanillaType) {
+                    logOcularClipActiveOnce("RenderType");
+                }
+            }
             for (DrawEntry entry : group.getValue()) {
                 // MV = MV_draw(栈顶) × pose_bone。压栈让 prepare() 自己取。
                 //
@@ -896,17 +931,15 @@ public final class PolyMeshGpuRenderer {
 
         CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
 
-        // 【开镜 mesh 枪身裁剪】与 collector 枪身的 clipForViewmodel 同开同关，
-        // 但判据用<b>绘制时变体</b>（maskReadyForViewmodelAtDraw）：手部表画在
-        // executeSolid 之后，那时阶段边界的 finally 已把目镜几何消费清空，
-        // 查活几何恒空 ⇒ 旧写法（maskReadyForViewmodel）判定<b>恒 false</b> ⇒
-        // mesh 枪身从未被裁（2026-09-02 实机案：主画面枪管一直穿进镜片画面，
-        // 仅二次渲染的镜内画面恰好是不含视模的整幅世界渲染才「看起来裁了」）。
-        // 变体改看帧快照：本帧阶段边界成功画过允许裁视模的掩码即裁 ——
-        // 孔径内的 mesh 枪身像素 discard，与立方体枪身一致。仅手部表：
-        // 世界枪不裁（它们本来就该出现在镜内画面里，与 collector 的世界枪
-        // 一致）。EMISSIVE 回退档不裁：lightmap 都拿不到的会话已在降级态，
-        // 宁简勿繁。
+        // 【开镜 mesh 枪身裁剪】与 collector 枪身的 clipForViewmodel 同一组闸门：
+        // 掩码可用 + 允许裁视模时，手部表换用 SCOPE_MASK 变体管线，孔径内的 mesh
+        // 枪身像素 discard —— 修掉「mesh 枪管穿进镜内画面」（5.2-bis 第 9 项）。
+        // 仅手部表：世界枪不裁（它们本来就该出现在镜内画面里，与 collector 的世界枪一致）。
+        // EMISSIVE 回退档不裁：lightmap 都拿不到的会话已在降级态，宁简勿繁。
+        //
+        // 【2026-09-02 修复】判据换成 AtDraw 变体：本方法跑在 executeSolid 之后，
+        // 而 ScopeMaskGeometry 已在阶段边界（executeSolid 之前）被无条件清空，
+        // 原来那句 maskReadyForViewmodel(true) 恒返回 false —— 裁剪从未生效。
         boolean clipAgainstOcular = draws == HAND_DRAWS
                 && lightmapView != null
                 && com.tacz.guns.client.render.scope.ScopeBodyRenderTypes.maskReadyForViewmodelAtDraw();
@@ -916,15 +949,8 @@ public final class PolyMeshGpuRenderer {
             maskView = maskTarget != null ? maskTarget.getColorTextureView() : null;
             clipAgainstOcular = maskView != null;
         }
-        if (clipAgainstOcular && !loggedHandClipActive) {
-            // 【实机证据】R5 移植的裁剪判据此前被时序静默禁用（恒 false），
-            // 这一行是「裁剪真的生效了」的字段证据：没有它，用户只能靠画面
-            // 反推（上一轮就是这么误判的）。
-            loggedHandClipActive = true;
-            LOGGER.info("[TacZMeshLoader] GPU hand mesh pass: ocular clip ACTIVE — {} bones drawn "
-                            + "with the scope-aperture mask (first frame). The mesh gun body is now "
-                            + "discarded inside the ocular projection, same as the collector body.",
-                    draws.size());
+        if (clipAgainstOcular) {
+            logOcularClipActiveOnce("custom pass");
         }
 
         // 阶段边界不在任何 render pass 内（FeatureRenderDispatcherMixin 的字节码分析），

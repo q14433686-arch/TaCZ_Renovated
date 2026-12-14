@@ -46,10 +46,7 @@ public class CommonDataManager<T> extends JsonDataManager<T> implements INetwork
         this.networkCache = builder.build();
     }
 
-    /** Transform synchronized metadata without changing the original data-pack JSON. */
-    protected String toNetwork(Identifier id, JsonElement element) {
-        return element.toString();
-    }
+    protected String toNetwork(Identifier id, JsonElement element) { return element.toString(); }
 
     public void clear() {
         this.dataMap.clear();
@@ -61,5 +58,10 @@ public class CommonDataManager<T> extends JsonDataManager<T> implements INetwork
 
     public DataType getType() {
         return this.type;
+    }
+
+    @Override
+    public Identifier getFabricId() {
+        return ID;
     }
 }

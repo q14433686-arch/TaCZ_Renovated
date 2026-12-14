@@ -18,8 +18,6 @@ import com.tacz.guns.resource.pojo.data.gun.ExtraDamage;
 import com.tacz.guns.resource.pojo.data.gun.ExtraDamage.DistanceDamagePair;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
 import com.tacz.guns.resource.pojo.data.gun.GunFireModeAdjustData;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -85,7 +83,6 @@ public class DamageModifier implements IAttachmentModifier<Modifier, LinkedList<
     }
 
     @Override
-    @OnlyIn(Dist.CLIENT)
     public List<DiagramsData> getPropertyDiagramsData(ItemStack gunItem, GunData gunData, AttachmentCacheProperty cacheProperty) {
         // 必要数据获取
         LinkedList<DistanceDamagePair> damagePairModifier = cacheProperty.getCache(DamageModifier.ID);
@@ -124,7 +121,6 @@ public class DamageModifier implements IAttachmentModifier<Modifier, LinkedList<
     }
 
     @Override
-    @OnlyIn(Dist.CLIENT)
     public int getDiagramsDataSize() {
         return 1;
     }
@@ -139,10 +135,9 @@ public class DamageModifier implements IAttachmentModifier<Modifier, LinkedList<
             Modifier value = getValue();
             if (value != null) {
                 double eval = AttachmentPropertyManager.eval(value, 9);
-                int damage = (int) Math.round(eval);
-                if (damage > 9) {
+                if (eval > 9) {
                     components.add(Component.translatable("tooltip.tacz.attachment.damage.increase").withStyle(style -> style.withColor(0x55FF55)));
-                } else if (damage < 9) {
+                } else if (eval < 9) {
                     components.add(Component.translatable("tooltip.tacz.attachment.damage.decrease").withStyle(style -> style.withColor(0xFF5555)));
                 }
             }

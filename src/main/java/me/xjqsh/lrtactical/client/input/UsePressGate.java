@@ -50,7 +50,7 @@ import net.minecraft.world.item.ItemStack;
  * → {@code ClientLevel#tick(...)} = 379。即<b>输入处理先于实体/世界 tick</b>，
  * 而「使用结束」发生在实体 tick 里（服务端停用时靠同步的
  * {@code DATA_LIVING_ENTITY_FLAGS} 落地）。所以本类挂在
- * {@code NeoForge ClientTickEvent.Post}（{@code Minecraft#tick} 末尾）时，
+ * {@code ClientTickEvents.END_CLIENT_TICK}（{@code Minecraft#tick} 末尾）时，
  * 一定能在<b>同一次</b> tick 里看到下降沿，而下一次 {@code handleKeybinds}
  * 已经是下一个 tick —— 拦得住，不存在「慢一帧」的窗口。
  *
@@ -86,7 +86,7 @@ public final class UsePressGate {
     }
 
     /**
-     * 每客户端 tick 末尾调用（{@code NeoForge ClientTickEvent.Post}）。
+     * 每客户端 tick 末尾调用（{@code ClientTickEvents.END_CLIENT_TICK}）。
      *
      * <p>挂在末尾而不是开头，是为了在「使用结束」发生的那一次 tick 内就看到下降沿 ——
      * 见类注释的时序论证。</p>

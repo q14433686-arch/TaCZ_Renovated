@@ -84,6 +84,6 @@ public class BulletHoleOption implements ParticleOptions {
 
     @Override
     public ParticleType<?> getType() {
-        return ModParticles.BULLET_HOLE.get();
+        return ModParticles.BULLET_HOLE;
     }
 }

@@ -14,7 +14,7 @@ import net.minecraft.world.level.LightLayer;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * 烟雾弹的烟雾粒子 —— 大体积、不受重力、无碰撞，按环境光采样（最低 2）。
+ * 烟雾弹的烟雾粒子 —— 大体积、不受重力、无碰撞，按环境光采样（下限 2）。
  *
  * <h2>26.2 移植要点：粒子系统整体重组（均字节码确认）</h2>
  * <table border="1">
@@ -66,11 +66,24 @@ public class SmokeCloudParticle extends SingleQuadParticle {
     }
 
     /**
-     * 官方 0.4.3：采环境光，天光/块光都至少为 2；两者都 ≤2 时再扫六个邻格取较大值。
-     * 旧移植写成全亮 0xF000F0，暗处烟幕会不自然地发光。
+     * 环境光采样（官方 0.4.3）：天光/块光各自下限 2；两者都 ≤2 时再扫六个邻格取较大值。
      *
-     * <p>26.2 方法名是 {@code getLightCoords}。不用 {@code LevelRenderer.getLightColor}
-     *（26.2 签名已迁走），改用 {@code Level#getBrightness} 自己打包，语义与官方一致。
+     * <p><b>为什么不再返回 0xF000F0</b>：旧移植把烟雾写成全亮度，理由是「暗处不该变黑」。
+     * 代价是夜里/室内的烟幕自己发光，看起来像一团白雾贴在画面上，
+     * 与官方观感不符 —— 官方 0.4.3 用的正是「采环境光 + 下限 2」这套折中：
+     * 暗处仍然看得见烟，但不会自发光。</p>
+     *
+     * <p><b>26.2 方法名</b>：上游覆写的是 {@code getLightColor(float)}，
+     * 26.2 的 {@code Particle} 上只有 {@code getLightCoords(float)}
+     * （本仓已核对：{@code protected int getLightCoords(F)I}），且在 {@code Particle}
+     * 上是 <b>protected</b> —— 这里保持同样的可见性。</p>
+     *
+     * <p><b>为什么不用 {@code LevelRenderer.getLightColor}</b>：26.2 该重载的签名已迁走。
+     * 改为自己打包：{@code sky << 20 | block << 4} 就是原版 light coords 的排布，
+     * 亮度值来自 {@code Level#getBrightness(LightLayer, BlockPos)}
+     * （该方法不在 {@code Level} 上声明，是 {@code BlockAndLightGetter} 的默认方法，
+     * 经 {@code LevelAccessor → LevelReader} 继承而来；参数顺序是先 {@code LightLayer}
+     * 后 {@code BlockPos}，均已按本地 26.2 jar 字节码核对）。</p>
      */
     @Override
     protected int getLightCoords(float partialTick) {
@@ -84,6 +97,8 @@ public class SmokeCloudParticle extends SingleQuadParticle {
         if (block <= 2) {
             block = 2;
         }
+        // 两个通道都贴在下限时才扫邻格：烟幕中心往往是暗格，但边缘常紧邻亮格，
+        // 取邻格最大值能让烟不至于在暗处整块发黑。
         if (sky <= 2 && block <= 2) {
             for (Direction direction : Direction.values()) {
                 int neighbor = packedLight(pos.relative(direction));

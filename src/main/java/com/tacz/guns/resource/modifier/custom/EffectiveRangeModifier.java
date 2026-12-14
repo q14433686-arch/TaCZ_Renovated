@@ -11,8 +11,6 @@ import com.tacz.guns.resource.modifier.AttachmentPropertyManager;
 import com.tacz.guns.resource.pojo.data.attachment.Modifier;
 import com.tacz.guns.resource.pojo.data.gun.ExtraDamage.DistanceDamagePair;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -57,7 +55,6 @@ public class EffectiveRangeModifier implements IAttachmentModifier<Modifier, Flo
     }
 
     @Override
-    @OnlyIn(Dist.CLIENT)
     public List<DiagramsData> getPropertyDiagramsData(ItemStack gunItem, GunData gunData, AttachmentCacheProperty cacheProperty) {
         // 必要数据获取
         float modifiedDistance = cacheProperty.getCache(EffectiveRangeModifier.ID);
@@ -81,9 +78,9 @@ public class EffectiveRangeModifier implements IAttachmentModifier<Modifier, Flo
         double modifierPercent = Math.min(modifier / 100.0, 1);
 
         String titleKey = "gui.tacz.gun_refit.property_diagrams.effective_range";
-        String positivelyString = String.format("%.1fm §a(+%.1f)", effectiveRange, modifier);
-        String negativelyString = String.format("%.1fm §c(%.1f)", effectiveRange, modifier);
-        String defaultString = String.format("%.1fm", effectiveRange);
+        String positivelyString = String.format("%.1fm §a(+%.1f)", modifiedDistance, modifier);
+        String negativelyString = String.format("%.1fm §c(%.1f)", modifiedDistance, modifier);
+        String defaultString = String.format("%.1fm", modifiedDistance);
         boolean positivelyBetter = true;
 
         DiagramsData diagramsData = new DiagramsData(percent, modifierPercent, modifier, titleKey, positivelyString, negativelyString, defaultString, positivelyBetter);
@@ -91,7 +88,6 @@ public class EffectiveRangeModifier implements IAttachmentModifier<Modifier, Flo
     }
 
     @Override
-    @OnlyIn(Dist.CLIENT)
     public int getDiagramsDataSize() {
         return 1;
     }

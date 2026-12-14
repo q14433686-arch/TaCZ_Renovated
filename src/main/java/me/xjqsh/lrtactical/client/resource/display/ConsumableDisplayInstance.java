@@ -25,10 +25,23 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * 消耗品的客户端展示数据。结构与 {@link MeleeDisplayInstance} 平行。
+ * 一种消耗品（药品 / 食物）的<b>客户端展示数据</b>。结构与 {@link MeleeDisplayInstance} 平行。
  *
- * <p>官方 0.4.3 还有 {@code third_person_animation}（player_animator 层）。
- * 那一套本轮只调查、不接入，JSON 里出现该字段时直接忽略。
+ * <p>由内容包的 {@code assets/<ns>/display/consumable/<name>.json} 反序列化而来，
+ * 加载入口是 {@link me.xjqsh.lrtactical.client.resource.manager.ConsumableDisplayManager}。</p>
+ *
+ * <h2>为什么现在才补上</h2>
+ * 本仓早就打包了 {@code assets/lrtactical/scripts/consumable_state_machine.lua}
+ * 与 {@code data/lrtactical/index/consumable/*}，但一直<b>没有消耗品的渲染通道</b> ——
+ * 服务端效果（{@code ConsumableItem}）能跑，客户端却只能显示原版占位模型，
+ * 那份 Lua 状态机因此是死代码。官方 0.4.3 补齐了消耗品的第一人称 Bedrock/Lua 渲染，
+ * 本轮同步过来，Lua 与 index 才真正接上。
+ *
+ * <h2>官方 0.4.3 里<b>没有</b>照搬的部分</h2>
+ * 官方还有 {@code third_person_animation}（player_animator 层）。姊妹仓
+ * TaCZ_Renovated 的 0.4.3 跟进文档把它列为「只调查、不接入」：需要内容包提供
+ * player_animator 文件，且可能与 TACZ 的 PAL 层抢轨道。本仓同此结论 ——
+ * JSON 里出现该字段时<b>直接忽略</b>，不解析、不报错。
  */
 public class ConsumableDisplayInstance implements ICustomSoundSupplier {
     private Identifier id;
@@ -38,6 +51,7 @@ public class ConsumableDisplayInstance implements ICustomSoundSupplier {
     @Nullable
     private Identifier slotTexture;
     private ItemTransforms transforms = ItemTransforms.NO_TRANSFORMS;
+    /** 官方 0.4.3 {@code display_offset}；未配置时为零向量。 */
     private Vector3f displayOffset = new Vector3f();
     private Map<String, Identifier> sounds;
 
@@ -78,8 +92,14 @@ public class ConsumableDisplayInstance implements ICustomSoundSupplier {
         return sounds;
     }
 
+    /**
+     * 校验并解析。失败一律用 {@code Preconditions} 抛 {@code IllegalArgumentException}，
+     * 由 {@code ConsumableDisplayManager#apply} 逐个 catch —— 一个内容包写错一件消耗品，
+     * 不该让整个资源重载失败。
+     */
     @NotNull
-    public static ConsumableDisplayInstance create(ConsumableDisplay pojo, Identifier id) throws IllegalArgumentException {
+    public static ConsumableDisplayInstance create(ConsumableDisplay pojo, Identifier id)
+            throws IllegalArgumentException {
         ConsumableDisplayInstance display = new ConsumableDisplayInstance();
         display.id = id;
 
@@ -92,6 +112,8 @@ public class ConsumableDisplayInstance implements ICustomSoundSupplier {
         BedrockModelPOJO modelPOJO = ClientAssetsManager.INSTANCE.getBedrockModelPOJO(pojo.modelLocation);
         Preconditions.checkArgument(modelPOJO != null, "no corresponding model found for " + pojo.modelLocation);
 
+        // 见 MeleeDisplayInstance 类注释：legacy 版本必须单独一支，
+        // 否则 format_version 1.10.0 的模型会被按新格式解析而错位/不显示。
         if (BedrockVersion.isLegacyVersion(modelPOJO)) {
             display.model = new CustomBedrockModel(modelPOJO, BedrockVersion.LEGACY);
         } else {
@@ -103,7 +125,8 @@ public class ConsumableDisplayInstance implements ICustomSoundSupplier {
         AnimationController controller = Animations.createControllerFromBedrock(animation, display.model);
 
         var script = ClientAssetsManager.INSTANCE.getScript(pojo.stateMachineLocation);
-        Preconditions.checkArgument(script != null, "no corresponding state machine found for " + pojo.stateMachineLocation);
+        Preconditions.checkArgument(script != null,
+                "no corresponding state machine found for " + pojo.stateMachineLocation);
 
         display.stateMachine = new LuaStateMachineFactory<ConsumableAnimationStateContext>()
                 .setController(controller)
@@ -119,6 +142,13 @@ public class ConsumableDisplayInstance implements ICustomSoundSupplier {
         return display;
     }
 
+    /**
+     * display JSON 的原始结构。
+     *
+     * <p>{@code transforms} 用 {@link JsonObject} 而非 {@code ItemTransforms}，
+     * 理由同 {@link MeleeDisplayInstance.MeleeDisplay}（TACZ 的
+     * {@code BlockTransformParser} 才认这套字段名）。</p>
+     */
     public record ConsumableDisplay(
             @SerializedName("model")
             Identifier modelLocation,

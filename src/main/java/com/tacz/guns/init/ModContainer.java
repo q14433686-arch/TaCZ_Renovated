@@ -1,20 +1,24 @@
 package com.tacz.guns.init;
 
-import com.tacz.guns.GunMod;
 import com.tacz.guns.inventory.AmmoStorageMenu;
+import com.tacz.guns.GunMod;
 import com.tacz.guns.inventory.GunSmithTableMenu;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class ModContainer {
-    public static final DeferredRegister<MenuType<?>> CONTAINER_TYPE =
-            DeferredRegister.create(Registries.MENU, GunMod.MOD_ID);
+    public static void init() {
 
-    public static final DeferredHolder<MenuType<?>, MenuType<GunSmithTableMenu>> GUN_SMITH_TABLE_MENU =
-            CONTAINER_TYPE.register("gun_smith_table_menu", () -> GunSmithTableMenu.TYPE);
+    }
 
-    public static final DeferredHolder<MenuType<?>, MenuType<AmmoStorageMenu>> AMMO_STORAGE_MENU =
-            CONTAINER_TYPE.register("ammo_storage_menu", () -> AmmoStorageMenu.TYPE);
+    public static final MenuType<AmmoStorageMenu> AMMO_STORAGE_MENU = register("ammo_storage_menu", AmmoStorageMenu.TYPE);
+
+    public static final MenuType<GunSmithTableMenu> GUN_SMITH_TABLE_MENU = register("gun_smith_table_menu", GunSmithTableMenu.TYPE);
+
+    private static <T extends AbstractContainerMenu> MenuType<T> register(String name, MenuType<T> type) {
+        return Registry.register(BuiltInRegistries.MENU, Identifier.fromNamespaceAndPath(GunMod.MOD_ID, name), type);
+    }
 }

@@ -1,5 +1,6 @@
 package com.tacz.guns.resource.manager;
 
+import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.tacz.guns.api.modifier.JsonProperty;
@@ -17,35 +18,22 @@ public class AttachmentDataManager extends CommonDataManager<AttachmentData> {
 
     @Override
     protected AttachmentData parseJson(JsonElement element) {
-        AttachmentData data = getGson().fromJson(element, getDataClass());
-        if (data != null) {
-            // 序列化注册的配件属性修改
-            AttachmentPropertyManager.getModifiers().forEach((key, value) -> {
-                String json = getGson().toJson(element);
-                if (!element.isJsonObject()) {
-                    return;
-                }
-                JsonObject jsonObject = element.getAsJsonObject();
-                if (value.hasJsonField(jsonObject)) {
-                    JsonProperty<?> property = value.readJson(json);
-                    property.initComponents();
-                    data.addModifier(key, property);
-                }
-            });
-        }
+        return parseData(element, getGson());
+    }
+
+    public static AttachmentData parseData(JsonElement element, Gson gson) {
+        var data = gson.fromJson(element, AttachmentData.class);
+        initModifiers(data, element, gson);
         return data;
     }
 
-    /** 独占配件的额外属性块也走同一套读取流程。 */
-    public static void initModifiers(AttachmentData data, JsonElement element, com.google.gson.Gson gson) {
-        if (data == null || element == null || !element.isJsonObject()) {
-            return;
-        }
-        JsonObject jsonObject = element.getAsJsonObject();
+    public static void initModifiers(AttachmentData data, JsonElement element, Gson gson) {
+        if (data == null || !element.isJsonObject()) return;
+        JsonObject fields = element.getAsJsonObject();
         String json = gson.toJson(element);
-        AttachmentPropertyManager.getModifiers().forEach((key, value) -> {
-            if (value.hasJsonField(jsonObject)) {
-                JsonProperty<?> property = value.readJson(json);
+        AttachmentPropertyManager.getModifiers().forEach((key, modifier) -> {
+            if (fields.has(key) || modifier.getOptionalFieldList().stream().anyMatch(fields::has)) {
+                JsonProperty<?> property = modifier.readJson(json);
                 property.initComponents();
                 data.addModifier(key, property);
             }

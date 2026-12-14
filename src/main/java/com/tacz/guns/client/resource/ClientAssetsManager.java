@@ -16,8 +16,10 @@ import com.tacz.guns.client.resource.pojo.animation.bedrock.AnimationKeyframes;
 import com.tacz.guns.client.resource.pojo.animation.bedrock.BedrockAnimationFile;
 import com.tacz.guns.client.resource.pojo.animation.bedrock.SoundEffectKeyframes;
 import com.tacz.guns.client.resource.pojo.display.ammo.AmmoDisplay;
+import com.tacz.guns.client.resource.pojo.display.SoundData;
 import com.tacz.guns.client.resource.pojo.display.attachment.AttachmentDisplay;
 import com.tacz.guns.client.resource.pojo.display.block.BlockDisplay;
+import com.tacz.guns.client.resource.pojo.display.gun.AdsPreset;
 import com.tacz.guns.client.resource.pojo.display.gun.GunDisplay;
 import com.tacz.guns.client.resource.pojo.model.BedrockModelPOJO;
 import com.tacz.guns.client.resource.pojo.model.CubesItem;
@@ -26,10 +28,10 @@ import com.tacz.guns.client.resource.serialize.ItemStackSerializer;
 import com.tacz.guns.client.resource.serialize.SoundEffectKeyframesSerializer;
 import com.tacz.guns.client.resource.serialize.Vector3fSerializer;
 import com.tacz.guns.resource.CommonAssetsManager;
-import com.tacz.guns.resource.manager.JsonDataManager;
-import com.tacz.guns.resource.manager.LazyJsonDataManager;
-import com.tacz.guns.resource.manager.ScriptManager;
 import com.tacz.guns.resource.serialize.IdentifierSerializer;
+import com.tacz.guns.resource.manager.LazyJsonDataManager;
+import com.tacz.guns.resource.manager.JsonDataManager;
+import com.tacz.guns.resource.manager.ScriptManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
@@ -48,6 +50,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
+import java.util.function.Consumer;
 
 /**
  * 客户端资源管理器<br/>
@@ -58,34 +61,47 @@ public enum ClientAssetsManager {
     public static final Gson GSON = new GsonBuilder()
             .setStrictness(com.google.gson.Strictness.LENIENT)
             .registerTypeAdapter(Identifier.class, new IdentifierSerializer())
+            .registerTypeAdapter(SoundData.class, new SoundData.Deserializer())
             .registerTypeAdapter(CubesItem.class, new CubesItem.Deserializer())
             .registerTypeAdapter(Vector3f.class, new Vector3fSerializer())
             .registerTypeAdapter(CommonTransformObject.class, new CommonTransformObject.Serializer())
             .registerTypeAdapter(ItemStack.class, new ItemStackSerializer())
             .registerTypeAdapter(AnimationKeyframes.class, new AnimationKeyframesSerializer())
             .registerTypeAdapter(SoundEffectKeyframes.class, new SoundEffectKeyframesSerializer())
+            .registerTypeAdapter(com.tacz.guns.client.resource.pojo.animation.bedrock.ParticleEffectKeyframes.class, new com.tacz.guns.client.resource.serialize.ParticleEffectKeyframesSerializer())
             .create();
 
+    // 枪械展示数据
+    private JsonDataManager<AdsPreset> adsPresets;
     private DisplayManager<GunDisplay> gunDisplay;
+    // 弹药展示数据
     private DisplayManager<AmmoDisplay> ammoDisplay;
+    // 配件展示数据
     private DisplayManager<AttachmentDisplay> attachmentDisplay;
-    // Variant/adapter presentations live in their own folders; they are not attachment displays.
+    // 方块展示数据
     private DisplayManager<AttachmentDisplay> attachmentVariantDisplay;
     private DisplayManager<AttachmentDisplay> slotAdapterDisplay;
     private DisplayManager<BlockDisplay> blockDisplay;
+    // 原始基岩版模型
     private LazyJsonDataManager<BedrockModelPOJO> bedrockModel;
+    // 基岩版模型动画
     private LazyJsonDataManager<BedrockAnimationFile> bedrockAnimation;
+    // gltf 动画
     private GltfManager gltfAnimation;
+    // 客户端脚本
     private final List<LuaLibrary> libList = List.of(new LuaAnimationConstant(), new LuaGunAnimationConstant());
     private ScriptManager scriptManager;
+    // 音效
+    // 枪包元数据
     private PackInfoManager packInfo;
 
     private List<PreparableReloadListener> listeners;
-    private boolean registered;
+    private boolean registered = false;
 
     public void reloadAndRegister(AddClientReloadListenersEvent event) {
         if (listeners == null) {
             listeners = new ArrayList<>();
+            adsPresets = remember(new JsonDataManager<>(AdsPreset.class, GSON, "ads_presets", "AdsPresetLoader"));
             gunDisplay = remember(new DisplayManager<>(GunDisplay.class, GSON, "display/guns", "GunDisplayLoader"));
             ammoDisplay = remember(new DisplayManager<>(AmmoDisplay.class, GSON, "display/ammo", "AmmoDisplayLoader"));
             attachmentDisplay = remember(new DisplayManager<>(AttachmentDisplay.class, GSON, "display/attachments", "AttachmentDisplayLoader"));
@@ -100,6 +116,7 @@ public enum ClientAssetsManager {
                     new FileToIdConverter("animations", ".animation.json"),
                     "BedrockAnimationLoader", id -> GunMod.MOD_ID.equals(id.getNamespace())));
             gltfAnimation = remember(new GltfManager());
+            registerParticleResources();
             scriptManager = remember(new ScriptManager(new FileToIdConverter("scripts", ".lua"), libList));
             packInfo = remember(new PackInfoManager());
             remember(new ClientIndexReloadListener());
@@ -136,13 +153,34 @@ public enum ClientAssetsManager {
         return listener;
     }
 
+    /**
+     * 26.2 的 snowstorm 粒子定义加载器（{@code ParticleDefinitionLoader}）先于资源重载注册，
+     * 这里只在首次注册时把它挂一次，避免每次构造都重复装载。
+     */
+    private void registerParticleResources() {
+        com.tacz.guns.client.particle.bedrock.particle.resource.ParticleDefinitionLoader loader =
+                com.tacz.guns.client.particle.bedrock.particle.resource.ParticleDefinitionLoader.getInstance();
+        remember(loader);
+    }
+
     private static final class ClientIndexReloadListener implements PreparableReloadListener {
         static final Identifier ID = Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "client_index_manager_reload");
 
         @Override
         public CompletableFuture<Void> reload(SharedState sharedState, Executor backgroundExecutor, PreparationBarrier barrier, Executor gameExecutor) {
-            return barrier.wait(null).thenRunAsync(ClientIndexManager::reload, gameExecutor);
+            return barrier.wait(null).thenRunAsync(() -> {
+                com.tacz.guns.client.render.scope.ScopePipRenderer.invalidateLensResources();
+                com.tacz.guns.client.particle.NativeMuzzleEffects.clear();
+                com.tacz.guns.client.model.bedrock.IlluminatedMaterials.clearTextures();
+                com.tacz.guns.client.render.FlashMaterials.clearTextures();
+                ClientIndexManager.reload();
+            }, gameExecutor);
         }
+    }
+
+    @Nullable
+    public AdsPreset getAdsPreset(Identifier id) {
+        return adsPresets.getData(id);
     }
 
     @Nullable
@@ -164,19 +202,15 @@ public enum ClientAssetsManager {
     }
 
     @Nullable
-    public AttachmentDisplay getAttachmentVariantDisplay(Identifier id) {
-        return attachmentVariantDisplay == null ? null : attachmentVariantDisplay.getData(id);
-    }
-
-    @Nullable
-    public AttachmentDisplay getSlotAdapterDisplay(Identifier id) {
-        return slotAdapterDisplay == null ? null : slotAdapterDisplay.getData(id);
-    }
-
-    @Nullable
     public AmmoDisplay getAmmoDisplay(Identifier id) {
         return ammoDisplay.getData(id);
     }
+
+    @Nullable
+    public AttachmentDisplay getAttachmentVariantDisplay(Identifier id) { return attachmentVariantDisplay.getData(id); }
+
+    @Nullable
+    public AttachmentDisplay getSlotAdapterDisplay(Identifier id) { return slotAdapterDisplay.getData(id); }
 
     @Nullable
     public BlockDisplay getBlockDisplay(Identifier id) {
@@ -204,6 +238,10 @@ public enum ClientAssetsManager {
     }
 
     @Nullable
+    public long getPackInfoReloadVersion() {
+        return packInfo == null ? 0 : packInfo.getReloadVersion();
+    }
+
     public PackInfo getPackInfo(String namespace) {
         return packInfo.getData(namespace);
     }
@@ -219,7 +257,8 @@ public enum ClientAssetsManager {
     public static void reloadAllPack() {
         try {
             Minecraft.getInstance().reloadResourcePacks().get();
-            if (net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer() != null) {
+            if (TaCZFabric.getServer() != null) {
+                // 直接刷新data
                 CommonAssetsManager.reloadAllPack();
             }
         } catch (Exception e) {

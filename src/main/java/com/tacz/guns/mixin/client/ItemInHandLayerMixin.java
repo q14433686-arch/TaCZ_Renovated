@@ -35,7 +35,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  *       并不等于副手 —— 左利手玩家的主手就是 {@code LEFT}。上游用的是
  *       "主手持枪 &amp;&amp; 当前 arm 不是主手"。这里改为按 {@code state.mainArm} 判定，
  *       修复左利手玩家<b>主手枪械不渲染</b>的问题。</li>
- *   <li><b>{@code isSelf} 只置 false 从不置 true。</b> 上游在对应 arm-with-item 提交的 HEAD
+ *   <li><b>{@code isSelf} 只置 false 从不置 true。</b> 上游在 {@code renderArmWithItem} 的 HEAD
  *       会对"渲染对象是本地玩家"置 {@code true}，旧移植把这段丢了，导致第三人称下
  *       抛壳/枪口火焰的自机判定恒为 false。已按上游补回。</li>
  *   <li><b>{@code HumanoidOffhandRender.renderGun} 是空实现。</b> 已按 26.2 的
@@ -62,13 +62,8 @@ public class ItemInHandLayerMixin {
 
         // 上游语义：主手持枪时，取消“副手”物品的常规渲染，改由 HumanoidOffhandRender 以背挂姿态绘制。
         // 注意必须用 mainArm 判定副手，不能硬编码 LEFT（左利手玩家主手即为 LEFT）。
-        // 副手槽位里的枪无论主手是什么都走背挂，否则左利手把枪放到副手（右手）时
-        // 会同时出现“右手握枪”和“背上背枪”。
         ItemStack mainHand = state.getMainHandItemStack();
-        boolean offhand = arm != state.mainArm;
-        boolean thisIsGun = IGun.getIGunOrNull(itemStack) != null;
-        boolean mainIsGun = mainHand != null && IGun.getIGunOrNull(mainHand) != null;
-        if (offhand && (thisIsGun || mainIsGun)) {
+        if (mainHand != null && IGun.getIGunOrNull(mainHand) != null && arm != state.mainArm) {
             GunItemRendererWrapper.IS_MAIN_HAND_SUBMIT = false;
             ci.cancel();
             return;
