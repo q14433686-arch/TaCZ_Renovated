@@ -117,6 +117,8 @@ public class ObjectAnimationRunner {
     }
 
     public void reset() {
+        pendingParticles.clear();
+        firstParticleUpdate = true;
         progressNs = 0;
     }
 
@@ -125,6 +127,8 @@ public class ObjectAnimationRunner {
     }
 
     public void setProgressNs(long progressNs) {
+        pendingParticles.clear();
+        firstParticleUpdate = progressNs == 0;
         this.progressNs = progressNs;
     }
 
@@ -291,6 +295,7 @@ public class ObjectAnimationRunner {
         long alphaProgress = elapsedSinceLastUpdate();
         boolean ticking = ClientGunTime.shouldTick();
         if (ticking) {
+            collectParticles(alphaProgress);
             updateProgress(alphaProgress);
         }
         if (isTransitioning) {
@@ -319,6 +324,7 @@ public class ObjectAnimationRunner {
         if (!ClientGunTime.shouldTick()) {
             return;
         }
+        collectParticles(elapsed);
         updateProgress(elapsed);
         // Third-person/off-screen updates may use only the sound path for a long
         // time. They must still complete the transition so the controller can
@@ -470,6 +476,19 @@ public class ObjectAnimationRunner {
         lastUpdateNs = now;
         lastUpdateEpoch = epoch;
         return elapsed;
+    }
+
+    /**
+     * 按「上次采样到本次采样」的区间收集动画粒子事件。与参考线一致：只有正在播放且不在过渡中
+     * 才采样，第一帧走 firstParticleUpdate 让通道做一次无事件的对齐。
+     */
+    private void collectParticles(long elapsed) {
+        ObjectAnimationParticleChannel channel = animation.getParticleChannel();
+        if (channel != null && running && !isTransitioning) {
+            channel.collect(progressNs / 1e9, elapsed / 1e9, animation.getMaxEndTimeS(),
+                    animation.playType == ObjectAnimation.PlayType.LOOP, firstParticleUpdate, pendingParticles);
+            firstParticleUpdate = false;
+        }
     }
 
     public List<AnimationParticleEvent> consumeParticleEvents() {
