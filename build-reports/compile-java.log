@@ -1,4 +1,4 @@
-commit: 67ead4722d50e6abcf218c7ca01640e28b56c457
+commit: 5b862df2dcd7b8a86f20318cf070ad115985683c
 Downloading https://services.gradle.org/distributions/gradle-9.2.1-bin.zip
 ............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%.............100%
 
@@ -22,490 +22,335 @@ Creating Minecraft artifacts without recompilation.
 Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.26s
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.27s
 [1m*** Started working on [4mdownloadJson[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
   ↓ https://piston-meta.mojang.com/v1/packages/b8e468c898065999058a254550f4bfd8266ffa89/26.2.json
- [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.11s
-[1m*** Started working on [4mdownloadClient[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.12s
 [1m*** Started working on [4mdownloadServer[0m[0m
+[1m*** Started working on [4mdownloadClient[0m[0m
   ↓ https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar
   ↓ https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.61s
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.86s
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.62s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.72s
 [1m*** Started working on [4mpreProcessJar[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.16:fatjar
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 2.65s
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 2.53s
 [1m*** Started working on [4mbinaryPatch[0m[0m
   [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.34s
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.02s
 [1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
- [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.76s
+ [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.31s
 [1m*** Started working on [4mapplyDevTransforms[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.91s
-Total runtime: 13.49s
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.57s
+Total runtime: 12.11s
 
 
 > Task :compileJava
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:17: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue ENABLE_MESH;
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/compat/RecipeViewerReloadBridge.java:3: error: package cn.sh1rocu.tacz.compat.rei does not exist
+import cn.sh1rocu.tacz.compat.rei.ReiPackRefresh;
                                  ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:18: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue POLY_IN_SHADOW;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:19: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.DoubleValue MAX_RENDER_DISTANCE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:20: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue POLY_IN_PREVIEW;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:21: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue LOG_STATS;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:22: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue GPU_BAKING;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:23: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue GPU_WORLD;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:24: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.IntValue GPU_LIGHT_CACHE_SIZE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:25: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.IntValue GPU_BAKE_BUDGET_PER_FRAME;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:26: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue GPU_UNDER_SHADERS;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:27: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue POLY_MIRROR_REVERSE_WINDING;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:28: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue POLY_INVERT_NORMALS;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:29: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue POLY_PREFER_PACK_NORMALS;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:30: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.IntValue GUI_MAX_VERTICES;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:31: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.IntValue WORLD_MAX_VERTICES;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:32: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.DoubleValue WORLD_FULL_DETAIL_DISTANCE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:33: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.IntValue MAX_MODEL_VERTICES;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:35: error: package ForgeConfigSpec does not exist
-    public static void init(ForgeConfigSpec.Builder builder) {
-                                           ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/network/GunPackSyncCodec.java:84: error: cannot find symbol
-    private static void writeString(DataOutputStream out, GunPackSync.BoundedOutputStream bounded, String value, int max) throws IOException {
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/compat/RecipeViewerReloadBridge.java:21: error: cannot find symbol
+@Environment(EnvType.CLIENT)
+ ^
+  symbol: class Environment
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/input/GunInputHandler.java:3: error: package cn.sh1rocu.tacz.api.event does not exist
+import cn.sh1rocu.tacz.api.event.InputEvent;
+                                ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/DroppedGunSprite.java:3: error: package cn.sh1rocu.tacz.compat.fabric does not exist
+import cn.sh1rocu.tacz.compat.fabric.BuiltinItemRendererRegistry;
+                                    ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AnimationManager.java:13: error: package dev.kosmx.playerAnim.api.layered does not exist
+import dev.kosmx.playerAnim.api.layered.IAnimation;
+                                       ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AnimationManager.java:14: error: package dev.kosmx.playerAnim.api.layered does not exist
+import dev.kosmx.playerAnim.api.layered.KeyframeAnimationPlayer;
+                                       ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AnimationManager.java:15: error: package dev.kosmx.playerAnim.api.layered does not exist
+import dev.kosmx.playerAnim.api.layered.ModifierLayer;
+                                       ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AnimationManager.java:16: error: package dev.kosmx.playerAnim.api.layered.modifier does not exist
+import dev.kosmx.playerAnim.api.layered.modifier.AbstractFadeModifier;
+                                                ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AnimationManager.java:17: error: package dev.kosmx.playerAnim.core.util does not exist
+import dev.kosmx.playerAnim.core.util.Ease;
+                                     ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AnimationManager.java:18: error: package dev.kosmx.playerAnim.minecraftApi does not exist
+import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationAccess;
+                                        ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AnimationDataRegisterFactory.java:4: error: package dev.kosmx.playerAnim.api.layered does not exist
+import dev.kosmx.playerAnim.api.layered.ModifierLayer;
+                                       ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AnimationDataRegisterFactory.java:5: error: package dev.kosmx.playerAnim.minecraftApi does not exist
+import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationFactory;
+                                        ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ar/BedrockPartMixin.java:3: error: package com.github.argon4w.acceleratedrendering.core.buffers.accelerated.builders does not exist
+import com.github.argon4w.acceleratedrendering.core.buffers.accelerated.builders.IBufferGraph;
+                                                                                ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ar/BedrockPartMixin.java:4: error: package com.github.argon4w.acceleratedrendering.core.buffers.accelerated.builders does not exist
+import com.github.argon4w.acceleratedrendering.core.buffers.accelerated.builders.VertexConsumerExtension;
+                                                                                ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ar/BedrockPartMixin.java:5: error: package com.github.argon4w.acceleratedrendering.core.buffers.accelerated.renderers does not exist
+import com.github.argon4w.acceleratedrendering.core.buffers.accelerated.renderers.IAcceleratedRenderer;
+                                                                                 ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ar/BedrockPartMixin.java:6: error: package com.github.argon4w.acceleratedrendering.core.meshes does not exist
+import com.github.argon4w.acceleratedrendering.core.meshes.IMesh;
+                                                          ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ar/BedrockPartMixin.java:7: error: package com.github.argon4w.acceleratedrendering.core.meshes.collectors does not exist
+import com.github.argon4w.acceleratedrendering.core.meshes.collectors.CulledMeshCollector;
                                                                      ^
-  symbol:   class BoundedOutputStream
-  location: class GunPackSync
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/ServerConfig.java:10: error: cannot find symbol
-    public static ForgeConfigSpec SERVER_CONFIG_SPEC;
-                  ^
-  symbol:   class ForgeConfigSpec
-  location: class ServerConfig
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/ServerConfig.java:12: error: cannot find symbol
-    public static ForgeConfigSpec init() {
-                  ^
-  symbol:   class ForgeConfigSpec
-  location: class ServerConfig
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/PreLoadConfig.java:5: error: package fuzs.forgeconfigapiport.fabric.api.v5 does not exist
-import fuzs.forgeconfigapiport.fabric.api.v5.ConfigRegistry;
-                                            ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/PreLoadConfig.java:25: error: cannot find symbol
-    public static ForgeConfigSpec spec;
-                  ^
-  symbol:   class ForgeConfigSpec
-  location: class PreLoadConfig
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/PreLoadConfig.java:26: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue override;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/OtherConfig.java:6: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue HIDE_GUN_PACK_COMPATIBILITY_WARNING;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/OtherConfig.java:7: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue DEFAULT_PACK_DEBUG;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/OtherConfig.java:8: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.IntValue TARGET_SOUND_DISTANCE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/OtherConfig.java:9: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.DoubleValue SERVER_HITBOX_OFFSET;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/OtherConfig.java:10: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue SERVER_HITBOX_LATENCY_FIX;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/OtherConfig.java:11: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.DoubleValue SERVER_HITBOX_LATENCY_MAX_SAVE_MS;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/OtherConfig.java:13: error: package ForgeConfigSpec does not exist
-    public static void init(ForgeConfigSpec.Builder builder) {
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ar/BedrockPartMixin.java:8: error: package com.github.argon4w.acceleratedrendering.features.entities does not exist
+import com.github.argon4w.acceleratedrendering.features.entities.AcceleratedEntityRenderingFeature;
+                                                                ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ar/BedrockPartMixin.java:16: error: cannot find symbol
+import net.minecraft.util.FastColor;
+                         ^
+  symbol:   class FastColor
+  location: package net.minecraft.util
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ar/BedrockPartMixin.java:30: error: cannot find symbol
+public class BedrockPartMixin implements IAcceleratedRenderer<Void> {
+                                         ^
+  symbol: class IAcceleratedRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ar/BedrockPartMixin.java:36: error: cannot find symbol
+    private final Map<IBufferGraph, IMesh> meshes = new Object2ObjectOpenHashMap<>();
+                      ^
+  symbol:   class IBufferGraph
+  location: class BedrockPartMixin
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ar/BedrockPartMixin.java:36: error: cannot find symbol
+    private final Map<IBufferGraph, IMesh> meshes = new Object2ObjectOpenHashMap<>();
+                                    ^
+  symbol:   class IMesh
+  location: class BedrockPartMixin
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/compat/RecipeViewerReloadBridge.java:21: error: cannot find symbol
+@Environment(EnvType.CLIENT)
+             ^
+  symbol: variable EnvType
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/entity/GrenadeEntity.java:102: error: incompatible types: DeferredItem<ThrowableItem> cannot be converted to Item
+        return me.xjqsh.lrtactical.init.ModItems.THROWABLE;
+                                                ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/entity/EffectCloudGrenadeEntity.java:84: error: incompatible types: DeferredItem<ThrowableItem> cannot be converted to Item
+        return me.xjqsh.lrtactical.init.ModItems.THROWABLE;
+                                                ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/entity/StunGrenadeEntity.java:82: error: incompatible types: DeferredItem<ThrowableItem> cannot be converted to Item
+        return me.xjqsh.lrtactical.init.ModItems.THROWABLE;
+                                                ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/BedrockAnimatedModel.java:94: error: cannot find symbol
+                && !com.tacz.guns.client.renderer.item.GunItemRendererWrapper.recoilDebugExpectedCleanOwner()) {
+                                                                             ^
+  symbol:   method recoilDebugExpectedCleanOwner()
+  location: class GunItemRendererWrapper
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/ShellRender.java:189: error: cannot find symbol
+        if (shellEjection.getModelLocation() != null && display.getShellModel() != null && display.getShellTextureLocation() != null) {
+                                                               ^
+  symbol:   method getShellModel()
+  location: variable display of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/ShellRender.java:189: error: cannot find symbol
+        if (shellEjection.getModelLocation() != null && display.getShellModel() != null && display.getShellTextureLocation() != null) {
+                                                                                                  ^
+  symbol:   method getShellTextureLocation()
+  location: variable display of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/ShellRender.java:190: error: cannot find symbol
+            model = display.getShellModel();
+                           ^
+  symbol:   method getShellModel()
+  location: variable display of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/ShellRender.java:191: error: cannot find symbol
+            texture = display.getShellTextureLocation();
+                             ^
+  symbol:   method getShellTextureLocation()
+  location: variable display of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/pojo/data/gun/InaccuracyType.java:53: error: cannot find symbol
+        if (!livingEntity.onGround() && com.tacz.guns.config.sync.SyncConfig.USE_HIP_FIRE_INACCURACY_WHILE_AIRBORNE.get()) {
+                                                                            ^
+  symbol:   variable USE_HIP_FIRE_INACCURACY_WHILE_AIRBORNE
+  location: class SyncConfig
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/animation/statemachine/GunAnimationStateContext.java:162: error: cannot find symbol
+                    ? ClientAmmoCount.magazine(player, currentGunItem, iGun)
+                                     ^
+  symbol:   method magazine(LocalPlayer,ItemStack,IGun)
+  location: class ClientAmmoCount
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/BedrockAttachmentModel.java:152: error: cannot find symbol
+        if (!ClientConfig.isLoaded() || !RenderConfig.ENABLE_OCULAR_INFLATE.get()) return 0;
+                         ^
+  symbol:   method isLoaded()
+  location: class ClientConfig
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/network/CommonNetworkCache.java:236: error: cannot find symbol
+                if (value.hasJsonField(jsonObject)) {
+                         ^
+  symbol:   method hasJsonField(JsonObject)
+  location: variable value of type IAttachmentModifier<?,?>
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/manager/TableRecipeManager.java:121: error: incompatible types: DeferredHolder<RecipeType<?>,RecipeType<GunSmithTableRecipe>> cannot be converted to RecipeType<?>
+        Identifier id = BuiltInRegistries.RECIPE_TYPE.getKey(ModRecipe.GUN_SMITH_TABLE_CRAFTING);
+                                                                      ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/CommonAssetsManager.java:192: error: constructor TableRecipeManager in class TableRecipeManager cannot be applied to given types;
+        tableRecipe = registerNetwork(new TableRecipeManager(), register);
+                                      ^
+  required: Predicate<Identifier>
+  found:    no arguments
+  reason: actual and formal argument lists differ in length
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/modifier/custom/InaccuracyModifier.java:45: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/modifier/custom/InaccuracyModifier.java:47: error: cannot find symbol
+        return IAttachmentModifier.super.hasJsonField(jsonObject)
+                                        ^
+  symbol: method hasJsonField(JsonObject)
+...[truncated 1648 lines total]...
                                            ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/OtherConfig.java:32: error: package ForgeConfigSpec does not exist
-    private static void serverConfig(ForgeConfigSpec.Builder builder) {
-                                                    ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:14: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue EXPLOSIVE_AMMO_DESTROYS_BLOCK;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:15: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue EXPLOSIVE_AMMO_FIRE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:16: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue EXPLOSIVE_AMMO_KNOCK_BACK;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:17: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.IntValue EXPLOSIVE_AMMO_VISIBLE_DISTANCE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:18: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.ConfigValue<List<String>> PASS_THROUGH_BLOCKS;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:19: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue DESTROY_GLASS;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:20: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.ConfigValue<List<String>> DESTROY_BLOCKS;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:21: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.DoubleValue DESTROY_BLOCK_HARDNESS_THRESHOLD;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:22: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue IGNITE_BLOCK;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:23: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue IGNITE_ENTITY;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:24: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue IGNORE_TEAM_FRIENDLY_FIRE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:25: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue ENABLE_BULLET_DAMAGE_IGNORE_LIST;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:26: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.ConfigValue<List<String>> BULLET_DAMAGE_IGNORE_LIST;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:27: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.DoubleValue GLOBAL_BULLET_SPEED_MODIFIER;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:29: error: package ForgeConfigSpec does not exist
-    public static void init(ForgeConfigSpec.Builder builder) {
-...[truncated 1183 lines total]...
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/ServerConfig.java:10: error: cannot find symbol
-      public static ForgeConfigSpec SERVER_CONFIG_SPEC;
-                    ^
-    symbol:   class ForgeConfigSpec
-    location: class ServerConfig
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/ServerConfig.java:12: error: cannot find symbol
-      public static ForgeConfigSpec init() {
-                    ^
-    symbol:   class ForgeConfigSpec
-    location: class ServerConfig
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/PreLoadConfig.java:25: error: cannot find symbol
-      public static ForgeConfigSpec spec;
-                    ^
-    symbol:   class ForgeConfigSpec
-    location: class PreLoadConfig
-  Note: Recompile with -Xlint:unchecked for details.
-  Note: Some input files use or override a deprecated API.
-  Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
-  Note: Some input files use unchecked or unsafe operations.
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:17: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue ENABLE_MESH;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:18: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue POLY_IN_SHADOW;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:19: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.DoubleValue MAX_RENDER_DISTANCE;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:20: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue POLY_IN_PREVIEW;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:21: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue LOG_STATS;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:22: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue GPU_BAKING;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:23: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue GPU_WORLD;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:24: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.IntValue GPU_LIGHT_CACHE_SIZE;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:25: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.IntValue GPU_BAKE_BUDGET_PER_FRAME;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:26: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue GPU_UNDER_SHADERS;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:27: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue POLY_MIRROR_REVERSE_WINDING;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:28: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue POLY_INVERT_NORMALS;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:29: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue POLY_PREFER_PACK_NORMALS;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:30: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.IntValue GUI_MAX_VERTICES;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:31: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.IntValue WORLD_MAX_VERTICES;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:32: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.DoubleValue WORLD_FULL_DETAIL_DISTANCE;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:33: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.IntValue MAX_MODEL_VERTICES;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:35: error: package ForgeConfigSpec does not exist
-      public static void init(ForgeConfigSpec.Builder builder) {
-                                             ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/PreLoadConfig.java:5: error: package fuzs.forgeconfigapiport.fabric.api.v5 does not exist
-  import fuzs.forgeconfigapiport.fabric.api.v5.ConfigRegistry;
+    symbol:   method surfaceLocator(Matrix4f,boolean)
+    location: class GunItemRendererWrapper
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:145: error: cannot find symbol
+          playClientSound(entity, gunIndex.getSoundData(SoundManager.SHOOT_SOUND), 0.8f, 0.9f + entity.getRandom().nextFloat() * 0.125f, (int) (GunConfig.DEFAULT_GUN_FIRE_SOUND_DISTANCE.get() * gunData.getFireSound().getFireMultiplier()), false, SoundConfig.HIGH_FREQUENCY_SOUND_CONCURRENCY_LIMIT.get(), false, false);
+                                          ^
+    symbol:   method getSoundData(String)
+    location: variable gunIndex of type GunDisplayInstance
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:149: error: cannot find symbol
+          playClientSound(entity, gunIndex.getSoundData(SoundManager.SILENCE_SOUND), 0.6f, 0.9f + entity.getRandom().nextFloat() * 0.125f, (int) (GunConfig.DEFAULT_GUN_SILENCE_SOUND_DISTANCE.get() * gunData.getFireSound().getSilenceMultiplier()), false, SoundConfig.HIGH_FREQUENCY_SOUND_CONCURRENCY_LIMIT.get(), false, false);
+                                          ^
+    symbol:   method getSoundData(String)
+    location: variable gunIndex of type GunDisplayInstance
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:154: error: cannot find symbol
+              playClientSound(entity, gunIndex.getSoundData(SoundManager.DRY_FIRE_SOUND), 1.0f, 0.9f + entity.getRandom().nextFloat() * 0.125f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
                                               ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/PreLoadConfig.java:26: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue override;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/OtherConfig.java:6: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue HIDE_GUN_PACK_COMPATIBILITY_WARNING;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/OtherConfig.java:7: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue DEFAULT_PACK_DEBUG;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/OtherConfig.java:8: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.IntValue TARGET_SOUND_DISTANCE;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/OtherConfig.java:9: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.DoubleValue SERVER_HITBOX_OFFSET;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/OtherConfig.java:10: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue SERVER_HITBOX_LATENCY_FIX;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/OtherConfig.java:11: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.DoubleValue SERVER_HITBOX_LATENCY_MAX_SAVE_MS;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/OtherConfig.java:13: error: package ForgeConfigSpec does not exist
-      public static void init(ForgeConfigSpec.Builder builder) {
-                                             ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/OtherConfig.java:32: error: package ForgeConfigSpec does not exist
-      private static void serverConfig(ForgeConfigSpec.Builder builder) {
-                                                      ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:14: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue EXPLOSIVE_AMMO_DESTROYS_BLOCK;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:15: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue EXPLOSIVE_AMMO_FIRE;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:16: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue EXPLOSIVE_AMMO_KNOCK_BACK;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:17: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.IntValue EXPLOSIVE_AMMO_VISIBLE_DISTANCE;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:18: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.ConfigValue<List<String>> PASS_THROUGH_BLOCKS;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:19: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue DESTROY_GLASS;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:20: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.ConfigValue<List<String>> DESTROY_BLOCKS;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:21: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.DoubleValue DESTROY_BLOCK_HARDNESS_THRESHOLD;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:22: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue IGNITE_BLOCK;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:23: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue IGNITE_ENTITY;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:24: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue IGNORE_TEAM_FRIENDLY_FIRE;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:25: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue ENABLE_BULLET_DAMAGE_IGNORE_LIST;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:26: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.ConfigValue<List<String>> BULLET_DAMAGE_IGNORE_LIST;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:27: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.DoubleValue GLOBAL_BULLET_SPEED_MODIFIER;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:29: error: package ForgeConfigSpec does not exist
-      public static void init(ForgeConfigSpec.Builder builder) {
-                                             ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/GunConfig.java:6: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.IntValue DEFAULT_GUN_FIRE_SOUND_DISTANCE;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/GunConfig.java:7: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.IntValue DEFAULT_GUN_SILENCE_SOUND_DISTANCE;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/GunConfig.java:8: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.IntValue DEFAULT_GUN_OTHER_SOUND_DISTANCE;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/GunConfig.java:10: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue ENABLE_GUN_SOUND_ANGER;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/GunConfig.java:11: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.IntValue DEFAULT_GUN_SOUND_NEUTRAL_MOB_ANGER_DISTANCE;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/GunConfig.java:12: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.IntValue DEFAULT_GUN_SOUND_HOSTILE_MOB_ANGER_DISTANCE;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/GunConfig.java:13: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue CREATIVE_PLAYER_CONSUME_AMMO;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/GunConfig.java:14: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue AUTO_RELOAD_WHEN_RESPAWN;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/GunConfig.java:16: error: package ForgeConfigSpec does not exist
-      public static void init(ForgeConfigSpec.Builder builder) {
-                                             ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/SoundConfig.java:6: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.IntValue HIT_SOUND_CONCURRENCY_LIMIT;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/SoundConfig.java:7: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.IntValue DEFAULT_SOUND_CONCURRENCY_LIMIT;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/SoundConfig.java:8: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.IntValue HIGH_FREQUENCY_SOUND_CONCURRENCY_LIMIT;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/SoundConfig.java:9: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue FIRST_PERSON_ANIMATION_SOUND_TRACKING;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/SoundConfig.java:11: error: package ForgeConfigSpec does not exist
-      public static void init(ForgeConfigSpec.Builder builder) {
-                                             ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:7: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue ENABLE_LASER_FADE_OUT;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:8: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue RENDER_MUZZLE_SMOKE;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:9: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue MUZZLE_SURFACE_LIGHT, LEGACY_MUZZLE_LIGHT, EXPLOSION_SURFACE_LIGHT;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:10: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue DISABLE_THIRD_PERSON_OFFHAND_AND_HOTBAR_GUN_RENDER;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:11: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.DoubleValue GUN_HURT_BOB_MULTIPLIER;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:12: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue ILLUMINATED_REAL_SKY;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:13: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.IntValue GUN_LOD_RENDER_DISTANCE;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:15: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.IntValue DROPPED_GUN_SPRITE_DISTANCE;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:16: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue HIT_PARTICLE_ENABLE;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:17: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue HIT_EXTRA_PARTICLE_ENABLE;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:18: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.IntValue HIT_PARTICLE_MAX_DISTANCE;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:19: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.IntValue BULLET_HOLE_PARTICLE_LIFE;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:20: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.DoubleValue BULLET_HOLE_PARTICLE_FADE_THRESHOLD;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:21: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.EnumValue<CrosshairType> CROSSHAIR_TYPE;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:22: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.DoubleValue HIT_MARKET_START_POSITION;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:23: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue HEAD_SHOT_DEBUG_HITBOX;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:25: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue SCOPE_MASK_ENABLE;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:26: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue EXPERIMENTAL_SCOPE_LENS;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:27: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue SCOPE_THERMAL_ENABLE;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:28: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue ENABLE_OCULAR_INFLATE;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:29: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.DoubleValue OCULAR_INFLATE;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:36: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.EnumValue<IrisScopeMaskInjection> IRIS_SCOPE_MASK_INJECTION;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:38: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue SCOPE_MASK_DEBUG;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:39: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue SCOPE_MASK_HULL_FILL;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:41: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue SCOPE_OCULAR_RING_FIX;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:43: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue SCOPE_SIGHT_CLIP_FIX;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:52: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue SCOPE_SIGHT_RETICLE_CLIP;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:53: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue GUN_HUD_ENABLE;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:54: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue KILL_AMOUNT_ENABLE;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:55: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.DoubleValue KILL_AMOUNT_DURATION_SECOND;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:56: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.IntValue TARGET_RENDER_DISTANCE;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:57: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue FIRST_PERSON_BULLET_TRACER_ENABLE;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:58: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue TRACER_DEBUG;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:59: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.ConfigValue<String> TRACER_DEBUG_GUN;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:60: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.IntValue TRACER_DEBUG_INTERVAL_MS;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:61: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.IntValue TRACER_DEBUG_FIRST_TICKS;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:62: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue SHELL_EJECTION_DEBUG;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:63: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.BooleanValue LASER_DEBUG;
-                                   ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:64: error: package ForgeConfigSpec does not exist
-      public static ForgeConfigSpec.ConfigValue<String> SHELL_EJECTION_DEBUG_GUN;
-                                   ^
+    symbol:   method getSoundData(String)
+    location: variable gunIndex of type GunDisplayInstance
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:168: error: cannot find symbol
+              tmpSoundInstance = playClientSound(entity, display.getSoundData(SoundManager.RELOAD_EMPTY_SOUND), 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                                                ^
+    symbol:   method getSoundData(String)
+    location: variable display of type GunDisplayInstance
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:170: error: cannot find symbol
+              tmpSoundInstance = playClientSound(entity, display.getSoundData(SoundManager.RELOAD_TACTICAL_SOUND), 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                                                ^
+    symbol:   method getSoundData(String)
+    location: variable display of type GunDisplayInstance
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:176: error: cannot find symbol
+              tmpSoundInstance = playClientSound(entity, display.getSoundData(SoundManager.INSPECT_EMPTY_SOUND), 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                                                ^
+    symbol:   method getSoundData(String)
+    location: variable display of type GunDisplayInstance
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:178: error: cannot find symbol
+              tmpSoundInstance = playClientSound(entity, display.getSoundData(SoundManager.INSPECT_SOUND), 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                                                ^
+    symbol:   method getSoundData(String)
+    location: variable display of type GunDisplayInstance
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:183: error: cannot find symbol
+          tmpSoundInstance = playClientSound(entity, display.getSoundData(SoundManager.BOLT_SOUND), 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                                            ^
+    symbol:   method getSoundData(String)
+    location: variable display of type GunDisplayInstance
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:187: error: cannot find symbol
+          tmpSoundInstance = playClientSound(entity, display.getSoundData(SoundManager.DRAW_SOUND), 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                                            ^
+    symbol:   method getSoundData(String)
+    location: variable display of type GunDisplayInstance
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/item/builder/AmmoItemBuilder.java:31: error: reference to ItemStack is ambiguous
+          ItemStack ammo = new ItemStack(ModItems.AMMO, this.count);
+                           ^
+    both constructor ItemStack(ItemLike,int) in ItemStack and constructor ItemStack(Holder<Item>,int) in ItemStack match
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/item/builder/AttachmentItemBuilder.java:36: error: reference to ItemStack is ambiguous
+          ItemStack attachment = new ItemStack(ModItems.ATTACHMENT, this.count);
+                                 ^
+    both constructor ItemStack(ItemLike,int) in ItemStack and constructor ItemStack(Holder<Item>,int) in ItemStack match
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/modifier/custom/InaccuracyModifier.java:47: error: cannot find symbol
+          return IAttachmentModifier.super.hasJsonField(jsonObject)
+                                          ^
+    symbol: method hasJsonField(JsonObject)
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/entity/GrenadeEntity.java:102: error: incompatible types: DeferredItem<ThrowableItem> cannot be converted to Item
+          return me.xjqsh.lrtactical.init.ModItems.THROWABLE;
+                                                  ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/entity/EffectCloudGrenadeEntity.java:84: error: incompatible types: DeferredItem<ThrowableItem> cannot be converted to Item
+          return me.xjqsh.lrtactical.init.ModItems.THROWABLE;
+                                                  ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/entity/StunGrenadeEntity.java:82: error: incompatible types: DeferredItem<ThrowableItem> cannot be converted to Item
+          return me.xjqsh.lrtactical.init.ModItems.THROWABLE;
+                                                  ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/manager/TableRecipeManager.java:121: error: incompatible types: DeferredHolder<RecipeType<?>,RecipeType<GunSmithTableRecipe>> cannot be converted to RecipeType<?>
+          Identifier id = BuiltInRegistries.RECIPE_TYPE.getKey(ModRecipe.GUN_SMITH_TABLE_CRAFTING);
+                                                                        ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/particles/BulletHoleOption.java:87: error: incompatible types: DeferredHolder<ParticleType<?>,ParticleType<BulletHoleOption>> cannot be converted to ParticleType<?>
+          return ModParticles.BULLET_HOLE;
+                             ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/ClientIndexManager.java:80: error: incompatible types: boolean cannot be converted to Provider
+                  Minecraft.getInstance().player != null && Minecraft.getInstance().player.canUseGameMasterBlocks());
+                                                         ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/FirstPersonRenderGunEvent.java:217: error: incompatible types: Object cannot be converted to AdsPath
+          AdsPath adsPath = TimelessAPI.getGunDisplay(stack).map(display -> display.getAdsPath()).orElse(null);
+                                                                                                        ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:89: error: incompatible types: bad type in conditional expression
+          SoundEvent soundEvent = useTaczSound ? ModSounds.GUN : SoundEvent.createVariableRangeEvent(name);
+                                                          ^
+      DeferredHolder<SoundEvent,SoundEvent> cannot be converted to SoundEvent
+  Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/StatueBlockEntity.java:43: error: cannot infer type arguments for BlockEntityType<>
+      public static final BlockEntityType<StatueBlockEntity> TYPE = new BlockEntityType<>(StatueBlockEntity::new, Set.of(ModBlocks.STATUE));
+                                                                    ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/compat/RecipeViewerReloadBridge.java:21: error: cannot find symbol
+  @Environment(EnvType.CLIENT)
+   ^
+    symbol: class Environment
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ar/BedrockPartMixin.java:30: error: cannot find symbol
+  public class BedrockPartMixin implements IAcceleratedRenderer<Void> {
+                                           ^
+    symbol: class IAcceleratedRenderer
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/compat/RecipeViewerReloadBridge.java:21: error: cannot find symbol
+  @Environment(EnvType.CLIENT)
+               ^
+    symbol: variable EnvType
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/compat/RecipeViewerReloadBridge.java:3: error: package cn.sh1rocu.tacz.compat.rei does not exist
+  import cn.sh1rocu.tacz.compat.rei.ReiPackRefresh;
+                                   ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/input/GunInputHandler.java:3: error: package cn.sh1rocu.tacz.api.event does not exist
+  import cn.sh1rocu.tacz.api.event.InputEvent;
+                                  ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/DroppedGunSprite.java:3: error: package cn.sh1rocu.tacz.compat.fabric does not exist
+  import cn.sh1rocu.tacz.compat.fabric.BuiltinItemRendererRegistry;
+                                      ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AnimationManager.java:13: error: package dev.kosmx.playerAnim.api.layered does not exist
+  import dev.kosmx.playerAnim.api.layered.IAnimation;
+                                         ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AnimationManager.java:14: error: package dev.kosmx.playerAnim.api.layered does not exist
+  import dev.kosmx.playerAnim.api.layered.KeyframeAnimationPlayer;
+                                         ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AnimationManager.java:15: error: package dev.kosmx.playerAnim.api.layered does not exist
+  import dev.kosmx.playerAnim.api.layered.ModifierLayer;
+                                         ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AnimationManager.java:16: error: package dev.kosmx.playerAnim.api.layered.modifier does not exist
+  import dev.kosmx.playerAnim.api.layered.modifier.AbstractFadeModifier;
+                                                  ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AnimationManager.java:17: error: package dev.kosmx.playerAnim.core.util does not exist
+  import dev.kosmx.playerAnim.core.util.Ease;
+                                       ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AnimationManager.java:18: error: package dev.kosmx.playerAnim.minecraftApi does not exist
+  import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationAccess;
+                                          ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AnimationDataRegisterFactory.java:4: error: package dev.kosmx.playerAnim.api.layered does not exist
+  import dev.kosmx.playerAnim.api.layered.ModifierLayer;
+                                         ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AnimationDataRegisterFactory.java:5: error: package dev.kosmx.playerAnim.minecraftApi does not exist
+  import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationFactory;
+                                          ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ar/BedrockPartMixin.java:3: error: package com.github.argon4w.acceleratedrendering.core.buffers.accelerated.builders does not exist
+  import com.github.argon4w.acceleratedrendering.core.buffers.accelerated.builders.IBufferGraph;
+                                                                                  ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ar/BedrockPartMixin.java:4: error: package com.github.argon4w.acceleratedrendering.core.buffers.accelerated.builders does not exist
+  import com.github.argon4w.acceleratedrendering.core.buffers.accelerated.builders.VertexConsumerExtension;
+                                                                                  ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ar/BedrockPartMixin.java:5: error: package com.github.argon4w.acceleratedrendering.core.buffers.accelerated.renderers does not exist
+  import com.github.argon4w.acceleratedrendering.core.buffers.accelerated.renderers.IAcceleratedRenderer;
+                                                                                   ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ar/BedrockPartMixin.java:6: error: package com.github.argon4w.acceleratedrendering.core.meshes does not exist
+  import com.github.argon4w.acceleratedrendering.core.meshes.IMesh;
+                                                            ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ar/BedrockPartMixin.java:7: error: package com.github.argon4w.acceleratedrendering.core.meshes.collectors does not exist
+  import com.github.argon4w.acceleratedrendering.core.meshes.collectors.CulledMeshCollector;
+                                                                       ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ar/BedrockPartMixin.java:8: error: package com.github.argon4w.acceleratedrendering.features.entities does not exist
+  import com.github.argon4w.acceleratedrendering.features.entities.AcceleratedEntityRenderingFeature;
+                                                                  ^
   100 errors
 
 * Try:
@@ -548,319 +393,474 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compile
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
 Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/CommonAssetsManager.java:192: error: constructor TableRecipeManager in class TableRecipeManager cannot be applied to given types;
+        tableRecipe = registerNetwork(new TableRecipeManager(), register);
+                                      ^
+  required: Predicate<Identifier>
+  found:    no arguments
+  reason: actual and formal argument lists differ in length
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/TargetBlock.java:95: error: method createTickerHelper in class BaseEntityBlock cannot be applied to given types;
+        return state.getValue(HALF).equals(DoubleBlockHalf.LOWER) && level.isClientSide() ? createTickerHelper(blockEntityType, ModBlocks.TARGET_BE, TargetBlockEntity::clientTick) : null;
+                                                                                            ^
+  required: BlockEntityType<A>,BlockEntityType<E>,BlockEntityTicker<? super E>
+  found:    BlockEntityType<T>,DeferredHolder<BlockEntityType<?>,BlockEntityType<TargetBlockEntity>>,TargetBloc[...]tTick
+  reason: cannot infer type-variable(s) E,A
+    (argument mismatch; DeferredHolder<BlockEntityType<?>,BlockEntityType<TargetBlockEntity>> cannot be converted to BlockEntityType<E>)
+  where A,E,T are type-variables:
+    A extends BlockEntity declared in method <E,A>createTickerHelper(BlockEntityType<A>,BlockEntityType<E>,@org.jspecify.annotations.Nullable BlockEntityTicker<? super E>)
+    E extends BlockEntity declared in method <E,A>createTickerHelper(BlockEntityType<A>,BlockEntityType<E>,@org.jspecify.annotations.Nullable BlockEntityTicker<? super E>)
+    T extends BlockEntity declared in method <T>getTicker(Level,BlockState,BlockEntityType<T>)
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/StatueBlock.java:62: error: method createTickerHelper in class BaseEntityBlock cannot be applied to given types;
+        return state.getValue(HALF).equals(DoubleBlockHalf.LOWER) && level.isClientSide() ? createTickerHelper(blockEntityType, ModBlocks.STATUE_BE, StatueBlockEntity::clientTick) : null;
+                                                                                            ^
+  required: BlockEntityType<A>,BlockEntityType<E>,BlockEntityTicker<? super E>
+  found:    BlockEntityType<T>,DeferredHolder<BlockEntityType<?>,BlockEntityType<StatueBlockEntity>>,StatueBloc[...]tTick
+  reason: cannot infer type-variable(s) E,A
+    (argument mismatch; DeferredHolder<BlockEntityType<?>,BlockEntityType<StatueBlockEntity>> cannot be converted to BlockEntityType<E>)
+  where A,E,T are type-variables:
+    A extends BlockEntity declared in method <E,A>createTickerHelper(BlockEntityType<A>,BlockEntityType<E>,@org.jspecify.annotations.Nullable BlockEntityTicker<? super E>)
+    E extends BlockEntity declared in method <E,A>createTickerHelper(BlockEntityType<A>,BlockEntityType<E>,@org.jspecify.annotations.Nullable BlockEntityTicker<? super E>)
+    T extends BlockEntity declared in method <T>getTicker(Level,BlockState,BlockEntityType<T>)
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:125: error: method onRefitPress in class RefitKey cannot be applied to given types;
+        RefitKey.onRefitPress(event);
+                ^
+  required: no arguments
+  found:    Key
+  reason: actual and formal argument lists differ in length
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/GunRefitScreen.java:219: error: no suitable constructor found for InventoryAttachmentSlot(int,int,ItemStack,(b)->reque[...]ck()))
+                this.addRenderableWidget(new InventoryAttachmentSlot(startX, y, entry.stack(), b ->
+                                         ^
+    constructor InventoryAttachmentSlot.InventoryAttachmentSlot(int,int,int,Inventory,OnPress) is not applicable
+      (actual and formal argument lists differ in length)
+    constructor InventoryAttachmentSlot.InventoryAttachmentSlot(int,int,ItemStack,Inventory,OnPress) is not applicable
+      (actual and formal argument lists differ in length)
 Note: Recompile with -Xlint:deprecation for details.
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/network/GunPackSyncCodec.java:84: error: cannot find symbol
-    private static void writeString(DataOutputStream out, GunPackSync.BoundedOutputStream bounded, String value, int max) throws IOException {
-                                                                     ^
-  symbol:   class BoundedOutputStream
-  location: class GunPackSync
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/ServerConfig.java:10: error: cannot find symbol
-    public static ForgeConfigSpec SERVER_CONFIG_SPEC;
-                  ^
-  symbol:   class ForgeConfigSpec
-  location: class ServerConfig
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/ServerConfig.java:12: error: cannot find symbol
-    public static ForgeConfigSpec init() {
-                  ^
-  symbol:   class ForgeConfigSpec
-  location: class ServerConfig
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/PreLoadConfig.java:25: error: cannot find symbol
-    public static ForgeConfigSpec spec;
-                  ^
-  symbol:   class ForgeConfigSpec
-  location: class PreLoadConfig
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/GunSmithTableSerializer.java:70: error: invalid method reference
+            }, GunSmithTableResult::encodeSpec);
+               ^
+  cannot find symbol
+    symbol:   method encodeSpec()
+    location: class GunSmithTableResult
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/ClientIndexManager.java:49: error: invalid method reference
+        GUN_DISPLAY.values().forEach(GunDisplayInstance::retireModels);
+                                     ^
+  cannot find symbol
+    symbol:   method retireModels(T)
+    location: class GunDisplayInstance
+  where T is a type-variable:
+    T extends Object declared in interface Iterable
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ar/BedrockPartMixin.java:16: error: cannot find symbol
+import net.minecraft.util.FastColor;
+                         ^
+  symbol:   class FastColor
+  location: package net.minecraft.util
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ar/BedrockPartMixin.java:36: error: cannot find symbol
+    private final Map<IBufferGraph, IMesh> meshes = new Object2ObjectOpenHashMap<>();
+                      ^
+  symbol:   class IBufferGraph
+  location: class BedrockPartMixin
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ar/BedrockPartMixin.java:36: error: cannot find symbol
+    private final Map<IBufferGraph, IMesh> meshes = new Object2ObjectOpenHashMap<>();
+                                    ^
+  symbol:   class IMesh
+  location: class BedrockPartMixin
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/pojo/data/gun/InaccuracyType.java:53: error: cannot find symbol
+        if (!livingEntity.onGround() && com.tacz.guns.config.sync.SyncConfig.USE_HIP_FIRE_INACCURACY_WHILE_AIRBORNE.get()) {
+                                                                            ^
+  symbol:   variable USE_HIP_FIRE_INACCURACY_WHILE_AIRBORNE
+  location: class SyncConfig
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/modifier/AttachmentPropertyManager.java:61: error: cannot find symbol
+            AttachmentPropertyEvent.CALLBACK.invoker().post(event);
+                                   ^
+  symbol:   variable CALLBACK
+  location: class AttachmentPropertyEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/TargetBlock.java:135: error: cannot find symbol
+                world.getBlockEntity(hit.getBlockPos(), TargetBlockEntity.TYPE).ifPresent(e -> e.hit(world, state, hit, false));
+                                                                         ^
+  symbol:   variable TYPE
+  location: class TargetBlockEntity
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/TargetBlock.java:137: error: cannot find symbol
+                world.getBlockEntity(hit.getBlockPos().below(), TargetBlockEntity.TYPE).ifPresent(e -> e.hit(world, state, hit, true));
+                                                                                 ^
+  symbol:   variable TYPE
+  location: class TargetBlockEntity
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/ViewTuningScreen.java:78: error: <T>addRenderableWidget(T) has protected access in Screen
+                self.addRenderableWidget(button);
+                    ^
+  where T is a type-variable:
+    T extends GuiEventListener,Renderable,NarratableEntry declared in method <T>addRenderableWidget(T)
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ModContainerScreen.java:11: error: <M,U>register(MenuType<? extends M>,ScreenConstructor<M,U>) has private access in MenuScreens
+        MenuScreens.register(AmmoStorageMenu.TYPE, AmmoStorageScreen::new);
+                   ^
+  where M,U are type-variables:
+    M extends AbstractContainerMenu declared in method <M,U>register(MenuType<? extends M>,ScreenConstructor<M,U>)
+    U extends Screen,MenuAccess<M> declared in method <M,U>register(MenuType<? extends M>,ScreenConstructor<M,U>)
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ModContainerScreen.java:12: error: <M,U>register(MenuType<? extends M>,ScreenConstructor<M,U>) has private access in MenuScreens
+        MenuScreens.register(GunSmithTableMenu.TYPE, GunSmithTableScreen::new);
+                   ^
+  where M,U are type-variables:
+    M extends AbstractContainerMenu declared in method <M,U>register(MenuType<? extends M>,ScreenConstructor<M,U>)
+    U extends Screen,MenuAccess<M> declared in method <M,U>register(MenuType<? extends M>,ScreenConstructor<M,U>)
 Note: Recompile with -Xlint:unchecked for details.
 Note: Some input files use or override a deprecated API.
-Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/modifier/custom/InaccuracyModifier.java:45: error: method does not override or implement a method from a supertype
+    @Override
+    ^
 Note: Some input files use unchecked or unsafe operations.
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:17: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue ENABLE_MESH;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:18: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue POLY_IN_SHADOW;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:19: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.DoubleValue MAX_RENDER_DISTANCE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:20: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue POLY_IN_PREVIEW;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:21: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue LOG_STATS;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:22: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue GPU_BAKING;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:23: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue GPU_WORLD;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:24: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.IntValue GPU_LIGHT_CACHE_SIZE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:25: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.IntValue GPU_BAKE_BUDGET_PER_FRAME;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:26: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue GPU_UNDER_SHADERS;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:27: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue POLY_MIRROR_REVERSE_WINDING;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:28: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue POLY_INVERT_NORMALS;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:29: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue POLY_PREFER_PACK_NORMALS;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:30: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.IntValue GUI_MAX_VERTICES;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:31: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.IntValue WORLD_MAX_VERTICES;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:32: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.DoubleValue WORLD_FULL_DETAIL_DISTANCE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:33: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.IntValue MAX_MODEL_VERTICES;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/config/MeshyConfig.java:35: error: package ForgeConfigSpec does not exist
-    public static void init(ForgeConfigSpec.Builder builder) {
-                                           ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/PreLoadConfig.java:5: error: package fuzs.forgeconfigapiport.fabric.api.v5 does not exist
-import fuzs.forgeconfigapiport.fabric.api.v5.ConfigRegistry;
-                                            ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/PreLoadConfig.java:26: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue override;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/OtherConfig.java:6: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue HIDE_GUN_PACK_COMPATIBILITY_WARNING;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/OtherConfig.java:7: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue DEFAULT_PACK_DEBUG;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/OtherConfig.java:8: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.IntValue TARGET_SOUND_DISTANCE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/OtherConfig.java:9: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.DoubleValue SERVER_HITBOX_OFFSET;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/OtherConfig.java:10: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue SERVER_HITBOX_LATENCY_FIX;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/OtherConfig.java:11: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.DoubleValue SERVER_HITBOX_LATENCY_MAX_SAVE_MS;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/OtherConfig.java:13: error: package ForgeConfigSpec does not exist
-    public static void init(ForgeConfigSpec.Builder builder) {
-                                           ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/OtherConfig.java:32: error: package ForgeConfigSpec does not exist
-    private static void serverConfig(ForgeConfigSpec.Builder builder) {
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/BedrockAnimatedModel.java:94: error: cannot find symbol
+                && !com.tacz.guns.client.renderer.item.GunItemRendererWrapper.recoilDebugExpectedCleanOwner()) {
+                                                                             ^
+  symbol:   method recoilDebugExpectedCleanOwner()
+  location: class GunItemRendererWrapper
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/ShellRender.java:189: error: cannot find symbol
+        if (shellEjection.getModelLocation() != null && display.getShellModel() != null && display.getShellTextureLocation() != null) {
+                                                               ^
+  symbol:   method getShellModel()
+  location: variable display of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/ShellRender.java:189: error: cannot find symbol
+        if (shellEjection.getModelLocation() != null && display.getShellModel() != null && display.getShellTextureLocation() != null) {
+                                                                                                  ^
+  symbol:   method getShellTextureLocation()
+  location: variable display of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/ShellRender.java:190: error: cannot find symbol
+            model = display.getShellModel();
+                           ^
+  symbol:   method getShellModel()
+  location: variable display of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/ShellRender.java:191: error: cannot find symbol
+            texture = display.getShellTextureLocation();
+                             ^
+  symbol:   method getShellTextureLocation()
+  location: variable display of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/animation/statemachine/GunAnimationStateContext.java:162: error: cannot find symbol
+                    ? ClientAmmoCount.magazine(player, currentGunItem, iGun)
+                                     ^
+  symbol:   method magazine(LocalPlayer,ItemStack,IGun)
+  location: class ClientAmmoCount
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/BedrockAttachmentModel.java:152: error: cannot find symbol
+        if (!ClientConfig.isLoaded() || !RenderConfig.ENABLE_OCULAR_INFLATE.get()) return 0;
+                         ^
+  symbol:   method isLoaded()
+  location: class ClientConfig
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/network/CommonNetworkCache.java:236: error: cannot find symbol
+                if (value.hasJsonField(jsonObject)) {
+                         ^
+  symbol:   method hasJsonField(JsonObject)
+  location: variable value of type IAttachmentModifier<?,?>
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/TargetBlock.java:214: error: cannot find symbol
+                target.setOwnerName(customName.getString()); // publishes both values in one update
+                      ^
+  symbol:   method setOwnerName(String)
+  location: variable target of type TargetBlockEntity
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/GunSmithTableSerializer.java:55: error: cannot find symbol
+        com.google.gson.JsonElement raw = ingredient.getRawItem();
                                                     ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:14: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue EXPLOSIVE_AMMO_DESTROYS_BLOCK;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:15: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue EXPLOSIVE_AMMO_FIRE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:16: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue EXPLOSIVE_AMMO_KNOCK_BACK;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:17: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.IntValue EXPLOSIVE_AMMO_VISIBLE_DISTANCE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:18: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.ConfigValue<List<String>> PASS_THROUGH_BLOCKS;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:19: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue DESTROY_GLASS;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:20: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.ConfigValue<List<String>> DESTROY_BLOCKS;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:21: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.DoubleValue DESTROY_BLOCK_HARDNESS_THRESHOLD;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:22: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue IGNITE_BLOCK;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:23: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue IGNITE_ENTITY;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:24: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue IGNORE_TEAM_FRIENDLY_FIRE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:25: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue ENABLE_BULLET_DAMAGE_IGNORE_LIST;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:26: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.ConfigValue<List<String>> BULLET_DAMAGE_IGNORE_LIST;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:27: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.DoubleValue GLOBAL_BULLET_SPEED_MODIFIER;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/AmmoConfig.java:29: error: package ForgeConfigSpec does not exist
-    public static void init(ForgeConfigSpec.Builder builder) {
+  symbol:   method getRawItem()
+  location: variable ingredient of type GunSmithTableIngredient
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/GunSmithTableSerializer.java:76: error: cannot find symbol
+            ).apply(instance, (result, materials) -> new GunSmithTableRecipe(result.fallbackRecipeId(), result, materials))
+                                                                                   ^
+  symbol:   method fallbackRecipeId()
+  location: variable result of type GunSmithTableResult
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/GunRefitScreen.java:145: error: cannot find symbol
+                    if (tooltipWidget instanceof InventoryAttachmentSlot slot && slot.isVirtual()) {
+                                                                                     ^
+  symbol:   method isVirtual()
+  location: variable slot of type InventoryAttachmentSlot
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ClientSetupEvent.java:134: error: cannot find symbol
+        ScopeMaskRenderer.registerPipeline(event);
+                         ^
+  symbol:   method registerPipeline(RegisterRenderPipelinesEvent)
+  location: class ScopeMaskRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ClientSetupEvent.java:135: error: cannot find symbol
+        ScopeBodyRenderTypes.registerPipelines(event);
+                            ^
+  symbol:   method registerPipelines(RegisterRenderPipelinesEvent)
+  location: class ScopeBodyRenderTypes
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ClientSetupEvent.java:137: error: cannot find symbol
+        ScopeTextRenderTypes.registerPipeline(event);
+                            ^
+  symbol:   method registerPipeline(RegisterRenderPipelinesEvent)
+  location: class ScopeTextRenderTypes
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ClientSetupEvent.java:139: error: cannot find symbol
+        ScopePipRenderer.registerPipeline(event);
+                        ^
+  symbol:   method registerPipeline(RegisterRenderPipelinesEvent)
+  location: class ScopePipRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/GunPegboardColors.java:30: error: cannot find symbol
+                Object data = view.getBlockEntityRenderData(pos);
+                                  ^
+  symbol:   method getBlockEntityRenderData(BlockPos)
+  location: variable view of type BlockAndTintGetter
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/GunModClient.java:24: error: cannot find symbol
+            com.tacz.guns.client.gui.compat.ClothConfigScreen.registerNoClothConfigPage(container);
+                                                             ^
+  symbol:   method registerNoClothConfigPage(ModContainer)
+  location: class ClothConfigScreen
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:120: error: cannot find symbol
+        CrawlKey.onCrawlPress(event);
+                ^
+  symbol:   method onCrawlPress(Key)
+  location: class CrawlKey
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:121: error: cannot find symbol
+        FireSelectKey.onFireSelectKeyPress(event);
+                     ^
+  symbol:   method onFireSelectKeyPress(Key)
+  location: class FireSelectKey
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:122: error: cannot find symbol
+        InspectKey.onInspectPress(event);
+                  ^
+  symbol:   method onInspectPress(Key)
+  location: class InspectKey
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:124: error: cannot find symbol
+        MeleeKey.onMeleeKeyPress(event);
+                ^
+  symbol:   method onMeleeKeyPress(Key)
+  location: class MeleeKey
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:132: error: cannot find symbol
+        AimKey.onAimPress(event);
+              ^
+  symbol:   method onAimPress(Post)
+  location: class AimKey
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:133: error: cannot find symbol
+        FireSelectKey.onFireSelectMousePress(event);
+                     ^
+  symbol:   method onFireSelectMousePress(Post)
+  location: class FireSelectKey
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:135: error: cannot find symbol
+        MeleeKey.onMeleeMousePress(event);
+                ^
+  symbol:   method onMeleeMousePress(Post)
+  location: class MeleeKey
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:208: error: cannot find symbol
+        CommonNetworkCacheEvent.onClientPlayerLoggingOut(event);
+                               ^
+  symbol:   method onClientPlayerLoggingOut(LoggingOut)
+  location: class CommonNetworkCacheEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/CommonNetworkCacheEvent.java:26: error: cannot find symbol
+        ServerMessageSyncGunPackPart.clearPendingSync();
+                                    ^
+  symbol:   method clearPendingSync()
+  location: class ServerMessageSyncGunPackPart
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/FirstPersonRenderGunEvent.java:138: error: cannot find symbol
+        GunItemRendererWrapper.debugCase08ChainP2(poseStack);
+                              ^
+  symbol:   method debugCase08ChainP2(PoseStack)
+  location: class GunItemRendererWrapper
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/FirstPersonRenderGunEvent.java:217: error: cannot find symbol
+        AdsPath adsPath = TimelessAPI.getGunDisplay(stack).map(display -> display.getAdsPath()).orElse(null);
+                                                                                 ^
+  symbol:   method getAdsPath()
+  location: variable display of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/FirstPersonRenderGunEvent.java:565: error: cannot find symbol
+        GunItemRendererWrapper.copyHandBaseRotation(baseR);
+                              ^
+  symbol:   method copyHandBaseRotation(Matrix3f)
+  location: class GunItemRendererWrapper
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGunTimeLifecycle.java:59: error: cannot find symbol
+        KeepingItemRenderer.getRenderer().clearKeptItem();
+                                         ^
+  symbol:   method clearKeptItem()
+  location: interface KeepingItemRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGunTimeLifecycle.java:92: error: cannot find symbol
+        CommonNetworkCacheEvent.clearClientCaches();
+                               ^
+  symbol:   method clearClientCaches()
+  location: class CommonNetworkCacheEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGunTimeLifecycle.java:94: error: cannot find symbol
+        KeepingItemRenderer.getRenderer().clearKeptItem();
+                                         ^
+  symbol:   method clearKeptItem()
+  location: interface KeepingItemRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/animation/third/InnerThirdPersonManager.java:23: error: cannot find symbol
+        } else if (PlayerAnimatorCompat.updatePlayerLayers(entityIn)) return;
+                                       ^
+  symbol:   method updatePlayerLayers(LivingEntity)
+  location: class PlayerAnimatorCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeFinalRingOverlay.java:256: error: cannot find symbol
+                        ScopeBodyRenderTypes.ringFinal(draw.texture()),
+                                            ^
+  symbol:   method ringFinal(Identifier)
+  location: class ScopeBodyRenderTypes
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeFinalRingOverlay.java:265: error: cannot find symbol
+                    if (!ScopeTextSubmitter.submitOrdered(textCollector, draw.pose(), draw.x(), draw.y(),
                                            ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/GunConfig.java:6: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.IntValue DEFAULT_GUN_FIRE_SOUND_DISTANCE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/GunConfig.java:7: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.IntValue DEFAULT_GUN_SILENCE_SOUND_DISTANCE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/GunConfig.java:8: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.IntValue DEFAULT_GUN_OTHER_SOUND_DISTANCE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/GunConfig.java:10: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue ENABLE_GUN_SOUND_ANGER;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/GunConfig.java:11: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.IntValue DEFAULT_GUN_SOUND_NEUTRAL_MOB_ANGER_DISTANCE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/GunConfig.java:12: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.IntValue DEFAULT_GUN_SOUND_HOSTILE_MOB_ANGER_DISTANCE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/GunConfig.java:13: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue CREATIVE_PLAYER_CONSUME_AMMO;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/GunConfig.java:14: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue AUTO_RELOAD_WHEN_RESPAWN;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/common/GunConfig.java:16: error: package ForgeConfigSpec does not exist
-    public static void init(ForgeConfigSpec.Builder builder) {
+  symbol:   method submitOrdered(OrderedSubmitNodeCollector,PoseStack,float,float,FormattedCharSequence,boolean,int,int)
+  location: class ScopeTextSubmitter
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipResourceProbe.java:105: error: cannot find symbol
+        int mapSize = IrisScopePipelineCompat.pipelineMapSize();
+                                             ^
+  symbol:   method pipelineMapSize()
+  location: class IrisScopePipelineCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipResourceProbe.java:107: error: cannot find symbol
+            Object scope = IrisScopePipelineCompat.scopePipeline();
+                                                  ^
+  symbol:   method scopePipeline()
+  location: class IrisScopePipelineCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipResourceProbe.java:108: error: cannot find symbol
+            Object main = IrisScopePipelineCompat.mainPipeline();
+                                                 ^
+  symbol:   method mainPipeline()
+  location: class IrisScopePipelineCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipRenderer.java:421: error: cannot find symbol
+                    IrisScopePipelineCompat.releaseScopePipelineIfPresent();
                                            ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/SoundConfig.java:6: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.IntValue HIT_SOUND_CONCURRENCY_LIMIT;
+  symbol:   method releaseScopePipelineIfPresent()
+  location: class IrisScopePipelineCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/light/SurfaceLights.java:100: error: cannot find symbol
+        var pose = GunItemRendererWrapper.surfaceLocator(locator, first);
+                                         ^
+  symbol:   method surfaceLocator(Matrix4f,boolean)
+  location: class GunItemRendererWrapper
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:145: error: cannot find symbol
+        playClientSound(entity, gunIndex.getSoundData(SoundManager.SHOOT_SOUND), 0.8f, 0.9f + entity.getRandom().nextFloat() * 0.125f, (int) (GunConfig.DEFAULT_GUN_FIRE_SOUND_DISTANCE.get() * gunData.getFireSound().getFireMultiplier()), false, SoundConfig.HIGH_FREQUENCY_SOUND_CONCURRENCY_LIMIT.get(), false, false);
+                                        ^
+  symbol:   method getSoundData(String)
+  location: variable gunIndex of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:149: error: cannot find symbol
+        playClientSound(entity, gunIndex.getSoundData(SoundManager.SILENCE_SOUND), 0.6f, 0.9f + entity.getRandom().nextFloat() * 0.125f, (int) (GunConfig.DEFAULT_GUN_SILENCE_SOUND_DISTANCE.get() * gunData.getFireSound().getSilenceMultiplier()), false, SoundConfig.HIGH_FREQUENCY_SOUND_CONCURRENCY_LIMIT.get(), false, false);
+                                        ^
+  symbol:   method getSoundData(String)
+  location: variable gunIndex of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:154: error: cannot find symbol
+            playClientSound(entity, gunIndex.getSoundData(SoundManager.DRY_FIRE_SOUND), 1.0f, 0.9f + entity.getRandom().nextFloat() * 0.125f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                            ^
+  symbol:   method getSoundData(String)
+  location: variable gunIndex of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:168: error: cannot find symbol
+            tmpSoundInstance = playClientSound(entity, display.getSoundData(SoundManager.RELOAD_EMPTY_SOUND), 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                                              ^
+  symbol:   method getSoundData(String)
+  location: variable display of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:170: error: cannot find symbol
+            tmpSoundInstance = playClientSound(entity, display.getSoundData(SoundManager.RELOAD_TACTICAL_SOUND), 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                                              ^
+  symbol:   method getSoundData(String)
+  location: variable display of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:176: error: cannot find symbol
+            tmpSoundInstance = playClientSound(entity, display.getSoundData(SoundManager.INSPECT_EMPTY_SOUND), 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                                              ^
+  symbol:   method getSoundData(String)
+  location: variable display of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:178: error: cannot find symbol
+            tmpSoundInstance = playClientSound(entity, display.getSoundData(SoundManager.INSPECT_SOUND), 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                                              ^
+  symbol:   method getSoundData(String)
+  location: variable display of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:183: error: cannot find symbol
+        tmpSoundInstance = playClientSound(entity, display.getSoundData(SoundManager.BOLT_SOUND), 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                                          ^
+  symbol:   method getSoundData(String)
+  location: variable display of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:187: error: cannot find symbol
+        tmpSoundInstance = playClientSound(entity, display.getSoundData(SoundManager.DRAW_SOUND), 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                                          ^
+  symbol:   method getSoundData(String)
+  location: variable display of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/item/builder/AmmoItemBuilder.java:31: error: reference to ItemStack is ambiguous
+        ItemStack ammo = new ItemStack(ModItems.AMMO, this.count);
+                         ^
+  both constructor ItemStack(ItemLike,int) in ItemStack and constructor ItemStack(Holder<Item>,int) in ItemStack match
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/item/builder/AttachmentItemBuilder.java:36: error: reference to ItemStack is ambiguous
+        ItemStack attachment = new ItemStack(ModItems.ATTACHMENT, this.count);
+                               ^
+  both constructor ItemStack(ItemLike,int) in ItemStack and constructor ItemStack(Holder<Item>,int) in ItemStack match
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/modifier/custom/InaccuracyModifier.java:47: error: cannot find symbol
+        return IAttachmentModifier.super.hasJsonField(jsonObject)
+                                        ^
+  symbol: method hasJsonField(JsonObject)
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/entity/GrenadeEntity.java:102: error: incompatible types: DeferredItem<ThrowableItem> cannot be converted to Item
+        return me.xjqsh.lrtactical.init.ModItems.THROWABLE;
+                                                ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/entity/EffectCloudGrenadeEntity.java:84: error: incompatible types: DeferredItem<ThrowableItem> cannot be converted to Item
+        return me.xjqsh.lrtactical.init.ModItems.THROWABLE;
+                                                ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/entity/StunGrenadeEntity.java:82: error: incompatible types: DeferredItem<ThrowableItem> cannot be converted to Item
+        return me.xjqsh.lrtactical.init.ModItems.THROWABLE;
+                                                ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/manager/TableRecipeManager.java:121: error: incompatible types: DeferredHolder<RecipeType<?>,RecipeType<GunSmithTableRecipe>> cannot be converted to RecipeType<?>
+        Identifier id = BuiltInRegistries.RECIPE_TYPE.getKey(ModRecipe.GUN_SMITH_TABLE_CRAFTING);
+                                                                      ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/particles/BulletHoleOption.java:87: error: incompatible types: DeferredHolder<ParticleType<?>,ParticleType<BulletHoleOption>> cannot be converted to ParticleType<?>
+        return ModParticles.BULLET_HOLE;
+                           ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/ClientIndexManager.java:80: error: incompatible types: boolean cannot be converted to Provider
+                Minecraft.getInstance().player != null && Minecraft.getInstance().player.canUseGameMasterBlocks());
+                                                       ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/FirstPersonRenderGunEvent.java:217: error: incompatible types: Object cannot be converted to AdsPath
+        AdsPath adsPath = TimelessAPI.getGunDisplay(stack).map(display -> display.getAdsPath()).orElse(null);
+                                                                                                      ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:89: error: incompatible types: bad type in conditional expression
+        SoundEvent soundEvent = useTaczSound ? ModSounds.GUN : SoundEvent.createVariableRangeEvent(name);
+                                                        ^
+    DeferredHolder<SoundEvent,SoundEvent> cannot be converted to SoundEvent
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/StatueBlockEntity.java:43: error: cannot infer type arguments for BlockEntityType<>
+    public static final BlockEntityType<StatueBlockEntity> TYPE = new BlockEntityType<>(StatueBlockEntity::new, Set.of(ModBlocks.STATUE));
+                                                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/compat/RecipeViewerReloadBridge.java:21: error: cannot find symbol
+@Environment(EnvType.CLIENT)
+ ^
+  symbol: class Environment
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ar/BedrockPartMixin.java:30: error: cannot find symbol
+public class BedrockPartMixin implements IAcceleratedRenderer<Void> {
+                                         ^
+  symbol: class IAcceleratedRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/compat/RecipeViewerReloadBridge.java:21: error: cannot find symbol
+@Environment(EnvType.CLIENT)
+             ^
+  symbol: variable EnvType
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/compat/RecipeViewerReloadBridge.java:3: error: package cn.sh1rocu.tacz.compat.rei does not exist
+import cn.sh1rocu.tacz.compat.rei.ReiPackRefresh;
                                  ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/SoundConfig.java:7: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.IntValue DEFAULT_SOUND_CONCURRENCY_LIMIT;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/SoundConfig.java:8: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.IntValue HIGH_FREQUENCY_SOUND_CONCURRENCY_LIMIT;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/SoundConfig.java:9: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue FIRST_PERSON_ANIMATION_SOUND_TRACKING;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/SoundConfig.java:11: error: package ForgeConfigSpec does not exist
-    public static void init(ForgeConfigSpec.Builder builder) {
-                                           ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:7: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue ENABLE_LASER_FADE_OUT;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:8: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue RENDER_MUZZLE_SMOKE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:9: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue MUZZLE_SURFACE_LIGHT, LEGACY_MUZZLE_LIGHT, EXPLOSION_SURFACE_LIGHT;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:10: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue DISABLE_THIRD_PERSON_OFFHAND_AND_HOTBAR_GUN_RENDER;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:11: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.DoubleValue GUN_HURT_BOB_MULTIPLIER;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:12: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue ILLUMINATED_REAL_SKY;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:13: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.IntValue GUN_LOD_RENDER_DISTANCE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:15: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.IntValue DROPPED_GUN_SPRITE_DISTANCE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:16: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue HIT_PARTICLE_ENABLE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:17: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue HIT_EXTRA_PARTICLE_ENABLE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:18: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.IntValue HIT_PARTICLE_MAX_DISTANCE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:19: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.IntValue BULLET_HOLE_PARTICLE_LIFE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:20: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.DoubleValue BULLET_HOLE_PARTICLE_FADE_THRESHOLD;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:21: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.EnumValue<CrosshairType> CROSSHAIR_TYPE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:22: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.DoubleValue HIT_MARKET_START_POSITION;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:23: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue HEAD_SHOT_DEBUG_HITBOX;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:25: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue SCOPE_MASK_ENABLE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:26: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue EXPERIMENTAL_SCOPE_LENS;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:27: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue SCOPE_THERMAL_ENABLE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:28: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue ENABLE_OCULAR_INFLATE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:29: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.DoubleValue OCULAR_INFLATE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:36: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.EnumValue<IrisScopeMaskInjection> IRIS_SCOPE_MASK_INJECTION;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:38: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue SCOPE_MASK_DEBUG;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:39: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue SCOPE_MASK_HULL_FILL;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:41: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue SCOPE_OCULAR_RING_FIX;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:43: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue SCOPE_SIGHT_CLIP_FIX;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:52: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue SCOPE_SIGHT_RETICLE_CLIP;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:53: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue GUN_HUD_ENABLE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:54: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue KILL_AMOUNT_ENABLE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:55: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.DoubleValue KILL_AMOUNT_DURATION_SECOND;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:56: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.IntValue TARGET_RENDER_DISTANCE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:57: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue FIRST_PERSON_BULLET_TRACER_ENABLE;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:58: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue TRACER_DEBUG;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:59: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.ConfigValue<String> TRACER_DEBUG_GUN;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:60: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.IntValue TRACER_DEBUG_INTERVAL_MS;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:61: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.IntValue TRACER_DEBUG_FIRST_TICKS;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:62: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue SHELL_EJECTION_DEBUG;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:63: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.BooleanValue LASER_DEBUG;
-                                 ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:64: error: package ForgeConfigSpec does not exist
-    public static ForgeConfigSpec.ConfigValue<String> SHELL_EJECTION_DEBUG_GUN;
-                                 ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/input/GunInputHandler.java:3: error: package cn.sh1rocu.tacz.api.event does not exist
+import cn.sh1rocu.tacz.api.event.InputEvent;
+                                ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/DroppedGunSprite.java:3: error: package cn.sh1rocu.tacz.compat.fabric does not exist
+import cn.sh1rocu.tacz.compat.fabric.BuiltinItemRendererRegistry;
+                                    ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AnimationManager.java:13: error: package dev.kosmx.playerAnim.api.layered does not exist
+import dev.kosmx.playerAnim.api.layered.IAnimation;
+                                       ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AnimationManager.java:14: error: package dev.kosmx.playerAnim.api.layered does not exist
+import dev.kosmx.playerAnim.api.layered.KeyframeAnimationPlayer;
+                                       ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AnimationManager.java:15: error: package dev.kosmx.playerAnim.api.layered does not exist
+import dev.kosmx.playerAnim.api.layered.ModifierLayer;
+                                       ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AnimationManager.java:16: error: package dev.kosmx.playerAnim.api.layered.modifier does not exist
+import dev.kosmx.playerAnim.api.layered.modifier.AbstractFadeModifier;
+                                                ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AnimationManager.java:17: error: package dev.kosmx.playerAnim.core.util does not exist
+import dev.kosmx.playerAnim.core.util.Ease;
+                                     ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AnimationManager.java:18: error: package dev.kosmx.playerAnim.minecraftApi does not exist
+import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationAccess;
+                                        ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AnimationDataRegisterFactory.java:4: error: package dev.kosmx.playerAnim.api.layered does not exist
+import dev.kosmx.playerAnim.api.layered.ModifierLayer;
+                                       ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/playeranimator/animation/AnimationDataRegisterFactory.java:5: error: package dev.kosmx.playerAnim.minecraftApi does not exist
+import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationFactory;
+                                        ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ar/BedrockPartMixin.java:3: error: package com.github.argon4w.acceleratedrendering.core.buffers.accelerated.builders does not exist
+import com.github.argon4w.acceleratedrendering.core.buffers.accelerated.builders.IBufferGraph;
+                                                                                ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ar/BedrockPartMixin.java:4: error: package com.github.argon4w.acceleratedrendering.core.buffers.accelerated.builders does not exist
+import com.github.argon4w.acceleratedrendering.core.buffers.accelerated.builders.VertexConsumerExtension;
+                                                                                ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ar/BedrockPartMixin.java:5: error: package com.github.argon4w.acceleratedrendering.core.buffers.accelerated.renderers does not exist
+import com.github.argon4w.acceleratedrendering.core.buffers.accelerated.renderers.IAcceleratedRenderer;
+                                                                                 ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ar/BedrockPartMixin.java:6: error: package com.github.argon4w.acceleratedrendering.core.meshes does not exist
+import com.github.argon4w.acceleratedrendering.core.meshes.IMesh;
+                                                          ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ar/BedrockPartMixin.java:7: error: package com.github.argon4w.acceleratedrendering.core.meshes.collectors does not exist
+import com.github.argon4w.acceleratedrendering.core.meshes.collectors.CulledMeshCollector;
+                                                                     ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ar/BedrockPartMixin.java:8: error: package com.github.argon4w.acceleratedrendering.features.entities does not exist
+import com.github.argon4w.acceleratedrendering.features.entities.AcceleratedEntityRenderingFeature;
+                                                                ^
 100 errors
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:89)
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:50)
@@ -996,7 +996,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 57s
+BUILD FAILED in 55s
 2 actionable tasks: 2 executed
 Configuration cache entry stored.
 
