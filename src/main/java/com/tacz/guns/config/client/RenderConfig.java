@@ -5,6 +5,13 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 public class RenderConfig {
     public static ModConfigSpec.BooleanValue ENABLE_LASER_FADE_OUT;
+    public static ModConfigSpec.BooleanValue HIT_PARTICLE_ENABLE;
+    public static ModConfigSpec.BooleanValue HIT_EXTRA_PARTICLE_ENABLE;
+    public static ModConfigSpec.IntValue HIT_PARTICLE_MAX_DISTANCE;
+    public static ModConfigSpec.BooleanValue LEGACY_MUZZLE_LIGHT;
+    public static ModConfigSpec.BooleanValue RENDER_MUZZLE_SMOKE;
+    public static ModConfigSpec.IntValue DROPPED_GUN_SPRITE_DISTANCE;
+
     public static ModConfigSpec.BooleanValue ILLUMINATED_REAL_SKY;
     public static ModConfigSpec.BooleanValue RENDER_CREATIVE_PACK_SIDEBAR;
     public static ModConfigSpec.BooleanValue SCOPE_PIP_DEBUG_GPU_MEM;
@@ -361,12 +368,15 @@ public class RenderConfig {
         SCOPE_THERMAL_ENABLE = builder.comment("Allow thermal imaging for attachments whose display selects a thermal vision mode. Disabling this uses their normal optical lens and skips thermal entity capture. Requires EnableExperimentalScopeLens.")
                 .define("EnableScopeThermal", true);
 
+HIT_PARTICLE_ENABLE = builder.comment("Show block impact particles").define("HitParticleEnable", true);
+HIT_EXTRA_PARTICLE_ENABLE = builder.comment("Whether or not to spawn display-configured extra hit particles. Disabling this keeps the basic block hit particles.").define("HitExtraParticleEnable", true);
+HIT_PARTICLE_MAX_DISTANCE = builder.comment("The farthest distance to spawn extra hit particles, 0 means always spawn").defineInRange("HitParticleMaxDistance", 64, 0, Integer.MAX_VALUE);
+LEGACY_MUZZLE_LIGHT = builder.comment("Estimate shot exposure for old textured flashes and explosive launchers that omit the flash. Never enables disabled renew effects.").define("LegacyMuzzleLight", false);
+RENDER_MUZZLE_SMOKE = builder.comment("Whether or not to render the renew (snowstorm particle) muzzle smoke. Disable this if translucent smoke has issues with shaders.").define("RenderMuzzleSmoke", true);
+DROPPED_GUN_SPRITE_DISTANCE = builder.comment("Without a usable pack LOD, draw dropped guns as their slot icon from this distance (blocks).",
+                "-1: disable, 0: even nearby. Does not affect held guns, previews or racks.")
+                .defineInRange("DroppedGunSpriteDistance", DEFAULT_DROPPED_GUN_SPRITE_DISTANCE, -1, Integer.MAX_VALUE);
+
         builder.pop();
     }
-    public static ForgeConfigSpec.BooleanValue HIT_PARTICLE_ENABLE;
-    public static ForgeConfigSpec.BooleanValue HIT_EXTRA_PARTICLE_ENABLE;
-    public static ForgeConfigSpec.IntValue HIT_PARTICLE_MAX_DISTANCE;
-    public static ForgeConfigSpec.BooleanValue MUZZLE_SURFACE_LIGHT, LEGACY_MUZZLE_LIGHT, EXPLOSION_SURFACE_LIGHT;
-    public static ForgeConfigSpec.BooleanValue RENDER_MUZZLE_SMOKE;
-    public static ForgeConfigSpec.IntValue DROPPED_GUN_SPRITE_DISTANCE;
 }

@@ -59,4 +59,5 @@ public class PackInfoManager extends SimplePreparableReloadListener<Map<String, 
 
     public static final Identifier ID = Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "packinfo_manager");
 
+    public long getReloadVersion() { return reloadVersion; }
 }

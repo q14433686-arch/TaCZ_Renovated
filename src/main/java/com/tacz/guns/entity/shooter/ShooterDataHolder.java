@@ -1,6 +1,7 @@
 package com.tacz.guns.entity.shooter;
 
 import com.tacz.guns.api.entity.ReloadState;
+import net.minecraft.resources.Identifier;
 import com.tacz.guns.resource.modifier.AttachmentCacheProperty;
 import net.minecraft.world.item.ItemStack;
 import org.luaj.vm2.LuaValue;
@@ -178,6 +179,7 @@ public class ShooterDataHolder {
         scriptData = null;
         heatTimestamp = -1;
     }
+    private long drawGeneration;
     public boolean gunScriptFailed = false;
     @Nullable
     public Identifier currentGunId = null;

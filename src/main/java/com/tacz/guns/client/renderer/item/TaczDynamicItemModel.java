@@ -256,4 +256,8 @@ public final class TaczDynamicItemModel implements ItemModel {
             return MAP_CODEC;
         }
     }
+
+    static void visitExtents(java.util.function.Consumer<org.joml.Vector3fc> output) {
+        for (var extent : EXTENTS.get()) output.accept(extent);
+    }
 }

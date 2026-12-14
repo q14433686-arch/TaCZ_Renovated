@@ -8,6 +8,8 @@ import java.util.*;
  * 创建一个 {@link ObjectAnimationRunner} 实例以运行 {@link ObjectAnimation}
  */
 public class ObjectAnimation {
+    private @Nullable ObjectAnimationParticleChannel particleChannel;
+
     /**
      * 动画名称
      */
@@ -122,5 +124,11 @@ public class ObjectAnimation {
          * 循环播放
          */
         LOOP
+    }
+public @Nullable ObjectAnimationParticleChannel getParticleChannel(){return particleChannel;}
+
+    protected void setParticleChannel(ObjectAnimationParticleChannel channel) {
+        particleChannel = channel;
+        maxEndTimeS = Math.max(maxEndTimeS, (float) channel.getEndTimeS());
     }
 }

@@ -105,4 +105,11 @@ public interface IAttachmentModifier<T, K> {
                         String negativeString, String defaultString,
                         boolean positivelyBetter) {
     }
+    default java.util.List<String> getOptionalFieldList() {
+        String optionalField = getOptionalFields();
+        if (optionalField == null || optionalField.isEmpty()) {
+            return java.util.Collections.emptyList();
+        }
+        return java.util.Collections.singletonList(optionalField);
+    }
 }

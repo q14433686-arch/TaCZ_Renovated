@@ -23,4 +23,8 @@ public class GunAmmo {
     public AmmoParticle getParticle() {
         return particle;
     }
+    @Nullable
+    public List<HitSurfaceParticle> getHitSurfaceParticles() {
+        return hitSurfaceParticles;
+    }
 }

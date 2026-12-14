@@ -88,4 +88,15 @@ public class AmmoDisplay implements IDisplay {
             shellDisplay.modelTexture = converter.idToFile(shellDisplay.modelTexture);
         }
     }
+    @Nullable
+    public List<HitSurfaceParticle> getHitSurfaceParticles() {
+        return hitSurfaceParticles;
+    }
+    @Nullable
+    public Integer getHitBlockParticleCount() {
+        return hitBlockParticleCount;
+    }
+    public boolean isBulletHoleEnabled() {
+        return bulletHoleEnabled;
+    }
 }
