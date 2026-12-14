@@ -11,6 +11,7 @@ import com.google.gson.stream.JsonReader;
 import com.tacz.guns.GunMod;
 
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
@@ -175,7 +176,7 @@ public final class RecipeCompat {
                         if (tagId != null) {
                             TagKey<Item> tagKey = TagKey.create(Registries.ITEM, tagId);
                             for (Holder<Item> holder : BuiltInRegistries.ITEM.getTagOrEmpty(tagKey)) {
-                                holder.unwrapKey().ifPresent(key -> resolvedItems.add(new JsonPrimitive(key.location().toString())));
+                                holder.unwrapKey().ifPresent(key -> resolvedItems.add(new JsonPrimitive(key.identifier().toString())));
                             }
                         }
                     } else {
