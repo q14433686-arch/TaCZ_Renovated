@@ -1,6 +1,6 @@
 package com.tacz.guns.client.renderer.item;
 
-import cn.sh1rocu.tacz.compat.fabric.BuiltinItemRendererRegistry;
+import com.tacz.guns.client.renderer.item.BuiltinItemRendererRegistry;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.tacz.guns.api.TimelessAPI;

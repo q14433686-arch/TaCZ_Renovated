@@ -58,7 +58,7 @@ public class AttachmentPropertyManager {
             AttachmentPropertyEvent event = new AttachmentPropertyEvent(gunItem, cacheProperty);
             ChangeGunPropertyEvent.internalOnAttachmentPropertyEvent(event);
             event.postEventToKubeJS(event);
-            AttachmentPropertyEvent.CALLBACK.invoker().post(event);
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event);
             // 让脚本更新缓存
             IGunOperator operator = IGunOperator.fromLivingEntity(shooter);
             ShooterDataHolder dataHolder = operator.getDataHolder();

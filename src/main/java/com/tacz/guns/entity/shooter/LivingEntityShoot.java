@@ -1,7 +1,7 @@
 package com.tacz.guns.entity.shooter;
 
 import com.tacz.guns.util.time.GunTime;
-import cn.sh1rocu.tacz.api.LogicalSide;
+import com.tacz.guns.api.LogicalSide;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.entity.ShootResult;
@@ -136,7 +136,7 @@ public class LivingEntityShoot {
         // 触发射击事件
         long acceptedDraw = data.drawGeneration();
         GunShootEvent gunShootEvent = new GunShootEvent(shooter, currentGunItem, LogicalSide.SERVER);
-        GunShootEvent.CALLBACK.invoker().post(gunShootEvent);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(gunShootEvent);
         if (gunShootEvent.isCanceled()) {
             return ShootResult.FORGE_EVENT_CANCEL;
         }

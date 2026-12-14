@@ -1,6 +1,6 @@
 package com.tacz.guns.crafting.result;
 
-import cn.sh1rocu.tacz.util.forge.CraftingHelper;
+import net.neoforged.neoforge.common.crafting.CraftingHelper;
 import com.google.gson.JsonObject;
 import com.tacz.guns.GunMod;
 import net.minecraft.resources.Identifier;

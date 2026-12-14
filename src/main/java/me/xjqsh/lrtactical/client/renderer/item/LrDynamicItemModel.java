@@ -1,6 +1,6 @@
 package me.xjqsh.lrtactical.client.renderer.item;
 
-import cn.sh1rocu.tacz.compat.fabric.BuiltinItemRendererRegistry;
+import com.tacz.guns.client.renderer.item.BuiltinItemRendererRegistry;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Transformation;
 import com.mojang.serialization.MapCodec;

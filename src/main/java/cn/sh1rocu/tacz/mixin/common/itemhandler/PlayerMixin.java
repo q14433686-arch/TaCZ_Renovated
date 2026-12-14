@@ -1,8 +1,8 @@
 package cn.sh1rocu.tacz.mixin.common.itemhandler;
 
-import cn.sh1rocu.tacz.util.forge.LazyOptional;
+import net.neoforged.neoforge.common.util.LazyOptional;
 import cn.sh1rocu.tacz.util.itemhandler.CombinedInvWrapper;
-import cn.sh1rocu.tacz.util.itemhandler.IItemHandler;
+import net.neoforged.neoforge.items.IItemHandler;
 import cn.sh1rocu.tacz.util.itemhandler.entity.player.PlayerArmorInvWrapper;
 import cn.sh1rocu.tacz.util.itemhandler.entity.player.PlayerInvWrapper;
 import cn.sh1rocu.tacz.util.itemhandler.entity.player.PlayerMainInvWrapper;

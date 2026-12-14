@@ -1,7 +1,7 @@
 package com.tacz.guns.client.event;
 
 import com.tacz.guns.util.time.GunTime;
-import cn.sh1rocu.tacz.api.LogicalSide;
+import com.tacz.guns.api.LogicalSide;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.tacz.guns.api.event.common.EntityKillByGunEvent;

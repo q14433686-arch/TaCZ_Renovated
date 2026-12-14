@@ -1,7 +1,7 @@
 package cn.sh1rocu.tacz.mixin.common.itemhandler;
 
-import cn.sh1rocu.tacz.util.forge.LazyOptional;
-import cn.sh1rocu.tacz.util.itemhandler.IItemHandler;
+import net.neoforged.neoforge.common.util.LazyOptional;
+import net.neoforged.neoforge.items.IItemHandler;
 import cn.sh1rocu.tacz.util.itemhandler.InvWrapper;
 import net.minecraft.core.Direction;
 import net.minecraft.world.SimpleContainer;

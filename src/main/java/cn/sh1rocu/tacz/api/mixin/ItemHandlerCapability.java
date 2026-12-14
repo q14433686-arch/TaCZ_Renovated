@@ -1,7 +1,7 @@
 package cn.sh1rocu.tacz.api.mixin;
 
-import cn.sh1rocu.tacz.util.forge.LazyOptional;
-import cn.sh1rocu.tacz.util.itemhandler.IItemHandler;
+import net.neoforged.neoforge.common.util.LazyOptional;
+import net.neoforged.neoforge.items.IItemHandler;
 import net.minecraft.core.Direction;
 import org.jetbrains.annotations.Nullable;
 

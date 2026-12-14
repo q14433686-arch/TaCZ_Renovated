@@ -64,7 +64,7 @@ import java.util.Optional;
  *       冷却遮罩均走 26.2 extracted-GUI 路径。</li>
  * </ul>
  */
-public class ThrowableItem extends Item implements IThrowable, com.tacz.guns.api.item.IAnimationItem, cn.sh1rocu.tacz.api.extension.IItem {
+public class ThrowableItem extends Item implements IThrowable, com.tacz.guns.api.item.IAnimationItem {
     public ThrowableItem(Properties properties) {
         // 【本轮修复】不再 stacksTo(1)。
         //
@@ -416,7 +416,7 @@ public class ThrowableItem extends Item implements IThrowable, com.tacz.guns.api
      */
     @Override
     @net.fabricmc.api.Environment(net.fabricmc.api.EnvType.CLIENT)
-    public cn.sh1rocu.tacz.compat.fabric.BuiltinItemRendererRegistry.DynamicItemRenderer getCustomRenderer() {
+    public com.tacz.guns.client.renderer.item.BuiltinItemRendererRegistry.DynamicItemRenderer getCustomRenderer() {
         return me.xjqsh.lrtactical.client.renderer.item.ThrowableItemRendererWrapper.INSTANCE.get();
     }
 

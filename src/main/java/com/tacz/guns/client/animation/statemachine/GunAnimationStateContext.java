@@ -2,7 +2,6 @@ package com.tacz.guns.client.animation.statemachine;
 
 import com.tacz.guns.util.time.GunTime;
 import com.tacz.guns.client.gameplay.ClientAmmoCount;
-import cn.sh1rocu.tacz.api.extension.IMoveDistTracker;
 import com.tacz.guns.api.DefaultAssets;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;

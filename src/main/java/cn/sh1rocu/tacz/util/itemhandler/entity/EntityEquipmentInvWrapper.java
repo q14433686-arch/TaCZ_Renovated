@@ -1,9 +1,9 @@
 package cn.sh1rocu.tacz.util.itemhandler.entity;
 
-import cn.sh1rocu.tacz.util.forge.LazyOptional;
+import net.neoforged.neoforge.common.util.LazyOptional;
 import cn.sh1rocu.tacz.util.itemhandler.CombinedInvWrapper;
-import cn.sh1rocu.tacz.util.itemhandler.IItemHandlerModifiable;
-import cn.sh1rocu.tacz.util.itemhandler.ItemHandlerHelper;
+import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import com.google.common.collect.ImmutableList;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;

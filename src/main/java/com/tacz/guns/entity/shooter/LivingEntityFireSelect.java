@@ -1,6 +1,6 @@
 package com.tacz.guns.entity.shooter;
 
-import cn.sh1rocu.tacz.api.LogicalSide;
+import com.tacz.guns.api.LogicalSide;
 import com.tacz.guns.api.event.common.GunFireSelectEvent;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.gun.AbstractGunItem;
@@ -28,7 +28,7 @@ public class LivingEntityFireSelect {
             return;
         }
         GunFireSelectEvent fireSelectEvent = new GunFireSelectEvent(shooter, currentGunItem, LogicalSide.SERVER);
-        GunFireSelectEvent.CALLBACK.invoker().post(fireSelectEvent);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(fireSelectEvent);
         if (fireSelectEvent.isCanceled()) {
             return;
         }

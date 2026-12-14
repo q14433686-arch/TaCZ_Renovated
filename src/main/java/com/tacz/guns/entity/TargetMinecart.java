@@ -2,8 +2,7 @@ package com.tacz.guns.entity;
 
 import com.mojang.authlib.GameProfile;
 import com.tacz.guns.advancement.TargetHitTrigger;
-import cn.sh1rocu.tacz.api.LogicalSide;
-import cn.sh1rocu.tacz.api.extension.IMinecart;
+import com.tacz.guns.api.LogicalSide;
 import com.tacz.guns.api.entity.ITargetEntity;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.tacz.guns.config.client.RenderConfig;
@@ -90,7 +89,7 @@ public class TargetMinecart extends AbstractMinecart implements ITargetEntity, I
                 boolean isHeadshot = false;
                 float headshotMultiplier = 1;
                 EntityHurtByGunEvent.Post event = new EntityHurtByGunEvent.Post(projectile, this, player, projectile.getGunId(), projectile.getGunDisplayId(), damage, Pair.of(source, source), isHeadshot, headshotMultiplier, LogicalSide.SERVER);
-                EntityHurtByGunEvent.POST.invoker().post(event);
+                net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event);
                 NetworkHandler.sendToDimension(new ServerMessageGunHurt(projectile.getId(), this.getId(), player.getId(), projectile.getGunId(), projectile.getGunDisplayId(), damage, isHeadshot, headshotMultiplier), this);
             }
         }

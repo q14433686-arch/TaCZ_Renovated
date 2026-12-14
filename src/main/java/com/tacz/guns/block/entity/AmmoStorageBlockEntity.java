@@ -7,7 +7,7 @@ import com.tacz.guns.init.ModBlocks;
 import com.tacz.guns.inventory.AmmoStorageInventory;
 import com.tacz.guns.inventory.AmmoStorageMenu;
 import com.tacz.guns.util.AmmoStorageHelper;
-import cn.sh1rocu.tacz.api.menu.ExtendedMenuProvider;
+import net.neoforged.neoforge.common.extensions.IMenuProviderExtension;
 import cn.sh1rocu.tacz.api.transfer.SidedStorageBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

@@ -1,7 +1,7 @@
 package com.tacz.guns.item;
 
 import com.tacz.guns.util.time.GunTime;
-import cn.sh1rocu.tacz.api.LogicalSide;
+import com.tacz.guns.api.LogicalSide;
 import com.tacz.guns.api.DefaultAssets;
 import com.tacz.guns.api.GunProperties;
 import com.tacz.guns.api.GunProperty;
@@ -175,7 +175,7 @@ public class ModernKineticGunScriptAPI {
         }
         // 触发击发事件
         GunFireEvent gunFireEvent = new GunFireEvent(shooter, itemStack, LogicalSide.SERVER);
-        GunFireEvent.CALLBACK.invoker().post(gunFireEvent);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(gunFireEvent);
         // A pre listener may switch stacks or redraw synchronously.
         if (!isBoundDraw()) return false;
         boolean fire = !gunFireEvent.isCanceled();
@@ -205,7 +205,7 @@ public class ModernKineticGunScriptAPI {
                 String soundId = useSilenceSound ? SoundManager.SILENCE_3P_SOUND : SoundManager.SHOOT_3P_SOUND;
                 SoundManager.sendSoundToNearby(shooter, soundDistance, gunId, gunDisplayId, soundId, 0.8f, 0.9f + shooter.getRandom().nextFloat() * 0.125f);
             }
-            GunFirePostEvent.EVENT.invoker().post(new GunFirePostEvent(shooter, itemStack, LogicalSide.SERVER));
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new GunFirePostEvent(shooter, itemStack, LogicalSide.SERVER));
             ServerMessageGunActionPost.notifyClients(ServerMessageGunActionPost.Kind.FIRE, shooter, itemStack);
         }
         return true;

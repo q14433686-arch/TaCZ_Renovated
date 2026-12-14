@@ -1,8 +1,7 @@
 package com.tacz.guns.api.item.gun;
 
-import cn.sh1rocu.tacz.api.extension.IItem;
-import cn.sh1rocu.tacz.util.itemhandler.IItemHandler;
-import cn.sh1rocu.tacz.util.itemhandler.ItemHandlerHelper;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.entity.ReloadState;
 import com.tacz.guns.api.item.*;
@@ -19,7 +18,7 @@ import com.tacz.guns.resource.pojo.data.gun.FeedType;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
 import com.tacz.guns.util.SlotAdapterHelper;
 import com.tacz.guns.util.AttachmentDataUtils;
-import cn.sh1rocu.tacz.compat.fabric.BuiltinItemRendererRegistry;
+import com.tacz.guns.client.renderer.item.BuiltinItemRendererRegistry;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;

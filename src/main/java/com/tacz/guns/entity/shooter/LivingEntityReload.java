@@ -1,7 +1,7 @@
 package com.tacz.guns.entity.shooter;
 
 import com.tacz.guns.util.time.GunTime;
-import cn.sh1rocu.tacz.api.LogicalSide;
+import com.tacz.guns.api.LogicalSide;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.entity.ReloadState;
@@ -73,7 +73,7 @@ public class LivingEntityReload {
         }
         // 触发装弹事件
         GunReloadEvent gunReloadEvent = new GunReloadEvent(shooter, currentGunItem, LogicalSide.SERVER);
-        GunReloadEvent.CALLBACK.invoker().post(gunReloadEvent);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(gunReloadEvent);
         if (gunReloadEvent.isCanceled()) {
             return;
         }
@@ -135,7 +135,7 @@ public class LivingEntityReload {
         data.reloadStateType = result.getStateType();
         if (!data.reloadStateType.isReloading()) data.reloadTimestamp = -1;
         if (finished) {
-            GunFinishReloadEvent.EVENT.invoker().post(new GunFinishReloadEvent(shooter, held, LogicalSide.SERVER));
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new GunFinishReloadEvent(shooter, held, LogicalSide.SERVER));
             ServerMessageGunActionPost.notifyClients(ServerMessageGunActionPost.Kind.FINISH_RELOAD, shooter, held);
         }
         return result;

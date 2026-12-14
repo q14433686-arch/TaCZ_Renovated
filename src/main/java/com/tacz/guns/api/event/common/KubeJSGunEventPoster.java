@@ -1,12 +1,12 @@
 package com.tacz.guns.api.event.common;
 
-import cn.sh1rocu.tacz.api.event.BaseEvent;
+import net.neoforged.bus.api.Event;
 
 /**
  * 26.2: KubeJS compat disabled - TimelessXEvents classes not available.
  * TODO: Re-implement when KubeJS supports 26.2
  */
-public interface KubeJSGunEventPoster<E extends BaseEvent> {
+public interface KubeJSGunEventPoster<E extends Event> {
     default void postEventToKubeJS(E event) {
         // 26.2: no-op
     }
