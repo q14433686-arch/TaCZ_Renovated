@@ -1,4 +1,4 @@
-commit: 5b0943cc320da6ebe36fad5bf0e2054bc816328f
+commit: 2e5ae3dba0d5ff53e95048e6af443082dbba9620
 Downloading https://services.gradle.org/distributions/gradle-9.2.1-bin.zip
 ............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%.............100%
 
@@ -22,51 +22,52 @@ Creating Minecraft artifacts without recompilation.
 Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.30s
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.23s
 [1m*** Started working on [4mdownloadJson[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
   ↓ https://piston-meta.mojang.com/v1/packages/b8e468c898065999058a254550f4bfd8266ffa89/26.2.json
- [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.15s
-[1m*** Started working on [4mdownloadServer[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.09s
 [1m*** Started working on [4mdownloadClient[0m[0m
-  ↓ https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar
+[1m*** Started working on [4mdownloadServer[0m[0m
   ↓ https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.62s
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.73s
+  ↓ https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.60s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.65s
 [1m*** Started working on [4mpreProcessJar[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.16:fatjar
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 2.30s
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 2.19s
 [1m*** Started working on [4mbinaryPatch[0m[0m
   [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 2.87s
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.00s
 [1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
- [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.40s
+ [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.25s
 [1m*** Started working on [4mapplyDevTransforms[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.52s
-Total runtime: 11.78s
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.43s
+Total runtime: 11.48s
 
 
 > Task :compileJava
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/GunSmithTableSerializer.java:52: error: cannot find symbol
-            dynamic -> dynamic.convert(com.mojang.serialization.JsonOps.INSTANCE).getOrThrow(),
-                                                                                 ^
-  symbol:   method getOrThrow()
-  location: class Dynamic<JsonElement>
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/GunSmithTableSerializer.java:117: error: incompatible types: Optional<JsonObject> cannot be converted to Optional<JsonElement>
-                    Optional.ofNullable(recipe.getResult().getGroup()), Map.of(), spec);
-                                                                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/GunSmithTableSerializer.java:51: error: incompatible types: inference variable S has incompatible bounds
+    private static final Codec<JsonElement> SPEC_CODEC = Codec.PASSTHROUGH.xmap(
+                                                                               ^
+    equality constraints: JsonElement
+    lower bounds: CAP#1
+  where S,A are type-variables:
+    S extends Object declared in method <S>xmap(Function<? super A,? extends S>,Function<? super S,? extends A>)
+    A extends Object declared in interface Codec
+  where CAP#1 is a fresh type-variable:
+    CAP#1 extends Object from capture of ?
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
-Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
-2 errors
+1 error
 
 > Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/compile_java-1797225316637.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/compile_java-1797225506936.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/problems/problems-report.html
 
@@ -76,19 +77,20 @@ FAILURE: Build failed with an exception.
 Execution failed for task ':compileJava'.
 > Compilation failed; see the compiler output below.
   Note: Recompile with -Xlint:deprecation for details.
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/GunSmithTableSerializer.java:117: error: incompatible types: Optional<JsonObject> cannot be converted to Optional<JsonElement>
-                      Optional.ofNullable(recipe.getResult().getGroup()), Map.of(), spec);
-                                                                                    ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/GunSmithTableSerializer.java:51: error: incompatible types: inference variable S has incompatible bounds
+      private static final Codec<JsonElement> SPEC_CODEC = Codec.PASSTHROUGH.xmap(
+                                                                                 ^
+      equality constraints: JsonElement
+      lower bounds: CAP#1
+    where S,A are type-variables:
+      S extends Object declared in method <S>xmap(Function<? super A,? extends S>,Function<? super S,? extends A>)
+      A extends Object declared in interface Codec
+    where CAP#1 is a fresh type-variable:
+      CAP#1 extends Object from capture of ?
   Note: Recompile with -Xlint:unchecked for details.
   Note: Some input files use or override a deprecated API.
-  Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
   Note: Some input files use unchecked or unsafe operations.
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/GunSmithTableSerializer.java:52: error: cannot find symbol
-              dynamic -> dynamic.convert(com.mojang.serialization.JsonOps.INSTANCE).getOrThrow(),
-                                                                                   ^
-    symbol:   method getOrThrow()
-    location: class Dynamic<JsonElement>
-  2 errors
+  1 error
 
 * Try:
 > Check your code and dependencies to fix the compilation error(s)
@@ -131,19 +133,20 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compile
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
 Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
 Note: Recompile with -Xlint:deprecation for details.
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/GunSmithTableSerializer.java:117: error: incompatible types: Optional<JsonObject> cannot be converted to Optional<JsonElement>
-                    Optional.ofNullable(recipe.getResult().getGroup()), Map.of(), spec);
-                                                                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/GunSmithTableSerializer.java:51: error: incompatible types: inference variable S has incompatible bounds
+    private static final Codec<JsonElement> SPEC_CODEC = Codec.PASSTHROUGH.xmap(
+                                                                               ^
+    equality constraints: JsonElement
+    lower bounds: CAP#1
+  where S,A are type-variables:
+    S extends Object declared in method <S>xmap(Function<? super A,? extends S>,Function<? super S,? extends A>)
+    A extends Object declared in interface Codec
+  where CAP#1 is a fresh type-variable:
+    CAP#1 extends Object from capture of ?
 Note: Recompile with -Xlint:unchecked for details.
 Note: Some input files use or override a deprecated API.
-Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
 Note: Some input files use unchecked or unsafe operations.
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/GunSmithTableSerializer.java:52: error: cannot find symbol
-            dynamic -> dynamic.convert(com.mojang.serialization.JsonOps.INSTANCE).getOrThrow(),
-                                                                                 ^
-  symbol:   method getOrThrow()
-  location: class Dynamic<JsonElement>
-2 errors
+1 error
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:89)
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:50)
 	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
@@ -278,7 +281,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 59s
+BUILD FAILED in 1m
 2 actionable tasks: 2 executed
 Configuration cache entry stored.
 
