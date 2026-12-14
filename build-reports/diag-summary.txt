@@ -1,1 +1,3 @@
-== errors: 0 ==
+      4 com/tacz/guns/crafting/result/GunSmithTableResult.java
+      2 com/tacz/guns/crafting/GunSmithTableSerializer.java
+== errors: 6 ==
