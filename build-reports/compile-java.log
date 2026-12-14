@@ -1,4 +1,4 @@
-commit: 2d9643943fb7648a130876151d5b8c4b2e3e2c61
+commit: 4cba0e72f8e58babfd9983eb3cfea4da51d12085
 Downloading https://services.gradle.org/distributions/gradle-9.2.1-bin.zip
 ............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%.............100%
 
@@ -22,39 +22,39 @@ Creating Minecraft artifacts without recompilation.
 Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.20s
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.29s
 [1m*** Started working on [4mdownloadJson[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
   ↓ https://piston-meta.mojang.com/v1/packages/b8e468c898065999058a254550f4bfd8266ffa89/26.2.json
- [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.07s
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.10s
 [1m*** Started working on [4mdownloadServer[0m[0m
 [1m*** Started working on [4mdownloadClient[0m[0m
-  ↓ https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar
   ↓ https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.48s
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.53s
+  ↓ https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.79s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.94s
 [1m*** Started working on [4mpreProcessJar[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.16:fatjar
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 1.98s
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 2.97s
 [1m*** Started working on [4mbinaryPatch[0m[0m
   [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 2.41s
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.89s
 [1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
- [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 1.92s
+ [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.89s
 [1m*** Started working on [4mapplyDevTransforms[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.07s
-Total runtime: 9.68s
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 3.33s
+Total runtime: 15.01s
 
 
 > Task :compileJava
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/GunDisplayInstance.java:795: error: cannot find symbol
-    @Nullable public List<HitSurfaceParticle> getHitSurfaceParticles() {
-                          ^
-  symbol:   class HitSurfaceParticle
-  location: class GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/ShooterDataHolder.java:183: error: cannot find symbol
+    public Identifier currentGunId = null;
+           ^
+  symbol:   class Identifier
+  location: class ShooterDataHolder
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:366: error: package ForgeConfigSpec does not exist
     public static ForgeConfigSpec.BooleanValue HIT_PARTICLE_ENABLE;
                                  ^
@@ -78,11 +78,14 @@ Total runtime: 9.68s
                                                                         ^
   symbol:   class Matrix4fc
   location: class BedrockRenderSnapshot
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeMaskRenderer.java:74: error: cannot find symbol
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeMaskRenderer.java:77: error: cannot find symbol
     static @org.jetbrains.annotations.Nullable ScopeLensConfig lensThisFrame, lensLastFrame;
                                                ^
   symbol:   class ScopeLensConfig
   location: class ScopeMaskRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/GuiGraphicsExtractorAccessor.java:14: error: ScissorStack has private access in GuiGraphicsExtractor
+    GuiGraphicsExtractor.ScissorStack tacz$getScissorStack();
+                        ^
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/snapshot/BedrockRenderSnapshot.java:257: error: cannot find symbol
     public void writeFilteredReticle(VertexConsumer consumer, @Nullable Matrix4fc clip, int width, int height) {
                                                                ^
@@ -93,12 +96,17 @@ Total runtime: 9.68s
                                  ^
   symbol:   method getParticleChannel()
   location: variable animation of type ObjectAnimation
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/GunDisplayInstance.java:794: error: cannot find symbol
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/ShooterDataHolder.java:192: error: cannot find symbol
+    public long drawGeneration() { return drawGeneration; }
+                                          ^
+  symbol:   variable drawGeneration
+  location: class ShooterDataHolder
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/GunDisplayInstance.java:796: error: cannot find symbol
     public boolean omitsMuzzleFlash() { return omittedMuzzleFlash; }
                                                ^
   symbol:   variable omittedMuzzleFlash
   location: class GunDisplayInstance
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/GunDisplayInstance.java:796: error: cannot find symbol
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/GunDisplayInstance.java:798: error: cannot find symbol
         return display.getGunAmmo() == null ? null : display.getGunAmmo().getHitSurfaceParticles();
                                                                          ^
   symbol:   method getHitSurfaceParticles()
@@ -171,17 +179,6 @@ Total runtime: 9.68s
       (actual and formal argument lists differ in length)
     constructor BulletHoleOption.BulletHoleOption(Direction,BlockPos,String,String,String) is not applicable
       (actual and formal argument lists differ in length)
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/AmmoStorageBlockItem.java:42: error: incomparable types: Block and DeferredBlock<Block>
-        if (getBlock() == ModBlocks.AMMO_STORAGE_GOLD) {
-                       ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/AmmoStorageBlockItem.java:45: error: incomparable types: Block and DeferredBlock<Block>
-        if (getBlock() == ModBlocks.AMMO_STORAGE_DIAMOND) {
-                       ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/AmmoStorageBlockItem.java:64: error: incomparable types: BlockEntityType<CAP#1> and DeferredHolder<BlockEntityType<?>,BlockEntityType<AmmoStorageBlockEntity>>
-            if (data == null || data.type() != ModBlocks.AMMO_STORAGE_BE) return Optional.empty();
-                                            ^
-  where CAP#1 is a fresh type-variable:
-    CAP#1 extends BlockEntity from capture of ?
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/ClientAssetsManager.java:230: error: cannot find symbol
         return packInfo == null ? 0 : packInfo.getReloadVersion();
                                               ^
@@ -192,67 +189,227 @@ Total runtime: 9.68s
                     ^
   where T is a type-variable:
     T extends GuiEventListener,Renderable,NarratableEntry declared in method <T>addRenderableWidget(T)
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/components/CreativePackFilters.java:116: error: cannot find symbol
-            Identifier logo = info == null ? null : info.getLogo(namespace);
-                                                        ^
-  symbol:   method getLogo(String)
-  location: variable info of type PackInfo
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ReticleGeometry.java:17: error: invalid method reference
-...[truncated 1645 lines total]...
-    where K is a type-variable:
-      K extends Object declared in interface Map
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:548: error: cannot find symbol
-                                  .withTexture("Sampler0", tex.texture())
-                                                              ^
-    symbol:   method texture()
-    location: variable tex of type K
-    where K is a type-variable:
-      K extends Object declared in interface Map
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/NativeMuzzleEffects.java:179: error: cannot find symbol
-                      emitSmoke(effect, first, worldPose(pose, first), context.light(), first ? GunItemRendererWrapper.muzzleWorldScale() : 1f);
-                                                                                                                      ^
-    symbol:   method muzzleWorldScale()
-    location: class GunItemRendererWrapper
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/NativeMuzzleEffects.java:215: error: cannot find symbol
-                  emitSmoke(parameters, first, world, light, first ? GunItemRendererWrapper.muzzleWorldScale() : 1);
-                                                                                           ^
-    symbol:   method muzzleWorldScale()
-    location: class GunItemRendererWrapper
+            capture(ctx, part, alpha).submitLayers(ctx::submit);
+                                                   ^
+  cannot find symbol
+    symbol:   method submit()
+    location: class Context
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ReticleGeometry.java:23: error: cannot find symbol
+            if (!snapshot.isEmpty()) ctx.submit(snapshot, true);
+                                        ^
+  symbol:   method submit(BedrockRenderSnapshot,boolean)
+  location: variable ctx of type Context
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/HitSurfaceParticleSpawner.java:98: error: incomparable types: ParticleType<CAP#1> and DeferredHolder<ParticleType<?>,ParticleType<BulletHoleOption>>
+        if (options == null || options.getType() == ModParticles.BULLET_HOLE || maxCount <= 0) {
+                                                 ^
+  where CAP#1 is a fresh type-variable:
+    CAP#1 extends ParticleOptions from capture of ?
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/HitSurfaceParticleSpawner.java:188: error: setAlpha(float) has protected access in SingleQuadParticle
+            if (particle.getAlpha() != null) quad.setAlpha(particle.getAlpha());
+                                                 ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/AnimationParticleDispatcher.java:40: error: cannot find symbol
+                :display.getAnimationStateMachine().getAnimationController().consumeParticleEvents();
+                                                                            ^
+  symbol:   method consumeParticleEvents()
+  location: class AnimationController
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/DroppedGunSprite.java:41: error: invalid method reference
+        return TimelessAPI.getGunDisplay(stack).map(GunDisplayInstance::getMissingLodDropTexture).orElse(null);
+                                                    ^
+  cannot find symbol
+    symbol:   method getMissingLodDropTexture()
+    location: class GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/DroppedGunSprite.java:70: error: cannot find symbol
+    @Override public void getExtents(Consumer<Vector3fc> output) { TaczDynamicItemModel.visitExtents(output); }
+                                                                                       ^
+  symbol:   method visitExtents(Consumer<Vector3fc>)
+  location: class TaczDynamicItemModel
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ThermalEntityMixin.java:22: error: cannot find symbol
+        com.tacz.guns.client.particle.NativeMuzzleEffects.extracted(entity, cir.getReturnValue());
+                                                         ^
+  symbol:   method extracted(Entity,EntityRenderState)
+  location: class NativeMuzzleEffects
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ThermalEntityMixin.java:28: error: cannot find symbol
+        int muzzleOwner = com.tacz.guns.client.particle.NativeMuzzleEffects.beginEntity(state);
+                                                                           ^
+  symbol:   method beginEntity(EntityRenderState)
+  location: class NativeMuzzleEffects
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+40 errors
+
+> Task :compileJava FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/compile_java-1797221618818.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler output below.
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/network/message/ServerMessageBulletHitBlock.java:60: error: no suitable constructor found for BulletHoleOption(Direction,BlockPos,String,String,String,boolean)
+              mc.particleEngine.createParticle(new BulletHoleOption(packet.face,packet.block,packet.ammo,packet.gun,packet.display,incendiary),
+                                               ^
+      constructor BulletHoleOption.BulletHoleOption(int,long,String,String,String) is not applicable
+        (actual and formal argument lists differ in length)
+      constructor BulletHoleOption.BulletHoleOption(Direction,BlockPos,String,String,String) is not applicable
+        (actual and formal argument lists differ in length)
+  Note: Recompile with -Xlint:deprecation for details.
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ReticleGeometry.java:17: error: invalid method reference
+              capture(ctx, part, alpha).submitLayers(ctx::submit);
+                                                     ^
+    cannot find symbol
+      symbol:   method submit()
+      location: class Context
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/DroppedGunSprite.java:41: error: invalid method reference
+          return TimelessAPI.getGunDisplay(stack).map(GunDisplayInstance::getMissingLodDropTexture).orElse(null);
+                                                      ^
+    cannot find symbol
+      symbol:   method getMissingLodDropTexture()
+      location: class GunDisplayInstance
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/HitSurfaceParticleSpawner.java:98: error: incomparable types: ParticleType<CAP#1> and DeferredHolder<ParticleType<?>,ParticleType<BulletHoleOption>>
+          if (options == null || options.getType() == ModParticles.BULLET_HOLE || maxCount <= 0) {
+                                                   ^
+    where CAP#1 is a fresh type-variable:
+      CAP#1 extends ParticleOptions from capture of ?
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/AmmoStorageUpgradeRecipe.java:64: error: incompatible types: DeferredHolder<RecipeSerializer<?>,RecipeSerializer<AmmoStorageUpgradeRecipe>> cannot be converted to RecipeSerializer<AmmoStorageUpgradeRecipe>
+      public RecipeSerializer<AmmoStorageUpgradeRecipe> getSerializer() { return ModRecipe.AMMO_STORAGE_UPGRADE; }
+                                                                                          ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/ShooterDataHolder.java:183: error: cannot find symbol
+      public Identifier currentGunId = null;
+             ^
+    symbol:   class Identifier
+    location: class ShooterDataHolder
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/snapshot/BedrockRenderSnapshot.java:257: error: cannot find symbol
+      public void writeFilteredReticle(VertexConsumer consumer, @Nullable Matrix4fc clip, int width, int height) {
+                                                                          ^
+    symbol:   class Matrix4fc
+    location: class BedrockRenderSnapshot
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeMaskRenderer.java:77: error: cannot find symbol
+      static @org.jetbrains.annotations.Nullable ScopeLensConfig lensThisFrame, lensLastFrame;
+                                                 ^
+    symbol:   class ScopeLensConfig
+    location: class ScopeMaskRenderer
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/snapshot/BedrockRenderSnapshot.java:257: error: cannot find symbol
+      public void writeFilteredReticle(VertexConsumer consumer, @Nullable Matrix4fc clip, int width, int height) {
+                                                                 ^
+    symbol:   class Nullable
+    location: class BedrockRenderSnapshot
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/ShooterDataHolder.java:192: error: cannot find symbol
+      public long drawGeneration() { return drawGeneration; }
+                                            ^
+    symbol:   variable drawGeneration
+    location: class ShooterDataHolder
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/GunDisplayInstance.java:796: error: cannot find symbol
+      public boolean omitsMuzzleFlash() { return omittedMuzzleFlash; }
+                                                 ^
+    symbol:   variable omittedMuzzleFlash
+    location: class GunDisplayInstance
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/index/ClientAttachmentIndex.java:381: error: cannot find symbol
+      public float getMuzzleFlashOffset() { return muzzleFlashOffset; }
+                                                   ^
+    symbol:   variable muzzleFlashOffset
+    location: class ClientAttachmentIndex
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/AmmoStorageUpgradeRecipe.java:30: error: cannot find symbol
+          var center = diamond ? ModItems.AMMO_STORAGE_GOLD : ModItems.AMMO_STORAGE;
+                                         ^
+    symbol:   variable AMMO_STORAGE_GOLD
+    location: class ModItems
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/AmmoStorageUpgradeRecipe.java:30: error: cannot find symbol
+          var center = diamond ? ModItems.AMMO_STORAGE_GOLD : ModItems.AMMO_STORAGE;
+                                                                      ^
+    symbol:   variable AMMO_STORAGE
+    location: class ModItems
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/AmmoStorageUpgradeRecipe.java:31: error: cannot find symbol
+          this.to = diamond ? ModItems.AMMO_STORAGE_DIAMOND : ModItems.AMMO_STORAGE_GOLD;
+                                      ^
+    symbol:   variable AMMO_STORAGE_DIAMOND
+    location: class ModItems
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/AmmoStorageUpgradeRecipe.java:31: error: cannot find symbol
+          this.to = diamond ? ModItems.AMMO_STORAGE_DIAMOND : ModItems.AMMO_STORAGE_GOLD;
+                                                                      ^
+    symbol:   variable AMMO_STORAGE_GOLD
+    location: class ModItems
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/inventory/GunSmithTableMenu.java:195: error: cannot find symbol
+          if (commitSelection) requestedRecipe = id;
+                               ^
+    symbol:   variable requestedRecipe
+    location: class GunSmithTableMenu
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/GuiGraphicsExtractorAccessor.java:14: error: ScissorStack has private access in GuiGraphicsExtractor
+      GuiGraphicsExtractor.ScissorStack tacz$getScissorStack();
+                          ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/ViewTuningScreen.java:78: error: <T>addRenderableWidget(T) has protected access in Screen
+                  self.addRenderableWidget(button);
+                      ^
+    where T is a type-variable:
+      T extends GuiEventListener,Renderable,NarratableEntry declared in method <T>addRenderableWidget(T)
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/HitSurfaceParticleSpawner.java:188: error: setAlpha(float) has protected access in SingleQuadParticle
+              if (particle.getAlpha() != null) quad.setAlpha(particle.getAlpha());
+                                                   ^
+  Note: Recompile with -Xlint:unchecked for details.
+  Note: Some input files use or override a deprecated API.
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunDisplayCaseBlockEntity.java:13: error: cannot infer type arguments for BlockEntityType<>
+      public static final BlockEntityType<GunDisplayCaseBlockEntity> TYPE = new BlockEntityType<>(GunDisplayCaseBlockEntity::new, Set.of(ModBlocks.GUN_DISPLAY_CASE));
+                                                                            ^
+  Note: Some input files use unchecked or unsafe operations.
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/AnimationController.java:196: error: cannot find symbol
+              var channel=animation.getParticleChannel();if(channel==null)continue;
+                                   ^
+    symbol:   method getParticleChannel()
+    location: variable animation of type ObjectAnimation
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/GunDisplayInstance.java:798: error: cannot find symbol
+          return display.getGunAmmo() == null ? null : display.getGunAmmo().getHitSurfaceParticles();
+                                                                           ^
+    symbol:   method getHitSurfaceParticles()
+    location: class GunAmmo
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/index/ClientAmmoIndex.java:316: error: cannot find symbol
+      @Nullable public java.util.List<HitSurfaceParticle> getHitSurfaceParticles() { return display.getHitSurfaceParticles(); }
+                                                                                                   ^
+    symbol:   method getHitSurfaceParticles()
+    location: variable display of type AmmoDisplay
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/index/ClientAmmoIndex.java:317: error: cannot find symbol
+      @Nullable public Integer getHitBlockParticleCount() { return display.getHitBlockParticleCount(); }
+                                                                          ^
+    symbol:   method getHitBlockParticleCount()
+    location: variable display of type AmmoDisplay
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/index/ClientAmmoIndex.java:318: error: cannot find symbol
+      public boolean isBulletHoleEnabled() { return display.isBulletHoleEnabled(); }
+                                                           ^
+    symbol:   method isBulletHoleEnabled()
+    location: variable display of type AmmoDisplay
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/manager/AttachmentDataManager.java:35: error: cannot find symbol
+              if (fields.has(key) || modifier.getOptionalFieldList().stream().anyMatch(fields::has)) {
+                                             ^
+    symbol:   method getOptionalFieldList()
+    location: variable modifier of type IAttachmentModifier<?,?>
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/command/sub/PegboardStressCommand.java:89: error: cannot find symbol
+          BlockState state = ModBlocks.GUN_PEGBOARD.defaultBlockState().setValue(GunPegboardBlock.FACING, facing);
+                                                   ^
+    symbol:   method defaultBlockState()
+    location: variable GUN_PEGBOARD of type DeferredBlock<Block>
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/ClientAssetsManager.java:230: error: cannot find symbol
+          return packInfo == null ? 0 : packInfo.getReloadVersion();
+                                                ^
+    symbol:   method getReloadVersion()
+    location: variable packInfo of type PackInfoManager
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ReticleGeometry.java:23: error: cannot find symbol
+              if (!snapshot.isEmpty()) ctx.submit(snapshot, true);
+                                          ^
+    symbol:   method submit(BedrockRenderSnapshot,boolean)
+    location: variable ctx of type Context
   /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/AnimationParticleDispatcher.java:40: error: cannot find symbol
                   :display.getAnimationStateMachine().getAnimationController().consumeParticleEvents();
                                                                               ^
     symbol:   method consumeParticleEvents()
     location: class AnimationController
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/GunItemRendererWrapper.java:483: error: cannot find symbol
-                  .scale(1, 1, 1 / muzzleWorldScale()).mul(new Matrix4f(handBasePoseEntry).invert()).mul(locator);
-                                   ^
-    symbol:   method muzzleWorldScale()
-    location: class GunItemRendererWrapper
   /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/DroppedGunSprite.java:70: error: cannot find symbol
       @Override public void getExtents(Consumer<Vector3fc> output) { TaczDynamicItemModel.visitExtents(output); }
                                                                                          ^
     symbol:   method visitExtents(Consumer<Vector3fc>)
     location: class TaczDynamicItemModel
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/jei/category/GunAmmoQueryCategory.java:31: error: cannot find symbol
-          this.iconDraw = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK, ModCreativeTabs.GUN_RIFLE_TAB.getIconItem());
-                                                                                                                   ^
-    symbol:   method getIconItem()
-    location: variable GUN_RIFLE_TAB of type DeferredHolder<CreativeModeTab,CreativeModeTab>
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/jei/category/GunAttachmentQueryCategory.java:33: error: cannot find symbol
-          this.iconDraw = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK, ModCreativeTabs.GUN_RIFLE_TAB.getIconItem());
-                                                                                                                   ^
-    symbol:   method getIconItem()
-    location: variable GUN_RIFLE_TAB of type DeferredHolder<CreativeModeTab,CreativeModeTab>
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:162: error: cannot find symbol
-          tryAssignPipeline(pipeline, "EMISSIVE_ENTITIES");
-          ^
-    symbol:   method tryAssignPipeline(RenderPipeline,String)
-    location: class IrisCompat
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:165: error: cannot find symbol
-          tryAssignPipeline(pipeline, hand ? "HAND" : emissive ? "EMISSIVE_ENTITIES" : "ENTITIES");
-          ^
-    symbol:   method tryAssignPipeline(RenderPipeline,hand ? "HA[...]TIES")
-    location: class IrisCompat
   /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ThermalEntityMixin.java:22: error: cannot find symbol
           com.tacz.guns.client.particle.NativeMuzzleEffects.extracted(entity, cir.getReturnValue());
                                                            ^
@@ -263,77 +420,6 @@ Total runtime: 9.68s
                                                                              ^
     symbol:   method beginEntity(EntityRenderState)
     location: class NativeMuzzleEffects
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/GunScriptGuard.java:37: error: cannot find symbol
-              data.cancelGunScriptState();
-                  ^
-    symbol:   method cancelGunScriptState()
-    location: variable data of type ShooterDataHolder
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/GunScriptGuard.java:41: error: cannot find symbol
-          long generation = data.drawGeneration();
-                                ^
-    symbol:   method drawGeneration()
-    location: variable data of type ShooterDataHolder
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/GunScriptGuard.java:44: error: cannot find symbol
-              if (generation != data.drawGeneration()) return fallback;
-                                    ^
-    symbol:   method drawGeneration()
-    location: variable data of type ShooterDataHolder
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/GunScriptGuard.java:47: error: cannot find symbol
-                  data.cancelGunScriptState();
-                      ^
-    symbol:   method cancelGunScriptState()
-    location: variable data of type ShooterDataHolder
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/GunScriptGuard.java:52: error: cannot find symbol
-              if (generation == data.drawGeneration()) {
-                                    ^
-    symbol:   method drawGeneration()
-    location: variable data of type ShooterDataHolder
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/GunScriptGuard.java:53: error: cannot find symbol
-                  data.cancelGunScriptState();
-                      ^
-    symbol:   method cancelGunScriptState()
-    location: variable data of type ShooterDataHolder
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/shim/mixin/common/itemhandler/PlayerMixin.java:68: error: cannot find symbol
-          return super.tacz$getItemHandler(facing);
-                      ^
-    symbol: method tacz$getItemHandler(Direction)
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/shim/mixin/common/itemhandler/AbstractHorseMixin.java:38: error: cannot find symbol
-          return isAlive() && itemHandler != null ? itemHandler.cast() : super.tacz$getItemHandler(facing);
-                                                                              ^
-    symbol: method tacz$getItemHandler(Direction)
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/shim/mixin/common/itemhandler/AbstractHorseMixin.java:43: error: cannot find symbol
-          super.tacz$invalidateItemHandler();
-               ^
-    symbol: method tacz$invalidateItemHandler()
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/RingBand.java:30: error: ScissorStack.peek() is defined in an inaccessible class or interface
-          var scissor = gui.scissorStack.peek();
-                                        ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/AmmoStorageBlockItem.java:42: error: incomparable types: Block and DeferredBlock<Block>
-          if (getBlock() == ModBlocks.AMMO_STORAGE_GOLD) {
-                         ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/AmmoStorageBlockItem.java:45: error: incomparable types: Block and DeferredBlock<Block>
-          if (getBlock() == ModBlocks.AMMO_STORAGE_DIAMOND) {
-                         ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/AmmoStorageBlockItem.java:64: error: incomparable types: BlockEntityType<CAP#1> and DeferredHolder<BlockEntityType<?>,BlockEntityType<AmmoStorageBlockEntity>>
-              if (data == null || data.type() != ModBlocks.AMMO_STORAGE_BE) return Optional.empty();
-                                              ^
-    where CAP#1 is a fresh type-variable:
-      CAP#1 extends BlockEntity from capture of ?
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/HitSurfaceParticleSpawner.java:98: error: incomparable types: ParticleType<CAP#1> and DeferredHolder<ParticleType<?>,ParticleType<BulletHoleOption>>
-          if (options == null || options.getType() == ModParticles.BULLET_HOLE || maxCount <= 0) {
-                                                   ^
-    where CAP#1 is a fresh type-variable:
-      CAP#1 extends ParticleOptions from capture of ?
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/AmmoStorageUpgradeRecipe.java:64: error: incompatible types: DeferredHolder<RecipeSerializer<?>,RecipeSerializer<AmmoStorageUpgradeRecipe>> cannot be converted to RecipeSerializer<AmmoStorageUpgradeRecipe>
-      public RecipeSerializer<AmmoStorageUpgradeRecipe> getSerializer() { return ModRecipe.AMMO_STORAGE_UPGRADE; }
-                                                                                          ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:545: error: incompatible types: Swirl cannot be converted to Identifier
-          return FLASH_SWIRL_CACHE.computeIfAbsent(new Swirl(texture, offset),
-                                                   ^
-  Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunDisplayCaseBlockEntity.java:13: error: cannot infer type arguments for BlockEntityType<>
-      public static final BlockEntityType<GunDisplayCaseBlockEntity> TYPE = new BlockEntityType<>(GunDisplayCaseBlockEntity::new, Set.of(ModBlocks.GUN_DISPLAY_CASE));
-                                                                            ^
   /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:366: error: package ForgeConfigSpec does not exist
       public static ForgeConfigSpec.BooleanValue HIT_PARTICLE_ENABLE;
                                    ^
@@ -352,7 +438,7 @@ Total runtime: 9.68s
   /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:371: error: package ForgeConfigSpec does not exist
       public static ForgeConfigSpec.IntValue DROPPED_GUN_SPRITE_DISTANCE;
                                    ^
-  96 errors
+  40 errors
 
 * Try:
 > Check your code and dependencies to fix the compilation error(s)
@@ -394,21 +480,6 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compile
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
 Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/shim/compat/rei/REIPlugin.java:15: error: method register in interface EntryComparatorRegistry<T,S> cannot be applied to given types;
-        registry.register(REISubtype.getTableSubType(), ModItems.GUN_SMITH_TABLE,
-                ^
-  required: EntryComparator<ItemStack>,Item[]
-  found:    EntryComparator<ItemStack>,DeferredItem<GunSmithTableItem>,DeferredItem<GunSmithTableItem>,DeferredItem<GunSmithTableItem>,DeferredItem<GunSmithTableItem>
-  reason: varargs mismatch; DeferredItem<GunSmithTableItem> cannot be converted to Item
-  where T,S are type-variables:
-    T extends Object declared in interface EntryComparatorRegistry
-    S extends Object declared in interface EntryComparatorRegistry
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/shim/mixin/client/GuiMixin.java:53: error: method onRenderOverlay in class RenderCrosshairEvent cannot be applied to given types;
-        RenderCrosshairEvent.onRenderOverlay(context, Minecraft.getInstance().getWindow(), deltaTracker.getGameTimeDeltaPartialTick(true));
-                            ^
-  required: GuiGraphicsExtractor,Window
-  found:    GuiGraphicsExtractor,Window,float
-  reason: actual and formal argument lists differ in length
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/network/message/ServerMessageBulletHitBlock.java:60: error: no suitable constructor found for BulletHoleOption(Direction,BlockPos,String,String,String,boolean)
             mc.particleEngine.createParticle(new BulletHoleOption(packet.face,packet.block,packet.ammo,packet.gun,packet.display,incendiary),
                                              ^
@@ -416,27 +487,6 @@ Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Com
       (actual and formal argument lists differ in length)
     constructor BulletHoleOption.BulletHoleOption(Direction,BlockPos,String,String,String) is not applicable
       (actual and formal argument lists differ in length)
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/shim/compat/rei/REIPlugin.java:10: error: no suitable method found for register(EntryComparator<ItemStack>,DeferredItem<AmmoItem>)
-        registry.register(REISubtype.getAmmoSubtype(), ModItems.AMMO);
-                ^
-    method EntryComparatorRegistry.register(EntryComparator<ItemStack>,Item) is not applicable
-      (argument mismatch; DeferredItem<AmmoItem> cannot be converted to Item)
-    method EntryComparatorRegistry.register(EntryComparator<ItemStack>,Item...) is not applicable
-      (varargs mismatch; DeferredItem<AmmoItem> cannot be converted to Item)
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/shim/compat/rei/REIPlugin.java:11: error: no suitable method found for register(EntryComparator<ItemStack>,DeferredItem<AttachmentItem>)
-        registry.register(REISubtype.getAttachmentSubtype(), ModItems.ATTACHMENT);
-                ^
-    method EntryComparatorRegistry.register(EntryComparator<ItemStack>,Item) is not applicable
-      (argument mismatch; DeferredItem<AttachmentItem> cannot be converted to Item)
-    method EntryComparatorRegistry.register(EntryComparator<ItemStack>,Item...) is not applicable
-      (varargs mismatch; DeferredItem<AttachmentItem> cannot be converted to Item)
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/shim/compat/rei/REIPlugin.java:12: error: no suitable method found for register(EntryComparator<ItemStack>,DeferredItem<AmmoBoxItem>)
-        registry.register(REISubtype.getAmmoBoxSubtype(), ModItems.AMMO_BOX);
-                ^
-    method EntryComparatorRegistry.register(EntryComparator<ItemStack>,Item) is not applicable
-      (argument mismatch; DeferredItem<AmmoBoxItem> cannot be converted to Item)
-    method EntryComparatorRegistry.register(EntryComparator<ItemStack>,Item...) is not applicable
-      (varargs mismatch; DeferredItem<AmmoBoxItem> cannot be converted to Item)
 Note: Recompile with -Xlint:deprecation for details.
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ReticleGeometry.java:17: error: invalid method reference
             capture(ctx, part, alpha).submitLayers(ctx::submit);
@@ -450,17 +500,25 @@ Note: Recompile with -Xlint:deprecation for details.
   cannot find symbol
     symbol:   method getMissingLodDropTexture()
     location: class GunDisplayInstance
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/GunDisplayInstance.java:795: error: cannot find symbol
-    @Nullable public List<HitSurfaceParticle> getHitSurfaceParticles() {
-                          ^
-  symbol:   class HitSurfaceParticle
-  location: class GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/HitSurfaceParticleSpawner.java:98: error: incomparable types: ParticleType<CAP#1> and DeferredHolder<ParticleType<?>,ParticleType<BulletHoleOption>>
+        if (options == null || options.getType() == ModParticles.BULLET_HOLE || maxCount <= 0) {
+                                                 ^
+  where CAP#1 is a fresh type-variable:
+    CAP#1 extends ParticleOptions from capture of ?
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/AmmoStorageUpgradeRecipe.java:64: error: incompatible types: DeferredHolder<RecipeSerializer<?>,RecipeSerializer<AmmoStorageUpgradeRecipe>> cannot be converted to RecipeSerializer<AmmoStorageUpgradeRecipe>
+    public RecipeSerializer<AmmoStorageUpgradeRecipe> getSerializer() { return ModRecipe.AMMO_STORAGE_UPGRADE; }
+                                                                                        ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/ShooterDataHolder.java:183: error: cannot find symbol
+    public Identifier currentGunId = null;
+           ^
+  symbol:   class Identifier
+  location: class ShooterDataHolder
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/snapshot/BedrockRenderSnapshot.java:257: error: cannot find symbol
     public void writeFilteredReticle(VertexConsumer consumer, @Nullable Matrix4fc clip, int width, int height) {
                                                                         ^
   symbol:   class Matrix4fc
   location: class BedrockRenderSnapshot
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeMaskRenderer.java:74: error: cannot find symbol
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeMaskRenderer.java:77: error: cannot find symbol
     static @org.jetbrains.annotations.Nullable ScopeLensConfig lensThisFrame, lensLastFrame;
                                                ^
   symbol:   class ScopeLensConfig
@@ -470,7 +528,12 @@ Note: Recompile with -Xlint:deprecation for details.
                                                                ^
   symbol:   class Nullable
   location: class BedrockRenderSnapshot
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/GunDisplayInstance.java:794: error: cannot find symbol
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/ShooterDataHolder.java:192: error: cannot find symbol
+    public long drawGeneration() { return drawGeneration; }
+                                          ^
+  symbol:   variable drawGeneration
+  location: class ShooterDataHolder
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/GunDisplayInstance.java:796: error: cannot find symbol
     public boolean omitsMuzzleFlash() { return omittedMuzzleFlash; }
                                                ^
   symbol:   variable omittedMuzzleFlash
@@ -505,121 +568,9 @@ Note: Recompile with -Xlint:deprecation for details.
                              ^
   symbol:   variable requestedRecipe
   location: class GunSmithTableMenu
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeMaskRenderer.java:892: error: cannot find symbol
-        return maskBoundsValid;
-               ^
-  symbol:   variable maskBoundsValid
-  location: class ScopeMaskRenderer
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeMaskRenderer.java:895: error: cannot find symbol
-        return MASK_BOUNDS_NDC;
-               ^
-  symbol:   variable MASK_BOUNDS_NDC
-  location: class ScopeMaskRenderer
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeMaskRenderer.java:897: error: cannot find symbol
-    public static boolean wasViewmodelClipMaskLastFrame() { return viewmodelClipMaskLastFrame; }
-                                                                   ^
-  symbol:   variable viewmodelClipMaskLastFrame
-  location: class ScopeMaskRenderer
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:578: error: cannot find symbol
-                                AddressMode.REPEAT, AddressMode.REPEAT, FilterMode.NEAREST, FilterMode.NEAREST, false))
-                                ^
-  symbol:   variable AddressMode
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:578: error: cannot find symbol
-                                AddressMode.REPEAT, AddressMode.REPEAT, FilterMode.NEAREST, FilterMode.NEAREST, false))
-                                                    ^
-  symbol:   variable AddressMode
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:578: error: cannot find symbol
-                                AddressMode.REPEAT, AddressMode.REPEAT, FilterMode.NEAREST, FilterMode.NEAREST, false))
-                                                                        ^
-  symbol:   variable FilterMode
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:578: error: cannot find symbol
-                                AddressMode.REPEAT, AddressMode.REPEAT, FilterMode.NEAREST, FilterMode.NEAREST, false))
-                                                                                            ^
-  symbol:   variable FilterMode
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:577: error: cannot find symbol
-                        .withTexture("Sampler0", texture, () -> RenderSystem.getSamplerCache().getSampler(
-                                                                ^
-  symbol:   variable RenderSystem
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/GunItemRendererWrapper.java:473: error: cannot find symbol
-        Matrix4f local = new Matrix4f(handBasePoseEntry).invert().mul(locator);
-                                      ^
-  symbol:   variable handBasePoseEntry
-  location: class GunItemRendererWrapper
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/GunItemRendererWrapper.java:483: error: cannot find symbol
-                .scale(1, 1, 1 / muzzleWorldScale()).mul(new Matrix4f(handBasePoseEntry).invert()).mul(locator);
-                                                                      ^
-  symbol:   variable handBasePoseEntry
-  location: class GunItemRendererWrapper
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/shim/compat/rei/ReiPackRefresh.java:53: error: cannot find symbol
-        if (categories.tryGet(REIClientPlugin.AMMO_QUERY).isEmpty()) return true;
-                              ^
-  symbol:   variable REIClientPlugin
-  location: class ReiPackRefresh
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/shim/compat/rei/ReiPackRefresh.java:56: error: cannot find symbol
-        REIClientPlugin.collect(REIClientPlugin.registerTables(categories), newDisplays::add);
-        ^
-  symbol:   variable REIClientPlugin
-  location: class ReiPackRefresh
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/shim/compat/rei/ReiPackRefresh.java:56: error: cannot find symbol
-        REIClientPlugin.collect(REIClientPlugin.registerTables(categories), newDisplays::add);
-                                ^
-  symbol:   variable REIClientPlugin
-  location: class ReiPackRefresh
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/shim/compat/rei/ReiPackRefresh.java:60: error: cannot find symbol
-                .filter(d -> registry.getDisplayOrigin(d) == REIClientPlugin.PACK_ORIGIN).toList();
-                                                             ^
-  symbol:   variable REIClientPlugin
-  location: class ReiPackRefresh
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/shim/compat/rei/ReiPackRefresh.java:62: error: cannot find symbol
-        newDisplays.forEach(d -> registry.add(d, REIClientPlugin.PACK_ORIGIN));
-                                                 ^
-  symbol:   variable REIClientPlugin
-  location: class ReiPackRefresh
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/shim/mixin/common/AbstractMinecartMixin.java:13: error: cannot find symbol
-        if (this instanceof IMinecart minecart)
-                            ^
-  symbol:   class IMinecart
-  location: class AbstractMinecartMixin
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:159: error: cannot find symbol
-        return FabricLoader.getInstance().isModLoaded(CompatRegistry.IRIS) && isUsingRenderPack();
-               ^
-  symbol:   variable FabricLoader
-  location: class IrisCompat
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/GunScriptGuard.java:28: error: cannot find symbol
-        if (data.gunScriptFailed) {
-                ^
-  symbol:   variable gunScriptFailed
-  location: variable data of type ShooterDataHolder
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/GunScriptGuard.java:31: error: cannot find symbol
-        if (gunId == null || !gunId.equals(data.currentGunId)) {
-                                               ^
-  symbol:   variable currentGunId
-  location: variable data of type ShooterDataHolder
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/GunScriptGuard.java:38: error: cannot find symbol
-            data.currentGunId = null;
-                ^
-  symbol:   variable currentGunId
-  location: variable data of type ShooterDataHolder
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/GunScriptGuard.java:45: error: cannot find symbol
-            if (data.gunScriptFailed || data.currentGunId == null) {
-                    ^
-  symbol:   variable gunScriptFailed
-  location: variable data of type ShooterDataHolder
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/GunScriptGuard.java:45: error: cannot find symbol
-            if (data.gunScriptFailed || data.currentGunId == null) {
-                                            ^
-  symbol:   variable currentGunId
-  location: variable data of type ShooterDataHolder
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/GunScriptGuard.java:54: error: cannot find symbol
-                data.gunScriptFailed = true;
-                    ^
-  symbol:   variable gunScriptFailed
-  location: variable data of type ShooterDataHolder
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/GuiGraphicsExtractorAccessor.java:14: error: ScissorStack has private access in GuiGraphicsExtractor
+    GuiGraphicsExtractor.ScissorStack tacz$getScissorStack();
+                        ^
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/ViewTuningScreen.java:78: error: <T>addRenderableWidget(T) has protected access in Screen
                 self.addRenderableWidget(button);
                     ^
@@ -628,30 +579,18 @@ Note: Recompile with -Xlint:deprecation for details.
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/HitSurfaceParticleSpawner.java:188: error: setAlpha(float) has protected access in SingleQuadParticle
             if (particle.getAlpha() != null) quad.setAlpha(particle.getAlpha());
                                                  ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/RingBand.java:30: error: scissorStack has private access in GuiGraphicsExtractor
-        var scissor = gui.scissorStack.peek();
-                         ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/RingBand.java:32: error: guiRenderState has private access in GuiGraphicsExtractor
-        if (bounds != null) gui.guiRenderState.addGuiElement(new RingBand(pose, ix, iy, ox, oy, color, scissor, bounds));
-                               ^
 Note: Recompile with -Xlint:unchecked for details.
 Note: Some input files use or override a deprecated API.
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/shim/mixin/common/itemhandler/PlayerMixin.java:52: error: method does not override or implement a method from a supertype
-    @Override
-    ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/shim/mixin/common/itemhandler/AbstractHorseMixin.java:36: error: method does not override or implement a method from a supertype
-    @Override
-    ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/shim/mixin/common/itemhandler/AbstractHorseMixin.java:41: error: method does not override or implement a method from a supertype
-    @Override
-    ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunDisplayCaseBlockEntity.java:13: error: cannot infer type arguments for BlockEntityType<>
+    public static final BlockEntityType<GunDisplayCaseBlockEntity> TYPE = new BlockEntityType<>(GunDisplayCaseBlockEntity::new, Set.of(ModBlocks.GUN_DISPLAY_CASE));
+                                                                          ^
 Note: Some input files use unchecked or unsafe operations.
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/client/animation/AnimationController.java:196: error: cannot find symbol
             var channel=animation.getParticleChannel();if(channel==null)continue;
                                  ^
   symbol:   method getParticleChannel()
   location: variable animation of type ObjectAnimation
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/GunDisplayInstance.java:796: error: cannot find symbol
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/resource/GunDisplayInstance.java:798: error: cannot find symbol
         return display.getGunAmmo() == null ? null : display.getGunAmmo().getHitSurfaceParticles();
                                                                          ^
   symbol:   method getHitSurfaceParticles()
@@ -686,82 +625,21 @@ Note: Some input files use unchecked or unsafe operations.
                                               ^
   symbol:   method getReloadVersion()
   location: variable packInfo of type PackInfoManager
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/components/CreativePackFilters.java:116: error: cannot find symbol
-            Identifier logo = info == null ? null : info.getLogo(namespace);
-                                                        ^
-  symbol:   method getLogo(String)
-  location: variable info of type PackInfo
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ReticleGeometry.java:23: error: cannot find symbol
             if (!snapshot.isEmpty()) ctx.submit(snapshot, true);
                                         ^
   symbol:   method submit(BedrockRenderSnapshot,boolean)
   location: variable ctx of type Context
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:550: error: cannot find symbol
-                                .setTextureTransform(new TextureTransform.OffsetTextureTransform(tex.offset(), tex.offset()))
-                                                                                                    ^
-  symbol:   method offset()
-  location: variable tex of type K
-  where K is a type-variable:
-    K extends Object declared in interface Map
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:550: error: cannot find symbol
-                                .setTextureTransform(new TextureTransform.OffsetTextureTransform(tex.offset(), tex.offset()))
-                                                                                                                  ^
-  symbol:   method offset()
-  location: variable tex of type K
-  where K is a type-variable:
-    K extends Object declared in interface Map
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:548: error: cannot find symbol
-                                .withTexture("Sampler0", tex.texture())
-                                                            ^
-  symbol:   method texture()
-  location: variable tex of type K
-  where K is a type-variable:
-    K extends Object declared in interface Map
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/NativeMuzzleEffects.java:179: error: cannot find symbol
-                    emitSmoke(effect, first, worldPose(pose, first), context.light(), first ? GunItemRendererWrapper.muzzleWorldScale() : 1f);
-                                                                                                                    ^
-  symbol:   method muzzleWorldScale()
-  location: class GunItemRendererWrapper
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/NativeMuzzleEffects.java:215: error: cannot find symbol
-                emitSmoke(parameters, first, world, light, first ? GunItemRendererWrapper.muzzleWorldScale() : 1);
-                                                                                         ^
-  symbol:   method muzzleWorldScale()
-  location: class GunItemRendererWrapper
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/AnimationParticleDispatcher.java:40: error: cannot find symbol
                 :display.getAnimationStateMachine().getAnimationController().consumeParticleEvents();
                                                                             ^
   symbol:   method consumeParticleEvents()
   location: class AnimationController
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/GunItemRendererWrapper.java:483: error: cannot find symbol
-                .scale(1, 1, 1 / muzzleWorldScale()).mul(new Matrix4f(handBasePoseEntry).invert()).mul(locator);
-                                 ^
-  symbol:   method muzzleWorldScale()
-  location: class GunItemRendererWrapper
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/DroppedGunSprite.java:70: error: cannot find symbol
     @Override public void getExtents(Consumer<Vector3fc> output) { TaczDynamicItemModel.visitExtents(output); }
                                                                                        ^
   symbol:   method visitExtents(Consumer<Vector3fc>)
   location: class TaczDynamicItemModel
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/jei/category/GunAmmoQueryCategory.java:31: error: cannot find symbol
-        this.iconDraw = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK, ModCreativeTabs.GUN_RIFLE_TAB.getIconItem());
-                                                                                                                 ^
-  symbol:   method getIconItem()
-  location: variable GUN_RIFLE_TAB of type DeferredHolder<CreativeModeTab,CreativeModeTab>
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/jei/category/GunAttachmentQueryCategory.java:33: error: cannot find symbol
-        this.iconDraw = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK, ModCreativeTabs.GUN_RIFLE_TAB.getIconItem());
-                                                                                                                 ^
-  symbol:   method getIconItem()
-  location: variable GUN_RIFLE_TAB of type DeferredHolder<CreativeModeTab,CreativeModeTab>
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:162: error: cannot find symbol
-        tryAssignPipeline(pipeline, "EMISSIVE_ENTITIES");
-        ^
-  symbol:   method tryAssignPipeline(RenderPipeline,String)
-  location: class IrisCompat
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:165: error: cannot find symbol
-        tryAssignPipeline(pipeline, hand ? "HAND" : emissive ? "EMISSIVE_ENTITIES" : "ENTITIES");
-        ^
-  symbol:   method tryAssignPipeline(RenderPipeline,hand ? "HA[...]TIES")
-  location: class IrisCompat
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ThermalEntityMixin.java:22: error: cannot find symbol
         com.tacz.guns.client.particle.NativeMuzzleEffects.extracted(entity, cir.getReturnValue());
                                                          ^
@@ -772,77 +650,6 @@ Note: Some input files use unchecked or unsafe operations.
                                                                            ^
   symbol:   method beginEntity(EntityRenderState)
   location: class NativeMuzzleEffects
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/GunScriptGuard.java:37: error: cannot find symbol
-            data.cancelGunScriptState();
-                ^
-  symbol:   method cancelGunScriptState()
-  location: variable data of type ShooterDataHolder
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/GunScriptGuard.java:41: error: cannot find symbol
-        long generation = data.drawGeneration();
-                              ^
-  symbol:   method drawGeneration()
-  location: variable data of type ShooterDataHolder
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/GunScriptGuard.java:44: error: cannot find symbol
-            if (generation != data.drawGeneration()) return fallback;
-                                  ^
-  symbol:   method drawGeneration()
-  location: variable data of type ShooterDataHolder
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/GunScriptGuard.java:47: error: cannot find symbol
-                data.cancelGunScriptState();
-                    ^
-  symbol:   method cancelGunScriptState()
-  location: variable data of type ShooterDataHolder
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/GunScriptGuard.java:52: error: cannot find symbol
-            if (generation == data.drawGeneration()) {
-                                  ^
-  symbol:   method drawGeneration()
-  location: variable data of type ShooterDataHolder
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/entity/shooter/GunScriptGuard.java:53: error: cannot find symbol
-                data.cancelGunScriptState();
-                    ^
-  symbol:   method cancelGunScriptState()
-  location: variable data of type ShooterDataHolder
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/shim/mixin/common/itemhandler/PlayerMixin.java:68: error: cannot find symbol
-        return super.tacz$getItemHandler(facing);
-                    ^
-  symbol: method tacz$getItemHandler(Direction)
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/shim/mixin/common/itemhandler/AbstractHorseMixin.java:38: error: cannot find symbol
-        return isAlive() && itemHandler != null ? itemHandler.cast() : super.tacz$getItemHandler(facing);
-                                                                            ^
-  symbol: method tacz$getItemHandler(Direction)
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/shim/mixin/common/itemhandler/AbstractHorseMixin.java:43: error: cannot find symbol
-        super.tacz$invalidateItemHandler();
-             ^
-  symbol: method tacz$invalidateItemHandler()
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/RingBand.java:30: error: ScissorStack.peek() is defined in an inaccessible class or interface
-        var scissor = gui.scissorStack.peek();
-                                      ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/AmmoStorageBlockItem.java:42: error: incomparable types: Block and DeferredBlock<Block>
-        if (getBlock() == ModBlocks.AMMO_STORAGE_GOLD) {
-                       ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/AmmoStorageBlockItem.java:45: error: incomparable types: Block and DeferredBlock<Block>
-        if (getBlock() == ModBlocks.AMMO_STORAGE_DIAMOND) {
-                       ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/item/AmmoStorageBlockItem.java:64: error: incomparable types: BlockEntityType<CAP#1> and DeferredHolder<BlockEntityType<?>,BlockEntityType<AmmoStorageBlockEntity>>
-            if (data == null || data.type() != ModBlocks.AMMO_STORAGE_BE) return Optional.empty();
-                                            ^
-  where CAP#1 is a fresh type-variable:
-    CAP#1 extends BlockEntity from capture of ?
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/HitSurfaceParticleSpawner.java:98: error: incomparable types: ParticleType<CAP#1> and DeferredHolder<ParticleType<?>,ParticleType<BulletHoleOption>>
-        if (options == null || options.getType() == ModParticles.BULLET_HOLE || maxCount <= 0) {
-                                                 ^
-  where CAP#1 is a fresh type-variable:
-    CAP#1 extends ParticleOptions from capture of ?
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/crafting/AmmoStorageUpgradeRecipe.java:64: error: incompatible types: DeferredHolder<RecipeSerializer<?>,RecipeSerializer<AmmoStorageUpgradeRecipe>> cannot be converted to RecipeSerializer<AmmoStorageUpgradeRecipe>
-    public RecipeSerializer<AmmoStorageUpgradeRecipe> getSerializer() { return ModRecipe.AMMO_STORAGE_UPGRADE; }
-                                                                                        ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:545: error: incompatible types: Swirl cannot be converted to Identifier
-        return FLASH_SWIRL_CACHE.computeIfAbsent(new Swirl(texture, offset),
-                                                 ^
-Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/GunDisplayCaseBlockEntity.java:13: error: cannot infer type arguments for BlockEntityType<>
-    public static final BlockEntityType<GunDisplayCaseBlockEntity> TYPE = new BlockEntityType<>(GunDisplayCaseBlockEntity::new, Set.of(ModBlocks.GUN_DISPLAY_CASE));
-                                                                          ^
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:366: error: package ForgeConfigSpec does not exist
     public static ForgeConfigSpec.BooleanValue HIT_PARTICLE_ENABLE;
                                  ^
@@ -861,7 +668,7 @@ Note: Some messages have been simplified; recompile with -Xdiags:verbose to get 
 /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/config/client/RenderConfig.java:371: error: package ForgeConfigSpec does not exist
     public static ForgeConfigSpec.IntValue DROPPED_GUN_SPRITE_DISTANCE;
                                  ^
-96 errors
+40 errors
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:89)
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:50)
 	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
@@ -996,7 +803,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 42s
+BUILD FAILED in 1m 10s
 2 actionable tasks: 2 executed
 Configuration cache entry stored.
 
