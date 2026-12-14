@@ -323,7 +323,17 @@ public final class ClientPacketHandlers {
             }
         }
         CommonNetworkCache.INSTANCE.fromNetwork(cache);
+        var wireRecipes = cache.getOrDefault(DataType.RECIPES, Map.of());
+        GunMod.LOGGER.info("[TaCZ Workbench Sync] {} table recipes from server; tacz namespace: received {}, decoded {}; {} workbenches",
+                wireRecipes.size(),
+                com.tacz.guns.resource.network.WorkbenchRecipeCounts.inTaczNamespace(wireRecipes.keySet()),
+                com.tacz.guns.resource.network.WorkbenchRecipeCounts.inTaczNamespace(
+                        CommonNetworkCache.INSTANCE.tableRecipe.keySet()),
+                CommonNetworkCache.INSTANCE.getAllBlocks().size());
         ClientIndexManager.reload();
+        // 顺序有意：查看器必须看到「新缓存 + 已重建索引」的客户端状态；请求本身是合并后
+        // 延到客户端 tick 执行的，资源重载与查看器内部类都只在主线程触碰。
+        com.tacz.guns.client.compat.RecipeViewerReloadBridge.requestReload();
 
         // OnDatapackSyncEvent sends this cache before the vanilla recipe update and the
         // requested NeoForge recipe-content payload. Those native packets trigger REI's

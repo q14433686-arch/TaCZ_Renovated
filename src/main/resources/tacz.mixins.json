@@ -46,7 +46,8 @@
     "client.ThermalRenderSetupAccessor",
     "client.ThermalRenderTypeAccessor",
     "client.ThermalTextureBindingAccessor",
-    "client.TranslucentFeatureRenderPhaseMixin"
+    "client.TranslucentFeatureRenderPhaseMixin",
+    "compat.jei.JeiClientLifecycleHandlerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

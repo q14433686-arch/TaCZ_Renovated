@@ -82,6 +82,9 @@ public final class ClientGameEvents {
         AimKey.cancelAim(mc);
         ShootKey.autoShoot(mc, true);
         SoundPlayManager.onClientTick(mc);
+        // 枪包缓存由服务器在任意时刻送达；查看器（JEI/REI）的分类与展示必须在缓存与索引
+        // 重建完成后再合并刷新一次，且只能发生在客户端主线程、且已有世界与玩家时。
+        com.tacz.guns.client.compat.RecipeViewerReloadBridge.tick(mc);
     }
 
     @SubscribeEvent

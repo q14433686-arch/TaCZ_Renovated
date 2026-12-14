@@ -27,6 +27,7 @@ public final class CommonNetworkCacheEvent {
     /** Also used before play-to-configuration, which has no LoggingOut event. */
     public static void clearClientCaches() {
         ClientPacketHandlers.clearPendingGunPackSync();
+        com.tacz.guns.client.compat.RecipeViewerReloadBridge.clear();
         CommonNetworkCache.INSTANCE.clear();
         ClientIndexManager.clear();
         // Reset the static base timestamp so a stale value from a previous world does
