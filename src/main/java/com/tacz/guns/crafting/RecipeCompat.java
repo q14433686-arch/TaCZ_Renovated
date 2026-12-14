@@ -10,7 +10,12 @@ import com.google.gson.Strictness;
 import com.google.gson.stream.JsonReader;
 import com.tacz.guns.GunMod;
 
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -152,11 +157,40 @@ public final class RecipeCompat {
         if (raw.isJsonArray()) {
             JsonArray src = raw.getAsJsonArray();
             JsonArray out = new JsonArray(src.size());
+            // HolderSetCodec 只允许「单个字符串」写成 "#tag"；数组分支走 Holder.CODEC.listOf()，
+            // 数组内出现 "#" 会抛 IdentifierException。旧枪包常把 tag 和物品混写在一个数组里表达
+            // 「多选一」，所以这里把数组内的 tag 展开成已绑定物品 id 列表。
+            JsonArray resolvedItems = new JsonArray();
             boolean changed = false;
+            boolean hasTagOrMissingItem = false;
             for (JsonElement e : src) {
                 JsonElement n = normalizeLegacyIngredient(e);
                 changed |= n != e;
                 out.add(n);
+                if (n.isJsonPrimitive() && n.getAsJsonPrimitive().isString()) {
+                    String str = n.getAsString();
+                    if (str.startsWith("#")) {
+                        hasTagOrMissingItem = true;
+                        Identifier tagId = Identifier.tryParse(str.substring(1));
+                        if (tagId != null) {
+                            TagKey<Item> tagKey = TagKey.create(Registries.ITEM, tagId);
+                            for (Holder<Item> holder : BuiltInRegistries.ITEM.getTagOrEmpty(tagKey)) {
+                                holder.unwrapKey().ifPresent(key -> resolvedItems.add(new JsonPrimitive(key.location().toString())));
+                            }
+                        }
+                    } else {
+                        Identifier itemId = Identifier.tryParse(str);
+                        if (itemId != null && BuiltInRegistries.ITEM.containsKey(itemId)
+                                && BuiltInRegistries.ITEM.getValue(itemId) != Items.AIR) {
+                            resolvedItems.add(new JsonPrimitive(itemId.toString()));
+                        } else {
+                            hasTagOrMissingItem = true;
+                        }
+                    }
+                }
+            }
+            if (hasTagOrMissingItem && !resolvedItems.isEmpty()) {
+                return resolvedItems;
             }
             return changed ? out : raw;
         }

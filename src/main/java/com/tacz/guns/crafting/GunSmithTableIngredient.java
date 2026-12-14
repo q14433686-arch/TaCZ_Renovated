@@ -78,6 +78,17 @@ public class GunSmithTableIngredient {
         return ingredient;
     }
 
+    /** 尚未解析成功时的原始 {@code item} JSON；已解析则为 {@code null}。 */
+    @Nullable
+    public JsonElement getRawItem() {
+        return this.rawIngredient;
+    }
+
+    /** 材料是否可用（tag 已绑定且解析成功）。 */
+    public boolean isResolved() {
+        return this.getIngredient() != null;
+    }
+
     public int getCount() {
         return count;
     }
