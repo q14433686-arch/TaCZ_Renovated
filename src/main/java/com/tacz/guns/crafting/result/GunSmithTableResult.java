@@ -1,6 +1,7 @@
 package com.tacz.guns.crafting.result;
 
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.compat.shim.util.forge.CraftingHelper;
 import net.minecraft.resources.Identifier;

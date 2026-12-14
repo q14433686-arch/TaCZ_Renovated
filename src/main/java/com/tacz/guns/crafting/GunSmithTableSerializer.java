@@ -41,6 +41,17 @@ public final class GunSmithTableSerializer {
     private static final Codec<Map<String, Identifier>> ATTACHMENTS_CODEC =
             Codec.unboundedMap(Codec.STRING, Identifier.CODEC);
 
+    /**
+     * 配方原文的 JSON 树编解码器。
+     *
+     * <p>自定义结果必须按原文往返：只保留 {@link ItemStack} 会在同步时把组件（附魔、自定义名、
+     * 枪械 NBT）丢掉。这里借 {@code JsonOps} 把 {@link JsonElement} 当成原始数据收进来，
+     * 不解释任何语义，因此对任意扩展字段都是无损的。</p>
+     */
+    private static final Codec<JsonElement> SPEC_CODEC = Codec.PASSTHROUGH.xmap(
+            dynamic -> dynamic.convert(com.mojang.serialization.JsonOps.INSTANCE).getOrThrow(),
+            element -> new com.mojang.serialization.Dynamic<>(com.mojang.serialization.JsonOps.INSTANCE, element));
+
     private static final Codec<Identifier> GROUP_CODEC = Codec.STRING.xmap(
             RecipeCompat::parseGroup,
             Identifier::toString
@@ -52,7 +63,7 @@ public final class GunSmithTableSerializer {
                               int ammoCount,
                               Optional<Identifier> group,
                               Map<String, Identifier> attachments,
-                              Optional<JsonObject> spec) {
+                              Optional<JsonElement> spec) {
         private static final Codec<ResultSpec> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.STRING.fieldOf("type").forGetter(ResultSpec::type),
                 Identifier.CODEC.optionalFieldOf("id", Identifier.withDefaultNamespace("air")).forGetter(ResultSpec::id),
@@ -61,13 +72,14 @@ public final class GunSmithTableSerializer {
                 GROUP_CODEC.optionalFieldOf("group").forGetter(ResultSpec::group),
                 ATTACHMENTS_CODEC.optionalFieldOf("attachments", Map.of()).forGetter(ResultSpec::attachments),
                 // 自定义结果保留配方原文：只留 ItemStack 会在同步时丢掉物品组件。
-                JsonObject.CODEC.optionalFieldOf("spec").forGetter(ResultSpec::spec)
+                SPEC_CODEC.optionalFieldOf("spec").forGetter(ResultSpec::spec)
         ).apply(instance, ResultSpec::new));
 
         GunSmithTableResult toResult() {
-            if (GunSmithTableResult.CUSTOM.equals(type) && spec.isPresent()) {
-                GunSmithTableResult custom = new GunSmithTableResult(spec.get().deepCopy(), group.orElse(null));
-                custom.setSourceJson(spec.get());
+            if (GunSmithTableResult.CUSTOM.equals(type) && spec.isPresent() && spec.get().isJsonObject()) {
+                JsonObject source = spec.get().getAsJsonObject().deepCopy();
+                GunSmithTableResult custom = new GunSmithTableResult(source.deepCopy(), group.orElse(null));
+                custom.setSourceJson(source);
                 return custom;
             }
             RawGunTableResult raw = new RawGunTableResult(type, id, Math.max(1, count));
