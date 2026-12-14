@@ -23,9 +23,11 @@ import com.tacz.guns.config.client.RenderConfig;
 import com.tacz.guns.resource.modifier.AttachmentCacheProperty;
 import com.tacz.guns.resource.modifier.custom.RecoilModifier;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
+import com.tacz.guns.util.math.Easing;
 import com.tacz.guns.util.math.MathUtil;
 import com.tacz.guns.util.math.SecondOrderDynamics;
 import com.tacz.guns.client.renderer.item.BuiltinItemRendererRegistry;
+import com.tacz.guns.client.resource.pojo.display.gun.AdsFov;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.nbt.CompoundTag;
@@ -137,17 +139,12 @@ public class CameraSetupEvent {
                 return;
             }
             float zoom = iGun.getAimingZoom(stack);
-            if (livingEntity instanceof LocalPlayer localPlayer) {
-                IClientPlayerGunOperator gunOperator = IClientPlayerGunOperator.fromLocalPlayer(localPlayer);
-                float aimingProgress = gunOperator.getClientAimingProgress((float) event.getPartialTick());
-                float fov = WORLD_FOV_DYNAMICS.update((float) MathUtil.magnificationToFov(1 + (zoom - 1) * aimingProgress, event.getFOV()));
-                event.setFOV(fov);
-            } else {
-                IGunOperator gunOperator = IGunOperator.fromLivingEntity(livingEntity);
-                float aimingProgress = gunOperator.getSynAimingProgress();
-                float fov = WORLD_FOV_DYNAMICS.update((float) MathUtil.magnificationToFov(1 + (zoom - 1) * aimingProgress, event.getFOV()));
-                event.setFOV(fov);
-            }
+            // 枪包可为世界 FOV 单独配置过渡曲线（窗口 + 缓动 + 是否仍过二阶阻尼）。
+            AdsFov.Channel curve = TimelessAPI.getGunDisplay(stack)
+                    .map(GunDisplayInstance::getAdsFov).map(AdsFov::getWorld).orElse(null);
+            float aimingProgress = fovProgress(livingEntity, (float) event.getPartialTick(), curve);
+            float target = (float) MathUtil.magnificationToFov(1 + (zoom - 1) * aimingProgress, event.getFOV());
+            event.setFOV(applyFovCurve(WORLD_FOV_DYNAMICS, target, curve));
         }
     }
 
@@ -180,18 +177,32 @@ public class CameraSetupEvent {
                                     .map(GunDisplayInstance::getZoomModelFov)
                                     .orElse((float) event.getFOV())
                     );
-            if (livingEntity instanceof LocalPlayer localPlayer) {
-                IClientPlayerGunOperator gunOperator = IClientPlayerGunOperator.fromLocalPlayer(localPlayer);
-                float aimingProgress = gunOperator.getClientAimingProgress((float) event.getPartialTick());
-                float fov = ITEM_MODEL_FOV_DYNAMICS.update(Mth.lerp(aimingProgress, (float) event.getFOV(), modifiedFov));
-                event.setFOV(fov);
-            } else {
-                IGunOperator gunOperator = IGunOperator.fromLivingEntity(livingEntity);
-                float aimingProgress = gunOperator.getSynAimingProgress();
-                float fov = ITEM_MODEL_FOV_DYNAMICS.update(Mth.lerp(aimingProgress, (float) event.getFOV(), modifiedFov));
-                event.setFOV(fov);
-            }
+            AdsFov.Channel curve = TimelessAPI.getGunDisplay(stack)
+                    .map(GunDisplayInstance::getAdsFov).map(AdsFov::getModel).orElse(null);
+            float aimingProgress = fovProgress(livingEntity, (float) event.getPartialTick(), curve);
+            float target = Mth.lerp(aimingProgress, (float) event.getFOV(), modifiedFov);
+            event.setFOV(applyFovCurve(ITEM_MODEL_FOV_DYNAMICS, target, curve));
         }
+    }
+
+    /**
+     * 开镜进度。未配置 {@code ads_fov} 曲线时沿用 1.1 以来实测过的 {@code easeInExpo}，
+     * 配置了就用枪包给出的窗口与缓动，语义完全由数据决定。
+     */
+    private static float fovProgress(LivingEntity entity, float partialTick, AdsFov.Channel curve) {
+        float progress = entity instanceof LocalPlayer player
+                ? IClientPlayerGunOperator.fromLocalPlayer(player).getClientAimingProgress(partialTick)
+                : IGunOperator.fromLivingEntity(entity).getSynAimingProgress();
+        return curve == null ? (float) Easing.easeInExpo(progress) : curve.evaluate(progress);
+    }
+
+    /**
+     * 套用曲线对应的平滑策略。<b>即使走直通也推进一次平滑器</b>：否则切换枪械时
+     * 平滑器会保留上一把枪的陈旧 FOV，直接模式下表现为开镜瞬间跳一下。
+     */
+    private static float applyFovCurve(SecondOrderDynamics smoother, float target, AdsFov.Channel curve) {
+        float smoothed = smoother.update(target);
+        return curve == null || curve.isSmooth() ? smoothed : target;
     }
 
     public static void initialCameraRecoil(GunFireEvent event) {

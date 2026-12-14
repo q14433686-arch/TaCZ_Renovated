@@ -764,6 +764,21 @@ public class GunDisplayInstance {
         return ironZoom;
     }
 
+    /** 非开镜时的模型 FOV（世界坐标系下的手部投影），由 display 直接给出。 */
+    public float getModelFov() {
+        return display == null ? 70f : display.getModelFov();
+    }
+
+    @Nullable
+    public com.tacz.guns.client.resource.pojo.display.gun.AdsFov getAdsFov() {
+        return display == null ? null : display.getAdsFov();
+    }
+
+    @Nullable
+    public com.tacz.guns.client.resource.pojo.display.gun.AdsPath getAdsPath() {
+        return display == null ? null : display.getAdsPath();
+    }
+
     public float getZoomModelFov() {
         return zoomModelFov;
     }

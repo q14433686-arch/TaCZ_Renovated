@@ -22,8 +22,18 @@ public class GunDisplay implements IDisplay {
     private Identifier modelTexture;
     @SerializedName("iron_zoom")
     private float ironZoom = 1.2f;
+    @SerializedName("model_fov")
+    private float modelFov = 70f;
     @SerializedName("zoom_model_fov")
     private float zoomModelFov = 70f;
+    /** 开镜过渡的模型/世界 FOV 曲线；缺省则沿用原有的二阶阻尼平滑。 */
+    @Nullable
+    @SerializedName("ads_fov")
+    private AdsFov adsFov;
+    /** 开镜手部姿态路径。 */
+    @Nullable
+    @SerializedName("ads_path")
+    private AdsPath adsPath;
     @Nullable
     @SerializedName("lod")
     private GunLod gunLod;
@@ -213,6 +223,20 @@ public class GunDisplay implements IDisplay {
 
     public float getIronZoom() {
         return ironZoom;
+    }
+
+    public float getModelFov() {
+        return modelFov;
+    }
+
+    @Nullable
+    public AdsFov getAdsFov() {
+        return adsFov;
+    }
+
+    @Nullable
+    public AdsPath getAdsPath() {
+        return adsPath;
     }
 
     public float getZoomModelFov() {
