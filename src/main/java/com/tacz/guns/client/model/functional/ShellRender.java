@@ -8,6 +8,7 @@ import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.client.model.BedrockAmmoModel;
 import com.tacz.guns.client.model.BedrockGunModel;
+import com.tacz.guns.config.client.RenderConfig;
 import com.tacz.guns.client.model.IFunctionalSubmitter;
 import com.tacz.guns.client.resource.GunDisplayInstance;
 import com.tacz.guns.client.resource.index.ClientGunIndex;
@@ -62,6 +63,10 @@ public class ShellRender implements IFunctionalSubmitter {
     }
 
     private void renderShell(GunDisplayInstance display, GunData gunData, PoseStack poseStack, BedrockGunModel gunModel) {
+        // 运行时关闭抛壳，用于定位「斜向后坐力固定侧偏」的视觉载体。
+        if (RenderConfig.DEBUG_DISABLE_SHELL != null && RenderConfig.DEBUG_DISABLE_SHELL.get()) {
+            return;
+        }
         ShellEjection shellEjection = display.getShellEjection();
         if (shellEjection == null) {
             SHELL_QUEUE.clear();
@@ -155,6 +160,10 @@ public class ShellRender implements IFunctionalSubmitter {
 
     @Override
     public void extract(ExtractionContext context) {
+        // 运行时关闭抛壳，用于定位「斜向后坐力固定侧偏」的视觉载体。
+        if (RenderConfig.DEBUG_DISABLE_SHELL != null && RenderConfig.DEBUG_DISABLE_SHELL.get()) {
+            return;
+        }
         ItemDisplayContext displayContext = context.displayContext();
         if (IrisCompat.isRenderShadow() || !isSelf || !shellContextMatchesCamera(displayContext)) {
             return;
