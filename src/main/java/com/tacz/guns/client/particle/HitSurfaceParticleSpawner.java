@@ -184,7 +184,9 @@ public final class HitSurfaceParticleSpawner {
     private static void applyParticleOverrides(Particle result, HitSurfaceParticle particle) {
         result.setLifetime(particle.getLifeTime());
         String color = particle.getColor();
-        // SingleQuadParticle#setAlpha 在 26.2 是 protected；颜色/透明度统一走 setColor。
+        if (result instanceof SingleQuadParticle quad) {
+            if (particle.getAlpha() != null) quad.setAlpha(particle.getAlpha());
+        }
         if (result instanceof SingleQuadParticle quad && StringUtils.isNotBlank(color)) {
             float[] rgb = ColorHex.colorTextToRbgFloatArray(color);
             quad.setColor(rgb[0], rgb[1], rgb[2]);

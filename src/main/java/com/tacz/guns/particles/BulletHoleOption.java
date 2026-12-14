@@ -43,11 +43,7 @@ public class BulletHoleOption implements ParticleOptions {
     private final String gunDisplayId;
 
     public BulletHoleOption(int dir, long pos, String ammoId, String gunId, String gunDisplayId) {
-        this.direction = Direction.values()[dir];
-        this.pos = BlockPos.of(pos);
-        this.ammoId = ammoId;
-        this.gunId = gunId;
-        this.gunDisplayId = gunDisplayId;
+        this(Direction.values()[dir], BlockPos.of(pos), ammoId, gunId, gunDisplayId, false);
     }
 
     /** 燃烧弹命中：贴花走余烬材质而不是普通弹孔。 */

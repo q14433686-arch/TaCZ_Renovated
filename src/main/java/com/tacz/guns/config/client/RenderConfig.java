@@ -10,6 +10,7 @@ public class RenderConfig {
     public static ModConfigSpec.IntValue HIT_PARTICLE_MAX_DISTANCE;
     public static ModConfigSpec.BooleanValue LEGACY_MUZZLE_LIGHT;
     public static ModConfigSpec.BooleanValue RENDER_MUZZLE_SMOKE;
+    public static final int DEFAULT_DROPPED_GUN_SPRITE_DISTANCE = 8;
     public static ModConfigSpec.IntValue DROPPED_GUN_SPRITE_DISTANCE;
 
     public static ModConfigSpec.BooleanValue ILLUMINATED_REAL_SKY;

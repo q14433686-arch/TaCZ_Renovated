@@ -35,7 +35,6 @@
     "client.PreparedFrameSolidMixin",
     "client.ScopeProjectionUploadMixin",
     "client.ScreenAccessor",
-    "client.GuiGraphicsExtractorAccessor",
     "client.ScreenExtractMixin",
     "client.SimpleFeatureRenderPhaseMixin",
     "client.SkyRendererMixin",

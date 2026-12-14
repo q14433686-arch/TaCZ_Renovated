@@ -700,6 +700,16 @@ public class GunDisplayInstance {
         return transform;
     }
 
+    /**
+     * 掉落物贴图回退：本仓的资源加载是同步的，{@code checkLod} 跑完后 {@code lodModel == null}
+     * 就等价于参考线里「LOD 文件缺失」的情形，此时用物品槽贴图代替三维模型。
+     */
+    public @Nullable Identifier getMissingLodDropTexture() {
+        if (lodModel != null) return null;
+        if (MissingTextureAtlasSprite.getLocation().equals(slotTexture)) return null;
+        return slotTexture;
+    }
+
     public Identifier getSlotTexture() {
         return slotTexture;
     }
