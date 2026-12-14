@@ -1,5 +1,7 @@
 package com.tacz.guns.crafting;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -49,17 +51,25 @@ public final class GunSmithTableSerializer {
                               int count,
                               int ammoCount,
                               Optional<Identifier> group,
-                              Map<String, Identifier> attachments) {
+                              Map<String, Identifier> attachments,
+                              Optional<JsonObject> spec) {
         private static final Codec<ResultSpec> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.STRING.fieldOf("type").forGetter(ResultSpec::type),
                 Identifier.CODEC.optionalFieldOf("id", Identifier.withDefaultNamespace("air")).forGetter(ResultSpec::id),
                 Codec.INT.optionalFieldOf("count", 1).forGetter(ResultSpec::count),
                 Codec.INT.optionalFieldOf("ammo_count", 0).forGetter(ResultSpec::ammoCount),
                 GROUP_CODEC.optionalFieldOf("group").forGetter(ResultSpec::group),
-                ATTACHMENTS_CODEC.optionalFieldOf("attachments", Map.of()).forGetter(ResultSpec::attachments)
+                ATTACHMENTS_CODEC.optionalFieldOf("attachments", Map.of()).forGetter(ResultSpec::attachments),
+                // 自定义结果保留配方原文：只留 ItemStack 会在同步时丢掉物品组件。
+                JsonObject.CODEC.optionalFieldOf("spec").forGetter(ResultSpec::spec)
         ).apply(instance, ResultSpec::new));
 
         GunSmithTableResult toResult() {
+            if (GunSmithTableResult.CUSTOM.equals(type) && spec.isPresent()) {
+                GunSmithTableResult custom = new GunSmithTableResult(spec.get().deepCopy(), group.orElse(null));
+                custom.setSourceJson(spec.get());
+                return custom;
+            }
             RawGunTableResult raw = new RawGunTableResult(type, id, Math.max(1, count));
             if (GunSmithTableResult.GUN.equals(type)) {
                 EnumMap<AttachmentType, Identifier> parsedAttachments = new EnumMap<>(AttachmentType.class);
@@ -88,8 +98,11 @@ public final class GunSmithTableSerializer {
                 type = GunSmithTableResult.ATTACHMENT;
                 id = attachment.getAttachmentId(stack);
             }
+            Optional<JsonObject> spec = GunSmithTableResult.CUSTOM.equals(type)
+                    ? Optional.ofNullable(recipe.getResult().encodeSpec()).map(JsonElement::getAsJsonObject)
+                    : Optional.empty();
             return new ResultSpec(type, id, Math.max(1, stack.getCount()), 0,
-                    Optional.ofNullable(recipe.getResult().getGroup()), Map.of());
+                    Optional.ofNullable(recipe.getResult().getGroup()), Map.of(), spec);
         }
     }
 

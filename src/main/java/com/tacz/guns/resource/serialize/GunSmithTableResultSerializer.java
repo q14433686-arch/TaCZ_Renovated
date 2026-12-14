@@ -67,6 +67,8 @@ public class GunSmithTableResultSerializer implements JsonDeserializer<GunSmithT
                     // 旧实现直接存下原始 JSON,到开界面时才在 CraftingHelper.getItemStack 炸出
                     // "Missing item, expected to find a string",玩家被当作「网络协议错误」踢出。
                     result = new GunSmithTableResult(normalizeCustomResultJson(jsonObject).deepCopy(), tabOverride);
+                    // 原文保留：工作台配方同步/JEI 重建时直接回放，不重新编码 ItemStack（组件会丢）。
+                    result.setSourceJson(jsonObject);
                 }
                 default -> {
                     return new GunSmithTableResult(ItemStack.EMPTY, TabConfig.TAB_EMPTY);
