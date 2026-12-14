@@ -1,55 +1,52 @@
 package me.xjqsh.lrtactical.init;
 
 import me.xjqsh.lrtactical.EquipmentMod;
+import me.xjqsh.lrtactical.entity.EffectCloudGrenadeEntity;
 import me.xjqsh.lrtactical.entity.GrenadeEntity;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.Entity;
+import me.xjqsh.lrtactical.entity.SmokeGrenadeEntity;
+import me.xjqsh.lrtactical.entity.StickyGrenadeEntity;
+import me.xjqsh.lrtactical.entity.StunGrenadeEntity;
+import me.xjqsh.lrtactical.entity.sp.SpEffectCloudEntity;
 import net.minecraft.world.entity.EntityType;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * 实体类型注册。
+ * 实体类型注册（NeoForge 26.2）。
  *
- * <h2>与 NeoForge 版的差异</h2>
- * NeoForge 用 {@code DeferredRegister} + {@code DeferredHolder} 延迟注册；
- * Fabric 没有这套设施，直接调 {@code Registry.register} 即可。
- * 写法沿用本仓库 {@code com.tacz.guns.init.ModEntities} 的既有模式
- * （静态字段 + {@code init()} 触发类加载），保持全仓一致。
+ * <h2>WP-LR2 改写说明</h2>
+ * DeferredRegister + supplier 包裹实体类静态 {@code TYPE} 字段——
+ * 正是 WP07 坑 A-3 验证过的安全习语：{@code EntityType.Builder#build(ResourceKey)}
+ * 不写注册表，实体类保留静态 TYPE 安全；supplier 把类加载推迟到
+ * RegisterEvent 窗口。与主 mod {@code com.tacz.guns.init.ModEntities}
+ * （{@code () -> EntityKineticBullet.TYPE}）完全同形。
  *
- * <p>注意 {@code init()} 看似空方法，实为<b>必需</b>：
- * 调用它才会触发本类的静态初始化，进而执行下面的 {@code register}。
- * 这与 TACZ 侧同名方法的用意相同。
+ * <p>消费方注意：取实例需 {@code .get()}（LR2-2/3 跟改；渲染器注册处
+ * {@code ModEntitiesRender} 为主要消费点）。
  */
 public final class ModEntities {
-    public static final EntityType<GrenadeEntity> GRENADE =
-            register("explode_grenade", GrenadeEntity.TYPE);
+    public static final DeferredRegister.Entities ENTITY_TYPES =
+            DeferredRegister.createEntities(EquipmentMod.MOD_ID);
 
-    public static final EntityType<me.xjqsh.lrtactical.entity.StickyGrenadeEntity> STICKY_GRENADE =
-            register("sticky_grenade", me.xjqsh.lrtactical.entity.StickyGrenadeEntity.TYPE);
+    public static final DeferredHolder<EntityType<?>, EntityType<GrenadeEntity>> GRENADE =
+            ENTITY_TYPES.register("explode_grenade", () -> GrenadeEntity.TYPE);
 
-    public static final EntityType<me.xjqsh.lrtactical.entity.SmokeGrenadeEntity> SMOKE_GRENADE =
-            register("smoke_grenade", me.xjqsh.lrtactical.entity.SmokeGrenadeEntity.TYPE);
+    public static final DeferredHolder<EntityType<?>, EntityType<StickyGrenadeEntity>> STICKY_GRENADE =
+            ENTITY_TYPES.register("sticky_grenade", () -> StickyGrenadeEntity.TYPE);
 
-    public static final EntityType<me.xjqsh.lrtactical.entity.EffectCloudGrenadeEntity> EFFECT_CLOUD_GRENADE =
-            register("effect_cloud_grenade", me.xjqsh.lrtactical.entity.EffectCloudGrenadeEntity.TYPE);
+    public static final DeferredHolder<EntityType<?>, EntityType<SmokeGrenadeEntity>> SMOKE_GRENADE =
+            ENTITY_TYPES.register("smoke_grenade", () -> SmokeGrenadeEntity.TYPE);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<EffectCloudGrenadeEntity>> EFFECT_CLOUD_GRENADE =
+            ENTITY_TYPES.register("effect_cloud_grenade", () -> EffectCloudGrenadeEntity.TYPE);
 
     /** 效果云本体 —— 由 {@link #EFFECT_CLOUD_GRENADE} 落地后生成。 */
-    public static final EntityType<me.xjqsh.lrtactical.entity.sp.SpEffectCloudEntity> SP_EFFECT_CLOUD =
-            register("sp_effect_cloud", me.xjqsh.lrtactical.entity.sp.SpEffectCloudEntity.TYPE);
+    public static final DeferredHolder<EntityType<?>, EntityType<SpEffectCloudEntity>> SP_EFFECT_CLOUD =
+            ENTITY_TYPES.register("sp_effect_cloud", () -> SpEffectCloudEntity.TYPE);
 
-    public static final EntityType<me.xjqsh.lrtactical.entity.StunGrenadeEntity> STUN_GRENADE =
-            register("stun_grenade", me.xjqsh.lrtactical.entity.StunGrenadeEntity.TYPE);
+    public static final DeferredHolder<EntityType<?>, EntityType<StunGrenadeEntity>> STUN_GRENADE =
+            ENTITY_TYPES.register("stun_grenade", () -> StunGrenadeEntity.TYPE);
 
     private ModEntities() {
-    }
-
-    public static void init() {
-        // 触发静态初始化，见类注释
-    }
-
-    private static <T extends Entity> EntityType<T> register(String name, EntityType<T> type) {
-        return Registry.register(BuiltInRegistries.ENTITY_TYPE,
-                Identifier.fromNamespaceAndPath(EquipmentMod.MOD_ID, name), type);
     }
 }

@@ -9,6 +9,8 @@ public class ServerConfig {
      */
     public static ModConfigSpec SERVER_CONFIG_SPEC;
 
+    public static final ModConfigSpec spec = init();
+
     public static ModConfigSpec init() {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         SyncConfig.init(builder);

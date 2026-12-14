@@ -257,7 +257,7 @@ public enum ClientAssetsManager {
     public static void reloadAllPack() {
         try {
             Minecraft.getInstance().reloadResourcePacks().get();
-            if (TaCZFabric.getServer() != null) {
+            if (net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer() != null) {
                 // 直接刷新data
                 CommonAssetsManager.reloadAllPack();
             }

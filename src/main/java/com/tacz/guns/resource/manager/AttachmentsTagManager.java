@@ -108,8 +108,4 @@ public class AttachmentsTagManager extends SimplePreparableReloadListener<Map<Id
 
     public static final Identifier ID = Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "attachments_tag_manager");
 
-    @Override
-    public Identifier getFabricId() {
-        return null;
-    }
 }

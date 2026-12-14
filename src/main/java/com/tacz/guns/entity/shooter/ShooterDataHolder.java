@@ -1,10 +1,7 @@
 package com.tacz.guns.entity.shooter;
 
 import com.tacz.guns.api.entity.ReloadState;
-import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.resource.modifier.AttachmentCacheProperty;
-import com.tacz.guns.util.time.GunTime;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import org.luaj.vm2.LuaValue;
 
@@ -16,13 +13,65 @@ public class ShooterDataHolder {
     /**
      * 基时间戳，用于一些需要精密计算时间的场景。目前只有 shoot 使用。
      */
-    public long baseTimestamp = GunTime.nowMillis();
+    public long baseTimestamp = System.currentTimeMillis();
     /**
      * 射击时间戳，射击成功时更新，单位 ms。
      * 用于计算射击的冷却时间。
      */
     public long shootTimestamp = -1L;
     public long lastShootTimestamp = -1L;
+    // After a clock re-sync or script adjustment a genuine shot's relative timestamp
+    // can be negative, including -1. Flags distinguish it from the legacy reset sentinel.
+    private boolean shotRecorded;
+    private boolean previousShotRecorded;
+
+    /** A script can adjust a valid offset below zero, even to the old -1 sentinel. */
+    public boolean hasRecordedShot() {
+        // Preserve compatibility with code that directly assigns a nonnegative public field.
+        return shotRecorded || shootTimestamp >= 0;
+    }
+
+    /** Record a successful shot in the current wire-clock domain. */
+    public void recordShot(long timestamp) {
+        previousShotRecorded = hasRecordedShot();
+        lastShootTimestamp = shootTimestamp;
+        shootTimestamp = timestamp;
+        shotRecorded = true;
+    }
+
+    /**
+     * Change the wire-clock base without moving accepted shots in wall-clock time.
+     * Public offsets remain relative to the public base, including after repeated syncs.
+     * A reset sentinel is not a shot and must not be rebased.
+     */
+    public void rebaseTimestamp(long newBase) {
+        long delta = baseTimestamp - newBase;
+        if (hasRecordedShot()) {
+            shootTimestamp += delta;
+            shotRecorded = true;
+        }
+        if (previousShotRecorded || lastShootTimestamp >= 0) {
+            lastShootTimestamp += delta;
+            previousShotRecorded = true;
+        }
+        baseTimestamp = newBase;
+    }
+
+    /** Elapsed time from the last shot to a timestamp in the current wire clock. */
+    public long elapsedSinceShot(long timestamp) {
+        return timestamp - shootTimestamp;
+    }
+
+    /** Last accepted shot's server-clock timestamp; call only when {@link #hasRecordedShot()}. */
+    public long getShootTimestampMillis() {
+        return baseTimestamp + shootTimestamp;
+    }
+
+    /** Preserve the existing no-previous-shot sentinel semantics of the script API. */
+    public long getLastShootTimestampMillis() {
+        return baseTimestamp + lastShootTimestamp;
+    }
+
     /**
      * 近战时间戳，按下刺刀按键时更新，单位 ms
      * 用于计算射击的冷却时间
@@ -75,17 +124,6 @@ public class ShooterDataHolder {
     @Nullable
     public Supplier<ItemStack> currentGunItem = null;
     /**
-     * draw 时确认的枪械 ID，拿来做简单检查
-     */
-    @Nullable
-    public Identifier currentGunId = null;
-    /** 当前持枪期间的脚本发生异常后暂停执行，下一次初始化或 draw 时恢复。 */
-    public boolean gunScriptFailed = false;
-    // A redraw of the same ID must also invalidate outstanding Lua callbacks from the previous stack.
-    private long drawGeneration;
-
-    public long drawGeneration() { return drawGeneration; }
-    /**
      * 缓存当前枪械的收枪时间，以确保下一次切枪的时候使用此时间计算收枪。
      * 此数值不会因 tacz$CurrentGunItem 提供的 ItemStack 改变而改变，因此应当在恰当的时机调用 updatePutAwayTime() 进行更新。
      */
@@ -121,26 +159,10 @@ public class ShooterDataHolder {
     @Nullable
     public AttachmentCacheProperty cacheProperty = null;
 
-    public void setCurrentGunItem(Supplier<ItemStack> gunItemSupplier) {
-        currentGunItem = gunItemSupplier;
-        ItemStack stack = gunItemSupplier.get();
-        IGun gun = IGun.getIGunOrNull(stack);
-        currentGunId = gun == null ? null : gun.getGunId(stack);
-    }
-
-    /** 中止旧枪操作，不调用可能已经属于新枪的脚本，也不重置射击冷却。 */
-    public void cancelGunScriptState() {
-        reloadTimestamp = -1;
-        reloadStateType = ReloadState.StateType.NOT_RELOADING;
-        boltTimestamp = -1;
-        isBolting = false;
-        meleePrepTickCount = -1;
-        scriptData = null;
-    }
-
     public void initialData() {
         // 重置各个状态
         shootTimestamp = -1;
+        shotRecorded = false;
         meleeTimestamp = -1;
         meleePrepTickCount = -1;
         isAiming = false;
@@ -155,8 +177,5 @@ public class ShooterDataHolder {
         chargeProgress = 0f;
         scriptData = null;
         heatTimestamp = -1;
-        ++drawGeneration;
-        currentGunId = null;
-        gunScriptFailed = false;
     }
 }
