@@ -791,4 +791,8 @@ public class GunDisplayInstance {
     public boolean enablesTransparency() {
         return enableTransparency;
     }
+    public boolean omitsMuzzleFlash() { return omittedMuzzleFlash; }
+    @Nullable public List<HitSurfaceParticle> getHitSurfaceParticles() {
+        return display.getGunAmmo() == null ? null : display.getGunAmmo().getHitSurfaceParticles();
+    }
 }

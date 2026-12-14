@@ -45,4 +45,16 @@ public class AttachmentData {
     public float getFlashHider() {
         return hasFlashHider() ? flashHider : 1.0f;
     }
+    public float getSmokeHider() {
+        return hasSmokeHider() ? smokeHider : 1.0f;
+    }
+    public float getSmokeCountScale() {
+        return hasSmokeCountScale() ? smokeCountScale : 1.0f;
+    }
+    public float getSmokeSpeedScale() {
+        return hasSmokeSpeedScale() ? smokeSpeedScale : 1.0f;
+    }
+    public SmokeDirectionData.Config getSmokeDirectionConfig() {
+        return SmokeDirectionData.parse(smokeDirections, smokeSpreadAngle, smokeDirection, smokeSpread);
+    }
 }

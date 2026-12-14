@@ -190,4 +190,9 @@ public class GunSmithTableMenu extends AbstractContainerMenu {
         if (player instanceof ServerPlayer serverPlayer)
             NetworkHandler.sendToClientPlayer(new ServerMessageCraft(this.containerId), serverPlayer);
     }
+    public boolean selectFromViewer(Identifier id, boolean commitSelection) {
+        if (getRecipe(id) == null) return false;
+        if (commitSelection) requestedRecipe = id;
+        return true;
+    }
 }

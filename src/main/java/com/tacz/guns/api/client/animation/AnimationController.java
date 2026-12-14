@@ -191,4 +191,11 @@ public class AnimationController {
             }
         }
     }
+    public synchronized AnimationParticleEvent resolveParticleToken(String token) {
+        for(var animation:prototypes.values()){
+            var channel=animation.getParticleChannel();if(channel==null)continue;
+            for(var frame:channel.frames())for(var event:frame.events())if(event.token().equals(token))return event;
+        }
+        return null;
+    }
 }

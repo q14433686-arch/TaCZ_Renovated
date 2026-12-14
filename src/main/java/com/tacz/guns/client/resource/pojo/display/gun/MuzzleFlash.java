@@ -30,4 +30,22 @@ public class MuzzleFlash {
     public Identifier getThirdPersonFlashId() {
         return thirdPersonFlash;
     }
+    public SmokeDirectionData.Config getSmokeDirectionConfig() {
+        return SmokeDirectionData.parse(smokeDirections, smokeSpreadAngle, smokeDirection, smokeSpread);
+    }
+    public float getInitialSpeedScale() {
+        return Float.isFinite(initialSpeedScale) ? initialSpeedScale : 1.0f;
+    }
+    public Identifier getFirstPersonSmokeId() {
+        return firstPersonSmoke;
+    }
+    public Identifier getThirdPersonSmokeId() {
+        return thirdPersonSmoke;
+    }
+    public float getSmokeScale() {
+        return Float.isFinite(smokeScale) && smokeScale > 0f ? smokeScale : 0f;
+    }
+    public float getSmokeParticleCount() {
+        return Float.isFinite(smokeParticleCount) ? smokeParticleCount : 0f;
+    }
 }

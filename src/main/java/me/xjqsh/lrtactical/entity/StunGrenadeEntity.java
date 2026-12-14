@@ -56,6 +56,8 @@ import org.jetbrains.annotations.Nullable;
  * </ul>
  */
 public class StunGrenadeEntity extends ThrowableItemEntity {
+    public static final int FLASH_PARTICLES = 12;
+
     public static final ResourceKey<EntityType<?>> KEY = ResourceKey.create(
             Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(EquipmentMod.MOD_ID, "stun_grenade"));
 

@@ -325,4 +325,6 @@ public class ClientAmmoIndex {
     public AmmoTransform getTransform() {
         return transform;
     }
+    @Nullable public java.util.List<HitSurfaceParticle> getHitSurfaceParticles() { return display.getHitSurfaceParticles(); }
+    @Nullable public Integer getHitBlockParticleCount() { return display.getHitBlockParticleCount(); }
 }

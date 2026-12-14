@@ -59,4 +59,10 @@ public class CommonBlockIndex {
     public RecipeFilter getFilter() {
         return filter;
     }
+    public List<TabConfig> recipeTabs(Identifier tableId) {
+        return unfilteredDefault(tableId) ? TabConfig.DEFAULT_TABS : data.getTabs();
+    }
+    public boolean allowsRecipe(Identifier tableId, Identifier recipeId) {
+        return unfilteredDefault(tableId) || filter.contains(recipeId);
+    }
 }

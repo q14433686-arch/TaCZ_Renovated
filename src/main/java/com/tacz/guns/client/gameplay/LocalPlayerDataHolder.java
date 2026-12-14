@@ -237,4 +237,5 @@ public class LocalPlayerDataHolder {
         // 打开状态锁
         clientStateLock = false;
     }
+    public final ShotEnvelope hudShotEnvelope = new ShotEnvelope();
 }
