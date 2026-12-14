@@ -48,10 +48,11 @@ public final class GunSmithTableSerializer {
      * 枪械 NBT）丢掉。这里借 {@code JsonOps} 把 {@link JsonElement} 当成原始数据收进来，
      * 不解释任何语义，因此对任意扩展字段都是无损的。</p>
      */
-    private static final Codec<JsonElement> SPEC_CODEC = Codec.PASSTHROUGH.xmap(
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static final Codec<JsonElement> SPEC_CODEC = ((Codec) Codec.PASSTHROUGH).xmap(
             // JsonOps 下 PASSTHROUGH 的载荷本身就是 JsonElement，原样取出即可。
-            com.mojang.serialization.Dynamic::getValue,
-            element -> new com.mojang.serialization.Dynamic<>(
+            (Object dynamic) -> (JsonElement) ((com.mojang.serialization.Dynamic<?>) dynamic).getValue(),
+            element -> new com.mojang.serialization.Dynamic(
                     com.mojang.serialization.JsonOps.INSTANCE, element));
 
     private static final Codec<Identifier> GROUP_CODEC = Codec.STRING.xmap(
