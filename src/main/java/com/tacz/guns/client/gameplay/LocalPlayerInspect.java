@@ -8,7 +8,7 @@ import com.tacz.guns.client.resource.index.ClientGunIndex;
 import com.tacz.guns.client.sound.SoundPlayManager;
 import com.tacz.guns.resource.pojo.data.gun.Bolt;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
-import com.tacz.guns.client.renderer.item.BuiltinItemRendererRegistry;
+import cn.sh1rocu.tacz.compat.fabric.BuiltinItemRendererRegistry;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.ItemStack;
 
@@ -43,7 +43,7 @@ public class LocalPlayerInspect {
             Bolt boltType = gunData.getBolt();
             boolean noAmmo;
             if (boltType == Bolt.OPEN_BOLT) {
-                noAmmo = ClientAmmoCount.magazine(player, mainHandItem, iGun) <= 0;
+                noAmmo = iGun.getCurrentAmmoCount(mainHandItem) <= 0;
             } else {
                 noAmmo = !iGun.hasBulletInBarrel(mainHandItem);
             }

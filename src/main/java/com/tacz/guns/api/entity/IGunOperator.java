@@ -13,10 +13,7 @@ public interface IGunOperator {
      * LivingEntity 通过 Mixin 的方式实现了这个接口
      */
     static IGunOperator fromLivingEntity(LivingEntity entity) {
-        if (entity instanceof IGunOperator operator) {
-            return operator;
-        }
-        return NoOp.INSTANCE;
+        return (IGunOperator) entity;
     }
 
     /**
@@ -82,9 +79,7 @@ public interface IGunOperator {
      */
     void reload();
 
-    /** Optional server-side quick unload; old third-party operators remain binary compatible. */
-    default void unloadAmmo() {
-    }
+    void unloadAmmo();
 
     /**
      * 服务端取消换弹逻辑
@@ -190,134 +185,4 @@ public interface IGunOperator {
      * @return 是否为曳光弹
      */
     boolean nextBulletIsTracer(int tracerCountInterval);
-
-    final class NoOp implements IGunOperator {
-        static final NoOp INSTANCE = new NoOp();
-        private final ShooterDataHolder dataHolder = new ShooterDataHolder();
-        private final ReloadState reloadState = new ReloadState();
-
-        @Override
-        public long getSynShootCoolDown() {
-            return 0;
-        }
-
-        @Override
-        public long getSynMeleeCoolDown() {
-            return 0;
-        }
-
-        @Override
-        public long getSynDrawCoolDown() {
-            return 0;
-        }
-
-        @Override
-        public boolean getSynIsBolting() {
-            return false;
-        }
-
-        @Override
-        public ReloadState getSynReloadState() {
-            return reloadState;
-        }
-
-        @Override
-        public float getSynAimingProgress() {
-            return 0;
-        }
-
-        @Override
-        public boolean getSynIsAiming() {
-            return false;
-        }
-
-        @Override
-        public float getSynSprintTime() {
-            return 0;
-        }
-
-        @Override
-        public void initialData() {
-        }
-
-        @Override
-        public void draw(Supplier<ItemStack> itemStackSupplier) {
-        }
-
-        @Override
-        public void bolt() {
-        }
-
-        @Override
-        public void reload() {
-        }
-
-        @Override
-        public void cancelReload() {
-        }
-
-        @Override
-        public void fireSelect() {
-        }
-
-        @Override
-        public void zoom() {
-        }
-
-        @Override
-        public void melee() {
-        }
-
-        @Override
-        public ShootResult shoot(Supplier<Float> pitch, Supplier<Float> yaw) {
-            return ShootResult.UNKNOWN_FAIL;
-        }
-
-        @Override
-        public ShootResult shoot(Supplier<Float> pitch, Supplier<Float> yaw, long timestamp) {
-            return ShootResult.UNKNOWN_FAIL;
-        }
-
-        @Override
-        public boolean needCheckAmmo() {
-            return false;
-        }
-
-        @Override
-        public boolean consumesAmmoOrNot() {
-            return false;
-        }
-
-        @Override
-        public boolean getProcessedSprintStatus(boolean sprint) {
-            return sprint;
-        }
-
-        @Override
-        public void aim(boolean isAim) {
-        }
-
-        @Override
-        public void crawl(boolean isCrawl) {
-        }
-
-        @Override
-        public void updateCacheProperty(AttachmentCacheProperty cacheProperty) {
-        }
-
-        @Override
-        public AttachmentCacheProperty getCacheProperty() {
-            return null;
-        }
-
-        @Override
-        public ShooterDataHolder getDataHolder() {
-            return dataHolder;
-        }
-
-        @Override
-        public boolean nextBulletIsTracer(int tracerCountInterval) {
-            return false;
-        }
-    }
 }

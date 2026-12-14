@@ -1,6 +1,6 @@
 package me.xjqsh.lrtactical.client.renderer.item;
 
-import com.tacz.guns.client.renderer.item.BuiltinItemRendererRegistry;
+import cn.sh1rocu.tacz.compat.fabric.BuiltinItemRendererRegistry;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Transformation;
 import com.mojang.serialization.MapCodec;
@@ -104,9 +104,9 @@ public final class LrDynamicItemModel implements ItemModel {
     }
 
     /** 必须在客户端物品 JSON 解码<b>之前</b>调用。 */
-    // ItemModels.ID_MAPPER 在 26.2 仍非公共注册面；通过 NeoForge 事件注册（B-5）。
-    // 注册改经 RegisterItemModelsEvent（见 ModEntitiesRender#onRegisterItemModels），
-    // 原 registerType() 移除。
+    public static void registerType() {
+        ItemModels.ID_MAPPER.put(TYPE_ID, Unbaked.MAP_CODEC);
+    }
 
     @Override
     public void update(ItemStackRenderState state,

@@ -1,10 +1,11 @@
 package com.tacz.guns.network.message;
 
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.fabricmc.fabric.api.networking.v1.*;
 import com.tacz.guns.api.item.IGun;
 import java.util.*;
 
@@ -13,31 +14,20 @@ public final class AnimationParticleMessages {
     private AnimationParticleMessages(){}
     public record Request(Identifier gun,String token) implements CustomPacketPayload {
         public static final Type<Request> TYPE=new Type<>(Identifier.parse("tacz:animation_particle_request"));
-        public static final StreamCodec<RegistryFriendlyByteBuf,Request> CODEC=StreamCodec.of(
+        public static final StreamCodec<FriendlyByteBuf,Request> CODEC=StreamCodec.of(
             (b,p)->{b.writeIdentifier(p.gun);b.writeUtf(p.token,64);},b->new Request(b.readIdentifier(),b.readUtf(64)));
         public Request { if(!token.matches("[0-9a-f]{64}"))throw new IllegalArgumentException("Invalid particle token"); }
         @Override public Type<? extends CustomPacketPayload> type(){return TYPE;}
     }
     public record Delivery(int owner,Identifier gun,String token) implements CustomPacketPayload {
         public static final Type<Delivery> TYPE=new Type<>(Identifier.parse("tacz:animation_particle_delivery"));
-        public static final StreamCodec<RegistryFriendlyByteBuf,Delivery> CODEC=StreamCodec.of(
+        public static final StreamCodec<FriendlyByteBuf,Delivery> CODEC=StreamCodec.of(
             (b,p)->{b.writeVarInt(p.owner);b.writeIdentifier(p.gun);b.writeUtf(p.token,64);},
             b->new Delivery(b.readVarInt(),b.readIdentifier(),b.readUtf(64)));
         public Delivery { if(!token.matches("[0-9a-f]{64}"))throw new IllegalArgumentException("Invalid particle token"); }
         @Override public Type<? extends CustomPacketPayload> type(){return TYPE;}
     }
     private record Rate(long window,int count){}
-
-    /** 26.2：payload 注册集中在此，NetworkHandler 只调用一次。 */
-    public static void register(net.neoforged.neoforge.network.registration.PayloadRegistrar registrar) {
-        registrar.optional().playToServer(Request.TYPE, Request.CODEC,
-                (msg, ctx) -> ctx.enqueueWork(() -> {
-                    if (ctx.player() instanceof ServerPlayer sender) relay(msg, sender);
-                }));
-        registrar.optional().playToClient(Delivery.TYPE, Delivery.CODEC,
-                (msg, ctx) -> ctx.enqueueWork(() -> com.tacz.guns.network.ClientPacketBridge.invoke(
-                        "onAnimationParticle", new Class[]{Delivery.class}, msg)));
-    }
     private static final Map<ServerPlayer,Rate> RATES=Collections.synchronizedMap(new WeakHashMap<>());
     public static void relay(Request request,ServerPlayer sender){
         var stack=sender.getMainHandItem();
@@ -46,7 +36,7 @@ public final class AnimationParticleMessages {
         if(old==null||tick<old.window||tick-old.window>=20)old=new Rate(tick,0);
         if(old.count>=64)return;RATES.put(sender,new Rate(old.window,old.count+1));
         var delivery=new Delivery(sender.getId(),request.gun,request.token);
-        for(var target:com.tacz.guns.network.PlayerLookupShim.tracking(sender))if(target!=sender&&target.distanceToSqr(sender)<=128*128
-                )com.tacz.guns.network.NetworkHandler.sendToClientPlayer(delivery, target);
+        for(var target:PlayerLookup.tracking(sender))if(target!=sender&&target.distanceToSqr(sender)<=128*128
+                &&ServerPlayNetworking.canSend(target,Delivery.TYPE))ServerPlayNetworking.send(target,delivery);
     }
 }

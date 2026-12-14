@@ -60,4 +60,8 @@ public class CommonDataManager<T> extends JsonDataManager<T> implements INetwork
         return this.type;
     }
 
+    @Override
+    public Identifier getFabricId() {
+        return ID;
+    }
 }

@@ -86,7 +86,7 @@ public final class PegboardStressCommand {
             positions.add(pos);
         }
 
-        BlockState state = ModBlocks.GUN_PEGBOARD.get().defaultBlockState().setValue(GunPegboardBlock.FACING, facing);
+        BlockState state = ModBlocks.GUN_PEGBOARD.defaultBlockState().setValue(GunPegboardBlock.FACING, facing);
         int placed = 0;
         for (int board = 0; board < boardCount; board++) {
             BlockPos pos = positions.get(board);

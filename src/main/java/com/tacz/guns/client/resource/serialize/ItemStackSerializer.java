@@ -1,6 +1,6 @@
 package com.tacz.guns.client.resource.serialize;
 
-import com.tacz.guns.util.CraftingHelper;
+import cn.sh1rocu.tacz.util.forge.CraftingHelper;
 import com.google.gson.*;
 import net.minecraft.world.item.ItemStack;
 

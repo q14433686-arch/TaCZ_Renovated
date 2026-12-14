@@ -1,6 +1,6 @@
 package com.tacz.guns.client.gui.components.refit;
 
-import com.tacz.guns.client.gui.components.ForgeSlider;
+import cn.sh1rocu.tacz.util.forge.ForgeSlider;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.attachment.AttachmentType;
 import com.tacz.guns.api.item.nbt.AttachmentItemDataAccessor;

@@ -3,8 +3,6 @@ package com.tacz.guns.crafting;
 import com.tacz.guns.crafting.result.GunSmithTableResult;
 import com.tacz.guns.init.ModRecipe;
 import com.tacz.guns.resource.pojo.data.recipe.TableRecipe;
-
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.PlacementInfo;
@@ -15,7 +13,6 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class GunSmithTableRecipe implements Recipe<SingleRecipeInput> {
@@ -24,15 +21,13 @@ public class GunSmithTableRecipe implements Recipe<SingleRecipeInput> {
     private final List<GunSmithTableIngredient> inputs;
 
     public GunSmithTableRecipe(Identifier id, GunSmithTableResult result, List<GunSmithTableIngredient> inputs) {
-        // Work on a snapshot: POJO changes must not remove a cost or insert a null while
-        // this recipe is displayed or crafted. The copy also accepts immutable List.of inputs.
-        List<GunSmithTableIngredient> snapshot = inputs == null ? null : new ArrayList<>(inputs);
-        if (snapshot == null || snapshot.contains(null)) {
-            throw new IllegalArgumentException("Invalid materials for gun smith table recipe " + id);
-        }
         this.id = id;
         this.result = result;
-        this.inputs = snapshot;
+        this.inputs = inputs;
+    }
+
+    public GunSmithTableRecipe(Identifier id, TableRecipe tableRecipe) {
+        this(id, tableRecipe.getResult(), tableRecipe.getMaterials());
     }
 
     @Override
@@ -51,13 +46,14 @@ public class GunSmithTableRecipe implements Recipe<SingleRecipeInput> {
     }
 
     /**
-     * Mark as special so vanilla {@code RecipeManager#finalizeRecipeLoading} does not
-     * WARN about {@code !isSpecial() && placementInfo().isImpossibleToPlace()}.
-     * Our table recipes are consumed by {@code TableRecipeManager}, not by the vanilla
-     * recipe book, so {@code placementInfo() = NOT_PLACEABLE} is intentional.
-     * The other effect of {@code isSpecial=true} — skipping placement in
-     * {@code unpackRecipeInfo} — only iterates {@code recipe.display()} (empty for us),
-     * so it is a no-op.
+     * 枪械工作台配方只由 {@link com.tacz.guns.inventory.GunSmithTableMenu} 消费，不进原版
+     * 3×3 合成格。26.2 的 {@code RecipeManager#finalizeRecipeLoading} 对每条配方做
+     * {@code !recipe.isSpecial() && recipe.placementInfo().isImpossibleToPlace()} 判定，
+     * 命中即打一行 {@code "Recipe … can't be placed due to empty ingredients"} WARN ——
+     * 本类返回 {@link PlacementInfo#NOT_PLACEABLE}，所以此前每条 tacz:/lrtactical: 配方
+     * 都会刷一行（默认枪包约 250 行）。标成 special 后 RecipeManager 跳过这条 placement
+     * 检查；工作台自己的材料校验与合成不经过 placementInfo，行为不变。
+     * 与 1.21.11 分支 {@code 1d8174db} 同源。
      */
     @Override
     public boolean isSpecial() {
@@ -70,15 +66,13 @@ public class GunSmithTableRecipe implements Recipe<SingleRecipeInput> {
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public RecipeSerializer<? extends Recipe<SingleRecipeInput>> getSerializer() {
-        return (RecipeSerializer<? extends Recipe<SingleRecipeInput>>) (RecipeSerializer<?>) ModRecipe.GUN_SMITH_TABLE_RECIPE_SERIALIZER.get();
+        return (RecipeSerializer) ModRecipe.GUN_SMITH_TABLE_RECIPE_SERIALIZER;
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public RecipeType<? extends Recipe<SingleRecipeInput>> getType() {
-        return (RecipeType<? extends Recipe<SingleRecipeInput>>) (RecipeType<?>) ModRecipe.GUN_SMITH_TABLE_CRAFTING.get();
+        return (RecipeType) ModRecipe.GUN_SMITH_TABLE_CRAFTING;
     }
 
     @Override
@@ -88,7 +82,11 @@ public class GunSmithTableRecipe implements Recipe<SingleRecipeInput> {
 
     @Override
     public RecipeBookCategory recipeBookCategory() {
-        return ModRecipe.GUN_SMITH_TABLE_CATEGORY.get();
+        return new RecipeBookCategory();
+    }
+
+    public ItemStack getOutput() {
+        return result.getResult();
     }
 
     public List<GunSmithTableIngredient> getInputs() {
@@ -99,30 +97,15 @@ public class GunSmithTableRecipe implements Recipe<SingleRecipeInput> {
         return result;
     }
 
+    public void init() {
+        result.init();
+    }
+
     public Identifier getTab() {
         return result.getGroup();
     }
 
     public Identifier getId() {
         return this.id;
-    }
-
-    public GunSmithTableRecipe(Identifier id, TableRecipe tableRecipe) {
-        this(id, tableRecipe.getResult(), tableRecipe.getMaterials());
-    }
-
-    public void init() {
-        result.init();
-    }
-
-    /** Resolve delayed tag ingredients after the level registry has finished loading. */
-    public void resolveIngredients(RegistryAccess registryAccess) {
-        for (GunSmithTableIngredient input : inputs) {
-            input.resolve(registryAccess);
-        }
-    }
-
-    public ItemStack getOutput() {
-        return result.getResult();
     }
 }

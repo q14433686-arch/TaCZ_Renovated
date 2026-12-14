@@ -48,7 +48,7 @@ import java.util.Optional;
  * 它<b>与渲染层无耦合</b>，因此即便本移植跳过自定义渲染器也应当实现 ——
  * 否则 TACZ 的动画状态机会把「切换到另一把刀」误判为同一把。
  */
-public class MeleeItem extends Item implements IAnimationItem, IMeleeWeapon, me.xjqsh.lrtactical.api.item.ILrItemExtension {
+public class MeleeItem extends Item implements IAnimationItem, IMeleeWeapon, cn.sh1rocu.tacz.api.extension.IItem {
     public MeleeItem(Properties properties) {
         // 【26.2】不再有 setNoRepair() —— 该方法已随「修复语义反转」一起移除。
         //
@@ -115,7 +115,8 @@ public class MeleeItem extends Item implements IAnimationItem, IMeleeWeapon, me.
      * 条件为假时直接用原版占位模型。详见 {@code HasCustomDisplayProperty}。
      */
     @Override
-    public com.tacz.guns.client.renderer.item.BuiltinItemRendererRegistry.DynamicItemRenderer getCustomRenderer() {
+    @net.fabricmc.api.Environment(net.fabricmc.api.EnvType.CLIENT)
+    public cn.sh1rocu.tacz.compat.fabric.BuiltinItemRendererRegistry.DynamicItemRenderer getCustomRenderer() {
         return me.xjqsh.lrtactical.client.renderer.item.MeleeItemRenderer.INSTANCE.get();
     }
 

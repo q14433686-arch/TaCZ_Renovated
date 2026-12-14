@@ -107,38 +107,4 @@ public final class GunPackSync {
             nextIndex = 0;
         }
     }
-
-    /** 写之前先记账，保证不可信或不可压缩的输入无法突破上限。 */
-    static final class BoundedOutputStream extends java.io.FilterOutputStream {
-        private final int limit;
-        private int count;
-
-        BoundedOutputStream(java.io.OutputStream output, int limit) {
-            super(output);
-            this.limit = limit;
-        }
-
-        int remaining() {
-            return limit - count;
-        }
-
-        @Override
-        public void write(int b) throws IOException {
-            reserve(1);
-            out.write(b);
-        }
-
-        @Override
-        public void write(byte[] b, int off, int len) throws IOException {
-            reserve(len);
-            out.write(b, off, len);
-        }
-
-        private void reserve(int length) throws IOException {
-            if (length < 0 || length > limit - count) {
-                throw new IOException("Gun-pack snapshot exceeds " + limit + " bytes");
-            }
-            count += length;
-        }
-    }
 }

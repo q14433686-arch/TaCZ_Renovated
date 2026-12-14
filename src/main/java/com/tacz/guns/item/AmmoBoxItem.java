@@ -1,5 +1,7 @@
 package com.tacz.guns.item;
 
+import cn.sh1rocu.tacz.api.extension.IItem;
+import cn.sh1rocu.tacz.compat.fabric.BuiltinItemRendererRegistry;
 import com.tacz.guns.api.DefaultAssets;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.item.IAmmo;
@@ -9,8 +11,6 @@ import com.tacz.guns.api.item.nbt.AmmoBoxItemDataAccessor;
 import com.tacz.guns.config.sync.SyncConfig;
 import com.tacz.guns.init.ModItems;
 import com.tacz.guns.inventory.tooltip.AmmoBoxTooltip;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
@@ -26,7 +26,7 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-public class AmmoBoxItem extends Item implements AmmoBoxItemDataAccessor {
+public class AmmoBoxItem extends Item implements AmmoBoxItemDataAccessor, IItem {
 
     public static final int IRON_LEVEL = 0;
     public static final int GOLD_LEVEL = 1;
@@ -185,7 +185,7 @@ public class AmmoBoxItem extends Item implements AmmoBoxItemDataAccessor {
     }
 
     public static void fillItemCategory(CreativeModeTab.Output output) {
-        ItemStack ammoBox = new net.minecraft.world.item.ItemStack(ModItems.AMMO_BOX.get());
+        ItemStack ammoBox = ModItems.AMMO_BOX.getDefaultInstance();
         if (ammoBox.getItem() instanceof IAmmoBox iAmmoBox) {
             // 添加普通版本的弹药盒
             output.accept(iAmmoBox.setAmmoLevel(ammoBox.copy(), IRON_LEVEL));
@@ -229,6 +229,11 @@ public class AmmoBoxItem extends Item implements AmmoBoxItemDataAccessor {
      * <b>3D 模型 UV 展开图</b>当平面图标贴在 16×16 四边形上，
      * 导致物品栏与模型贴图全是错乱色块。该类已随本次修改删除。
      */
+    @Override
+    public BuiltinItemRendererRegistry.DynamicItemRenderer getCustomRenderer() {
+        return null;
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> adder, TooltipFlag isAdvanced) {
         if (isAllTypeCreative(stack)) {

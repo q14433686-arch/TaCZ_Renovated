@@ -73,11 +73,9 @@ public class ClientIndexManager {
             try { SLOT_ADAPTER_INDEX.put(entry.getKey(), new ClientSlotAdapterIndex(entry.getValue().getPojo())); }
             catch (IllegalArgumentException e) { GunMod.LOGGER.warn("Invalid slot adapter display for {}", entry.getKey(), e); }
         });
-        // 创造模式页签的缓存键只看权限/特性开关/注册表，看不到枪包内容；
-        // 26.2 的 CACHED_PARAMETERS 是私有的，改为直接对重建后的页签做一次刷新。
-        CreativeModeTabs.tryRebuildTabContents(Minecraft.getInstance().getConnection() == null ? null :
-                        Minecraft.getInstance().getConnection().enabledFeatures(), true,
-                Minecraft.getInstance().player != null && Minecraft.getInstance().player.canUseGameMasterBlocks());
+        // The vanilla cache key only knows permissions, feature flags and registries, not gun packs.
+        // Invalidate on the game thread; the open (or next) creative screen rebuilds all tabs and both search trees.
+        CreativeModeTabs.CACHED_PARAMETERS = null;
         warmUpInventoryModels();
 
         LocalPlayer player = Minecraft.getInstance().player;

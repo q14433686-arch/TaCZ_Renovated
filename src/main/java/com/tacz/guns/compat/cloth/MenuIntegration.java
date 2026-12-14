@@ -1,43 +1,26 @@
 package com.tacz.guns.compat.cloth;
 
-import com.tacz.guns.compat.cloth.client.KeyClothConfig;
-import com.tacz.guns.compat.cloth.client.RenderClothConfig;
-import com.tacz.guns.compat.cloth.client.ResourceClothConfig;
-import com.tacz.guns.compat.cloth.client.SoundClothConfig;
-import com.tacz.guns.compat.cloth.client.ZoomClothConfig;
+import com.tacz.guns.compat.cloth.client.*;
 import com.tacz.guns.compat.cloth.common.AmmoClothConfig;
 import com.tacz.guns.compat.cloth.common.GunClothConfig;
 import com.tacz.guns.compat.cloth.common.OtherClothConfig;
-import com.tacz.guns.config.ClientConfig;
-import com.tacz.guns.config.CommonConfig;
 import me.shedaniel.clothconfig2.api.ConfigBuilder;
 import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.IExtensionPoint;
-import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
 import javax.annotation.Nullable;
 
-/**
- * TACZ classic Cloth Config screen: eight categories (Key/Render/Resource/Sound/Zoom
- * + Gun/Ammo/Other), using NeoForge's config-screen extension point.
- *
- * <p>Cloth Config is an OPTIONAL runtime dependency (modid {@code cloth_config});
- * compile classpath is {@code me.shedaniel.cloth:cloth-config-neoforge:26.2.155}.
- * The T-key entry point sends a clickable download hint instead when absent
- * (see ConfigKey), the Mods-menu falls back to ClothConfigScreen.</p>
- */
-public class MenuIntegration implements IExtensionPoint {
+public class MenuIntegration {
     public static ConfigBuilder getConfigBuilder() {
         ConfigBuilder root = ConfigBuilder.create().setTitle(Component.literal("Timeless and Classics Guns"));
-        root.setSavingRunnable(() -> {
-            CommonConfig.spec.save();
-            ClientConfig.spec.save();
-        });
         root.setGlobalized(true);
         root.setGlobalizedExpanded(false);
+        // 【FCAP 26.x 保存断桥】各 entry 的 saveConsumer 只写内存（ConfigValue.set
+        // 不落盘、ForgeConfigSpec.save() 在新架构下恒 no-op），必须在保存流程的
+        // 最后一步显式调 FCAP 自己的 LoadedConfig.save() 写回 TOML —— 否则每次
+        // 重启配置回到旧文件值（26.1.2 线先发病，同架构同病）。详见 ConfigPersist。
+        root.setSavingRunnable(com.tacz.guns.config.ConfigPersist::saveAll);
         ConfigEntryBuilder entryBuilder = root.entryBuilder();
 
         KeyClothConfig.init(root, entryBuilder);
@@ -51,10 +34,6 @@ public class MenuIntegration implements IExtensionPoint {
         OtherClothConfig.init(root, entryBuilder);
 
         return root;
-    }
-
-    public static void registerModsPage(ModContainer container) {
-        container.registerExtensionPoint(IConfigScreenFactory.class, (modContainer, screen) -> getConfigScreen(screen));
     }
 
     public static Screen getConfigScreen(@Nullable Screen parent) {
