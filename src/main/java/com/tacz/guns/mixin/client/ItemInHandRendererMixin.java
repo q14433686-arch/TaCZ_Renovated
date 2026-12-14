@@ -131,6 +131,20 @@ public class ItemInHandRendererMixin implements KeepingItemRenderer {
             return;
         }
 
+        // 【光影枪身闪烁修复】Iris 一帧跑两遍手部 pass（solid → gbuffers_hand，
+        // translucent → gbuffers_hand_water）。Iris 对实心物品的半透明遍取消挂在
+        // submitArmWithItem 的 HEAD，而 TACZ 用 WrapOperation 替换了该调用点本身，
+        // 那条取消对视模永远不生效：枪身被提交两遍、动画状态机一帧推进两次，
+        // 且两遍在 labPBR/SEUS PBR 下照明不同 ⇒ 枪身反射光源处整块明暗闪烁。
+        // 开启后视模只提交实心遍（枪口火光/抛壳/掩码本就指派到 HAND program，
+        // 画中画在掩码之后合成，不依赖半透明遍）。
+        if (com.tacz.guns.config.client.RenderConfig.IRIS_HAND_PHASE_SPLIT_FIX != null
+                && com.tacz.guns.config.client.RenderConfig.IRIS_HAND_PHASE_SPLIT_FIX.get()
+                && com.tacz.guns.compat.iris.IrisCompat.isHandRendererActive()
+                && !com.tacz.guns.compat.iris.IrisCompat.isHandRenderingSolid()) {
+            return;
+        }
+
         if (hand == InteractionHand.OFF_HAND) {
             return;
         }

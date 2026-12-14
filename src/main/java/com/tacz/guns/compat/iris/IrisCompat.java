@@ -14,6 +14,18 @@ import java.util.Set;
 public final class IrisCompat {
     private static final Set<RenderPipeline> ASSIGNED_SCOPE_PIPELINES = new HashSet<>();
     private static boolean loggedScopePipelineFailure;
+    /**
+     * 帧内记忆值：{@code isUsingRenderPack()} 每帧会被问很多次，反射调用不便宜；
+     * -1 表示「本帧还没算过」。由 {@link #beginFrame()} 在帧首清空。
+     *
+     * <p>注意<b>不能</b>对 {@link #isHandRendererActive()} 这么做 —— 那个值在一帧<b>内部</b>
+     * 就会翻转（手部 pass 开始/结束），记住就错了。</p>
+     */
+    private static byte usingRenderPackThisFrame = -1;
+    private static boolean loggedScopePipelineAssign;
+    private static boolean handSolidResolved;
+    private static Object handSolidInstance;
+    private static java.lang.reflect.Method handIsRenderingSolidMethod;
 
     private IrisCompat() {
     }
@@ -34,7 +46,22 @@ public final class IrisCompat {
         }
     }
 
+    /** 每帧清一次帧内记忆值。挂在 {@code GameRenderer#extract} 的 HEAD。 */
+    public static void beginFrame() {
+        usingRenderPackThisFrame = -1;
+        handSolidResolved = false;
+    }
+
     public static boolean isUsingRenderPack() {
+        if (usingRenderPackThisFrame >= 0) {
+            return usingRenderPackThisFrame != 0;
+        }
+        boolean result = computeUsingRenderPack();
+        usingRenderPackThisFrame = (byte) (result ? 1 : 0);
+        return result;
+    }
+
+    private static boolean computeUsingRenderPack() {
         if (!ModList.get().isLoaded(CompatRegistry.IRIS)) {
             return false;
         }
@@ -44,6 +71,57 @@ public final class IrisCompat {
             return (Boolean) apiClass.getMethod("isShaderPackInUse").invoke(api);
         } catch (Throwable ignored) {
             return false;
+        }
+    }
+
+    /**
+     * 当前是否在 Iris 手部 pass 的<b>实心</b>遍里。
+     *
+     * <p>Iris 一帧跑两遍手部 pass（solid → {@code gbuffers_hand}，translucent →
+     * {@code gbuffers_hand_water}）。视模若被提交进两遍，动画状态机一帧推进两次，
+     * 且两遍在 labPBR/SEUS 下照明不同，表现为枪身反射光源处整块明暗闪烁。</p>
+     *
+     * <p>解析不到 Iris 内部类时保守返回 {@code true}（当作实心遍）：宁可多画一遍，
+     * 也不能因为反射失败把整把枪藏掉。</p>
+     */
+    public static boolean isHandRenderingSolid() {
+        if (!handSolidResolved) {
+            handSolidResolved = true;
+            try {
+                Class<?> handRenderer = Class.forName("net.irisshaders.iris.pathways.HandRenderer");
+                handIsRenderingSolidMethod = handRenderer.getMethod("isRenderingSolid");
+                java.lang.reflect.Field instance = handRenderer.getField("INSTANCE");
+                handSolidInstance = instance.get(null);
+            } catch (Throwable ignored) {
+                handIsRenderingSolidMethod = null;
+                handSolidInstance = null;
+            }
+        }
+        if (handSolidInstance == null || handIsRenderingSolidMethod == null) {
+            return true;
+        }
+        try {
+            return (Boolean) handIsRenderingSolidMethod.invoke(handSolidInstance);
+        } catch (Throwable ignored) {
+            return true;
+        }
+    }
+
+    /** 展示架轮廓（LINES program）指派；Iris 缺席或已分类时静默跳过。 */
+    public static void assignRackOutlinePipeline(RenderPipeline pipeline) {
+        if (!ModList.get().isLoaded(CompatRegistry.IRIS)) {
+            return;
+        }
+        try {
+            if (!assignPipelineToIris(pipeline, "LINES", "rack_outline") && !loggedScopePipelineAssign) {
+                loggedScopePipelineAssign = true;
+                GunMod.LOGGER.warn("[TACZ Iris] Cannot assign the rack outline pipeline to the LINES program.");
+            }
+        } catch (RuntimeException e) {
+            if (!loggedScopePipelineAssign) {
+                loggedScopePipelineAssign = true;
+                GunMod.LOGGER.warn("[TACZ Iris] Cannot assign the rack outline pipeline.", e);
+            }
         }
     }
 

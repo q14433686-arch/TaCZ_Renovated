@@ -219,6 +219,8 @@ public abstract class GameRendererMixin {
      */
     @Inject(method = "extract", at = @At("HEAD"))
     private void tacz$beginScopeFrame(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo ci) {
+        // 帧内记忆值归零（"这一帧有没有用光影包"每帧只反射问一次）。
+        com.tacz.guns.compat.iris.IrisCompat.beginFrame();
         ScopePipRenderer.beginFrame();
         ScopeMaskRenderer.beginFrame();
         // poly_mesh GPU 绘制表：与掩码同点归零，一帧内单调累积、手部 pass 消费。
