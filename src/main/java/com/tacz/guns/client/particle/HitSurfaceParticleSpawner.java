@@ -185,7 +185,9 @@ public final class HitSurfaceParticleSpawner {
         result.setLifetime(particle.getLifeTime());
         String color = particle.getColor();
         if (result instanceof SingleQuadParticle quad) {
-            if (particle.getAlpha() != null) quad.setAlpha(particle.getAlpha());
+            if (particle.getAlpha() != null) {
+                ((com.tacz.guns.mixin.client.SingleQuadParticleAccessor) quad).tacz$setAlpha(particle.getAlpha());
+            }
         }
         if (result instanceof SingleQuadParticle quad && StringUtils.isNotBlank(color)) {
             float[] rgb = ColorHex.colorTextToRbgFloatArray(color);
