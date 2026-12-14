@@ -1,5 +1,2 @@
-      2 com/tacz/guns/particles/BulletHoleOption.java
-      2 com/tacz/guns/config/client/RenderConfig.java
-      2 com/tacz/guns/client/renderer/item/DroppedGunSprite.java
-      2 com/tacz/guns/client/renderer/crosshair/RingBand.java
-== errors: 8 ==
+      2 com/tacz/guns/client/particle/HitSurfaceParticleSpawner.java
+== errors: 2 ==
