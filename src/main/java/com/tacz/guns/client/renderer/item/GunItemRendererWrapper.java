@@ -87,6 +87,7 @@ public class GunItemRendererWrapper extends AnimateGeoItemRenderer<BedrockGunMod
         }
         muzzleRenderOffset.zero();
         handBasePose.identity();
+        handBasePoseEntry.identity();
         handCameraRotation.identity();
         IS_MAIN_HAND_SUBMIT = false;
     }
@@ -242,6 +243,9 @@ public class GunItemRendererWrapper extends AnimateGeoItemRenderer<BedrockGunMod
             // 入口基座必须在 TACZ 自己施加任何旋转/位移前捕获。它与稍后枪口矩阵
             // 共享同一前缀，因此可用 B 的转置恢复纯视图空间位移。
             handBasePose.set(poseStack.last().pose());
+            // 入口原始快照：在 TACZ 施加任何旋转/位移之前留存，供枪口/表面光归一化
+            // （muzzleWorldPose / surfaceLocator）恢复纯视图空间位移。下游契约只认这一份。
+            handBasePoseEntry.set(poseStack.last().pose());
             // 约束位移只应剥离 GameRenderer 的相机基座，不能把同处入口矩阵中的
             // hurt/view bob 和手部延滞一并剥离。Iris hand pass 没有该预乘，保持单位阵。
             if (IrisCompat.isHandRendererActive()) {
