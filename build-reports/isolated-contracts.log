@@ -1,0 +1,8 @@
+commit: b2dcd66234afd7622ce989084b8e9cce58c92221
+Java runtime: openjdk version "25.0.5.1" 2026-11-17 LTS
+Java compiler: javac 25.0.5.1
++ /usr/bin/python3 scripts/test_isolated_runner.py
+/usr/bin/python3: can't open file '/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/scripts/test_isolated_runner.py': [Errno 2] No such file or directory
+Isolated test setup/run failed: /usr/bin/python3 exited 2; see diagnostics above.
+
+== isolated-contracts step outcome: failure ==
