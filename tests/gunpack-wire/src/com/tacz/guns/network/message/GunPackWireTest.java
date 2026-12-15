@@ -71,10 +71,16 @@ public final class GunPackWireTest {
         yes(extendedSnapshot.v1Parts().isEmpty(), "extended cache has no v1 chunks");
         var v2Receiver = new GunPackSync.Receiver();
         byte[] v2Decoded = null;
-        for (var message : extendedSnapshot.v2Parts()) {
-            buffer.clear();
-            ServerMessageSyncGunPackPartV2.STREAM_CODEC.encode(buffer, message);
-            v2Decoded = v2Receiver.accept(ServerMessageSyncGunPackPartV2.STREAM_CODEC.decode(buffer).part());
+        // The buffer above was released when the first block ended; use a fresh one here.
+        var extendedBuffer = new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            for (var message : extendedSnapshot.v2Parts()) {
+                extendedBuffer.clear();
+                ServerMessageSyncGunPackPartV2.STREAM_CODEC.encode(extendedBuffer, message);
+                v2Decoded = v2Receiver.accept(ServerMessageSyncGunPackPartV2.STREAM_CODEC.decode(extendedBuffer).part());
+            }
+        } finally {
+            extendedBuffer.release();
         }
         equal(extended, GunPackSyncCodec.decode(v2Decoded), "v2 channel carries variants and adapters");
 
