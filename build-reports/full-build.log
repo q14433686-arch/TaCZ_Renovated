@@ -1,4 +1,4 @@
-commit: 90e1ecbac2ee0ed015895e2234cbedf03e8413b4
+commit: 1d2b3c68ef5038e90a0030c74bbbeca7e8061a67
 Downloading https://services.gradle.org/distributions/gradle-9.2.1-bin.zip
 ............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%.............100%
 
@@ -27,107 +27,674 @@ Creating Minecraft artifacts without recompilation.
 Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.49s
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.34s
 [1m*** Started working on [4mdownloadJson[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
   ↓ https://piston-meta.mojang.com/v1/packages/25c509805d2bf017accf20292e2b4a6f503c184b/26.2.json
- [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.16s
-[1m*** Started working on [4mdownloadClient[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.23s
 [1m*** Started working on [4mdownloadServer[0m[0m
+[1m*** Started working on [4mdownloadClient[0m[0m
   ↓ https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar
   ↓ https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.73s
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.92s
-[1m*** Started working on [4mpreProcessJar[0m[0m
- ↳ Running external tool net.neoforged.installertools:installertools:4.0.16:fatjar
 
 > Task :processResources
 > Task :compileMaterialAllocationTest
-> Task :compileSisterAmmoComponentTest
 > Task :compileSisterAmmoLegacyFixture
-
-> Task :sisterAmmoLegacyBinaryTest
-Previously compiled ammo-source API fixture passed against production interfaces
-
-> Task :sisterAmmoComponentTest
-Production ammo-box accessor and component-copy tests passed against game stubs
 
 > Task :materialAllocationTest
 Material allocation: 5000 exhaustive-reference cases passed
 
+> Task :compileSisterBuiltInLegacyFixture
+> Task :compileSisterAmmoComponentTest
+
+> Task :sisterAmmoComponentTest
+Production ammo-box accessor and component-copy tests passed against game stubs
+
+> Task :sisterAmmoLegacyBinaryTest
+Previously compiled ammo-source API fixture passed against production interfaces
+
 > Task :sisterAmmoProviderTest
 Production custom ammo provider selection and refund tests passed against stubs
 
-> Task :compileSisterBuiltInLegacyFixture
+> Task :createMinecraftArtifacts
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.29s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.55s
+[1m*** Started working on [4mpreProcessJar[0m[0m
+ ↳ Running external tool net.neoforged.installertools:installertools:4.0.16:fatjar
+
 > Task :compileSisterClientAnimationTest
+> Task :compileSisterAmmoRefitTest
+
+> Task :sisterAmmoUnloadPayloadTest
+Production unload C2S payload validation and confirmation passed against server doubles
+
+> Task :compileSisterClientActionsTest
+
+> Task :sisterAmmoRefitTest
+Production physical/virtual refit packets, choice model, gun and ammo-source settlement tests passed against stubs
+
+> Task :sisterAmmoUnloadSettlementTest
+Production quick-unload settlement and ammo-box tests passed against game stubs
+
+> Task :sisterClientActionTasksTest
+ClientActionTasks deterministic queue and cancellation tests passed
+
+> Task :sisterClientAimGateTest
+Production client aim, reload and bolt gates passed against stubs
 
 > Task :sisterClientAnimationPauseTest
 Production animation pause, transition, queue and epoch tests passed against stubs
 
+> Task :sisterClientDelayedTaskTest
+Production delayed-task, pause, clone and nested-tick tests passed against stubs
+
 > Task :sisterClientMotionTest
 Production motion pause and reset tests passed with deterministic stepping
 
-> Task :compileSisterKeptItemTest FAILED
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ItemInHandRendererMixin.java:141: error: package com.tacz.guns.config.client does not exist
-        if (com.tacz.guns.config.client.RenderConfig.IRIS_HAND_PHASE_SPLIT_FIX != null
-                                       ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ItemInHandRendererMixin.java:142: error: package com.tacz.guns.config.client.RenderConfig does not exist
-                && com.tacz.guns.config.client.RenderConfig.IRIS_HAND_PHASE_SPLIT_FIX.get()
-                                                           ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ItemInHandRendererMixin.java:143: error: package com.tacz.guns.compat.iris does not exist
-                && com.tacz.guns.compat.iris.IrisCompat.isHandRendererActive()
-                                            ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ItemInHandRendererMixin.java:144: error: package com.tacz.guns.compat.iris does not exist
-                && !com.tacz.guns.compat.iris.IrisCompat.isHandRenderingSolid()) {
-                                             ^
-4 errors
+> Task :sisterClientGameplayTest
+Production client shooting, drawing, pause, lifecycle and ammo tests passed against stubs
 
-> Task :compileSisterAmmoRefitTest
-> Task :compileSisterClientActionsTest
+> Task :sisterClientUnloadTest
+Production client unload, timed lock, auto-reload and key routing passed against stubs
+
+> Task :compileSisterKeptItemTest
+
+> Task :sisterKeptItemTest
+Production kept-hand methods passed against game and Mixin stubs
+
+> Task :compileSisterOemBuilderTest
+> Task :compileSisterRenderTest
+> Task :compileSisterOemBuilderLegacyFixture
+> Task :compileSisterRefitOptionsTest
+
+> Task :sisterOemBuilderTest
+Production OEM default builders and marker tests passed against component stubs
+
+> Task :sisterOemBuilderLegacyTest
+Frozen legacy builder addon linked against the production builder
+
+> Task :sisterRenderPolicyTest
+First-person FOV and screen-owned LOD scope passed
+
+> Task :sisterRefitOptionTest
+Refit option index and helper tests passed (63 checks)
+
+> Task :compileSisterTimeTest
+
+> Task :sisterTimeTest
+ClientGunTime deterministic clock tests passed
+
+> Task :compileSisterUnloadSoundTest FAILED
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:7: error: package com.tacz.guns.client.resource.pojo.display does not exist
+import com.tacz.guns.client.resource.pojo.display.SoundData;
+                                                 ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:20: error: package net.minecraft.util does not exist
+import net.minecraft.util.RandomSource;
+                         ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:53: error: cannot find symbol
+    public static GunSoundInstance playClientSound(Entity entity, @Nullable SoundData sound, float volume, float pitch, int distance) {
+                                                                            ^
+  symbol:   class SoundData
+  location: class SoundPlayManager
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:58: error: cannot find symbol
+    public static GunSoundInstance playClientSound(Entity entity, @Nullable SoundData sound, float volume, float pitch, int distance, boolean mono) {
+                                                                            ^
+  symbol:   class SoundData
+  location: class SoundPlayManager
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:67: error: cannot find symbol
+    public static GunSoundInstance playClientSound(Entity entity, @Nullable SoundData sound, float volume, float pitch, int distance, boolean mono, int concurrencyLimit, boolean trackEntity, boolean relative) {
+                                                                            ^
+  symbol:   class SoundData
+  location: class SoundPlayManager
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:71: error: cannot find symbol
+        RandomSource random = entity.level().getRandom();
+        ^
+  symbol:   class RandomSource
+  location: class SoundPlayManager
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:71: error: cannot find symbol
+        RandomSource random = entity.level().getRandom();
+                                    ^
+  symbol:   method level()
+  location: variable entity of type Entity
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:99: error: reference to playClientSound is ambiguous
+        return playClientSound(entity, name, volume, pitch, distance, false);
+               ^
+  both method playClientSound(Entity,@org.jetbrains.annotations.Nullable Identifier,float,float,int,boolean) in SoundPlayManager and method playClientSound(Entity,SoundData,float,float,int,boolean) in SoundPlayManager match
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:132: error: cannot find symbol
+            Map<String, SoundData> sounds = index.getSoundData();
+                        ^
+  symbol:   class SoundData
+  location: class SoundPlayManager
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:132: error: cannot find symbol
+            Map<String, SoundData> sounds = index.getSoundData();
+                                                 ^
+  symbol:   method getSoundData()
+  location: variable index of type AttachmentIndex
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:134: error: cannot find symbol
+                SoundData sound = sounds.get(soundName);
+                ^
+  symbol:   class SoundData
+  location: class SoundPlayManager
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:141: error: cannot find symbol
+        playClientSound(entity, gunIndex.getSoundData(SoundManager.SHOOT_SOUND), 0.8f, 0.9f + entity.getRandom().nextFloat() * 0.125f, (int) (GunConfig.DEFAULT_GUN_FIRE_SOUND_DISTANCE.get() * gunData.getFireSound().getFireMultiplier()), false, SoundConfig.HIGH_FREQUENCY_SOUND_CONCURRENCY_LIMIT.get(), false, false);
+                                        ^
+  symbol:   method getSoundData(String)
+  location: variable gunIndex of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:145: error: cannot find symbol
+        playClientSound(entity, gunIndex.getSoundData(SoundManager.SILENCE_SOUND), 0.6f, 0.9f + entity.getRandom().nextFloat() * 0.125f, (int) (GunConfig.DEFAULT_GUN_SILENCE_SOUND_DISTANCE.get() * gunData.getFireSound().getSilenceMultiplier()), false, SoundConfig.HIGH_FREQUENCY_SOUND_CONCURRENCY_LIMIT.get(), false, false);
+                                        ^
+  symbol:   method getSoundData(String)
+  location: variable gunIndex of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:150: error: cannot find symbol
+            playClientSound(entity, gunIndex.getSoundData(SoundManager.DRY_FIRE_SOUND), 1.0f, 0.9f + entity.getRandom().nextFloat() * 0.125f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                            ^
+  symbol:   method getSoundData(String)
+  location: variable gunIndex of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:164: error: cannot find symbol
+            tmpSoundInstance = playClientSound(entity, display.getSoundData(SoundManager.RELOAD_EMPTY_SOUND), 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                                              ^
+  symbol:   method getSoundData(String)
+  location: variable display of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:166: error: cannot find symbol
+            tmpSoundInstance = playClientSound(entity, display.getSoundData(SoundManager.RELOAD_TACTICAL_SOUND), 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                                              ^
+  symbol:   method getSoundData(String)
+  location: variable display of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:171: error: cannot find symbol
+        SoundData sound = TimelessAPI.getGunDisplay(displayId, gunId)
+        ^
+  symbol:   class SoundData
+  location: class SoundPlayManager
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:172: error: cannot find symbol
+                .map(display -> display.getSoundData(SoundManager.UNLOAD_SOUND))
+                                       ^
+  symbol:   method getSoundData(String)
+  location: variable display of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:173: error: cannot find symbol
+                .orElseGet(() -> SoundData.of(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "attachments/attachment_general_uninstall")));
+                                 ^
+  symbol:   variable SoundData
+  location: class SoundPlayManager
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:179: error: cannot find symbol
+            tmpSoundInstance = playClientSound(entity, display.getSoundData(SoundManager.INSPECT_EMPTY_SOUND), 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                                              ^
+  symbol:   method getSoundData(String)
+  location: variable display of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:181: error: cannot find symbol
+            tmpSoundInstance = playClientSound(entity, display.getSoundData(SoundManager.INSPECT_SOUND), 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                                              ^
+  symbol:   method getSoundData(String)
+  location: variable display of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:186: error: cannot find symbol
+        tmpSoundInstance = playClientSound(entity, display.getSoundData(SoundManager.BOLT_SOUND), 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                                          ^
+  symbol:   method getSoundData(String)
+  location: variable display of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:190: error: cannot find symbol
+        tmpSoundInstance = playClientSound(entity, display.getSoundData(SoundManager.DRAW_SOUND), 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                                          ^
+  symbol:   method getSoundData(String)
+  location: variable display of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:194: error: cannot find symbol
+        tmpSoundInstance = playClientSound(entity, display.getSoundData(SoundManager.PUT_AWAY_SOUND), 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                                          ^
+  symbol:   method getSoundData(String)
+  location: variable display of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:198: error: cannot find symbol
+        playClientSound(entity, display.getSoundData(SoundManager.FIRE_SELECT), 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                       ^
+  symbol:   method getSoundData(String)
+  location: variable display of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:202: error: cannot find symbol
+        playClientSound(entity, display.getSoundData(SoundManager.MELEE_BAYONET), 1.0f, 0.9f + entity.getRandom().nextFloat() * 0.125f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                       ^
+  symbol:   method getSoundData(String)
+  location: variable display of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:206: error: cannot find symbol
+        playClientSound(entity, display.getSoundData(SoundManager.MELEE_PUSH), 1.0f, 0.9f + entity.getRandom().nextFloat() * 0.125f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                       ^
+  symbol:   method getSoundData(String)
+  location: variable display of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:210: error: cannot find symbol
+        playClientSound(entity, display.getSoundData(SoundManager.MELEE_STOCK), 1.0f, 0.9f + entity.getRandom().nextFloat() * 0.125f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                       ^
+  symbol:   method getSoundData(String)
+  location: variable display of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:215: error: cannot find symbol
+        playClientSound(entity, display.getSoundData(SoundManager.HEAD_HIT_SOUND), 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get(), false, SoundConfig.HIT_SOUND_CONCURRENCY_LIMIT.get(), !relative, relative);
+                                       ^
+  symbol:   method getSoundData(String)
+  location: variable display of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:220: error: cannot find symbol
+        playClientSound(entity, display.getSoundData(SoundManager.FLESH_HIT_SOUND), 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get(), false, SoundConfig.HIT_SOUND_CONCURRENCY_LIMIT.get(), !relative, relative);
+                                       ^
+  symbol:   method getSoundData(String)
+  location: variable display of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:224: error: cannot find symbol
+        playClientSound(entity, display.getSoundData(SoundManager.KILL_SOUND), 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                       ^
+  symbol:   method getSoundData(String)
+  location: variable display of type GunDisplayInstance
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:236: error: cannot find symbol
+            SoundData soundId = index.getSoundData(soundName);
+            ^
+  symbol:   class SoundData
+  location: class SoundPlayManager
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:236: error: cannot find symbol
+            SoundData soundId = index.getSoundData(soundName);
+                                     ^
+  symbol:   method getSoundData(String)
+  location: variable index of type GunDisplayInstance
+33 errors
+
+> Task :compileSisterEntityTest FAILED
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:3: error: package com.mojang.authlib does not exist
+import com.mojang.authlib.GameProfile;
+                         ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:10: error: cannot find symbol
+import net.minecraft.core.UUIDUtil;
+                         ^
+  symbol:   class UUIDUtil
+  location: package net.minecraft.core
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:77: error: cannot find symbol
+    public GameProfile getOwnerProfile() {
+           ^
+  symbol:   class GameProfile
+  location: class TargetBlockEntity
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:81: error: cannot find symbol
+        GameProfile partial = owner.partialProfile();
+        ^
+  symbol:   class GameProfile
+  location: class TargetBlockEntity
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:81: error: cannot find symbol
+        GameProfile partial = owner.partialProfile();
+                                   ^
+  symbol:   method partialProfile()
+  location: variable owner of type ResolvableProfile
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:83: error: cannot find symbol
+                ? new GameProfile(partial.id(), ownerNameHint, partial.properties())
+                      ^
+  symbol:   class GameProfile
+  location: class TargetBlockEntity
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:89: error: cannot find symbol
+        this.ownerNameHint = owner == null ? "" : owner.partialProfile().name();
+                                                       ^
+  symbol:   method partialProfile()
+  location: variable owner of type ResolvableProfile
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:105: error: cannot find symbol
+        ownerNameHint = input.getString(OWNER_NAME_TAG).orElse("");
+                             ^
+  symbol:   method getString(String)
+  location: variable input of type ValueInput
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:107: error: cannot find symbol
+        ResolvableProfile loaded = input.read(PROFILE_TAG, ResolvableProfile.CODEC)
+                                                                            ^
+  symbol:   variable CODEC
+  location: class ResolvableProfile
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:108: error: cannot find symbol
+                .or(() -> input.read(ALTERNATE_PROFILE_TAG, ResolvableProfile.CODEC))
+                                                                             ^
+  symbol:   variable CODEC
+  location: class ResolvableProfile
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:129: error: cannot find symbol
+        Optional<ValueInput> legacyOwner = input.child(LEGACY_OWNER_TAG);
+                                                ^
+  symbol:   method child(String)
+  location: variable input of type ValueInput
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:136: error: cannot find symbol
+                id = child.getIntArray("Id").filter(array -> array.length == 4)
+                          ^
+  symbol:   method getIntArray(String)
+  location: variable child of type ValueInput
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:137: error: cannot find symbol
+                        .map(UUIDUtil::uuidFromIntArray)
+                             ^
+  symbol:   variable UUIDUtil
+  location: class TargetBlockEntity
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:144: error: incompatible types: UUID cannot be converted to String
+            return ResolvableProfile.createUnresolved(id);
+                                                      ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:152: error: cannot find symbol
+            return input.getString(key).orElse("");
+                        ^
+  symbol:   method getString(String)
+  location: variable input of type ValueInput
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:199: error: package net.minecraft.util does not exist
+            boolean canEncode = name.isEmpty() || net.minecraft.util.StringUtil.isValidPlayerName(name.get());
+                                                                    ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:201: error: cannot find symbol
+                output.store(PROFILE_TAG, ResolvableProfile.CODEC, owner);
+                                                           ^
+  symbol:   variable CODEC
+  location: class ResolvableProfile
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:209: error: cannot find symbol
+            output.storeNullable(CUSTOM_NAME_TAG, ComponentSerialization.CODEC, this.name);
+                  ^
+  symbol:   method storeNullable(String,Codec<Component>,Component)
+  location: variable output of type ValueOutput
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+18 errors
+
+> Task :compileSisterServerTimeTest
 
 > Task :createMinecraftArtifacts
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 5.28s
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 3.89s
 [1m*** Started working on [4mbinaryPatch[0m[0m
   [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.85s
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 2.65s
 [1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
- [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.94s
+ [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.03s
 [1m*** Started working on [4mapplyDevTransforms[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 3.27s
-Total runtime: 19.08s
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.25s
+Total runtime: 13.81s
 
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle_build-1797299779456.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle_build-1797299871070.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/problems/problems-report.html
 
-FAILURE: Build failed with an exception.
+FAILURE: Build completed with 2 failures.
 
+1: Task failed with an exception.
+-----------
 * What went wrong:
-Execution failed for task ':compileSisterKeptItemTest'.
+Execution failed for task ':compileSisterUnloadSoundTest'.
 > Compilation failed; see the compiler output below.
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ItemInHandRendererMixin.java:141: error: package com.tacz.guns.config.client does not exist
-          if (com.tacz.guns.config.client.RenderConfig.IRIS_HAND_PHASE_SPLIT_FIX != null
-                                         ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ItemInHandRendererMixin.java:142: error: package com.tacz.guns.config.client.RenderConfig does not exist
-                  && com.tacz.guns.config.client.RenderConfig.IRIS_HAND_PHASE_SPLIT_FIX.get()
-                                                             ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ItemInHandRendererMixin.java:143: error: package com.tacz.guns.compat.iris does not exist
-                  && com.tacz.guns.compat.iris.IrisCompat.isHandRendererActive()
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:99: error: reference to playClientSound is ambiguous
+          return playClientSound(entity, name, volume, pitch, distance, false);
+                 ^
+    both method playClientSound(Entity,@org.jetbrains.annotations.Nullable Identifier,float,float,int,boolean) in SoundPlayManager and method playClientSound(Entity,SoundData,float,float,int,boolean) in SoundPlayManager match
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:53: error: cannot find symbol
+      public static GunSoundInstance playClientSound(Entity entity, @Nullable SoundData sound, float volume, float pitch, int distance) {
+                                                                              ^
+    symbol:   class SoundData
+    location: class SoundPlayManager
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:58: error: cannot find symbol
+      public static GunSoundInstance playClientSound(Entity entity, @Nullable SoundData sound, float volume, float pitch, int distance, boolean mono) {
+                                                                              ^
+    symbol:   class SoundData
+    location: class SoundPlayManager
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:67: error: cannot find symbol
+      public static GunSoundInstance playClientSound(Entity entity, @Nullable SoundData sound, float volume, float pitch, int distance, boolean mono, int concurrencyLimit, boolean trackEntity, boolean relative) {
+                                                                              ^
+    symbol:   class SoundData
+    location: class SoundPlayManager
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:71: error: cannot find symbol
+          RandomSource random = entity.level().getRandom();
+          ^
+    symbol:   class RandomSource
+    location: class SoundPlayManager
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:132: error: cannot find symbol
+              Map<String, SoundData> sounds = index.getSoundData();
+                          ^
+    symbol:   class SoundData
+    location: class SoundPlayManager
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:134: error: cannot find symbol
+                  SoundData sound = sounds.get(soundName);
+                  ^
+    symbol:   class SoundData
+    location: class SoundPlayManager
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:171: error: cannot find symbol
+          SoundData sound = TimelessAPI.getGunDisplay(displayId, gunId)
+          ^
+    symbol:   class SoundData
+    location: class SoundPlayManager
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:173: error: cannot find symbol
+                  .orElseGet(() -> SoundData.of(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "attachments/attachment_general_uninstall")));
+                                   ^
+    symbol:   variable SoundData
+    location: class SoundPlayManager
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:236: error: cannot find symbol
+              SoundData soundId = index.getSoundData(soundName);
+              ^
+    symbol:   class SoundData
+    location: class SoundPlayManager
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:71: error: cannot find symbol
+          RandomSource random = entity.level().getRandom();
+                                      ^
+    symbol:   method level()
+    location: variable entity of type Entity
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:132: error: cannot find symbol
+              Map<String, SoundData> sounds = index.getSoundData();
+                                                   ^
+    symbol:   method getSoundData()
+    location: variable index of type AttachmentIndex
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:141: error: cannot find symbol
+          playClientSound(entity, gunIndex.getSoundData(SoundManager.SHOOT_SOUND), 0.8f, 0.9f + entity.getRandom().nextFloat() * 0.125f, (int) (GunConfig.DEFAULT_GUN_FIRE_SOUND_DISTANCE.get() * gunData.getFireSound().getFireMultiplier()), false, SoundConfig.HIGH_FREQUENCY_SOUND_CONCURRENCY_LIMIT.get(), false, false);
+                                          ^
+    symbol:   method getSoundData(String)
+    location: variable gunIndex of type GunDisplayInstance
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:145: error: cannot find symbol
+          playClientSound(entity, gunIndex.getSoundData(SoundManager.SILENCE_SOUND), 0.6f, 0.9f + entity.getRandom().nextFloat() * 0.125f, (int) (GunConfig.DEFAULT_GUN_SILENCE_SOUND_DISTANCE.get() * gunData.getFireSound().getSilenceMultiplier()), false, SoundConfig.HIGH_FREQUENCY_SOUND_CONCURRENCY_LIMIT.get(), false, false);
+                                          ^
+    symbol:   method getSoundData(String)
+    location: variable gunIndex of type GunDisplayInstance
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:150: error: cannot find symbol
+              playClientSound(entity, gunIndex.getSoundData(SoundManager.DRY_FIRE_SOUND), 1.0f, 0.9f + entity.getRandom().nextFloat() * 0.125f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
                                               ^
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ItemInHandRendererMixin.java:144: error: package com.tacz.guns.compat.iris does not exist
-                  && !com.tacz.guns.compat.iris.IrisCompat.isHandRenderingSolid()) {
-                                               ^
-  4 errors
+    symbol:   method getSoundData(String)
+    location: variable gunIndex of type GunDisplayInstance
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:164: error: cannot find symbol
+              tmpSoundInstance = playClientSound(entity, display.getSoundData(SoundManager.RELOAD_EMPTY_SOUND), 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                                                ^
+    symbol:   method getSoundData(String)
+    location: variable display of type GunDisplayInstance
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:166: error: cannot find symbol
+              tmpSoundInstance = playClientSound(entity, display.getSoundData(SoundManager.RELOAD_TACTICAL_SOUND), 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                                                ^
+    symbol:   method getSoundData(String)
+    location: variable display of type GunDisplayInstance
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:172: error: cannot find symbol
+                  .map(display -> display.getSoundData(SoundManager.UNLOAD_SOUND))
+                                         ^
+    symbol:   method getSoundData(String)
+    location: variable display of type GunDisplayInstance
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:179: error: cannot find symbol
+              tmpSoundInstance = playClientSound(entity, display.getSoundData(SoundManager.INSPECT_EMPTY_SOUND), 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                                                ^
+    symbol:   method getSoundData(String)
+    location: variable display of type GunDisplayInstance
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:181: error: cannot find symbol
+              tmpSoundInstance = playClientSound(entity, display.getSoundData(SoundManager.INSPECT_SOUND), 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                                                ^
+    symbol:   method getSoundData(String)
+    location: variable display of type GunDisplayInstance
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:186: error: cannot find symbol
+          tmpSoundInstance = playClientSound(entity, display.getSoundData(SoundManager.BOLT_SOUND), 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                                            ^
+    symbol:   method getSoundData(String)
+    location: variable display of type GunDisplayInstance
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:190: error: cannot find symbol
+          tmpSoundInstance = playClientSound(entity, display.getSoundData(SoundManager.DRAW_SOUND), 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                                            ^
+    symbol:   method getSoundData(String)
+    location: variable display of type GunDisplayInstance
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:194: error: cannot find symbol
+          tmpSoundInstance = playClientSound(entity, display.getSoundData(SoundManager.PUT_AWAY_SOUND), 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                                            ^
+    symbol:   method getSoundData(String)
+    location: variable display of type GunDisplayInstance
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:198: error: cannot find symbol
+          playClientSound(entity, display.getSoundData(SoundManager.FIRE_SELECT), 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                         ^
+    symbol:   method getSoundData(String)
+    location: variable display of type GunDisplayInstance
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:202: error: cannot find symbol
+          playClientSound(entity, display.getSoundData(SoundManager.MELEE_BAYONET), 1.0f, 0.9f + entity.getRandom().nextFloat() * 0.125f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                         ^
+    symbol:   method getSoundData(String)
+    location: variable display of type GunDisplayInstance
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:206: error: cannot find symbol
+          playClientSound(entity, display.getSoundData(SoundManager.MELEE_PUSH), 1.0f, 0.9f + entity.getRandom().nextFloat() * 0.125f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                         ^
+    symbol:   method getSoundData(String)
+    location: variable display of type GunDisplayInstance
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:210: error: cannot find symbol
+          playClientSound(entity, display.getSoundData(SoundManager.MELEE_STOCK), 1.0f, 0.9f + entity.getRandom().nextFloat() * 0.125f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get());
+                                         ^
+    symbol:   method getSoundData(String)
+    location: variable display of type GunDisplayInstance
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:215: error: cannot find symbol
+          playClientSound(entity, display.getSoundData(SoundManager.HEAD_HIT_SOUND), 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get(), false, SoundConfig.HIT_SOUND_CONCURRENCY_LIMIT.get(), !relative, relative);
+                                         ^
+    symbol:   method getSoundData(String)
+    location: variable display of type GunDisplayInstance
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:220: error: cannot find symbol
+          playClientSound(entity, display.getSoundData(SoundManager.FLESH_HIT_SOUND), 1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get(), false, SoundConfig.HIT_SOUND_CONCURRENCY_LIMIT.get(), !relative, relative);
+                                         ^
+    symbol:   method getSoundData(String)
+    location: variable display of type GunDisplayInstance
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/sound/SoundPlayManager.java:224: error: cannot find symbol
+          playClientSound(entity, display.getSoundData(SoundMana
+...[truncated 109217 bytes total]...
+al.execution.caching.CachingState.fold(CachingState.java:62)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:73)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:48)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:46)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:35)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:75)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:35)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:49)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:27)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:71)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:39)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:64)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:35)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:62)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:40)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:76)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:45)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.executeWithNonEmptySources(AbstractSkipEmptyWorkStep.java:136)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:66)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:38)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:36)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:23)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:75)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:41)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$execute$0(AssignMutableWorkspaceStep.java:35)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:297)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:31)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:22)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:44)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:31)
+	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:64)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:132)
+	... 61 more
+
+==============================================================================
+
+2: Task failed with an exception.
+-----------
+* What went wrong:
+Execution failed for task ':compileSisterEntityTest'.
+> Compilation failed; see the compiler output below.
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:144: error: incompatible types: UUID cannot be converted to String
+              return ResolvableProfile.createUnresolved(id);
+                                                        ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:10: error: cannot find symbol
+  import net.minecraft.core.UUIDUtil;
+                           ^
+    symbol:   class UUIDUtil
+    location: package net.minecraft.core
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:77: error: cannot find symbol
+      public GameProfile getOwnerProfile() {
+             ^
+    symbol:   class GameProfile
+    location: class TargetBlockEntity
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:81: error: cannot find symbol
+          GameProfile partial = owner.partialProfile();
+          ^
+    symbol:   class GameProfile
+    location: class TargetBlockEntity
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:83: error: cannot find symbol
+                  ? new GameProfile(partial.id(), ownerNameHint, partial.properties())
+                        ^
+    symbol:   class GameProfile
+    location: class TargetBlockEntity
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:107: error: cannot find symbol
+          ResolvableProfile loaded = input.read(PROFILE_TAG, ResolvableProfile.CODEC)
+                                                                              ^
+    symbol:   variable CODEC
+    location: class ResolvableProfile
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:108: error: cannot find symbol
+                  .or(() -> input.read(ALTERNATE_PROFILE_TAG, ResolvableProfile.CODEC))
+                                                                               ^
+    symbol:   variable CODEC
+    location: class ResolvableProfile
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:137: error: cannot find symbol
+                          .map(UUIDUtil::uuidFromIntArray)
+                               ^
+    symbol:   variable UUIDUtil
+    location: class TargetBlockEntity
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:201: error: cannot find symbol
+                  output.store(PROFILE_TAG, ResolvableProfile.CODEC, owner);
+                                                             ^
+    symbol:   variable CODEC
+    location: class ResolvableProfile
+  Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:81: error: cannot find symbol
+          GameProfile partial = owner.partialProfile();
+                                     ^
+    symbol:   method partialProfile()
+    location: variable owner of type ResolvableProfile
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:89: error: cannot find symbol
+          this.ownerNameHint = owner == null ? "" : owner.partialProfile().name();
+                                                         ^
+    symbol:   method partialProfile()
+    location: variable owner of type ResolvableProfile
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:105: error: cannot find symbol
+          ownerNameHint = input.getString(OWNER_NAME_TAG).orElse("");
+                               ^
+    symbol:   method getString(String)
+    location: variable input of type ValueInput
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:129: error: cannot find symbol
+          Optional<ValueInput> legacyOwner = input.child(LEGACY_OWNER_TAG);
+                                                  ^
+    symbol:   method child(String)
+    location: variable input of type ValueInput
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:136: error: cannot find symbol
+                  id = child.getIntArray("Id").filter(array -> array.length == 4)
+                            ^
+    symbol:   method getIntArray(String)
+    location: variable child of type ValueInput
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:152: error: cannot find symbol
+              return input.getString(key).orElse("");
+                          ^
+    symbol:   method getString(String)
+    location: variable input of type ValueInput
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:209: error: cannot find symbol
+              output.storeNullable(CUSTOM_NAME_TAG, ComponentSerialization.CODEC, this.name);
+                    ^
+    symbol:   method storeNullable(String,Codec<Component>,Component)
+    location: variable output of type ValueOutput
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:3: error: package com.mojang.authlib does not exist
+  import com.mojang.authlib.GameProfile;
+                           ^
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:199: error: package net.minecraft.util does not exist
+              boolean canEncode = name.isEmpty() || net.minecraft.util.StringUtil.isValidPlayerName(name.get());
+                                                                      ^
+  18 errors
 
 * Try:
 > Check your code and dependencies to fix the compilation error(s)
 > Run with --scan to generate a Build Scan (powered by Develocity).
 
 * Exception is:
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileSisterKeptItemTest'.
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileSisterEntityTest'.
 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:135)
 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:133)
@@ -159,53 +726,98 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compile
 	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:328)
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
-	at org.gradle.execution.plan.DefaultPlanExecutor.process(DefaultPlanExecutor.java:111)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.executeWithServices(DefaultTaskExecutionGraph.java:146)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.execute(DefaultTaskExecutionGraph.java:131)
-	at org.gradle.execution.SelectedTaskExecutionAction.execute(SelectedTaskExecutionAction.java:35)
-	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:54)
-	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:43)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
-	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor.execute(BuildOperationFiringBuildWorkerExecutor.java:40)
-	at org.gradle.internal.build.DefaultBuildLifecycleController.lambda$executeTasks$10(DefaultBuildLifecycleController.java:313)
-	at org.gradle.internal.model.StateTransitionController.doTransition(StateTransitionController.java:266)
-	at org.gradle.internal.model.StateTransitionController.lambda$tryTransition$8(StateTransitionController.java:177)
-	at org.gradle.internal.work.DefaultSynchronizer.withLock(DefaultSynchronizer.java:45)
-	at org.gradle.internal.model.StateTransitionController.tryTransition(StateTransitionController.java:177)
-	at org.gradle.internal.build.DefaultBuildLifecycleController.executeTasks(DefaultBuildLifecycleController.java:304)
-	at org.gradle.internal.build.DefaultBuildWorkGraphController$DefaultBuildWorkGraph.runWork(DefaultBuildWorkGraphController.java:220)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$withLocksAcquired$0(DefaultWorkerLeaseService.java:269)
-	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:42)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocksAcquired(DefaultWorkerLeaseService.java:267)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:259)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:127)
-	at org.gradle.composite.internal.DefaultBuildController.doRun(DefaultBuildController.java:181)
-	at org.gradle.composite.internal.DefaultBuildController.access$000(DefaultBuildController.java:50)
-	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.lambda$run$0(DefaultBuildController.java:198)
-	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:84)
-	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.run(DefaultBuildController.java:198)
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
 Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ItemInHandRendererMixin.java:141: error: package com.tacz.guns.config.client does not exist
-        if (com.tacz.guns.config.client.RenderConfig.IRIS_HAND_PHASE_SPLIT_FIX != null
-                                       ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ItemInHandRendererMixin.java:142: error: package com.tacz.guns.config.client.RenderConfig does not exist
-                && com.tacz.guns.config.client.RenderConfig.IRIS_HAND_PHASE_SPLIT_FIX.get()
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:144: error: incompatible types: UUID cannot be converted to String
+            return ResolvableProfile.createUnresolved(id);
+                                                      ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:10: error: cannot find symbol
+import net.minecraft.core.UUIDUtil;
+                         ^
+  symbol:   class UUIDUtil
+  location: package net.minecraft.core
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:77: error: cannot find symbol
+    public GameProfile getOwnerProfile() {
+           ^
+  symbol:   class GameProfile
+  location: class TargetBlockEntity
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:81: error: cannot find symbol
+        GameProfile partial = owner.partialProfile();
+        ^
+  symbol:   class GameProfile
+  location: class TargetBlockEntity
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:83: error: cannot find symbol
+                ? new GameProfile(partial.id(), ownerNameHint, partial.properties())
+                      ^
+  symbol:   class GameProfile
+  location: class TargetBlockEntity
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:107: error: cannot find symbol
+        ResolvableProfile loaded = input.read(PROFILE_TAG, ResolvableProfile.CODEC)
+                                                                            ^
+  symbol:   variable CODEC
+  location: class ResolvableProfile
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:108: error: cannot find symbol
+                .or(() -> input.read(ALTERNATE_PROFILE_TAG, ResolvableProfile.CODEC))
+                                                                             ^
+  symbol:   variable CODEC
+  location: class ResolvableProfile
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:137: error: cannot find symbol
+                        .map(UUIDUtil::uuidFromIntArray)
+                             ^
+  symbol:   variable UUIDUtil
+  location: class TargetBlockEntity
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:201: error: cannot find symbol
+                output.store(PROFILE_TAG, ResolvableProfile.CODEC, owner);
                                                            ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ItemInHandRendererMixin.java:143: error: package com.tacz.guns.compat.iris does not exist
-                && com.tacz.guns.compat.iris.IrisCompat.isHandRendererActive()
-                                            ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/ItemInHandRendererMixin.java:144: error: package com.tacz.guns.compat.iris does not exist
-                && !com.tacz.guns.compat.iris.IrisCompat.isHandRenderingSolid()) {
-                                             ^
-4 errors
+  symbol:   variable CODEC
+  location: class ResolvableProfile
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:81: error: cannot find symbol
+        GameProfile partial = owner.partialProfile();
+                                   ^
+  symbol:   method partialProfile()
+  location: variable owner of type ResolvableProfile
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:89: error: cannot find symbol
+        this.ownerNameHint = owner == null ? "" : owner.partialProfile().name();
+                                                       ^
+  symbol:   method partialProfile()
+  location: variable owner of type ResolvableProfile
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:105: error: cannot find symbol
+        ownerNameHint = input.getString(OWNER_NAME_TAG).orElse("");
+                             ^
+  symbol:   method getString(String)
+  location: variable input of type ValueInput
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:129: error: cannot find symbol
+        Optional<ValueInput> legacyOwner = input.child(LEGACY_OWNER_TAG);
+                                                ^
+  symbol:   method child(String)
+  location: variable input of type ValueInput
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:136: error: cannot find symbol
+                id = child.getIntArray("Id").filter(array -> array.length == 4)
+                          ^
+  symbol:   method getIntArray(String)
+  location: variable child of type ValueInput
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:152: error: cannot find symbol
+            return input.getString(key).orElse("");
+                        ^
+  symbol:   method getString(String)
+  location: variable input of type ValueInput
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:209: error: cannot find symbol
+            output.storeNullable(CUSTOM_NAME_TAG, ComponentSerialization.CODEC, this.name);
+                  ^
+  symbol:   method storeNullable(String,Codec<Component>,Component)
+  location: variable output of type ValueOutput
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:3: error: package com.mojang.authlib does not exist
+import com.mojang.authlib.GameProfile;
+                         ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java:199: error: package net.minecraft.util does not exist
+            boolean canEncode = name.isEmpty() || net.minecraft.util.StringUtil.isValidPlayerName(name.get());
+                                                                    ^
+18 errors
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:89)
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:50)
 	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
@@ -331,8 +943,38 @@ Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Com
 	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:31)
 	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:64)
 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:132)
-	... 61 more
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:121)
+	at org.gradle.api.internal.tasks.execution.ProblemsTaskPathTrackingTaskExecuter.execute(ProblemsTaskPathTrackingTaskExecuter.java:41)
+	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+	at org.gradle.execution.plan.DefaultNodeExecutor.executeLocalTaskNode(DefaultNodeExecutor.java:55)
+	at org.gradle.execution.plan.DefaultNodeExecutor.execute(DefaultNodeExecutor.java:34)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:355)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:343)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:339)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:84)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:339)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:328)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
 
+==============================================================================
 
 Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
 
@@ -340,8 +982,8 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 1m 1s
-20 actionable tasks: 20 executed
+BUILD FAILED in 55s
+42 actionable tasks: 42 executed
 Configuration cache entry stored.
 
 == Gradle JUnit XML diagnostics ==
