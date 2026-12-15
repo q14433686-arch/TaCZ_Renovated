@@ -65,9 +65,6 @@ config="tacz.carryon.mixins.json"
 config="tacz.punchy.mixins.json"
 
 [[mixins]]
-config="tacz.jei.mixins.json"
-
-[[mixins]]
 config="lrtactical.mixins.json"
 
 [[mixins]]
