@@ -266,5 +266,11 @@
   "tacz.block.ammo_workbench.desc": "Barut Parıltısı",
   "tacz.block.attachment_workbench.desc": "Zambakları yaldızlamak",
   "config.tacz.client.render.enable_tooltip_id": "Eşya ipucunda id'leri göster",
-  "config.tacz.client.render.enable_tooltip_id.desc": "Gelişmiş eşya ipucu aktif iken silah/mühimmat/eklenti id'lerini eşya ipucunda göster."
+  "config.tacz.client.render.enable_tooltip_id.desc": "Gelişmiş eşya ipucu aktif iken silah/mühimmat/eklenti id'lerini eşya ipucunda göster.",
+  "tacz.slot_adapter.riser_pistol_low.name": "Pistol Low Riser",
+  "tacz.slot_adapter.riser_pistol_mid.name": "Pistol Mid Riser",
+  "tacz.slot_adapter.riser_pistol_high.name": "Pistol High Riser",
+  "tacz.slot_adapter.riser_rail_mid.name": "Rail Mid Riser",
+  "tacz.slot_adapter.riser_rail_high.name": "Rail High Riser",
+  "tacz.slot_adapter.riser_rail_unity.name": "Unity Riser"
 }

@@ -1,0 +1,1 @@
+package net.minecraft.server.level; import net.minecraft.world.level.Level; public class ServerLevel extends Level { public void sendParticles(Object p,double x,double y,double z,int n,double a,double b,double c,double d){} }

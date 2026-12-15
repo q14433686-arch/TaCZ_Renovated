@@ -38,6 +38,10 @@
   "message.tacz.converter.pack.failed": "Conversione di %s non riuscita, controlla il registro per ulteriori dettagli, salta...",
   "message.tacz.converter.pack.folder": "Il pacchetto di formato della cartella %s non può essere convertito, se hai bisogno di convertirlo per favore compriamolo prima in formato zip, saltato...",
   "message.tacz.converter.finish": "Conversione completata! Tempo totale: %d ms. Successo: %d. Saltato: %d. Fallito: %d. Per favore §c§lRIAVVIA IL GIOCO§r affinché abbia effetto!",
+  "key.tacz.unload.desc": "Unload Ammo",
+  "message.tacz.unload.cannot": "Cannot unload right now",
+  "message.tacz.unload.unsupported": "This weapon does not support quick ammo unloading",
+  "message.tacz.unload.no_ammo": "No ammo to unload",
   "key.tacz.reload.desc": "Ricarica",
   "key.tacz.inspect.desc": "Ispeziona",
   "key.tacz.interact.desc": "Interagisci con l'arma",
@@ -294,5 +298,8 @@
   "config.tacz.client.render.enable_tooltip_id.desc": "Mostra l'id della pistola/munizione/accessorio nel suggerimento dell'elemento quando sono attivi i suggerimenti avanzati (F3+H).",
   "tooltip.tacz.attachment.laser.color": "Colore Del Laser: %s",
   "config.tacz.client.render.laser_fadeout": "Effetto Diminuzione Graduale Laser",
-  "config.tacz.client.render.laser_fadeout.desc": "Se applicare o meno l'effetto di diminuzione graduale sul fascio laser. Chiudere ciò può migliorare le prestazioni del laser sotto l'uso di alcune shaders."
+  "config.tacz.client.render.laser_fadeout.desc": "Se applicare o meno l'effetto di diminuzione graduale sul fascio laser. Chiudere ciò può migliorare le prestazioni del laser sotto l'uso di alcune shaders.",
+  "gui.tacz.refit.variant_default": "Standard",
+  "gui.tacz.refit.adapter_none": "No Adapter",
+  "gui.tacz.refit.adapter_requires_unload": "Unload the current attachment before changing this Adapter."
 }

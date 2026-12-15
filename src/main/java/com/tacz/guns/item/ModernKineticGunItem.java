@@ -25,6 +25,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -58,6 +60,33 @@ public class ModernKineticGunItem extends AbstractGunItem implements GunItemData
 
     public ModernKineticGunItem(Properties properties) {
         super(properties.stacksTo(1));
+    }
+
+    /** Server inventory cooling is separate from the held-gun/script cooling path. */
+    @Override
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
+        super.inventoryTick(stack, level, entity, slot);
+        if (!(entity instanceof Player player) || stack == player.getMainHandItem()) {
+            return;
+        }
+        TimelessAPI.getCommonGunIndex(getGunId(stack)).ifPresent(index -> {
+            GunHeatData heatData = index.getGunData().getHeatData();
+            if (heatData == null) {
+                return;
+            }
+            float cooling = heatData.getInventoryCoolingPerTick();
+            if (!Float.isFinite(cooling) || cooling <= 0) {
+                return;
+            }
+            float heat = getHeatAmount(stack);
+            if (heat > 0) {
+                heat = Math.max(0, heat - cooling);
+                setHeatAmount(stack, heat);
+            }
+            if (heat <= 0 && isOverheatLocked(stack)) {
+                setOverheatLocked(stack, false);
+            }
+        });
     }
 
     @Override
@@ -167,6 +196,24 @@ public class ModernKineticGunItem extends AbstractGunItem implements GunItemData
                 .ifPresent(func -> func.call(CoerceJavaToLua.coerce(api)));
     }
 
+
+    @Override
+    public void unloadAmmo(ShooterDataHolder dataHolder, ItemStack gunItem, LivingEntity shooter) {
+        if (shooter.level().isClientSide() || useInventoryAmmo(gunItem)) {
+            return;
+        }
+        ModernKineticGunScriptAPI api = new ModernKineticGunScriptAPI();
+        api.setItemStack(gunItem);
+        api.setShooter(shooter);
+        api.setDataHolder(dataHolder);
+        CommonGunIndex gunIndex = api.getGunIndex();
+        if (gunIndex == null || !gunIndex.canUnloadAmmo()) {
+            return;
+        }
+        resolveScriptFunction(gunIndex, "unload_ammo")
+                .ifPresentOrElse(func -> func.call(CoerceJavaToLua.coerce(api)),
+                        () -> super.unloadAmmo(dataHolder, gunItem, shooter));
+    }
 
     @Override
     public void melee(ShooterDataHolder dataHolder, LivingEntity user, ItemStack gunItem) {
@@ -421,14 +468,7 @@ public class ModernKineticGunItem extends AbstractGunItem implements GunItemData
         boolean infinite = data.getReloadData().isInfinite();
         needConsumeAmmo = needConsumeAmmo && !infinite;
         switch (data.getReloadData().getType()) {
-            case MAGAZINE -> {
-                if (needConsumeAmmo) {
-                    int consumedAmount = api.consumeAmmoFromPlayer(needAmmoCount);
-                    api.putAmmoInMagazine(consumedAmount);
-                } else {
-                    api.putAmmoInMagazine(needAmmoCount);
-                }
-            }
+            case MAGAZINE -> api.loadMagazineFromReserve(needAmmoCount);
             case FUEL -> {
                 if (needConsumeAmmo) {
                     int consumedAmount = api.consumeAmmoFromPlayer(1);
@@ -447,18 +487,14 @@ public class ModernKineticGunItem extends AbstractGunItem implements GunItemData
                 }
             }
             default -> {
-                // 未知类型，按 MAGAZINE 逻辑兜底
-                if (needConsumeAmmo) {
-                    int consumedAmount = api.consumeAmmoFromPlayer(needAmmoCount);
-                    api.putAmmoInMagazine(consumedAmount);
-                } else {
-                    api.putAmmoInMagazine(needAmmoCount);
-                }
+                // 手动及未知类型按物理弹匣结算，勿预支超出容量的弹药。
+                api.loadMagazineFromReserve(needAmmoCount);
             }
         }
         // 如果不是战术换弹，需要将弹匣中的一枚子弹放到枪膛中
         Bolt boltType = api.getGunIndex().getGunData().getBolt();
-        if (!isTactical && (boltType == Bolt.MANUAL_ACTION || boltType == Bolt.CLOSED_BOLT)) {
+        if (!isTactical && !api.hasAmmoInBarrel()
+                && (boltType == Bolt.MANUAL_ACTION || boltType == Bolt.CLOSED_BOLT)) {
             int i = api.removeAmmoFromMagazine(1);
             if (i != 0) {
                 api.setAmmoInBarrel(true);

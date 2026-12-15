@@ -38,6 +38,10 @@
   "message.tacz.converter.pack.failed": "Gagal mengkonversi %s, periksa log untuk rincian lebih lanjut, lewati...",
   "message.tacz.converter.pack.folder": "Format pak folder %s tidak dapat dikonversi, jika kamu ingin mengkonversi tolong arsip kan terlebih dahulu, lewati...",
   "message.tacz.converter.finish": "Konversi selesai! Waktu Total: %d ms. Berhasil: %d. Lewati: %d. Gagal: %d. Tolong §c§lRESTART GAME§r agar bekerja!",
+  "key.tacz.unload.desc": "Unload Ammo",
+  "message.tacz.unload.cannot": "Cannot unload right now",
+  "message.tacz.unload.unsupported": "This weapon does not support quick ammo unloading",
+  "message.tacz.unload.no_ammo": "No ammo to unload",
   "key.tacz.reload.desc": "Isi Ulang",
   "key.tacz.inspect.desc": "Periksa",
   "key.tacz.interact.desc": "Interaksi Dengan Senjata",
@@ -294,5 +298,8 @@
   "config.tacz.client.render.enable_tooltip_id.desc": "Tampilkan senjata/amunisi/aksesoris id di deskripsi item saat deskripsi lanjutan(F3+H) diaktifkan.",
   "tooltip.tacz.attachment.laser.color": "Warna Laser: %s",
   "config.tacz.client.render.laser_fadeout": "Efek Memudar Laser",
-  "config.tacz.client.render.laser_fadeout.desc": "Berlaku atau tidak fek memudar laser. Menutup ini dapat memperbaiki performa laser dalam beberapa shader."
+  "config.tacz.client.render.laser_fadeout.desc": "Berlaku atau tidak fek memudar laser. Menutup ini dapat memperbaiki performa laser dalam beberapa shader.",
+  "gui.tacz.refit.variant_default": "Standard",
+  "gui.tacz.refit.adapter_none": "No Adapter",
+  "gui.tacz.refit.adapter_requires_unload": "Unload the current attachment before changing this Adapter."
 }

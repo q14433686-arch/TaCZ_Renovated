@@ -1,5 +1,6 @@
 package com.tacz.guns.client.renderer.item;
 
+import com.tacz.guns.util.time.ClientGunTime;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import com.github.mcmodderanchor.simplebedrockmodel.v1.client.animation.IFPAnimationInstance;
 import com.github.mcmodderanchor.simplebedrockmodel.v1.client.renderer.IFPGeoItemRenderer;
@@ -13,6 +14,7 @@ import com.tacz.guns.api.client.event.BeforeRenderHandEvent;
 import com.tacz.guns.api.item.IAnimationItem;
 import com.tacz.guns.client.animation.statemachine.GunAnimationConstant;
 import com.tacz.guns.client.animation.statemachine.ItemAnimationStateContext;
+import com.tacz.guns.client.event.ClientGunTimeLifecycle;
 import com.tacz.guns.client.model.BedrockAnimatedModel;
 import com.tacz.guns.client.model.bedrock.BedrockPart;
 import com.tacz.guns.client.sound.SoundPlayManager;
@@ -98,11 +100,15 @@ public abstract class AnimateGeoItemRenderer<M extends BedrockAnimatedModel, CTX
     }
 
     public boolean needReInit(ItemStack stack) {
+        Minecraft client = Minecraft.getInstance();
+        if (!ClientGunTime.shouldTick() || client.isPaused() || ClientGunTimeLifecycle.isWorldEnding(client)) {
+            return false;
+        }
         var stateMachine = getStateMachine(stack);
         if (stateMachine == null) {
             return false;
         }
-        return !stateMachine.isInitialized() && stateMachine.getExitingTime() < System.currentTimeMillis();
+        return !stateMachine.isInitialized() && stateMachine.getExitingTime() < ClientGunTime.nowMillis();
     }
 
     /**

@@ -1,0 +1,1 @@
+package com.tacz.guns.compat.firstperson; import net.minecraft.client.player.LocalPlayer; import net.minecraft.world.item.ItemStack; public class FirstPersonAnimationCompat { public static ItemStack getMainRenderStack(LocalPlayer p){return ItemStack.EMPTY;} public static boolean isTaczViewmodel(ItemStack stack){return false;} }

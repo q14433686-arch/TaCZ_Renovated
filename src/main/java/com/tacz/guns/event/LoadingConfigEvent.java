@@ -49,6 +49,9 @@ public class LoadingConfigEvent {
 
     private static void initConfig(ModConfig config) {
         String fileName = config.getFileName();
+        if ("tacz-common.toml".equals(fileName)) {
+            com.tacz.guns.config.util.AmmoBlockConfigRead.init();
+        }
         if (CONFIG_NAME.equals(fileName)) {
             HeadShotAABBConfigRead.init();
             InteractKeyConfigRead.init();

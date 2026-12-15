@@ -111,5 +111,51 @@ class GuardMutationTests(unittest.TestCase):
         self.assertIn("[G]", result.stdout)
 
 
+class RefitResourceGuardTests(unittest.TestCase):
+    """The refit resource checker must fail on the half-copied pack it exists to catch."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        pack = "src/main/resources/assets/tacz/custom/tacz_default_gun"
+        for directory in ("data/tacz/index", "data/tacz/data", "data/tacz/tacz_tags/attachments",
+                          "assets/tacz/display", "assets/tacz/geo_models", "assets/tacz/textures",
+                          "assets/tacz/lang"):
+            shutil.copytree(ROOT / pack / directory, self.root / pack / directory)
+        dest = self.root / "tests/test_default_pack_refit_resources.py"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / "tests/test_default_pack_refit_resources.py", dest)
+        self.addCleanup(self.temp.cleanup)
+
+    def run_guard(self):
+        return subprocess.run([sys.executable, str(self.root / "tests/test_default_pack_refit_resources.py")],
+                              text=True, capture_output=True, check=False)
+
+    def test_clean_fixture_passes(self):
+        result = self.run_guard()
+        self.assertEqual(0, result.returncode, result.stderr)
+
+    def test_missing_adapter_display_is_detected(self):
+        pack = "src/main/resources/assets/tacz/custom/tacz_default_gun"
+        (self.root / pack / "assets/tacz/display/slot_adapters/riser_rail_mid_adapter_display.json").unlink()
+        result = self.run_guard()
+        self.assertNotEqual(0, result.returncode)
+
+    def test_dangling_adapter_tag_is_detected(self):
+        pack = "src/main/resources/assets/tacz/custom/tacz_default_gun"
+        path = self.root / pack / "data/tacz/tacz_tags/attachments/adapter/rail_mid.json"
+        path.write_text('["tacz:riser_rail_mid"]', encoding="utf-8")
+        result = self.run_guard()
+        self.assertNotEqual(0, result.returncode)
+
+    def test_missing_adapter_lang_key_is_detected(self):
+        pack = "src/main/resources/assets/tacz/custom/tacz_default_gun"
+        path = self.root / pack / "assets/tacz/lang/en_us.json"
+        text = path.read_text(encoding="utf-8").replace('"tacz.slot_adapter.riser_rail_mid.name"', '"x.renamed"')
+        path.write_text(text, encoding="utf-8")
+        result = self.run_guard()
+        self.assertNotEqual(0, result.returncode)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

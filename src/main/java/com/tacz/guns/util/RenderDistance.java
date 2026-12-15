@@ -1,11 +1,14 @@
 package com.tacz.guns.util;
 
+import cn.sh1rocu.tacz.compat.meshloader.render.ScreenRenderTracker;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.tacz.guns.config.client.RenderConfig;
 import org.joml.Matrix4f;
 
 public final class RenderDistance {
-    private static long GUI_RENDER_TIMESTAMP = -1L;
+    // Render-thread scope for screen-owned draws that execute after Screen#render,
+    // such as the workbench's picture-in-picture model preview.
+    private static int screenItemDrawDepth;
 
     public static boolean inRenderHighPolyModelDistance(PoseStack poseStack) {
         if (isGuiRender()) {
@@ -21,19 +24,16 @@ public final class RenderDistance {
         return viewDistance < distance * distance;
     }
 
-    public static void markGuiRenderTimestamp() {
-        GUI_RENDER_TIMESTAMP = System.currentTimeMillis();
+    public static void beginScreenItemDraw() {
+        screenItemDrawDepth++;
     }
 
-    /**
-     * 最近 100ms 内是否有过 GUI（枪匠桌等）渲染标记。
-     *
-     * <p>公开给 poly_mesh 的语境闸门用（{@code TaczPolyMeshGunModel#isWorldGpuContext}）：
-     * {@code FIXED}/{@code HEAD} 是双面语境 —— 世界里的展示框/雕像与枪匠桌 GUI 预览共用
-     * 同一个 transformType，需要这个标记把后者挡在世界 GPU 表外。它是个时间戳窗口，
-     * 代价只是「枪匠桌开着的瞬间世界雕像回退 collector」，比反向泄漏便宜得多。</p>
-     */
+    public static void endScreenItemDraw() {
+        if (screenItemDrawDepth > 0) screenItemDrawDepth--;
+    }
+
+    /** True only during screen drawing or a screen-owned deferred PIP draw. */
     public static boolean isGuiRender() {
-        return System.currentTimeMillis() - GUI_RENDER_TIMESTAMP < 100;
+        return screenItemDrawDepth > 0 || ScreenRenderTracker.isRenderingScreen();
     }
 }

@@ -266,5 +266,11 @@
   "tacz.block.ammo_workbench.desc": "Блеск пороха",
   "tacz.block.attachment_workbench.desc": "Излишняя роскошь",
   "config.tacz.client.render.enable_tooltip_id": "Отображать ID в подсказках предметов",
-  "config.tacz.client.render.enable_tooltip_id.desc": "При включённых расширенных подсказках показывает ID оружия/патронов/обвеса."
+  "config.tacz.client.render.enable_tooltip_id.desc": "При включённых расширенных подсказках показывает ID оружия/патронов/обвеса.",
+  "tacz.slot_adapter.riser_pistol_low.name": "Пистолетная низкая повышающая планка",
+  "tacz.slot_adapter.riser_pistol_mid.name": "Пистолетная средняя повышающая планка",
+  "tacz.slot_adapter.riser_pistol_high.name": "Пистолетная высокая повышающая планка",
+  "tacz.slot_adapter.riser_rail_mid.name": "Средняя повышающая планка",
+  "tacz.slot_adapter.riser_rail_high.name": "Высокая повышающая планка",
+  "tacz.slot_adapter.riser_rail_unity.name": "Повышающая планка Unity"
 }

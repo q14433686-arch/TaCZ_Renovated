@@ -38,6 +38,10 @@
   "message.tacz.converter.pack.failed": "Файл %s не удалось конвертировать, пропускаем... Проверьте логи для получения информации.",
   "message.tacz.converter.pack.folder": "Пак %s в формате папки, для конвертации его необходимо заархивировать в zip, пропускаем...",
   "message.tacz.converter.finish": "Конвертация завершена! Затрачено времени: %d мс. Успешно: %d. Пропущено: %d. Неудачно: %d. Пожалуйста, §c§lперезапустите игру§r для применения изменений.",
+  "key.tacz.unload.desc": "Разрядить оружие",
+  "message.tacz.unload.cannot": "Сейчас нельзя разрядить",
+  "message.tacz.unload.unsupported": "Это оружие не поддерживает быструю разрядку",
+  "message.tacz.unload.no_ammo": "Нет патронов",
   "key.tacz.reload.desc": "Перезарядка",
   "key.tacz.inspect.desc": "Осмотреть",
   "key.tacz.interact.desc": "Взаимодействовать с оружием",
@@ -294,5 +298,8 @@
   "config.tacz.client.render.enable_tooltip_id.desc": "При включённых расширенных подсказках (F3+H) показывает ID оружия/патронов/обвеса.",
   "tooltip.tacz.attachment.laser.color": "Цвет лазера: %s",
   "config.tacz.client.render.laser_fadeout": "Эффект рассеивания лазера",
-  "config.tacz.client.render.laser_fadeout.desc": "Применять ли эффект рассеивания к лазерному лучу. Выключите данный параметр, если испытываете проблемы с производительностью при включенных шейдерах"
+  "config.tacz.client.render.laser_fadeout.desc": "Применять ли эффект рассеивания к лазерному лучу. Выключите данный параметр, если испытываете проблемы с производительностью при включенных шейдерах",
+  "gui.tacz.refit.variant_default": "Standard",
+  "gui.tacz.refit.adapter_none": "No Adapter",
+  "gui.tacz.refit.adapter_requires_unload": "Unload the current attachment before changing this Adapter."
 }

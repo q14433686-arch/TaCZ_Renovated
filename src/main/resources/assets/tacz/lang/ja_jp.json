@@ -38,6 +38,10 @@
   "message.tacz.converter.pack.failed": "%sの変換に失敗しました、詳細はログをご確認ください。 スキップ...",
   "message.tacz.converter.pack.folder": "フォルダ形式の%sの銃パックは変換できません、変換する場合は、zipファイルに圧縮してください。 スキップ...",
   "message.tacz.converter.finish": "変換が終了しました！ 合計時間: %dミリ秒 成功ファイル: %d スキップされたファイル: %d 失敗したファイル: %d  §c§l再起動§rすることで反映されます！",
+  "key.tacz.unload.desc": "銃をアンロードする",
+  "message.tacz.unload.cannot": "今はアンロードできません",
+  "message.tacz.unload.unsupported": "この武器はクイック弾薬アンローディングをサポートしていません",
+  "message.tacz.unload.no_ammo": "アンロードする弾薬がありません",
   "key.tacz.reload.desc": "リロード",
   "key.tacz.inspect.desc": "武器を眺める",
   "key.tacz.interact.desc": "銃を持ちながらインタラクト",
@@ -294,5 +298,8 @@
   "config.tacz.client.render.enable_tooltip_id.desc": "高度な情報を表示(F3+H)がオンの時、銃/弾薬/アタッチメントのIDをアイテム情報に加える",
   "tooltip.tacz.attachment.laser.color": "レーザーの色: %s",
   "config.tacz.client.render.laser_fadeout": "レーザーのフェードアウト効果",
-  "config.tacz.client.render.laser_fadeout.desc": "レーザービームにフェードアウト効果を適用するかどうか。これをオフにすると、シェーダーを使用した環境でパフォーマンスが向上する可能性があります。"
+  "config.tacz.client.render.laser_fadeout.desc": "レーザービームにフェードアウト効果を適用するかどうか。これをオフにすると、シェーダーを使用した環境でパフォーマンスが向上する可能性があります。",
+  "gui.tacz.refit.variant_default": "Standard",
+  "gui.tacz.refit.adapter_none": "No Adapter",
+  "gui.tacz.refit.adapter_requires_unload": "Unload the current attachment before changing this Adapter."
 }

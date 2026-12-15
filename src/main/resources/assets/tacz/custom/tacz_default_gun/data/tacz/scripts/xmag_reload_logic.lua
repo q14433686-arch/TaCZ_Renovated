@@ -49,15 +49,10 @@ local function isReloadFinishing(stateType)
 end
 
 local function finishReload(api, is_tactical)
-    local needAmmoCount = api:getNeededAmmoAmount();
-    if (api:isReloadingNeedConsumeAmmo()) then
-        -- 需要消耗弹药（生存或冒险）的话就消耗换弹所需的弹药并将消耗的数量装填进弹匣
-        api:putAmmoInMagazine(api:consumeAmmoFromPlayer(needAmmoCount))
-    else
-        -- 不需要消耗弹药（创造）的话就直接把弹匣塞满
-        api:putAmmoInMagazine(needAmmoCount)
-    end
-    if not is_tactical then
+    -- Settlement clamps to free capacity and charges only the supplied reserve.
+    api:loadMagazineFromReserve(api:getNeededAmmoAmount())
+    -- Open-bolt guns do not have a chambered round to fill.
+    if not is_tactical and not api:hasAmmoInBarrel() and api:getBoltByInt() ~= 3 then
         local i = api:removeAmmoFromMagazine(1);
         if i ~= 0 then
             api:setAmmoInBarrel(true)

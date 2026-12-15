@@ -72,6 +72,10 @@ function M.tick_reload(api)
     local reload_time = api:getReloadTime()
     -- Get cache from api, it will be used to count loaded ammo, mark reload interruptions, etc.
     local cache = api:getCachedScriptData()
+    -- A gun switch can tick an old reload without this script's start_reload cache.
+    if (cache == nil) then
+        return NOT_RELOADING, -1
+    end
     local interrupted_time = cache.interrupted_time
     -- Handle interrupting reload
     if (interrupted_time ~= -1) then
@@ -96,9 +100,11 @@ function M.tick_reload(api)
     if (reloaded_count == 0) then
         if (not cache.is_tactical) then
             if (reload_time > intro_empty_feed) then
-                api:consumeAmmoFromPlayer(1)
-                api:setAmmoInBarrel(true)
-                reloaded_count = reloaded_count + 1
+                if (api:loadChamberFromReserve()) then
+                    reloaded_count = 1
+                else
+                    interrupted_time = reload_time
+                end
             end
         else
             reloaded_count = reloaded_count + 1
@@ -112,14 +118,14 @@ function M.tick_reload(api)
         else
             base_time = base_time + intro
         end
-        while (base_time < reload_time) do
-            if (reloaded_count > cache.needed_count) then
+        while (interrupted_time == -1 and reloaded_count <= cache.needed_count and base_time < reload_time) do
+            local loaded = api:loadMagazineFromReserve(1)
+            if (loaded == 0) then
+                interrupted_time = reload_time
                 break
             end
-            reloaded_count = reloaded_count + 1
+            reloaded_count = reloaded_count + loaded
             base_time = base_time + loop
-            api:consumeAmmoFromPlayer(1)
-            api:putAmmoInMagazine(1)
         end
     end
     -- Write back cache

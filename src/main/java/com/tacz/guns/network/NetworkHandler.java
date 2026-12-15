@@ -32,6 +32,9 @@ public class NetworkHandler {
         final PayloadRegistrar registrar = event.registrar(VERSION);
         registrar.playToServer(ClientMessagePlayerShoot.TYPE, ClientMessagePlayerShoot.STREAM_CODEC, ClientMessagePlayerShoot::handle);
         registrar.playToServer(ClientMessagePlayerReloadGun.TYPE, ClientMessagePlayerReloadGun.STREAM_CODEC, ClientMessagePlayerReloadGun::handle);
+        // New action and confirmation are optional so older NeoForge peers can still connect.
+        registrar.optional().playToServer(ClientMessagePlayerUnloadGun.TYPE, ClientMessagePlayerUnloadGun.STREAM_CODEC, ClientMessagePlayerUnloadGun::handle);
+        registrar.optional().playToClient(ServerMessageGunUnload.TYPE, ServerMessageGunUnload.STREAM_CODEC, ServerMessageGunUnload::handle);
         registrar.playToServer(ClientMessagePlayerCancelReload.TYPE, ClientMessagePlayerCancelReload.STREAM_CODEC, ClientMessagePlayerCancelReload::handle);
         registrar.playToServer(ClientMessagePlayerFireSelect.TYPE, ClientMessagePlayerFireSelect.STREAM_CODEC, ClientMessagePlayerFireSelect::handle);
         registrar.playToServer(ClientMessagePlayerAim.TYPE, ClientMessagePlayerAim.STREAM_CODEC, ClientMessagePlayerAim::handle);
@@ -42,6 +45,9 @@ public class NetworkHandler {
         registrar.playToClient(ServerMessageCraft.TYPE, ServerMessageCraft.STREAM_CODEC, ServerMessageCraft::handle);
         registrar.playToServer(ClientMessagePlayerZoom.TYPE, ClientMessagePlayerZoom.STREAM_CODEC, ClientMessagePlayerZoom::handle);
         registrar.playToServer(ClientMessageRefitGun.TYPE, ClientMessageRefitGun.STREAM_CODEC, ClientMessageRefitGun::handle);
+        // Selection of a virtual OEM option is a separately negotiated action; old peers
+        // retain the established physical-refit payload and are never sent this channel.
+        registrar.optional().playToServer(ClientMessageInstallVirtualAttachment.TYPE, ClientMessageInstallVirtualAttachment.STREAM_CODEC, ClientMessageInstallVirtualAttachment::handle);
         registrar.playToClient(ServerMessageRefreshRefitScreen.TYPE, ServerMessageRefreshRefitScreen.STREAM_CODEC, ServerMessageRefreshRefitScreen::handle);
         registrar.playToServer(ClientMessageUnloadAttachment.TYPE, ClientMessageUnloadAttachment.STREAM_CODEC, ClientMessageUnloadAttachment::handle);
         registrar.playToClient(ServerMessageSwapItem.TYPE, ServerMessageSwapItem.STREAM_CODEC, ServerMessageSwapItem::handle);
@@ -51,6 +57,14 @@ public class NetworkHandler {
         registrar.playToClient(ServerMessageGunKill.TYPE, ServerMessageGunKill.STREAM_CODEC, ServerMessageGunKill::handle);
         registrar.playToClient(ServerMessageUpdateEntityData.TYPE, ServerMessageUpdateEntityData.STREAM_CODEC, ServerMessageUpdateEntityData::handle);
         registrar.playToClient(ServerMessageSyncGunPack.TYPE, ServerMessageSyncGunPack.STREAM_CODEC, ServerMessageSyncGunPack::handle);
+        // Optional and separately named: older NeoForge clients keep the original payload.
+        registrar.optional().playToClient(ServerMessageSyncGunPackPart.TYPE, ServerMessageSyncGunPackPart.STREAM_CODEC, ServerMessageSyncGunPackPart::handle);
+        // The extended 1.2 schema travels only on this distinct optional channel; a client that
+        // does not advertise it is still served through the v1 gate, never with truncated data.
+        registrar.optional().playToClient(ServerMessageSyncGunPackPartV2.TYPE, ServerMessageSyncGunPackPartV2.STREAM_CODEC, ServerMessageSyncGunPackPartV2::handle);
+        // Variant/adapter selection is likewise optional: a peer that does not advertise it
+        // simply never sees the refit option buttons, and the server ignores the channel.
+        registrar.optional().playToServer(ClientMessageSelectRefitOption.TYPE, ClientMessageSelectRefitOption.STREAM_CODEC, ClientMessageSelectRefitOption::handle);
         registrar.playToServer(ClientMessagePlayerMelee.TYPE, ClientMessagePlayerMelee.STREAM_CODEC, ClientMessagePlayerMelee::handle);
 
         registrar.playToClient(ServerMessageGunDraw.TYPE, ServerMessageGunDraw.STREAM_CODEC, ServerMessageGunDraw::handle);

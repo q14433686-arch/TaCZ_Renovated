@@ -38,6 +38,11 @@
   "message.tacz.converter.pack.failed": "轉換失敗 %s，更多細節詳見日誌，略過...",
   "message.tacz.converter.pack.folder": "資料夾格式包 %s 無法被轉換，已被略過，請先壓縮檔案後再嘗試",
   "message.tacz.converter.finish": "轉換完成! 總時間: %d 毫秒。轉換成功: %d。略過: %d。轉換失敗: %d。請§c§l重啟遊戲§r以生效!",
+  "key.tacz.unload.desc": "卸下彈藥",
+  "message.tacz.unload.cannot": "現在無法卸下彈藥",
+  "message.tacz.unload.unsupported": "該武器不具備立即卸下彈藥的能力",
+  "message.tacz.unload.no_ammo": "無彈藥可卸下",
+  "message.tacz.unload.server_unsupported": "此伺服器不支援快捷卸彈",
   "key.tacz.reload.desc": "重新裝填",
   "key.tacz.inspect.desc": "檢視",
   "key.tacz.interact.desc": "持槍狀態下與物件互動",
@@ -444,5 +449,8 @@
   "tacz.configuration.ServerShootCooldownCheck.tooltip": "服务端射击冷却检查",
   "tacz.configuration.HoldToAim.tooltip": "长按瞄准",
   "tacz.configuration.HoldToCrawl.tooltip": "长按爬行",
-  "tacz.configuration.AutoReload.tooltip": "自动换弹"
+  "tacz.configuration.AutoReload.tooltip": "自动换弹",
+  "gui.tacz.refit.variant_default": "标准",
+  "gui.tacz.refit.adapter_none": "无适配器",
+  "gui.tacz.refit.adapter_requires_unload": "请先卸下当前配件再切换适配器"
 }

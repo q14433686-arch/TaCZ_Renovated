@@ -83,5 +83,11 @@
   "tacz.attachment.stock_militech_b5.name": "Militech B5 Dipçik",
   "tacz.attachment.oem_stock_heavy.name": "Fabrika Çıkışı Ağır Dipçik",
   "tacz.attachment.oem_stock_light.name": "Fabrika Çıkışı Hafif Dipçik",
-  "tacz.attachment.oem_stock_tactical.name": "Fabrika Çıkışı Taktiksel Dipçik"
+  "tacz.attachment.oem_stock_tactical.name": "Fabrika Çıkışı Taktiksel Dipçik",
+  "tacz.slot_adapter.riser_pistol_low.name": "tacz.slot_adapter.riser_pistol_low.name",
+  "tacz.slot_adapter.riser_pistol_mid.name": "tacz.slot_adapter.riser_pistol_mid.name",
+  "tacz.slot_adapter.riser_pistol_high.name": "tacz.slot_adapter.riser_pistol_high.name",
+  "tacz.slot_adapter.riser_rail_mid.name": "tacz.slot_adapter.riser_rail_mid.name",
+  "tacz.slot_adapter.riser_rail_high.name": "tacz.slot_adapter.riser_rail_high.name",
+  "tacz.slot_adapter.riser_rail_unity.name": "tacz.slot_adapter.riser_rail_unity.name"
 }

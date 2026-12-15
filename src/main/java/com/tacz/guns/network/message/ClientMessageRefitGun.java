@@ -3,9 +3,11 @@ package com.tacz.guns.network.message;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.api.item.IAttachment;
 import com.tacz.guns.api.item.IGun;
+import com.tacz.guns.api.item.ammo.AmmoSourceRegistry;
 import com.tacz.guns.api.item.attachment.AttachmentType;
 import com.tacz.guns.network.NetworkHandler;
 import com.tacz.guns.resource.modifier.AttachmentPropertyManager;
+import com.tacz.guns.util.VirtualOemAttachment;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -50,7 +52,8 @@ public class ClientMessageRefitGun implements CustomPacketPayload {
             }
             Inventory inventory = player.getInventory();
             if (!validSlot(inventory, message.attachmentSlotIndex)
-                    || !validSlot(inventory, message.gunSlotIndex)) {
+                    || !validSlot(inventory, message.gunSlotIndex)
+                    || message.attachmentSlotIndex == message.gunSlotIndex) {
                 return;
             }
 
@@ -58,7 +61,9 @@ public class ClientMessageRefitGun implements CustomPacketPayload {
             ItemStack gunItem = inventory.getItem(message.gunSlotIndex);
             IGun gun = IGun.getIGunOrNull(gunItem);
             IAttachment attachment = IAttachment.getIAttachmentOrNull(attachmentItem);
-            if (gun == null || attachment == null || gun.hasAttachmentLock(gunItem)
+            // Mutating a stacked gun would change every gun in the stack for the price of one part.
+            if (gun == null || attachment == null || gunItem.getCount() != 1 || attachmentItem.isEmpty()
+                    || attachmentItem == gunItem || gun.hasAttachmentLock(gunItem)
                     || !gun.allowAttachment(gunItem, attachmentItem)) {
                 return;
             }
@@ -66,17 +71,66 @@ public class ClientMessageRefitGun implements CustomPacketPayload {
             // The server derives the slot type from the actual item; never trust the client
             // supplied enum when deciding which attachment slot to replace.
             AttachmentType realType = attachment.getType(attachmentItem);
-            ItemStack oldAttachment = gun.getAttachment(gunItem, realType);
-            gun.installAttachment(gunItem, attachmentItem);
-            AttachmentPropertyManager.postChangeEvent(player, gunItem);
-            inventory.setItem(message.attachmentSlotIndex, oldAttachment);
-            if (realType == AttachmentType.EXTENDED_MAG) {
-                gun.dropAllAmmo(player, gunItem);
+            // A hidden/disallowed slot cannot be verified through getAttachment. Never write it.
+            if (realType == null || realType == AttachmentType.NONE || !gun.allowAttachmentType(gunItem, realType)) {
+                return;
             }
-            player.inventoryMenu.broadcastChanges();
-            NetworkHandler.sendToClientPlayer(ServerMessageRefreshRefitScreen.INSTANCE, player);
-            GunMod.LOGGER.debug("WP③ C2S refit gunSlot={} attachmentSlot={} type={}",
-                    message.gunSlotIndex, message.attachmentSlotIndex, realType);
+            Runnable refit = () -> {
+                // Work with detached stacks: an addon may otherwise mutate the inventory input or
+                // a live reference returned by getAttachment. Install exactly one physical part.
+                ItemStack input = attachmentItem.copy();
+                ItemStack part = input.copyWithCount(1);
+                ItemStack old = gun.getAttachment(gunItem, realType).copy();
+                if (ItemStack.matches(old, part)) {
+                    return;
+                }
+                boolean returnOld = !old.isEmpty() && !VirtualOemAttachment.isMarked(old);
+                // If the input has a remainder, reserve a separate slot before changing the gun.
+                // Refuse rather than discard either stack when the inventory is full.
+                int returnSlot = input.getCount() == 1 ? message.attachmentSlotIndex
+                        : returnOld ? inventory.getFreeSlot() : -1;
+                if (returnOld && returnSlot < 0) {
+                    return;
+                }
+                ItemStack before = gunItem.copy();
+                try {
+                    gun.installAttachment(gunItem, part.copy());
+                    if (inventory.getItem(message.gunSlotIndex) != gunItem
+                            || !ItemStack.matches(input, inventory.getItem(message.attachmentSlotIndex))
+                            || (returnOld && returnSlot != message.attachmentSlotIndex
+                                    && !inventory.getItem(returnSlot).isEmpty())
+                            || !ItemStack.matches(part, gun.getAttachment(gunItem, realType))) {
+                        RefitTransaction.restoreGun(inventory, message.gunSlotIndex, gunItem, before);
+                        return;
+                    }
+                } catch (RuntimeException e) {
+                    RefitTransaction.restoreGun(inventory, message.gunSlotIndex, gunItem, before);
+                    GunMod.LOGGER.warn("Attachment install failed for gun slot {}", message.gunSlotIndex, e);
+                    return;
+                }
+
+                if (input.getCount() == 1) {
+                    inventory.setItem(message.attachmentSlotIndex, returnOld ? old : ItemStack.EMPTY);
+                } else {
+                    inventory.setItem(message.attachmentSlotIndex, input.copyWithCount(input.getCount() - 1));
+                    if (returnOld) inventory.setItem(returnSlot, old);
+                }
+                // Settle ownership before firing addon events; callbacks must not be able to
+                // duplicate a newly installed part by aborting before the input is consumed.
+                if (realType == AttachmentType.EXTENDED_MAG) {
+                    gun.dropAllAmmo(player, gunItem);
+                }
+                AttachmentPropertyManager.postChangeEvent(player, gunItem);
+                player.inventoryMenu.broadcastChanges();
+                NetworkHandler.sendToClientPlayer(ServerMessageRefreshRefitScreen.INSTANCE, player);
+                GunMod.LOGGER.debug("WP③ C2S refit gunSlot={} attachmentSlot={} type={}",
+                        message.gunSlotIndex, message.attachmentSlotIndex, realType);
+            };
+            if (realType == AttachmentType.EXTENDED_MAG) {
+                AmmoSourceRegistry.withRefundSourceSnapshot(player, gunItem, refit);
+            } else {
+                refit.run();
+            }
         });
     }
 

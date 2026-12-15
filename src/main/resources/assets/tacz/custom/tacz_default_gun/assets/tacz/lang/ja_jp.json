@@ -266,5 +266,11 @@
   "tacz.block.ammo_workbench.desc": "火薬の輝き",
   "tacz.block.attachment_workbench.desc": "過剰な装飾",
   "config.tacz.client.render.enable_tooltip_id": "アイテム情報にIDを表示する",
-  "config.tacz.client.render.enable_tooltip_id.desc": "高度な情報を表示がオンの時、銃/弾薬/アタッチメントのIDをアイテム情報に加える"
+  "config.tacz.client.render.enable_tooltip_id.desc": "高度な情報を表示がオンの時、銃/弾薬/アタッチメントのIDをアイテム情報に加える",
+  "tacz.slot_adapter.riser_pistol_low.name": "ピストル ローマウント",
+  "tacz.slot_adapter.riser_pistol_mid.name": "ピストル ミドルマウント",
+  "tacz.slot_adapter.riser_pistol_high.name": "ピストル ハイマウント",
+  "tacz.slot_adapter.riser_rail_mid.name": "20mm ミドルマウント",
+  "tacz.slot_adapter.riser_rail_high.name": "20mm ハイマウント",
+  "tacz.slot_adapter.riser_rail_unity.name": "Unity マウント"
 }

@@ -1,0 +1,1 @@
+package com.tacz.guns.resource.pojo.data.gun; import net.minecraft.world.entity.LivingEntity; public enum InaccuracyType { NONE; public static InaccuracyType getInaccuracyType(LivingEntity e){return NONE;} }

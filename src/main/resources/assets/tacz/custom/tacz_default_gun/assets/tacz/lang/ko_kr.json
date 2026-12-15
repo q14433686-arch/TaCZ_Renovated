@@ -266,5 +266,11 @@
   "tacz.block.ammo_workbench.desc": "반짝거리는 화약들",
   "tacz.block.attachment_workbench.desc": "완벽한 것에 더 완벽하기 위한 장식으로 꾸미세요",
   "config.tacz.client.render.enable_tooltip_id": "툴팁에서 ID 보이기",
-  "config.tacz.client.render.enable_tooltip_id.desc": "고급 도구 설명이 켜져 있을 때 아이템 툴팁에 총/탄약/부속품 ID를 표시합니다."
+  "config.tacz.client.render.enable_tooltip_id.desc": "고급 도구 설명이 켜져 있을 때 아이템 툴팁에 총/탄약/부속품 ID를 표시합니다.",
+  "tacz.slot_adapter.riser_pistol_low.name": "권총 낮은 라이저 마운트",
+  "tacz.slot_adapter.riser_pistol_mid.name": "권총 중간 라이저 마운트",
+  "tacz.slot_adapter.riser_pistol_high.name": "권총 높은 라이저 마운트",
+  "tacz.slot_adapter.riser_rail_mid.name": "레일 중간 라이저 마운트",
+  "tacz.slot_adapter.riser_rail_high.name": "레일 높은 라이저 마운트",
+  "tacz.slot_adapter.riser_rail_unity.name": "유니티 라이저 마운트"
 }

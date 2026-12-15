@@ -69,6 +69,9 @@ public enum ClientAssetsManager {
     private DisplayManager<GunDisplay> gunDisplay;
     private DisplayManager<AmmoDisplay> ammoDisplay;
     private DisplayManager<AttachmentDisplay> attachmentDisplay;
+    // Variant/adapter presentations live in their own folders; they are not attachment displays.
+    private DisplayManager<AttachmentDisplay> attachmentVariantDisplay;
+    private DisplayManager<AttachmentDisplay> slotAdapterDisplay;
     private DisplayManager<BlockDisplay> blockDisplay;
     private LazyJsonDataManager<BedrockModelPOJO> bedrockModel;
     private LazyJsonDataManager<BedrockAnimationFile> bedrockAnimation;
@@ -86,6 +89,10 @@ public enum ClientAssetsManager {
             gunDisplay = remember(new DisplayManager<>(GunDisplay.class, GSON, "display/guns", "GunDisplayLoader"));
             ammoDisplay = remember(new DisplayManager<>(AmmoDisplay.class, GSON, "display/ammo", "AmmoDisplayLoader"));
             attachmentDisplay = remember(new DisplayManager<>(AttachmentDisplay.class, GSON, "display/attachments", "AttachmentDisplayLoader"));
+            attachmentVariantDisplay = remember(new DisplayManager<>(AttachmentDisplay.class, GSON,
+                    "display/attachment_variants", "AttachmentVariantDisplayLoader"));
+            slotAdapterDisplay = remember(new DisplayManager<>(AttachmentDisplay.class, GSON,
+                    "display/slot_adapters", "SlotAdapterDisplayLoader"));
             blockDisplay = remember(new DisplayManager<>(BlockDisplay.class, GSON, "display/blocks", "BlockDisplayLoader"));
             bedrockModel = remember(new LazyJsonDataManager<>(BedrockModelPOJO.class, GSON, "geo_models", "BedrockModelLoader",
                     id -> GunMod.MOD_ID.equals(id.getNamespace())));
@@ -154,6 +161,16 @@ public enum ClientAssetsManager {
     @Nullable
     public AttachmentDisplay getAttachmentDisplay(Identifier id) {
         return attachmentDisplay.getData(id);
+    }
+
+    @Nullable
+    public AttachmentDisplay getAttachmentVariantDisplay(Identifier id) {
+        return attachmentVariantDisplay == null ? null : attachmentVariantDisplay.getData(id);
+    }
+
+    @Nullable
+    public AttachmentDisplay getSlotAdapterDisplay(Identifier id) {
+        return slotAdapterDisplay == null ? null : slotAdapterDisplay.getData(id);
     }
 
     @Nullable

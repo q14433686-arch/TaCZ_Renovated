@@ -1,0 +1,1 @@
+package net.minecraft.core.registries; import java.util.Optional; import net.minecraft.resources.Identifier; public class BuiltInRegistries { public static final Registry MOB_EFFECT=new Registry(); public static class Registry { public Optional<Object> get(Identifier id){return Optional.empty();} } }

@@ -38,6 +38,10 @@
   "message.tacz.converter.pack.failed": "แปลง %s ไม่สำเร็จ โปรดตรวจสอบบันทึก log สำหรับรายละเอียดเพิ่มเติม ข้าม...",
   "message.tacz.converter.pack.folder": "Gun Pack รูปแบบโฟลเดอร์ %s ไม่สามารถแปลงได้ หากต้องการแปลง กรุณาบีบอัดเป็นไฟล์ Zip ก่อน แล้วจะข้ามไป...",
   "message.tacz.converter.finish": "แปลงเสร็จสิ้น! เวลา: %d มิลลิวินาที, สำเร็จ: %d, ข้าม: %d, ล้มเหลว: %d โปรด §c§lรีสตาร์ทเกม§r เพื่อให้มีผล!",
+  "key.tacz.unload.desc": "Unload Ammo",
+  "message.tacz.unload.cannot": "Cannot unload right now",
+  "message.tacz.unload.unsupported": "This weapon does not support quick ammo unloading",
+  "message.tacz.unload.no_ammo": "No ammo to unload",
   "key.tacz.reload.desc": "โหลดกระสุนใหม่",
   "key.tacz.inspect.desc": "ตรวจสอบ",
   "key.tacz.interact.desc": "โต้ตอบพร้อมอาวุธบนมือ",
@@ -294,5 +298,8 @@
   "config.tacz.client.render.enable_tooltip_id.desc": "แสดง ID ปืน/กระสุน/ของแต่งปืน ในคำแนะนำเครื่องมือขั้นสูง (F3+H) เมื่อคำแนะนำเครื่องมือขั้นสูงถูกเปิดใช้งาน",
   "tooltip.tacz.attachment.laser.color": "สีเลเซอร์: %s",
   "config.tacz.client.render.laser_fadeout": "เอฟเฟกต์การเลือนหายของเลเซอร์",
-  "config.tacz.client.render.laser_fadeout.desc": "จะใช้เอฟเฟกต์เฟดเอาต์กับลำแสงเลเซอร์หรือไม่? ปิดตัวเลือกนี้อาจช่วยปรับปรุงประสิทธิภาพของเลเซอร์ภายใต้เชดเดอร์บางตัว"
+  "config.tacz.client.render.laser_fadeout.desc": "จะใช้เอฟเฟกต์เฟดเอาต์กับลำแสงเลเซอร์หรือไม่? ปิดตัวเลือกนี้อาจช่วยปรับปรุงประสิทธิภาพของเลเซอร์ภายใต้เชดเดอร์บางตัว",
+  "gui.tacz.refit.variant_default": "Standard",
+  "gui.tacz.refit.adapter_none": "No Adapter",
+  "gui.tacz.refit.adapter_requires_unload": "Unload the current attachment before changing this Adapter."
 }

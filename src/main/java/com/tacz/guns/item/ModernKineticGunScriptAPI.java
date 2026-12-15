@@ -379,7 +379,7 @@ public class ModernKineticGunScriptAPI {
      * @return 上次射击的 timestamp，在切枪时会重置为 -1。
      */
     public long getLastShootTimestamp() {
-        return dataHolder.lastShootTimestamp + dataHolder.baseTimestamp;
+        return dataHolder.getLastShootTimestampMillis();
     }
 
     /**
@@ -577,6 +577,9 @@ public class ModernKineticGunScriptAPI {
      * @return 实际消耗的弹药数量
      */
     public int consumeAmmoFromPlayer(int neededAmount) {
+        if (neededAmount <= 0) {
+            return 0;
+        }
         // 如果处于背包直读并且创造模式不消耗的情况
         if (useInventoryAmmo() && !isReloadingNeedConsumeAmmo()) {
             return neededAmount;
@@ -588,13 +591,49 @@ public class ModernKineticGunScriptAPI {
     }
 
     /**
+     * Reload-only transfer: debit at most the free magazine space and return the number inserted.
+     * This differs from {@link #putAmmoInMagazine(int)}, which returns overflow. As with the source
+     * API, callbacks must not mutate the gun while a transfer is being settled.
+     */
+    public int loadMagazineFromReserve(int requested) {
+        if (requested <= 0 || useInventoryAmmo()) {
+            return 0;
+        }
+        int current = getAmmoAmount();
+        int maximum = getMaxAmmoCount();
+        if (current < 0 || maximum < 0 || current >= maximum) {
+            return 0;
+        }
+        int wanted = Math.min(requested, maximum - current);
+        int funded = reloadDebitsReserve() ? consumeAmmoFromPlayer(wanted) : wanted;
+        funded = Math.max(0, Math.min(wanted, funded));
+        return funded == 0 ? 0 : funded - putAmmoInMagazine(funded);
+    }
+
+    /** Reload one chamber only after its physical or virtual reserve actually supplied a round. */
+    public boolean loadChamberFromReserve() {
+        if (useInventoryAmmo() || gunIndex.getGunData().getBolt() == Bolt.OPEN_BOLT || hasAmmoInBarrel()) {
+            return false;
+        }
+        if (reloadDebitsReserve() && consumeAmmoFromPlayer(1) != 1) {
+            return false;
+        }
+        setAmmoInBarrel(true);
+        return true;
+    }
+
+    private boolean reloadDebitsReserve() {
+        return isReloadingNeedConsumeAmmo() && !gunIndex.getGunData().getReloadData().isInfinite();
+    }
+
+    /**
      * 检查玩家身上（或者虚拟备弹）是否有弹药可以消耗，通常用于循环换弹的打断。
-     * 创造模式的玩家会直接返回 true
+     * 创造模式及无限换弹不需要备弹。
      *
      * @return 玩家身上（或者虚拟备弹）是否有弹药可以消耗
      */
     public boolean hasAmmoToConsume() {
-        if (!isReloadingNeedConsumeAmmo()) {
+        if (!reloadDebitsReserve()) {
             return true;
         }
         if (abstractGunItem.useDummyAmmo(itemStack)) {
@@ -615,14 +654,16 @@ public class ModernKineticGunScriptAPI {
         }
         int maxAmmoCount = AttachmentDataUtils.getAmmoCountWithAttachment(itemStack, gunIndex.getGunData());
         int currentAmmoCount = abstractGunItem.getCurrentAmmoCount(itemStack);
-        int newAmmoCount = currentAmmoCount + amount;
-        if (maxAmmoCount < newAmmoCount) {
-            abstractGunItem.setCurrentAmmoCount(itemStack, maxAmmoCount);
-            return newAmmoCount - maxAmmoCount;
-        } else {
-            abstractGunItem.setCurrentAmmoCount(itemStack, newAmmoCount);
-            return 0;
+        // A refused refit refund can legitimately leave more rounds than the new capacity.
+        // Do not erase those rounds (or overflow int arithmetic) when another reload is attempted.
+        if (currentAmmoCount < 0 || maxAmmoCount < 0 || currentAmmoCount >= maxAmmoCount) {
+            return amount;
         }
+        int inserted = Math.min(amount, maxAmmoCount - currentAmmoCount);
+        if (inserted > 0) {
+            abstractGunItem.setCurrentAmmoCount(itemStack, currentAmmoCount + inserted);
+        }
+        return amount - inserted;
     }
 
     /**
@@ -632,17 +673,18 @@ public class ModernKineticGunScriptAPI {
      * @return 成功移除的数量
      */
     public int removeAmmoFromMagazine(int amount) {
-        if (amount < 0) {
+        if (amount <= 0) {
             return 0;
         }
         int currentAmmoCount = abstractGunItem.getCurrentAmmoCount(itemStack);
-        if (currentAmmoCount < amount) {
-            abstractGunItem.setCurrentAmmoCount(itemStack, 0);
-            return currentAmmoCount;
-        } else {
-            abstractGunItem.setCurrentAmmoCount(itemStack, currentAmmoCount - amount);
-            return amount;
+        // A corrupt negative count must not be returned to Lua as a successful removal:
+        // several bolt scripts treat any nonzero result as a round for the chamber.
+        if (currentAmmoCount <= 0) {
+            return 0;
         }
+        int removed = Math.min(currentAmmoCount, amount);
+        abstractGunItem.setCurrentAmmoCount(itemStack, currentAmmoCount - removed);
+        return removed;
     }
 
     /**
@@ -652,6 +694,14 @@ public class ModernKineticGunScriptAPI {
      */
     public int getAmmoCountInMagazine() {
         return abstractGunItem.getCurrentAmmoCount(itemStack);
+    }
+
+    /** Lua settlement: barrel is 0/1, amount is nonnegative or -1 for the whole magazine. */
+    public int unloadAmmo(int barrel, int amount) {
+        if ((barrel != 0 && barrel != 1) || amount < -1) {
+            return 0;
+        }
+        return abstractGunItem.unloadAmmo(itemStack, shooter, barrel == 1, amount);
     }
 
     /**

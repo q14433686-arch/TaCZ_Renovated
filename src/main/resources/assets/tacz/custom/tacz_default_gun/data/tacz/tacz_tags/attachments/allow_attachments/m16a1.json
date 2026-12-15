@@ -3,5 +3,7 @@
   "#tacz:extended_mag",
   "#tacz:bayonet_ar",
   "#tacz:m16a1_scope",
-  "#tacz:ammo_mod_no_he"
+  "#tacz:ammo_mod_no_he",
+  "#tacz:adapter/pistol_riser",
+  "#tacz:adapter/rail_mid"
 ]

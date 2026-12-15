@@ -254,10 +254,9 @@ public class TaczPolyMeshGunModel extends BedrockGunModel {
      *       {@code shouldSubmitGpuWorld} 的 inHandPass 闸门拒收），显式排除是防「第三人称
      *       视角下手里那把枪」被两个语境各登记一次；</li>
      *   <li>{@code FIXED} / {@code HEAD} 是双面语境（世界展示框/雕像 vs 枪匠桌 GUI 预览）：
-     *       Screen 内的预览已被 {@code ScreenRenderTracker} 拦，这里再按
-     *       {@code com.tacz.guns.util.RenderDistance.isGuiRender()}（枪匠桌的 100ms
-     *       标记）补一道 ——
-     *       代价只是「枪匠桌开着的瞬间世界雕像回退 collector」，比反向泄漏便宜得多。</li>
+     *       Screen 内的预览由 {@code ScreenRenderTracker} 拦截，延迟的枪匠桌 PIP
+     *       则由 {@code com.tacz.guns.util.RenderDistance.isGuiRender()} 的精确绘制作用域拦截。
+     *       打开菜单期间的世界物品不受 GUI 作用域影响。</li>
      * </ul>
      */
     private static boolean isWorldGpuContext(ItemDisplayContext transformType) {

@@ -22,6 +22,7 @@
     "client.LanguageMixin",
     "client.LevelRendererAllChangedScopePassMixin",
     "client.LocalPlayerMixin",
+    "client.MinecraftGunSessionMixin",
     "client.MinecraftUseRestartMixin",
     "client.MouseHandlerMixin",
     "client.PlayerModelMixin",
