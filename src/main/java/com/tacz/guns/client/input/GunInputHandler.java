@@ -95,3 +95,4 @@ public final class GunInputHandler {
         }
     }
     private GunInputHandler() {}
+}
