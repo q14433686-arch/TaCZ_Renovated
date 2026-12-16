@@ -32,4 +32,17 @@ public interface KeepingItemRenderer {
     static KeepingItemRenderer getRenderer() {
         return (KeepingItemRenderer) Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer();
     }
+
+    /**
+     * {@link #getRenderer()} + {@link #getCurrentItem()} 的空安全组合。
+     *
+     * <p>绝大多数调用点只是想知道「这一帧该画哪把枪」，渲染器尚未就绪时
+     * 答案就是「什么都不画」，用本方法即可。</p>
+     *
+     * @return 当前主手正在渲染的物品；渲染器尚未就绪时返回 {@link ItemStack#EMPTY}
+     */
+    static ItemStack getCurrentRenderItem() {
+        KeepingItemRenderer renderer = getRenderer();
+        return renderer == null ? ItemStack.EMPTY : renderer.getCurrentItem();
+    }
 }

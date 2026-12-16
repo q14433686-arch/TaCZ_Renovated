@@ -1,0 +1,1 @@
+package com.tacz.guns.config.common;public class GunConfig {public static final Flag AUTO_RELOAD_WHEN_RESPAWN=new Flag();public static class Flag {public boolean get(){return true;}}}

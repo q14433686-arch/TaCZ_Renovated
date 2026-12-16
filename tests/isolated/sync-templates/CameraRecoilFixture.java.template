@@ -1,0 +1,36 @@
+package com.tacz.guns.client.event;
+
+import com.tacz.guns.GunMod;
+import com.tacz.guns.config.client.RenderConfig;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.util.Mth;
+import java.util.Locale;
+
+/** The recoil and formatting methods are extracted from production; all dependencies are synthetic. */
+final class CameraRecoilFixture {
+    static long shootTimeStamp;
+    static double xRotO, yRotO;
+    static Spline pitchSplineFunction, yawSplineFunction;
+
+    static class Spline {
+        boolean valid = true;
+        double value;
+        boolean isValidPoint(double time) { return valid; }
+        double value(double time) { return value; }
+    }
+    static class GunTime {
+        static long now;
+        static long nowMillis() { return now; }
+    }
+    static class ViewportEvent {
+        static class ComputeCameraAngles {
+            final float yaw, pitch;
+            ComputeCameraAngles(float yaw, float pitch) { this.yaw = yaw; this.pitch = pitch; }
+            float getYaw() { return yaw; }
+            float getPitch() { return pitch; }
+        }
+    }
+
+    /* PRODUCTION METHODS */
+}

@@ -1,0 +1,1 @@
+package net.minecraft.client.renderer.state.level; import net.minecraft.world.phys.Vec3; import org.joml.Matrix4f; public class CameraRenderState { public Vec3 pos=Vec3.ZERO; public Matrix4f projectionMatrix=new Matrix4f(); }

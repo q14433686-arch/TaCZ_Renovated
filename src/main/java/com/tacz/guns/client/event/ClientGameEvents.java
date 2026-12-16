@@ -79,12 +79,18 @@ public final class ClientGameEvents {
         InventoryEvent.onPlayerChangeSelect(mc, true);
         TickAnimationEvent.tickAnimation(mc);
         AimKey.onAimHoldingPreInput(mc);
+        com.tacz.guns.client.gui.overlay.DisplayCaseLockHint.tick(mc);
         AimKey.cancelAim(mc);
+        // 1.2.0：原版在失焦/开界面时会清空按键映射而不补发松开事件。
+        com.tacz.guns.client.input.CrawlKey.cancelLostHold(mc);
         ShootKey.autoShoot(mc, true);
         SoundPlayManager.onClientTick(mc);
         // 枪包缓存由服务器在任意时刻送达；查看器（JEI/REI）的分类与展示必须在缓存与索引
         // 重建完成后再合并刷新一次，且只能发生在客户端主线程、且已有世界与玩家时。
         com.tacz.guns.client.compat.RecipeViewerReloadBridge.tick(mc);
+        // A missed external try/finally must not suppress gun submissions indefinitely.
+        // A tick can contain multiple frames, so callers still need to release explicitly.
+        com.tacz.guns.compat.ysm.YsmCompat.clearExternalGunRender();
     }
 
     @SubscribeEvent
@@ -117,27 +123,21 @@ public final class ClientGameEvents {
         }
     }
 
+    // 1.2.0：键盘/鼠标边沿统一由 GunInputHandler 分发（每个边沿只触发一次），
+    // 不再逐键位各挂一个监听。
     @SubscribeEvent
     public static void onKey(InputEvent.Key event) {
-        ConfigKey.onOpenConfig(event);
-        CrawlKey.onCrawlPress(event);
-        FireSelectKey.onFireSelectKeyPress(event);
-        InspectKey.onInspectPress(event);
-        InteractKey.onInteractKeyPress(event);
-        MeleeKey.onMeleeKeyPress(event);
-        RefitKey.onRefitPress(event);
-        ReloadKey.onReloadPress(event);
-        ZoomKey.onZoomKeyPress(event);
+        com.tacz.guns.client.input.GunInputHandler.onKey(event);
     }
 
     @SubscribeEvent
     public static void onMouse(InputEvent.MouseButton.Post event) {
-        AimKey.onAimPress(event);
-        FireSelectKey.onFireSelectMousePress(event);
-        InteractKey.onInteractMousePress(event);
-        MeleeKey.onMeleeMousePress(event);
-        ReloadKey.onMousePress(event);
-        ZoomKey.onZoomMousePress(event);
+        com.tacz.guns.client.input.GunInputHandler.onMouseButtonPost(event);
+    }
+
+    @SubscribeEvent
+    public static void onMousePre(InputEvent.MouseButton.Pre event) {
+        com.tacz.guns.client.input.GunInputHandler.onMouseButtonPre(event);
     }
 
     @SubscribeEvent
@@ -207,6 +207,8 @@ public final class ClientGameEvents {
     @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientGunTimeLifecycle.onLoggingOut(event);
+        // 连接级清理：上一连接的帧级保护不得泄漏到下一条连接。
+        com.tacz.guns.compat.ysm.YsmCompat.clearExternalGunRender();
         InventoryEvent.onPlayerLoggedOut(event);
         CommonNetworkCacheEvent.onClientPlayerLoggingOut(event);
     }

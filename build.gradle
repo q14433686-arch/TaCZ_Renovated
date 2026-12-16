@@ -184,11 +184,33 @@ def luajForJarJar = jarJarLocalLib('luaj-jse-3.0.1.jar', 'org.luaj.vm2')
 dependencies {
     testImplementation "org.junit.jupiter:junit-jupiter:5.11.4"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.11.4"
+    // NeoForge's ephemeral server loads datapack-backed item components before
+    // ItemStack/Transfer integration tests run (plain JUnit bootstrap does not).
+    testImplementation "net.neoforged:testframework:${neo_version}"
 
     implementation files("libs/commons-math3-3.6.1.jar")
     implementation files("libs/luaj-jse-3.0.1.jar")
     jarJar files(commonsMath3ForJarJar)
     jarJar files(luajForJarJar)
+
+    /* MAE jarJar wiring; this block comment also terminates the phantom block
+       opened by META-INF/*.SF glob strings above for comment-stripping checks. */
+    // The relocated Molang runtime implements MAE's IEvaluationContext, and the
+    // first-person animation bridge exposes its Pose ABI. The former local
+    // Pose/DummyPose stubs were incomplete: use the actual library, as the
+    // 26.3 sister line does, and bundle it for real launchers. Keep an exact
+    // range until a newer MAE version has been tested. Minecraft supplies
+    // JOML/fastutil; do not bundle duplicate copies of MAE's dependencies.
+    jarJar(implementation("com.maydaymemory:mae")) {
+        version {
+            strictly '[1.1.4]'
+            prefer '1.1.4'
+        }
+        transitive = false
+    }
+    // The implementation above supplies the standard compile/runtime classpaths;
+    // Jar-in-Jar embeds MAE for the distributed mod. CI compiled it; packaged
+    // metadata and actual launcher/runtime behavior require separate verification.
 
     // 26.2 recipe viewers: JEI 30.24.0.176 / REI 26.2.820 for NeoForge.
     // These integrations are optional at runtime and are discovered only when the

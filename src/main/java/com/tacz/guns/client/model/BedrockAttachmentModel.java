@@ -7,6 +7,7 @@ import com.tacz.guns.client.model.bedrock.BedrockPart;
 import com.tacz.guns.client.model.functional.ImpactMarkerRender;
 import com.tacz.guns.client.model.bedrock.ModelRendererWrapper;
 import com.tacz.guns.client.model.functional.BeamRenderer;
+import com.tacz.guns.client.render.scope.ScopeClipPolicy;
 import com.tacz.guns.client.render.scope.IReticleRenderer;
 import com.tacz.guns.client.render.scope.ReticleRendererRegistry;
 import com.tacz.guns.client.render.scope.ScopeBodyRenderTypes;
@@ -636,33 +637,26 @@ public class BedrockAttachmentModel extends BedrockAnimatedModel {
         // Keeping one boolean for both was the cause of the low-power reticle leak: the
         // ScopeSightClipFix correctly disabled body clipping, but accidentally disabled mask
         // generation and inverse-clipped reticles at the same time.
-        boolean reticleMaskable = RenderConfig.SCOPE_MASK_ENABLE != null
+        boolean maskEligible = RenderConfig.SCOPE_MASK_ENABLE != null
                 && RenderConfig.SCOPE_MASK_ENABLE.get()
                 && transformType != null && transformType.firstPerson()
                 && !ocularParts.isEmpty()
                 && currentAimingProgress() > AIM_CLIP_START;
-        boolean bodyMaskable = reticleMaskable;
 
         // Upstream renderSight leaves the sight body unmasked. This gate must affect only body,
         // gun, attachment and flash clipping; the low-power reticle still uses the ocular mask
         // unless ScopeSightReticleClip=false restores the uncontained low-power reticle.
-        boolean sightChannel = RenderConfig.SCOPE_SIGHT_CLIP_FIX != null
-                && RenderConfig.SCOPE_SIGHT_CLIP_FIX.get()
-                && !activeGroupIsScope();
-        if (sightChannel) {
-            bodyMaskable = false;
-            if (RenderConfig.SCOPE_SIGHT_RETICLE_CLIP == null
-                    || !RenderConfig.SCOPE_SIGHT_RETICLE_CLIP.get()) {
-                reticleMaskable = false;
-            }
-        }
-
+        // A sight channel leaves the body unmasked; by default its reticle still uses
+        // the ocular mask. Its separate opt-out does not affect magnified scopes.
+        boolean sightChannel = maskEligible && RenderConfig.SCOPE_SIGHT_CLIP_FIX != null
+                && RenderConfig.SCOPE_SIGHT_CLIP_FIX.get() && !activeGroupIsScope();
+        boolean sightReticleClip = RenderConfig.SCOPE_SIGHT_RETICLE_CLIP != null
+                && RenderConfig.SCOPE_SIGHT_RETICLE_CLIP.get();
         // Shader replacements without a verified bridge fail open for both consumers.
-        boolean shaderMaskUnsafe = IrisCompat.shouldDisableScopeMaskUnderShaderPack();
-        if (shaderMaskUnsafe) {
-            reticleMaskable = false;
-            bodyMaskable = false;
-        }
+        int maskConsumers = ScopeClipPolicy.select(maskEligible, sightChannel, sightReticleClip,
+                IrisCompat.shouldDisableScopeMaskUnderShaderPack());
+        boolean reticleMaskable = (maskConsumers & ScopeClipPolicy.RETICLE) != 0;
+        boolean bodyMaskable = (maskConsumers & ScopeClipPolicy.VIEWMODEL) != 0;
         if (reticleMaskable) {
             int start = ScopeMaskGeometry.entries().size();
             registerOcularMaskGeometry(poseStack);

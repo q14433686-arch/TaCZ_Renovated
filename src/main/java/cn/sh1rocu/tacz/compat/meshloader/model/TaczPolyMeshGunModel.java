@@ -76,7 +76,7 @@ public class TaczPolyMeshGunModel extends BedrockGunModel {
     private boolean cachedHasAdditionalMagMesh = false;
     private List<BedrockPart> cachedAdditionalMagazinePath = null;
     private final Map<String, PolyMeshGpuRenderer.BakedBone> bakedBones = new HashMap<>();
-    private int bakedLightKey = -1;
+    private PolyMeshLightKey bakedLightKey;
     private int bakedGeneration = -1;
     private long lastRebakeMs = 0L;
     private boolean gpuBaked = false;
@@ -92,7 +92,7 @@ public class TaczPolyMeshGunModel extends BedrockGunModel {
      * <p>第一人称的 {@link #bakedBones} 单档缓存保持原样不动：手上只有一把枪、
      * 光照单值，单档 + 1 秒节流已实测 PASS，没必要合并进 LRU 添变数。</p>
      */
-    private final java.util.LinkedHashMap<Integer, Map<String, PolyMeshGpuRenderer.BakedBone>> worldBakedByLight =
+    private final java.util.LinkedHashMap<PolyMeshLightKey, Map<String, PolyMeshGpuRenderer.BakedBone>> worldBakedByLight =
             new java.util.LinkedHashMap<>(8, 0.75f, true);
     private int worldBakedGeneration = -1;
     private boolean loggedFirstSubmit = false;
@@ -143,14 +143,16 @@ public class TaczPolyMeshGunModel extends BedrockGunModel {
             return;
         }
 
-        boolean gpu = PolyMeshGpuRenderer.shouldSubmitGpu() && ensureBaked(texture, light);
+        // Opaque VBOs bypass the collector. Only the ghost takes the tinted CPU snapshot path.
+        boolean preview = collector instanceof com.tacz.guns.client.renderer.block.RackPreviewCollector;
+        boolean gpu = !preview && PolyMeshGpuRenderer.shouldSubmitGpu() && ensureBaked(texture, light);
         // 世界语境（第三人称/掉落物/展示框/展示台）的 GPU 路径。两级闸门：
         // ① isWorldGpuContext —— 按 transformType 排除 GUI 系语境。热栏图标
         //    以 GUI 语境在 HUD 提取（没有 Screen！ScreenRenderTracker 拦不住），
         //    带着 GUI 投影的 pose 落进世界表就是关 PR #33 的「枪画进世界」；
         // ② shouldSubmitGpuWorld —— Screen 提取窗口/镜内/阴影/手部（提交侧防泄漏）。
         Map<String, PolyMeshGpuRenderer.BakedBone> worldBaked = null;
-        if (!gpu && isWorldGpuContext(transformType) && PolyMeshGpuRenderer.shouldSubmitGpuWorld()) {
+        if (!gpu && !preview && isWorldGpuContext(transformType) && PolyMeshGpuRenderer.shouldSubmitGpuWorld()) {
             worldBaked = ensureWorldBaked(light);
         }
 
@@ -208,10 +210,12 @@ public class TaczPolyMeshGunModel extends BedrockGunModel {
                     boneName -> baked.containsKey(boneName) && !polyMeshModel.isTranslucentBone(boneName));
             submitPolyMeshTranslucent(translucentOnly, collector, texture, overlay);
         } else {
-            submitPolyMesh(polyMeshModel.capture(poseStack, light), collector, texture, overlay);
+            PolyMeshSubmission.submit(polyMeshModel.capture(poseStack, light), collector, texture, overlay,
+                    transformType != null && transformType.firstPerson());
         }
 
-        submitAdditionalMagazinePoly(poseStack, collector, texture, overlay, light);
+        submitAdditionalMagazinePoly(poseStack, collector, texture, overlay, light,
+                transformType != null && transformType.firstPerson());
     }
 
     /**
@@ -225,7 +229,7 @@ public class TaczPolyMeshGunModel extends BedrockGunModel {
      * 的矩阵语义与 visitBones 不同 —— 硬套 GPU 路径会把枪树变换乘两遍。</p>
      */
     private void submitAdditionalMagazinePoly(PoseStack poseStack, SubmitNodeCollector collector,
-                                              Identifier texture, int overlay, int light) {
+                                              Identifier texture, int overlay, int light, boolean firstPerson) {
         BedrockPart additionalMagazine = getAdditionalMagazineNode();
         if (additionalMagazine == null || !additionalMagazine.visible
                 || (!cachedHasMagMesh && !cachedHasAdditionalMagMesh)) {
@@ -243,14 +247,14 @@ public class TaczPolyMeshGunModel extends BedrockGunModel {
             part.translateAndRotateAndScale(magazinePose);
         }
         if (cachedHasMagMesh) {
-            submitPolyMesh(polyMeshModel.captureSubtree(
+            PolyMeshSubmission.submit(polyMeshModel.captureSubtree(
                     GunModelConstant.MAG_NORMAL_NODE, magazinePose, light, true),
-                    collector, texture, overlay);
+                    collector, texture, overlay, firstPerson);
         }
         if (cachedHasAdditionalMagMesh) {
-            submitPolyMesh(polyMeshModel.captureSubtree(
+            PolyMeshSubmission.submit(polyMeshModel.captureSubtree(
                     GunModelConstant.MAG_ADDITIONAL_NODE, magazinePose, light, true),
-                    collector, texture, overlay);
+                    collector, texture, overlay, firstPerson);
         }
     }
 
@@ -263,18 +267,15 @@ public class TaczPolyMeshGunModel extends BedrockGunModel {
      * 这个 transformType 是不是「世界 GPU 表」可以收的语境。
      *
      * <ul>
-     *   <li>{@code GUI} / {@code GUI_LEFTHAND} / {@code GUI_RIGHTHAND} / {@code FIXED_GUI}*
-     *       一律不收 —— 热栏/背包图标在 HUD 提取阶段跑，<b>没有 Screen</b>，
-     *       {@code ScreenRenderTracker} 拦不住它，只能按语境挡；它们的 pose 是
-     *       正交投影，进世界表必画错；</li>
-     *   <li>{@code FIRST_PERSON} 系列永远轮不到这里（手部 pass 的 submit 由
-     *       {@code shouldSubmitGpuWorld} 的 inHandPass 闸门拒收），显式排除是防「第三人称
-     *       视角下手里那把枪」被两个语境各登记一次；</li>
-     *   <li>{@code FIXED} / {@code HEAD} 是双面语境（世界展示框/雕像 vs 枪匠桌 GUI 预览）：
-     *       Screen 内的预览由 {@code ScreenRenderTracker} 拦截，延迟的枪匠桌 PIP
-     *       则由 {@code com.tacz.guns.util.RenderDistance.isGuiRender()} 的精确绘制作用域拦截。
-     *       打开菜单期间的世界物品不受 GUI 作用域影响（1.2 之前这里是 500ms 时间戳窗口，
-     *       一开菜单整场景的高模枪都会跌回 collector）。</li>
+     *   <li>{@code GUI} 一律不收 —— 热栏/背包图标在 HUD 提取阶段跑，
+     *       <b>没有 Screen</b>，{@code ScreenRenderTracker} 拦不住它，
+     *       只能按语境挡；GUI 的 pose 是正交投影，进世界表必画错；</li>
+     *   <li>{@code FIXED}/{@code HEAD} 是双面语境（世界展示框/雕像 vs 枪匠桌
+     *       GUI 预览）：Screen 内的预览已被 {@code ScreenRenderTracker} 拦，
+     *       这里再按 {@code RenderDistance.isGuiRender()} 拦住 Screen 提取之后
+     *       才提交的 PIP 预览；显式绘制作用域不会泄漏到后续世界提交；</li>
+     *   <li>第一人称语境永远轮不到这里 —— 手部 pass 里
+     *       {@code shouldSubmitGpuWorld} 的 isInHandPass 闸门直接拒收。</li>
      * </ul>
      */
     private static boolean isWorldGpuContext(ItemDisplayContext transformType) {
@@ -347,30 +348,23 @@ public class TaczPolyMeshGunModel extends BedrockGunModel {
      *
      * <p>光照被 {@link PolyMeshGpuRenderer#quantizeLight} 量化成 4 级档位烘进顶点；
      * 跨档才重烘，且有 1 秒节流 —— 光照剧变（进出洞穴）最多滞后 1 秒，
-     * 换来的是稳态零重烘。illuminated 骨骼恒烘 FULL_BRIGHT，与 collector 语义一致。</p>
+     * 换来的是稳态零重烘。发光骨骼与 collector 共用 IlluminatedRealSky 开关；
+     * 有效模式变化时即使环境光照档同时改变也立即重烘。</p>
      */
     private boolean ensureBaked(Identifier texture, int currentLight) {
         if (polyMeshModel == null) {
             return false;
         }
-        int lightKey = PolyMeshGpuRenderer.quantizeLight(currentLight);
+        PolyMeshLightKey lightKey = PolyMeshLightKey.fromQuantized(PolyMeshGpuRenderer.quantizeLight(currentLight));
         int generation = PolyMeshGpuRenderer.getBakeGeneration();
         if (gpuBaked) {
-            if (generation != bakedGeneration) {
-                // 光影包开关翻转：Iris 激活与否改变实体顶点格式的写出布局，
-                // 旧 VBO 在新管线下属性错位（模型拉伸）。立即重烘，
-                // 不受下面的光照档 1 秒节流约束——旧 buffer 一帧都不能再用。
-                releaseBaked();
-            } else if (lightKey == bakedLightKey) {
+            if (generation == bakedGeneration
+                    && lightKey.canReuseHand(bakedLightKey, System.currentTimeMillis() - lastRebakeMs)) {
                 return true;
-            } else {
-                long now = System.currentTimeMillis();
-                if (now - lastRebakeMs < 1000L) {
-                    // 节流窗口内先用旧光照档画，避免闪烁边界上逐帧重烘。
-                    return true;
-                }
-                releaseBaked();
             }
+            // Layout or lighting mode changed, or the light-transition throttle elapsed.
+            // Submitted entries can still reference the old buffers during this frame.
+            releaseBaked();
         }
         boolean allOk = true;
         for (Map.Entry<String, List<PolyMesh>> entry : polyMeshModel.getMeshMap().entrySet()) {
@@ -378,15 +372,8 @@ public class TaczPolyMeshGunModel extends BedrockGunModel {
             if (polyMeshModel.isTranslucentBone(boneName)) {
                 continue;
             }
-            // 发光骨骼恒满亮（block=15, sky=15）。
-            //
-            // 【有意不同步】姊妹侧这里调 IlluminatedLights.resolve(lightKey)：
-            // 她的 IlluminatedRealSky 开关让光影下 sky 列走环境真值（默认 false）。
-            // 本仓不搬那个旋钮 —— 默认关、无默认行为差异，且她的 A/B 把
-            // 「发光件继承日月亮度」症状追到了别的根因、开关没起效。
-            // 因此这里保持上游 TML 的硬编码满亮。等真有人复现「开了就好」再议。
             int boneLight = polyMeshModel.isIlluminatedBone(boneName)
-                    ? PolyMeshGpuRenderer.FULL_BRIGHT : lightKey;
+                    ? lightKey.illuminated() : lightKey.environment();
             PolyMeshGpuRenderer.BakedBone baked = PolyMeshGpuRenderer.bakeBone(entry.getValue(), boneLight);
             if (baked == null) {
                 allOk = false;
@@ -401,7 +388,7 @@ public class TaczPolyMeshGunModel extends BedrockGunModel {
             lastRebakeMs = System.currentTimeMillis();
             LOGGER.info("[TacZMeshLoader] GPU-baked {} bones ({} vertices) for {} at quantized light {}",
                     bakedBones.size(), polyMeshModel.getTotalVertexCount(), texture,
-                    Integer.toHexString(lightKey));
+                    Integer.toHexString(lightKey.environment()));
         } else {
             // 部分失败宁可整体回 collector：半 GPU 半 collector 的 cutout 集合
             // 难以对账（哪根骨骼谁画的说不清），干脆二选一。
@@ -441,7 +428,7 @@ public class TaczPolyMeshGunModel extends BedrockGunModel {
             releaseWorldBaked();
             worldBakedGeneration = generation;
         }
-        int lightKey = PolyMeshGpuRenderer.quantizeLight(currentLight);
+        PolyMeshLightKey lightKey = PolyMeshLightKey.fromQuantized(PolyMeshGpuRenderer.quantizeLight(currentLight));
         Map<String, PolyMeshGpuRenderer.BakedBone> cached = worldBakedByLight.get(lightKey);
         if (cached != null) {
             return cached;
@@ -456,15 +443,8 @@ public class TaczPolyMeshGunModel extends BedrockGunModel {
             if (polyMeshModel.isTranslucentBone(boneName)) {
                 continue;
             }
-            // 发光骨骼恒满亮（block=15, sky=15）。
-            //
-            // 【有意不同步】姊妹侧这里调 IlluminatedLights.resolve(lightKey)：
-            // 她的 IlluminatedRealSky 开关让光影下 sky 列走环境真值（默认 false）。
-            // 本仓不搬那个旋钮 —— 默认关、无默认行为差异，且她的 A/B 把
-            // 「发光件继承日月亮度」症状追到了别的根因、开关没起效。
-            // 因此这里保持上游 TML 的硬编码满亮。等真有人复现「开了就好」再议。
             int boneLight = polyMeshModel.isIlluminatedBone(boneName)
-                    ? PolyMeshGpuRenderer.FULL_BRIGHT : lightKey;
+                    ? lightKey.illuminated() : lightKey.environment();
             PolyMeshGpuRenderer.BakedBone baked = PolyMeshGpuRenderer.bakeBone(entry.getValue(), boneLight);
             if (baked == null) {
                 allOk = false;
@@ -492,7 +472,7 @@ public class TaczPolyMeshGunModel extends BedrockGunModel {
         }
         LOGGER.info("[TacZMeshLoader] GPU world-baked {} bones ({} vertices) at quantized light {} ({} levels cached)",
                 bones.size(), polyMeshModel.getTotalVertexCount(),
-                Integer.toHexString(lightKey), worldBakedByLight.size());
+                Integer.toHexString(lightKey.environment()), worldBakedByLight.size());
         return bones;
     }
 
@@ -505,27 +485,19 @@ public class TaczPolyMeshGunModel extends BedrockGunModel {
         worldBakedByLight.clear();
     }
 
-    private void releaseBaked() {
-        for (PolyMeshGpuRenderer.BakedBone baked : bakedBones.values()) {
-            baked.close();
-        }
-        bakedBones.clear();
-        gpuBaked = false;
-        bakedLightKey = -1;
-        bakedGeneration = -1;
+    /** Called on the render thread when this display is retired; submitted draws may still reference its buffers. */
+    public void retire() {
+        releaseWorldBaked();
+        releaseBaked();
     }
 
-    private void submitPolyMesh(PolyMeshSnapshot snapshot, SubmitNodeCollector collector,
-                                Identifier texture, int overlay) {
-        if (snapshot.isEmpty()) {
-            return;
-        }
-        collector.submitCustomGeometry(new PoseStack(), RenderTypes.entityCutout(texture),
-                (entryPose, consumer) -> snapshot.writeCutout(consumer, overlay));
-        if (snapshot.hasTranslucent()) {
-            collector.submitCustomGeometry(new PoseStack(), RenderTypes.entityTranslucent(texture),
-                    (entryPose, consumer) -> snapshot.writeTranslucent(consumer, overlay));
-        }
+    private void releaseBaked() {
+        // A prior hand submission may still hold these buffers until this frame is drawn.
+        bakedBones.values().forEach(PolyMeshGpuRenderer::releaseDeferred);
+        bakedBones.clear();
+        gpuBaked = false;
+        bakedLightKey = null;
+        bakedGeneration = -1;
     }
 
     private Identifier resolveTexture(ItemStack gunItem) {

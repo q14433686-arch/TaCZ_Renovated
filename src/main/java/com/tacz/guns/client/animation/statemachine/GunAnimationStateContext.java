@@ -137,6 +137,11 @@ public class GunAnimationStateContext extends ItemAnimationStateContext {
         return ClientGunTime.nowMillis();
     }
 
+    /** 真实系统时间（Unix 毫秒），用于需要日期的脚本，不用于动作冷却。 */
+    public long getRealSystemTimestamp() {
+        return System.currentTimeMillis();
+    }
+
     /**
      * 调整射击间隔。(仅在客户端表现)
      *
@@ -183,11 +188,20 @@ public class GunAnimationStateContext extends ItemAnimationStateContext {
 
     /**
      * 检查玩家身上（或者虚拟备弹）是否有弹药可以消耗，通常用于循环换弹的打断。
-     * 创造模式的玩家会直接返回 true
+     * 有效枪栈的无限换弹或创造模式直接返回 true；未绑定或已空的枪栈返回 false。
      *
-     * @return 玩家身上（或者虚拟备弹）是否有弹药可以消耗
+     * @return 当前枪械是否可继续装填
      */
     public boolean hasAmmoToConsume() {
+        // A context can be queried while its item is being replaced or has been emptied.
+        if (iGun == null || currentGunItem == null || currentGunItem.isEmpty()) {
+            return false;
+        }
+        // The gameplay reload helpers do not consult a reserve for infinite reloads.
+        // Match that decision so loop animations don't retreat while rounds are loading.
+        if (gunData != null && gunData.getReloadData() != null && gunData.getReloadData().isInfinite()) {
+            return true;
+        }
         if (!processRemoteGunOperator(IGunOperator::needCheckAmmo).orElse(true)) {
             return true;
         }

@@ -1,0 +1,23 @@
+package com.tacz.guns.client.particle;
+
+import com.tacz.guns.client.render.light.SurfaceLights;
+import com.tacz.guns.util.time.GunTime;
+import net.minecraft.client.Minecraft;
+import java.util.*;
+
+/** Fixture fields plus method bodies extracted afresh from the production NativeMuzzleEffects. */
+public class NativeMuzzleEffects {
+    private static final Map<Integer, Shot> SHOTS = new HashMap<>();
+    private static final List<Puff> PUFFS = new ArrayList<>();
+    private static final Set<Object> WARNED = new HashSet<>();
+    private static Object legacyExposure;
+    private static int currentOwner = -1;
+    private static long epoch = -1;
+    private static Object level;
+    private record Shot(long born) {}
+    private record Puff(long born, float lifetime) {}
+    public static int currentOwner() { return currentOwner; }
+    public static void synchronizeForTest() { synchronizeSession(); }
+
+    /* PRODUCTION METHODS */
+}

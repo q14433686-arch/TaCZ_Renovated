@@ -1,9 +1,13 @@
 package com.tacz.guns.client.compat;
 
 import com.tacz.guns.GunMod;
+import com.tacz.guns.compat.rei.ReiPackRefresh;
 import com.tacz.guns.resource.CommonAssetsManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.neoforged.fml.ModList;
+
+import java.lang.reflect.Method;
 
 /**
  * Rebuilds optional recipe-viewer registrations after TACZ's authoritative gun-pack cache arrives.
@@ -14,12 +18,16 @@ import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
  * Requests are deliberately coalesced and deferred to {@link #tick(Minecraft)}: packet handling,
  * viewer internals, and client resources must all remain on the Minecraft client thread.</p>
  *
- * <p>JEI uses its lifecycle listener. REI's server displays are one-shot additions to the current
- * holder, not registrations replayed by plugins. Only replace our own gun-pack entries there.</p>
+ * <p>REI replaces only our pack-owned displays after its reload barrier is idle; a synthetic
+ * full REI plugin reload can discard server displays. For JEI, an optional NeoForge mixin captures
+ * its lifecycle observer's resource-reload hook; newer versions may also expose
+ * {@code mezz.jei.common.Internal#restartJei()}. If neither hook works, at most one normal client
+ * resource reload is attempted per connection only when REI is absent. Neither path fakes a
+ * recipe-sync event.</p>
  */
 public final class RecipeViewerReloadBridge {
-    // This listener belongs to JEI's client lifecycle, not a connection. Keep it across clear().
-    private static ResourceManagerReloadListener jeiReloadListener;
+    // The observer is client-wide rather than connection-wide; keep it across clear().
+    private static volatile ResourceManagerReloadListener jeiReloadListener;
     private static boolean reloadRequested;
     private static boolean reiPending;
     private static boolean reloadInProgress;
@@ -28,7 +36,7 @@ public final class RecipeViewerReloadBridge {
     private RecipeViewerReloadBridge() {
     }
 
-    /** Called by the optional JEI mixin when JEI creates its lifecycle reload listener. */
+    /** Captured by the optional NeoForge JEI mixin after the observer is constructed. */
     public static void setJeiReloadListener(ResourceManagerReloadListener listener) {
         jeiReloadListener = listener;
     }
@@ -47,15 +55,20 @@ public final class RecipeViewerReloadBridge {
         resourceFallbackUsed = false;
     }
 
-    /** Runs from {@code END_CLIENT_TICK} after the client has a level and player. */
+    /** Runs from {@code ClientTickEvent.Post} after the client has a level and player. */
     public static void tick(Minecraft client) {
         if (reloadInProgress || client.level == null || client.player == null) {
             return;
         }
 
         if (reiPending) {
-            // 26.2 的 NeoForge 侧没有 REI 兼容层；REI 走下面的 JEI 生命周期刷新/一次资源重载兜底。
-            reiPending = false;
+            try {
+                reiPending = !ReiPackRefresh.refreshWhenReady();
+            } catch (RuntimeException | LinkageError ex) {
+                reiPending = false;
+                // Never use a destructive full reload as a fallback on an unfamiliar REI runtime.
+                GunMod.LOGGER.warn("[TACZ Recipe Viewer] Could not refresh REI gun-pack entries; leaving server displays alone.", ex);
+            }
         }
         if (!reloadRequested) return;
         reloadRequested = false;
@@ -65,6 +78,8 @@ public final class RecipeViewerReloadBridge {
         GunMod.LOGGER.info("[TACZ Recipe Viewer] Refreshing after gun-pack sync ({} table(s), {} recipe(s)).",
                 tableCount, recipeCount);
 
+        // REI has its own pack-only refresh above. Restarting all its plugins here would discard
+        // server-synchronized displays when JEI and REI are installed together.
         boolean requiresResourceFallback = !refreshJei(client);
         if (!requiresResourceFallback || resourceFallbackUsed) {
             reloadInProgress = false;
@@ -74,6 +89,14 @@ public final class RecipeViewerReloadBridge {
             return;
         }
 
+        // A full resource reload can make REI rebuild plugins and discard server displays.
+        // Leave JEI stale rather than use that fallback when both viewers are installed.
+        if (hasRei()) {
+            reloadInProgress = false;
+            resourceFallbackUsed = true;
+            GunMod.LOGGER.warn("[TACZ Recipe Viewer] JEI hook unavailable; skipping full resource reload while REI is installed. JEI entries may be stale.");
+            return;
+        }
         // An unrecognised viewer implementation gets exactly one resource-reload fallback per
         // connection. Resource reload does not enqueue this bridge, preventing a reload loop.
         resourceFallbackUsed = true;
@@ -82,7 +105,7 @@ public final class RecipeViewerReloadBridge {
             client.reloadResourcePacks().whenComplete((unused, throwable) -> client.execute(() -> {
                 reloadInProgress = false;
                 if (throwable == null) {
-                    GunMod.LOGGER.info("[TACZ Recipe Viewer] Fallback client resource refresh completed.");
+                    GunMod.LOGGER.warn("[TACZ Recipe Viewer] Client resource refresh completed, but this JEI version may still need a viewer restart.");
                 } else {
                     GunMod.LOGGER.warn("[TACZ Recipe Viewer] Client resource refresh failed; recipe viewer data may be stale.",
                             throwable);
@@ -95,55 +118,38 @@ public final class RecipeViewerReloadBridge {
     }
 
     /**
-     * JEI's own lifecycle reload listener rebuilds plugins without treating this as a new recipe
-     * packet or clearing the server recipe cache. On the pinned 30.13.0.86 build ({@code ClientLifecycleHandler#getReloadListener()} returns a
-     * {@code ResourceManagerReloadListener} that stops/starts JEI when it is running on the client
-     * thread). The optional mixin captures it without linking against JEI implementation classes;
-     * no synthetic recipe-sync events, no {@code Internal.restartJei()} reflection and no private
-     * state writes are needed.
-     *
-     * <h2>Why not {@code AFTER_RECIPES_UPDATED} (or a fallback to it)</h2>
-     * <p>The event was the 26.2 entry point, but JEI Fabric's listener for it is
-     * ({@code ClientLifecycleHandler#registerEvents}, 26.2 and 26.3 source):</p>
-     * <pre>
-     *   if (!receivedRecipeSync) Internal.clearClientRecipes();
-     *   receivedRecipeSync = false;
-     *   stopJei(); startJei();
-     * </pre>
-     * <p>The flag is only set by a real Fabric recipe-sync packet and is consumed by the first
-     * start. Firing the event by hand afterwards therefore <b>throws away the server-synced recipe
-     * map</b>; JEI then falls back to {@code VanillaClientRecipeLoader}, which loads recipes from
-     * the vanilla pack only ("Loaded N vanilla recipes from the client recipe registry" + "This
-     * fabric server does not provide recipes to JEI"). Every {@code minecraft:crafting_*} recipe
-     * shipped by a mod datapack — TACZ's own workbench/ammo-box/target recipes and any gun pack's —
-     * silently disappears from JEI, while {@code tacz:gun_smith_table_crafting} entries survive only
-     * because our plugin builds them from the gun-pack cache instead of the recipe map.</p>
-     *
-     * <p>Do not keep the event as a "last resort" either: a JEI build that moved this listener would
-     * silently destroy the synced recipes, which is worse than the one connection-scoped resource
-     * reload fallback in {@link #tick(Minecraft)}. {@code Internal.restartJei()} is deliberately not
-     * used any more: it throws when the handler is not initialised yet and it is not present in all
-     * older JEI builds, so the single lifecycle listener covers both cases.</p>
+     * Ask JEI's own NeoForge lifecycle observer to rebuild plugins without treating this as a
+     * new recipe packet. Older 31.0.x builds do not expose Internal.restartJei(); the observer's
+     * onResourceManagerReload hook is available there and only restarts an already-running JEI.
+     * If the optional mixin cannot capture it, try the newer static entry point before the
+     * connection-scoped resource reload fallback. Never fire a synthetic Fabric recipe event.
      */
     private static boolean refreshJei(Minecraft client) {
-        if (jeiReloadListener == null) {
-            return false;
+        ResourceManagerReloadListener listener = jeiReloadListener;
+        if (listener != null) {
+            try {
+                listener.onResourceManagerReload(client.getResourceManager());
+                return true;
+            } catch (LinkageError | RuntimeException exception) {
+                GunMod.LOGGER.debug("[TACZ Recipe Viewer] JEI lifecycle refresh unavailable.", exception);
+            }
         }
         try {
-            jeiReloadListener.onResourceManagerReload(client.getResourceManager());
+            Class<?> internal = Class.forName("mezz.jei.common.Internal");
+            Method restart = internal.getMethod("restartJei");
+            restart.invoke(null);
             return true;
-        } catch (LinkageError | RuntimeException exception) {
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException exception) {
             GunMod.LOGGER.debug("[TACZ Recipe Viewer] JEI lightweight refresh unavailable.", exception);
             return false;
         }
     }
 
     private static boolean hasJei() {
-        return net.neoforged.fml.ModList.get().isLoaded("jei");
+        return ModList.get().isLoaded("jei");
     }
 
     private static boolean hasRei() {
-        var loader = net.neoforged.fml.ModList.get();
-        return loader.isLoaded("roughlyenoughitems") || loader.isLoaded("rei");
+        return ModList.get().isLoaded("roughlyenoughitems") || ModList.get().isLoaded("rei");
     }
 }

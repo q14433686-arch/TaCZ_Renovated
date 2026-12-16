@@ -8,9 +8,12 @@ import com.tacz.guns.api.client.event.RenderItemInHandBobEvent;
 import com.tacz.guns.api.client.event.RenderLevelBobEvent;
 import com.tacz.guns.client.render.scope.ScopeMaskRenderer;
 import com.tacz.guns.client.render.scope.ScopePipRenderer;
-import com.tacz.guns.client.render.scope.ScopeFinalRingOverlay;
+import com.tacz.guns.client.render.scope.ScopePipelinePrewarm;
+import com.tacz.guns.client.render.scope.ScopeFinalOverlayState;
+import com.tacz.guns.client.render.scope.ScopePipResourceProbe;
 import com.tacz.guns.client.render.scope.ScopePipTrace;
 import com.tacz.guns.client.renderer.other.GunHurtBobTweak;
+import com.tacz.guns.compat.iris.IrisCompat;
 import com.tacz.guns.compat.shader.ShaderCompat;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -20,7 +23,6 @@ import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.client.renderer.state.GameRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.neoforged.neoforge.common.NeoForge;
-import org.joml.Matrix4fc;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -58,19 +60,23 @@ public abstract class GameRendererMixin {
     private boolean tacz$renderingItemInHand;
 
     @Inject(method = "renderItemInHand", at = @At("HEAD"))
-    private void tacz$beginHandPass(CameraRenderState cameraState,
-                                    float partialTick,
-                                    Matrix4fc projection,
-                                    CallbackInfo ci) {
+    private void tacz$beginHandPass(CallbackInfo ci) {
+        // 26.3: renderItemInHand 的形参由 (CameraRenderState, float, Matrix4fc)
+        // 变为 (CameraRenderState, PlayerRenderState, GpuTextureView)。本注入只要
+        // 「进/出手部 pass」这个时机，一个参数都不读 —— 采用 mixin 的空形参形式
+        // （只声明 CallbackInfo），对目标签名漂移免疫（refab 26.3 同款）。
         this.tacz$renderingItemInHand = true;
         ScopeMaskRenderer.setInHandPass(true);
     }
 
     @Inject(method = "renderItemInHand", at = @At("RETURN"))
-    private void tacz$endHandPass(CameraRenderState cameraState,
-                                  float partialTick,
-                                  Matrix4fc projection,
-                                  CallbackInfo ci) {
+    private void tacz$endHandPass(CallbackInfo ci) {
+        // 【26.3】第一人称 poly_mesh 的 GPU 绘制【不在这里】：RETURN 处
+        // modelViewStack 已 popMatrix（MV_draw 丢失 ⇒ 无光影「只有正北跟手」），
+        // 且 Iris 下手部早已在 LevelRenderer.render 内由 HandRenderer 画完，
+        // 拖到这里消费会用 vanilla stride 解读 Iris 宽格式 VBO（光影下「拉伸成片」）。
+        // 消费点现位于 FeatureRenderDispatcherMixin（renderAllFeatures 内 executeSolid
+        // 之后，复用传入的 pass）。
         this.tacz$renderingItemInHand = false;
         ScopeMaskRenderer.setInHandPass(false);
     }
@@ -103,6 +109,17 @@ public abstract class GameRendererMixin {
                 ci.cancel();
             }
         }
+    }
+
+    // Keep the death roll and direction rotations vanilla. Only scale the hurt-tilt rotation.
+    @org.spongepowered.asm.mixin.injection.ModifyArg(method = "bobHurt", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;rotateDegrees(Lcom/mojang/math/Axis;F)V", ordinal = 2), index = 1)
+    private float tacz$heldGunHurtTilt(float angle) {
+        if (minecraft.options.getCameraType().isFirstPerson()
+                && minecraft.getCameraEntity() instanceof LocalPlayer player && !player.isDeadOrDying()
+                && player.getMainHandItem().getItem() instanceof com.tacz.guns.api.item.gun.AbstractGunItem) {
+            return GunHurtBobTweak.heldGunTilt(angle, player.getHurtDir(), com.tacz.guns.config.client.RenderConfig.GUN_HURT_BOB_MULTIPLIER.get());
+        }
+        return angle;
     }
 
     @Inject(method = "bobView", at = @At("HEAD"), cancellable = true)
@@ -139,26 +156,22 @@ public abstract class GameRendererMixin {
             method = "renderLevel",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/client/renderer/LevelRenderer;render(Lcom/mojang/blaze3d/resource/GraphicsResourceAllocator;Lnet/minecraft/client/DeltaTracker;ZLnet/minecraft/client/renderer/state/level/CameraRenderState;Lorg/joml/Matrix4fc;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lorg/joml/Vector4f;Z)V",
+                    target = "Lnet/minecraft/client/renderer/LevelRenderer;render(Lcom/mojang/blaze3d/resource/GraphicsResourceAllocator;ZLnet/minecraft/client/renderer/state/level/CameraRenderState;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lorg/joml/Vector4f;ZZ)V",
                     shift = At.Shift.AFTER
             )
     )
-    private void tacz$captureSceneForScopePip(DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void tacz$captureSceneForScopePip(CallbackInfo ci) {
         ScopePipTrace.mark("VANILLA LevelRenderer#render END (anything after this draws over the finished world)");
         ScopePipRenderer.captureScene(this.minecraft);
         // 【光影路径】无光影时这一句立即返回（合成仍在阶段边界完成，
         // 那里才能让准星盖在 PIP 之上）。
         ScopePipRenderer.compositeAfterLevelUnderShaders();
-        // 【光影后置准星 · ScopeFinalOverlayState】IReticleRenderer 在光影下把分划
-        // 快照排进 ScopeFinalOverlayState（不烘进随后会被热成像重画的场景）。
-        // 必须紧跟合成（同一注入点内）重画到合成之上；队列为空时立即返回。
-        com.tacz.guns.client.render.scope.ScopeFinalOverlayState.renderAfterLevelComposite();
-        // 【遮光环最终覆盖】光影下上面那次合成画在手持【之后】
+        // 【光影后置覆盖】光影下上面那次合成画在手持【之后】
         // （Iris 把整个手部 pass 搬进了 LevelRenderer#render），会把刚画好的
         // 物理目镜框整片盖掉 —— 孔径里那一圈变成放大的世界，对着光就是
-        // 「遮光环半透明」。这里把排队中的目镜框重画到合成之上。
-        // 无排队时立即返回，开销就是一次判空。
-        ScopeFinalRingOverlay.flush();
+        // 「遮光环半透明」。1.2.0 的 ScopeFinalOverlayState 在这里把帧内排队的
+        // 目镜框 / 准星 / 文字快照重画到合成之上。无排队时立即返回。
+        ScopeFinalOverlayState.renderAfterLevelComposite();
     }
 
     /**
@@ -175,13 +188,15 @@ public abstract class GameRendererMixin {
             method = "renderLevel",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/client/renderer/LevelRenderer;render(Lcom/mojang/blaze3d/resource/GraphicsResourceAllocator;Lnet/minecraft/client/DeltaTracker;ZLnet/minecraft/client/renderer/state/level/CameraRenderState;Lorg/joml/Matrix4fc;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lorg/joml/Vector4f;Z)V",
+                    target = "Lnet/minecraft/client/renderer/LevelRenderer;render(Lcom/mojang/blaze3d/resource/GraphicsResourceAllocator;ZLnet/minecraft/client/renderer/state/level/CameraRenderState;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lorg/joml/Vector4f;ZZ)V",
                     shift = At.Shift.BEFORE
             )
     )
-    private void tacz$renderScopePipView(DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void tacz$renderScopePipView(CallbackInfo ci) {
+        // 26.3: renderLevel() 不再带 DeltaTracker 形参，镜内那一遍需要的 partialTick
+        // 改向 Minecraft 的 DeltaTracker 现取 —— 同一帧内同一个对象，取值与旧形参逐位相同。
         ScopePipRenderer.renderScopeView(this.minecraft, this.resourcePool,
-                this.fogRenderer, this.gameRenderState, deltaTracker);
+                this.fogRenderer, this.gameRenderState, this.minecraft.getDeltaTracker());
         // 紧接着就是 vanilla 那一遍。有了这个界标，日志里「谁在什么阶段解析了哪个 target」
         // 就能一眼分段。
         ScopePipTrace.mark("VANILLA LevelRenderer#render BEGIN (its clear pass wipes the main target)");
@@ -223,22 +238,20 @@ public abstract class GameRendererMixin {
      */
     @Inject(method = "extract", at = @At("HEAD"))
     private void tacz$beginScopeFrame(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo ci) {
-        // 帧内记忆值归零（"这一帧有没有用光影包"每帧只反射问一次）。
-        com.tacz.guns.compat.iris.IrisCompat.beginFrame();
-        // 掩码必须先于 PIP 归零：ScopePipRenderer.beginFrame 里 ScopeLensFrame.beginFrame
-        // 要读掩码刚快照出来的上一帧 lensLastFrame，顺序反了会读到隔帧的旧值。
+        IrisCompat.beginFrame();
         ScopeMaskRenderer.beginFrame();
         ScopePipRenderer.beginFrame();
+        // 1.2.0 诊断探针（默认关闭）的帧计数。
+        ScopePipResourceProbe.beginFrame();
         // poly_mesh GPU 绘制表：与掩码同点归零，一帧内单调累积、手部 pass 消费。
         PolyMeshGpuRenderer.beginFrame();
-        // 光影后置目镜框/准星队列：帧首清空，残留快照绝不许画到下一帧
-        //（某帧排了队但没走到合成点时，这里兜底）。
-        com.tacz.guns.client.render.scope.ScopeFinalOverlayState.beginFrame();
-        // 瞄具那套 Iris 管线在这里预热：extract 在世界渲染之前，不在任何 render pass 内，
-        // 也不在镜内那一遍里 —— 是做「编译整份 shaderpack」这种重活的唯一安全位置。
+        // Try to register known HAND assignments before this frame's world
+        // rendering and the PIP prewarm immediately below.
+        if (minecraft.level != null) ScopePipelinePrewarm.prepareIrisHandAssignments();
+        // Existing PIP prewarm precedes world rendering on the audited normal
+        // frame path. This ordering alone does not prove GPU/context safety for
+        // every loader, backend or third-party nested render path.
         ScopePipRenderer.prewarmShaderPipelineIfNeeded();
-        // 【诊断】GPU 纹理字节数脉冲探针（默认关）。
-        com.tacz.guns.client.render.scope.ScopePipResourceProbe.beginFrame();
         ScopePipTrace.beginFrame();
     }
 }

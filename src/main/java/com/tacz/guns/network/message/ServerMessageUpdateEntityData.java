@@ -4,6 +4,7 @@ import com.tacz.guns.GunMod;
 import com.tacz.guns.entity.sync.core.DataEntry;
 import com.tacz.guns.entity.sync.core.SyncedEntityData;
 import net.minecraft.core.NonNullList;
+import net.minecraft.network.Connection;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -41,7 +42,9 @@ public class ServerMessageUpdateEntityData implements CustomPacketPayload {
     }
 
     public static void handle(ServerMessageUpdateEntityData message, IPayloadContext context) {
-        context.enqueueWork(() -> com.tacz.guns.network.ClientPacketBridge.invoke("onUpdateEntityData", new Class[]{com.tacz.guns.network.message.ServerMessageUpdateEntityData.class}, message));
+        Connection connection = context.connection();
+        context.enqueueWork(() -> com.tacz.guns.network.ClientPacketBridge.invoke("onUpdateEntityData",
+                new Class[]{ServerMessageUpdateEntityData.class, Connection.class}, message, connection));
     }
 
     public List<DataEntry<?, ?>> getEntries() {

@@ -1,18 +1,17 @@
 package com.tacz.guns.client.render.scope;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.AddressMode;
-import com.mojang.blaze3d.textures.FilterMode;
-
 import com.mojang.blaze3d.pipeline.BindGroupLayout;
 import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.DepthStencilState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.UniformType;
 import com.tacz.guns.GunMod;
+import com.tacz.guns.client.render.OitMaterials;
 import com.tacz.guns.compat.iris.IrisCompat;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.oit.OitPipelineSet;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.TextureTransform;
@@ -74,11 +73,51 @@ public final class ScopeBodyRenderTypes {
 
     /** 掩码采样器的 bind group layout。仿 vanilla DISSOLVE_MASK_SAMPLER 的做法自建。 */
     private static final BindGroupLayout MASK_SAMPLER_LAYOUT =
-            BindGroupLayout.builder().withSampler(MASK_SAMPLER).build();
+            BindGroupLayout.builder()
+                    // 26.3: withSampler(name) 没了，采样器统一并入 withUniform，
+                    // 由 UniformType.COMBINED_IMAGE_SAMPLER 表达「图像+采样器」组合。
+                    .withUniform(MASK_SAMPLER, UniformType.COMBINED_IMAGE_SAMPLER)
+                    .build();
+
+    /**
+     * 「本条 draw 是 mode 2（镜外 discard）」的标记采样器（2026-09-20，26.3 修复）。
+     *
+     * <p>只挂在<b>反向裁剪</b>（准星一族）的管线上：声明 + 绑定同一张掩码纹理，
+     * 着色器从不采样它 —— 它的唯一用途是让 {@code GlRenderPass#samplers} 这张
+     * 按 draw 携带的绑定表多一个 key，供
+     * {@code IrisScopeMaskState#resolveMode} 在管线对象身份不可考的 26.3 上
+     * 判别「这是准星 draw（镜外 discard）还是镜身 draw（镜内 discard）」。
+     * 无光影路径完全不感知它（{@code scope_body.fsh} 靠 SCOPE_MASK_INVERT define，
+     * 绑定一个用不到的采样器对 vanilla 编译无害 —— 声明即绑定，r52 的教训反过来用）。</p>
+     */
+    private static final String MODE2_SAMPLER = "ScopeMaskMode2Sampler";
+
+    /** 标记采样器的 bind group layout，与掩码 layout 并列声明。 */
+    private static final BindGroupLayout MODE2_SAMPLER_LAYOUT =
+            BindGroupLayout.builder()
+                    .withUniform(MODE2_SAMPLER, UniformType.COMBINED_IMAGE_SAMPLER)
+                    .build();
 
     /** 供 meshloader 的 GPU 裁剪管线复用（同一个 layout 实例 = 同一个 sampler 名）。 */
     public static BindGroupLayout maskSamplerLayout() {
         return MASK_SAMPLER_LAYOUT;
+    }
+
+    /**
+     * 【光影开镜崩溃预热】把本类的全部自定义管线交给 {@link ScopePipelinePrewarm}
+     * 提前编进 vanilla 编译缓存（详见该类的类注释 2026-09-20 一案）。
+     * 每 tick 由预热器回调；已编译时只是几次 map 查询。
+     */
+    public static void prewarmCompiledPipelines() {
+        ScopePipelinePrewarm.touch(CLIPPED_PIPELINE);
+        ScopePipelinePrewarm.touch(RETICLE_PIPELINE);
+        ScopePipelinePrewarm.touch(RETICLE_EMISSIVE_PIPELINE);
+        ScopePipelinePrewarm.touch(EMISSIVE_PIPELINE);
+        ScopePipelinePrewarm.touch(FLASH_TRANSLUCENT_CLIPPED_PIPELINE);
+        ScopePipelinePrewarm.touch(FLASH_SWIRL_CLIPPED_PIPELINE);
+        ScopePipelinePrewarm.touch(RING_FINAL_PIPELINE);
+        ScopePipelinePrewarm.touch(FINAL_RETICLE);
+        ScopePipelinePrewarm.touch(FINAL_RETICLE_EMISSIVE);
     }
 
     /** 掩码采样器在 bind group 里的名字，供外部 pass 手动绑定时对齐。 */
@@ -93,7 +132,15 @@ public final class ScopeBodyRenderTypes {
                 .withFragmentShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_body"))
                 .withShaderDefine("ALPHA_CUTOUT", 0.1F)
                 .withBindGroupLayout(BindGroupLayouts.SAMPLER1)
-                .withCull(false);
+                .withCull(false)
+                // 26.3 硬性要求：管线的 color target 数必须与 RenderPass 的颜色附件数
+                // 一致，否则 FrontendRenderPass#setPipeline 抛
+                // "Render pass color attachment count must match pipeline color
+                // target state count."（2026-09-18 实机日志）。26.2 可以不写、
+                // 由引擎兜底，26.3 不再兜底 —— vanilla ENTITY_CUTOUT 自己也显式写了
+                // .withColorTargetState(ColorTargetState.DEFAULT)（RenderPipelines:508）。
+                // 本管线是 ENTITY_CUTOUT 的抄本，故取同一个 DEFAULT（不透明，无混合）。
+                .withColorTargetState(ColorTargetState.DEFAULT);
         if (emissive) {
             // 发光准星不应受面法线/方向光影响；否则会随玩家朝向变亮变暗。
             builder = builder.withShaderDefine("EMISSIVE")
@@ -107,7 +154,10 @@ public final class ScopeBodyRenderTypes {
                     .withBindGroupLayout(MASK_SAMPLER_LAYOUT);
             if (invert) {
                 // 准星版：只保留镜内（上游 stencilFunc(EQUAL, i+1)）
-                builder = builder.withShaderDefine("SCOPE_MASK_INVERT");
+                builder = builder.withShaderDefine("SCOPE_MASK_INVERT")
+                        // 反向裁剪 = mode 2：挂上标记采样器，供光影下
+                        // IrisScopeMaskState 按 draw 判别（见 MODE2_SAMPLER 注释）。
+                        .withBindGroupLayout(MODE2_SAMPLER_LAYOUT);
             }
         }
         return builder.build();
@@ -202,7 +252,7 @@ public final class ScopeBodyRenderTypes {
                     .withColorTargetState(new ColorTargetState(BlendFunction.ADDITIVE))
                     .withCull(false)
                     .withVertexBinding(0, com.mojang.blaze3d.vertex.DefaultVertexFormat.ENTITY)
-                    .withPrimitiveTopology(com.mojang.blaze3d.PrimitiveTopology.QUADS)
+                    .withPrimitiveTopology(com.mojang.blaze3d.pipeline.PrimitiveTopology.QUADS)
                     .withDepthStencilState(DepthStencilState.DEFAULT)
                     .build();
 
@@ -231,8 +281,32 @@ public final class ScopeBodyRenderTypes {
      * {@code assignScopePipelineToHand}，唯独这条<b>不能做</b>：本管线的全部意义就是
      * 在 Iris 收工<b>之后</b>、用手持那一遍冻结下来的投影/模型视图直接画到主画面上。
      * 一旦交给 Iris 接管，它就会被塞回光影管线里 —— 既拿不到无雾语义，
-     * 也会被 {@code ScopeFinalRingOverlay} 想躲开的那些后置 pass 再盖一次。
+     * 也会被 {@code ScopeFinalOverlayState} 想躲开的那些后置 pass 再盖一次。
      */
+
+    private static RenderPipeline finalReticlePipeline(boolean emissive) {
+        var b = RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
+                .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "pipeline/scope_reticle_final_" + emissive))
+                .withVertexShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_body"))
+                .withFragmentShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_ring_final"))
+                .withShaderDefine("ALPHA_CUTOUT", 0.1F).withShaderDefine("SCOPE_MASK")
+                .withBindGroupLayout(BindGroupLayouts.SAMPLER1).withBindGroupLayout(MASK_SAMPLER_LAYOUT)
+                .withCull(false).withDepthStencilState(new DepthStencilState(
+                        com.mojang.blaze3d.platform.CompareOp.ALWAYS_PASS, false))
+                .withColorTargetState(ColorTargetState.DEFAULT);
+        if (emissive) b.withShaderDefine("EMISSIVE").withShaderDefine("NO_CARDINAL_LIGHTING");
+        else b.withShaderDefine("PER_FACE_LIGHTING");
+        return b.build();
+    }
+    private static final RenderPipeline FINAL_RETICLE = finalReticlePipeline(false), FINAL_RETICLE_EMISSIVE = finalReticlePipeline(true);
+    private static final Map<String, RenderType> FINAL_RETICLES = new HashMap<>();
+    public static RenderType finalReticle(Identifier texture, boolean emissive) {
+        return FINAL_RETICLES.computeIfAbsent(texture + ":" + emissive, key -> RenderType.create("tacz_final_reticle",
+                RenderSetup.builder(emissive ? FINAL_RETICLE_EMISSIVE : FINAL_RETICLE)
+                        .withTexture("Sampler0", texture).withTexture(MASK_SAMPLER, ScopeMaskTextureHandle.ID)
+                        .useLightmap().useOverlay().createRenderSetup()));
+    }
+
     private static final RenderPipeline RING_FINAL_PIPELINE =
             RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
                     .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "pipeline/scope_ring_final"))
@@ -242,6 +316,11 @@ public final class ScopeBodyRenderTypes {
                     .withShaderDefine("PER_FACE_LIGHTING")
                     .withBindGroupLayout(BindGroupLayouts.SAMPLER1)
                     .withCull(false)
+                    // The replay is a final foreground overlay after the Iris/PIP composite.
+                    // Do not let the world's remaining depth hide it or modify that depth.
+                    .withDepthStencilState(new DepthStencilState(
+                            com.mojang.blaze3d.platform.CompareOp.ALWAYS_PASS, false))
+                    .withColorTargetState(ColorTargetState.DEFAULT)
                     .build();
 
     /**
@@ -279,23 +358,23 @@ public final class ScopeBodyRenderTypes {
 
     private static boolean irisAssignmentAttempted = false;
 
-    /**
-     * 让 Iris 知道这两个自定义 pipeline 属于第一人称手部渲染。
-     *
-     * <p>调用方会在判断 shader fallback 之前先调用这里。静态初始化时也可以直接尝试，
-     * 但显式方法能保证未来若 class 加载时机变化，仍可在第一次使用前补做 assignment。</p>
-     */
+    /** The legacy lazy path tries once; the frame warmup can explicitly retry failures. */
     public static void ensureIrisCompatibility() {
-        if (irisAssignmentAttempted) {
-            return;
-        }
+        if (!irisAssignmentAttempted) prepareIrisHandPipelines();
+    }
+
+    /** Register all six mappings, including after a partial or failed lazy attempt. */
+    public static boolean prepareIrisHandPipelines() {
         irisAssignmentAttempted = true;
-        IrisCompat.assignScopePipelineToHand(CLIPPED_PIPELINE, "scope_body_clipped");
-        IrisCompat.assignScopePipelineToHand(RETICLE_PIPELINE, "scope_reticle_clipped");
-        IrisCompat.assignScopePipelineToHand(RETICLE_EMISSIVE_PIPELINE, "scope_reticle_emissive_clipped");
-        IrisCompat.assignScopePipelineToHand(EMISSIVE_PIPELINE, "scope_reticle_emissive");
-        IrisCompat.assignScopePipelineToHand(FLASH_TRANSLUCENT_CLIPPED_PIPELINE, "scope_flash_translucent_clipped");
-        IrisCompat.assignScopePipelineToHand(FLASH_SWIRL_CLIPPED_PIPELINE, "scope_flash_swirl_clipped");
+        // Do not short-circuit: the other pipelines should still be registered
+        // even when one mapping is unavailable. IrisCompat deduplicates our successes.
+        boolean assigned = IrisCompat.assignScopePipelineToHand(CLIPPED_PIPELINE, "scope_body_clipped");
+        assigned &= IrisCompat.assignScopePipelineToHand(RETICLE_PIPELINE, "scope_reticle_clipped");
+        assigned &= IrisCompat.assignScopePipelineToHand(RETICLE_EMISSIVE_PIPELINE, "scope_reticle_emissive_clipped");
+        assigned &= IrisCompat.assignScopePipelineToHand(EMISSIVE_PIPELINE, "scope_reticle_emissive");
+        assigned &= IrisCompat.assignScopePipelineToHand(FLASH_TRANSLUCENT_CLIPPED_PIPELINE, "scope_flash_translucent_clipped");
+        assigned &= IrisCompat.assignScopePipelineToHand(FLASH_SWIRL_CLIPPED_PIPELINE, "scope_flash_swirl_clipped");
+        return assigned;
     }
 
     /**
@@ -311,8 +390,10 @@ public final class ScopeBodyRenderTypes {
     private static final Map<Identifier, RenderType> EMISSIVE_CACHE = new HashMap<>();
     private static final Map<Identifier, RenderType> FLASH_TRANSLUCENT_CACHE = new HashMap<>();
     private static final Map<Identifier, RenderType> ARM_CACHE = new HashMap<>();
+    private record Swirl(Identifier texture, float offset) {}
     private static final Map<Swirl, RenderType> FLASH_SWIRL_CACHE = new HashMap<>();
     private static final Map<Identifier, RenderType> RING_FINAL_CACHE = new HashMap<>();
+    private static final Map<Identifier, RenderType> FINAL_RING_CACHE = new HashMap<>();
 
     private ScopeBodyRenderTypes() {
     }
@@ -326,6 +407,8 @@ public final class ScopeBodyRenderTypes {
         event.registerPipeline(RETICLE_EMISSIVE_PIPELINE);
         event.registerPipeline(EMISSIVE_PIPELINE);
         event.registerPipeline(RING_FINAL_PIPELINE);
+        event.registerPipeline(FINAL_RETICLE);
+        event.registerPipeline(FINAL_RETICLE_EMISSIVE);
     }
 
     /**
@@ -333,6 +416,20 @@ public final class ScopeBodyRenderTypes {
      *
      * <p>等价于上游 {@code scope_body: stencilFunc(GL_EQUAL, 0)}。
      */
+    /**
+     * 【光影后置目镜框】的 RenderType。用于 {@code ScopeFinalOverlayState} 在
+     * PIP 合成之后重画 ocular_ring。<b>不</b>调 ensureIrisCompatibility ——
+     * 这条管线刻意不进 Iris（见 RING_FINAL_PIPELINE 注释）。
+     */
+    public static RenderType finalOcularRing(Identifier texture) {
+        return FINAL_RING_CACHE.computeIfAbsent(texture,
+                tex -> create("tacz_scope_final_ocular_ring", RING_FINAL_PIPELINE, tex, false));
+    }
+
+    public static boolean isClippedBody(RenderType type, Identifier texture) {
+        return BODY_CACHE.get(texture) == type;
+    }
+
     public static RenderType clipped(Identifier texture) {
         ensureIrisCompatibility();
         return BODY_CACHE.computeIfAbsent(texture,
@@ -348,14 +445,14 @@ public final class ScopeBodyRenderTypes {
     public static RenderType reticle(Identifier texture) {
         ensureIrisCompatibility();
         return RETICLE_CACHE.computeIfAbsent(texture,
-                tex -> create("tacz_scope_reticle_clipped", RETICLE_PIPELINE, tex, true));
+                tex -> create("tacz_scope_reticle_clipped", RETICLE_PIPELINE, tex, true, true));
     }
 
     /** 发光准星：反向裁剪 + 满亮/无方向光。 */
     public static RenderType reticleEmissive(Identifier texture) {
         ensureIrisCompatibility();
         return RETICLE_EMISSIVE_CACHE.computeIfAbsent(texture,
-                tex -> create("tacz_scope_reticle_emissive_clipped", RETICLE_EMISSIVE_PIPELINE, tex, true));
+                tex -> create("tacz_scope_reticle_emissive_clipped", RETICLE_EMISSIVE_PIPELINE, tex, true, true));
     }
 
     /** 发光准星：无裁剪回退 + 满亮/无方向光。 */
@@ -368,7 +465,7 @@ public final class ScopeBodyRenderTypes {
     /**
      * 【遮光环最终覆盖】物理目镜框：不裁、不过雾，画在光影收工与镜内合成之后。
      *
-     * <p>见 {@link ScopeFinalRingOverlay} 与 {@code core/scope_ring_final.fsh} 的头注释。
+     * <p>见 {@link ScopeFinalOverlayState} 与 {@code core/scope_ring_final.fsh} 的头注释。
      * 这里复用 {@link #create} 的 {@code bindMask=false} 分支 —— 该管线没有声明
      * 掩码采样器，多绑一个反而会抛 {@code Missing sampler}。</p>
      */
@@ -386,7 +483,10 @@ public final class ScopeBodyRenderTypes {
     public static RenderType flashTranslucent(Identifier texture) {
         ensureIrisCompatibility();
         return FLASH_TRANSLUCENT_CACHE.computeIfAbsent(texture,
-                tex -> create("tacz_scope_flash_translucent_clipped", FLASH_TRANSLUCENT_CLIPPED_PIPELINE, tex, true));
+                tex -> create("tacz_scope_flash_translucent_clipped", FLASH_TRANSLUCENT_CLIPPED_PIPELINE, tex, true, false,
+                        // Local Snowstorm particles detached into world space keep this clipped material
+                        // while aiming; there they are blended level submits drawn by the OIT phase.
+                        ClippedFlashOit.TRANSLUCENT));
     }
 
     /**
@@ -418,6 +518,7 @@ public final class ScopeBodyRenderTypes {
         return ARM_CACHE.computeIfAbsent(skinTexture,
                 tex -> RenderType.create("tacz_scope_arm_clipped",
                         RenderSetup.builder(FLASH_TRANSLUCENT_CLIPPED_PIPELINE)
+                                .setOitPipelines(ClippedFlashOit.TRANSLUCENT)
                                 .withTexture("Sampler0", tex)
                                 .withTexture(MASK_SAMPLER, ScopeMaskTextureHandle.ID)
                                 .useLightmap()
@@ -428,20 +529,23 @@ public final class ScopeBodyRenderTypes {
     }
 
     /**
-     * 枪口火光【辉光涡旋层】：只在目镜<b>没盖到</b>处绘制，叠加发光观感与
-     * vanilla {@code RenderTypes.energySwirl(tex, 1, 1)} 逐状态一致。
-     *
-     * <p>RenderSetup 显式对照 vanilla energySwirl 的方法体字节码：
-     * Sampler0 + OffsetTextureTransform(1,1)（UV 滚动）+ useLightmap + useOverlay
-     * + sortOnUpload，再补一个掩码采样器绑定（管线里声明了就必须绑，r52 的教训）。</p>
+     * 裁剪版原生枪焰使用固定的零 UV 偏移；SBM 2.6.3 的 energy_swirl 则传 (1,1)。
+     * 二者共用管线但不共用错误的纹理矩阵。这不是一个随时间滚动的参数。
+     * 保留 Sampler0、lightmap、overlay、排序以及镜片掩码采样器。
      *
      * <p>调用方须先过 {@link #maskReadyForViewmodel}。 </p>
      */
     public static RenderType flashSwirlClipped(Identifier texture) {
+        return swirlClipped(texture, 0);
+    }
+
+    public static RenderType swirlClipped(Identifier texture, float offset) {
         ensureIrisCompatibility();
-        return FLASH_SWIRL_CACHE.computeIfAbsent(new Swirl(texture, 0),
+        return FLASH_SWIRL_CACHE.computeIfAbsent(new Swirl(texture, offset),
                 tex -> RenderType.create("tacz_scope_flash_swirl_clipped",
                         RenderSetup.builder(FLASH_SWIRL_CLIPPED_PIPELINE)
+                                // Also reached by world-space Snowstorm swirls (vanilla path, no Iris pack).
+                                .setOitPipelines(ClippedFlashOit.SWIRL)
                                 .withTexture("Sampler0", tex.texture())
                                 .withTexture(MASK_SAMPLER, ScopeMaskTextureHandle.ID)
                                 .setTextureTransform(new TextureTransform.OffsetTextureTransform(tex.offset(), tex.offset()))
@@ -524,6 +628,15 @@ public final class ScopeBodyRenderTypes {
     }
 
     private static RenderType create(String name, RenderPipeline pipeline, Identifier tex, boolean bindMask) {
+        return create(name, pipeline, tex, bindMask, false);
+    }
+
+    private static RenderType create(String name, RenderPipeline pipeline, Identifier tex, boolean bindMask, boolean bindMode2Marker) {
+        return create(name, pipeline, tex, bindMask, bindMode2Marker, null);
+    }
+
+    private static RenderType create(String name, RenderPipeline pipeline, Identifier tex, boolean bindMask, boolean bindMode2Marker,
+                                     @org.jetbrains.annotations.Nullable OitPipelineSet oit) {
         var builder = RenderSetup.builder(pipeline)
                 // Sampler0 = 瞄具自身贴图。r52 教训：管线声明的每个 sampler
                 // 都必须在这里绑定，少一个就在 drawIndexed 时抛 Missing sampler。
@@ -533,6 +646,12 @@ public final class ScopeBodyRenderTypes {
             // 它每帧被刷新为当前掩码 target 的 view。
             builder = builder.withTexture(MASK_SAMPLER, ScopeMaskTextureHandle.ID);
         }
+        if (bindMode2Marker) {
+            // 标记采样器：绑的还是同一张掩码纹理，着色器从不采样它。
+            // 管线声明了就必须绑（同一条 r52 教训）。
+            builder = builder.withTexture(MODE2_SAMPLER, ScopeMaskTextureHandle.ID);
+        }
+        if (oit != null) builder = builder.setOitPipelines(oit);
         return RenderType.create(name,
                 builder
                         // useLightmap/useOverlay 提供 Sampler2/Sampler1，
@@ -541,48 +660,19 @@ public final class ScopeBodyRenderTypes {
                         .useOverlay()
                         .createRenderSetup());
     }
-    public static boolean isClippedBody(RenderType type, Identifier texture) {
-        return BODY_CACHE.get(texture) == type;
-    }
-    public static RenderType swirlClipped(Identifier texture, float offset) {
-        ensureIrisCompatibility();
-        return FLASH_SWIRL_CACHE.computeIfAbsent(new Swirl(texture, offset),
-                tex -> RenderType.create("tacz_scope_flash_swirl_clipped",
-                        RenderSetup.builder(FLASH_SWIRL_CLIPPED_PIPELINE)
-                                .withTexture("Sampler0", tex.texture())
-                                .withTexture(MASK_SAMPLER, ScopeMaskTextureHandle.ID)
-                                .setTextureTransform(new TextureTransform.OffsetTextureTransform(tex.offset(), tex.offset()))
-                                .useLightmap()
-                                .useOverlay()
-                                .sortOnUpload()
-                                .createRenderSetup()));
-    }
 
-    private static RenderPipeline finalReticlePipeline(boolean emissive) {
-        var b = RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
-                .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "pipeline/scope_reticle_final_" + emissive))
-                .withVertexShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_body"))
-                .withFragmentShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_ring_final"))
-                .withShaderDefine("RETICLE_COVERAGE").withShaderDefine("SCOPE_MASK")
-                .withBindGroupLayout(BindGroupLayouts.SAMPLER1).withBindGroupLayout(MASK_SAMPLER_LAYOUT)
-                .withCull(false).withDepthStencilState(new DepthStencilState(
-                        com.mojang.blaze3d.platform.CompareOp.ALWAYS_PASS, false))
-                .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT));
-        if (emissive) b.withShaderDefine("EMISSIVE").withShaderDefine("NO_CARDINAL_LIGHTING");
-        else b.withShaderDefine("PER_FACE_LIGHTING");
-        return b.build();
+    /**
+     * OIT stage pipelines for the two <b>blended</b> clipped flash materials (see {@link OitMaterials}).
+     * Same defines as {@link #FLASH_TRANSLUCENT_CLIPPED_PIPELINE} / {@link #FLASH_SWIRL_CLIPPED_PIPELINE}.
+     * Lazy holder: built on first use, after this class's mask layout exists.
+     */
+    private static final class ClippedFlashOit {
+        static final OitPipelineSet TRANSLUCENT = OitMaterials.build("scope_flash_translucent_clipped",
+                OitMaterials.entityBase(true, 0.1F).withShaderDefine("PER_FACE_LIGHTING"), true, true);
+        static final OitPipelineSet SWIRL = OitMaterials.build("scope_flash_swirl_clipped",
+                OitMaterials.additive(OitMaterials.entityBase(true, 0.1F))
+                        .withShaderDefine("EMISSIVE").withShaderDefine("NO_OVERLAY")
+                        .withShaderDefine("NO_CARDINAL_LIGHTING").withShaderDefine("APPLY_TEXTURE_MATRIX"),
+                false, false);
     }
-    private static final RenderPipeline FINAL_RETICLE = finalReticlePipeline(false), FINAL_RETICLE_EMISSIVE = finalReticlePipeline(true);
-    private static final java.util.Map<String, RenderType> FINAL_RETICLES = new java.util.HashMap<>();
-    public static RenderType finalReticle(Identifier texture, boolean emissive) {
-        return FINAL_RETICLES.computeIfAbsent(texture + ":" + emissive, key -> RenderType.create("tacz_final_reticle",
-                RenderSetup.builder(emissive ? FINAL_RETICLE_EMISSIVE : FINAL_RETICLE)
-                        // The final shader integrates covered texels itself; no bilinear bleed from adjacent UV islands.
-                        .withTexture("Sampler0", texture, () -> RenderSystem.getSamplerCache().getSampler(
-                                AddressMode.REPEAT, AddressMode.REPEAT, FilterMode.NEAREST, FilterMode.NEAREST, false))
-                        .withTexture(MASK_SAMPLER, ScopeMaskTextureHandle.ID)
-                        .useLightmap().useOverlay().createRenderSetup()));
-    }
-    private record Swirl(Identifier texture, float offset) {}
-    static boolean usesReticleCoverage(RenderType type) { return type.pipeline() == FINAL_RETICLE_EMISSIVE || type.pipeline() == FINAL_RETICLE; }
 }

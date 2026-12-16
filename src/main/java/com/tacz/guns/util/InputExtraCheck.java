@@ -11,9 +11,9 @@ public final class InputExtraCheck {
         if (mc.player == null) {
             return false;
         }
-        if (mc.gui.screen() != null) {
+        if (mc.gui.overlay() != null || mc.gui.screen() != null) {
             return false;
         }
-        return mc.mouseHandler != null && mc.mouseHandler.isMouseGrabbed();
+        return mc.isWindowActive() && mc.mouseHandler != null && mc.mouseHandler.isMouseGrabbed();
     }
 }

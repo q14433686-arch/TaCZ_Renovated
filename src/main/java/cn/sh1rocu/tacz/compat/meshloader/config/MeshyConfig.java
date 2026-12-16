@@ -27,6 +27,9 @@ public final class MeshyConfig {
     public static ModConfigSpec.IntValue GPU_LIGHT_CACHE_SIZE;
     public static ModConfigSpec.IntValue GPU_BAKE_BUDGET_PER_FRAME;
     public static ModConfigSpec.BooleanValue GPU_UNDER_SHADERS;
+    public static ModConfigSpec.BooleanValue POLY_MIRROR_REVERSE_WINDING;
+    public static ModConfigSpec.BooleanValue POLY_INVERT_NORMALS;
+    public static ModConfigSpec.BooleanValue POLY_PREFER_PACK_NORMALS;
     public static ModConfigSpec.IntValue GUI_MAX_VERTICES;
     public static ModConfigSpec.IntValue WORLD_MAX_VERTICES;
     public static ModConfigSpec.DoubleValue WORLD_FULL_DETAIL_DISTANCE;
@@ -118,6 +121,18 @@ public final class MeshyConfig {
         builder.comment("Soft warning threshold logged once per geo at load time.",
                 "Does not change rendering; tells pack authors the model is too dense.");
         MAX_MODEL_VERTICES = builder.defineInRange("MeshMaxModelVertices", 120000, 0, 10_000_000);
+
+        builder.comment("Diagnostic: reverse the winding of mirrored poly meshes.",
+                "Default false: some existing packs lose their outward faces when enabled.",
+                "Requires a resource reload to rebuild the meshes.");
+        POLY_MIRROR_REVERSE_WINDING = builder.define("MeshPolyMirrorReverseWinding", false);
+
+        builder.comment("Diagnostic: invert baked poly_mesh normals. Requires a resource reload.");
+        POLY_INVERT_NORMALS = builder.define("MeshPolyInvertNormals", false);
+
+        builder.comment("Prefer usable per-vertex normals from the gun pack over flat face normals.",
+                "Default false for packs authored with flat shading; requires a resource reload.");
+        POLY_PREFER_PACK_NORMALS = builder.define("MeshPolyPreferPackNormals", false);
 
         builder.pop();
     }

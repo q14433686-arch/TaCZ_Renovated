@@ -1,33 +1,40 @@
 package com.tacz.guns.compat.rei;
 
 import com.tacz.guns.compat.rei.category.AmmoQueryCategory;
+import com.tacz.guns.compat.rei.category.GunAmmoQueryCategory;
+import com.tacz.guns.compat.rei.category.GunAttachmentQueryCategory;
 import com.tacz.guns.compat.rei.category.AttachmentQueryCategory;
 import com.tacz.guns.compat.rei.category.GunSmithTableCategory;
 import com.tacz.guns.compat.rei.display.AmmoQueryDisplay;
+import com.tacz.guns.compat.rei.display.GunAmmoQueryDisplay;
+import com.tacz.guns.compat.rei.display.GunAttachmentQueryDisplay;
 import com.tacz.guns.compat.rei.display.AttachmentQueryDisplay;
 import com.tacz.guns.compat.rei.display.GunSmithTableDisplay;
 import com.tacz.guns.compat.rei.entry.AttachmentQueryEntry;
 import com.tacz.guns.GunMod;
-import com.tacz.guns.api.TimelessAPI;
+import com.tacz.guns.resource.network.CommonNetworkCache;
 import com.tacz.guns.api.item.builder.BlockItemBuilder;
 import com.tacz.guns.compat.recipeviewer.AmmoQueryEntry;
-import com.tacz.guns.crafting.GunSmithTableRecipe;
-import com.tacz.guns.resource.pojo.data.recipe.TableRecipe;
+import com.tacz.guns.compat.recipeviewer.AttachmentQueryData;
+import com.tacz.guns.compat.recipeviewer.GunAmmoQueryEntry;
+import com.tacz.guns.compat.recipeviewer.ClientWorkbenchRecipes;
+import dev.architectury.event.EventResult;
 import me.shedaniel.rei.api.client.registry.category.CategoryRegistry;
+import me.shedaniel.rei.api.client.registry.entry.EntryRegistry;
+import me.shedaniel.rei.api.client.registry.transfer.TransferHandlerRegistry;
 import me.shedaniel.rei.api.client.registry.display.DisplayRegistry;
 import me.shedaniel.rei.api.common.category.CategoryIdentifier;
 import me.shedaniel.rei.api.common.util.EntryStacks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 
+import me.shedaniel.rei.api.common.display.Display;
+import java.util.function.Consumer;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 @me.shedaniel.rei.forge.REIPluginClient
 public class REIClientPlugin implements me.shedaniel.rei.api.client.plugins.REIClientPlugin {
@@ -36,73 +43,70 @@ public class REIClientPlugin implements me.shedaniel.rei.api.client.plugins.REIC
     public static final CategoryIdentifier<AmmoQueryDisplay> AMMO_QUERY =
             CategoryIdentifier.of(GunMod.MOD_ID, "plugins/ammo_query");
 
-    public static final Map<Identifier, CategoryIdentifier<GunSmithTableDisplay>> displays = new HashMap<>();
+    public static final CategoryIdentifier<GunAmmoQueryDisplay> GUN_AMMO_QUERY = CategoryIdentifier.of(GunMod.MOD_ID, "plugins/gun_ammo_query");
+    public static final CategoryIdentifier<GunAttachmentQueryDisplay> GUN_ATTACHMENT_QUERY = CategoryIdentifier.of(GunMod.MOD_ID, "plugins/gun_attachment_query");
+
+    static final Object PACK_ORIGIN = new Object();
 
     @Override
     public void registerCategories(CategoryRegistry registry) {
-        // REI can recreate this plugin after an on-server datapack reload. Do not retain
-        // workbench identifiers removed by the newly synchronized gun pack.
-        displays.clear();
-        var map = TimelessAPI.getAllCommonBlockIndex();
+        // The category API has no unregister. A table removed by a later pack sync has neither a
+        // visible tab nor recipes; the next natural REI registration drops the empty key entirely.
+        registry.registerVisibilityPredicate(category -> category instanceof GunSmithTableCategory table
+                && CommonNetworkCache.INSTANCE.getBlockIndex(table.table()) == null ? EventResult.interruptFalse() : EventResult.pass());
+        registerTables(registry);
+        registry.add(new AttachmentQueryCategory());
+        registry.add(new AmmoQueryCategory());
+        registry.add(new GunAmmoQueryCategory());
+        registry.add(new GunAttachmentQueryCategory());
+    }
+
+    static Map<Identifier, CategoryIdentifier<GunSmithTableDisplay>> registerTables(CategoryRegistry registry) {
+        Map<Identifier, CategoryIdentifier<GunSmithTableDisplay>> displays = new HashMap<>();
+        var map = CommonNetworkCache.INSTANCE.getAllBlocks();
         for (var entry : map) {
             BlockItem item = entry.getValue().getBlock();
             ItemStack icon = BlockItemBuilder.create(item).setId(entry.getKey()).build();
             CategoryIdentifier<GunSmithTableDisplay> id = CategoryIdentifier.of(GunMod.MOD_ID, "plugins/gun_smith_table/" + entry.getKey().toString().replace(':', '_'));
-            registry.add(new GunSmithTableCategory(Component.translatable(entry.getValue().getPojo().getName()), icon, id));
+            var existing = registry.tryGet(id).map(CategoryRegistry.CategoryConfiguration::getCategory).orElse(null);
+            var title = item.getName(icon);
+            if (existing == null || existing instanceof GunSmithTableCategory table && !table.represents(title, icon)) {
+                registry.add(new GunSmithTableCategory(entry.getKey(), title, icon, id));
+                registry.addWorkstations(id, EntryStacks.of(icon));
+            }
             displays.put(entry.getKey(), id);
-            registry.addWorkstations(id, EntryStacks.of(icon));
         }
-        registry.add(new AttachmentQueryCategory());
-        registry.add(new AmmoQueryCategory());
+        return displays;
+    }
+
+    @Override
+    public void registerEntries(EntryRegistry entries) {
+        ReiPackRefresh.rememberVariants();
+    }
+
+    @Override
+    public void registerTransferHandlers(TransferHandlerRegistry registry) {
+        registry.register(new GunSmithTableTransferHandler());
     }
 
     @Override
     public void registerDisplays(DisplayRegistry registry) {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level == null) {
-            return;
-        }
+        if (Minecraft.getInstance().level == null) return;
+        collect(registerTables(CategoryRegistry.getInstance()), d -> registry.add(d, PACK_ORIGIN));
+    }
 
-        // Gun-pack materials are intentionally lazy while tags are loading. This must use the
-        // active client RegistryAccess before GunSmithTableDisplay converts inputs to REI entries;
-        // EntryIngredients.ofIngredient does not accept a null delayed ingredient.
-        RegistryAccess registryAccess = minecraft.level.registryAccess();
-        List<GunSmithTableRecipe> recipes = new java.util.ArrayList<>();
-        for (var e : com.tacz.guns.resource.CommonAssetsManager.get().getAllTableRecipes()) {
-            if (TableRecipe.validationError(e.getValue()) == null) {
-                GunSmithTableRecipe r = new GunSmithTableRecipe(e.getKey(), e.getValue());
-                try {
-                    r.init();
-                    r.resolveIngredients(registryAccess);
-                } catch (RuntimeException ex) {
-                    GunMod.LOGGER.error("Failed to prepare gun smith table recipe {} for REI, skipping it", e.getKey(), ex);
-                    continue;
-                }
-                recipes.add(r);
-            }
-        }
+    /** Only displays authored here get PACK_ORIGIN (never vanilla crafting, even when its output is a TaCZ item). */
+    static void collect(Map<Identifier, CategoryIdentifier<GunSmithTableDisplay>> displays, Consumer<Display> add) {
+        ClientWorkbenchRecipes.byTable().forEach((table, recipes) -> {
+            var category = displays.get(table);
+            if (category != null) recipes.forEach(recipe -> add.accept(new GunSmithTableDisplay(recipe, Map.entry(table, category))));
+        });
 
-        for (var entry : displays.entrySet()) {
-            TimelessAPI.getCommonBlockIndex(entry.getKey()).ifPresent(blockIndex -> {
-                List<GunSmithTableRecipe> recipeList = blockIndex.getFilter().filter(recipes, GunSmithTableRecipe::getId);
-                recipeList.removeIf(recipe ->
-                        blockIndex.getData().getTabs().stream().noneMatch(tab -> Objects.equals(tab.id(), recipe.getResult().getGroup())));
-                for (GunSmithTableRecipe recipe : recipeList) {
-                    try {
-                        registry.add(new GunSmithTableDisplay(recipe, entry));
-                    } catch (RuntimeException ex) {
-                        // A malformed third-party recipe must not prevent the later attachment
-                        // and ammo-query displays from registering.
-                        GunMod.LOGGER.error("Failed to register gun smith table recipe {} for REI, skipping it",
-                                recipe.getId(), ex);
-                    }
-                }
-            });
-        }
-
-        AttachmentQueryEntry.getAllAttachmentQueryEntries().forEach(entry ->
-                registry.add(new AttachmentQueryDisplay(entry)));
-        AmmoQueryEntry.getAllAmmoQueryEntries().forEach(entry ->
-                registry.add(new AmmoQueryDisplay(entry)));
+        var attachments = AttachmentQueryData.load();
+        attachments.attachmentQueries().forEach(entry -> add.accept(new AttachmentQueryDisplay(new AttachmentQueryEntry(entry))));
+        attachments.gunAttachmentQueries().forEach(entry -> add.accept(new GunAttachmentQueryDisplay(entry)));
+        var ammo = GunAmmoQueryEntry.getAllGunAmmoQueryEntries();
+        ammo.forEach(entry -> add.accept(new GunAmmoQueryDisplay(entry)));
+        AmmoQueryEntry.getAllAmmoQueryEntries(ammo).forEach(entry -> add.accept(new AmmoQueryDisplay(entry)));
     }
 }

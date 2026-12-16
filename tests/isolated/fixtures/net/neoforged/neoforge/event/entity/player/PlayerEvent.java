@@ -1,0 +1,1 @@
+package net.neoforged.neoforge.event.entity.player;import net.minecraft.world.entity.LivingEntity;public class PlayerEvent {public static class PlayerRespawnEvent {private final LivingEntity e;public PlayerRespawnEvent(LivingEntity e){this.e=e;}public LivingEntity getEntity(){return e;}}}

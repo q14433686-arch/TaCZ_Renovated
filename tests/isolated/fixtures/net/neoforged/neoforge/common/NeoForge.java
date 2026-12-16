@@ -1,0 +1,1 @@
+package net.neoforged.neoforge.common; import net.neoforged.neoforge.event.entity.item.ItemTossEvent; public class NeoForge {public static final Bus EVENT_BUS=new Bus();public static class Bus {public boolean cancel; public ItemTossEvent post(ItemTossEvent e){e.canceled=cancel;return e;}}}

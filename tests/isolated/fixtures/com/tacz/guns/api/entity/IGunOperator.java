@@ -1,0 +1,2 @@
+package com.tacz.guns.api.entity; import net.minecraft.world.entity.LivingEntity;
+public class IGunOperator {private final LivingEntity e;private IGunOperator(LivingEntity e){this.e=e;} public static IGunOperator fromLivingEntity(LivingEntity e){return new IGunOperator(e);} public boolean needCheckAmmo(){return e.checkAmmo && (!(e instanceof net.minecraft.world.entity.player.Player p) || !p.isCreative());} }

@@ -1,0 +1,1 @@
+package com.tacz.guns.client.renderer.item; import org.joml.Matrix4f; public class GunItemRendererWrapper { public static boolean IS_MAIN_HAND_SUBMIT; public static Matrix4f surfaceLocator(Matrix4f m,boolean first){return m;} }

@@ -1,0 +1,1 @@
+package com.tacz.guns.client.renderer.block; import net.minecraft.client.renderer.SubmitNodeCollector; public class RackPreviewCollector extends SubmitNodeCollector { public RackPreviewCollector(SubmitNodeCollector c){} }

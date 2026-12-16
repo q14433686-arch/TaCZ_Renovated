@@ -181,6 +181,17 @@ public final class ScopePipRenderer {
         return compositePipeline = builder.build();
     }
 
+    /** PIP 合成管线预热（同 {@code ScopeBodyRenderTypes#prewarmCompiledPipelines}）。 */
+    public static void prewarmCompiledPipelines() {
+        try {
+            ScopePipelinePrewarm.touch(compositePipeline(false));
+            ScopePipelinePrewarm.touch(compositePipeline(true));
+        } catch (Throwable ignored) {
+            // compositePipeline 是刻意懒构建的：构建失败交给原 catch 路径自我停用，
+            // 预热本身也必须哑巴。
+        }
+    }
+
     /**
      * 把合成管线交给 NeoForge 的 26.2 mod-bus 注册点。
      *

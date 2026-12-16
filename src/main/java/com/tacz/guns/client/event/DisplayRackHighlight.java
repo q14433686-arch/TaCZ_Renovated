@@ -1,57 +1,75 @@
 package com.tacz.guns.client.event;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.pipeline.ColorTargetState;
+import com.mojang.blaze3d.platform.CompareOp;
+import com.mojang.blaze3d.pipeline.DepthStencilState;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.tacz.guns.block.GunDisplayCaseBlock;
 import com.tacz.guns.block.GunDisplayCaseSlotHelper;
 import com.tacz.guns.block.GunPegboardSlotHelper;
 import com.tacz.guns.block.entity.DisplayRackBlockEntity;
+import com.tacz.guns.compat.iris.IrisCompat;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.state.level.BlockOutlineRenderState;
+import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.Shapes;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
+import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
+import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 展示柜 / 挂板的格子高亮。
+ * 展示柜 / 挂板的「选中格」描边：准星对着的格子（或按住潜行时全部已占用格）画线框。
  *
- * <p>姊妹仓（Fabric）在 {@code LevelExtractionEvents.AFTER_BLOCK_OUTLINE_EXTRACTION} 里把格子
- * 写进渲染状态的 {@code RenderStateDataKey}，再在 {@code LevelRenderEvents.BEFORE_BLOCK_OUTLINE}
- * 里提交线条。26.2 没有这两个钩子的等价「数据键」API，因此这里退化成同一帧内：
- * 在 {@link SubmitCustomGeometryEvent} 时按当前准星命中重新计算格子并立即提交，
- * 仍然保证提交阶段不读方块实体（计算与提交都在同一客户端帧内完成，且命中结果取自
- * 原版已经做过的拣选）。</p>
+ * <p>姊妹线用 Fabric 的 {@code LevelExtractionEvents.AFTER_BLOCK_OUTLINE_EXTRACTION} 把格子
+ * 列表挂到描边渲染状态上，再用 {@code LevelRenderEvents.BEFORE_BLOCK_OUTLINE} 提交。
+ * NeoForge 的对应物是 {@link ExtractBlockOutlineRenderStateEvent} +
+ * {@code CustomBlockOutlineRenderer}：提取阶段算好格子（只读方块实体的不可变快照），
+ * 渲染阶段用事件给的 collector 提交；返回 {@code false} 表示<b>不</b>吞掉原版方块描边
+ * （与姊妹线恒返回 true 的语义一致）。每个回调只捕获其自身的不可变格子快照：
+ * 即使另一次世界提取先发生，也不会覆盖尚未提交的描边。
  */
-@EventBusSubscriber(modid = com.tacz.guns.GunMod.MOD_ID, value = Dist.CLIENT)
 public final class DisplayRackHighlight {
-    private DisplayRackHighlight() {
+    private record Cell(AABB box, int color) {}
+
+    private static final RenderPipeline RACK_OUTLINE_PIPELINE = RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
+            .withLocation(Identifier.parse("tacz:pipeline/rack_cell_outline"))
+            .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
+            .withColorTargetState(ColorTargetState.DEFAULT).build();
+
+    private static class Material {
+        static final RenderType LINES = create();
+
+        private static RenderType create() {
+            IrisCompat.assignRackOutlinePipeline(RACK_OUTLINE_PIPELINE);
+            return RenderType.create("tacz_rack_cell_outline", RenderSetup.builder(RACK_OUTLINE_PIPELINE).createRenderSetup());
+        }
     }
 
-    /** 由客户端初始化调用（幂等，保留寄存器语义）。 */
-    public static void register() {
+    /** 本仓所有自定义管线一律在 RegisterRenderPipelinesEvent 登记。 */
+    public static void registerPipeline(RegisterRenderPipelinesEvent event) {
+        event.registerPipeline(RACK_OUTLINE_PIPELINE);
     }
 
-    private record Cell(AABB box, int color) {
-    }
-
-    @SubscribeEvent
-    public static void onSubmitGeometry(SubmitCustomGeometryEvent event) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null || mc.hitResult == null) {
+    /** 提取阶段：只读方块实体，不在提交期读可变状态。 */
+    public static void onExtractBlockOutline(ExtractBlockOutlineRenderStateEvent event) {
+        BlockHitResult hit = event.getHitResult();
+        if (hit == null || hit.getType() != HitResult.Type.BLOCK) {
             return;
         }
-        if (!(mc.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) {
-            return;
-        }
-        BlockPos pos = hit.getBlockPos();
-        if (!(mc.level.getBlockEntity(pos) instanceof DisplayRackBlockEntity rack)) {
+        BlockPos pos = event.getBlockPos();
+        if (!(event.getLevel().getBlockEntity(pos) instanceof DisplayRackBlockEntity rack)) {
             return;
         }
         var state = rack.getBlockState();
@@ -59,14 +77,14 @@ public final class DisplayRackHighlight {
         if (cabinet && state.getValue(GunDisplayCaseBlock.LOCKED)) {
             return;
         }
-        var player = mc.player;
-        if (player.isSpectator()) {
+        var player = Minecraft.getInstance().player;
+        if (player == null || player.isSpectator()) {
             return;
         }
         int aimed = cabinet
                 ? GunDisplayCaseSlotHelper.getSlot(state, pos, hit.getLocation())
                 : GunPegboardSlotHelper.getSlot(state, pos, hit.getLocation());
-        List<Cell> cells = new ArrayList<>();
+        var cells = new ArrayList<Cell>();
         for (int i = 0; i < rack.slotCount(); ++i) {
             boolean occupied = !rack.getItem(i).isEmpty();
             if (player.isShiftKeyDown() ? !occupied : i != aimed) {
@@ -80,14 +98,29 @@ public final class DisplayRackHighlight {
         if (cells.isEmpty()) {
             return;
         }
-        var pose = event.getPoseStack();
-        var camera = event.getLevelRenderState().cameraRenderState.pos;
-        pose.pushPose();
-        pose.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
-        var out = event.getSubmitNodeCollector().order(1);
-        for (var cell : cells) {
-            out.submitShapeOutline(pose, Shapes.create(cell.box), RenderTypes.lines(), cell.color, 1f, false);
+        List<Cell> snapshot = List.copyOf(cells);
+        event.addCustomRenderer((renderState, collector, pose, levelRenderState) ->
+                render(snapshot, renderState, collector, pose, levelRenderState));
+    }
+
+    private static boolean render(List<Cell> cells, BlockOutlineRenderState renderState,
+                                  SubmitNodeCollector collector, PoseStack pose, LevelRenderState levelRenderState) {
+        if (!cells.isEmpty()) {
+            var camera = levelRenderState.cameraRenderState.pos;
+            var pos = renderState.pos();
+            pose.pushPose();
+            pose.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
+            // The picked rack is already visibility/range checked by vanilla's block pick.
+            // Do not let a stored item's depth hide the edges of its own selected cell.
+            var out = collector.order(1);
+            for (var cell : cells) {
+                out.submitShapeOutline(pose, Shapes.create(cell.box), Material.LINES, cell.color, 1f, false);
+            }
+            pose.popPose();
         }
-        pose.popPose();
+        return false;
+    }
+
+    private DisplayRackHighlight() {
     }
 }

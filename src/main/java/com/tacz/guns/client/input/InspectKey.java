@@ -1,12 +1,11 @@
 package com.tacz.guns.client.input;
 
-import net.neoforged.neoforge.client.event.InputEvent;
 import com.mojang.blaze3d.platform.InputConstants;
+import org.lwjgl.glfw.GLFW;
 import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import org.lwjgl.glfw.GLFW;
 
 import static com.tacz.guns.util.InputExtraCheck.isInGame;
 
@@ -15,16 +14,6 @@ public class InspectKey {
             InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_H,
             TaCZKeyCategory.TACZ);
-
-    public static void onInspectPress(InputEvent.Key event) {
-        if (isInGame() && event.getAction() == GLFW.GLFW_PRESS && INSPECT_KEY.matches(new net.minecraft.client.input.KeyEvent(event.getKey(), event.getScanCode(), event.getModifiers()))) {
-            LocalPlayer player = Minecraft.getInstance().player;
-            if (player == null || player.isSpectator()) {
-                return;
-            }
-            IClientPlayerGunOperator.fromLocalPlayer(player).inspect();
-        }
-    }
 
     public static boolean onInspectControllerPress(boolean isPress) {
         if (isInGame() && isPress) {

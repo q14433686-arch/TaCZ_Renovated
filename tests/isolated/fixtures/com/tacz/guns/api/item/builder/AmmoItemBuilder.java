@@ -1,0 +1,2 @@
+package com.tacz.guns.api.item.builder; import net.minecraft.resources.Identifier; import net.minecraft.world.item.Item; import net.minecraft.world.item.ItemStack;
+public class AmmoItemBuilder {public static final Item AMMO=new Item(64);private Identifier id; public static AmmoItemBuilder create(){return new AmmoItemBuilder();} public AmmoItemBuilder setId(Identifier i){id=i;return this;} public ItemStack build(){var s=new ItemStack(AMMO,1);s.ammoId=id;return s;} }

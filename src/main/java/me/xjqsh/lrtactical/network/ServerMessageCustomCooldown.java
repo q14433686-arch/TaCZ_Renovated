@@ -1,6 +1,7 @@
 package me.xjqsh.lrtactical.network;
 
 import me.xjqsh.lrtactical.EquipmentMod;
+import net.minecraft.network.Connection;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -34,7 +35,8 @@ public record ServerMessageCustomCooldown(Identifier id, int duration) implement
     }
 
     public static void handle(ServerMessageCustomCooldown message, IPayloadContext context) {
+        Connection source = context.connection();
         context.enqueueWork(() -> LrClientBridge.invoke("onCustomCooldown",
-                new Class[]{ServerMessageCustomCooldown.class}, message));
+                new Class[]{ServerMessageCustomCooldown.class, Connection.class}, message, source));
     }
 }

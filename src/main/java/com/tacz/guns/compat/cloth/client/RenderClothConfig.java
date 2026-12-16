@@ -3,6 +3,7 @@ package com.tacz.guns.compat.cloth.client;
 import cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig;
 
 import com.tacz.guns.client.renderer.crosshair.CrosshairType;
+import com.tacz.guns.client.tuning.TuningProfiles;
 import com.tacz.guns.compat.cloth.widget.CrosshairDropdown;
 import com.tacz.guns.config.client.RenderConfig;
 import me.shedaniel.clothconfig2.api.ConfigBuilder;
@@ -18,11 +19,6 @@ import java.util.stream.Collectors;
 public class RenderClothConfig {
     public static void init(ConfigBuilder root, ConfigEntryBuilder entryBuilder) {
         ConfigCategory render = root.getOrCreateCategory(Component.translatable("config.tacz.client.render"));
-
-        render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.laser_fadeout"), RenderConfig.ENABLE_LASER_FADE_OUT.get())
-                .setDefaultValue(true).setTooltip(Component.translatable("config.tacz.client.render.laser_fadeout.desc"))
-                .setSaveConsumer(RenderConfig.ENABLE_LASER_FADE_OUT::set).build());
-
 
         render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.disable_third_person_offhand_and_hotbar_gun_render"), RenderConfig.DISABLE_THIRD_PERSON_OFFHAND_AND_HOTBAR_GUN_RENDER.get())
                 .setDefaultValue(false).setTooltip(Component.translatable("config.tacz.client.render.disable_third_person_offhand_and_hotbar_gun_render.desc"))
@@ -54,6 +50,15 @@ public class RenderClothConfig {
                 .setTooltip(Component.translatable("config.tacz.client.render.ocular_inflate.desc"))
                 .setSaveConsumer(RenderConfig.OCULAR_INFLATE::set).build());
 
+        render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.laser_fadeout"), RenderConfig.ENABLE_LASER_FADE_OUT.get())
+                .setDefaultValue(true).setTooltip(Component.translatable("config.tacz.client.render.laser_fadeout.desc"))
+                .setSaveConsumer(RenderConfig.ENABLE_LASER_FADE_OUT::set).build());
+
+
+        render.addEntry(entryBuilder.startIntField(Component.translatable("config.tacz.client.render.gun_lod_render_distance"), RenderConfig.GUN_LOD_RENDER_DISTANCE.get())
+                .setMin(0).setMax(Integer.MAX_VALUE).setDefaultValue(0).setTooltip(Component.translatable("config.tacz.client.render.gun_lod_render_distance.desc"))
+                .setSaveConsumer(RenderConfig.GUN_LOD_RENDER_DISTANCE::set).build());
+
         render.addEntry(entryBuilder.startIntField(Component.translatable("config.tacz.client.render.dropped_gun_sprite_distance"), RenderConfig.DROPPED_GUN_SPRITE_DISTANCE.get())
                 .setMin(-1).setMax(Integer.MAX_VALUE).setDefaultValue(RenderConfig.DEFAULT_DROPPED_GUN_SPRITE_DISTANCE)
                 .setTooltip(Component.translatable("config.tacz.client.render.dropped_gun_sprite_distance.desc"))
@@ -71,10 +76,6 @@ public class RenderClothConfig {
                 .setMin(0).setMax(Integer.MAX_VALUE).setDefaultValue(64).setTooltip(Component.translatable("config.tacz.client.render.hit_particle_max_distance.desc"))
                 .setSaveConsumer(RenderConfig.HIT_PARTICLE_MAX_DISTANCE::set).build());
 
-        render.addEntry(entryBuilder.startIntField(Component.translatable("config.tacz.client.render.gun_lod_render_distance"), RenderConfig.GUN_LOD_RENDER_DISTANCE.get())
-                .setMin(0).setMax(Integer.MAX_VALUE).setDefaultValue(0).setTooltip(Component.translatable("config.tacz.client.render.gun_lod_render_distance.desc"))
-                .setSaveConsumer(RenderConfig.GUN_LOD_RENDER_DISTANCE::set).build());
-
         render.addEntry(entryBuilder.startIntField(Component.translatable("config.tacz.client.render.bullet_hole_particle_life"), RenderConfig.BULLET_HOLE_PARTICLE_LIFE.get())
                 .setMin(0).setMax(Integer.MAX_VALUE).setDefaultValue(400).setTooltip(Component.translatable("config.tacz.client.render.bullet_hole_particle_life.desc"))
                 .setSaveConsumer(RenderConfig.BULLET_HOLE_PARTICLE_LIFE::set).build());
@@ -83,11 +84,18 @@ public class RenderClothConfig {
                 .setMin(0).setMax(1).setDefaultValue(0.98).setTooltip(Component.translatable("config.tacz.client.render.bullet_hole_particle_fade_threshold.desc"))
                 .setSaveConsumer(RenderConfig.BULLET_HOLE_PARTICLE_FADE_THRESHOLD::set).build());
 
+        var tuningOwner = TuningProfiles.account();
         render.addEntry(entryBuilder.startDropdownMenu(Component.translatable("config.tacz.client.render.crosshair_type"),
-                        CrosshairDropdown.of(RenderConfig.CROSSHAIR_TYPE.get()), CrosshairDropdown.of())
+                        CrosshairDropdown.of(TuningProfiles.current().base().get(RenderConfig.CROSSHAIR_TYPE)), CrosshairDropdown.of())
                 .setSelections(Arrays.stream(CrosshairType.values()).sorted().sorted(Comparator.comparing(CrosshairType::name)).collect(Collectors.toCollection(LinkedHashSet::new)))
                 .setDefaultValue(CrosshairType.DOT_1).setTooltip(Component.translatable("config.tacz.client.render.crosshair_type.desc"))
-                .setSaveConsumer(RenderConfig.CROSSHAIR_TYPE::set).build());
+                .setSaveConsumer(value -> {
+                    if (!tuningOwner.equals(TuningProfiles.account())) return;
+                    var profile = TuningProfiles.current().copy();
+                    if (value == profile.base().get(RenderConfig.CROSSHAIR_TYPE)) return;
+                    profile.base().set(RenderConfig.CROSSHAIR_TYPE, value);
+                    TuningProfiles.save(tuningOwner, profile);
+                }).build());
 
         render.addEntry(entryBuilder.startDoubleField(Component.translatable("config.tacz.client.render.hit_market_start_position"), RenderConfig.HIT_MARKET_START_POSITION.get())
                 .setMin(-1024).setMax(1024).setDefaultValue(4).setTooltip(Component.translatable("config.tacz.client.render.hit_market_start_position.desc"))
@@ -110,15 +118,9 @@ public class RenderClothConfig {
         render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.scope_thermal_enable"), RenderConfig.SCOPE_THERMAL_ENABLE.get())
                 .setDefaultValue(true).setTooltip(Component.translatable("config.tacz.client.render.scope_thermal_enable.desc"))
                 .setSaveConsumer(RenderConfig.SCOPE_THERMAL_ENABLE::set).build());
-
-        render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.illuminated_real_sky"), RenderConfig.ILLUMINATED_REAL_SKY.get())
-                .setDefaultValue(false).setTooltip(Component.translatable("config.tacz.client.render.illuminated_real_sky.desc"))
-                .setSaveConsumer(RenderConfig.ILLUMINATED_REAL_SKY::set).build());
-
-        render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.creative_pack_sidebar"), RenderConfig.RENDER_CREATIVE_PACK_SIDEBAR.get())
-                .setDefaultValue(true).setTooltip(Component.translatable("config.tacz.client.render.creative_pack_sidebar.desc"))
-                .setSaveConsumer(RenderConfig.RENDER_CREATIVE_PACK_SIDEBAR::set).build());
-
+        render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.scope_thermal_experimental_depth_compensation"), RenderConfig.SCOPE_THERMAL_EXPERIMENTAL_DEPTH_COMPENSATION.get())
+                .setDefaultValue(false).setTooltip(Component.translatable("config.tacz.client.render.scope_thermal_experimental_depth_compensation.desc"))
+                .setSaveConsumer(RenderConfig.SCOPE_THERMAL_EXPERIMENTAL_DEPTH_COMPENSATION::set).build());
         render.addEntry(entryBuilder.startEnumSelector(Component.translatable("config.tacz.client.render.iris_scope_mask_injection"), RenderConfig.IrisScopeMaskInjection.class, RenderConfig.IRIS_SCOPE_MASK_INJECTION.get())
                 .setDefaultValue(RenderConfig.IrisScopeMaskInjection.HAND_ONLY).setTooltip(Component.translatable("config.tacz.client.render.iris_scope_mask_injection.desc"))
                 .setSaveConsumer(RenderConfig.IRIS_SCOPE_MASK_INJECTION::set).build());
@@ -142,6 +144,10 @@ public class RenderClothConfig {
         render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.disable_interact_hud_text"), RenderConfig.DISABLE_INTERACT_HUD_TEXT.get())
                 .setDefaultValue(false).setTooltip(Component.translatable("config.tacz.client.render.disable_interact_hud_text.desc"))
                 .setSaveConsumer(RenderConfig.DISABLE_INTERACT_HUD_TEXT::set).build());
+
+        render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.creative_pack_sidebar"), RenderConfig.RENDER_CREATIVE_PACK_SIDEBAR.get())
+                .setDefaultValue(true).setTooltip(Component.translatable("config.tacz.client.render.creative_pack_sidebar.desc"))
+                .setSaveConsumer(RenderConfig.RENDER_CREATIVE_PACK_SIDEBAR::set).build());
 
         render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.auto_select_gun_smith_table_filter"), RenderConfig.AUTO_SELECT_GUN_SMITH_TABLE_FILTER.get())
                 .setDefaultValue(true).setTooltip(Component.translatable("config.tacz.client.render.auto_select_gun_smith_table_filter.desc"))
@@ -260,5 +266,20 @@ public class RenderClothConfig {
         render.addEntry(entryBuilder.startIntField(Component.translatable("config.tacz.client.render.mesh_gpu_bake_budget"), cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.GPU_BAKE_BUDGET_PER_FRAME.get())
                 .setMin(1).setMax(64).setDefaultValue(4).setTooltip(Component.translatable("config.tacz.client.render.mesh_gpu_bake_budget.desc"))
                 .setSaveConsumer(cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.GPU_BAKE_BUDGET_PER_FRAME::set).build());
+
+        render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.mesh_poly_mirror_reverse_winding"), MeshyConfig.POLY_MIRROR_REVERSE_WINDING.get())
+                .setDefaultValue(false).setTooltip(Component.translatable("config.tacz.client.render.mesh_poly_mirror_reverse_winding.desc"))
+                .setSaveConsumer(MeshyConfig.POLY_MIRROR_REVERSE_WINDING::set).build());
+        render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.mesh_poly_prefer_pack_normals"), MeshyConfig.POLY_PREFER_PACK_NORMALS.get())
+                .setDefaultValue(false).setTooltip(Component.translatable("config.tacz.client.render.mesh_poly_prefer_pack_normals.desc"))
+                .setSaveConsumer(MeshyConfig.POLY_PREFER_PACK_NORMALS::set).build());
+        render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.mesh_poly_invert_normals"), MeshyConfig.POLY_INVERT_NORMALS.get())
+                .setDefaultValue(false).setTooltip(Component.translatable("config.tacz.client.render.mesh_poly_invert_normals.desc"))
+                .setSaveConsumer(MeshyConfig.POLY_INVERT_NORMALS::set).build());
+
+        // 1.2.0：自发光方块是否读真实天空亮度（选项一直在 RenderConfig 里，本线此前漏了面板入口）。
+        render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.illuminated_real_sky"), RenderConfig.ILLUMINATED_REAL_SKY.get())
+                .setDefaultValue(false).setTooltip(Component.translatable("config.tacz.client.render.illuminated_real_sky.desc"))
+                .setSaveConsumer(RenderConfig.ILLUMINATED_REAL_SKY::set).build());
     }
 }

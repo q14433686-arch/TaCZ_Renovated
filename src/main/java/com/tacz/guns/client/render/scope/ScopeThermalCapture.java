@@ -18,7 +18,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector4f;
@@ -26,6 +25,7 @@ import org.joml.Vector4f;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.Set;
 
 /** Replay only the solid body nodes from the ordinary world submit. No glow flag, name,
@@ -36,7 +36,7 @@ public final class ScopeThermalCapture {
     private static final Set<EntityRenderState> HOT = Collections.newSetFromMap(new IdentityHashMap<>());
     private static SubmitNodeStorage bodies;
     private static TextureTarget mask;
-    private static boolean enabled, shaderPack, recording, ready, failed;
+    private static boolean enabled, recording, ready, failed;
 
     private ScopeThermalCapture() {}
 
@@ -47,7 +47,6 @@ public final class ScopeThermalCapture {
     static void beginFrame(boolean active) {
         if (!HOT.isEmpty()) HOT.clear();
         enabled = active && !failed;
-        shaderPack = enabled && com.tacz.guns.compat.iris.IrisCompat.hasActiveIrisPack();
         bodies = null;
         recording = ready = false;
     }
@@ -79,17 +78,9 @@ public final class ScopeThermalCapture {
         // depth-tested bodies; never turn a see-through material into a heat source.
         if (node instanceof ModelFeatureRenderer.Submit model) {
             DepthStencilState depth = model.renderType().pipeline().getDepthStencilState();
-            if (depth == null || depth.depthTest() == com.mojang.blaze3d.platform.CompareOp.ALWAYS_PASS) return;
-            // Some packs (Complementary FLICKERING_FIX) shift slime/chicken faces in clip
-            // space. A steeper slope bias can't recover a face parallel to the camera. Try
-            // that surface against the *actual* scene depth, EQUAL, without writing depth;
-            // never widen the ordinary test or infer a hit from the pack filename.
-            if (model.state() instanceof EntityRenderState state && (state.entityType == EntityTypes.SLIME
-                    || state.entityType == EntityTypes.CHICKEN) && shaderPack) {
-                var match = ScopeThermalMaterial.coverage(model, ScopeThermalMaterial.Depth.SHIFTED);
-                if (match != model) bodies.order(-1).solid.submit(match);
-            }
-            node = ScopeThermalMaterial.coverage(model, shaderPack ? ScopeThermalMaterial.Depth.SCENE : ScopeThermalMaterial.Depth.NATIVE);
+            if (depth == null || depth.equals(new DepthStencilState(com.mojang.blaze3d.platform.CompareOp.ALWAYS_PASS, false))
+                    || depth.equals(new DepthStencilState(com.mojang.blaze3d.platform.CompareOp.ALWAYS_PASS, true))) return;
+            node = ScopeThermalMaterial.coverage(model);
         }
         bodies.order(0).solid.submit(node);
     }
@@ -101,12 +92,13 @@ public final class ScopeThermalCapture {
         if (storage == null || !enabled || scene.getDepthTexture() == null) return;
         // Replay vanilla cutout coverage into a private target, never a pack's gbuffer
         // program (which may have different outputs, alpha semantics and attachments).
-        try (var program = com.tacz.guns.compat.iris.IrisSensorProgram.begin()) {
+        boolean bypass = ScopePipelinePrewarm.enterIrisBypass();
+        try (var bias = com.tacz.guns.compat.iris.IrisThermalDepthBias.begin()) {
             var depth = scene.getDepthTexture();
             if (mask == null || mask.width != scene.width || mask.height != scene.height
                     || mask.getDepthTexture().getFormat() != depth.getFormat()) {
                 if (mask != null) mask.destroyBuffers();
-                mask = new TextureTarget("tacz_scope_heat", scene.width, scene.height, true, GpuFormat.RGBA8_UNORM);
+                mask = new TextureTarget("tacz_scope_heat", scene.width, scene.height, GpuFormat.RGBA8_UNORM, depth.getFormat());
             }
             var encoder = RenderSystem.getDevice().createCommandEncoder();
             if (storage.order(0).solid.isEmpty()) {
@@ -123,28 +115,21 @@ public final class ScopeThermalCapture {
             try {
                 mv.mul(camera.viewRotationMatrix);
                 var dispatcher = Minecraft.getInstance().gameRenderer.featureRenderDispatcher();
-                // 26.2 PreparedFrame creates its own render passes; steer those draws into
-                // private attachments rather than executing a second pass against the scene.
-                var previousColor = RenderSystem.outputColorTextureOverride;
-                var previousDepth = RenderSystem.outputDepthTextureOverride;
-                RenderSystem.outputColorTextureOverride = mask.getColorTextureView();
-                RenderSystem.outputDepthTextureOverride = mask.getDepthTextureView();
-                try {
-                    encoder.clearColorTexture(mask.getColorTexture(), new Vector4f(0f));
-                    try (var borrowed = shaderPack ? ThermalSceneDepth.borrow(scene) : null;
-                         var frame = dispatcher.prepareFrame(storage)) { frame.executeSolid(); }
-                } finally {
-                    RenderSystem.outputColorTextureOverride = previousColor;
-                    RenderSystem.outputDepthTextureOverride = previousDepth;
+                try (var frame = dispatcher.prepareFrame(storage);
+                     var pass = encoder.createRenderPass(() -> "tacz_scope_heat", mask.getColorTextureView(),
+                             Optional.of(new Vector4f(0f)), mask.getDepthTextureView(), OptionalDouble.empty())) {
+                    frame.executeSolid(pass);
                 }
             } finally { mv.popMatrix(); }
             ready = true;
-        } catch (ReflectiveOperationException | RuntimeException ex) {
+        } catch (RuntimeException ex) {
             failed = true;
             GunMod.LOGGER.warn("[TACZ Scope] Heat capture unavailable; using the optical lens.", ex);
             var player = Minecraft.getInstance().player;
             if (player != null) player.sendSystemMessage(net.minecraft.network.chat.Component
                     .translatable("message.tacz.scope.thermal_unavailable").withStyle(net.minecraft.ChatFormatting.YELLOW));
+        } finally {
+            ScopePipelinePrewarm.exitIrisBypass(bypass);
         }
     }
 

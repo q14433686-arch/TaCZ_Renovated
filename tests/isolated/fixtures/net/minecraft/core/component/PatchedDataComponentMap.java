@@ -1,0 +1,1 @@
+package net.minecraft.core.component; import java.util.*; public class PatchedDataComponentMap { public final Map<Object,Object> data=new HashMap<>(); public void restorePatch(Map<Object,Object> p){data.clear();data.putAll(p);} public Map<Object,Object> asPatch(){return new HashMap<>(data);} }

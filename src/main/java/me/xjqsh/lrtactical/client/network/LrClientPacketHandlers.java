@@ -5,6 +5,7 @@ import me.xjqsh.lrtactical.network.ServerMessageCustomCooldown;
 import me.xjqsh.lrtactical.network.ServerMessageSyncLrPack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.Connection;
 
 /**
  * LR 的 S2C 客户端落地处理（仅经 {@code LrClientBridge} 反射调用）。
@@ -14,23 +15,28 @@ public final class LrClientPacketHandlers {
     private LrClientPacketHandlers() {
     }
 
-    /** 索引同步：单机（memory connection）跳过——本地已有服务端数据（refab 同语义）。 */
-    public static void onSyncLrPack(ServerMessageSyncLrPack message) {
+    private static LocalPlayer currentPlayer(Connection source) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null) {
+        return source != null && source.isConnected() && player != null && player.connection != null
+                && player.connection.getConnection() == source ? player : null;
+    }
+
+    /** Install the current connection's LR indexes before refreshing creative contents. */
+    public static void onSyncLrPack(ServerMessageSyncLrPack message, Connection source) {
+        if (currentPlayer(source) == null) {
             return;
         }
-        boolean remoteConnection = player.connection.getConnection() != null
-                && !player.connection.getConnection().isMemoryConnection();
-        if (!remoteConnection) {
-            return;
+        // The integrated server already owns the shared singleton; do not overwrite it.
+        if (!source.isMemoryConnection()) {
+            message.applyToLocalIndexes();
         }
-        message.applyToLocalIndexes();
+        // The TaCZ and LR packets can arrive in either order, especially with chunked sync.
+        com.tacz.guns.client.network.ClientPacketHandlers.refreshCreativeTabContents();
     }
 
     /** 分类冷却：只落到本地玩家的客户端冷却表（非权威，仅驱动遮罩渲染）。 */
-    public static void onCustomCooldown(ServerMessageCustomCooldown message) {
-        LocalPlayer player = Minecraft.getInstance().player;
+    public static void onCustomCooldown(ServerMessageCustomCooldown message, Connection source) {
+        LocalPlayer player = currentPlayer(source);
         if (player == null) {
             return;
         }

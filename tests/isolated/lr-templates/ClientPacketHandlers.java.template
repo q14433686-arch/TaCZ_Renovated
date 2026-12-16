@@ -1,0 +1,29 @@
+package com.tacz.guns.client.network;
+
+import com.tacz.guns.client.gameplay.LocalPlayerDataHolder;
+import com.tacz.guns.inventory.AmmoStorageMenu;
+import com.tacz.guns.network.message.ClientMessageSyncBaseTimestamp;
+import com.tacz.guns.network.message.ServerMessageAmmoStorageContents;
+import com.tacz.guns.network.message.ServerMessageSyncBaseTimestamp;
+import com.tacz.guns.network.message.ServerMessageUpdateEntityData;
+import me.xjqsh.lrtactical.resource.CommonAssetsManager;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.network.Connection;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+
+/** Extracted client methods; the asynchronous search-tree implementation is a fixture. */
+public final class ClientPacketHandlers {
+    private static void refreshCreativeSearchTrees(ClientPacketListener connection, ClientLevel level) {
+        CommonAssetsManager.EVENTS.add("search");
+    }
+/* PRODUCTION_METHODS */
+/* PRODUCTION_CURRENT_CONNECTION */
+/* PRODUCTION_ENTITY_UPDATE */
+/* PRODUCTION_BASE_TIMESTAMP */
+/* PRODUCTION_AMMO_CONTENTS */
+}

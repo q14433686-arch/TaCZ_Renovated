@@ -23,6 +23,11 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.context.ContextKey;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -34,8 +39,14 @@ import java.util.*;
 /** Shot dispatcher: prefer the loaded Snowstorm definition; only the two shipped IDs have a native fallback.
  * Flash is anchored on every submit; smoke freezes the muzzle's world transform exactly once.
  * All mutable simulation runs on the client/render thread; queued geometry owns frozen matrices. */
-@net.neoforged.fml.common.EventBusSubscriber(modid = com.tacz.guns.GunMod.MOD_ID, value = net.neoforged.api.distmarker.Dist.CLIENT)
+@EventBusSubscriber(modid = GunMod.MOD_ID, value = Dist.CLIENT)
 public final class NativeMuzzleEffects {
+    /**
+     * 姊妹线用 Fabric 的 RenderStateDataKey；NeoForge 26.3 的等价物是
+     * {@code IRenderStateExtension#setRenderData/getRenderData}（EntityRenderState 继承 BaseRenderState）。
+     */
+    private static final ContextKey<Integer> OWNER =
+            new ContextKey<>(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "muzzle_owner"));
     private static final Identifier FLASH = Identifier.parse("tacz:muzzle_flash");
     private static final Identifier SMOKE = Identifier.parse("tacz:muzzle_flash_smoke");
     private static final Identifier FLASH_TEXTURE = Identifier.parse("tacz:textures/particle/flash_strip.png");
@@ -74,44 +85,56 @@ public final class NativeMuzzleEffects {
     public static Diagnostics diagnostics() { return new Diagnostics(firstFlashSubmits, thirdFlashSubmits, smokeBursts, PUFFS.size(), SHOTS.size(), runtimeFirstFlashes, runtimeThirdFlashes, runtimeSmokeBursts); }
 
     /**
-     * 26.2：没有 Fabric 的 RenderStateDataKey。渲染状态里「当前正在渲染的实体」改为
-     * 由 ClientParticleEvents 在 RenderLivingEvent 前后用 {@link #beginOwner(int)} /
-     * {@link #endOwner(int)} 手工维护。
+     * 1.2.0 在姊妹线由 TaCZFabricClient 调 register() 挂 Fabric 的 GunFirePostEvent.EVENT 与
+     * LevelRenderEvents.COLLECT_SUBMITS；本线改为静态订阅 NeoForge 的游戏总线事件
+     * （{@link SubmitCustomGeometryEvent} 即「收集 submit 节点」阶段）。
      */
-    public static int beginOwner(int ownerId) {
+    // TODO(26.3): move simulation/world reads into ExtractLevelRenderStateEvent. The submit
+    // event requires extracted state; see docs/records/SISTER_SYNC_120_263_20261203.md.
+    @SubscribeEvent
+    public static void onCollectSubmits(SubmitCustomGeometryEvent event) {
+        synchronizeSession();
+        var camera = event.getLevelRenderState().cameraRenderState;
+        submitSmoke(event.getSubmitNodeCollector(), camera.pos);
+        SurfaceLights.submit(event.getSubmitNodeCollector(), camera.pos);
+    }
+    public static void extracted(Entity entity, EntityRenderState state) {
+        if (state != null) state.setRenderData(OWNER, entity.getId());
+    }
+    public static int beginEntity(EntityRenderState state) {
         int old = currentOwner;
-        currentOwner = ownerId;
+        Integer id = state.getRenderData(OWNER);
+        currentOwner = id == null ? -1 : id;
         return old;
     }
-
-
-    public static void endOwner(int old) { currentOwner = old; }
     public static int currentOwner(){return currentOwner;}
     public static void endEntity(int old) { currentOwner = old; }
 
     private static void synchronizeSession() {
         var mc = Minecraft.getInstance();
         if (epoch != GunTime.epoch() || level != mc.level) {
-            clear(); epoch = GunTime.epoch(); level = mc.level;
+            // A blast may already have been captured this session before any muzzle was
+            // submitted. Reset our own state, but only discard surface lights if *their*
+            // session changed; otherwise the first native submit would erase that blast.
+            clearNativeState();
+            SurfaceLights.synchronizeSession();
+            epoch = GunTime.epoch(); level = mc.level;
         }
         long now = GunTime.nowMillis();
         SHOTS.values().removeIf(s -> now < s.born || now - s.born > 150);
         PUFFS.removeIf(p -> now < p.born || (now - p.born) / 1000f >= p.lifetime);
     }
-    public static void clear() {
+    private static void clearNativeState() {
         com.tacz.guns.client.particle.AnimationParticleDispatcher.clear();
-        legacyExposure = null; SurfaceLights.clear();
+        legacyExposure = null;
         SHOTS.clear(); PUFFS.clear(); WARNED.clear(); currentOwner = -1; level = null; epoch = -1;
     }
-
-    /** SubmitCustomGeometryEvent 驱动（冒烟与地表光斑）。 */
-    public static void onSubmitGeometry(SubmitNodeCollector collector, Vec3 cameraPos) {
-        synchronizeSession();
-        submitSmoke(collector, cameraPos);
-        SurfaceLights.submit(collector, cameraPos);
+    public static void clear() {
+        clearNativeState();
+        SurfaceLights.clear();
     }
 
-    @net.neoforged.bus.api.SubscribeEvent
+    @SubscribeEvent
     public static void onShot(GunFirePostEvent event) {
         if (!event.getLogicalSide().isClient()) return;
         synchronizeSession();
@@ -197,7 +220,7 @@ public final class NativeMuzzleEffects {
         if (age < 0 || flashAge > lifetime || RenderConfig.DEBUG_DISABLE_MUZZLE_FLASH.get() || !supported(flashId, FLASH)) return true;
         float size = effect.flashScale() * .45f;
         if (!Float.isFinite(size) || size > 32) return true;
-        pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(shot.rotation));
+        pose.rotate(com.mojang.math.Axis.ZP.rotationDegrees(shot.rotation));
         boolean clipped = first && ScopeBodyRenderTypes.maskReadyForViewmodel(true);
         RenderType type = FlashMaterials.swirl(FLASH_TEXTURE, clipped, 0);
         float u = shot.frame / 18f;
@@ -301,8 +324,8 @@ public final class NativeMuzzleEffects {
             Vec3 pos = puff.origin.add(puff.velocity.scale(distance)).subtract(camera);
             PoseStack pose = new PoseStack();
             pose.translate(pos.x,pos.y,pos.z);
-            pose.mulPose(rotation);
-            pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(puff.rotation));
+            pose.rotate(rotation);
+            pose.rotate(com.mojang.math.Axis.ZP.rotationDegrees(puff.rotation));
             float size = puff.size * (.1f + .22f*life);
             int frame = Math.min(5, (int)(life*6));
             int alpha = (int)gradient(life, 128, 117, 96, 0);

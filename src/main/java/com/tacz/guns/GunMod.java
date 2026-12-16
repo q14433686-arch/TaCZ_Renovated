@@ -15,6 +15,7 @@ import com.tacz.guns.init.ModBlocks;
 import com.tacz.guns.init.ModCreativeTabs;
 import com.tacz.guns.init.ModEntities;
 import com.tacz.guns.init.ModItems;
+import com.tacz.guns.init.ModLoot;
 import com.tacz.guns.init.ModParticles;
 import com.tacz.guns.init.ModRecipe;
 import com.tacz.guns.init.ModSounds;
@@ -55,6 +56,7 @@ public class GunMod {
         ModSounds.SOUNDS.register(modEventBus);
         ModParticles.PARTICLE_TYPES.register(modEventBus);
         ModAttributes.ATTRIBUTES.register(modEventBus);
+        ModLoot.GLOBAL_LOOT_MODIFIERS.register(modEventBus);
 
         modEventBus.addListener(ModItems::onCommonSetup);
         modEventBus.addListener(NetworkHandler::register);
@@ -63,6 +65,10 @@ public class GunMod {
         modEventBus.addListener(CommonRegistry::onLoadComplete);
         modEventBus.addListener(CommonRegistry::registerAttributes);
         modEventBus.addListener(CommonRegistry::onAddPackFinders);
+        modEventBus.addListener(CommonRegistry::registerCriteria);
+        modEventBus.addListener(CapabilityRegistry::registerCapabilities);
+        // 1.2.0：玩家进服时推送服务端枪包转换警告（游戏总线）。
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(NetworkHandler::onPlayerLoggedIn);
 
         registerDefaultExtraGunPack();
         AttachmentPropertyManager.registerModifier();

@@ -1,5 +1,6 @@
 package com.tacz.guns.network;
 
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.network.message.*;
 import com.tacz.guns.network.message.event.*;
@@ -87,6 +88,26 @@ public class NetworkHandler {
     @SubscribeEvent
     public static void registerConfigurationTasks(RegisterConfigurationTasksEvent event) {
         event.register(new Task());
+    }
+
+    /**
+     * 1.2.0：玩家进服时，把「服务端枪包里需要转换的包名」推给客户端（姊妹线
+     * {@code ServerPlayConnectionEvents.JOIN} 的等价物；本线改用游戏总线的
+     * {@link PlayerEvent.PlayerLoggedInEvent}，由 {@code GunMod} 注册）。
+     *
+     * <p>只在列表非空、且对端确实声明了 {@code tacz:pack_warnings} 通道（1.2.0 可选载荷）
+     * 时才发送 —— 1.1.8 客户端没有这个通道，不能给它发未注册的载荷。</p>
+     */
+    @SubscribeEvent
+    public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        java.util.List<String> names = com.tacz.guns.resource.GunPackLoader.INSTANCE
+                .getPacksNeedingConversion(net.minecraft.server.packs.PackType.SERVER_DATA);
+        if (!names.isEmpty() && player.connection.hasChannel(ServerMessagePackWarnings.TYPE)) {
+            PacketDistributor.sendToPlayer(player, new ServerMessagePackWarnings(names));
+        }
     }
 
     public static void sendToServer(CustomPacketPayload message) {

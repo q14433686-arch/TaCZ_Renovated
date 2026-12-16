@@ -1,6 +1,5 @@
 package com.tacz.guns.client.event;
 
-import com.tacz.guns.util.time.ClientGunTime;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
 import com.tacz.guns.api.DefaultAssets;
@@ -10,6 +9,7 @@ import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
 import com.tacz.guns.api.client.other.KeepingItemRenderer;
 import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.event.common.GunFireEvent;
+import com.tacz.guns.api.event.common.GunFirePostEvent;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.attachment.AttachmentType;
 import com.tacz.guns.api.item.gun.AbstractGunItem;
@@ -18,16 +18,16 @@ import com.tacz.guns.api.modifier.ParameterizedCachePair;
 import com.tacz.guns.client.renderer.item.AnimateGeoItemRenderer;
 import com.tacz.guns.client.render.scope.ScopePipRenderer;
 import com.tacz.guns.client.resource.GunDisplayInstance;
+import com.tacz.guns.client.resource.pojo.display.gun.AdsFov;
+import com.tacz.guns.util.math.Easing;
 import com.tacz.guns.client.resource.index.ClientGunIndex;
 import com.tacz.guns.config.client.RenderConfig;
 import com.tacz.guns.resource.modifier.AttachmentCacheProperty;
 import com.tacz.guns.resource.modifier.custom.RecoilModifier;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
-import com.tacz.guns.util.math.Easing;
 import com.tacz.guns.util.math.MathUtil;
 import com.tacz.guns.util.math.SecondOrderDynamics;
 import com.tacz.guns.client.renderer.item.BuiltinItemRendererRegistry;
-import com.tacz.guns.client.resource.pojo.display.gun.AdsFov;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.nbt.CompoundTag;
@@ -39,7 +39,10 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.ItemStack;
 import org.apache.commons.math3.analysis.polynomials.PolynomialSplineFunction;
 
+import java.util.Locale;
 import java.util.Optional;
+import com.tacz.guns.util.time.GunTime;
+import com.tacz.guns.GunMod;
 
 public class CameraSetupEvent {
     /**
@@ -84,7 +87,7 @@ public class CameraSetupEvent {
         if (player == null) {
             return;
         }
-        ItemStack stack = KeepingItemRenderer.getRenderer().getCurrentItem();
+        ItemStack stack = KeepingItemRenderer.getCurrentRenderItem();
         // 尝试调用物品的自定义相机动画
         if (BuiltinItemRendererRegistry.INSTANCE.get(stack.getItem()) instanceof AnimateGeoItemRenderer<?, ?> renderer) {
             renderer.applyLevelCameraAnimation(event, stack, player);
@@ -100,7 +103,7 @@ public class CameraSetupEvent {
         if (player == null) {
             return;
         }
-        ItemStack stack = KeepingItemRenderer.getRenderer().getCurrentItem();
+        ItemStack stack = KeepingItemRenderer.getCurrentRenderItem();
         // 尝试调用物品的自定义相机动画
         if (BuiltinItemRendererRegistry.INSTANCE.get(stack.getItem()) instanceof AnimateGeoItemRenderer<?, ?> renderer) {
             renderer.applyItemInHandCameraAnimation(event, stack, player);
@@ -113,7 +116,7 @@ public class CameraSetupEvent {
         }
         Entity entity = event.getCamera().entity();
         if (entity instanceof LivingEntity livingEntity) {
-            ItemStack stack = KeepingItemRenderer.getRenderer().getCurrentItem();
+            ItemStack stack = KeepingItemRenderer.getCurrentRenderItem();
             if (!(stack.getItem() instanceof IGun iGun)) {
                 float fov = WORLD_FOV_DYNAMICS.update((float) event.getFOV());
                 event.setFOV(fov);
@@ -139,11 +142,9 @@ public class CameraSetupEvent {
                 return;
             }
             float zoom = iGun.getAimingZoom(stack);
-            // 枪包可为世界 FOV 单独配置过渡曲线（窗口 + 缓动 + 是否仍过二阶阻尼）。
-            AdsFov.Channel curve = TimelessAPI.getGunDisplay(stack)
-                    .map(GunDisplayInstance::getAdsFov).map(AdsFov::getWorld).orElse(null);
-            float aimingProgress = fovProgress(livingEntity, (float) event.getPartialTick(), curve);
-            float target = (float) MathUtil.magnificationToFov(1 + (zoom - 1) * aimingProgress, event.getFOV());
+            AdsFov.Channel curve = TimelessAPI.getGunDisplay(stack).map(GunDisplayInstance::getAdsFov).map(AdsFov::getWorld).orElse(null);
+            float progress = fovProgress(livingEntity, (float) event.getPartialTick(), curve);
+            float target = (float) MathUtil.magnificationToFov(1 + (zoom - 1) * progress, event.getFOV());
             event.setFOV(applyFovCurve(WORLD_FOV_DYNAMICS, target, curve));
         }
     }
@@ -154,7 +155,7 @@ public class CameraSetupEvent {
         }
         Entity entity = event.getCamera().entity();
         if (entity instanceof LivingEntity livingEntity) {
-            ItemStack stack = KeepingItemRenderer.getRenderer().getCurrentItem();
+            ItemStack stack = KeepingItemRenderer.getCurrentRenderItem();
             if (!(stack.getItem() instanceof IGun iGun)) {
                 float fov = ITEM_MODEL_FOV_DYNAMICS.update((float) event.getFOV());
                 event.setFOV(fov);
@@ -166,29 +167,19 @@ public class CameraSetupEvent {
             }
             CompoundTag scopeTag = iGun.getAttachmentTag(stack, AttachmentType.SCOPE);
             int zoomNumber = AttachmentItemDataAccessor.getZoomNumberFromTag(scopeTag);
-            // 尝试使用配件fov修改，若无则尝试使用枪械本身fov修改，否则维持不变
-            float modifiedFov = TimelessAPI.getClientAttachmentIndex(scopeItemId)
-                    .map(index -> {
-                        float[] viewsFov = index.getViewsFov();
-                        return viewsFov[zoomNumber % viewsFov.length];
-                    })
-                    .orElse(
-                            TimelessAPI.getGunDisplay(stack)
-                                    .map(GunDisplayInstance::getZoomModelFov)
-                                    .orElse((float) event.getFOV())
-                    );
-            AdsFov.Channel curve = TimelessAPI.getGunDisplay(stack)
-                    .map(GunDisplayInstance::getAdsFov).map(AdsFov::getModel).orElse(null);
-            float aimingProgress = fovProgress(livingEntity, (float) event.getPartialTick(), curve);
-            float target = Mth.lerp(aimingProgress, (float) event.getFOV(), modifiedFov);
-            event.setFOV(applyFovCurve(ITEM_MODEL_FOV_DYNAMICS, target, curve));
+            var display = TimelessAPI.getGunDisplay(stack);
+            float base = display.map(GunDisplayInstance::getModelFov).orElse((float) event.getFOV());
+            Identifier resolved = scopeItemId;
+            var fovs = TimelessAPI.getClientAttachmentVariantIndex(resolved, scopeTag).map(index -> index.getViewsFov())
+                    .or(() -> TimelessAPI.getClientAttachmentIndex(resolved).map(index -> index.getViewsFov()));
+            float modified = fovs.map(fov -> fov[Math.floorMod(zoomNumber, fov.length)])
+                    .orElseGet(() -> display.map(GunDisplayInstance::getZoomModelFov).orElse(base));
+            AdsFov.Channel curve = display.map(GunDisplayInstance::getAdsFov).map(AdsFov::getModel).orElse(null);
+            float progress = fovProgress(livingEntity, (float) event.getPartialTick(), curve);
+            event.setFOV(applyFovCurve(ITEM_MODEL_FOV_DYNAMICS, Mth.lerp(progress, base, modified), curve));
         }
     }
 
-    /**
-     * 开镜进度。未配置 {@code ads_fov} 曲线时沿用 1.1 以来实测过的 {@code easeInExpo}，
-     * 配置了就用枪包给出的窗口与缓动，语义完全由数据决定。
-     */
     private static float fovProgress(LivingEntity entity, float partialTick, AdsFov.Channel curve) {
         float progress = entity instanceof LocalPlayer player
                 ? IClientPlayerGunOperator.fromLocalPlayer(player).getClientAimingProgress(partialTick)
@@ -196,53 +187,61 @@ public class CameraSetupEvent {
         return curve == null ? (float) Easing.easeInExpo(progress) : curve.evaluate(progress);
     }
 
-    /**
-     * 套用曲线对应的平滑策略。<b>即使走直通也推进一次平滑器</b>：否则切换枪械时
-     * 平滑器会保留上一把枪的陈旧 FOV，直接模式下表现为开镜瞬间跳一下。
-     */
     private static float applyFovCurve(SecondOrderDynamics smoother, float target, AdsFov.Channel curve) {
+        // Even in direct mode advance the smoother so switching guns doesn't restore a stale FOV.
         float smoothed = smoother.update(target);
         return curve == null || curve.isSmooth() ? smoothed : target;
     }
 
+    // Kept callable for 26.3 integrations. Our own listener only runs after all pre callbacks voted.
     public static void initialCameraRecoil(GunFireEvent event) {
-        if (event.getLogicalSide().isClient()) {
-            LivingEntity shooter = event.getShooter();
-            LocalPlayer player = Minecraft.getInstance().player;
-            if (!shooter.equals(player)) {
-                return;
-            }
-            ItemStack mainHandItem = player.getMainHandItem();
-            if (!(mainHandItem.getItem() instanceof IGun iGun)) {
-                return;
-            }
-            AttachmentCacheProperty cacheProperty = IGunOperator.fromLivingEntity(player).getCacheProperty();
-            if (cacheProperty == null) {
-                return;
-            }
-            Identifier gunId = iGun.getGunId(mainHandItem);
-            Optional<ClientGunIndex> gunIndexOptional = TimelessAPI.getClientGunIndex(gunId);
-            if (gunIndexOptional.isEmpty()) {
-                return;
-            }
-            ClientGunIndex gunIndex = gunIndexOptional.get();
-            GunData gunData = gunIndex.getGunData();
-            // 获取所有配件对摄像机后坐力的修改
-            ParameterizedCachePair<Float, Float> attachmentRecoilModifier = cacheProperty.getCache(RecoilModifier.ID);
-            IClientPlayerGunOperator clientPlayerGunOperator = IClientPlayerGunOperator.fromLocalPlayer(player);
-            float partialTicks = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
-            float aimingProgress = clientPlayerGunOperator.getClientAimingProgress(partialTicks);
-            float zoom = iGun.getAimingZoom(mainHandItem);
-            float aimingRecoilModifier = 1 - aimingProgress + aimingProgress / (float) Math.min(Math.sqrt(zoom), 1.5);
-            // 如果是趴下，那么后坐力按 data 设计减少（默认为降低一半）
-            if (!player.isSwimming() && player.getPose() == Pose.SWIMMING) {
-                aimingRecoilModifier = aimingRecoilModifier * gunData.getCrawlRecoilMultiplier();
-            }
-            pitchSplineFunction = gunData.getRecoil().genPitchSplineFunction((float) attachmentRecoilModifier.left().eval(aimingRecoilModifier));
-            yawSplineFunction = gunData.getRecoil().genYawSplineFunction((float) attachmentRecoilModifier.right().eval(aimingRecoilModifier));
-            shootTimeStamp = ClientGunTime.nowMillis();
-            xRotO = 0;
-            yRotO = 0;
+        if (!event.isCanceled() && event.getLogicalSide().isClient()) initialCameraRecoil(event.getShooter());
+    }
+
+    public static void initialCameraRecoilPost(GunFirePostEvent event) {
+        if (event.getLogicalSide().isClient()) initialCameraRecoil(event.getShooter());
+    }
+
+    private static void initialCameraRecoil(LivingEntity shooter) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (!shooter.equals(player)) {
+            return;
+        }
+        ItemStack mainHandItem = player.getMainHandItem();
+        if (!(mainHandItem.getItem() instanceof IGun iGun)) {
+            return;
+        }
+        AttachmentCacheProperty cacheProperty = IGunOperator.fromLivingEntity(player).getCacheProperty();
+        if (cacheProperty == null) {
+            return;
+        }
+        Identifier gunId = iGun.getGunId(mainHandItem);
+        Optional<ClientGunIndex> gunIndexOptional = TimelessAPI.getClientGunIndex(gunId);
+        if (gunIndexOptional.isEmpty()) {
+            return;
+        }
+        ClientGunIndex gunIndex = gunIndexOptional.get();
+        GunData gunData = gunIndex.getGunData();
+        // 获取所有配件对摄像机后坐力的修改
+        ParameterizedCachePair<Float, Float> attachmentRecoilModifier = cacheProperty.getCache(RecoilModifier.ID);
+        IClientPlayerGunOperator clientPlayerGunOperator = IClientPlayerGunOperator.fromLocalPlayer(player);
+        float partialTicks = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
+        float aimingProgress = clientPlayerGunOperator.getClientAimingProgress(partialTicks);
+        float zoom = iGun.getAimingZoom(mainHandItem);
+        float aimingRecoilModifier = 1 - aimingProgress + aimingProgress / (float) Math.min(Math.sqrt(zoom), 1.5);
+        // 如果是趴下，那么后坐力按 data 设计减少（默认为降低一半）
+        if (!player.isSwimming() && player.getPose() == Pose.SWIMMING) {
+            aimingRecoilModifier = aimingRecoilModifier * gunData.getCrawlRecoilMultiplier();
+        }
+        float pitchMod = (float) attachmentRecoilModifier.left().eval(aimingRecoilModifier);
+        float yawMod = (float) attachmentRecoilModifier.right().eval(aimingRecoilModifier);
+        pitchSplineFunction = gunData.getRecoil().genPitchSplineFunction(pitchMod);
+        yawSplineFunction = gunData.getRecoil().genYawSplineFunction(yawMod);
+        shootTimeStamp = GunTime.nowMillis();
+        xRotO = 0;
+        yRotO = 0;
+        if (RenderConfig.RECOIL_DEBUG.get()) {
+            debugLogRecoilFire(player, aimingRecoilModifier, pitchMod, yawMod, pitchSplineFunction, yawSplineFunction);
         }
     }
 
@@ -251,25 +250,36 @@ public class CameraSetupEvent {
         if (player == null) {
             return;
         }
-        long timeTotal = ClientGunTime.nowMillis() - shootTimeStamp;
+        long timeTotal = GunTime.nowMillis() - shootTimeStamp;
+        double dPitch = 0;
+        double dYaw = 0;
         if (pitchSplineFunction != null && pitchSplineFunction.isValidPoint(timeTotal)) {
             double value = pitchSplineFunction.value(timeTotal);
-            player.setXRot(player.getXRot() - (float) (value - xRotO));
+            dPitch = value - xRotO;
+            player.setXRot(player.getXRot() - (float) dPitch);
             xRotO = value;
         }
         if (yawSplineFunction != null && yawSplineFunction.isValidPoint(timeTotal)) {
             double value = yawSplineFunction.value(timeTotal);
-            player.setYRot(player.getYRot() - (float) (value - yRotO));
+            dYaw = value - yRotO;
+            player.setYRot(player.getYRot() - (float) dYaw);
             yRotO = value;
         }
-    }
-
-    public static void resetTimestamp() {
-        shootTimeStamp = -1;
-        pitchSplineFunction = null;
-        yawSplineFunction = null;
-        xRotO = 0;
-        yRotO = 0;
+        if (dPitch != 0 || dYaw != 0) {
+            try {
+                if (RenderConfig.RECOIL_DEBUG != null && RenderConfig.RECOIL_DEBUG.get()) {
+                    GunMod.LOGGER.info(
+                            "[TACZ RecoilDebug] apply t={} dPitch={} dYaw={} player=({},{}) camEvent=({},{}) shader={} irisHand={}",
+                            timeTotal, fmt(dPitch), fmt(dYaw),
+                            fmt(player.getXRot()), fmt(Mth.wrapDegrees(player.getYRot())),
+                            fmt(event.getYaw()), fmt(event.getPitch()),
+                            com.tacz.guns.compat.iris.IrisCompat.isUsingRenderPack(),
+                            com.tacz.guns.compat.iris.IrisCompat.isHandRendererActive());
+                }
+            } catch (Throwable ignored) {
+                // Diagnostics must not interrupt the camera update.
+            }
+        }
     }
 
     public static void onComputeMovementFov(ComputeFovModifierEvent event) {
@@ -285,5 +295,48 @@ public class CameraSetupEvent {
             }
             event.setNewFovModifier(player.isSprinting() ? 1.15f * f : f);
         }
+    }
+
+    private static final double[] RECOIL_DEBUG_SAMPLE_MS = {0, 20, 40, 60, 80, 100, 150, 200, 300, 400, 500};
+
+    private static void debugLogRecoilFire(LocalPlayer player, float aimingRecoilModifier, float pitchMod, float yawMod,
+                                           @javax.annotation.Nullable PolynomialSplineFunction pitchSpline,
+                                           @javax.annotation.Nullable PolynomialSplineFunction yawSpline) {
+        try {
+            GunMod.LOGGER.info(
+                    "[TACZ RecoilDebug] fire facing=({},{}) aimMod={} pmod={} ymod={} pitchEnv=[{}] yawEnv=[{}] shader={} irisHand={}",
+                    fmt(player.getXRot()), fmt(Mth.wrapDegrees(player.getYRot())),
+                    fmt(aimingRecoilModifier), fmt(pitchMod), fmt(yawMod),
+                    sampleSpline(pitchSpline), sampleSpline(yawSpline),
+                    com.tacz.guns.compat.iris.IrisCompat.isUsingRenderPack(),
+                    com.tacz.guns.compat.iris.IrisCompat.isHandRendererActive());
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static String sampleSpline(@javax.annotation.Nullable PolynomialSplineFunction spline) {
+        if (spline == null) {
+            return "null";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < RECOIL_DEBUG_SAMPLE_MS.length; i++) {
+            if (i > 0) {
+                sb.append(", ");
+            }
+            double t = RECOIL_DEBUG_SAMPLE_MS[i];
+            sb.append(fmt(spline.isValidPoint(t) ? spline.value(t) : Double.NaN));
+        }
+        return sb.toString();
+    }
+    private static String fmt(double v) {
+        return String.format(Locale.ROOT, "%+.4f", v);
+    }
+
+    public static void resetTimestamp() {
+        shootTimeStamp = -1;
+        pitchSplineFunction = null;
+        yawSplineFunction = null;
+        xRotO = 0;
+        yRotO = 0;
     }
 }

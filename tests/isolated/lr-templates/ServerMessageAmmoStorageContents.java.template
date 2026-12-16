@@ -1,0 +1,13 @@
+package com.tacz.guns.network.message;
+
+import com.tacz.guns.inventory.AmmoStorageEntry;
+import com.tacz.guns.network.ClientPacketBridge;
+import net.minecraft.network.Connection;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import java.util.List;
+
+/** Packet shape is a fixture; the handler below is extracted from production. */
+public record ServerMessageAmmoStorageContents(int containerId, int capacityStacks, long usedStacks,
+                                               List<AmmoStorageEntry> entries) {
+/* PRODUCTION_METHOD */
+}

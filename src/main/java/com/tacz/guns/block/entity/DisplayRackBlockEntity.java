@@ -1,5 +1,6 @@
 package com.tacz.guns.block.entity;
 
+import com.mojang.serialization.Codec;
 import com.tacz.guns.config.util.GunPegboardItemConfigRead;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -15,6 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
+import java.nio.ByteBuffer;
 import java.util.Arrays;
 
 /** Shared inventory of the display blocks. One component-bearing item per active cell, not a hopper container. */
@@ -94,8 +96,10 @@ public abstract class DisplayRackBlockEntity extends BlockEntity implements Clea
             if (slot < 0 || slot >= slotCount() || !items[slot].isEmpty()) continue;
             entry.read("Item", ItemStack.CODEC).ifPresent(stack -> items[slot] = stack.copyWithCount(1));
         }
-        // TODO(26.2): ValueInput 没有字节/列表读取器，旋转量暂不持久化（默认 0）。
-        // 视觉影响仅限「重载世界后挂板物品朝向复位」，已在 WP262_120_BACKFILL_AUDIT 记录。
+        // BYTE_BUFFER uses the same NBT byte-array representation as the Fabric sister line.
+        data.read("Rotations", Codec.BYTE_BUFFER).ifPresent(bytes -> {
+            for (int i = 0; i < slotCount() && bytes.hasRemaining(); ++i) rotations[i] = (byte) (bytes.get() & 7);
+        });
     }
 
     @Override protected void saveAdditional(ValueOutput data) {
@@ -106,7 +110,7 @@ public abstract class DisplayRackBlockEntity extends BlockEntity implements Clea
             entry.putByte("Slot", (byte) i);
             entry.store("Item", ItemStack.CODEC, items[i]);
         }
-        // 见 loadAdditional 的同名 TODO。
+        data.store("Rotations", Codec.BYTE_BUFFER, ByteBuffer.wrap(rotations.clone()));
     }
 
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) { return saveCustomOnly(registries); }

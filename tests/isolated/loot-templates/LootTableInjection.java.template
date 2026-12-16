@@ -1,0 +1,12 @@
+package com.tacz.guns.resource.pojo.data.loot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootTable;
+import java.util.ArrayList;
+import java.util.List;
+/** Only createStacks is extracted from production; constructor and table are fixtures. */
+public class LootTableInjection {
+    private final LootTable lootTable;
+    public LootTableInjection(LootTable table) { this.lootTable = table; }
+    /* PRODUCTION_METHOD */
+}

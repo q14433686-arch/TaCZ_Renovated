@@ -1,0 +1,1 @@
+package com.tacz.guns.client.render.scope; public class ScopePipRenderer { public static boolean pip; public static boolean isInsideScopeLevelRender(){return pip;} public static long frameNumber(){return 1;} }

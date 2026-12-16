@@ -1,0 +1,2 @@
+package com.mojang.renderpearl.api.device;
+public interface GpuDevice { DeviceInfo getDeviceInfo(); }

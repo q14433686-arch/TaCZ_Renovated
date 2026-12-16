@@ -1,6 +1,7 @@
 package com.tacz.guns.client.input;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import org.lwjgl.glfw.GLFW;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.block.AmmoStorageBlock;
 import com.tacz.guns.block.GunDisplayCaseBlock;
@@ -11,14 +12,11 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
-import org.lwjgl.glfw.GLFW;
 
 import static com.tacz.guns.util.InputExtraCheck.isInGame;
 
@@ -27,18 +25,6 @@ public class InteractKey {
             InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_O,
             TaCZKeyCategory.TACZ);
-
-    public static void onInteractKeyPress(InputEvent.Key event) {
-        if (isInGame() && event.getAction() == GLFW.GLFW_PRESS && INTERACT_KEY.matches(new net.minecraft.client.input.KeyEvent(event.getKey(), event.getScanCode(), event.getModifiers()))) {
-            doInteractLogic(false);
-        }
-    }
-
-    public static void onInteractMousePress(InputEvent.MouseButton.Post event) {
-        if (isInGame() && event.getAction() == GLFW.GLFW_PRESS && INTERACT_KEY.matchesMouse(new net.minecraft.client.input.MouseButtonEvent(0.0, 0.0, new net.minecraft.client.input.MouseButtonInfo(event.getButton(), event.getModifiers())))) {
-            doInteractLogic(false);
-        }
-    }
 
     public static boolean onInteractControllerPress(boolean isPress) {
         return isPress && isInGame() && doInteractLogic(true);
@@ -75,7 +61,7 @@ public class InteractKey {
         }
     }
 
-    private static boolean doInteractLogic(boolean controller) {
+    static boolean doInteractLogic(boolean controller) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null || player.isSpectator()) {
@@ -111,17 +97,12 @@ public class InteractKey {
         }
         if (block.getBlock() instanceof AmmoStorageBlock) {
             // 弹药储运方块由服务端菜单接管，直接发交互包，不再走原版 use。
-            ClientPacketDistributor.sendToServer(new ClientMessageAmmoStorageInteract(blockPos));
+            if (com.tacz.guns.client.network.ClientNetworkCompat.canSend(ClientMessageAmmoStorageInteract.TYPE)) {
+                ClientPacketDistributor.sendToServer(new ClientMessageAmmoStorageInteract(blockPos));
+            }
             return;
         }
         if (!vanillaUse && InteractKeyConfigRead.canInteractBlock(block)) {
-            use(mc);
-        }
-    }
-
-    private static void interactEntity(EntityHitResult entityHitResult, Minecraft mc) {
-        Entity entity = entityHitResult.getEntity();
-        if (InteractKeyConfigRead.canInteractEntity(entity)) {
             use(mc);
         }
     }

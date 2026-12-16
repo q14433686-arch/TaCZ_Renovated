@@ -5,12 +5,14 @@ import com.mojang.blaze3d.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.tacz.guns.client.render.scope.ScopeBodyRenderTypes;
 import com.tacz.guns.client.render.scope.ScopeMaskTextureHandle;
+import com.tacz.guns.client.render.scope.ScopePipelinePrewarm;
 import com.tacz.guns.compat.iris.IrisCompat;
 import com.tacz.guns.mixin.client.ThermalRenderSetupAccessor;
 import com.tacz.guns.mixin.client.ThermalRenderTypeAccessor;
 import com.tacz.guns.mixin.client.ThermalTextureBindingAccessor;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.oit.OitPipelineSet;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -75,9 +77,22 @@ public final class IlluminatedMaterials {
         } else {
             setup.affectsCrumbling();
             if (key.outline) setup.setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE);
-            if (key.pass.body == Body.TRANSLUCENT) setup.sortOnUpload(); // 26.2 sorted-alpha path; no OIT phases exist in this version.
+            if (key.pass.body == Body.TRANSLUCENT) setup.sortOnUpload().setOitPipelines(Translucent.OIT);
         }
         return RenderType.create("tacz_illuminated_body", setup.createRenderSetup());
+    }
+
+    /** Construct finite HAND variants for early Iris registration.
+     * Textures and RenderTypes remain lazy; world/shadow assignments are unchanged. */
+    public static boolean prepareIrisHandPipelines() {
+        boolean assigned = true;
+        for (Body body : Body.values()) {
+            var pipeline = PIPELINES.computeIfAbsent(new Pass(body, true), IlluminatedMaterials::pipeline);
+            // pipeline() may have cached a pipeline after Iris returned false. Retry
+            // the same object; rebuilding would change its identity and Iris mapping.
+            assigned &= IrisCompat.assignScopePipelineToHand(pipeline, String.valueOf(pipeline.getLocation()));
+        }
+        return assigned;
     }
 
     private static RenderPipeline pipeline(Pass pass) {
@@ -96,8 +111,18 @@ public final class IlluminatedMaterials {
         }
         var result = builder.build();
         IrisCompat.assignEntityPipeline(result, pass.hand, true);
-
+        ScopePipelinePrewarm.touch(result);
         return result;
+    }
+
+    private static final class Translucent {
+        // Alpha and depth stages do not shade colours. Only replace the accumulation stage.
+        private static final OitPipelineSet OIT = new OitPipelineSet(RenderPipelines.OIT_ENTITY.depthBoundsPipeline(),
+                RenderPipelines.OIT_ENTITY.transmittancePipeline(),
+                RenderPipeline.builder(RenderPipelines.OIT_ENTITY_SNIPPET, RenderPipelines.OIT_ACCUMULATE_SNIPPET)
+                        .withLocation(Identifier.fromNamespaceAndPath("tacz", "pipeline/oit_illuminated_body"))
+                        .withCull(false).withShaderDefine("NO_CARDINAL_LIGHTING")
+                        .withBindGroupLayout(BindGroupLayouts.SAMPLER1).withBindGroupLayout(BindGroupLayouts.SAMPLER2).build());
     }
 
     public static void clearTextures() { TYPES.clear(); }

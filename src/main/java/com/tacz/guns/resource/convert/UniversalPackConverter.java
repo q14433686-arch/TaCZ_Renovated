@@ -8,6 +8,9 @@ import com.tacz.guns.api.item.attachment.AttachmentType;
 import com.tacz.guns.resource.GunPackOverlayResolver;
 import com.tacz.guns.resource.PackMeta;
 import com.tacz.guns.crafting.GunSmithTableSerializer;
+import com.tacz.guns.resource.GunPackVersions.Version;
+import net.neoforged.neoforge.common.conditions.ConditionalOps;
+import net.neoforged.neoforge.common.conditions.ICondition;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -31,10 +34,15 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 public final class UniversalPackConverter {
-    public static final String TARGET = "26.2";
-    public static final String OVERLAY = "compat_26_2";
+    public static final String TARGET = "26.3";
+    public static final String OVERLAY = "compat_26_3";
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     private static final int MAX_JSON_BYTES = 16 * 1024 * 1024;
+    // Known loader resources must be parseable; other data categories were previously
+    // copied opaquely and may belong to an unrelated mod or a custom gun-pack loader.
+    private static final Set<String> KNOWN_DATA_TYPES = Set.of(
+            "recipes", "recipe", "loot_tables", "loot_table", "tacz_loot_injectors", "tags",
+            "advancements", "advancement", "predicates", "predicate", "item_modifiers", "item_modifier");
     private static final Map<String, String> DIRECTORIES = Map.ofEntries(
             Map.entry("recipes", "recipe"), Map.entry("loot_tables", "loot_table"),
             Map.entry("advancements", "advancement"), Map.entry("predicates", "predicate"),
@@ -154,21 +162,21 @@ public final class UniversalPackConverter {
         Set<String> existing = new HashSet<>();
         if (meta.has("overlays")) {
             PackMeta parsed = GSON.fromJson(meta, PackMeta.class);
-            GunPackOverlayResolver.resolve(parsed, "1.20.1");
+            GunPackOverlayResolver.resolve(parsed, Version.parse("1.20.1"));
             boolean hasTargetOverlay = false;
             for (var overlay : parsed.getOverlays().entries()) {
                 existing.add(overlay.directory());
-                if (overlay.directory().equals(OVERLAY) || GunPackVersions.matches(overlay.minecraft(), TARGET)) {
+                if (overlay.directory().equals(OVERLAY) || GunPackVersions.matches(overlay.minecraft(), Version.parse(TARGET))) {
                     hasTargetOverlay = true;
                 }
             }
             if (hasTargetOverlay) {
-                plan.skip("gunpack.meta.json", "$.overlays", "EXISTING_OVERLAY", "Pack already has a Minecraft 26.2 compatibility overlay; skipped conversion");
+                plan.skip("gunpack.meta.json", "$.overlays", "EXISTING_OVERLAY", "Pack already has a Minecraft 26.3 compatibility overlay; skipped conversion");
                 return existing;
             }
         }
         if (input.files.keySet().stream().anyMatch(name -> name.startsWith(OVERLAY + "/"))) {
-            plan.skip("gunpack.meta.json", "$.overlays", "EXISTING_OVERLAY", "Minecraft 26.2 compatibility overlay directory already exists; skipped conversion");
+            plan.skip("gunpack.meta.json", "$.overlays", "EXISTING_OVERLAY", "Minecraft 26.3 compatibility overlay directory already exists; skipped conversion");
             return existing;
         }
         if (!Identifier.isValidNamespace(meta.get("namespace").getAsString())) {
@@ -177,28 +185,28 @@ public final class UniversalPackConverter {
         // A source-version overlay would have to be flattened before converting the effective old pack.
         if (meta.has("overlays")) {
             PackMeta parsed = GSON.fromJson(meta, PackMeta.class);
-            if (!GunPackOverlayResolver.resolve(parsed, "1.20.1").isEmpty()) {
+            if (!GunPackOverlayResolver.resolve(parsed, Version.parse("1.20.1")).isEmpty()) {
                 plan.error("gunpack.meta.json", "$.overlays", "SOURCE_OVERLAY", "Flatten 1.20.1 overlays before converting this pack");
             }
         }
         JsonObject dependencies = meta.has("dependencies") ? meta.getAsJsonObject("dependencies") : new JsonObject();
         for (var dependency : dependencies.entrySet()) {
             if (dependency.getKey().equals("minecraft")) {
-                if (!GunPackVersions.matches(dependency.getValue().getAsString(), "1.20.1")) {
+                if (!GunPackVersions.matches(dependency.getValue().getAsString(), Version.parse("1.20.1"))) {
                     plan.error("gunpack.meta.json", "$.dependencies.minecraft", "SOURCE_VERSION", "Pack does not declare support for 1.20.1");
                 }
                 continue;
             }
             String installed = installedVersions.get(dependency.getKey());
-            if (installed == null || !GunPackVersions.matches(dependency.getValue().getAsString(), installed)) {
-                plan.error("gunpack.meta.json", "$.dependencies." + dependency.getKey(), "DEPENDENCY", "Dependency is unavailable or incompatible on 26.2");
+            if (installed == null || !GunPackVersions.matches(dependency.getValue().getAsString(), Version.parse(installed))) {
+                plan.error("gunpack.meta.json", "$.dependencies." + dependency.getKey(), "DEPENDENCY", "Dependency is unavailable or incompatible on 26.3");
             }
         }
         // Preserve every previously advertised target (including an existing compat_1_21_1),
         // and never loosen a gameplay dependency. Fabric predicates cannot all be expressed as Maven unions.
         if (dependencies.has("minecraft")) {
             String old = dependencies.get("minecraft").getAsString().trim();
-            if (!GunPackVersions.matches(old, TARGET)) {
+            if (!GunPackVersions.matches(old, Version.parse(TARGET))) {
                 if (old.equals("1.20.1") || old.equals("=1.20.1")) old = "[1.20.1]";
                 if (old.startsWith("[") || old.startsWith("(")) dependencies.addProperty("minecraft", old + ",[" + TARGET + "]");
                 else plan.error("gunpack.meta.json", "$.dependencies.minecraft", "VERSION_UNION", "Cannot extend range without changing its existing meaning: " + old);
@@ -209,7 +217,7 @@ public final class UniversalPackConverter {
         JsonArray entries = overlays.has("entries") ? overlays.getAsJsonArray("entries") : new JsonArray();
         JsonObject entry = new JsonObject();
         entry.addProperty("directory", OVERLAY);
-        entry.addProperty("minecraft", "[" + TARGET + "]");
+        entry.addProperty("minecraft", "[26.3]");
         entries.add(entry);
         overlays.add("entries", entries);
         meta.add("overlays", overlays);
@@ -240,8 +248,8 @@ public final class UniversalPackConverter {
         String[] segments = name.split("/", 4);
         if (segments.length < 4) return;
         String local = segments[2] + "/" + segments[3];
-        if (name.startsWith("data/") && !Set.of("recipes", "loot_tables", "tacz_loot_injectors", "tags", "advancements", "predicates", "item_modifiers").contains(segments[2])
-                && !local.startsWith("data/blocks/")) return;
+        boolean opaqueData = name.startsWith("data/") && !KNOWN_DATA_TYPES.contains(segments[2])
+                && !local.startsWith("data/blocks/");
         JsonElement original;
         try (InputStream stream = source.open(); JsonReader reader = new JsonReader(new InputStreamReader(new ByteArrayInputStream(readLimited(stream)), StandardCharsets.UTF_8))) {
             reader.setStrictness(Strictness.LENIENT);
@@ -252,6 +260,24 @@ public final class UniversalPackConverter {
             } catch (IOException e) {
                 plan.warn(name, "$", "TRAILING_JSON_CONTENT", "Trailing source content preserved; only the first JSON value is used, as by the legacy loader");
             }
+        } catch (JsonParseException | DataSizeException e) {
+            if (!opaqueData) throw e;
+            // Preserve previously opaque custom files if they cannot be scanned, but
+            // make the missing condition check explicit rather than claiming safety.
+            plan.warn(name, "$", "CONDITION_SCAN_SKIPPED",
+                    "Opaque data copied unchanged; Fabric load conditions could not be checked: " + message(e));
+            return;
+        }
+        if (name.startsWith("data/")) {
+            // Fabric uses a different loader key and condition codec. NeoForge does not
+            // evaluate it: silently copying it can enable a gated resource. Check even
+            // data categories we otherwise preserve unchanged, before any early return.
+            if (original.isJsonObject() && original.getAsJsonObject().has("fabric:load_conditions")) {
+                throw fail("$.fabric:load_conditions", "FABRIC_CONDITION",
+                        "Fabric load conditions require manual migration to NeoForge");
+            }
+            if (!Set.of("recipes", "loot_tables", "tacz_loot_injectors", "tags", "advancements", "predicates", "item_modifiers").contains(segments[2])
+                    && !local.startsWith("data/blocks/")) return;
         }
         JsonElement converted = original.deepCopy();
         if (name.startsWith("data/")) {
@@ -289,12 +315,12 @@ public final class UniversalPackConverter {
                 wrapper.add("functions", functions);
                 convertLoot(wrapper, null, "$", plan);
                 converted = LootSchema26.modifiers(wrapper.getAsJsonArray("functions"));
-                ConversionValidation.validate(LootItemFunctions.ROOT_CODEC, items.ops(), converted, plan, "$");
+                ConversionValidation.validate(LootItemFunctions.CODEC, items.ops(), converted, plan, "$");
             }
             if (converted.isJsonObject()) {
                 var obj = converted.getAsJsonObject();
                 if ((segments[2].equals("tacz_loot_injectors") || local.startsWith("data/blocks/"))
-                        && (SOURCE_KEYS.stream().anyMatch(obj::has) || obj.has(CONDITIONS_KEY)))
+                        && (SOURCE_KEYS.stream().anyMatch(obj::has) || obj.has(TARGET_KEY)))
                     throw fail("$", "LOADER_CONDITION", "TaCZ's loader cannot evaluate resource conditions for this file");
                 convertConditions(obj, "$", plan);
             }
@@ -313,11 +339,11 @@ public final class UniversalPackConverter {
     private void convertRecipe(JsonObject recipe, PackConversionPlan plan) {
         if (!recipe.has("type")) throw fail("$.type", "RECIPE_TYPE", "Recipe is missing its type");
         String type = recipe.get("type").getAsString();
-        // 1.20.1 Forge recipes also use the unprefixed conditions key. A vanilla recipe
-        // codec ignores that key, silently enabling the recipe unless it is translated here.
-        if (recipe.has("conditions")) {
-            if (SOURCE_KEYS.stream().anyMatch(recipe::has)) throw fail("$.conditions", "CONDITIONS", "Conflicting condition sets");
-            recipe.add("forge:conditions", recipe.remove("conditions"));
+        // Legacy Forge recipes use the unprefixed key. Fabric's actual key is
+        // fabric:load_conditions and is rejected before reaching this method.
+        if (recipe.has(LEGACY_CONDITIONS_KEY)) {
+            if (recipe.has("forge:conditions") || recipe.has(TARGET_KEY)) throw fail("$.conditions", "CONDITIONS", "Conflicting condition sets");
+            recipe.add("forge:conditions", recipe.remove(LEGACY_CONDITIONS_KEY));
         }
         convertConditions(recipe, "$", plan);
         if (type.equals("tacz:gun_smith_table_crafting")) {
@@ -340,7 +366,7 @@ public final class UniversalPackConverter {
             } else if (Set.of("gun", "ammo", "attachment").contains(resultType)) {
                 normalizeLegacyCount(result, "$.result.count", plan);
                 if (result.has("components"))
-                    throw fail("$.result.components", "SOURCE_COMPONENTS", "Source recipe already contains 26.2 component data");
+                    throw fail("$.result.components", "SOURCE_COMPONENTS", "Source recipe already contains 26.3 component data");
                 if (result.has("nbt")) {
                     String itemId = switch (resultType) {
                         case "gun" -> "tacz:modern_kinetic_gun";
@@ -377,7 +403,7 @@ public final class UniversalPackConverter {
                 recipe.add("result", items.upgrade(oldItem, plan, "$.result"));
                 plan.converted("$.result", "upgrade_item_stack");
             }
-            ConversionValidation.validate(Recipe.CODEC, items.ops(), ConversionValidation.recipeCopy(recipe, plan), plan, "$");
+            ConversionValidation.validate(Recipe.DIRECT_CODEC, items.ops(), ConversionValidation.recipeCopy(recipe, plan), plan, "$");
         } else throw fail("$.type", "RECIPE_ADAPTER", "Recipe serializer requires an adapter: " + type);
     }
 
@@ -419,7 +445,7 @@ public final class UniversalPackConverter {
                 case "forge:difference" -> {
                     only(obj, path, "type", "base", "subtracted");
                     var result = new JsonObject();
-                    result.addProperty("neoforge:ingredient_type", "neoforge:difference");
+                    result.addProperty("type", "neoforge:difference");
                     for (String field : List.of("base", "subtracted")) result.add(field, ingredient(obj.get(field), path + "." + field, plan));
                     out = result;
                 }
@@ -436,19 +462,14 @@ public final class UniversalPackConverter {
                     if (nbt.isEmpty()) throw fail(path, "NBT_PREDICATE", "Empty presence predicate requires review");
                     var base = obj.get(itemField);
                     if (base == null) throw fail(path, "INGREDIENT_ITEMS", "Missing item/items");
-                    if (partial) {
-                        result.addProperty("neoforge:ingredient_type", "tacz:partial_nbt");
-                        result.add("items", base.isJsonArray() ? base : array(base.getAsString()));
-                        result.addProperty("strict", false);
-                    } else {
-                        result.addProperty("neoforge:ingredient_type", "tacz:partial_nbt");
-                        result.add("items", base.isJsonArray() ? base : array(base.getAsString()));
-                        result.addProperty("partial", false);
-                    }
+                    // 本线只有一个 NBT 配料类型 tacz:partial_nbt（items / nbt / strict）。
+                    result.addProperty("type", "tacz:partial_nbt");
+                    result.add("items", base.isJsonArray() ? base : array(base.getAsString()));
+                    result.addProperty("strict", !partial);
                     result.addProperty("nbt", nbt.toString());
                     out = result;
                 }
-                default -> throw fail(path, "INGREDIENT_ADAPTER", "No verified 26.2 ingredient equivalent: " + type);
+                default -> throw fail(path, "INGREDIENT_ADAPTER", "No verified 26.3 ingredient equivalent: " + type);
             }
         }
         ConversionValidation.validateIngredient(items.ops(), out, plan, path);
@@ -460,10 +481,12 @@ public final class UniversalPackConverter {
         if (!Set.of(keys).containsAll(obj.keySet())) throw fail(path, "UNKNOWN_FIELDS", "Unexpected fields in " + obj.keySet());
     }
 
-    private static JsonObject combined(String mode, JsonArray ingredients) {
+    /** OR 用 vanilla 的 JSON 数组；AND 用 NeoForge 的 intersection（children）。 */
+    private static JsonElement combined(String mode, JsonArray ingredients) {
+        if (mode.equals("any")) return ingredients;
         JsonObject obj = new JsonObject();
-        obj.addProperty("neoforge:ingredient_type", "neoforge:" + mode);
-        obj.add("ingredients", ingredients);
+        obj.addProperty("type", "neoforge:intersection");
+        obj.add("children", ingredients);
         return obj;
     }
 
@@ -534,27 +557,36 @@ public final class UniversalPackConverter {
         }
     }
 
-    private static final String CONDITIONS_KEY = "neoforge:conditions";
-    private static final List<String> SOURCE_KEYS = List.of("forge:conditions", "neoforge:conditions");
+    /** 本线输出键：NeoForge 的 {@code neoforge:conditions}（数组）。 */
+    private static final String TARGET_KEY = ConditionalOps.DEFAULT_CONDITIONS_KEY;
+    /** Unprefixed key used by legacy Forge recipes; this is not Fabric's load-condition key. */
+    private static final String LEGACY_CONDITIONS_KEY = "conditions";
+    private static final List<String> SOURCE_KEYS = List.of("forge:conditions", LEGACY_CONDITIONS_KEY);
     private static final List<String> SOURCE_PREFIXES = List.of("neoforge:", "forge:");
     private static final Set<String> SUPPORTED = Set.of(
             "mod_loaded", "item_exists", "tag_empty", "not", "or", "and", "true", "false");
 
     private void convertConditions(JsonObject object, String path, PackConversionPlan plan) {
+        if (object.has(TARGET_KEY)) {
+            // 已经是本线格式：只校验
+            if (SOURCE_KEYS.stream().anyMatch(object::has)) throw fail(path, "CONDITIONS", "Multiple loader condition sets require review");
+            JsonElement existing = object.get(TARGET_KEY);
+            if (!existing.isJsonArray()) throw fail(path + "." + TARGET_KEY, "CONDITIONS", "neoforge:conditions must be an array");
+            ConversionValidation.validate(ICondition.LIST_CODEC, items.ops(), existing, plan, path + "." + TARGET_KEY);
+            return;
+        }
         // 找出存在的来源键
         List<String> present = SOURCE_KEYS.stream().filter(object::has).toList();
         if (present.isEmpty()) {
             return;
         }
-        if (object.has(CONDITIONS_KEY))
-            throw fail(path, "CONDITIONS", "Source conditions and Fabric conditions are both present");
-
         if (present.size() != 1) throw fail(path, "CONDITIONS", "Multiple loader condition sets require review");
         String sourceKey = present.getFirst();
         JsonArray conditions = object.remove(sourceKey).getAsJsonArray();
         for (JsonElement condition : conditions)
             convertCondition(condition.getAsJsonObject(), path + "." + sourceKey, plan);
-        object.add(CONDITIONS_KEY, conditions);
+        object.add(TARGET_KEY, conditions);
+        ConversionValidation.validate(ICondition.LIST_CODEC, items.ops(), conditions, plan, path + "." + TARGET_KEY);
     }
 
     private static String localName(String type) {
@@ -564,6 +596,13 @@ public final class UniversalPackConverter {
         return null;
     }
 
+    private static void rejectLoaderMod(String modid, String path) {
+        if (modid.equals("forge") || modid.equals("neoforge") || modid.equals("fabric") || modid.equals("fabricloader")) {
+            throw fail(path + ".modid", "LOADER_CONDITION", "Loader-specific condition requires manual migration");
+        }
+    }
+
+    /** Translate supported old Forge/NeoForge conditions to NeoForge 26.3 ICondition. */
     private void convertCondition(JsonObject condition, String path, PackConversionPlan plan) {
         String type = condition.get("type").getAsString();
         String name = localName(type);
@@ -575,22 +614,18 @@ public final class UniversalPackConverter {
         switch (name) {
             case "mod_loaded" -> {
                 String modid = condition.get("modid").getAsString();
-                if (modid.equals("forge") || modid.equals("neoforge")) {
-                    throw fail(path + ".modid", "LOADER_CONDITION", "Loader-specific condition requires manual migration");
-                }
-                condition.remove("modid");
-                condition.addProperty("type", "neoforge:mod_loaded");
-                condition.add("values", array(modid));
+                rejectLoaderMod(modid, path);
+                condition.addProperty("type", "neoforge:mod_loaded"); // modid 原样保留
             }
             case "item_exists" -> {
                 String item = condition.get("item").getAsString();
                 condition.remove("item");
-                condition.addProperty("type", "neoforge:item_exists");
-                condition.add("values", array(item));
+                condition.addProperty("type", "neoforge:registered");
+                condition.addProperty("registry", "minecraft:item");
+                condition.addProperty("value", item);
             }
-            // Fabric 26.2 tags_populated only checks whether a tag EXISTS, not whether it has
-            // members. The dynamic registry cannot inspect pending tag contents at this stage.
-            case "tag_empty" -> throw fail(path, "TAG_EMPTY", "Cannot preserve empty vs defined-but-empty tag tests during registry load");
+            // NeoForge 的 tag_empty 与旧 Forge 同名同义（registry 可选，默认物品注册表），可以直接保留。
+            case "tag_empty" -> condition.addProperty("type", "neoforge:tag_empty");
             case "not" -> {
                 condition.addProperty("type", "neoforge:not");
                 if (condition.has("value"))
@@ -605,8 +640,8 @@ public final class UniversalPackConverter {
                     for (JsonElement child : condition.getAsJsonArray("values"))
                         convertCondition(child.getAsJsonObject(), path + ".values", plan);
             }
-            case "true" -> condition.addProperty("type", "neoforge:true");
-            case "false" -> condition.addProperty("type", "neoforge:false");
+            case "true" -> condition.addProperty("type", "neoforge:always");
+            case "false" -> condition.addProperty("type", "neoforge:never");
         }
     }
 
@@ -662,9 +697,9 @@ public final class UniversalPackConverter {
 
     private static void skipRecipe(Map<String, byte[]> generated, PackConversionPlan plan, String name, String path, String code, String reason) {
         plan.skipRecipe(name, path, code, reason);
-        // The 26.2 loader also exposes legacy recipes/. Shadow the remapped ID: don't reactivate an
+        // The 26.3 loader also exposes legacy recipes/. Shadow the remapped ID: don't reactivate an
         // unsupported base recipe (or make the world's dynamic recipe registry fail to load).
-        putGenerated(generated, targetPath(name), "{\"neoforge:conditions\":[{\"type\":\"neoforge:false\"}]}".getBytes(StandardCharsets.UTF_8));
+        putGenerated(generated, targetPath(name), "{\"neoforge:conditions\":[{\"type\":\"neoforge:never\"}]}".getBytes(StandardCharsets.UTF_8));
     }
 
     private static boolean isLegacyRecipe(String name) {
@@ -805,8 +840,12 @@ public final class UniversalPackConverter {
 
     private static byte[] readLimited(InputStream source) throws IOException {
         byte[] bytes = source.readNBytes(MAX_JSON_BYTES + 1);
-        if (bytes.length > MAX_JSON_BYTES) throw new IOException("Data file exceeds 16 MiB conversion limit");
+        if (bytes.length > MAX_JSON_BYTES) throw new DataSizeException();
         return bytes;
+    }
+
+    private static final class DataSizeException extends IOException {
+        private DataSizeException() { super("Data file exceeds 16 MiB conversion limit"); }
     }
 
     private static void writePack(GunPackInput input, JsonObject meta, Map<String, byte[]> generated, Path output) throws IOException {
