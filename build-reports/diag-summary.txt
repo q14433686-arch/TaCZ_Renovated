@@ -1,3 +1,1 @@
-      6 com/tacz/guns/client/renderer/other/GunHurtBobTweak.java
-      2 com/tacz/guns/resource/VersionChecker.java
-== errors: 8 ==
+== errors: 0 ==
