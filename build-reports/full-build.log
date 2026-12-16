@@ -1,4 +1,4 @@
-commit: 0683868256c09412c3ca9b7b495d1717beb4ee72
+commit: 145120d94c9bffa8ca9bf0de04c7312a46c4f875
 Downloading https://services.gradle.org/distributions/gradle-9.2.1-bin.zip
 ............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%.............100%
 
@@ -28,15 +28,16 @@ Creating Minecraft artifacts without recompilation.
 Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.59s
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.55s
 [1m*** Started working on [4mdownloadJson[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
   ↓ https://piston-meta.mojang.com/v1/packages/f0928807c1b2ea03b0ed52f8a0f3d45d68ced825/26.2.json
- [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.18s
-[1m*** Started working on [4mdownloadClient[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.13s
 [1m*** Started working on [4mdownloadServer[0m[0m
+[1m*** Started working on [4mdownloadClient[0m[0m
   ↓ https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar
   ↓ https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.52s
 
 > Task :processResources
 
@@ -97,92 +98,226 @@ Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
 5000/5059 downloads
 Downloaded 5059 files with a total size of 462 MiB
 
-> Task :prepareNeoForgeTestFiles
-
 > Task :createMinecraftArtifacts
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.27s
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.33s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.85s
 [1m*** Started working on [4mpreProcessJar[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.16:fatjar
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 3.28s
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 5.24s
 [1m*** Started working on [4mbinaryPatch[0m[0m
   [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.96s
+
+> Task :prepareNeoForgeTestFiles
+
+> Task :createMinecraftArtifacts
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 4.47s
 [1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
- [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.48s
+ [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.87s
 [1m*** Started working on [4mapplyDevTransforms[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.60s
-Total runtime: 15.35s
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 3.25s
+Total runtime: 19.86s
 
 
 > Task :compileJava
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/VersionChecker.java:89: error: unreported exception VersionParsingException; must be caught or declared to be thrown
-        return info != null && GunPackVersions.dependenciesMatch(info.getDependencies(), false);
-                                                                ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/other/GunHurtBobTweak.java:30: error: cannot find symbol
-        matrixStack.rotate(Axis.YP.rotationDegrees(-yRot));
-                   ^
-  symbol:   method rotate(Quaternionf)
-  location: variable matrixStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/other/GunHurtBobTweak.java:31: error: cannot find symbol
-        matrixStack.rotate(Axis.XP.rotationDegrees(-zRot * 14.0F));
-                   ^
-  symbol:   method rotate(Quaternionf)
-  location: variable matrixStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/other/GunHurtBobTweak.java:32: error: cannot find symbol
-        matrixStack.rotate(Axis.YP.rotationDegrees(yRot));
-                   ^
-  symbol:   method rotate(Quaternionf)
-  location: variable matrixStack of type PoseStack
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
-4 errors
 
-> Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle_build-1797464003772.json
+> Task :classes
+
+> Task :compileTestJava
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:5: error: cannot find symbol
+import com.mojang.blaze3d.pipeline.ShaderType;
+                                  ^
+  symbol:   class ShaderType
+  location: package com.mojang.blaze3d.pipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackOverlayTest.java:93: error: cannot find symbol
+        try (var metadata = supplier.openMetadata(info)) { /* probing must not own or close data */ }
+                                    ^
+  symbol:   method openMetadata(PackLocationInfo)
+  location: variable supplier of type ResourcesSupplier
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackOverlayTest.java:94: error: cannot find symbol
+        try (var resources = supplier.openResources(info, null).findFirst().orElseThrow()) {
+                                     ^
+  symbol:   method openResources(PackLocationInfo,<null>)
+  location: variable supplier of type ResourcesSupplier
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackOverlayTest.java:95: error: cannot find symbol
+            try (var second = supplier.openResources(info, null).findFirst().orElseThrow()) {
+                                      ^
+  symbol:   method openResources(PackLocationInfo,<null>)
+  location: variable supplier of type ResourcesSupplier
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackOverlayTest.java:129: error: cannot find symbol
+        try (var resources = supplier.openResources(info, null).findFirst().orElseThrow()) {
+                                     ^
+  symbol:   method openResources(PackLocationInfo,<null>)
+  location: variable supplier of type ResourcesSupplier
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackInvalidPathTest.java:215: error: cannot find symbol
+        return supplier.openResources(info, null).findFirst().orElseThrow();
+                       ^
+  symbol:   method openResources(PackLocationInfo,<null>)
+  location: variable supplier of type ResourcesSupplier
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/WorkbenchFilterTest.java:62: error: cannot find symbol
+        try (var resources = supplier.openResources(info, null).findFirst().orElseThrow()) {
+                                     ^
+  symbol:   method openResources(PackLocationInfo,<null>)
+  location: variable supplier of type ResourcesSupplier
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/manager/TableRecipeReloadIntegrationTest.java:86: error: cannot find symbol
+            packs.addAll(selected.open().toList());
+                                        ^
+  symbol:   method toList()
+  location: interface PackResources
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:24: error: cannot find symbol
+        assertEquals(Identifier.parse("tacz:core/scope_body"), nativePipeline.getShaders().get(ShaderType.VERTEX));
+                                                                                               ^
+  symbol:   variable ShaderType
+  location: class ScopeThermalPipelineTest
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:24: error: cannot find symbol
+        assertEquals(Identifier.parse("tacz:core/scope_body"), nativePipeline.getShaders().get(ShaderType.VERTEX));
+                                                                             ^
+  symbol:   method getShaders()
+  location: variable nativePipeline of type RenderPipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:25: error: cannot find symbol
+        assertEquals(Identifier.parse("tacz:core/thermal_coverage"), nativePipeline.getShaders().get(ShaderType.FRAGMENT));
+                                                                                                     ^
+  symbol:   variable ShaderType
+  location: class ScopeThermalPipelineTest
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:25: error: cannot find symbol
+        assertEquals(Identifier.parse("tacz:core/thermal_coverage"), nativePipeline.getShaders().get(ShaderType.FRAGMENT));
+                                                                                   ^
+  symbol:   method getShaders()
+  location: variable nativePipeline of type RenderPipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:36: error: cannot find symbol
+            assertEquals(Identifier.parse("tacz:core/thermal_coverage"), candidate.getShaders().get(ShaderType.VERTEX));
+                                                                                                    ^
+  symbol:   variable ShaderType
+  location: class ScopeThermalPipelineTest
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:36: error: cannot find symbol
+            assertEquals(Identifier.parse("tacz:core/thermal_coverage"), candidate.getShaders().get(ShaderType.VERTEX));
+                                                                                  ^
+  symbol:   method getShaders()
+  location: variable candidate of type RenderPipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/model/IlluminatedSubtreeTest.java:38: error: no suitable method found for render(PoseStack,ItemDisplayContext,VertexConsumer,VertexConsumer,int,int,int,int,int,int)
+        root.render(new PoseStack(), ItemDisplayContext.FIXED, plain, glow, IlluminatedLights.FULL_BRIGHT, 0, 1, 1, 1, 1);
+            ^
+    method BedrockPart.render(PoseStack,ItemDisplayContext,VertexConsumer,int,int) is not applicable
+      (actual and formal argument lists differ in length)
+    method BedrockPart.render(PoseStack,ItemDisplayContext,VertexConsumer,int,int,float,float,float,float) is not applicable
+      (actual and formal argument lists differ in length)
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/particle/LegacyShotLightTest.java:20: error: cannot find symbol
+        return LegacyShotLight.level(flash,display.omitsMuzzleFlash(),type,true,part,first);
+                                                  ^
+  symbol:   method omitsMuzzleFlash()
+  location: variable display of type GunDisplay
+Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/integration/OemItemComponentTest.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+16 errors
+
+> Task :compileTestJava FAILED
+> Task :jar
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle_build-1797465149931.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/problems/problems-report.html
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':compileJava'.
+Execution failed for task ':compileTestJava'.
 > Compilation failed; see the compiler output below.
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/VersionChecker.java:89: error: unreported exception VersionParsingException; must be caught or declared to be thrown
-          return info != null && GunPackVersions.dependenciesMatch(info.getDependencies(), false);
-                                                                  ^
+  Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/integration/OemItemComponentTest.java uses or overrides a deprecated API.
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/model/IlluminatedSubtreeTest.java:38: error: no suitable method found for render(PoseStack,ItemDisplayContext,VertexConsumer,VertexConsumer,int,int,int,int,int,int)
+          root.render(new PoseStack(), ItemDisplayContext.FIXED, plain, glow, IlluminatedLights.FULL_BRIGHT, 0, 1, 1, 1, 1);
+              ^
+      method BedrockPart.render(PoseStack,ItemDisplayContext,VertexConsumer,int,int) is not applicable
+        (actual and formal argument lists differ in length)
+      method BedrockPart.render(PoseStack,ItemDisplayContext,VertexConsumer,int,int,float,float,float,float) is not applicable
+        (actual and formal argument lists differ in length)
   Note: Recompile with -Xlint:deprecation for details.
-  Note: Recompile with -Xlint:unchecked for details.
-  Note: Some input files use or override a deprecated API.
-  Note: Some input files use unchecked or unsafe operations.
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/other/GunHurtBobTweak.java:30: error: cannot find symbol
-          matrixStack.rotate(Axis.YP.rotationDegrees(-yRot));
-                     ^
-    symbol:   method rotate(Quaternionf)
-    location: variable matrixStack of type PoseStack
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/other/GunHurtBobTweak.java:31: error: cannot find symbol
-          matrixStack.rotate(Axis.XP.rotationDegrees(-zRot * 14.0F));
-                     ^
-    symbol:   method rotate(Quaternionf)
-    location: variable matrixStack of type PoseStack
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/other/GunHurtBobTweak.java:32: error: cannot find symbol
-          matrixStack.rotate(Axis.YP.rotationDegrees(yRot));
-                     ^
-    symbol:   method rotate(Quaternionf)
-    location: variable matrixStack of type PoseStack
-  4 errors
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:5: error: cannot find symbol
+  import com.mojang.blaze3d.pipeline.ShaderType;
+                                    ^
+    symbol:   class ShaderType
+    location: package com.mojang.blaze3d.pipeline
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:24: error: cannot find symbol
+          assertEquals(Identifier.parse("tacz:core/scope_body"), nativePipeline.getShaders().get(ShaderType.VERTEX));
+                                                                                                 ^
+    symbol:   variable ShaderType
+    location: class ScopeThermalPipelineTest
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:25: error: cannot find symbol
+          assertEquals(Identifier.parse("tacz:core/thermal_coverage"), nativePipeline.getShaders().get(ShaderType.FRAGMENT));
+                                                                                                       ^
+    symbol:   variable ShaderType
+    location: class ScopeThermalPipelineTest
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:36: error: cannot find symbol
+              assertEquals(Identifier.parse("tacz:core/thermal_coverage"), candidate.getShaders().get(ShaderType.VERTEX));
+                                                                                                      ^
+    symbol:   variable ShaderType
+    location: class ScopeThermalPipelineTest
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackOverlayTest.java:93: error: cannot find symbol
+          try (var metadata = supplier.openMetadata(info)) { /* probing must not own or close data */ }
+                                      ^
+    symbol:   method openMetadata(PackLocationInfo)
+    location: variable supplier of type ResourcesSupplier
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackOverlayTest.java:94: error: cannot find symbol
+          try (var resources = supplier.openResources(info, null).findFirst().orElseThrow()) {
+                                       ^
+    symbol:   method openResources(PackLocationInfo,<null>)
+    location: variable supplier of type ResourcesSupplier
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackOverlayTest.java:95: error: cannot find symbol
+              try (var second = supplier.openResources(info, null).findFirst().orElseThrow()) {
+                                        ^
+    symbol:   method openResources(PackLocationInfo,<null>)
+    location: variable supplier of type ResourcesSupplier
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackOverlayTest.java:129: error: cannot find symbol
+          try (var resources = supplier.openResources(info, null).findFirst().orElseThrow()) {
+                                       ^
+    symbol:   method openResources(PackLocationInfo,<null>)
+    location: variable supplier of type ResourcesSupplier
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackInvalidPathTest.java:215: error: cannot find symbol
+          return supplier.openResources(info, null).findFirst().orElseThrow();
+                         ^
+    symbol:   method openResources(PackLocationInfo,<null>)
+    location: variable supplier of type ResourcesSupplier
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/WorkbenchFilterTest.java:62: error: cannot find symbol
+          try (var resources = supplier.openResources(info, null).findFirst().orElseThrow()) {
+                                       ^
+    symbol:   method openResources(PackLocationInfo,<null>)
+    location: variable supplier of type ResourcesSupplier
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/manager/TableRecipeReloadIntegrationTest.java:86: error: cannot find symbol
+              packs.addAll(selected.open().toList());
+                                          ^
+    symbol:   method toList()
+    location: interface PackResources
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:24: error: cannot find symbol
+          assertEquals(Identifier.parse("tacz:core/scope_body"), nativePipeline.getShaders().get(ShaderType.VERTEX));
+                                                                               ^
+    symbol:   method getShaders()
+    location: variable nativePipeline of type RenderPipeline
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:25: error: cannot find symbol
+          assertEquals(Identifier.parse("tacz:core/thermal_coverage"), nativePipeline.getShaders().get(ShaderType.FRAGMENT));
+                                                                                     ^
+    symbol:   method getShaders()
+    location: variable nativePipeline of type RenderPipeline
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:36: error: cannot find symbol
+              assertEquals(Identifier.parse("tacz:core/thermal_coverage"), candidate.getShaders().get(ShaderType.VERTEX));
+                                                                                    ^
+    symbol:   method getShaders()
+    location: variable candidate of type RenderPipeline
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/particle/LegacyShotLightTest.java:20: error: cannot find symbol
+          return LegacyShotLight.level(flash,display.omitsMuzzleFlash(),type,true,part,first);
+                                                    ^
+    symbol:   method omitsMuzzleFlash()
+    location: variable display of type GunDisplay
+  16 errors
 
 * Try:
 > Check your code and dependencies to fix the compilation error(s)
 > Run with --scan to generate a Build Scan (powered by Develocity).
 
 * Exception is:
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileJava'.
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileTestJava'.
 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:135)
 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:133)
@@ -217,29 +352,91 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compile
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
 Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/VersionChecker.java:89: error: unreported exception VersionParsingException; must be caught or declared to be thrown
-        return info != null && GunPackVersions.dependenciesMatch(info.getDependencies(), false);
-                                                                ^
+Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/integration/OemItemComponentTest.java uses or overrides a deprecated API.
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/model/IlluminatedSubtreeTest.java:38: error: no suitable method found for render(PoseStack,ItemDisplayContext,VertexConsumer,VertexConsumer,int,int,int,int,int,int)
+        root.render(new PoseStack(), ItemDisplayContext.FIXED, plain, glow, IlluminatedLights.FULL_BRIGHT, 0, 1, 1, 1, 1);
+            ^
+    method BedrockPart.render(PoseStack,ItemDisplayContext,VertexConsumer,int,int) is not applicable
+      (actual and formal argument lists differ in length)
+    method BedrockPart.render(PoseStack,ItemDisplayContext,VertexConsumer,int,int,float,float,float,float) is not applicable
+      (actual and formal argument lists differ in length)
 Note: Recompile with -Xlint:deprecation for details.
-Note: Recompile with -Xlint:unchecked for details.
-Note: Some input files use or override a deprecated API.
-Note: Some input files use unchecked or unsafe operations.
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/other/GunHurtBobTweak.java:30: error: cannot find symbol
-        matrixStack.rotate(Axis.YP.rotationDegrees(-yRot));
-                   ^
-  symbol:   method rotate(Quaternionf)
-  location: variable matrixStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/other/GunHurtBobTweak.java:31: error: cannot find symbol
-        matrixStack.rotate(Axis.XP.rotationDegrees(-zRot * 14.0F));
-                   ^
-  symbol:   method rotate(Quaternionf)
-  location: variable matrixStack of type PoseStack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/other/GunHurtBobTweak.java:32: error: cannot find symbol
-        matrixStack.rotate(Axis.YP.rotationDegrees(yRot));
-                   ^
-  symbol:   method rotate(Quaternionf)
-  location: variable matrixStack of type PoseStack
-4 errors
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:5: error: cannot find symbol
+import com.mojang.blaze3d.pipeline.ShaderType;
+                                  ^
+  symbol:   class ShaderType
+  location: package com.mojang.blaze3d.pipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:24: error: cannot find symbol
+        assertEquals(Identifier.parse("tacz:core/scope_body"), nativePipeline.getShaders().get(ShaderType.VERTEX));
+                                                                                               ^
+  symbol:   variable ShaderType
+  location: class ScopeThermalPipelineTest
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:25: error: cannot find symbol
+        assertEquals(Identifier.parse("tacz:core/thermal_coverage"), nativePipeline.getShaders().get(ShaderType.FRAGMENT));
+                                                                                                     ^
+  symbol:   variable ShaderType
+  location: class ScopeThermalPipelineTest
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:36: error: cannot find symbol
+            assertEquals(Identifier.parse("tacz:core/thermal_coverage"), candidate.getShaders().get(ShaderType.VERTEX));
+                                                                                                    ^
+  symbol:   variable ShaderType
+  location: class ScopeThermalPipelineTest
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackOverlayTest.java:93: error: cannot find symbol
+        try (var metadata = supplier.openMetadata(info)) { /* probing must not own or close data */ }
+                                    ^
+  symbol:   method openMetadata(PackLocationInfo)
+  location: variable supplier of type ResourcesSupplier
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackOverlayTest.java:94: error: cannot find symbol
+        try (var resources = supplier.openResources(info, null).findFirst().orElseThrow()) {
+                                     ^
+  symbol:   method openResources(PackLocationInfo,<null>)
+  location: variable supplier of type ResourcesSupplier
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackOverlayTest.java:95: error: cannot find symbol
+            try (var second = supplier.openResources(info, null).findFirst().orElseThrow()) {
+                                      ^
+  symbol:   method openResources(PackLocationInfo,<null>)
+  location: variable supplier of type ResourcesSupplier
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackOverlayTest.java:129: error: cannot find symbol
+        try (var resources = supplier.openResources(info, null).findFirst().orElseThrow()) {
+                                     ^
+  symbol:   method openResources(PackLocationInfo,<null>)
+  location: variable supplier of type ResourcesSupplier
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackInvalidPathTest.java:215: error: cannot find symbol
+        return supplier.openResources(info, null).findFirst().orElseThrow();
+                       ^
+  symbol:   method openResources(PackLocationInfo,<null>)
+  location: variable supplier of type ResourcesSupplier
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/WorkbenchFilterTest.java:62: error: cannot find symbol
+        try (var resources = supplier.openResources(info, null).findFirst().orElseThrow()) {
+                                     ^
+  symbol:   method openResources(PackLocationInfo,<null>)
+  location: variable supplier of type ResourcesSupplier
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/manager/TableRecipeReloadIntegrationTest.java:86: error: cannot find symbol
+            packs.addAll(selected.open().toList());
+                                        ^
+  symbol:   method toList()
+  location: interface PackResources
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:24: error: cannot find symbol
+        assertEquals(Identifier.parse("tacz:core/scope_body"), nativePipeline.getShaders().get(ShaderType.VERTEX));
+                                                                             ^
+  symbol:   method getShaders()
+  location: variable nativePipeline of type RenderPipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:25: error: cannot find symbol
+        assertEquals(Identifier.parse("tacz:core/thermal_coverage"), nativePipeline.getShaders().get(ShaderType.FRAGMENT));
+                                                                                   ^
+  symbol:   method getShaders()
+  location: variable nativePipeline of type RenderPipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:36: error: cannot find symbol
+            assertEquals(Identifier.parse("tacz:core/thermal_coverage"), candidate.getShaders().get(ShaderType.VERTEX));
+                                                                                  ^
+  symbol:   method getShaders()
+  location: variable candidate of type RenderPipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/particle/LegacyShotLightTest.java:20: error: cannot find symbol
+        return LegacyShotLight.level(flash,display.omitsMuzzleFlash(),type,true,part,first);
+                                                  ^
+  symbol:   method omitsMuzzleFlash()
+  location: variable display of type GunDisplay
+16 errors
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:89)
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:50)
 	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
@@ -374,8 +571,8 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 1m 7s
-9 actionable tasks: 9 executed
+BUILD FAILED in 1m 24s
+11 actionable tasks: 11 executed
 Configuration cache entry stored.
 
 == Gradle JUnit XML diagnostics ==
