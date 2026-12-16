@@ -1,4 +1,4 @@
-commit: 7f8da09475164baf7570e1883b0cf79835464cf9
+commit: 3682dedd43e9f8e62f49ccc8062bf76458caff30
 Downloading https://services.gradle.org/distributions/gradle-9.2.1-bin.zip
 ............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%.............100%
 
@@ -28,9 +28,15 @@ Creating Minecraft artifacts without recompilation.
 Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.42s
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.47s
 [1m*** Started working on [4mdownloadJson[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
+  ↓ https://piston-meta.mojang.com/v1/packages/67246d4fb9982b9661316d589e2004fbcf2fefe1/26.2.json
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.19s
+[1m*** Started working on [4mdownloadServer[0m[0m
+[1m*** Started working on [4mdownloadClient[0m[0m
+  ↓ https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar
+  ↓ https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar
 
 > Task :processResources
 
@@ -38,7 +44,7 @@ Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/
 Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
 Downloading asset index 32
 Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
-  ↓ https://piston-meta.mojang.com/v1/packages/d55baefbd7be972be7e43501aa3e5b32dedc1c52/32.json
+  ↓ https://piston-meta.mojang.com/v1/packages/80c066dc48184f6fce20862f1d2757f8f7e943ef/32.json
 100/5059 downloads
 200/5059 downloads
 300/5059 downloads
@@ -88,840 +94,95 @@ Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
 4700/5059 downloads
 4800/5059 downloads
 4900/5059 downloads
-
-> Task :createMinecraftArtifacts
-  ↓ https://piston-meta.mojang.com/v1/packages/25c509805d2bf017accf20292e2b4a6f503c184b/26.2.json
- [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.19s
-[1m*** Started working on [4mdownloadServer[0m[0m
-[1m*** Started working on [4mdownloadClient[0m[0m
-  ↓ https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar
-  ↓ https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.80s
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.32s
-[1m*** Started working on [4mpreProcessJar[0m[0m
- ↳ Running external tool net.neoforged.installertools:installertools:4.0.16:fatjar
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 3.16s
-[1m*** Started working on [4mbinaryPatch[0m[0m
-  [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
-  ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
- ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.23s
-[1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
- [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.54s
-[1m*** Started working on [4mapplyDevTransforms[0m[0m
- ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.80s
-Total runtime: 14.73s
-
-
-> Task :downloadAssets
 5000/5059 downloads
 Downloaded 5059 files with a total size of 462 MiB
 
 > Task :prepareNeoForgeTestFiles
 
+> Task :createMinecraftArtifacts
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.69s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.79s
+[1m*** Started working on [4mpreProcessJar[0m[0m
+ ↳ Running external tool net.neoforged.installertools:installertools:4.0.16:fatjar
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 4.91s
+[1m*** Started working on [4mbinaryPatch[0m[0m
+  [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
+  ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
+ ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 4.68s
+[1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
+ [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.90s
+[1m*** Started working on [4mapplyDevTransforms[0m[0m
+ ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 3.44s
+Total runtime: 19.78s
+
+
 > Task :compileJava
-Note: Some input files use or override a deprecated API.
-Note: Recompile with -Xlint:deprecation for details.
-Note: Some input files use unchecked or unsafe operations.
-Note: Recompile with -Xlint:unchecked for details.
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/input/GunInputHandler.java:97: error: reached end of file while parsing
+    private GunInputHandler() {}
+                                ^
+1 error
 
-> Task :classes
+> Task :compileJava FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle_build-1797414925601.json
 
-> Task :compileTestJava FAILED
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/AmmoBoxReplacementTest.java:15: error: package net.neoforged.testframework.junit does not exist
-import net.neoforged.testframework.junit.EphemeralTestServerProvider;
-                                        ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/GunAttachmentChangeTest.java:12: error: package net.neoforged.testframework.junit does not exist
-import net.neoforged.testframework.junit.EphemeralTestServerProvider;
-                                        ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/convert/UniversalPackConverterConditionsTest.java:5: error: package net.neoforged.testframework.junit does not exist
-import net.neoforged.testframework.junit.EphemeralTestServerProvider;
-                                        ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/manager/TableRecipeReloadIntegrationTest.java:21: error: package net.neoforged.testframework.junit does not exist
-import net.neoforged.testframework.junit.EphemeralTestServerProvider;
-                                        ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackOverlayTest.java:4: error: cannot find symbol
-import com.tacz.guns.resource.GunPackVersions.Version;
-                                             ^
-  symbol:   class Version
-  location: class GunPackVersions
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/entity/sync/core/DataHolderCapabilityProviderTest.java:5: error: package net.neoforged.testframework.junit does not exist
-import net.neoforged.testframework.junit.EphemeralTestServerProvider;
-                                        ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/entity/sync/core/DataHolderPersistenceTest.java:16: error: package net.neoforged.testframework.junit does not exist
-import net.neoforged.testframework.junit.EphemeralTestServerProvider;
-                                        ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/entity/sync/core/SyncedEntityDataRegistryTest.java:8: error: package net.neoforged.testframework.junit does not exist
-import net.neoforged.testframework.junit.EphemeralTestServerProvider;
-                                        ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/loot/GunPackLootModifierTest.java:5: error: cannot find symbol
-import com.tacz.guns.init.ModLoot;
-                         ^
-  symbol:   class ModLoot
-  location: package com.tacz.guns.init
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/loot/GunPackLootModifierTest.java:11: error: package net.neoforged.testframework.junit does not exist
-import net.neoforged.testframework.junit.EphemeralTestServerProvider;
-                                        ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/network/message/handshake/SyncedHandshakeTest.java:16: error: package net.neoforged.testframework.junit does not exist
-import net.neoforged.testframework.junit.EphemeralTestServerProvider;
-                                        ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:3: error: package com.mojang.renderpearl.api.pipeline does not exist
-import com.mojang.renderpearl.api.pipeline.DepthStencilState;
-                                          ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:4: error: package com.mojang.renderpearl.api.pipeline does not exist
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-                                          ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:5: error: package com.mojang.renderpearl.api.pipeline does not exist
-import com.mojang.renderpearl.api.pipeline.ShaderType;
-                                          ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:16: error: cannot find symbol
-    private static RenderPipeline pipeline(Class<?> owner, String fieldName) throws Exception {
-                   ^
-  symbol:   class RenderPipeline
-  location: class ScopeThermalPipelineTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/AmmoBoxReplacementTest.java:23: error: cannot find symbol
-@ExtendWith(EphemeralTestServerProvider.class)
-            ^
-  symbol: class EphemeralTestServerProvider
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/GunAttachmentChangeTest.java:22: error: cannot find symbol
-@ExtendWith(EphemeralTestServerProvider.class)
-            ^
-  symbol: class EphemeralTestServerProvider
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/convert/UniversalPackConverterConditionsTest.java:20: error: cannot find symbol
-@ExtendWith(EphemeralTestServerProvider.class)
-            ^
-  symbol: class EphemeralTestServerProvider
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/manager/TableRecipeReloadIntegrationTest.java:37: error: cannot find symbol
-@ExtendWith(EphemeralTestServerProvider.class)
-            ^
-  symbol: class EphemeralTestServerProvider
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/entity/sync/core/DataHolderCapabilityProviderTest.java:15: error: cannot find symbol
-@ExtendWith(EphemeralTestServerProvider.class)
-            ^
-  symbol: class EphemeralTestServerProvider
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/entity/sync/core/DataHolderPersistenceTest.java:23: error: cannot find symbol
-@ExtendWith(EphemeralTestServerProvider.class)
-            ^
-  symbol: class EphemeralTestServerProvider
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/entity/sync/core/SyncedEntityDataRegistryTest.java:19: error: cannot find symbol
-@ExtendWith(EphemeralTestServerProvider.class)
-            ^
-  symbol: class EphemeralTestServerProvider
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/loot/GunPackLootModifierTest.java:22: error: cannot find symbol
-@ExtendWith(EphemeralTestServerProvider.class)
-            ^
-  symbol: class EphemeralTestServerProvider
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/network/message/handshake/SyncedHandshakeTest.java:35: error: cannot find symbol
-@ExtendWith(EphemeralTestServerProvider.class)
-            ^
-  symbol: class EphemeralTestServerProvider
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/ExportFingerprintTest.java:12: error: method calculateSourceFingerprint in class GetJarResources cannot be applied to given types;
-        var first = GetJarResources.calculateSourceFingerprint(url, "A");
-                                   ^
-  required: URL
-  found:    URL,String
-  reason: actual and formal argument lists differ in length
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/ExportFingerprintTest.java:13: error: method calculateSourceFingerprint in class GetJarResources cannot be applied to given types;
-        assertEquals(first, GetJarResources.calculateSourceFingerprint(url, "A"));
-                                           ^
-  required: URL
-  found:    URL,String
-  reason: actual and formal argument lists differ in length
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/ExportFingerprintTest.java:14: error: method calculateSourceFingerprint in class GetJarResources cannot be applied to given types;
-        assertNotEquals(first, GetJarResources.calculateSourceFingerprint(url, "B"));
-                                              ^
-  required: URL
-  found:    URL,String
-  reason: actual and formal argument lists differ in length
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/ExportFingerprintTest.java:16: error: method calculateSourceFingerprint in class GetJarResources cannot be applied to given types;
-        assertNotEquals(first, GetJarResources.calculateSourceFingerprint(url, "A"));
-                                              ^
-  required: URL
-  found:    URL,String
-  reason: actual and formal argument lists differ in length
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/CycleTaskTest.java:10: error: cannot find symbol
-        var cycle = new CycleTaskHelper.Cycle(() -> { calls.incrementAndGet(); return true; }, 100, 10, 3, 2);
-                                       ^
-  symbol:   class Cycle
-  location: class CycleTaskHelper
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/CycleTaskTest.java:19: error: cannot find symbol
-        var stale = new CycleTaskHelper.Cycle(() -> fail("past-world task executed"), 0, 0, -1, 2);
-                                       ^
-  symbol:   class Cycle
-  location: class CycleTaskHelper
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/AmmoBoxReplacementTest.java:35: error: cannot find symbol
-        assertTrue(GunAmmoUnloadHelper.replaceSingleBox(handler, 0, new ItemStack(Items.DIRT)));
-                                      ^
-  symbol:   method replaceSingleBox(ResourceHandler<ItemResource>,int,ItemStack)
-  location: class GunAmmoUnloadHelper
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/AmmoBoxReplacementTest.java:43: error: cannot find symbol
-        assertEquals(10, GunAmmoUnloadHelper.insertStacking(handler, new ItemStack(Items.STONE, 10)));
-                                            ^
-  symbol:   method insertStacking(ResourceHandler<ItemResource>,ItemStack)
-  location: class GunAmmoUnloadHelper
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/AmmoBoxReplacementTest.java:52: error: cannot find symbol
-        assertEquals(129, GunAmmoUnloadHelper.settleLooseStacks(handler, new ItemStack(Items.STONE), 64, 129,
-                                             ^
-  symbol:   method settleLooseStacks(ResourceHandler<ItemResource>,ItemStack,int,int,()->inserted[0]++,(stack)->f[...]ack"))
-  location: class GunAmmoUnloadHelper
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/AmmoBoxReplacementTest.java:65: error: cannot find symbol
-        assertEquals(2, GunAmmoUnloadHelper.settleLooseStacks(handler, new ItemStack(Items.STONE), 64, 5,
-                                           ^
-  symbol:   method settleLooseStacks(ResourceHandler<ItemResource>,ItemStack,int,int,()->{ },(stack)->{[...]se; })
-  location: class GunAmmoUnloadHelper
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/AmmoBoxReplacementTest.java:74: error: cannot find symbol
-        assertEquals(5, GunAmmoUnloadHelper.settleLooseStacks(handler, new ItemStack(Items.STONE), 64, 5,
-                                           ^
-  symbol:   method settleLooseStacks(ResourceHandler<ItemResource>,ItemStack,int,int,()->fail("[...]ots"),(stack)->{[...]ue; })
-  location: class GunAmmoUnloadHelper
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/AmmoBoxReplacementTest.java:95: error: cannot find symbol
-        assertFalse(GunAmmoUnloadHelper.replaceSingleBox(rejectingInsert(delegate), 0, new ItemStack(Items.DIRT)));
-                                       ^
-  symbol:   method replaceSingleBox(ResourceHandler<ItemResource>,int,ItemStack)
-  location: class GunAmmoUnloadHelper
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/AmmoBoxReplacementTest.java:98: error: cannot find symbol
-        assertFalse(GunAmmoUnloadHelper.replaceSingleBox(delegate, 0, new ItemStack(Items.DIRT)));
-                                       ^
-  symbol:   method replaceSingleBox(ResourceHandler<ItemResource>,int,ItemStack)
-  location: class GunAmmoUnloadHelper
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/GunAttachmentChangeTest.java:43: error: cannot find symbol
-        assertNull(GunAttachmentChange.stageInstall(custom, live, part, AttachmentType.SCOPE));
-                   ^
-  symbol:   variable GunAttachmentChange
-  location: class GunAttachmentChangeTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/GunAttachmentChangeTest.java:59: error: cannot find symbol
-        assertNull(GunAttachmentChange.stageUnload(custom, live, AttachmentType.SCOPE));
-                   ^
-  symbol:   variable GunAttachmentChange
-  location: class GunAttachmentChangeTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/GunAttachmentChangeTest.java:70: error: cannot find symbol
-        assertTrue(GunAttachmentChange.applyAndReturn(live, before, candidate, part,
-                   ^
-  symbol:   variable GunAttachmentChange
-  location: class GunAttachmentChangeTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/GunAttachmentChangeTest.java:85: error: cannot find symbol
-        assertFalse(GunAttachmentChange.applyAndReturn(live, before, changed(live), part,
-                    ^
-  symbol:   variable GunAttachmentChange
-  location: class GunAttachmentChangeTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/GunAttachmentChangeTest.java:100: error: cannot find symbol
-        assertTrue(GunAttachmentChange.applyAndReturn(live, before, changed(live), new ItemStack(Items.DIRT, 5),
-                   ^
-  symbol:   variable GunAttachmentChange
-  location: class GunAttachmentChangeTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/GunAttachmentChangeTest.java:114: error: cannot find symbol
-        assertThrows(IllegalStateException.class, () -> GunAttachmentChange.applyAndReturn(live, before, changed(live),
-                                                        ^
-  symbol:   variable GunAttachmentChange
-  location: class GunAttachmentChangeTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/GunAttachmentChangeTest.java:127: error: cannot find symbol
-        assertFalse(GunAttachmentChange.applyAndReturn(live, before, changed(live), new ItemStack(Items.DIRT, 65),
-                    ^
-  symbol:   variable GunAttachmentChange
-  location: class GunAttachmentChangeTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/GunAttachmentChangeTest.java:137: error: cannot find symbol
-        GunAttachmentChange.apply(live, candidate);
-        ^
-  symbol:   variable GunAttachmentChange
-  location: class GunAttachmentChangeTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/WorkbenchFilterTest.java:62: error: cannot find symbol
-        try (var resources = supplier.openResources(info, null).findFirst().orElseThrow()) {
-                                     ^
-  symbol:   method openResources(PackLocationInfo,<null>)
-  location: variable supplier of type ResourcesSupplier
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/manager/TableRecipeReloadIntegrationTest.java:86: error: cannot find symbol
-            packs.addAll(selected.open().toList());
-                                        ^
-  symbol:   method toList()
-  location: interface PackResources
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/manager/TableRecipeConditionsTest.java:38: error: constructor TableRecipeManager in class TableRecipeManager cannot be applied to given types;
-        return new TableRecipeManager(registry, json -> ICondition.conditionsMatched(ops, json));
-               ^
-  required: no arguments
-  found:    Predicate<Identifier>,(json)->IC[...]json)
-  reason: actual and formal argument lists differ in length
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/manager/TableRecipeConditionsTest.java:43: error: cannot find symbol
-        manager.apply(manager.selectRecipes(legacy, current), null, null);
-                             ^
-  symbol:   method selectRecipes(Map<Identifier,JsonElement>,Map<Identifier,JsonElement>)
-  location: variable manager of type TableRecipeManager
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackInvalidPathTest.java:76: error: cannot find symbol
-        var overlays = GunPackOverlayResolver.resolve(meta, GunPackVersions.Version.parse("26.3"));
-                                                                           ^
-  symbol:   variable Version
-  location: class GunPackVersions
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackInvalidPathTest.java:215: error: cannot find symbol
-        return supplier.openResources(info, null).findFirst().orElseThrow();
-                       ^
-  symbol:   method openResources(PackLocationInfo,<null>)
-  location: variable supplier of type ResourcesSupplier
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackOverlayTest.java:38: error: cannot find symbol
-        var v=Version.parse("26.3");
-              ^
-  symbol:   variable Version
-  location: class GunPackOverlayTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackOverlayTest.java:46: error: cannot find symbol
-        Version v = Version.parse("1.2.0+neoforge.26.3.R1");
-        ^
-  symbol:   class Version
-  location: class GunPackOverlayTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackOverlayTest.java:46: error: cannot find symbol
-        Version v = Version.parse("1.2.0+neoforge.26.3.R1");
-                    ^
-  symbol:   variable Version
-  location: class GunPackOverlayTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackOverlayTest.java:57: error: cannot find symbol
-        Version v = Version.parse("26.3");
-        ^
-  symbol:   class Version
-  location: class GunPackOverlayTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackOverlayTest.java:57: error: cannot find symbol
-        Version v = Version.parse("26.3");
-                    ^
-  symbol:   variable Version
-  location: class GunPackOverlayTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackOverlayTest.java:89: error: cannot find symbol
-        var selected = GunPackOverlayResolver.resolve(meta, Version.parse("26.3"));
-                                                            ^
-  symbol:   variable Version
-  location: class GunPackOverlayTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackOverlayTest.java:93: error: cannot find symbol
-        try (var metadata = supplier.openMetadata(info)) { /* probing must not own or close data */ }
-                                    ^
-  symbol:   method openMetadata(PackLocationInfo)
-  location: variable supplier of type ResourcesSupplier
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackOverlayTest.java:94: error: cannot find symbol
-        try (var resources = supplier.openResources(info, null).findFirst().orElseThrow()) {
-                                     ^
-  symbol:   method openResources(PackLocationInfo,<null>)
-  location: variable supplier of type ResourcesSupplier
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackOverlayTest.java:95: error: cannot find symbol
-            try (var second = supplier.openResources(info, null).findFirst().orElseThrow()) {
-                                      ^
-  symbol:   method openResources(PackLocationInfo,<null>)
-  location: variable supplier of type ResourcesSupplier
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackOverlayTest.java:129: error: cannot find symbol
-        try (var resources = supplier.openResources(info, null).findFirst().orElseThrow()) {
-                                     ^
-  symbol:   method openResources(PackLocationInfo,<null>)
-  location: variable supplier of type ResourcesSupplier
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackVersionsTest.java:12: error: cannot find symbol
-        var version = GunPackVersions.Version.parse("1.2.0+neoforge.26.3.R1");
-                                     ^
-  symbol:   variable Version
-  location: class GunPackVersions
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackVersionsTest.java:22: error: cannot find symbol
-        var version = GunPackVersions.Version.parse("1.2.3");
-                                     ^
-  symbol:   variable Version
-  location: class GunPackVersions
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackVersionsTest.java:28: error: cannot find symbol
-        assertFalse(GunPackVersions.matches(">=1.2.3", GunPackVersions.Version.parse("1.2.3-beta")));
-                                                                      ^
-  symbol:   variable Version
-  location: class GunPackVersions
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackVersionsTest.java:34: error: cannot find symbol
-        var version = GunPackVersions.Version.parse("26.3");
-                                     ^
-  symbol:   variable Version
-  location: class GunPackVersions
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/entity/sync/core/DataHolderPersistenceTest.java:52: error: package DataHolderPersistence does not exist
-        assertTrue(DataHolderPersistence.INSTANCE.write(original, output));
-                                        ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/entity/sync/core/DataHolderPersistenceTest.java:56: error: cannot find symbol
-        DataHolder restored = DataHolderPersistence.readTag(stored, ArmorStand.class,
-                              ^
-  symbol:   variable DataHolderPersistence
-  location: class DataHolderPersistenceTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/entity/sync/core/DataHolderPersistenceTest.java:98: error: cannot find symbol
-        var restored = DataHolderPersistence.readTag(tag, ArmorStand.class, (classId, dataId) -> key);
-                       ^
-  symbol:   variable DataHolderPersistence
-  location: class DataHolderPersistenceTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/entity/sync/core/DataHolderPersistenceTest.java:109: error: cannot find symbol
-        DataEntry<LivingEntity, Integer> copy = original.copy();
-                                                        ^
-  symbol:   method copy()
-  location: variable original of type DataEntry<LivingEntity,Integer>
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/entity/sync/core/DataHolderPersistenceTest.java:123: error: cannot find symbol
-        holder.replaceEntries(new java.util.HashMap<>(java.util.Map.of(saved, entry)));
-              ^
-  symbol:   method replaceEntries(HashMap<SyncedDataKey<LivingEntity,Integer>,DataEntry<LivingEntity,Integer>>)
-  location: variable holder of type DataHolder
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/entity/sync/core/SyncedEntityDataRegistryTest.java:98: error: cannot find symbol
-        var tag = DataHolderPersistence.writeTag(holder);
-                  ^
-  symbol:   variable DataHolderPersistence
-  location: class SyncedEntityDataRegistryTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/entity/sync/core/SyncedEntityDataRegistryTest.java:99: error: cannot find symbol
-        var restored = DataHolderPersistence.readTag(tag, LivingEntity.class, (classId, dataId) -> {
-                       ^
-  symbol:   variable DataHolderPersistence
-  location: class SyncedEntityDataRegistryTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/item/MagazineCapacityTest.java:9: error: cannot find symbol
-        assertEquals(0, MagazineCapacity.available(30, 129));
-                        ^
-  symbol:   variable MagazineCapacity
-  location: class MagazineCapacityTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/item/MagazineCapacityTest.java:10: error: cannot find symbol
-        assertEquals(0, MagazineCapacity.accepted(30, 129, 0));
-                        ^
-  symbol:   variable MagazineCapacity
-  location: class MagazineCapacityTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/item/MagazineCapacityTest.java:11: error: cannot find symbol
-        assertEquals(0, MagazineCapacity.accepted(30, 129, 7));
-                        ^
-  symbol:   variable MagazineCapacity
-  location: class MagazineCapacityTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/item/MagazineCapacityTest.java:15: error: cannot find symbol
-        assertEquals(5, MagazineCapacity.available(30, 25));
-                        ^
-  symbol:   variable MagazineCapacity
-  location: class MagazineCapacityTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/item/MagazineCapacityTest.java:16: error: cannot find symbol
-        assertEquals(5, MagazineCapacity.accepted(30, 25, Integer.MAX_VALUE));
-                        ^
-  symbol:   variable MagazineCapacity
-  location: class MagazineCapacityTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/item/MagazineCapacityTest.java:17: error: cannot find symbol
-        assertEquals(2, MagazineCapacity.accepted(30, 25, 2));
-                        ^
-  symbol:   variable MagazineCapacity
-  location: class MagazineCapacityTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/item/MagazineCapacityTest.java:18: error: cannot find symbol
-        assertEquals(Integer.MAX_VALUE, MagazineCapacity.available(Integer.MAX_VALUE, -1));
-                                        ^
-  symbol:   variable MagazineCapacity
-  location: class MagazineCapacityTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/item/MagazineCapacityTest.java:19: error: cannot find symbol
-        assertEquals(0, MagazineCapacity.available(-1, Integer.MAX_VALUE));
-                        ^
-  symbol:   variable MagazineCapacity
-  location: class MagazineCapacityTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/item/MagazineCapacityTest.java:20: error: cannot find symbol
-        assertEquals(0, MagazineCapacity.accepted(30, 0, -1));
-                        ^
-  symbol:   variable MagazineCapacity
-  location: class MagazineCapacityTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/loot/GunPackLootModifierTest.java:26: error: cannot find symbol
-        assertSame(GunPackLootModifier.CODEC, ModLoot.GUN_PACK_INJECTION.get());
-                   ^
-  symbol:   variable GunPackLootModifier
-  location: class GunPackLootModifierTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/loot/GunPackLootModifierTest.java:26: error: package ModLoot does not exist
-        assertSame(GunPackLootModifier.CODEC, ModLoot.GUN_PACK_INJECTION.get());
-                                                     ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/loot/GunPackLootModifierTest.java:28: error: cannot find symbol
-                NeoForgeRegistries.GLOBAL_LOOT_MODIFIER_SERIALIZERS.getKey(GunPackLootModifier.CODEC));
-                                                                           ^
-  symbol:   variable GunPackLootModifier
-  location: class GunPackLootModifierTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/loot/GunPackLootModifierTest.java:33: error: cannot find symbol
-            assertInstanceOf(GunPackLootModifier.class, modifier);
-                             ^
-  symbol:   class GunPackLootModifier
-  location: class GunPackLootModifierTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/network/message/GunPackSyncTest.java:46: error: cannot find symbol
-        var old = ServerMessageSyncGunPackPart.prepare(Map.of(DataType.GUN_DATA, Map.of(id, "{builtin_attachments:{scope:'test:a'}}"),
-                                              ^
-  symbol:   method prepare(Map<DataType,Map<? extends Object,? extends Object>>)
-  location: class ServerMessageSyncGunPackPart
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/network/message/GunPackSyncTest.java:50: error: cannot find symbol
-        var object = ServerMessageSyncGunPackPart.prepare(Map.of(DataType.GUN_DATA, Map.of(id, "{builtin_attachments:{scope:['test:a']}}")));
-                                                 ^
-  symbol:   method prepare(Map<DataType,Map<Identifier,String>>)
-  location: class ServerMessageSyncGunPackPart
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/network/message/GunPackSyncTest.java:53: error: cannot find symbol
-        assertTrue(ServerMessageSyncGunPackPart.prepare(Map.of(DataType.SLOT_ADAPTER_DATA, Map.of(id, "{}"))).extended());
-                                               ^
-  symbol:   method prepare(Map<DataType,Map<Identifier,String>>)
-  location: class ServerMessageSyncGunPackPart
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/network/message/GunPackSyncTest.java:82: error: cannot find symbol
-        assertNotNull(ServerMessageSyncGunPackPart.prepare(Map.of(DataType.GUN_DATA, entries)).legacy());
-                                                  ^
-  symbol:   method prepare(Map<DataType,HashMap<Identifier,String>>)
-  location: class ServerMessageSyncGunPackPart
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/network/message/GunPackSyncTest.java:85: error: cannot find symbol
-        assertNull(ServerMessageSyncGunPackPart.prepare(Map.of(DataType.GUN_DATA, entries)).legacy());
-                                               ^
-  symbol:   method prepare(Map<DataType,HashMap<Identifier,String>>)
-  location: class ServerMessageSyncGunPackPart
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/network/message/GunPackSyncTest.java:92: error: cannot find symbol
-        var snapshot = ServerMessageSyncGunPackPart.prepare(cache);
-                                                   ^
-  symbol:   method prepare(Map<DataType,Map<Identifier,String>>)
-  location: class ServerMessageSyncGunPackPart
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/network/message/GunPackSyncTest.java:94: error: cannot find symbol
-        var small = ServerMessageSyncGunPackPart.prepare(Map.of(DataType.GUN_DATA, Map.of(id, "{}")));
-                                                ^
-  symbol:   method prepare(Map<DataType,Map<Identifier,String>>)
-  location: class ServerMessageSyncGunPackPart
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/network/message/GunPackSyncTest.java:101: error: cannot find symbol
-            ServerMessageSyncGunPackPart.CODEC.encode(wire, snapshot.messages().getFirst());
-                                        ^
-  symbol:   variable CODEC
-  location: class ServerMessageSyncGunPackPart
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/network/message/GunPackSyncTest.java:102: error: cannot find symbol
-            var part = ServerMessageSyncGunPackPart.CODEC.decode(wire).part();
-                                                   ^
-  symbol:   variable CODEC
-  location: class ServerMessageSyncGunPackPart
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/network/message/GunPackSyncTest.java:106: error: cannot find symbol
-            assertEquals(cache, ServerMessageSyncGunPack.readCache(wire, GunPackSync.MAX_SYNC_SIZE));
-                                                        ^
-  symbol:   method readCache(FriendlyByteBuf,int)
-  location: class ServerMessageSyncGunPack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/particle/LegacyShotLightTest.java:20: error: cannot find symbol
-        return LegacyShotLight.level(flash,display.omitsMuzzleFlash(),type,true,part,first);
-                                                  ^
-  symbol:   method omitsMuzzleFlash()
-  location: variable display of type GunDisplay
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/renderer/PlayerFeedbackTest.java:10: error: cannot find symbol
-        assertEquals(1f, GunHurtBobTweak.heldGunTilt(10,0,.1), .0001f);
-                                        ^
-  symbol:   method heldGunTilt(int,int,double)
-  location: class GunHurtBobTweak
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/renderer/PlayerFeedbackTest.java:11: error: cannot find symbol
-        assertEquals(.5f, GunHurtBobTweak.heldGunTilt(10,90,.1), .0001f);
-                                         ^
-  symbol:   method heldGunTilt(int,int,double)
-  location: class GunHurtBobTweak
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/renderer/PlayerFeedbackTest.java:12: error: cannot find symbol
-        assertEquals(.5f, GunHurtBobTweak.heldGunTilt(10,-90,.1), .0001f);
-                                         ^
-  symbol:   method heldGunTilt(int,int,double)
-  location: class GunHurtBobTweak
-/home/runner/work/TaCZ_Renovated/TaCZ
-...[truncated 131720 bytes total]...
-PackVersions.matches(">=1.2.3", GunPackVersions.Version.parse("1.2.3-beta")));
-                                                                      ^
-  symbol:   variable Version
-  location: class GunPackVersions
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackVersionsTest.java:34: error: cannot find symbol
-        var version = GunPackVersions.Version.parse("26.3");
-                                     ^
-  symbol:   variable Version
-  location: class GunPackVersions
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/entity/sync/core/DataHolderPersistenceTest.java:56: error: cannot find symbol
-        DataHolder restored = DataHolderPersistence.readTag(stored, ArmorStand.class,
-                              ^
-  symbol:   variable DataHolderPersistence
-  location: class DataHolderPersistenceTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/entity/sync/core/DataHolderPersistenceTest.java:98: error: cannot find symbol
-        var restored = DataHolderPersistence.readTag(tag, ArmorStand.class, (classId, dataId) -> key);
-                       ^
-  symbol:   variable DataHolderPersistence
-  location: class DataHolderPersistenceTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/entity/sync/core/SyncedEntityDataRegistryTest.java:98: error: cannot find symbol
-        var tag = DataHolderPersistence.writeTag(holder);
-                  ^
-  symbol:   variable DataHolderPersistence
-  location: class SyncedEntityDataRegistryTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/entity/sync/core/SyncedEntityDataRegistryTest.java:99: error: cannot find symbol
-        var restored = DataHolderPersistence.readTag(tag, LivingEntity.class, (classId, dataId) -> {
-                       ^
-  symbol:   variable DataHolderPersistence
-  location: class SyncedEntityDataRegistryTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/item/MagazineCapacityTest.java:9: error: cannot find symbol
-        assertEquals(0, MagazineCapacity.available(30, 129));
-                        ^
-  symbol:   variable MagazineCapacity
-  location: class MagazineCapacityTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/item/MagazineCapacityTest.java:10: error: cannot find symbol
-        assertEquals(0, MagazineCapacity.accepted(30, 129, 0));
-                        ^
-  symbol:   variable MagazineCapacity
-  location: class MagazineCapacityTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/item/MagazineCapacityTest.java:11: error: cannot find symbol
-        assertEquals(0, MagazineCapacity.accepted(30, 129, 7));
-                        ^
-  symbol:   variable MagazineCapacity
-  location: class MagazineCapacityTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/item/MagazineCapacityTest.java:15: error: cannot find symbol
-        assertEquals(5, MagazineCapacity.available(30, 25));
-                        ^
-  symbol:   variable MagazineCapacity
-  location: class MagazineCapacityTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/item/MagazineCapacityTest.java:16: error: cannot find symbol
-        assertEquals(5, MagazineCapacity.accepted(30, 25, Integer.MAX_VALUE));
-                        ^
-  symbol:   variable MagazineCapacity
-  location: class MagazineCapacityTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/item/MagazineCapacityTest.java:17: error: cannot find symbol
-        assertEquals(2, MagazineCapacity.accepted(30, 25, 2));
-                        ^
-  symbol:   variable MagazineCapacity
-  location: class MagazineCapacityTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/item/MagazineCapacityTest.java:18: error: cannot find symbol
-        assertEquals(Integer.MAX_VALUE, MagazineCapacity.available(Integer.MAX_VALUE, -1));
-                                        ^
-  symbol:   variable MagazineCapacity
-  location: class MagazineCapacityTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/item/MagazineCapacityTest.java:19: error: cannot find symbol
-        assertEquals(0, MagazineCapacity.available(-1, Integer.MAX_VALUE));
-                        ^
-  symbol:   variable MagazineCapacity
-  location: class MagazineCapacityTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/item/MagazineCapacityTest.java:20: error: cannot find symbol
-        assertEquals(0, MagazineCapacity.accepted(30, 0, -1));
-                        ^
-  symbol:   variable MagazineCapacity
-  location: class MagazineCapacityTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/loot/GunPackLootModifierTest.java:26: error: cannot find symbol
-        assertSame(GunPackLootModifier.CODEC, ModLoot.GUN_PACK_INJECTION.get());
-                   ^
-  symbol:   variable GunPackLootModifier
-  location: class GunPackLootModifierTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/loot/GunPackLootModifierTest.java:28: error: cannot find symbol
-                NeoForgeRegistries.GLOBAL_LOOT_MODIFIER_SERIALIZERS.getKey(GunPackLootModifier.CODEC));
-                                                                           ^
-  symbol:   variable GunPackLootModifier
-  location: class GunPackLootModifierTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/loot/GunPackLootModifierTest.java:33: error: cannot find symbol
-            assertInstanceOf(GunPackLootModifier.class, modifier);
-                             ^
-  symbol:   class GunPackLootModifier
-  location: class GunPackLootModifierTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/network/message/GunPackSyncTest.java:101: error: cannot find symbol
-            ServerMessageSyncGunPackPart.CODEC.encode(wire, snapshot.messages().getFirst());
-                                        ^
-  symbol:   variable CODEC
-  location: class ServerMessageSyncGunPackPart
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/network/message/GunPackSyncTest.java:102: error: cannot find symbol
-            var part = ServerMessageSyncGunPackPart.CODEC.decode(wire).part();
-                                                   ^
-  symbol:   variable CODEC
-  location: class ServerMessageSyncGunPackPart
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/AmmoBoxReplacementTest.java:23: error: cannot find symbol
-@ExtendWith(EphemeralTestServerProvider.class)
-            ^
-  symbol: class EphemeralTestServerProvider
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/GunAttachmentChangeTest.java:22: error: cannot find symbol
-@ExtendWith(EphemeralTestServerProvider.class)
-            ^
-  symbol: class EphemeralTestServerProvider
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/convert/UniversalPackConverterConditionsTest.java:20: error: cannot find symbol
-@ExtendWith(EphemeralTestServerProvider.class)
-            ^
-  symbol: class EphemeralTestServerProvider
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/manager/TableRecipeReloadIntegrationTest.java:37: error: cannot find symbol
-@ExtendWith(EphemeralTestServerProvider.class)
-            ^
-  symbol: class EphemeralTestServerProvider
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/entity/sync/core/DataHolderCapabilityProviderTest.java:15: error: cannot find symbol
-@ExtendWith(EphemeralTestServerProvider.class)
-            ^
-  symbol: class EphemeralTestServerProvider
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/entity/sync/core/DataHolderPersistenceTest.java:23: error: cannot find symbol
-@ExtendWith(EphemeralTestServerProvider.class)
-            ^
-  symbol: class EphemeralTestServerProvider
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/entity/sync/core/SyncedEntityDataRegistryTest.java:19: error: cannot find symbol
-@ExtendWith(EphemeralTestServerProvider.class)
-            ^
-  symbol: class EphemeralTestServerProvider
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/loot/GunPackLootModifierTest.java:22: error: cannot find symbol
-@ExtendWith(EphemeralTestServerProvider.class)
-            ^
-  symbol: class EphemeralTestServerProvider
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/network/message/handshake/SyncedHandshakeTest.java:35: error: cannot find symbol
-@ExtendWith(EphemeralTestServerProvider.class)
-            ^
-  symbol: class EphemeralTestServerProvider
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/AmmoBoxReplacementTest.java:35: error: cannot find symbol
-        assertTrue(GunAmmoUnloadHelper.replaceSingleBox(handler, 0, new ItemStack(Items.DIRT)));
-                                      ^
-  symbol:   method replaceSingleBox(ResourceHandler<ItemResource>,int,ItemStack)
-  location: class GunAmmoUnloadHelper
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/AmmoBoxReplacementTest.java:43: error: cannot find symbol
-        assertEquals(10, GunAmmoUnloadHelper.insertStacking(handler, new ItemStack(Items.STONE, 10)));
-                                            ^
-  symbol:   method insertStacking(ResourceHandler<ItemResource>,ItemStack)
-  location: class GunAmmoUnloadHelper
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/AmmoBoxReplacementTest.java:52: error: cannot find symbol
-        assertEquals(129, GunAmmoUnloadHelper.settleLooseStacks(handler, new ItemStack(Items.STONE), 64, 129,
-                                             ^
-  symbol:   method settleLooseStacks(ResourceHandler<ItemResource>,ItemStack,int,int,()->inserted[0]++,(stack)->f[...]ack"))
-  location: class GunAmmoUnloadHelper
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/AmmoBoxReplacementTest.java:65: error: cannot find symbol
-        assertEquals(2, GunAmmoUnloadHelper.settleLooseStacks(handler, new ItemStack(Items.STONE), 64, 5,
-                                           ^
-  symbol:   method settleLooseStacks(ResourceHandler<ItemResource>,ItemStack,int,int,()->{ },(stack)->{[...]se; })
-  location: class GunAmmoUnloadHelper
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/AmmoBoxReplacementTest.java:74: error: cannot find symbol
-        assertEquals(5, GunAmmoUnloadHelper.settleLooseStacks(handler, new ItemStack(Items.STONE), 64, 5,
-                                           ^
-  symbol:   method settleLooseStacks(ResourceHandler<ItemResource>,ItemStack,int,int,()->fail("[...]ots"),(stack)->{[...]ue; })
-  location: class GunAmmoUnloadHelper
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/AmmoBoxReplacementTest.java:95: error: cannot find symbol
-        assertFalse(GunAmmoUnloadHelper.replaceSingleBox(rejectingInsert(delegate), 0, new ItemStack(Items.DIRT)));
-                                       ^
-  symbol:   method replaceSingleBox(ResourceHandler<ItemResource>,int,ItemStack)
-  location: class GunAmmoUnloadHelper
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/AmmoBoxReplacementTest.java:98: error: cannot find symbol
-        assertFalse(GunAmmoUnloadHelper.replaceSingleBox(delegate, 0, new ItemStack(Items.DIRT)));
-                                       ^
-  symbol:   method replaceSingleBox(ResourceHandler<ItemResource>,int,ItemStack)
-  location: class GunAmmoUnloadHelper
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/WorkbenchFilterTest.java:62: error: cannot find symbol
-        try (var resources = supplier.openResources(info, null).findFirst().orElseThrow()) {
-                                     ^
-  symbol:   method openResources(PackLocationInfo,<null>)
-  location: variable supplier of type ResourcesSupplier
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/manager/TableRecipeReloadIntegrationTest.java:86: error: cannot find symbol
-            packs.addAll(selected.open().toList());
-                                        ^
-  symbol:   method toList()
-  location: interface PackResources
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/manager/TableRecipeConditionsTest.java:43: error: cannot find symbol
-        manager.apply(manager.selectRecipes(legacy, current), null, null);
-                             ^
-  symbol:   method selectRecipes(Map<Identifier,JsonElement>,Map<Identifier,JsonElement>)
-  location: variable manager of type TableRecipeManager
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackInvalidPathTest.java:215: error: cannot find symbol
-        return supplier.openResources(info, null).findFirst().orElseThrow();
-                       ^
-  symbol:   method openResources(PackLocationInfo,<null>)
-  location: variable supplier of type ResourcesSupplier
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackOverlayTest.java:93: error: cannot find symbol
-        try (var metadata = supplier.openMetadata(info)) { /* probing must not own or close data */ }
-                                    ^
-  symbol:   method openMetadata(PackLocationInfo)
-  location: variable supplier of type ResourcesSupplier
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackOverlayTest.java:94: error: cannot find symbol
-        try (var resources = supplier.openResources(info, null).findFirst().orElseThrow()) {
-                                     ^
-  symbol:   method openResources(PackLocationInfo,<null>)
-  location: variable supplier of type ResourcesSupplier
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackOverlayTest.java:95: error: cannot find symbol
-            try (var second = supplier.openResources(info, null).findFirst().orElseThrow()) {
-                                      ^
-  symbol:   method openResources(PackLocationInfo,<null>)
-  location: variable supplier of type ResourcesSupplier
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/GunPackOverlayTest.java:129: error: cannot find symbol
-        try (var resources = supplier.openResources(info, null).findFirst().orElseThrow()) {
-                                     ^
-  symbol:   method openResources(PackLocationInfo,<null>)
-  location: variable supplier of type ResourcesSupplier
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/entity/sync/core/DataHolderPersistenceTest.java:109: error: cannot find symbol
-        DataEntry<LivingEntity, Integer> copy = original.copy();
-                                                        ^
-  symbol:   method copy()
-  location: variable original of type DataEntry<LivingEntity,Integer>
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/entity/sync/core/DataHolderPersistenceTest.java:123: error: cannot find symbol
-        holder.replaceEntries(new java.util.HashMap<>(java.util.Map.of(saved, entry)));
-              ^
-  symbol:   method replaceEntries(HashMap<SyncedDataKey<LivingEntity,Integer>,DataEntry<LivingEntity,Integer>>)
-  location: variable holder of type DataHolder
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/network/message/GunPackSyncTest.java:46: error: cannot find symbol
-        var old = ServerMessageSyncGunPackPart.prepare(Map.of(DataType.GUN_DATA, Map.of(id, "{builtin_attachments:{scope:'test:a'}}"),
-                                              ^
-  symbol:   method prepare(Map<DataType,Map<? extends Object,? extends Object>>)
-  location: class ServerMessageSyncGunPackPart
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/network/message/GunPackSyncTest.java:50: error: cannot find symbol
-        var object = ServerMessageSyncGunPackPart.prepare(Map.of(DataType.GUN_DATA, Map.of(id, "{builtin_attachments:{scope:['test:a']}}")));
-                                                 ^
-  symbol:   method prepare(Map<DataType,Map<Identifier,String>>)
-  location: class ServerMessageSyncGunPackPart
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/network/message/GunPackSyncTest.java:53: error: cannot find symbol
-        assertTrue(ServerMessageSyncGunPackPart.prepare(Map.of(DataType.SLOT_ADAPTER_DATA, Map.of(id, "{}"))).extended());
-                                               ^
-  symbol:   method prepare(Map<DataType,Map<Identifier,String>>)
-  location: class ServerMessageSyncGunPackPart
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/network/message/GunPackSyncTest.java:82: error: cannot find symbol
-        assertNotNull(ServerMessageSyncGunPackPart.prepare(Map.of(DataType.GUN_DATA, entries)).legacy());
-                                                  ^
-  symbol:   method prepare(Map<DataType,HashMap<Identifier,String>>)
-  location: class ServerMessageSyncGunPackPart
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/network/message/GunPackSyncTest.java:85: error: cannot find symbol
-        assertNull(ServerMessageSyncGunPackPart.prepare(Map.of(DataType.GUN_DATA, entries)).legacy());
-                                               ^
-  symbol:   method prepare(Map<DataType,HashMap<Identifier,String>>)
-  location: class ServerMessageSyncGunPackPart
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/network/message/GunPackSyncTest.java:92: error: cannot find symbol
-        var snapshot = ServerMessageSyncGunPackPart.prepare(cache);
-                                                   ^
-  symbol:   method prepare(Map<DataType,Map<Identifier,String>>)
-  location: class ServerMessageSyncGunPackPart
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/network/message/GunPackSyncTest.java:94: error: cannot find symbol
-        var small = ServerMessageSyncGunPackPart.prepare(Map.of(DataType.GUN_DATA, Map.of(id, "{}")));
-                                                ^
-  symbol:   method prepare(Map<DataType,Map<Identifier,String>>)
-  location: class ServerMessageSyncGunPackPart
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/network/message/GunPackSyncTest.java:106: error: cannot find symbol
-            assertEquals(cache, ServerMessageSyncGunPack.readCache(wire, GunPackSync.MAX_SYNC_SIZE));
-                                                        ^
-  symbol:   method readCache(FriendlyByteBuf,int)
-  location: class ServerMessageSyncGunPack
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/particle/LegacyShotLightTest.java:20: error: cannot find symbol
-        return LegacyShotLight.level(flash,display.omitsMuzzleFlash(),type,true,part,first);
-                                                  ^
-  symbol:   method omitsMuzzleFlash()
-  location: variable display of type GunDisplay
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/renderer/PlayerFeedbackTest.java:10: error: cannot find symbol
-        assertEquals(1f, GunHurtBobTweak.heldGunTilt(10,0,.1), .0001f);
-                                        ^
-  symbol:   method heldGunTilt(int,int,double)
-  location: class GunHurtBobTweak
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/renderer/PlayerFeedbackTest.java:11: error: cannot find symbol
-        assertEquals(.5f, GunHurtBobTweak.heldGunTilt(10,90,.1), .0001f);
-                                         ^
-  symbol:   method heldGunTilt(int,int,double)
-  location: class GunHurtBobTweak
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/renderer/PlayerFeedbackTest.java:12: error: cannot find symbol
-        assertEquals(.5f, GunHurtBobTweak.heldGunTilt(10,-90,.1), .0001f);
-                                         ^
-  symbol:   method heldGunTilt(int,int,double)
-  location: class GunHurtBobTweak
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/renderer/PlayerFeedbackTest.java:13: error: cannot find symbol
-        assertEquals(1f, GunHurtBobTweak.heldGunTilt(10,180,.1), .0001f);
-                                        ^
-  symbol:   method heldGunTilt(int,int,double)
-  location: class GunHurtBobTweak
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/AmmoBoxReplacementTest.java:15: error: package net.neoforged.testframework.junit does not exist
-import net.neoforged.testframework.junit.EphemeralTestServerProvider;
-                                        ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/util/GunAttachmentChangeTest.java:12: error: package net.neoforged.testframework.junit does not exist
-import net.neoforged.testframework.junit.EphemeralTestServerProvider;
-                                        ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/convert/UniversalPackConverterConditionsTest.java:5: error: package net.neoforged.testframework.junit does not exist
-import net.neoforged.testframework.junit.EphemeralTestServerProvider;
-                                        ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/manager/TableRecipeReloadIntegrationTest.java:21: error: package net.neoforged.testframework.junit does not exist
-import net.neoforged.testframework.junit.EphemeralTestServerProvider;
-                                        ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/entity/sync/core/DataHolderCapabilityProviderTest.java:5: error: package net.neoforged.testframework.junit does not exist
-import net.neoforged.testframework.junit.EphemeralTestServerProvider;
-                                        ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/entity/sync/core/DataHolderPersistenceTest.java:16: error: package net.neoforged.testframework.junit does not exist
-import net.neoforged.testframework.junit.EphemeralTestServerProvider;
-                                        ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/entity/sync/core/SyncedEntityDataRegistryTest.java:8: error: package net.neoforged.testframework.junit does not exist
-import net.neoforged.testframework.junit.EphemeralTestServerProvider;
-                                        ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/loot/GunPackLootModifierTest.java:11: error: package net.neoforged.testframework.junit does not exist
-import net.neoforged.testframework.junit.EphemeralTestServerProvider;
-                                        ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/network/message/handshake/SyncedHandshakeTest.java:16: error: package net.neoforged.testframework.junit does not exist
-import net.neoforged.testframework.junit.EphemeralTestServerProvider;
-                                        ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:3: error: package com.mojang.renderpearl.api.pipeline does not exist
-import com.mojang.renderpearl.api.pipeline.DepthStencilState;
-                                          ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:4: error: package com.mojang.renderpearl.api.pipeline does not exist
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-                                          ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:5: error: package com.mojang.renderpearl.api.pipeline does not exist
-import com.mojang.renderpearl.api.pipeline.ShaderType;
-                                          ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/entity/sync/core/DataHolderPersistenceTest.java:52: error: package DataHolderPersistence does not exist
-        assertTrue(DataHolderPersistence.INSTANCE.write(original, output));
-                                        ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/loot/GunPackLootModifierTest.java:26: error: package ModLoot does not exist
-        assertSame(GunPackLootModifier.CODEC, ModLoot.GUN_PACK_INJECTION.get());
-                                                     ^
-100 errors
+[Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler output below.
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/input/GunInputHandler.java:97: error: reached end of file while parsing
+      private GunInputHandler() {}
+                                  ^
+  1 error
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to generate a Build Scan (powered by Develocity).
+
+* Exception is:
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileJava'.
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:135)
+	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:133)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:121)
+	at org.gradle.api.internal.tasks.execution.ProblemsTaskPathTrackingTaskExecuter.execute(ProblemsTaskPathTrackingTaskExecuter.java:41)
+	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+	at org.gradle.execution.plan.DefaultNodeExecutor.executeLocalTaskNode(DefaultNodeExecutor.java:55)
+	at org.gradle.execution.plan.DefaultNodeExecutor.execute(DefaultNodeExecutor.java:34)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:355)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:343)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:339)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:84)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:339)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:328)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
+Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/input/GunInputHandler.java:97: error: reached end of file while parsing
+    private GunInputHandler() {}
+                                ^
+1 error
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:89)
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:50)
 	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
@@ -1047,7 +308,7 @@ import com.mojang.renderpearl.api.pipeline.ShaderType;
 	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:31)
 	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:64)
 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:132)
-	... 61 more
+	... 30 more
 
 
 Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
@@ -1056,8 +317,8 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 1m 16s
-11 actionable tasks: 11 executed
+BUILD FAILED in 1m 13s
+9 actionable tasks: 9 executed
 Configuration cache entry stored.
 
 == Gradle JUnit XML diagnostics ==
