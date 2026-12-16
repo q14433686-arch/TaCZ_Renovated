@@ -1,35 +1,3 @@
-     14 cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java
-     10 com/tacz/guns/client/render/light/SurfaceLights.java
-     10 com/tacz/guns/client/model/functional/ShellRender.java
-      8 com/tacz/guns/compat/rei/REIClientPlugin.java
-      8 com/tacz/guns/client/network/ClientPacketHandlers.java
-      8 com/tacz/guns/client/gui/GunSmithTableScreen.java
-      4 com/tacz/guns/loot/GunPackLootModifier.java
-      4 com/tacz/guns/client/render/scope/ScopeThermalCapture.java
-      4 com/tacz/guns/client/render/scope/ScopeMaskRenderer.java
-      2 com/tacz/guns/resource/convert/UniversalPackConverter.java
+      6 com/tacz/guns/client/renderer/other/GunHurtBobTweak.java
       2 com/tacz/guns/resource/VersionChecker.java
-      2 com/tacz/guns/network/message/ServerMessageSyncGunPackPart.java
-      2 com/tacz/guns/network/message/ClientMessageUnloadAttachment.java
-      2 com/tacz/guns/network/message/ClientMessageRefitGun.java
-      2 com/tacz/guns/network/message/ClientMessageInstallVirtualAttachment.java
-      2 com/tacz/guns/network/NetworkHandler.java
-      2 com/tacz/guns/mixin/client/iris/IrisFrontendRenderPassMixin.java
-      2 com/tacz/guns/mixin/client/PreparedFrameSolidMixin.java
-      2 com/tacz/guns/mixin/client/GameRendererMixin.java
-      2 com/tacz/guns/mixin/client/FeatureRenderDispatcherMixin.java
-      2 com/tacz/guns/init/CapabilityRegistry.java
-      2 com/tacz/guns/compat/jei/GunModPlugin.java
-      2 com/tacz/guns/client/resource/ClientIndexManager.java
-      2 com/tacz/guns/client/renderer/item/GunItemRendererWrapper.java
-      2 com/tacz/guns/client/renderer/block/TargetRenderer.java
-      2 com/tacz/guns/client/render/scope/ScopeThermalMaterial.java
-      2 com/tacz/guns/client/render/scope/ScopePipelinePrewarm.java
-      2 com/tacz/guns/client/render/scope/ScopeMaskTarget.java
-      2 com/tacz/guns/client/render/scope/ScopeFinalOverlayState.java
-      2 com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java
-      2 com/tacz/guns/client/init/ClientSetupEvent.java
-      2 com/tacz/guns/client/gameplay/ClientAmmoCount.java
-      2 com/tacz/guns/client/event/ClientParticleEvents.java
-      2 com/tacz/guns/block/TargetBlock.java
-== errors: 120 ==
+== errors: 8 ==
