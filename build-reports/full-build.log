@@ -1,4 +1,4 @@
-commit: 3682dedd43e9f8e62f49ccc8062bf76458caff30
+commit: 88c2d0cf82c0ec7f7250f36ea5258286d38e692f
 Downloading https://services.gradle.org/distributions/gradle-9.2.1-bin.zip
 ............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%.............100%
 
@@ -28,13 +28,13 @@ Creating Minecraft artifacts without recompilation.
 Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.47s
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.57s
 [1m*** Started working on [4mdownloadJson[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
   ↓ https://piston-meta.mojang.com/v1/packages/67246d4fb9982b9661316d589e2004fbcf2fefe1/26.2.json
- [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.19s
-[1m*** Started working on [4mdownloadServer[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.21s
 [1m*** Started working on [4mdownloadClient[0m[0m
+[1m*** Started working on [4mdownloadServer[0m[0m
   ↓ https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar
   ↓ https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar
 
@@ -100,89 +100,846 @@ Downloaded 5059 files with a total size of 462 MiB
 > Task :prepareNeoForgeTestFiles
 
 > Task :createMinecraftArtifacts
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.69s
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.79s
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.70s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.85s
 [1m*** Started working on [4mpreProcessJar[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.16:fatjar
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 4.91s
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 4.66s
 [1m*** Started working on [4mbinaryPatch[0m[0m
   [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 4.68s
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 4.49s
 [1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
- [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.90s
+ [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.85s
 [1m*** Started working on [4mapplyDevTransforms[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 3.44s
-Total runtime: 19.78s
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 3.24s
+Total runtime: 19.06s
 
 
 > Task :compileJava
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/input/GunInputHandler.java:97: error: reached end of file while parsing
-    private GunInputHandler() {}
-                                ^
-1 error
-
-> Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle_build-1797414925601.json
-
-[Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/problems/problems-report.html
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':compileJava'.
-> Compilation failed; see the compiler output below.
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/input/GunInputHandler.java:97: error: reached end of file while parsing
-      private GunInputHandler() {}
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:6: error: package com.mojang.renderpearl.api.pipeline does not exist
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+                                          ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:7: error: package com.mojang.renderpearl.api.buffers does not exist
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+                                         ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:8: error: package com.mojang.renderpearl.api.pipeline does not exist
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+                                          ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:9: error: package com.mojang.renderpearl.api.pipeline does not exist
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+                                          ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:10: error: package com.mojang.renderpearl.api.pipeline does not exist
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+                                          ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:12: error: package com.mojang.renderpearl.api.commands does not exist
+import com.mojang.renderpearl.api.commands.CommandEncoder;
+                                          ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:13: error: package com.mojang.renderpearl.api.commands does not exist
+import com.mojang.renderpearl.api.commands.RenderPass;
+                                          ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:15: error: package com.mojang.renderpearl.api.textures does not exist
+import com.mojang.renderpearl.api.textures.FilterMode;
+                                          ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:16: error: package com.mojang.renderpearl.api.textures does not exist
+import com.mojang.renderpearl.api.textures.GpuSampler;
+                                          ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:17: error: package com.mojang.renderpearl.api.textures does not exist
+import com.mojang.renderpearl.api.textures.GpuTextureView;
+                                          ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:86: error: cannot find symbol
+    private static final RenderPipeline LIT_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+                         ^
+  symbol:   class RenderPipeline
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:102: error: cannot find symbol
+    private static final RenderPipeline EMISSIVE_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+                         ^
+  symbol:   class RenderPipeline
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:145: error: cannot find symbol
+    private static final RenderPipeline LIT_CLIPPED_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+                         ^
+  symbol:   class RenderPipeline
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:605: error: cannot find symbol
+    public static void renderAfterSolid(@Nullable RenderPass externalPass) {
+                                                  ^
+  symbol:   class RenderPass
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:748: error: cannot find symbol
+    public static void renderWorldAfterSolid(@Nullable RenderPass externalPass) {
+                                                       ^
+  symbol:   class RenderPass
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:826: error: cannot find symbol
+    private static void drawListViaRenderType(List<DrawEntry> draws, @Nullable RenderPass externalPass) {
+                                                                               ^
+  symbol:   class RenderPass
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:855: error: cannot find symbol
+    private static void drawWorldListViaRenderType(List<DrawEntry> draws, @Nullable RenderPass externalPass) {
+                                                                                    ^
+  symbol:   class RenderPass
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:869: error: cannot find symbol
+                                              @Nullable RenderPass externalPass) {
+                                                        ^
+  symbol:   class RenderPass
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1032: error: cannot find symbol
+    private static void drawList(List<DrawEntry> draws, @Nullable RenderPass externalPass) {
+                                                                  ^
+  symbol:   class RenderPass
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1148: error: cannot find symbol
+    private static void drawListInto(RenderPass pass,
+                                     ^
+  symbol:   class RenderPass
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1150: error: cannot find symbol
+                                     Map<Identifier, GpuTextureView> viewsByTexture,
+                                                     ^
+  symbol:   class GpuTextureView
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1152: error: cannot find symbol
+                                     @Nullable GpuTextureView lightmapView,
+                                               ^
+  symbol:   class GpuTextureView
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1153: error: cannot find symbol
+                                     GpuSampler linearSampler,
+                                     ^
+  symbol:   class GpuSampler
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1156: error: cannot find symbol
+                                     @Nullable GpuTextureView maskView) {
+                                               ^
+  symbol:   class GpuTextureView
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1213: error: cannot find symbol
+    private static GpuTextureView resolveTextureView(Identifier texture) {
+                   ^
+  symbol:   class GpuTextureView
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1225: error: cannot find symbol
+    private static GpuTextureView resolveLightmap(Minecraft mc) {
+                   ^
+  symbol:   class GpuTextureView
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:165: error: cannot find symbol
+        public final GpuBuffer vertexBuffer;
+                     ^
+  symbol:   class GpuBuffer
+  location: class BakedBone
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:168: error: cannot find symbol
+        BakedBone(GpuBuffer vertexBuffer, int indexCount) {
+                  ^
+  symbol:   class GpuBuffer
+  location: class BakedBone
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/resource/CommonAssetsManager.java:112: error: cannot find symbol
+    private ServerMessageSyncGunPackPart.Snapshot networkSnapshot;
+                                        ^
+  symbol:   class Snapshot
+  location: class ServerMessageSyncGunPackPart
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextRenderTypes.java:7: error: cannot find symbol
+import com.mojang.blaze3d.pipeline.UniformType;
                                   ^
-  1 error
-
-* Try:
-> Check your code and dependencies to fix the compilation error(s)
-> Run with --scan to generate a Build Scan (powered by Develocity).
-
-* Exception is:
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileJava'.
-	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:135)
-	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
-	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:133)
-	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:121)
-	at org.gradle.api.internal.tasks.execution.ProblemsTaskPathTrackingTaskExecuter.execute(ProblemsTaskPathTrackingTaskExecuter.java:41)
-	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
-	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
-	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
-	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
-	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
-	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
-	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
-	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
-	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
-	at org.gradle.execution.plan.DefaultNodeExecutor.executeLocalTaskNode(DefaultNodeExecutor.java:55)
-	at org.gradle.execution.plan.DefaultNodeExecutor.execute(DefaultNodeExecutor.java:34)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:355)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:343)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:339)
-	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:84)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:339)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:328)
-	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
-	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
-	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
-	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
-Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/input/GunInputHandler.java:97: error: reached end of file while parsing
-    private GunInputHandler() {}
-                                ^
-1 error
+  symbol:   class UniformType
+  location: package com.mojang.blaze3d.pipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeMaskRenderer.java:16: error: cannot find symbol
+import com.mojang.blaze3d.pipeline.PrimitiveTopology;
+                                  ^
+  symbol:   class PrimitiveTopology
+  location: package com.mojang.blaze3d.pipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:8: error: cannot find symbol
+import com.mojang.blaze3d.pipeline.UniformType;
+                                  ^
+  symbol:   class UniformType
+  location: package com.mojang.blaze3d.pipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:10: error: cannot find symbol
+import com.tacz.guns.client.render.OitMaterials;
+                                  ^
+  symbol:   class OitMaterials
+  location: package com.tacz.guns.client.render
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:14: error: package net.minecraft.client.renderer.oit does not exist
+import net.minecraft.client.renderer.oit.OitPipelineSet;
+                                        ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:639: error: cannot find symbol
+                                     @org.jetbrains.annotations.Nullable OitPipelineSet oit) {
+                                                                         ^
+  symbol:   class OitPipelineSet
+  location: class ScopeBodyRenderTypes
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:670: error: cannot find symbol
+        static final OitPipelineSet TRANSLUCENT = OitMaterials.build("scope_flash_translucent_clipped",
+                     ^
+  symbol:   class OitPipelineSet
+  location: class ClippedFlashOit
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:672: error: cannot find symbol
+        static final OitPipelineSet SWIRL = OitMaterials.build("scope_flash_swirl_clipped",
+                     ^
+  symbol:   class OitPipelineSet
+  location: class ClippedFlashOit
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/bedrock/IlluminatedMaterials.java:15: error: package net.minecraft.client.renderer.oit does not exist
+import net.minecraft.client.renderer.oit.OitPipelineSet;
+                                        ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/bedrock/IlluminatedMaterials.java:120: error: cannot find symbol
+        private static final OitPipelineSet OIT = new OitPipelineSet(RenderPipelines.OIT_ENTITY.depthBoundsPipeline(),
+                             ^
+  symbol:   class OitPipelineSet
+  location: class Translucent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java:6: error: cannot find symbol
+import com.tacz.guns.client.render.OitMaterials;
+                                  ^
+  symbol:   class OitMaterials
+  location: package com.tacz.guns.client.render
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java:11: error: package net.minecraft.client.renderer.oit does not exist
+import net.minecraft.client.renderer.oit.OitPipelineSet;
+                                        ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java:23: error: cannot find symbol
+    private static final Map<Pass, OitPipelineSet> OIT = new HashMap<>();
+                                   ^
+  symbol:   class OitPipelineSet
+  location: class SnowstormMaterials
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java:77: error: cannot find symbol
+    private static OitPipelineSet oit(Pass pass) {
+                   ^
+  symbol:   class OitPipelineSet
+  location: class SnowstormMaterials
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/FirstPersonHandsAndItemsRendererMixin.java:14: error: cannot find symbol
+import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
+                                    ^
+  symbol:   class FirstPersonHandsAndItemsRenderer
+  location: package net.minecraft.client.renderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/FirstPersonHandsAndItemsRendererMixin.java:16: error: cannot find symbol
+import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
+                                                ^
+  symbol:   class FirstPersonHandsAndItemsRenderState
+  location: package net.minecraft.client.renderer.state.level
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/FirstPersonHandsAndItemsRendererMixin.java:17: error: cannot find symbol
+import net.minecraft.client.renderer.state.level.PlayerRenderState;
+                                                ^
+  symbol:   class PlayerRenderState
+  location: package net.minecraft.client.renderer.state.level
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/FirstPersonHandsAndItemsRendererMixin.java:64: error: cannot find symbol
+                                 PlayerRenderState pPlayerState, FirstPersonHandsAndItemsRenderState pHandState,
+                                 ^
+  symbol:   class PlayerRenderState
+  location: class FirstPersonHandsAndItemsRendererMixin
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/FirstPersonHandsAndItemsRendererMixin.java:64: error: cannot find symbol
+                                 PlayerRenderState pPlayerState, FirstPersonHandsAndItemsRenderState pHandState,
+                                                                 ^
+  symbol:   class FirstPersonHandsAndItemsRenderState
+  location: class FirstPersonHandsAndItemsRendererMixin
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/FirstPersonHandsAndItemsRendererMixin.java:112: error: cannot find symbol
+    private void tacz$submitArmWithAnimatedItem(FirstPersonHandsAndItemsRenderer instance,
+                                                ^
+  symbol:   class FirstPersonHandsAndItemsRenderer
+  location: class FirstPersonHandsAndItemsRendererMixin
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/FirstPersonHandsAndItemsRendererMixin.java:113: error: cannot find symbol
+                                                PlayerRenderState playerState,
+                                                ^
+  symbol:   class PlayerRenderState
+  location: class FirstPersonHandsAndItemsRendererMixin
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/FirstPersonHandsAndItemsRendererMixin.java:114: error: cannot find symbol
+                                                FirstPersonHandsAndItemsRenderState handState,
+                                                ^
+  symbol:   class FirstPersonHandsAndItemsRenderState
+  location: class FirstPersonHandsAndItemsRendererMixin
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/FirstPersonHandsAndItemsRendererMixin.java:54: error: cannot find symbol
+@Mixin(FirstPersonHandsAndItemsRenderer.class)
+       ^
+  symbol: class FirstPersonHandsAndItemsRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/AnimateGeoItemRenderer.java:320: error: cannot find symbol
+        poseStack.rotate(quaternion);
+                 ^
+  symbol:   method rotate(Quaternionf)
+  location: variable poseStack of type PoseStack
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/AnimateGeoItemRenderer.java:343: error: cannot find symbol
+            poseStack.rotate(Axis.XP.rotationDegrees(xRot * -0.1F));
+                     ^
+  symbol:   method rotate(Quaternionf)
+  location: variable poseStack of type PoseStack
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/AnimateGeoItemRenderer.java:344: error: cannot find symbol
+            poseStack.rotate(Axis.YP.rotationDegrees(yRot * -0.1F));
+                     ^
+  symbol:   method rotate(Quaternionf)
+  location: variable poseStack of type PoseStack
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/AnimateGeoItemRenderer.java:358: error: cannot find symbol
+            poseStack.rotate(Axis.ZP.rotationDegrees(180f));
+                     ^
+  symbol:   method rotate(Quaternionf)
+  location: variable poseStack of type PoseStack
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/AnimateGeoItemRenderer.java:387: error: cannot find symbol
+            poseStack.rotate(Axis.ZP.rotationDegrees(180f));
+                     ^
+  symbol:   method rotate(Quaternionf)
+  location: variable poseStack of type PoseStack
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:99: error: cannot find symbol
+            .withColorTargetState(ColorTargetState.DEFAULT)
+                                  ^
+  symbol:   variable ColorTargetState
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:98: error: cannot find symbol
+            .withDepthStencilState(DepthStencilState.DEFAULT)
+                                   ^
+  symbol:   variable DepthStencilState
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:97: error: cannot find symbol
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
+                                   ^
+  symbol:   variable PrimitiveTopology
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:86: error: cannot find symbol
+    private static final RenderPipeline LIT_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+                                                       ^
+  symbol:   variable RenderPipeline
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:115: error: cannot find symbol
+            .withColorTargetState(ColorTargetState.DEFAULT)
+                                  ^
+  symbol:   variable ColorTargetState
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:114: error: cannot find symbol
+            .withDepthStencilState(DepthStencilState.DEFAULT)
+                                   ^
+  symbol:   variable DepthStencilState
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:113: error: cannot find symbol
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
+                                   ^
+  symbol:   variable PrimitiveTopology
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:102: error: cannot find symbol
+    private static final RenderPipeline EMISSIVE_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+                                                            ^
+  symbol:   variable RenderPipeline
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:160: error: cannot find symbol
+            .withColorTargetState(ColorTargetState.DEFAULT)
+                                  ^
+  symbol:   variable ColorTargetState
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:159: error: cannot find symbol
+            .withDepthStencilState(DepthStencilState.DEFAULT)
+                                   ^
+  symbol:   variable DepthStencilState
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:158: error: cannot find symbol
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
+                                   ^
+  symbol:   variable PrimitiveTopology
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:145: error: cannot find symbol
+    private static final RenderPipeline LIT_CLIPPED_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+                                                               ^
+  symbol:   variable RenderPipeline
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:420: error: cannot find symbol
+        BufferBuilder builder = new BufferBuilder(scratch, PrimitiveTopology.QUADS, DefaultVertexFormat.ENTITY);
+                                                           ^
+  symbol:   variable PrimitiveTopology
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:430: error: cannot find symbol
+            GpuBuffer vertexBuffer = RenderSystem.getDevice().createBuffer(
+            ^
+  symbol:   class GpuBuffer
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:431: error: cannot find symbol
+                    () -> "tacz_mesh_bone", GpuBuffer.USAGE_VERTEX, meshData.vertexBuffer());
+                                            ^
+  symbol:   variable GpuBuffer
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:942: error: cannot find symbol
+                            RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
+                                                             ^
+  symbol:   variable PrimitiveTopology
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:943: error: cannot find symbol
+                    GpuBuffer indexBuffer = indices.getBuffer(entry.bone().indexCount);
+                    ^
+  symbol:   class GpuBuffer
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:948: error: cannot find symbol
+                            0, 0, entry.bone().indexCount, PrimitiveTopology.QUADS);
+                                                           ^
+  symbol:   variable PrimitiveTopology
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:966: error: cannot find symbol
+        GpuTextureView colorView = mainTarget.getColorTextureView();
+        ^
+  symbol:   class GpuTextureView
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:967: error: cannot find symbol
+        GpuTextureView depthView = mainTarget.getDepthTextureView();
+        ^
+  symbol:   class GpuTextureView
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1003: error: cannot find symbol
+            try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
+                 ^
+  symbol:   class RenderPass
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1038: error: cannot find symbol
+        GpuTextureView colorView = mainTarget.getColorTextureView();
+        ^
+  symbol:   class GpuTextureView
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1039: error: cannot find symbol
+        GpuTextureView depthView = mainTarget.getDepthTextureView();
+        ^
+  symbol:   class GpuTextureView
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1043: error: cannot find symbol
+        GpuTextureView lightmapView = resolveLightmap(mc);
+        ^
+  symbol:   class GpuTextureView
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1044: error: cannot find symbol
+        GpuSampler linearSampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
+        ^
+  symbol:   class GpuSampler
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1044: error: cannot find symbol
+        GpuSampler linearSampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
+                                                                                 ^
+  symbol:   variable FilterMode
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1076: error: cannot find symbol
+        Map<Identifier, GpuTextureView> viewsByTexture = new HashMap<>();
+                        ^
+  symbol:   class GpuTextureView
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1078: error: cannot find symbol
+            GpuTextureView view = resolveTextureView(texture);
+            ^
+  symbol:   class GpuTextureView
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1087: error: cannot find symbol
+        CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
+        ^
+  symbol:   class CommandEncoder
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1103: error: cannot find symbol
+        GpuTextureView maskView = null;
+        ^
+  symbol:   class GpuTextureView
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1130: error: cannot find symbol
+        try (RenderPass pass = encoder.createRenderPass(
+             ^
+  symbol:   class RenderPass
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1160: error: cannot find symbol
+        pass.setPipeline(RenderSystem.getCompiledPipeline(
+                                     ^
+  symbol:   method getCompiledPipeline(clipAgains[...]LINE))
+  location: class RenderSystem
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1165: error: cannot find symbol
+                    RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+                                                                  ^
+  symbol:   variable FilterMode
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1171: error: cannot find symbol
+                    maskView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+                                                                            ^
+  symbol:   variable FilterMode
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1175: error: cannot find symbol
+            GpuTextureView textureView = viewsByTexture.get(group.getKey());
+            ^
+  symbol:   class GpuTextureView
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1189: error: cannot find symbol
+                        RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
+                                                         ^
+  symbol:   variable PrimitiveTopology
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1230: error: cannot find symbol
+            GpuTextureView view = mc.gameRenderer.levelLightmap();
+            ^
+  symbol:   class GpuTextureView
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/api/IPolyMeshBone.java:57: error: cannot find symbol
+            poseStack.rotate(Axis.ZP.rotation(getRotZ()));
+                     ^
+  symbol:   method rotate(Quaternionf)
+  location: variable poseStack of type PoseStack
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/api/IPolyMeshBone.java:60: error: cannot find symbol
+            poseStack.rotate(Axis.YP.rotation(getRotY()));
+                     ^
+  symbol:   method rotate(Quaternionf)
+  location: variable poseStack of type PoseStack
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/api/IPolyMeshBone.java:63: error: cannot find symbol
+            poseStack.rotate(Axis.XP.rotation(getRotX()));
+                     ^
+  symbol:   method rotate(Quaternionf)
+  location: variable poseStack of type PoseStack
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/ShellRender.java:131: error: cannot find symbol
+        poseStack2.rotate(Axis.XN.rotationDegrees((float) xw));
+                  ^
+  symbol:   method rotate(Quaternionf)
+  location: variable poseStack2 of type PoseStack
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/ShellRender.java:132: error: cannot find symbol
+        poseStack2.rotate(Axis.YN.rotationDegrees((float) yw));
+                  ^
+  symbol:   method rotate(Quaternionf)
+  location: variable poseStack2 of type PoseStack
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/ShellRender.java:133: error: cannot find symbol
+        poseStack2.rotate(Axis.ZP.rotationDegrees((float) zw));
+                  ^
+  symbol:   method rotate(Quaternionf)
+  location: variable poseStack2 of type PoseStack
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note:
+...[truncated 127737 bytes total]...
+z/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java:6: error: cannot find symbol
+import com.tacz.guns.client.render.OitMaterials;
+                                  ^
+  symbol:   class OitMaterials
+  location: package com.tacz.guns.client.render
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java:23: error: cannot find symbol
+    private static final Map<Pass, OitPipelineSet> OIT = new HashMap<>();
+                                   ^
+  symbol:   class OitPipelineSet
+  location: class SnowstormMaterials
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java:77: error: cannot find symbol
+    private static OitPipelineSet oit(Pass pass) {
+                   ^
+  symbol:   class OitPipelineSet
+  location: class SnowstormMaterials
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/FirstPersonHandsAndItemsRendererMixin.java:14: error: cannot find symbol
+import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
+                                    ^
+  symbol:   class FirstPersonHandsAndItemsRenderer
+  location: package net.minecraft.client.renderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/FirstPersonHandsAndItemsRendererMixin.java:16: error: cannot find symbol
+import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
+                                                ^
+  symbol:   class FirstPersonHandsAndItemsRenderState
+  location: package net.minecraft.client.renderer.state.level
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/FirstPersonHandsAndItemsRendererMixin.java:17: error: cannot find symbol
+import net.minecraft.client.renderer.state.level.PlayerRenderState;
+                                                ^
+  symbol:   class PlayerRenderState
+  location: package net.minecraft.client.renderer.state.level
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/FirstPersonHandsAndItemsRendererMixin.java:64: error: cannot find symbol
+                                 PlayerRenderState pPlayerState, FirstPersonHandsAndItemsRenderState pHandState,
+                                 ^
+  symbol:   class PlayerRenderState
+  location: class FirstPersonHandsAndItemsRendererMixin
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/FirstPersonHandsAndItemsRendererMixin.java:64: error: cannot find symbol
+                                 PlayerRenderState pPlayerState, FirstPersonHandsAndItemsRenderState pHandState,
+                                                                 ^
+  symbol:   class FirstPersonHandsAndItemsRenderState
+  location: class FirstPersonHandsAndItemsRendererMixin
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/FirstPersonHandsAndItemsRendererMixin.java:112: error: cannot find symbol
+    private void tacz$submitArmWithAnimatedItem(FirstPersonHandsAndItemsRenderer instance,
+                                                ^
+  symbol:   class FirstPersonHandsAndItemsRenderer
+  location: class FirstPersonHandsAndItemsRendererMixin
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/FirstPersonHandsAndItemsRendererMixin.java:113: error: cannot find symbol
+                                                PlayerRenderState playerState,
+                                                ^
+  symbol:   class PlayerRenderState
+  location: class FirstPersonHandsAndItemsRendererMixin
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/FirstPersonHandsAndItemsRendererMixin.java:114: error: cannot find symbol
+                                                FirstPersonHandsAndItemsRenderState handState,
+                                                ^
+  symbol:   class FirstPersonHandsAndItemsRenderState
+  location: class FirstPersonHandsAndItemsRendererMixin
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:99: error: cannot find symbol
+            .withColorTargetState(ColorTargetState.DEFAULT)
+                                  ^
+  symbol:   variable ColorTargetState
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:98: error: cannot find symbol
+            .withDepthStencilState(DepthStencilState.DEFAULT)
+                                   ^
+  symbol:   variable DepthStencilState
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:97: error: cannot find symbol
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
+                                   ^
+  symbol:   variable PrimitiveTopology
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:86: error: cannot find symbol
+    private static final RenderPipeline LIT_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+                                                       ^
+  symbol:   variable RenderPipeline
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:115: error: cannot find symbol
+            .withColorTargetState(ColorTargetState.DEFAULT)
+                                  ^
+  symbol:   variable ColorTargetState
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:114: error: cannot find symbol
+            .withDepthStencilState(DepthStencilState.DEFAULT)
+                                   ^
+  symbol:   variable DepthStencilState
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:113: error: cannot find symbol
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
+                                   ^
+  symbol:   variable PrimitiveTopology
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:102: error: cannot find symbol
+    private static final RenderPipeline EMISSIVE_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+                                                            ^
+  symbol:   variable RenderPipeline
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:160: error: cannot find symbol
+            .withColorTargetState(ColorTargetState.DEFAULT)
+                                  ^
+  symbol:   variable ColorTargetState
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:159: error: cannot find symbol
+            .withDepthStencilState(DepthStencilState.DEFAULT)
+                                   ^
+  symbol:   variable DepthStencilState
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:158: error: cannot find symbol
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
+                                   ^
+  symbol:   variable PrimitiveTopology
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:145: error: cannot find symbol
+    private static final RenderPipeline LIT_CLIPPED_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+                                                               ^
+  symbol:   variable RenderPipeline
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:420: error: cannot find symbol
+        BufferBuilder builder = new BufferBuilder(scratch, PrimitiveTopology.QUADS, DefaultVertexFormat.ENTITY);
+                                                           ^
+  symbol:   variable PrimitiveTopology
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:430: error: cannot find symbol
+            GpuBuffer vertexBuffer = RenderSystem.getDevice().createBuffer(
+            ^
+  symbol:   class GpuBuffer
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:431: error: cannot find symbol
+                    () -> "tacz_mesh_bone", GpuBuffer.USAGE_VERTEX, meshData.vertexBuffer());
+                                            ^
+  symbol:   variable GpuBuffer
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:942: error: cannot find symbol
+                            RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
+                                                             ^
+  symbol:   variable PrimitiveTopology
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:943: error: cannot find symbol
+                    GpuBuffer indexBuffer = indices.getBuffer(entry.bone().indexCount);
+                    ^
+  symbol:   class GpuBuffer
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:948: error: cannot find symbol
+                            0, 0, entry.bone().indexCount, PrimitiveTopology.QUADS);
+                                                           ^
+  symbol:   variable PrimitiveTopology
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:966: error: cannot find symbol
+        GpuTextureView colorView = mainTarget.getColorTextureView();
+        ^
+  symbol:   class GpuTextureView
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:967: error: cannot find symbol
+        GpuTextureView depthView = mainTarget.getDepthTextureView();
+        ^
+  symbol:   class GpuTextureView
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1003: error: cannot find symbol
+            try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
+                 ^
+  symbol:   class RenderPass
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1038: error: cannot find symbol
+        GpuTextureView colorView = mainTarget.getColorTextureView();
+        ^
+  symbol:   class GpuTextureView
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1039: error: cannot find symbol
+        GpuTextureView depthView = mainTarget.getDepthTextureView();
+        ^
+  symbol:   class GpuTextureView
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1043: error: cannot find symbol
+        GpuTextureView lightmapView = resolveLightmap(mc);
+        ^
+  symbol:   class GpuTextureView
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1044: error: cannot find symbol
+        GpuSampler linearSampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
+        ^
+  symbol:   class GpuSampler
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1044: error: cannot find symbol
+        GpuSampler linearSampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
+                                                                                 ^
+  symbol:   variable FilterMode
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1076: error: cannot find symbol
+        Map<Identifier, GpuTextureView> viewsByTexture = new HashMap<>();
+                        ^
+  symbol:   class GpuTextureView
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1078: error: cannot find symbol
+            GpuTextureView view = resolveTextureView(texture);
+            ^
+  symbol:   class GpuTextureView
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1087: error: cannot find symbol
+        CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
+        ^
+  symbol:   class CommandEncoder
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1103: error: cannot find symbol
+        GpuTextureView maskView = null;
+        ^
+  symbol:   class GpuTextureView
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1130: error: cannot find symbol
+        try (RenderPass pass = encoder.createRenderPass(
+             ^
+  symbol:   class RenderPass
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1165: error: cannot find symbol
+                    RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+                                                                  ^
+  symbol:   variable FilterMode
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1171: error: cannot find symbol
+                    maskView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+                                                                            ^
+  symbol:   variable FilterMode
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1175: error: cannot find symbol
+            GpuTextureView textureView = viewsByTexture.get(group.getKey());
+            ^
+  symbol:   class GpuTextureView
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1189: error: cannot find symbol
+                        RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
+                                                         ^
+  symbol:   variable PrimitiveTopology
+  location: class PolyMeshGpuRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1230: error: cannot find symbol
+            GpuTextureView view = mc.gameRenderer.levelLightmap();
+            ^
+  symbol:   class GpuTextureView
+  location: class PolyMeshGpuRenderer
+Note: Recompile with -Xlint:unchecked for details.
+Note: Some input files use or override a deprecated API.
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/mixin/client/FirstPersonHandsAndItemsRendererMixin.java:54: error: cannot find symbol
+@Mixin(FirstPersonHandsAndItemsRenderer.class)
+       ^
+  symbol: class FirstPersonHandsAndItemsRenderer
+Note: Some input files use unchecked or unsafe operations.
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/AnimateGeoItemRenderer.java:320: error: cannot find symbol
+        poseStack.rotate(quaternion);
+                 ^
+  symbol:   method rotate(Quaternionf)
+  location: variable poseStack of type PoseStack
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/AnimateGeoItemRenderer.java:343: error: cannot find symbol
+            poseStack.rotate(Axis.XP.rotationDegrees(xRot * -0.1F));
+                     ^
+  symbol:   method rotate(Quaternionf)
+  location: variable poseStack of type PoseStack
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/AnimateGeoItemRenderer.java:344: error: cannot find symbol
+            poseStack.rotate(Axis.YP.rotationDegrees(yRot * -0.1F));
+                     ^
+  symbol:   method rotate(Quaternionf)
+  location: variable poseStack of type PoseStack
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/AnimateGeoItemRenderer.java:358: error: cannot find symbol
+            poseStack.rotate(Axis.ZP.rotationDegrees(180f));
+                     ^
+  symbol:   method rotate(Quaternionf)
+  location: variable poseStack of type PoseStack
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/item/AnimateGeoItemRenderer.java:387: error: cannot find symbol
+            poseStack.rotate(Axis.ZP.rotationDegrees(180f));
+                     ^
+  symbol:   method rotate(Quaternionf)
+  location: variable poseStack of type PoseStack
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:1160: error: cannot find symbol
+        pass.setPipeline(RenderSystem.getCompiledPipeline(
+                                     ^
+  symbol:   method getCompiledPipeline(clipAgains[...]LINE))
+  location: class RenderSystem
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/api/IPolyMeshBone.java:57: error: cannot find symbol
+            poseStack.rotate(Axis.ZP.rotation(getRotZ()));
+                     ^
+  symbol:   method rotate(Quaternionf)
+  location: variable poseStack of type PoseStack
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/api/IPolyMeshBone.java:60: error: cannot find symbol
+            poseStack.rotate(Axis.YP.rotation(getRotY()));
+                     ^
+  symbol:   method rotate(Quaternionf)
+  location: variable poseStack of type PoseStack
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/api/IPolyMeshBone.java:63: error: cannot find symbol
+            poseStack.rotate(Axis.XP.rotation(getRotX()));
+                     ^
+  symbol:   method rotate(Quaternionf)
+  location: variable poseStack of type PoseStack
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/ShellRender.java:131: error: cannot find symbol
+        poseStack2.rotate(Axis.XN.rotationDegrees((float) xw));
+                  ^
+  symbol:   method rotate(Quaternionf)
+  location: variable poseStack2 of type PoseStack
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/ShellRender.java:132: error: cannot find symbol
+        poseStack2.rotate(Axis.YN.rotationDegrees((float) yw));
+                  ^
+  symbol:   method rotate(Quaternionf)
+  location: variable poseStack2 of type PoseStack
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/functional/ShellRender.java:133: error: cannot find symbol
+        poseStack2.rotate(Axis.ZP.rotationDegrees((float) zw));
+                  ^
+  symbol:   method rotate(Quaternionf)
+  location: variable poseStack2 of type PoseStack
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:6: error: package com.mojang.renderpearl.api.pipeline does not exist
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+                                          ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:7: error: package com.mojang.renderpearl.api.buffers does not exist
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+                                         ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:8: error: package com.mojang.renderpearl.api.pipeline does not exist
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+                                          ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:9: error: package com.mojang.renderpearl.api.pipeline does not exist
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+                                          ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:10: error: package com.mojang.renderpearl.api.pipeline does not exist
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+                                          ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:12: error: package com.mojang.renderpearl.api.commands does not exist
+import com.mojang.renderpearl.api.commands.CommandEncoder;
+                                          ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:13: error: package com.mojang.renderpearl.api.commands does not exist
+import com.mojang.renderpearl.api.commands.RenderPass;
+                                          ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:15: error: package com.mojang.renderpearl.api.textures does not exist
+import com.mojang.renderpearl.api.textures.FilterMode;
+                                          ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:16: error: package com.mojang.renderpearl.api.textures does not exist
+import com.mojang.renderpearl.api.textures.GpuSampler;
+                                          ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java:17: error: package com.mojang.renderpearl.api.textures does not exist
+import com.mojang.renderpearl.api.textures.GpuTextureView;
+                                          ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:14: error: package net.minecraft.client.renderer.oit does not exist
+import net.minecraft.client.renderer.oit.OitPipelineSet;
+                                        ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/bedrock/IlluminatedMaterials.java:15: error: package net.minecraft.client.renderer.oit does not exist
+import net.minecraft.client.renderer.oit.OitPipelineSet;
+                                        ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java:11: error: package net.minecraft.client.renderer.oit does not exist
+import net.minecraft.client.renderer.oit.OitPipelineSet;
+                                        ^
+100 errors
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:89)
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:50)
 	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
@@ -317,7 +1074,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 1m 13s
+BUILD FAILED in 1m 7s
 9 actionable tasks: 9 executed
 Configuration cache entry stored.
 
