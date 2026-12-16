@@ -391,7 +391,7 @@ class SisterSyncWiring(unittest.TestCase):
                       "public void applyItemInHandCameraAnimation(BeforeRenderHandEvent event, ItemStack stack, float multiplier)",
                       "public void doExtraTransforms(")
         self.assertLess(source.index("RenderConfig.RECOIL_DEBUG.get()"), source.index("debugRecoilItemCam("))
-        self.assertLess(source.index("debugRecoilItemCam("), source.index("poseStack.rotate(quaternion)"))
+        self.assertLess(source.index("debugRecoilItemCam("), source.index("poseStack.mulPose(quaternion)"))  # 26.2 PoseStack API: mulPose (26.3 renamed to rotate)
 
     def test_unimplemented_experimental_and_sway_config_values_are_marked_inert(self):
         config = read("src/main/java/com/tacz/guns/config/client/RenderConfig.java")

@@ -21,6 +21,7 @@
     "client.GameRendererProjectionAccessor",
     "client.ItemInHandLayerMixin",
     "client.ItemInHandRendererMixin",
+    "client.FirstPersonHandsAndItemsRendererMixin",
     "client.LanguageMixin",
     "client.LevelExtractorScopePassMixin",
     "client.LevelRendererAccessor",

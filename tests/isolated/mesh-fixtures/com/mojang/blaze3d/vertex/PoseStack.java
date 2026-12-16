@@ -6,7 +6,7 @@ public class PoseStack {
     public Pose last(){return stack.peek();}
     public void pushPose(){stack.push(new Pose(last()));} public void popPose(){stack.pop();}
     public void translate(double x,double y,double z){last().pose().translate((float)x,(float)y,(float)z);}
-    public void rotate(Object rotation) {} public void scale(float x,float y,float z) {}
+    public void mulPose(Object rotation) {} public void rotate(Object rotation) {} public void scale(float x,float y,float z) {}
     public static class Pose {
         private final Matrix4f pose; private final Matrix3f normal;
         public Pose(){pose=new Matrix4f();normal=new Matrix3f();}

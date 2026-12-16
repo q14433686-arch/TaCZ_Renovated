@@ -5,13 +5,10 @@ import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.DepthStencilState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.pipeline.UniformType;
 import com.tacz.guns.GunMod;
-import com.tacz.guns.client.render.OitMaterials;
 import com.tacz.guns.compat.iris.IrisCompat;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.oit.OitPipelineSet;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.TextureTransform;
@@ -74,9 +71,8 @@ public final class ScopeBodyRenderTypes {
     /** 掩码采样器的 bind group layout。仿 vanilla DISSOLVE_MASK_SAMPLER 的做法自建。 */
     private static final BindGroupLayout MASK_SAMPLER_LAYOUT =
             BindGroupLayout.builder()
-                    // 26.3: withSampler(name) 没了，采样器统一并入 withUniform，
-                    // 由 UniformType.COMBINED_IMAGE_SAMPLER 表达「图像+采样器」组合。
-                    .withUniform(MASK_SAMPLER, UniformType.COMBINED_IMAGE_SAMPLER)
+                    // 26.2: sampler declared via withSampler(name) (merged into withUniform only in 26.3).
+                    .withSampler(MASK_SAMPLER)
                     .build();
 
     /**
@@ -95,7 +91,7 @@ public final class ScopeBodyRenderTypes {
     /** 标记采样器的 bind group layout，与掩码 layout 并列声明。 */
     private static final BindGroupLayout MODE2_SAMPLER_LAYOUT =
             BindGroupLayout.builder()
-                    .withUniform(MODE2_SAMPLER, UniformType.COMBINED_IMAGE_SAMPLER)
+                    .withSampler(MODE2_SAMPLER)
                     .build();
 
     /** 供 meshloader 的 GPU 裁剪管线复用（同一个 layout 实例 = 同一个 sampler 名）。 */
@@ -483,10 +479,7 @@ public final class ScopeBodyRenderTypes {
     public static RenderType flashTranslucent(Identifier texture) {
         ensureIrisCompatibility();
         return FLASH_TRANSLUCENT_CACHE.computeIfAbsent(texture,
-                tex -> create("tacz_scope_flash_translucent_clipped", FLASH_TRANSLUCENT_CLIPPED_PIPELINE, tex, true, false,
-                        // Local Snowstorm particles detached into world space keep this clipped material
-                        // while aiming; there they are blended level submits drawn by the OIT phase.
-                        ClippedFlashOit.TRANSLUCENT));
+                tex -> create("tacz_scope_flash_translucent_clipped", FLASH_TRANSLUCENT_CLIPPED_PIPELINE, tex, true, false));
     }
 
     /**
@@ -518,7 +511,6 @@ public final class ScopeBodyRenderTypes {
         return ARM_CACHE.computeIfAbsent(skinTexture,
                 tex -> RenderType.create("tacz_scope_arm_clipped",
                         RenderSetup.builder(FLASH_TRANSLUCENT_CLIPPED_PIPELINE)
-                                .setOitPipelines(ClippedFlashOit.TRANSLUCENT)
                                 .withTexture("Sampler0", tex)
                                 .withTexture(MASK_SAMPLER, ScopeMaskTextureHandle.ID)
                                 .useLightmap()
@@ -544,8 +536,6 @@ public final class ScopeBodyRenderTypes {
         return FLASH_SWIRL_CACHE.computeIfAbsent(new Swirl(texture, offset),
                 tex -> RenderType.create("tacz_scope_flash_swirl_clipped",
                         RenderSetup.builder(FLASH_SWIRL_CLIPPED_PIPELINE)
-                                // Also reached by world-space Snowstorm swirls (vanilla path, no Iris pack).
-                                .setOitPipelines(ClippedFlashOit.SWIRL)
                                 .withTexture("Sampler0", tex.texture())
                                 .withTexture(MASK_SAMPLER, ScopeMaskTextureHandle.ID)
                                 .setTextureTransform(new TextureTransform.OffsetTextureTransform(tex.offset(), tex.offset()))
@@ -632,11 +622,6 @@ public final class ScopeBodyRenderTypes {
     }
 
     private static RenderType create(String name, RenderPipeline pipeline, Identifier tex, boolean bindMask, boolean bindMode2Marker) {
-        return create(name, pipeline, tex, bindMask, bindMode2Marker, null);
-    }
-
-    private static RenderType create(String name, RenderPipeline pipeline, Identifier tex, boolean bindMask, boolean bindMode2Marker,
-                                     @org.jetbrains.annotations.Nullable OitPipelineSet oit) {
         var builder = RenderSetup.builder(pipeline)
                 // Sampler0 = 瞄具自身贴图。r52 教训：管线声明的每个 sampler
                 // 都必须在这里绑定，少一个就在 drawIndexed 时抛 Missing sampler。
@@ -651,7 +636,6 @@ public final class ScopeBodyRenderTypes {
             // 管线声明了就必须绑（同一条 r52 教训）。
             builder = builder.withTexture(MODE2_SAMPLER, ScopeMaskTextureHandle.ID);
         }
-        if (oit != null) builder = builder.setOitPipelines(oit);
         return RenderType.create(name,
                 builder
                         // useLightmap/useOverlay 提供 Sampler2/Sampler1，
@@ -661,18 +645,4 @@ public final class ScopeBodyRenderTypes {
                         .createRenderSetup());
     }
 
-    /**
-     * OIT stage pipelines for the two <b>blended</b> clipped flash materials (see {@link OitMaterials}).
-     * Same defines as {@link #FLASH_TRANSLUCENT_CLIPPED_PIPELINE} / {@link #FLASH_SWIRL_CLIPPED_PIPELINE}.
-     * Lazy holder: built on first use, after this class's mask layout exists.
-     */
-    private static final class ClippedFlashOit {
-        static final OitPipelineSet TRANSLUCENT = OitMaterials.build("scope_flash_translucent_clipped",
-                OitMaterials.entityBase(true, 0.1F).withShaderDefine("PER_FACE_LIGHTING"), true, true);
-        static final OitPipelineSet SWIRL = OitMaterials.build("scope_flash_swirl_clipped",
-                OitMaterials.additive(OitMaterials.entityBase(true, 0.1F))
-                        .withShaderDefine("EMISSIVE").withShaderDefine("NO_OVERLAY")
-                        .withShaderDefine("NO_CARDINAL_LIGHTING").withShaderDefine("APPLY_TEXTURE_MATRIX"),
-                false, false);
-    }
 }

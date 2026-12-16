@@ -11,10 +11,9 @@ import com.tacz.guns.compat.ysm.YsmCompat;
 import com.tacz.guns.config.client.RenderConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
+import net.minecraft.client.renderer.ItemInHandRenderer;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
-import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -31,7 +30,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * {@code net.minecraft.client.player.FirstPersonHandsAndItems} 与渲染类
  * {@code net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer}。
  * 收枪保持（{@code KeepingItemRenderer}）随 {@code mainHandItem} 字段留在
- * {@link FirstPersonHandsAndItemsMixin}；本类只负责 submit 系列。</p>
+ * {@link ItemInHandRendererMixin}；本类只负责 submit 系列。</p>
  *
  * <h2>26.3 签名变化（姊妹 26.3 线已对照 vanilla 源码核实）</h2>
  * <pre>
@@ -51,7 +50,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * {@code LocalPlayer} 为输入，且第一人称本来就只可能是本地玩家，因此这里从
  * {@code Minecraft.getInstance().player} 取回；取不到就原样放行给 vanilla。</p>
  */
-@Mixin(FirstPersonHandsAndItemsRenderer.class)
+@Mixin(ItemInHandRenderer.class)
 public class FirstPersonHandsAndItemsRendererMixin {
 
     /**
@@ -61,7 +60,7 @@ public class FirstPersonHandsAndItemsRendererMixin {
      */
     @Inject(method = "submitHandsWithItems", at = @At("HEAD"))
     public void beforeHandRender(float pPartialTicks, PoseStack pMatrixStack, SubmitNodeCollector pCollector,
-                                 PlayerRenderState pPlayerState, FirstPersonHandsAndItemsRenderState pHandState,
+                                 LocalPlayer pPlayerEntity, int pCombinedLight,
                                  CallbackInfo ci) {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new BeforeRenderHandEvent(pMatrixStack));
     }
@@ -106,12 +105,11 @@ public class FirstPersonHandsAndItemsRendererMixin {
             method = "submitHandsWithItems",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer;submitArmWithItem(Lnet/minecraft/client/renderer/state/level/PlayerRenderState;Lnet/minecraft/client/renderer/state/level/FirstPersonHandsAndItemsRenderState;FFLnet/minecraft/world/InteractionHand;FLnet/minecraft/world/item/ItemStack;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V"
+                    target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;submitArmWithItem(Lnet/minecraft/client/player/AbstractClientPlayer;FFLnet/minecraft/world/InteractionHand;FLnet/minecraft/world/item/ItemStack;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V"
             )
     )
-    private void tacz$submitArmWithAnimatedItem(FirstPersonHandsAndItemsRenderer instance,
-                                                PlayerRenderState playerState,
-                                                FirstPersonHandsAndItemsRenderState handState,
+    private void tacz$submitArmWithAnimatedItem(ItemInHandRenderer instance,
+                                                AbstractClientPlayer player,
                                                 float frameInterp,
                                                 float xRot,
                                                 InteractionHand hand,
@@ -122,12 +120,11 @@ public class FirstPersonHandsAndItemsRendererMixin {
                                                 SubmitNodeCollector collector,
                                                 int lightCoords,
                                                 Operation<Void> original) {
-        // 26.3: 玩家实体不再随参数传入。第一人称渲染的对象只可能是本地玩家；
-        // 取不到（例如渲染线程早于玩家就绪）就原样放行，绝不吞掉 vanilla 的调用。
-        LocalPlayer localPlayer = Minecraft.getInstance().player;
-        if (localPlayer == null
+        // 26.2: submitArmWithItem 仍随参数传入玩家实体。第一人称渲染的对象只可能是
+        // 本地玩家；取不到或非第一人称就原样放行，绝不吞掉 vanilla 的调用。
+        if (!(player instanceof LocalPlayer localPlayer)
                 || !Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
-            original.call(instance, playerState, handState, frameInterp, xRot, hand, attack, itemStack,
+            original.call(instance, player, frameInterp, xRot, hand, attack, itemStack,
                     inverseArmHeight, poseStack, collector, lightCoords);
             return;
         }
@@ -151,7 +148,7 @@ public class FirstPersonHandsAndItemsRendererMixin {
                 .get(renderStack.getItem());
         if (!(renderer instanceof AnimateGeoItemRenderer<?, ?> geoRenderer)
                 || geoRenderer.getModel(renderStack) == null) {
-            original.call(instance, playerState, handState, frameInterp, xRot, hand, attack, itemStack,
+            original.call(instance, player, frameInterp, xRot, hand, attack, itemStack,
                     inverseArmHeight, poseStack, collector, lightCoords);
             return;
         }

@@ -4,7 +4,6 @@ import com.mojang.blaze3d.pipeline.BindGroupLayout;
 import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.pipeline.UniformType;
 import com.tacz.guns.GunMod;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
@@ -81,9 +80,8 @@ public final class ScopeTextRenderTypes {
 
     private static final BindGroupLayout MASK_SAMPLER_LAYOUT =
             BindGroupLayout.builder()
-                    // 26.3: withSampler(name) 没了，采样器统一并入 withUniform，
-                    // 由 UniformType.COMBINED_IMAGE_SAMPLER 表达「图像+采样器」组合。
-                    .withUniform(MASK_SAMPLER, UniformType.COMBINED_IMAGE_SAMPLER)
+                    // 26.2: sampler declared via withSampler(name) (merged into withUniform only in 26.3).
+                    .withSampler(MASK_SAMPLER)
                     .build();
 
     /** 与 {@code ScopeBodyRenderTypes.MODE2_SAMPLER} 同名同义：mode 2 标记采样器（文字 = 镜外 discard 一族）。 */
@@ -91,7 +89,7 @@ public final class ScopeTextRenderTypes {
 
     private static final BindGroupLayout MODE2_SAMPLER_LAYOUT =
             BindGroupLayout.builder()
-                    .withUniform(MODE2_SAMPLER, UniformType.COMBINED_IMAGE_SAMPLER)
+                    .withSampler(MODE2_SAMPLER)
                     .build();
 
     /**
