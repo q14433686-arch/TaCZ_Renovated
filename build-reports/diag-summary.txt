@@ -1,2 +1,31 @@
-      2 com/tacz/guns/client/input/GunInputHandler.java
-== errors: 2 ==
+     56 cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java
+     22 com/tacz/guns/client/model/functional/ShellRender.java
+     18 com/tacz/guns/mixin/client/FirstPersonHandsAndItemsRendererMixin.java
+     14 com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java
+     12 com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java
+     10 com/tacz/guns/resource/CommonAssetsManager.java
+      8 com/tacz/guns/compat/rei/REIClientPlugin.java
+      6 com/tacz/guns/client/particle/NativeMuzzleEffects.java
+      4 com/tacz/guns/loot/GunPackLootModifier.java
+      4 com/tacz/guns/client/renderer/entity/TargetMinecartRenderer.java
+      4 com/tacz/guns/client/renderer/block/DisplayRackRenderer.java
+      4 com/tacz/guns/client/render/light/SurfaceLights.java
+      4 com/tacz/guns/client/model/bedrock/IlluminatedMaterials.java
+      2 com/tacz/guns/resource/convert/UniversalPackConverter.java
+      2 com/tacz/guns/resource/VersionChecker.java
+      2 com/tacz/guns/network/message/ClientMessageUnloadAttachment.java
+      2 com/tacz/guns/network/message/ClientMessageRefitGun.java
+      2 com/tacz/guns/network/message/ClientMessageInstallVirtualAttachment.java
+      2 com/tacz/guns/mixin/client/iris/IrisFrontendRenderPassMixin.java
+      2 com/tacz/guns/mixin/client/PreparedFrameSolidMixin.java
+      2 com/tacz/guns/mixin/client/GameRendererMixin.java
+      2 com/tacz/guns/mixin/client/FeatureRenderDispatcherMixin.java
+      2 com/tacz/guns/init/CapabilityRegistry.java
+      2 com/tacz/guns/compat/jei/GunModPlugin.java
+      2 com/tacz/guns/client/resource/ClientIndexManager.java
+      2 com/tacz/guns/client/render/scope/ScopeTextRenderTypes.java
+      2 com/tacz/guns/client/render/scope/ScopeMaskRenderer.java
+      2 com/tacz/guns/client/init/ClientSetupEvent.java
+      2 com/tacz/guns/client/gameplay/ClientAmmoCount.java
+      2 com/tacz/guns/block/TargetBlock.java
+== errors: 200 ==
