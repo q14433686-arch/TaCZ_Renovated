@@ -325,10 +325,9 @@ public class GunItemRendererWrapper extends AnimateGeoItemRenderer<BedrockGunMod
             float viewY = handBasePose.m10() * dx + handBasePose.m11() * dy + handBasePose.m12() * dz;
             float viewZ = handBasePose.m20() * dx + handBasePose.m21() * dy + handBasePose.m22() * dz;
 
-            // Match the hand projection under the world FOV without moving the
-            // tracer's near end in depth. This conversion happens in view space.
-            float lateral = FirstPersonRenderMath.muzzleLateralScale(itemRenderFov, levelRenderFov);
-            muzzleRenderOffset.set(viewX * lateral, viewY * lateral, viewZ);
+            // Match the item projection to the world projection without changing view depth
+            // (n263 math: muzzleOffset folds the FOV-scale conversion in view space).
+            FirstPersonRenderMath.muzzleOffset(viewX, viewY, viewZ, itemRenderFov, levelRenderFov, muzzleRenderOffset);
         }
     }
 

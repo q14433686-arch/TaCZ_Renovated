@@ -1,2 +1,2 @@
-package com.mojang.blaze3d.pipeline;
+package com.mojang.blaze3d;
 public enum PrimitiveTopology { QUADS }

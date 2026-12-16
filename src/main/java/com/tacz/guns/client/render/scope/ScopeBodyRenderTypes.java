@@ -248,7 +248,7 @@ public final class ScopeBodyRenderTypes {
                     .withColorTargetState(new ColorTargetState(BlendFunction.ADDITIVE))
                     .withCull(false)
                     .withVertexBinding(0, com.mojang.blaze3d.vertex.DefaultVertexFormat.ENTITY)
-                    .withPrimitiveTopology(com.mojang.blaze3d.pipeline.PrimitiveTopology.QUADS)
+                    .withPrimitiveTopology(com.mojang.blaze3d.PrimitiveTopology.QUADS)
                     .withDepthStencilState(DepthStencilState.DEFAULT)
                     .build();
 
@@ -295,6 +295,7 @@ public final class ScopeBodyRenderTypes {
         return b.build();
     }
     private static final RenderPipeline FINAL_RETICLE = finalReticlePipeline(false), FINAL_RETICLE_EMISSIVE = finalReticlePipeline(true);
+    static boolean usesReticleCoverage(RenderType type) { return type.pipeline() == FINAL_RETICLE_EMISSIVE || type.pipeline() == FINAL_RETICLE; }
     private static final Map<String, RenderType> FINAL_RETICLES = new HashMap<>();
     public static RenderType finalReticle(Identifier texture, boolean emissive) {
         return FINAL_RETICLES.computeIfAbsent(texture + ":" + emissive, key -> RenderType.create("tacz_final_reticle",

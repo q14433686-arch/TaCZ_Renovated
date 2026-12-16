@@ -98,7 +98,7 @@ public final class ScopeThermalCapture {
             if (mask == null || mask.width != scene.width || mask.height != scene.height
                     || mask.getDepthTexture().getFormat() != depth.getFormat()) {
                 if (mask != null) mask.destroyBuffers();
-                mask = new TextureTarget("tacz_scope_heat", scene.width, scene.height, GpuFormat.RGBA8_UNORM, depth.getFormat());
+                mask = new TextureTarget("tacz_scope_heat", scene.width, scene.height, true, GpuFormat.RGBA8_UNORM);
             }
             var encoder = RenderSystem.getDevice().createCommandEncoder();
             if (storage.order(0).solid.isEmpty()) {
@@ -115,10 +115,20 @@ public final class ScopeThermalCapture {
             try {
                 mv.mul(camera.viewRotationMatrix);
                 var dispatcher = Minecraft.getInstance().gameRenderer.featureRenderDispatcher();
-                try (var frame = dispatcher.prepareFrame(storage);
-                     var pass = encoder.createRenderPass(() -> "tacz_scope_heat", mask.getColorTextureView(),
-                             Optional.of(new Vector4f(0f)), mask.getDepthTextureView(), OptionalDouble.empty())) {
-                    frame.executeSolid(pass);
+                // 26.2：PreparedFrame 自开 render pass；用 output*TextureOverride 把那些
+                // pass 的附件导到私有 heat target（姊妹线同款方案），不再自传 RenderPass。
+                var previousColor = RenderSystem.outputColorTextureOverride;
+                var previousDepth = RenderSystem.outputDepthTextureOverride;
+                RenderSystem.outputColorTextureOverride = mask.getColorTextureView();
+                RenderSystem.outputDepthTextureOverride = mask.getDepthTextureView();
+                try {
+                    encoder.clearColorTexture(mask.getColorTexture(), new Vector4f(0f));
+                    try (var frame = dispatcher.prepareFrame(storage)) {
+                        frame.executeSolid();
+                    }
+                } finally {
+                    RenderSystem.outputColorTextureOverride = previousColor;
+                    RenderSystem.outputDepthTextureOverride = previousDepth;
                 }
             } finally { mv.popMatrix(); }
             ready = true;

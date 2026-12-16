@@ -16,7 +16,7 @@ public final class TextureTarget extends RenderTarget {
     private final int throwOnViewRead;
     private int viewReads;
 
-    public TextureTarget(String label, int width, int height, GpuFormat color, GpuFormat depth) {
+    public TextureTarget(String label, int width, int height, boolean needsDepth, GpuFormat color) {
         if (failNext) { failNext = false; throw new IllegalStateException("fixture allocation failure"); }
         allocations++;
         this.width = width;

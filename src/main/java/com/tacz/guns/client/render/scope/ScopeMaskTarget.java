@@ -111,7 +111,7 @@ public final class ScopeMaskTarget {
         try {
             // Prepare a complete, defined replacement before changing the registered
             // handle. New GPU texture contents are not guaranteed to start at zero.
-            next = new TextureTarget("tacz_scope_mask", w, h, GpuFormat.RGBA8_UNORM, null);
+            next = new TextureTarget("tacz_scope_mask", w, h, false, GpuFormat.RGBA8_UNORM);
             GpuTexture color = next.getColorTexture();
             GpuTextureView view = next.getColorTextureView();
             if (color == null || view == null) {

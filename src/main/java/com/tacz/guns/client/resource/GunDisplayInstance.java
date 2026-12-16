@@ -17,7 +17,9 @@ import com.tacz.guns.api.client.animation.statemachine.LuaStateMachineFactory;
 import com.tacz.guns.api.client.other.GunModelTypeManager;
 import com.tacz.guns.api.item.gun.FireMode;
 import com.tacz.guns.client.animation.statemachine.GunAnimationStateContext;
+import com.tacz.guns.client.model.BedrockAmmoModel;
 import com.tacz.guns.client.model.BedrockGunModel;
+import cn.sh1rocu.tacz.compat.meshloader.model.TaczPolyMeshGunModel;
 import com.tacz.guns.client.resource.pojo.animation.bedrock.BedrockAnimationFile;
 import com.tacz.guns.client.resource.pojo.display.LaserConfig;
 import com.tacz.guns.client.resource.pojo.display.SoundData;
@@ -88,6 +90,7 @@ public class GunDisplayInstance {
     private @Nullable Identifier hudEmptyTexture;
 
     private @Nullable ShellEjection shellEjection;
+    private @Nullable BedrockAmmoModel shellModel;
     private @Nullable MuzzleFlash muzzleFlash;
     private LayerGunShow offhandShow = new LayerGunShow();
     private @Nullable Int2ObjectArrayMap<LayerGunShow> hotbarShow;
@@ -247,6 +250,7 @@ public class GunDisplayInstance {
             }
             checkTextureAndModel(display);
             checkTextShow(display);
+            bakeShellOverride();
             modelLoaded = true;
         }
     }
@@ -614,6 +618,31 @@ public class GunDisplayInstance {
 
     private void checkShellEjection(GunDisplay display) {
         shellEjection = display.getShellEjection();
+    }
+
+    /** n26.3: bake the display's shell-override model once the main model pass has run. */
+    private void bakeShellOverride() {
+        if (shellEjection == null || shellEjection.getModelLocation() == null || shellEjection.getModelTexture() == null) return;
+        var pojo = ClientAssetsManager.INSTANCE.getBedrockModelPOJO(shellEjection.getModelLocation());
+        if (pojo == null) return;
+        if (BedrockVersion.isLegacyVersion(pojo) && pojo.getGeometryModelLegacy() != null)
+            shellModel = new BedrockAmmoModel(pojo, BedrockVersion.LEGACY);
+        else if (BedrockVersion.isNewVersion(pojo) && pojo.getGeometryModelNew() != null)
+            shellModel = new BedrockAmmoModel(pojo, BedrockVersion.NEW);
+    }
+
+    public @Nullable BedrockAmmoModel getShellModel() {
+        ensureModelLoaded();
+        return shellModel;
+    }
+
+    public @Nullable Identifier getShellTextureLocation() {
+        return shellEjection == null ? null : shellEjection.getModelTexture();
+    }
+
+    /** Release GPU resources of poly-mesh rigs this display owns (ClientIndexManager.clear). */
+    void retireModels() {
+        if (modelLoaded && gunModel instanceof TaczPolyMeshGunModel mesh) mesh.retire();
     }
 
     private void checkGunAmmo(GunDisplay display) {

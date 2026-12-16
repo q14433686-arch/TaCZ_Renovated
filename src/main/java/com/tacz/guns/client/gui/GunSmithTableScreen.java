@@ -430,10 +430,10 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
                 }
                 String url = packInfo.getUrl();
                 if (StringUtils.isNotBlank(url) && minecraft != null) {
-                    // 26.3: ConfirmLinkScreen 只收 URI；开链接改走 Blaze3D#openUri。
                     // 这个 URL 来自枪包作者填写的 pack info（真正的不可信输入），
                     // 所以必须过 parseAndValidateUntrustedUri 的协议白名单 ——
                     // 解析失败就当没这个链接，不弹窗也不抛异常。
+                    // 26.2: ConfirmLinkScreen 收 String；开链接走 Util.getPlatform().openUri(URI)。
                     final URI uri;
                     try {
                         uri = Util.parseAndValidateUntrustedUri(url);
@@ -442,10 +442,10 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
                     }
                     minecraft.setScreenAndShow(new ConfirmLinkScreen(yes -> {
                         if (yes) {
-                            Blaze3D.openUri(uri);
+                            Util.getPlatform().openUri(uri);
                         }
                         minecraft.setScreenAndShow(this);
-                    }, uri, false));
+                    }, url, false));
                 }
             }
         }));

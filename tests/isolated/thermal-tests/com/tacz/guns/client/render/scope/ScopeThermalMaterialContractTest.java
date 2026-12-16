@@ -176,7 +176,7 @@ class ScopeThermalMaterialContractTest {
         assertEquals(original.lightCoords(), replay.lightCoords());
         assertEquals(original.overlayCoords(), replay.overlayCoords());
         assertEquals(original.tintedColor(), replay.tintedColor());
-        assertSame(original.uvMapping(), replay.uvMapping());
+        assertSame(original.sprite(), replay.sprite());
         assertSame(original.sheetedDecalPose(), replay.sheetedDecalPose());
     }
 

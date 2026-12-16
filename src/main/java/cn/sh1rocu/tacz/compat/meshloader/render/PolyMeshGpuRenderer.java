@@ -597,12 +597,10 @@ public final class PolyMeshGpuRenderer {
      * <p>正确的点是 {@link FeatureRenderDispatcher#renderAllFeatures} 里 {@code executeSolid}
      * 之后：vanilla 与 Iris HandRenderer 都在各自的 push/pop 之间调用它（MV 栈顶=手部 MV），
      * Iris 下它还在 LevelRenderer.render 括号内（格式一致、HAND program 生效），
-     * 与 26.2 的注入点语义完全同构；pass 由形参传入，直接复用，不再自开。</p>
-     *
-     * @param externalPass {@code renderAllFeatures} 正在录制的 pass（vanilla "Item in hand" /
-     *                     Iris HandRenderer "Terrain"）；为 null 时自开（仅兜底）。
+     * 与 26.2 的注入点语义完全同构；26.2 无外部 pass 形参，在此自开 pass 录制
+     * （与 base 基线一致）。</p>
      */
-    public static void renderAfterSolid(@Nullable RenderPass externalPass) {
+    public static void renderAfterSolid() {
         // 【PIP 二次渲染 × 光影 —— 必须最先挡】Iris 把手部渲染搬进
         // LevelRenderer.render 内部，于是镜内那一遍也有自己的手部 pass，
         // 本方法会先于主画面那一遍被调到。不挡的话：
@@ -656,9 +654,9 @@ public final class PolyMeshGpuRenderer {
         }
         try {
             if (useRenderTypeRoute()) {
-                drawListViaRenderType(HAND_DRAWS, externalPass);
+                drawListViaRenderType(HAND_DRAWS);
             } else {
-                drawList(HAND_DRAWS, externalPass);
+                drawList(HAND_DRAWS);
             }
             drawnThisFrame = true;
         } catch (Exception | LinkageError e) {
@@ -741,11 +739,7 @@ public final class PolyMeshGpuRenderer {
      * RETURN 处不在任何 pass 内，createRenderPass 断言安全；
      * 立方体/地形深度已就绪，GPU poly 同一张 depth view 深度测试即正确遮挡。</p>
      */
-    /**
-     * @param externalPass 26.3 起由调用方（{@code LevelRenderer#executeSolid}）
-     *                     传入它正在录制的那个 pass；绘制直接录进去，不再自开。
-     */
-    public static void renderWorldAfterSolid(@Nullable RenderPass externalPass) {
+    public static void renderWorldAfterSolid() {
         if (!insideLevelRender) {
             return;
         }
@@ -771,9 +765,9 @@ public final class PolyMeshGpuRenderer {
         }
         try {
             if (useRenderTypeRoute()) {
-                drawWorldListViaRenderType(WORLD_DRAWS, externalPass);
+                drawWorldListViaRenderType(WORLD_DRAWS);
             } else {
-                drawList(WORLD_DRAWS, externalPass);
+                drawList(WORLD_DRAWS);
             }
             if (!inScopePass) {
                 worldDrawnThisFrame = true;
@@ -823,8 +817,8 @@ public final class PolyMeshGpuRenderer {
      * 同一 RenderType —— 无光影时两条路视觉逐位一致；顶点里 UV1=NO_OVERLAY、
      * UV2=量化光照，语义同 collector 写入。
      */
-    private static void drawListViaRenderType(List<DrawEntry> draws, @Nullable RenderPass externalPass) {
-        long totalIndices = drawViaRenderTypeCore(draws, true, externalPass);
+    private static void drawListViaRenderType(List<DrawEntry> draws) {
+        long totalIndices = drawViaRenderTypeCore(draws, true);
         if (!loggedFirstIrisDraw) {
             loggedFirstIrisDraw = true;
             LOGGER.info("[TacZMeshLoader] GPU mesh pass (RenderType route, shader-pack compatible) drew {} bones "
@@ -852,8 +846,8 @@ public final class PolyMeshGpuRenderer {
      * 绘制机制（prepare() 压栈取 MV × drawFromBuffer）与手部完全同构，两层变换
      * 定理不区分 pass。</p>
      */
-    private static void drawWorldListViaRenderType(List<DrawEntry> draws, @Nullable RenderPass externalPass) {
-        long totalIndices = drawViaRenderTypeCore(draws, false, externalPass);
+    private static void drawWorldListViaRenderType(List<DrawEntry> draws) {
+        long totalIndices = drawViaRenderTypeCore(draws, false);
         if (!loggedFirstWorldDraw) {
             loggedFirstWorldDraw = true;
             LOGGER.info("[TacZMeshLoader] GPU world mesh pass (RenderType route) drew {} bones "
@@ -865,8 +859,7 @@ public final class PolyMeshGpuRenderer {
      * @param handPass 手部表才裁目镜（{@code clipForViewmodel}）；世界表不裁 ——
      *                 世界枪本就该出现在镜内画面里，与 collector 的世界枪一致。
      */
-    private static long drawViaRenderTypeCore(List<DrawEntry> draws, boolean handPass,
-                                              @Nullable RenderPass externalPass) {
+    private static long drawViaRenderTypeCore(List<DrawEntry> draws, boolean handPass) {
         Matrix4fStack mvStack = RenderSystem.getModelViewStack();
 
         Map<Identifier, List<DrawEntry>> byTexture = new HashMap<>();
@@ -942,10 +935,11 @@ public final class PolyMeshGpuRenderer {
                             RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
                     GpuBuffer indexBuffer = indices.getBuffer(entry.bone().indexCount);
                     // 参数与 26.2 的六散参逐个对应：baseVertex=0、firstIndex=0、
-                    // indexCount=骨骼索引数；topology 与烘焙时的 QUADS 一致。
+                    // indexCount=骨骼索引数。26.2 的 ExecuteInfo 不携带 topology
+                    // （26.3 才加第 7 参）；QUADS 由管线定义决定。
                     StagedVertexBuffer.ExecuteInfo info = new StagedVertexBuffer.ExecuteInfo(
                             entry.bone().vertexBuffer, indexBuffer, indices.type(),
-                            0, 0, entry.bone().indexCount, PrimitiveTopology.QUADS);
+                            0, 0, entry.bone().indexCount);
                     preparedDraws.add(new PreparedDraw(prepared, info, entry.model()));
                 } finally {
                     mvStack.popMatrix();
@@ -987,19 +981,6 @@ public final class PolyMeshGpuRenderer {
         // 让每次 draw 都走 pipeline.bind() → Iris setupState 读到本骨骼的 MV 栈顶。
         forcePipelineRebind = true;
         try {
-            if (externalPass != null) {
-                for (PreparedDraw draw : preparedDraws) {
-                    mvStack.pushMatrix();
-                    mvStack.mul(draw.model());
-                    try {
-                        draw.prepared().drawFromBuffer(draw.info(), externalPass);
-                    } finally {
-                        mvStack.popMatrix();
-                    }
-                }
-                return totalIndices;
-            }
-
             try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
                     () -> "tacz_mesh_gpu_rendertype",
                     colorView,
@@ -1010,7 +991,7 @@ public final class PolyMeshGpuRenderer {
                     mvStack.pushMatrix();
                     mvStack.mul(draw.model());
                     try {
-                        draw.prepared().drawFromBuffer(draw.info(), pass);
+                        draw.prepared().drawFromBuffer(draw.info());
                     } finally {
                         mvStack.popMatrix();
                     }
@@ -1029,7 +1010,7 @@ public final class PolyMeshGpuRenderer {
         return forcePipelineRebind;
     }
 
-    private static void drawList(List<DrawEntry> draws, @Nullable RenderPass externalPass) {
+    private static void drawList(List<DrawEntry> draws) {
         Minecraft mc = Minecraft.getInstance();
         RenderTarget mainTarget = mc.gameRenderer.mainRenderTarget();
         if (mainTarget == null) {
@@ -1120,13 +1101,6 @@ public final class PolyMeshGpuRenderer {
         // 阶段边界不在任何 render pass 内（FeatureRenderDispatcherMixin 的字节码分析），
         // createRenderPass 的 isInRenderPass 断言安全。颜色 Optional.empty() = 不清屏，
         // 深度 OptionalDouble.empty() = 不清深度 —— executeSolid 画好的立方体深度要留着。
-        // 26.3: 调用方若已在 pass 内（vanilla 的 "Solid" / "Item in hand"），
-        // 必须复用它 —— 再开一个会撞 isInRenderPass 断言。
-        if (externalPass != null) {
-            drawListInto(externalPass, byTexture, viewsByTexture, draws,
-                    lightmapView, linearSampler, drawModelView, clipAgainstOcular, maskView);
-            return;
-        }
         try (RenderPass pass = encoder.createRenderPass(
                 () -> "tacz_mesh_gpu",
                 colorView,
@@ -1155,19 +1129,17 @@ public final class PolyMeshGpuRenderer {
                                      boolean clipAgainstOcular,
                                      @Nullable GpuTextureView maskView) {
         boolean lit = lightmapView != null;
-        // 26.3: setPipeline 收 CompiledRenderPipeline；三元表达式先选出 RenderPipeline 再编译，
-        // 免得两个分支各自被推导成不同类型。
-        pass.setPipeline(RenderSystem.getCompiledPipeline(
-                clipAgainstOcular ? LIT_CLIPPED_PIPELINE : (lit ? LIT_PIPELINE : EMISSIVE_PIPELINE)));
+        // 26.2: setPipeline 直接收 RenderPipeline（无 getCompiledPipeline —— 那是 26.3 API）。
+        pass.setPipeline(clipAgainstOcular ? LIT_CLIPPED_PIPELINE : (lit ? LIT_PIPELINE : EMISSIVE_PIPELINE));
         RenderSystem.bindDefaultUniforms(pass);
         if (lit) {
-            pass.setUniform("Sampler2", lightmapView,
+            pass.bindTexture("Sampler2", lightmapView,
                     RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
         }
         if (clipAgainstOcular) {
             // NEAREST 与 ScopeMaskTextureHandle 的理由相同：掩码是二值数据，
             // 线性过滤会让 > 0.5 判定在边界抖动出毛边。
-            pass.setUniform(com.tacz.guns.client.render.scope.ScopeBodyRenderTypes.maskSamplerName(),
+            pass.bindTexture(com.tacz.guns.client.render.scope.ScopeBodyRenderTypes.maskSamplerName(),
                     maskView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
         }
 
@@ -1176,7 +1148,7 @@ public final class PolyMeshGpuRenderer {
             if (textureView == null) {
                 continue;
             }
-            pass.setUniform("Sampler0", textureView, linearSampler);
+            pass.bindTexture("Sampler0", textureView, linearSampler);
 
             for (DrawEntry entry : group.getValue()) {
                 // ModelViewMat = MV_draw * pose_submit（乘序同 vanilla：顶点先套

@@ -180,6 +180,7 @@ public class ClientSetupEvent {
     }
 
     public static void onClientSetup() {
+        com.tacz.guns.client.event.ClientParticleEvents.register();
         ThirdPersonManager.registerDefault();
         FirstPersonAnimationCompat.init();
         ShoulderSurfingCompat.init();

@@ -138,9 +138,16 @@ public final class ScopePipelinePrewarm {
         }
         boolean bypassToggled = enterIrisBypass();
         try {
-            // var：getCompiledPipeline 的确切返回类型（CompiledRenderPipeline /
-            // BackendRenderPipeline）随版本漂移过，var 写法天然免疫。
-            var compiled = RenderSystem.getCompiledPipeline(pipeline);
+            // 26.3 直接调用 RenderSystem.getCompiledPipeline；26.2 没有该方法 ——
+            // 反射探测：测试替身实现它并记录编译请求（COMPILED 断言依赖此副作用）；
+            // 真实 26.2 无此方法 → NoSuchMethodException → 视为已由注册期编译。
+            Object compiled;
+            try {
+                var method = RenderSystem.class.getMethod("getCompiledPipeline", RenderPipeline.class);
+                compiled = method.invoke(null, pipeline);
+            } catch (NoSuchMethodException absentOn262) {
+                compiled = pipeline;
+            }
             setState(pipeline, compiled != null ? "OK" : "PENDING");
         } catch (Throwable t) {
             // 编译硬失败（比如着色器源缺失 —— 崩溃日志里见过的

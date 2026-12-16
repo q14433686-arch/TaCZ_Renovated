@@ -49,7 +49,7 @@ class GunPackLootContractTest {
         var ammo = table(new ItemStack("ammo", 38));
         register(TARGET, gun, ammo);
         var drops = base();
-        assertSame(drops, new GunPackLootModifier(Optional.empty(), 1000).apply(drops, targetContext));
+        assertSame(drops, new GunPackLootModifier(new LootItemCondition[0], 1000).apply(drops, targetContext));
         assertEquals(List.of(new ItemStack("vanilla", 1), new ItemStack("gun", 1), new ItemStack("ammo", 38)), drops);
         assertEquals(1, gun.rawCalls);
         assertEquals(1, ammo.rawCalls);
@@ -111,8 +111,8 @@ class GunPackLootContractTest {
     @Test void modifierConditionAndPriorityFlowThroughTheLoaderBaseClass() {
         var injection = table(new ItemStack("gun", 1));
         register(TARGET, injection);
-        Holder<LootItemCondition> condition = new Holder<>(ctx -> false);
-        var modifier = new GunPackLootModifier(Optional.of(condition), 17);
+        LootItemCondition condition = ctx -> false;
+        var modifier = new GunPackLootModifier(new LootItemCondition[]{condition}, 17);
         var drops = base();
         assertSame(drops, modifier.apply(drops, targetContext));
         assertEquals(List.of(new ItemStack("vanilla", 1)), drops);

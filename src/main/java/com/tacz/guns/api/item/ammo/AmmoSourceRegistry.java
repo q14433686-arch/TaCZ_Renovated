@@ -34,12 +34,69 @@ public final class AmmoSourceRegistry {
      */
     private static final java.util.List<AmmoSourceProvider> PROVIDERS = new java.util.concurrent.CopyOnWriteArrayList<>();
 
+    /** Refund-snapshot stack (base-line semantics): withRefundSourceSnapshot pins the
+     *  original destination so an attachment change cannot silently retarget refunds. */
+    private static final ThreadLocal<RefundScope> REFUND_SCOPE = new ThreadLocal<>();
+
+    private record RefundScope(LivingEntity shooter, ItemStack gun, java.util.Optional<AmmoSource> source, RefundScope previous) { }
+
     public static void register(AmmoSourceProvider provider) {
         PROVIDERS.add(java.util.Objects.requireNonNull(provider, "provider"));
     }
 
     public static void unregister(AmmoSourceProvider provider) {
         PROVIDERS.remove(provider);
+    }
+
+    /** First registered provider accepting this entity/gun, without the inventory fallback. */
+    public static java.util.Optional<AmmoSource> findCustomAmmoSource(LivingEntity shooter, ItemStack gunItem) {
+        for (AmmoSourceProvider provider : PROVIDERS) {
+            AmmoSource source = provider.findAmmoSource(shooter, gunItem);
+            if (source != null) {
+                return java.util.Optional.of(source);
+            }
+        }
+        return java.util.Optional.empty();
+    }
+
+    /**
+     * Run a synchronous gun mutation while retaining its original refund destination.
+     * An attachment change can itself change which provider accepts the gun; ammunition
+     * already loaded must not silently switch to the new destination. Nested scopes and
+     * exceptions restore the previous selection. Other source queries remain live.
+     */
+    public static void withRefundSourceSnapshot(LivingEntity shooter, ItemStack gunItem, Runnable mutation) {
+        java.util.Objects.requireNonNull(mutation, "mutation");
+        java.util.Optional<AmmoSource> source = findCustomAmmoSource(shooter, gunItem);
+        RefundScope previous = REFUND_SCOPE.get();
+        REFUND_SCOPE.set(new RefundScope(shooter, gunItem, source, previous));
+        try {
+            mutation.run();
+        } finally {
+            if (previous == null) {
+                REFUND_SCOPE.remove();
+            } else {
+                REFUND_SCOPE.set(previous);
+            }
+        }
+    }
+
+    /** Selected custom refund destination, or empty for the ordinary inventory. */
+    public static java.util.Optional<AmmoSource> findCustomAmmoSourceForRefund(LivingEntity shooter, ItemStack gunItem) {
+        for (RefundScope scope = REFUND_SCOPE.get(); scope != null; scope = scope.previous()) {
+            if (scope.shooter() == shooter && scope.gun() == gunItem) {
+                return scope.source();
+            }
+        }
+        return findCustomAmmoSource(shooter, gunItem);
+    }
+
+    public static int returnAmmoToSource(AmmoSource source, LivingEntity shooter, ItemStack gunItem, int offered) {
+        java.util.Objects.requireNonNull(source, "source");
+        if (offered <= 0) {
+            return 0;
+        }
+        return Math.max(0, Math.min(offered, source.returnAmmo(shooter, gunItem, offered)));
     }
 
     @javax.annotation.Nullable
@@ -54,8 +111,11 @@ public final class AmmoSourceRegistry {
     }
 
     /** Empty only for the standard inventory; a custom source accepting zero is not a fallback. */
+    /** Empty means normal inventory; a present zero must never fall back to vanilla items.
+     *  Refund-snapshot aware: inside withRefundSourceSnapshot the pinned destination wins. */
     public static java.util.OptionalInt returnToCustomSource(LivingEntity shooter, ItemStack gun, int offered) {
-        var source = findAmmoSource(shooter, gun);
+        var source = findCustomAmmoSourceForRefund(shooter, gun).orElse(null);
+        if (source == null) source = findAmmoSource(shooter, gun);
         if (source == null) return java.util.OptionalInt.empty();
         int accepted = offered <= 0 ? 0 : Math.max(0, Math.min(offered, source.returnAmmo(shooter, gun, offered)));
         return java.util.OptionalInt.of(accepted);

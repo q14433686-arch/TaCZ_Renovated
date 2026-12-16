@@ -66,6 +66,6 @@ public class CapabilityRegistry {
      */
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlocks.AMMO_STORAGE_BE.get(),
-                (storage, side) -> storage.getItemStorage(side));
+                (storage, side) -> storage.getItemHandler(side));
     }
 }

@@ -1,9 +1,7 @@
 package com.mojang.serialization.codecs;
 
 import com.mojang.serialization.MapCodec;
-import net.minecraft.core.Holder;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
@@ -14,7 +12,7 @@ public final class RecordCodecBuilder {
     }
     public static final class Instance<T> {}
     public static final class Group<T> {
-        public MapCodec<T> apply(Instance<T> instance, BiFunction<Optional<Holder<LootItemCondition>>, Integer, T> factory) {
+        public MapCodec<T> apply(Instance<T> instance, BiFunction<LootItemCondition[], Integer, T> factory) {
             return new MapCodec<>();
         }
     }

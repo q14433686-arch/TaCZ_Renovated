@@ -49,7 +49,7 @@ public final class ClientParticleEvents {
         }
         var camera = event.getLevelRenderState().cameraRenderState;
         WorldEmitterManager.getInstance().onSubmitGeometry(event.getSubmitNodeCollector(), camera.pos);
-        NativeMuzzleEffects.onSubmitGeometry(event.getSubmitNodeCollector(), camera.pos);
+        // NativeMuzzleEffects 本身是 @EventBusSubscriber，onCollectSubmits 由总线直投，勿在此重复调用。
     }
 
     /**

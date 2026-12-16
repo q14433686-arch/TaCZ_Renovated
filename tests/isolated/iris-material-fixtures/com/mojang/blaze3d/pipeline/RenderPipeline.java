@@ -1,4 +1,5 @@
 package com.mojang.blaze3d.pipeline;
+import com.mojang.blaze3d.PrimitiveTopology;
 
 import net.minecraft.resources.Identifier;
 import java.util.HashSet;

@@ -86,7 +86,7 @@ public final class VersionChecker {
 
     private static boolean modVersionAllMatch(Info info) {
         // Legacy pack.json dependencies, including Minecraft, remain mandatory.
-        return info != null && GunPackLoader.dependenciesMatch(info.getDependencies(), false);
+        return info != null && GunPackVersions.dependenciesMatch(info.getDependencies(), false);
     }
 
     private static class Info {

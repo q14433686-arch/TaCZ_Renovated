@@ -102,9 +102,10 @@ public class TargetRenderer implements BlockEntityRenderer<TargetBlockEntity, Ta
                     // Capture now, just like the plate. Another target can hide or rotate
                     // bones on this shared model before the collector replays its draws.
                     head.translateAndRotateAndScale(poseStack);
-                    BedrockRenderSnapshot.captureSubtree(head, poseStack, ItemDisplayContext.NONE,
-                            combinedLightIn, combinedOverlayIn, 1, 1, 1, 1)
-                            .submitGeometry(collector, RenderTypes.entityCutout(state.skinTexture), false);
+                    var snapshot = BedrockRenderSnapshot.captureSubtree(head, poseStack, ItemDisplayContext.NONE,
+                            combinedLightIn, combinedOverlayIn, 1, 1, 1, 1);
+                    collector.submitCustomGeometry(new PoseStack(), RenderTypes.entityCutout(state.skinTexture),
+                            (ignored, consumer) -> snapshot.write(consumer));
                 }
             } finally {
                 head.visible = oldHeadVisible;
