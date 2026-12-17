@@ -1,4 +1,4 @@
-commit: 117409632804000d875213a5b7924ad5b793b95f
+commit: f9453e1f77ea35aad31e27b683709e0af95404cb
 Java runtime: openjdk version "25.0.5.1" 2026-11-17 LTS
 Java compiler: javac 25.0.5.1
 + /usr/bin/python3 scripts/test_isolated_runner.py
@@ -19,7 +19,7 @@ test_verified_download_uses_only_the_fixed_maven_path (__main__.IsolatedRunnerTe
 test_wrong_hash_is_rejected_before_a_jar_can_be_used (__main__.IsolatedRunnerTests.test_wrong_hash_is_rejected_before_a_jar_can_be_used) ... ok
 
 ----------------------------------------------------------------------
-Ran 15 tests in 0.022s
+Ran 15 tests in 0.017s
 
 OK
 + bash scripts/check_release_consistency.sh --strict
@@ -66,7 +66,7 @@ test_unvalidated_recipe_json_is_not_synced_to_old_clients (__main__.BlockGuardMu
 test_wrong_creative_half_guard_is_rejected (__main__.BlockGuardMutationTests.test_wrong_creative_half_guard_is_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 20 tests in 0.737s
+Ran 20 tests in 0.585s
 
 OK
 + /usr/bin/python3 scripts/verify_sister_sync.py
@@ -104,7 +104,7 @@ test_ysm_gun_handoff_is_opt_in_and_before_actual_submit (__main__.SisterSyncWiri
 test_ysm_mark_is_cleared_at_tick_and_logout (__main__.SisterSyncWiring.test_ysm_mark_is_cleared_at_tick_and_logout) ... ok
 
 ----------------------------------------------------------------------
-Ran 32 tests in 0.069s
+Ran 32 tests in 0.049s
 
 OK
 + /usr/bin/python3 scripts/test_interact_key_tags.py
@@ -116,7 +116,7 @@ test_missing_required_boat_tag_is_not_silently_accepted (__main__.InteractKeyBoa
 test_uses_a_tag_not_a_stale_copy_of_vanilla_boat_ids (__main__.InteractKeyBoatTagContract.test_uses_a_tag_not_a_stale_copy_of_vanilla_boat_ids) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 0.001s
+Ran 6 tests in 0.000s
 
 OK
 + /usr/bin/python3 scripts/test_sister_inventory.py
@@ -137,7 +137,7 @@ test_cloth_toggle_is_default_off_and_saves_the_consumed_setting (__main__.Therma
 test_production_shader_matches_pinned_sister_executable_lines (__main__.ThermalCompensationStaticTests.test_production_shader_matches_pinned_sister_executable_lines) ... ok
 
 ----------------------------------------------------------------------
-Ran 4 tests in 0.003s
+Ran 4 tests in 0.002s
 
 OK
 Fetching junit-jupiter-api-5.12.2.jar from Maven Central
@@ -156,7 +156,7 @@ Extracted the animation ammo decision with fixture camera/operator inputs.
 + Java 25 compiler: 122 explicitly selected sources -> temporary classes
 + JUnit: passing contract suite
 
-Test run finished after 822 ms
+Test run finished after 660 ms
 [        25 containers found      ]
 [         0 containers skipped    ]
 [        25 containers started    ]
@@ -181,7 +181,7 @@ These failures are reported separately; use the strict flag to fail the overall 
 + Java 25 compiler: LR production classes and extracted event wiring (90 sources)
 + JUnit: LR reload dependency graph and Lua context against fixtures
 
-Test run finished after 185 ms
+Test run finished after 137 ms
 [         6 containers found      ]
 [         0 containers skipped    ]
 [         6 containers started    ]
@@ -198,7 +198,7 @@ Test run finished after 185 ms
 + Java 25 compiler: synced-data persistence, clone body and fixtures (44 sources)
 + JUnit: saved keys, legacy import, identity and clone against fixtures
 
-Test run finished after 124 ms
+Test run finished after 107 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -215,7 +215,7 @@ Test run finished after 124 ms
 + Java 25 compiler: complete synced-data registry and fixtures (58 sources)
 + JUnit: class/data-key registration, mapping and persistence against fixtures
 
-Test run finished after 121 ms
+Test run finished after 70 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -231,7 +231,7 @@ Test run finished after 121 ms
 
 + JUnit: extracted handshake handler against a queued scheduler and connection fixtures
 
-Test run finished after 125 ms
+Test run finished after 83 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -248,7 +248,7 @@ Test run finished after 125 ms
 + Java 25 compiler: loot modifier, subtable body and fixtures (21 sources)
 + JUnit: gun pack loot modifier against loader and item fixtures
 
-Test run finished after 106 ms
+Test run finished after 78 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -265,7 +265,7 @@ Test run finished after 106 ms
 + Java 25 compiler: REI workbench display and 10 fixture/test sources
 + JUnit: REI workbench display location and input slots against fixtures
 
-Test run finished after 78 ms
+Test run finished after 53 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -282,7 +282,7 @@ Test run finished after 78 ms
 + Java 25 compiler: Controllable integration and 37 fixture/test sources
 + JUnit: controller facade, bindings and tick/rumble decisions against fixtures
 
-Test run finished after 105 ms
+Test run finished after 60 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -299,7 +299,7 @@ Test run finished after 105 ms
 + Java 25 compiler: actual YSM facade and 20 fixture/test sources
 + JUnit: YSM facade against isolated fixtures
 
-Test run finished after 89 ms
+Test run finished after 54 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -316,7 +316,7 @@ Test run finished after 89 ms
 + Java 25 compiler: production gun/operator and shader APIs, 63 selected sources
 + JUnit: production gun/operator and shader contracts against isolated fixtures
 
-Test run finished after 168 ms
+Test run finished after 121 ms
 [         9 containers found      ]
 [         0 containers skipped    ]
 [         9 containers started    ]
@@ -333,7 +333,7 @@ Test run finished after 168 ms
 + Java 25 compiler: Iris lazy-singleton fixture, 63 selected sources
 + JUnit: production hand phase facade against lazy Iris stand-in
 
-Test run finished after 84 ms
+Test run finished after 52 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -350,7 +350,7 @@ Test run finished after 84 ms
 + Java 25 compiler: WorldShader mask bridge, 15 selected sources
 + JUnit: WorldShader per-draw sampler bindings against isolated fixtures
 
-Test run finished after 110 ms
+Test run finished after 64 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -367,7 +367,7 @@ Test run finished after 110 ms
 + Java 25 compiler: production HAND material registration, 50 selected sources
 + JUnit: production material assignment and retry against isolated fixtures
 
-Test run finished after 121 ms
+Test run finished after 91 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -384,7 +384,7 @@ Test run finished after 121 ms
 + Java 25 compiler: scope target/handle lifecycle, 20 selected sources
 + JUnit: scope target and snapshotted texture-view lifecycle
 
-Test run finished after 106 ms
+Test run finished after 71 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -401,7 +401,7 @@ Test run finished after 106 ms
 + Java 25 compiler: thermal material/accessors, 23 selected sources
 + JUnit: thermal material selection against isolated fixtures
 
-Test run finished after 87 ms
+Test run finished after 80 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -420,7 +420,7 @@ Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
 + JUnit: actual particle Molang runtime against isolated entities
 
-Test run finished after 141 ms
+Test run finished after 107 ms
 [         3 containers found      ]
 [         0 containers skipped    ]
 [         3 containers started    ]
@@ -437,7 +437,7 @@ Test run finished after 141 ms
 + Java 25 compiler: 90 light production/fixture/test sources
 + JUnit: actual light extraction and rack submission against isolated fixtures
 
-Test run finished after 148 ms
+Test run finished after 124 ms
 [         3 containers found      ]
 [         0 containers skipped    ]
 [         3 containers started    ]
@@ -454,7 +454,7 @@ Test run finished after 148 ms
 + Java 25 compiler: 105 mesh production/extract/fixture/test sources
 + JUnit: mesh normals, CPU submission and GPU bake decisions against fixtures
 
-Test run finished after 177 ms
+Test run finished after 150 ms
 [         5 containers found      ]
 [         0 containers skipped    ]
 [         5 containers started    ]
@@ -470,7 +470,7 @@ Test run finished after 177 ms
 
 + JUnit: shell, recoil, input, minecart, workbench scissor and Iris prewarm against fixtures
 
-Test run finished after 173 ms
+Test run finished after 136 ms
 [        12 containers found      ]
 [         0 containers skipped    ]
 [        12 containers started    ]
