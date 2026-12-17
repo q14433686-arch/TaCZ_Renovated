@@ -22,21 +22,25 @@ class IlluminatedSubtreeTest {
     }
 
     @Test void aFunctionalParentsMaterialReachesItsChildButNotItsSibling() {
-        var plain = token(); var glow = token();
+        var plain = token();
         List<VertexConsumer> seen = new ArrayList<>();
+        List<Integer> lights = new ArrayList<>();
         BedrockCube probe = new BedrockCube() {
             public BedrockPolygon[] getPolygons() { throw new UnsupportedOperationException(); }
             public void compile(PoseStack.Pose pose, VertexConsumer out, int light, int overlay, float r, float g, float b, float a) {
-                assertEquals(IlluminatedLights.FULL_BRIGHT, light); // same UV2 for all three
                 seen.add(out);
+                lights.add(light);
             }
         };
         var root = new BedrockPart("root"); root.cubes.add(probe);
         var lamp = new FunctionalBedrockPart(null, "lamp_illuminated"); lamp.illuminated = true;
         var child = new BedrockPart("child"); child.cubes.add(probe); lamp.addChild(child); root.addChild(lamp);
         var sibling = new BedrockPart("sibling"); sibling.cubes.add(probe); root.addChild(sibling);
-        root.render(new PoseStack(), ItemDisplayContext.FIXED, plain, glow, IlluminatedLights.FULL_BRIGHT, 0, 1, 1, 1, 1);
+        // 26.2 renders with one consumer: an illuminated functional parent boosts the
+        // subtree's light (UV2) without touching siblings or swapping consumers.
+        root.render(new PoseStack(), ItemDisplayContext.FIXED, plain, 7, 0, 1, 1, 1, 1);
         assertEquals(3, seen.size());
-        assertSame(plain, seen.get(0)); assertSame(glow, seen.get(1)); assertSame(plain, seen.get(2));
+        assertSame(plain, seen.get(0)); assertSame(plain, seen.get(1)); assertSame(plain, seen.get(2));
+        assertEquals(List.of(7, IlluminatedLights.FULL_BRIGHT, 7), lights);
     }
 }

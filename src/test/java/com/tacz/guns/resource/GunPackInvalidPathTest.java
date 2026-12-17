@@ -212,7 +212,7 @@ class GunPackInvalidPathTest {
     private static PackResources openPacks(List<GunPackLoader.GunPack> packs) {
         var info = new PackLocationInfo("fixture", Component.literal("Fixture"), PackSource.DEFAULT, Optional.empty());
         var supplier = GunPackLoader.supplier(null, packs);
-        return supplier.openResources(info, null).findFirst().orElseThrow();
+        return supplier.openFull(info, null);
     }
 
     private static Map<Identifier, IoSupplier<InputStream>> list(PackResources pack, PackType type,

@@ -83,7 +83,7 @@ class TableRecipeReloadIntegrationTest {
     private static void reloadResources(MinecraftServer server, Path pack) throws Exception {
         List<PackResources> packs = new ArrayList<>();
         for (Pack selected : server.getPackRepository().getSelectedPacks()) {
-            packs.addAll(selected.open().toList());
+            packs.add(selected.open());
         }
         var info = new PackLocationInfo("tacz-condition-test", Component.literal("TaCZ condition test"),
                 PackSource.DEFAULT, Optional.empty());

@@ -2,7 +2,6 @@ package com.tacz.guns.client.render.scope;
 
 import com.mojang.blaze3d.pipeline.DepthStencilState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.pipeline.ShaderType;
 import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
@@ -21,8 +20,8 @@ class ScopeThermalPipelineTest {
 
     @Test void nativePipelineKeepsTheOriginalCoverageDefinition() throws Exception {
         var nativePipeline = pipeline(ScopeThermalMaterial.class, "COVERAGE");
-        assertEquals(Identifier.parse("tacz:core/scope_body"), nativePipeline.getShaders().get(ShaderType.VERTEX));
-        assertEquals(Identifier.parse("tacz:core/thermal_coverage"), nativePipeline.getShaders().get(ShaderType.FRAGMENT));
+        assertEquals(Identifier.parse("tacz:core/scope_body"), nativePipeline.getVertexShader());
+        assertEquals(Identifier.parse("tacz:core/thermal_coverage"), nativePipeline.getFragmentShader());
         assertEquals(DepthStencilState.DEFAULT, nativePipeline.getDepthStencilState());
         assertFalse(nativePipeline.getShaderDefines().flags().contains("THERMAL_DEPTH_NUDGE"));
     }
@@ -33,7 +32,7 @@ class ScopeThermalPipelineTest {
         var zero = pipeline(holder, "SHIFTED_ZERO");
         var negative = pipeline(holder, "SHIFTED_NEGATIVE");
         for (var candidate : new RenderPipeline[]{generic, zero, negative}) {
-            assertEquals(Identifier.parse("tacz:core/thermal_coverage"), candidate.getShaders().get(ShaderType.VERTEX));
+            assertEquals(Identifier.parse("tacz:core/thermal_coverage"), candidate.getVertexShader());
             assertEquals(new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), true, 2f, 2f),
                     candidate.getDepthStencilState());
             assertTrue(candidate.getShaderDefines().flags().contains("THERMAL_DEPTH_NUDGE"));

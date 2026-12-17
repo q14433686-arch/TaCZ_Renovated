@@ -59,7 +59,7 @@ class WorkbenchFilterTest {
         var b = new GunPackLoader.GunPack(addon, "addon");
         var supplier = GunPackLoader.supplier(null, reverse ? List.of(b, a) : List.of(a, b));
         var info = new PackLocationInfo("test", Component.literal("test"), PackSource.DEFAULT, Optional.empty());
-        try (var resources = supplier.openResources(info, null).findFirst().orElseThrow()) {
+        try (var resources = supplier.openFull(info, null)) {
             var listed = new HashMap<Identifier, IoSupplier<InputStream>>();
             resources.listResources(PackType.SERVER_DATA, "tacz", "recipe_filters", (id, in) -> assertNull(listed.put(id, in)));
             for (var source : List.of(listed.get(FILTER), resources.getResource(PackType.SERVER_DATA, FILTER))) {

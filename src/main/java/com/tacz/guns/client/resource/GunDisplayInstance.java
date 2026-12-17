@@ -671,8 +671,9 @@ public class GunDisplayInstance {
     }
 
     private void checkMuzzleFlash(GunDisplay display) {
+        omittedMuzzleFlash = display.omitsMuzzleFlash();
         muzzleFlash = display.getMuzzleFlash();
-        if (muzzleFlash != null && muzzleFlash.getTexture() == null) {
+        if (muzzleFlash != null && !muzzleFlash.isRenew() && muzzleFlash.getTexture() == null) {
             muzzleFlash = null;
         }
     }

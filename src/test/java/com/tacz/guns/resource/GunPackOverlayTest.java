@@ -90,9 +90,9 @@ class GunPackOverlayTest {
         assertEquals(List.of("early", "late"), selected);
         var supplier = GunPackLoader.supplier(null, List.of(new GunPackLoader.GunPack(pack, meta.getName(), selected)));
         var info = new PackLocationInfo("fixture", Component.literal("Fixture"), PackSource.DEFAULT, Optional.empty());
-        try (var metadata = supplier.openMetadata(info)) { /* probing must not own or close data */ }
-        try (var resources = supplier.openResources(info, null).findFirst().orElseThrow()) {
-            try (var second = supplier.openResources(info, null).findFirst().orElseThrow()) {
+        try (var metadata = supplier.openPrimary(info)) { /* probe closed here, as readMetaAndCreate does */ }
+        try (var resources = supplier.openFull(info, null)) {
+            try (var second = supplier.openFull(info, null)) {
                 assertEquals("winner", read(second.getResource(PackType.CLIENT_RESOURCES, Identifier.parse("fixture:check/a.txt"))));
             }
             check(resources, PackType.CLIENT_RESOURCES, "check", "a.txt", "winner");
@@ -126,7 +126,7 @@ class GunPackOverlayTest {
         var b = new GunPackLoader.GunPack(current, "fixture");
         var supplier = GunPackLoader.supplier(null, reverse ? List.of(b,a) : List.of(a,b));
         var info = new PackLocationInfo("fixture", Component.literal("Fixture"), PackSource.DEFAULT, Optional.empty());
-        try (var resources = supplier.openResources(info, null).findFirst().orElseThrow()) {
+        try (var resources = supplier.openFull(info, null)) {
             var id = Identifier.parse("fixture:tacz_tags/attachments/scope.json");
             var values = new Gson().fromJson(read(resources.getResource(PackType.SERVER_DATA,id)), String[].class);
             assertEquals(java.util.Set.of("fixture:old","fixture:new","fixture:shared"), java.util.Set.of(values));
