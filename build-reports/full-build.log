@@ -1,4 +1,4 @@
-commit: a5b918461e741fb2a447cd5d37baeb1cf0714273
+commit: 117409632804000d875213a5b7924ad5b793b95f
 Downloading https://services.gradle.org/distributions/gradle-9.2.1-bin.zip
 ............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%.............100%
 
@@ -28,11 +28,9 @@ Creating Minecraft artifacts without recompilation.
 Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.43s
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.61s
 [1m*** Started working on [4mdownloadJson[0m[0m
-  ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
-  ↓ https://piston-meta.mojang.com/v1/packages/f0928807c1b2ea03b0ed52f8a0f3d45d68ced825/26.2.json
- [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.14s
+Waiting for lock on /home/runner/.gradle/caches/neoformruntime/artifacts/minecraft_26.2_version_manifest.json. [1m[92m✓[0m Completed [4mdownloadJson[0m in 1.01s
 [1m*** Started working on [4mdownloadClient[0m[0m
 [1m*** Started working on [4mdownloadServer[0m[0m
   ↓ https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar
@@ -42,6 +40,8 @@ Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/
 
 > Task :downloadAssets
 Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
+  ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
+  ↓ https://piston-meta.mojang.com/v1/packages/f0928807c1b2ea03b0ed52f8a0f3d45d68ced825/26.2.json
 Downloading asset index 32
 Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
   ↓ https://piston-meta.mojang.com/v1/packages/fe9f38c4c22202a41d7ed5e21f32a7246db0a751/32.json
@@ -100,22 +100,22 @@ Downloaded 5059 files with a total size of 462 MiB
 > Task :prepareNeoForgeTestFiles
 
 > Task :createMinecraftArtifacts
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.76s
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.91s
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.55s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.70s
 [1m*** Started working on [4mpreProcessJar[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.16:fatjar
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 3.53s
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 3.36s
 [1m*** Started working on [4mbinaryPatch[0m[0m
   [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.27s
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.51s
 [1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
- [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.40s
+ [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.51s
 [1m*** Started working on [4mapplyDevTransforms[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.52s
-Total runtime: 14.01s
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.84s
+Total runtime: 16.65s
 
 
 > Task :compileJava
@@ -126,118 +126,37 @@ Note: Recompile with -Xlint:unchecked for details.
 
 > Task :classes
 
-> Task :compileTestJava
+> Task :compileTestJava FAILED
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/manager/TableRecipeReloadIntegrationTest.java:72: error: package Map does not exist
+        var serverIds = manager.getAllTableRecipes().stream().map(Map.Entry::getKey).toList();
+                                                                     ^
 Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/integration/OemItemComponentTest.java uses or overrides a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
+1 error
 
-> Task :testClasses
 > Task :jar
-> Task :assemble
-
-> Task :test
-
-AnimationLifecycleTest > neitherUpdatePathReplaysTimeFromAPreviousConnection() FAILED
-    org.opentest4j.AssertionFailedError: expected: <1000> but was: <808526>
-        at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
-        at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
-        at app//org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
-        at app//org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:166)
-        at app//org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:161)
-        at app//org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:632)
-        at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.api.client.animation.AnimationLifecycleTest.neitherUpdatePathReplaysTimeFromAPreviousConnection(AnimationLifecycleTest.java:30)
-
-ConstraintMagnitudeTest > signedChannelsBlendByMagnitudeAndReset() FAILED
-    org.opentest4j.AssertionFailedError: array contents differ at index [1], expected: <16.0> but was: <-8.0>
-        at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
-        at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
-        at app//org.junit.jupiter.api.AssertArrayEquals.failArraysNotEqual(AssertArrayEquals.java:440)
-        at app//org.junit.jupiter.api.AssertArrayEquals.assertArrayEquals(AssertArrayEquals.java:290)
-        at app//org.junit.jupiter.api.AssertArrayEquals.assertArrayEquals(AssertArrayEquals.java:123)
-        at app//org.junit.jupiter.api.AssertArrayEquals.assertArrayEquals(AssertArrayEquals.java:119)
-        at app//org.junit.jupiter.api.Assertions.assertArrayEquals(Assertions.java:1363)
-        at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.client.model.ConstraintMagnitudeTest.signedChannelsBlendByMagnitudeAndReset(ConstraintMagnitudeTest.java:37)
-
-ConstraintMagnitudeTest > rootConstraintRetainsBothPivotAndRotation() FAILED
-    java.lang.NullPointerException: Cannot read field "xRot" because "this.constraint.node" is null
-        at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.client.model.listener.constraint.ConstraintRotateListener.initialValue(ConstraintRotateListener.java:36)
-        at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.client.model.ConstraintMagnitudeTest.rootConstraintRetainsBothPivotAndRotation(ConstraintMagnitudeTest.java:19)
-
-OemItemComponentTest > virtualMarkerSurvivesActualNestedItemCodecsAndTagEdits() FAILED
-    org.opentest4j.AssertionFailedError: this fixture must not replace a live server's resources ==> expected: <INSTANCE> but was: <com.tacz.guns.resource.CommonAssetsManager@50c804bc>
-        at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
-        at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
-        at app//org.junit.jupiter.api.AssertSame.failNotSame(AssertSame.java:50)
-        at app//org.junit.jupiter.api.AssertSame.assertSame(AssertSame.java:35)
-        at app//org.junit.jupiter.api.Assertions.assertSame(Assertions.java:2873)
-        at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.integration.OemItemComponentTest.loadSyntheticIndex(OemItemComponentTest.java:79)
-
-OemItemComponentTest > virtualRefitRequestUsesTheRealNetworkCodec() FAILED
-    org.opentest4j.AssertionFailedError: this fixture must not replace a live server's resources ==> expected: <INSTANCE> but was: <com.tacz.guns.resource.CommonAssetsManager@50c804bc>
-        at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
-        at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
-        at app//org.junit.jupiter.api.AssertSame.failNotSame(AssertSame.java:50)
-        at app//org.junit.jupiter.api.AssertSame.assertSame(AssertSame.java:35)
-        at app//org.junit.jupiter.api.Assertions.assertSame(Assertions.java:2873)
-        at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.integration.OemItemComponentTest.loadSyntheticIndex(OemItemComponentTest.java:79)
-
-OemItemComponentTest > realCreativeAndRecipeBuildersUseDefaultsButPhysicalRecipeWins() FAILED
-    org.opentest4j.AssertionFailedError: this fixture must not replace a live server's resources ==> expected: <INSTANCE> but was: <com.tacz.guns.resource.CommonAssetsManager@50c804bc>
-        at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
-        at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
-        at app//org.junit.jupiter.api.AssertSame.failNotSame(AssertSame.java:50)
-        at app//org.junit.jupiter.api.AssertSame.assertSame(AssertSame.java:35)
-        at app//org.junit.jupiter.api.Assertions.assertSame(Assertions.java:2873)
-        at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.integration.OemItemComponentTest.loadSyntheticIndex(OemItemComponentTest.java:79)
-
-GunPackLootModifierTest > registeredModifierCanBeDecodedFromPackagedJson(MinecraftServer) FAILED
-    java.util.NoSuchElementException: No value present
-        at java.base/java.util.Optional.orElseThrow(Optional.java:377)
-        at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.loot.GunPackLootModifierTest.registeredModifierCanBeDecodedFromPackagedJson(GunPackLootModifierTest.java:32)
-
-TableRecipeReloadIntegrationTest > reloadUsesNativeRegistryAndCurrentStagedTagsForBothCaches(MinecraftServer, Path) FAILED
-    org.opentest4j.AssertionFailedError: current_on server cache ==> expected: <true> but was: <false>
-        at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
-        at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
-        at app//org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
-        at app//org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
-        at app//org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1156)
-        at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.resource.manager.TableRecipeReloadIntegrationTest.assertCached(TableRecipeReloadIntegrationTest.java:72)
-        at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.resource.manager.TableRecipeReloadIntegrationTest.reloadUsesNativeRegistryAndCurrentStagedTagsForBothCaches(TableRecipeReloadIntegrationTest.java:132)
-
-AttachmentDataTest > fileAndSyncUseTheSameExclusiveModifiers() FAILED
-    org.opentest4j.AssertionFailedError: expected: <true> but was: <false>
-        at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
-        at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
-        at app//org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
-        at app//org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
-        at app//org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:31)
-        at app//org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:183)
-        at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.util.AttachmentDataTest.fileAndSyncUseTheSameExclusiveModifiers(AttachmentDataTest.java:44)
-
-AttachmentDataTest > omittedCameraAxesHaveZeroCacheWithoutSuppressingPresentAxis() FAILED
-    java.lang.NullPointerException: Cannot read the array length because "frames" is null
-        at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.resource.modifier.custom.RecoilModifier.getMaxInGunRecoilKeyFrame(RecoilModifier.java:125)
-        at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.resource.modifier.custom.RecoilModifier.initCache(RecoilModifier.java:67)
-        at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.util.AttachmentDataTest.omittedCameraAxesHaveZeroCacheWithoutSuppressingPresentAxis(AttachmentDataTest.java:56)
-
-157 tests completed, 10 failed
-
-> Task :test FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle_build-1797466534233.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle_build-1797468866073.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/problems/problems-report.html
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':test'.
-> There were failing tests. See the report at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/tests/test/index.html
+Execution failed for task ':compileTestJava'.
+> Compilation failed; see the compiler output below.
+  Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/integration/OemItemComponentTest.java uses or overrides a deprecated API.
+  Note: Recompile with -Xlint:deprecation for details.
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/manager/TableRecipeReloadIntegrationTest.java:72: error: package Map does not exist
+          var serverIds = manager.getAllTableRecipes().stream().map(Map.Entry::getKey).toList();
+                                                                       ^
+  1 error
 
 * Try:
+> Check your code and dependencies to fix the compilation error(s)
 > Run with --scan to generate a Build Scan (powered by Develocity).
 
 * Exception is:
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':test'.
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileTestJava'.
 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:135)
 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:133)
@@ -269,16 +188,80 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':test'.
 	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:328)
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at org.gradle.execution.plan.DefaultPlanExecutor.process(DefaultPlanExecutor.java:111)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.executeWithServices(DefaultTaskExecutionGraph.java:146)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.execute(DefaultTaskExecutionGraph.java:131)
+	at org.gradle.execution.SelectedTaskExecutionAction.execute(SelectedTaskExecutionAction.java:35)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:54)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:43)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor.execute(BuildOperationFiringBuildWorkerExecutor.java:40)
+	at org.gradle.internal.build.DefaultBuildLifecycleController.lambda$executeTasks$10(DefaultBuildLifecycleController.java:313)
+	at org.gradle.internal.model.StateTransitionController.doTransition(StateTransitionController.java:266)
+	at org.gradle.internal.model.StateTransitionController.lambda$tryTransition$8(StateTransitionController.java:177)
+	at org.gradle.internal.work.DefaultSynchronizer.withLock(DefaultSynchronizer.java:45)
+	at org.gradle.internal.model.StateTransitionController.tryTransition(StateTransitionController.java:177)
+	at org.gradle.internal.build.DefaultBuildLifecycleController.executeTasks(DefaultBuildLifecycleController.java:304)
+	at org.gradle.internal.build.DefaultBuildWorkGraphController$DefaultBuildWorkGraph.runWork(DefaultBuildWorkGraphController.java:220)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$withLocksAcquired$0(DefaultWorkerLeaseService.java:269)
+	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:42)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocksAcquired(DefaultWorkerLeaseService.java:267)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:259)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:127)
+	at org.gradle.composite.internal.DefaultBuildController.doRun(DefaultBuildController.java:181)
+	at org.gradle.composite.internal.DefaultBuildController.access$000(DefaultBuildController.java:50)
+	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.lambda$run$0(DefaultBuildController.java:198)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:84)
+	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.run(DefaultBuildController.java:198)
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
-Caused by: org.gradle.api.internal.exceptions.MarkedVerificationException: There were failing tests. See the report at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/tests/test/index.html
-	at org.gradle.api.tasks.testing.AbstractTestTask.handleTestFailures(AbstractTestTask.java:703)
-	at org.gradle.api.tasks.testing.AbstractTestTask.handleCollectedResults(AbstractTestTask.java:535)
-	at org.gradle.api.tasks.testing.AbstractTestTask.executeTests(AbstractTestTask.java:527)
-	at org.gradle.api.tasks.testing.Test.executeTests(Test.java:714)
+Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
+Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/integration/OemItemComponentTest.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/manager/TableRecipeReloadIntegrationTest.java:72: error: package Map does not exist
+        var serverIds = manager.getAllTableRecipes().stream().map(Map.Entry::getKey).toList();
+                                                                     ^
+1 error
+	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:89)
+	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:50)
+	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
+	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:52)
+	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:38)
+	at org.gradle.api.internal.tasks.compile.AnnotationProcessorDiscoveringCompiler.execute(AnnotationProcessorDiscoveringCompiler.java:52)
+	at org.gradle.api.internal.tasks.compile.AnnotationProcessorDiscoveringCompiler.execute(AnnotationProcessorDiscoveringCompiler.java:38)
+	at org.gradle.api.internal.tasks.compile.ModuleApplicationNameWritingCompiler.execute(ModuleApplicationNameWritingCompiler.java:46)
+	at org.gradle.api.internal.tasks.compile.ModuleApplicationNameWritingCompiler.execute(ModuleApplicationNameWritingCompiler.java:36)
+	at org.gradle.jvm.toolchain.internal.DefaultToolchainJavaCompiler.execute(DefaultToolchainJavaCompiler.java:57)
+	at org.gradle.api.tasks.compile.JavaCompile.lambda$createToolchainCompiler$3(JavaCompile.java:206)
+	at org.gradle.api.internal.tasks.compile.CleaningJavaCompiler.execute(CleaningJavaCompiler.java:53)
+	at org.gradle.api.internal.tasks.compile.incremental.IncrementalCompilerFactory.lambda$createRebuildAllCompiler$0(IncrementalCompilerFactory.java:55)
+	at org.gradle.api.internal.tasks.compile.incremental.SelectiveCompiler.execute(SelectiveCompiler.java:70)
+	at org.gradle.api.internal.tasks.compile.incremental.SelectiveCompiler.execute(SelectiveCompiler.java:44)
+	at org.gradle.api.internal.tasks.compile.incremental.IncrementalResultStoringCompiler.execute(IncrementalResultStoringCompiler.java:66)
+	at org.gradle.api.internal.tasks.compile.incremental.IncrementalResultStoringCompiler.execute(IncrementalResultStoringCompiler.java:52)
+	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler$1.call(CompileJavaBuildOperationReportingCompiler.java:64)
+	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler$1.call(CompileJavaBuildOperationReportingCompiler.java:48)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler.execute(CompileJavaBuildOperationReportingCompiler.java:48)
+	at org.gradle.api.tasks.compile.JavaCompile.performCompilation(JavaCompile.java:224)
+	at org.gradle.api.tasks.compile.JavaCompile.performIncrementalCompilation(JavaCompile.java:165)
+	at org.gradle.api.tasks.compile.JavaCompile.compile(JavaCompile.java:150)
 	at org.gradle.internal.reflect.JavaMethod.invoke(JavaMethod.java:125)
-	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.doExecute(StandardTaskAction.java:58)
+	at org.gradle.api.internal.project.taskfactory.IncrementalTaskAction.doExecute(IncrementalTaskAction.java:45)
 	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:51)
+	at org.gradle.api.internal.project.taskfactory.IncrementalTaskAction.execute(IncrementalTaskAction.java:26)
 	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:29)
 	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:252)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:29)
@@ -370,7 +353,7 @@ Caused by: org.gradle.api.internal.exceptions.MarkedVerificationException: There
 	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:31)
 	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:64)
 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:132)
-	... 30 more
+	... 61 more
 
 
 Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
@@ -379,164 +362,11 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 1m 16s
-12 actionable tasks: 12 executed
+BUILD FAILED in 1m 13s
+11 actionable tasks: 11 executed
 Configuration cache entry stored.
 
 == Gradle JUnit XML diagnostics ==
-com.tacz.guns.advancement.CriteriaRegistrationTest: tests=2, failures=0, errors=0, skipped=0
-com.tacz.guns.api.client.animation.AnimationLifecycleTest: tests=2, failures=1, errors=0, skipped=0
-  FAILED com.tacz.guns.api.client.animation.AnimationLifecycleTest.neitherUpdatePathReplaysTimeFromAPreviousConnection()
-    org.opentest4j.AssertionFailedError: expected: <1000> but was: <808526>
-    	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
-    	at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
-    	at app//org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
-    	at app//org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:166)
-    	at app//org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:161)
-    	at app//org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:632)
-    	at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.api.client.animation.AnimationLifecycleTest.neitherUpdatePathReplaysTimeFromAPreviousConnection(AnimationLifecycleTest.java:30)
-    	at java.base@25.0.5.1/java.lang.reflect.Method.invoke(Method.java:565)
-    	at java.base@25.0.5.1/java.util.ArrayList.forEach(ArrayList.java:1604)
-com.tacz.guns.api.client.animation.AnimationParticleChannelTest: tests=4, failures=0, errors=0, skipped=0
-com.tacz.guns.block.entity.DisplayRackRotationCodecTest: tests=1, failures=0, errors=0, skipped=0
-com.tacz.guns.client.gameplay.ClientActionTasksTest: tests=1, failures=0, errors=0, skipped=0
-com.tacz.guns.client.gameplay.ShotEnvelopeTest: tests=2, failures=0, errors=0, skipped=0
-com.tacz.guns.client.model.ConstraintMagnitudeTest: tests=2, failures=2, errors=0, skipped=0
-  FAILED com.tacz.guns.client.model.ConstraintMagnitudeTest.signedChannelsBlendByMagnitudeAndReset()
-    org.opentest4j.AssertionFailedError: array contents differ at index [1], expected: <16.0> but was: <-8.0>
-    	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
-    	at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
-    	at app//org.junit.jupiter.api.AssertArrayEquals.failArraysNotEqual(AssertArrayEquals.java:440)
-    	at app//org.junit.jupiter.api.AssertArrayEquals.assertArrayEquals(AssertArrayEquals.java:290)
-    	at app//org.junit.jupiter.api.AssertArrayEquals.assertArrayEquals(AssertArrayEquals.java:123)
-    	at app//org.junit.jupiter.api.AssertArrayEquals.assertArrayEquals(AssertArrayEquals.java:119)
-    	at app//org.junit.jupiter.api.Assertions.assertArrayEquals(Assertions.java:1363)
-    	at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.client.model.ConstraintMagnitudeTest.signedChannelsBlendByMagnitudeAndReset(ConstraintMagnitudeTest.java:37)
-    	at java.base@25.0.5.1/java.lang.reflect.Method.invoke(Method.java:565)
-  FAILED com.tacz.guns.client.model.ConstraintMagnitudeTest.rootConstraintRetainsBothPivotAndRotation()
-    java.lang.NullPointerException: Cannot read field "xRot" because "this.constraint.node" is null
-    	at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.client.model.listener.constraint.ConstraintRotateListener.initialValue(ConstraintRotateListener.java:36)
-    	at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.client.model.ConstraintMagnitudeTest.rootConstraintRetainsBothPivotAndRotation(ConstraintMagnitudeTest.java:19)
-    	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
-    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
-    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
-com.tacz.guns.client.model.IlluminatedSubtreeTest: tests=1, failures=0, errors=0, skipped=0
-com.tacz.guns.client.model.OcularBakeTest: tests=1, failures=0, errors=0, skipped=0
-com.tacz.guns.client.particle.LegacyShotLightTest: tests=2, failures=0, errors=0, skipped=0
-com.tacz.guns.client.particle.MuzzleDefinitionTest: tests=3, failures=0, errors=0, skipped=0
-com.tacz.guns.client.particle.ParticleMolangRuntimeTest: tests=3, failures=0, errors=0, skipped=0
-com.tacz.guns.client.particle.bedrock.particle.render.BillboardAxesTest: tests=1, failures=0, errors=0, skipped=0
-com.tacz.guns.client.render.light.SpillFieldTest: tests=2, failures=0, errors=0, skipped=0
-com.tacz.guns.client.render.scope.ScopeHullFilterTest: tests=2, failures=0, errors=0, skipped=0
-com.tacz.guns.client.render.scope.ScopeThermalConfigTest: tests=1, failures=0, errors=0, skipped=0
-com.tacz.guns.client.render.scope.ScopeThermalPipelineTest: tests=2, failures=0, errors=0, skipped=0
-com.tacz.guns.client.renderer.PlayerFeedbackTest: tests=2, failures=0, errors=0, skipped=0
-com.tacz.guns.client.renderer.crosshair.GunSpreadTest: tests=2, failures=0, errors=0, skipped=0
-com.tacz.guns.client.renderer.item.FirstPersonRenderMathTest: tests=2, failures=0, errors=0, skipped=0
-com.tacz.guns.client.resource.AdsPresetTest: tests=2, failures=0, errors=0, skipped=0
-com.tacz.guns.client.resource.DisplayBakeTest: tests=2, failures=0, errors=0, skipped=0
-com.tacz.guns.client.resource.HitSurfaceParticleTest: tests=1, failures=0, errors=0, skipped=0
-com.tacz.guns.client.resource.MuzzleEffectConfigTest: tests=5, failures=0, errors=0, skipped=0
-com.tacz.guns.client.resource.RangefinderTest: tests=4, failures=0, errors=0, skipped=0
-com.tacz.guns.client.resource.ScopeLensConfigTest: tests=3, failures=0, errors=0, skipped=0
-com.tacz.guns.client.resource.SoundDataTest: tests=1, failures=0, errors=0, skipped=0
-com.tacz.guns.config.util.InteractKeyBoatTagTest: tests=3, failures=0, errors=0, skipped=0
-com.tacz.guns.entity.sync.core.DataHolderCapabilityProviderTest: tests=1, failures=0, errors=0, skipped=0
-com.tacz.guns.entity.sync.core.DataHolderPersistenceTest: tests=7, failures=0, errors=0, skipped=0
-com.tacz.guns.entity.sync.core.SyncedEntityDataRegistryTest: tests=1, failures=0, errors=0, skipped=0
-com.tacz.guns.event.EntityTeleportTargetTest: tests=1, failures=0, errors=0, skipped=0
-com.tacz.guns.event.GunSoundAngerTest: tests=1, failures=0, errors=0, skipped=0
-com.tacz.guns.init.BulletResistanceAliasTest: tests=2, failures=0, errors=0, skipped=0
-com.tacz.guns.integration.OemItemComponentTest: tests=3, failures=3, errors=0, skipped=0
-  FAILED com.tacz.guns.integration.OemItemComponentTest.virtualMarkerSurvivesActualNestedItemCodecsAndTagEdits()
-    org.opentest4j.AssertionFailedError: this fixture must not replace a live server's resources ==> expected: <INSTANCE> but was: <com.tacz.guns.resource.CommonAssetsManager@50c804bc>
-    	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
-    	at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
-    	at app//org.junit.jupiter.api.AssertSame.failNotSame(AssertSame.java:50)
-    	at app//org.junit.jupiter.api.AssertSame.assertSame(AssertSame.java:35)
-    	at app//org.junit.jupiter.api.Assertions.assertSame(Assertions.java:2873)
-    	at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.integration.OemItemComponentTest.loadSyntheticIndex(OemItemComponentTest.java:79)
-    	at java.base@25.0.5.1/java.lang.reflect.Method.invoke(Method.java:565)
-    	at java.base@25.0.5.1/java.util.ArrayList.forEach(ArrayList.java:1604)
-    	at java.base@25.0.5.1/java.util.ArrayList.forEach(ArrayList.java:1604)
-  FAILED com.tacz.guns.integration.OemItemComponentTest.virtualRefitRequestUsesTheRealNetworkCodec()
-    org.opentest4j.AssertionFailedError: this fixture must not replace a live server's resources ==> expected: <INSTANCE> but was: <com.tacz.guns.resource.CommonAssetsManager@50c804bc>
-    	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
-    	at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
-    	at app//org.junit.jupiter.api.AssertSame.failNotSame(AssertSame.java:50)
-    	at app//org.junit.jupiter.api.AssertSame.assertSame(AssertSame.java:35)
-    	at app//org.junit.jupiter.api.Assertions.assertSame(Assertions.java:2873)
-    	at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.integration.OemItemComponentTest.loadSyntheticIndex(OemItemComponentTest.java:79)
-    	at java.base@25.0.5.1/java.lang.reflect.Method.invoke(Method.java:565)
-    	at java.base@25.0.5.1/java.util.ArrayList.forEach(ArrayList.java:1604)
-    	at java.base@25.0.5.1/java.util.ArrayList.forEach(ArrayList.java:1604)
-  FAILED com.tacz.guns.integration.OemItemComponentTest.realCreativeAndRecipeBuildersUseDefaultsButPhysicalRecipeWins()
-    org.opentest4j.AssertionFailedError: this fixture must not replace a live server's resources ==> expected: <INSTANCE> but was: <com.tacz.guns.resource.CommonAssetsManager@50c804bc>
-    	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
-    	at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
-    	at app//org.junit.jupiter.api.AssertSame.failNotSame(AssertSame.java:50)
-    	at app//org.junit.jupiter.api.AssertSame.assertSame(AssertSame.java:35)
-    	at app//org.junit.jupiter.api.Assertions.assertSame(Assertions.java:2873)
-    	at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.integration.OemItemComponentTest.loadSyntheticIndex(OemItemComponentTest.java:79)
-    	at java.base@25.0.5.1/java.lang.reflect.Method.invoke(Method.java:565)
-    	at java.base@25.0.5.1/java.util.ArrayList.forEach(ArrayList.java:1604)
-    	at java.base@25.0.5.1/java.util.ArrayList.forEach(ArrayList.java:1604)
-com.tacz.guns.item.MagazineCapacityTest: tests=2, failures=0, errors=0, skipped=0
-com.tacz.guns.loot.GunPackLootModifierTest: tests=2, failures=1, errors=0, skipped=0
-  FAILED com.tacz.guns.loot.GunPackLootModifierTest.registeredModifierCanBeDecodedFromPackagedJson(MinecraftServer)
-    java.util.NoSuchElementException: No value present
-    	at java.base/java.util.Optional.orElseThrow(Optional.java:377)
-    	at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.loot.GunPackLootModifierTest.registeredModifierCanBeDecodedFromPackagedJson(GunPackLootModifierTest.java:32)
-    	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
-    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
-    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
-com.tacz.guns.network.message.GunPackSyncTest: tests=6, failures=0, errors=0, skipped=0
-com.tacz.guns.network.message.handshake.SyncedHandshakeTest: tests=3, failures=0, errors=0, skipped=0
-com.tacz.guns.resource.GunPackInvalidPathTest: tests=8, failures=0, errors=0, skipped=0
-com.tacz.guns.resource.GunPackOverlayTest: tests=7, failures=0, errors=0, skipped=0
-com.tacz.guns.resource.GunPackVersionsTest: tests=3, failures=0, errors=0, skipped=0
-com.tacz.guns.resource.WorkbenchFilterTest: tests=5, failures=0, errors=0, skipped=0
-com.tacz.guns.resource.convert.UniversalPackConverterConditionsTest: tests=8, failures=0, errors=0, skipped=0
-com.tacz.guns.resource.manager.AttachmentScriptManagerTest: tests=8, failures=0, errors=0, skipped=0
-com.tacz.guns.resource.manager.TableRecipeConditionsTest: tests=6, failures=0, errors=0, skipped=0
-com.tacz.guns.resource.manager.TableRecipeReloadIntegrationTest: tests=1, failures=1, errors=0, skipped=0
-  FAILED com.tacz.guns.resource.manager.TableRecipeReloadIntegrationTest.reloadUsesNativeRegistryAndCurrentStagedTagsForBothCaches(MinecraftServer, Path)
-    org.opentest4j.AssertionFailedError: current_on server cache ==> expected: <true> but was: <false>
-    	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
-    	at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
-    	at app//org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
-    	at app//org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
-    	at app//org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1156)
-    	at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.resource.manager.TableRecipeReloadIntegrationTest.assertCached(TableRecipeReloadIntegrationTest.java:72)
-    	at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.resource.manager.TableRecipeReloadIntegrationTest.reloadUsesNativeRegistryAndCurrentStagedTagsForBothCaches(TableRecipeReloadIntegrationTest.java:132)
-    	at java.base@25.0.5.1/java.lang.reflect.Method.invoke(Method.java:565)
-    	at java.base@25.0.5.1/java.util.ArrayList.forEach(ArrayList.java:1604)
-com.tacz.guns.util.AmmoBoxReplacementTest: tests=7, failures=0, errors=0, skipped=0
-com.tacz.guns.util.AttachmentDataTest: tests=4, failures=2, errors=0, skipped=0
-  FAILED com.tacz.guns.util.AttachmentDataTest.fileAndSyncUseTheSameExclusiveModifiers()
-    org.opentest4j.AssertionFailedError: expected: <true> but was: <false>
-    	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
-    	at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
-    	at app//org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
-    	at app//org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
-    	at app//org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:31)
-    	at app//org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:183)
-    	at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.util.AttachmentDataTest.fileAndSyncUseTheSameExclusiveModifiers(AttachmentDataTest.java:44)
-    	at java.base@25.0.5.1/java.lang.reflect.Method.invoke(Method.java:565)
-    	at java.base@25.0.5.1/java.util.ArrayList.forEach(ArrayList.java:1604)
-  FAILED com.tacz.guns.util.AttachmentDataTest.omittedCameraAxesHaveZeroCacheWithoutSuppressingPresentAxis()
-    java.lang.NullPointerException: Cannot read the array length because "frames" is null
-    	at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.resource.modifier.custom.RecoilModifier.getMaxInGunRecoilKeyFrame(RecoilModifier.java:125)
-    	at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.resource.modifier.custom.RecoilModifier.initCache(RecoilModifier.java:67)
-    	at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.util.AttachmentDataTest.omittedCameraAxesHaveZeroCacheWithoutSuppressingPresentAxis(AttachmentDataTest.java:56)
-    	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
-    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
-    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
-com.tacz.guns.util.CycleTaskTest: tests=1, failures=0, errors=0, skipped=0
-com.tacz.guns.util.ExportFingerprintTest: tests=1, failures=0, errors=0, skipped=0
-com.tacz.guns.util.GunAttachmentChangeTest: tests=8, failures=0, errors=0, skipped=0
-com.tacz.guns.util.RenderDistanceTest: tests=1, failures=0, errors=0, skipped=0
-com.tacz.guns.util.time.GunTimeTest: tests=1, failures=0, errors=0, skipped=0
-TOTAL tests=157, failures=10, errors=0, skipped=0
+No JUnit XML reports found (the test worker may not have started).
 
 == full-build step outcome: failure ==
