@@ -205,8 +205,10 @@ public class CommonAssetsManager implements ICommonResourceProvider {
                 .orElse(false);
         var conditionOps = new net.neoforged.neoforge.common.conditions.ConditionalOps<>(
                 registries.createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE), event.getConditionContext());
-        tableRecipe = registerNetwork(new TableRecipeManager(registryAllows,
-                json -> net.neoforged.neoforge.common.conditions.ICondition.conditionsMatched(conditionOps, json)), register);
+        var reloadConditionsMatched = (java.util.function.Predicate<com.google.gson.JsonElement>)
+                json -> net.neoforged.neoforge.common.conditions.ICondition.conditionsMatched(conditionOps, json);
+        tableRecipe = registerNetwork(new TableRecipeManager(registryAllows, reloadConditionsMatched,
+                reloadConditionsMatched), register);
 
         register.accept((sharedState, backgroundExecutor, barrier, gameExecutor) ->
                 barrier.wait(null).thenRunAsync(() -> {

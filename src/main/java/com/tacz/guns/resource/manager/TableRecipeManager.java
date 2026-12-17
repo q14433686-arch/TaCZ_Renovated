@@ -30,18 +30,26 @@ public class TableRecipeManager extends CommonDataManager<TableRecipe> {
 
     private final Predicate<Identifier> registryAllows;
     private final Predicate<JsonElement> legacyConditionsMatch;
+    /** Condition evaluator for this reload's recipe/ entries; null keeps the registry-only contract. */
+    private final Predicate<JsonElement> currentConditionsMatched;
 
     /** Without a reload context, conditional legacy recipes must not be enabled by accident. */
     public TableRecipeManager(Predicate<Identifier> registryAllows) {
-        this(registryAllows, ignored -> { throw new IllegalStateException("No NeoForge reload condition context"); });
+        this(registryAllows, ignored -> { throw new IllegalStateException("No NeoForge reload condition context"); }, null);
     }
 
     public TableRecipeManager(Predicate<Identifier> registryAllows, Predicate<JsonElement> legacyConditionsMatch) {
+        this(registryAllows, legacyConditionsMatch, null);
+    }
+
+    public TableRecipeManager(Predicate<Identifier> registryAllows, Predicate<JsonElement> legacyConditionsMatch,
+                              Predicate<JsonElement> currentConditionsMatched) {
         // 目录与原版数据包配方一致（data/<ns>/recipe），这是上游的既定布局，不能改。
         // 旧枪包的 data/<ns>/recipes（复数）由下面的 prepare() 覆写额外扫描。
         super(DataType.RECIPES, TableRecipe.class, CommonAssetsManager.GSON, "recipe", "TableRecipeLoader");
         this.registryAllows = Objects.requireNonNull(registryAllows);
         this.legacyConditionsMatch = Objects.requireNonNull(legacyConditionsMatch);
+        this.currentConditionsMatched = currentConditionsMatched;
     }
 
     @NotNull
@@ -107,9 +115,9 @@ public class TableRecipeManager extends CommonDataManager<TableRecipe> {
         }
         if (hasNeoConditions) {
             if (fromCurrentDirectory) {
-                // The dynamic registry stays the authority whenever this reload's
-                // lookup can see the entry: an already-evaluated registry wins and
-                // its conditions must not be re-run against a different context.
+                // The dynamic registry stays the authority whenever this reload's lookup
+                // can see the entry: an already-evaluated registry wins and its conditions
+                // must not be re-run against a different context.
                 try {
                     if (registryAllows.test(id)) {
                         return true;
@@ -118,18 +126,28 @@ public class TableRecipeManager extends CommonDataManager<TableRecipe> {
                     GunMod.LOGGER.error(getMarker(), "Skipping workbench recipe {}: cannot check the recipe registry", id, exception);
                     return false;
                 }
-                // 26.2: ReloadableServerRegistries only reloads loot data, so recipe/
-                // entries loaded by this very reload are absent from the stage-1
-                // lookup. Fall through and evaluate the conditions with this
-                // reload's context - the path legacy recipes/ entries already use.
+                // 26.2: ReloadableServerRegistries only reloads loot data during the
+                // stage-1 registry reload, so recipe/ entries loaded by this very reload
+                // are absent from the lookup. Evaluate this recipe's own conditions with
+                // the reload context instead. The legacy predicate stays legacy-only so a
+                // disabled current recipe can never be rescued by an enabled legacy one;
+                // without a wired evaluator the registry decision is final.
+                if (currentConditionsMatched == null) {
+                    return false;
+                }
+                try {
+                    return currentConditionsMatched.test(element);
+                } catch (RuntimeException exception) {
+                    GunMod.LOGGER.error(getMarker(), "Skipping workbench recipe {}: cannot evaluate its conditions", id, exception);
+                    return false;
+                }
             }
-            // Recipes not accepted by the registry lookup (legacy recipes/ entries
-            // are never registered) are evaluated with the current NeoForge reload
-            // context: staged tags, feature flags and registry lookup.
+            // Legacy recipes/ entries are never registered by the vanilla datapack loader;
+            // evaluate them using the current NeoForge reload context instead.
             try {
                 return legacyConditionsMatch.test(element);
             } catch (RuntimeException exception) {
-                GunMod.LOGGER.error(getMarker(), "Skipping workbench recipe {}: cannot evaluate its conditions", id, exception);
+                GunMod.LOGGER.error(getMarker(), "Skipping legacy workbench recipe {}: cannot evaluate its conditions", id, exception);
                 return false;
             }
         }
