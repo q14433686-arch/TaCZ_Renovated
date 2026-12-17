@@ -1,4 +1,4 @@
-commit: fa90235cf87acca9c4ae260bf197b5e244489855
+commit: 961151fdfe9ec0eb304d51d0216bfbee3113c9cd
 Downloading https://services.gradle.org/distributions/gradle-9.2.1-bin.zip
 ............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%.............100%
 
@@ -28,20 +28,15 @@ Creating Minecraft artifacts without recompilation.
 Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.53s
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.64s
 [1m*** Started working on [4mdownloadJson[0m[0m
-  ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
-  ↓ https://piston-meta.mojang.com/v1/packages/f0928807c1b2ea03b0ed52f8a0f3d45d68ced825/26.2.json
- [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.19s
-[1m*** Started working on [4mdownloadClient[0m[0m
-[1m*** Started working on [4mdownloadServer[0m[0m
-  ↓ https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar
-  ↓ https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar
-
+Waiting for lock on /home/runner/.gradle/caches/neoformruntime/artifacts/minecraft_26.2_version_manifest.json.
 > Task :processResources
 
 > Task :downloadAssets
 Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
+  ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
+  ↓ https://piston-meta.mojang.com/v1/packages/f0928807c1b2ea03b0ed52f8a0f3d45d68ced825/26.2.json
 Downloading asset index 32
 Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
   ↓ https://piston-meta.mojang.com/v1/packages/fe9f38c4c22202a41d7ed5e21f32a7246db0a751/32.json
@@ -100,22 +95,27 @@ Downloaded 5059 files with a total size of 462 MiB
 > Task :prepareNeoForgeTestFiles
 
 > Task :createMinecraftArtifacts
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.23s
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.33s
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 1.01s
+[1m*** Started working on [4mdownloadServer[0m[0m
+[1m*** Started working on [4mdownloadClient[0m[0m
+  ↓ https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar
+  ↓ https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.31s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.54s
 [1m*** Started working on [4mpreProcessJar[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.16:fatjar
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 3.54s
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 4.01s
 [1m*** Started working on [4mbinaryPatch[0m[0m
   [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.36s
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 4.58s
 [1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
- [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.62s
+ [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 3.14s
 [1m*** Started working on [4mapplyDevTransforms[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.64s
-Total runtime: 15.40s
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 3.39s
+Total runtime: 19.67s
 
 
 > Task :compileJava
@@ -136,7 +136,7 @@ Note: Recompile with -Xlint:deprecation for details.
 > Task :test
 > Task :check
 > Task :build
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle_build-1797470266131.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle_build-1797473015724.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/problems/problems-report.html
 
@@ -146,7 +146,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 1m 37s
+BUILD SUCCESSFUL in 1m 46s
 12 actionable tasks: 12 executed
 Configuration cache entry stored.
 
