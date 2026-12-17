@@ -95,8 +95,7 @@ public class TableRecipeManager extends CommonDataManager<TableRecipe> {
         boolean hasNeoConditions = object.has(ConditionalOps.DEFAULT_CONDITIONS_KEY);
         // Preserve the existing Fabric-key registry check; NeoForge does not itself
         // interpret Fabric-only conditions, so this does not promise Fabric support.
-        boolean needsRegistry = object.has("fabric:load_conditions") || (hasNeoConditions && fromCurrentDirectory);
-        if (needsRegistry) {
+        if (object.has("fabric:load_conditions")) {
             try {
                 if (!registryAllows.test(id)) {
                     return false;
@@ -106,13 +105,31 @@ public class TableRecipeManager extends CommonDataManager<TableRecipe> {
                 return false;
             }
         }
-        if (hasNeoConditions && !fromCurrentDirectory) {
-            // Workbench recipes in recipes/ are not registered by the vanilla datapack
-            // loader. Evaluate them using the current NeoForge reload context instead.
+        if (hasNeoConditions) {
+            if (fromCurrentDirectory) {
+                // The dynamic registry stays the authority whenever this reload's
+                // lookup can see the entry: an already-evaluated registry wins and
+                // its conditions must not be re-run against a different context.
+                try {
+                    if (registryAllows.test(id)) {
+                        return true;
+                    }
+                } catch (RuntimeException exception) {
+                    GunMod.LOGGER.error(getMarker(), "Skipping workbench recipe {}: cannot check the recipe registry", id, exception);
+                    return false;
+                }
+                // 26.2: ReloadableServerRegistries only reloads loot data, so recipe/
+                // entries loaded by this very reload are absent from the stage-1
+                // lookup. Fall through and evaluate the conditions with this
+                // reload's context - the path legacy recipes/ entries already use.
+            }
+            // Recipes not accepted by the registry lookup (legacy recipes/ entries
+            // are never registered) are evaluated with the current NeoForge reload
+            // context: staged tags, feature flags and registry lookup.
             try {
                 return legacyConditionsMatch.test(element);
             } catch (RuntimeException exception) {
-                GunMod.LOGGER.error(getMarker(), "Skipping legacy workbench recipe {}: cannot evaluate its conditions", id, exception);
+                GunMod.LOGGER.error(getMarker(), "Skipping workbench recipe {}: cannot evaluate its conditions", id, exception);
                 return false;
             }
         }

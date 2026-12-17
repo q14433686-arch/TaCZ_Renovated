@@ -1,6 +1,7 @@
 package com.tacz.guns.resource.network;
 
 import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.reflect.TypeToken;
@@ -20,6 +21,7 @@ import com.tacz.guns.resource.pojo.data.attachment.SlotAdapterData;
 import com.tacz.guns.resource.pojo.data.attachment.VariantData;
 import com.tacz.guns.resource.index.CommonBlockIndex;
 import com.tacz.guns.resource.index.CommonGunIndex;
+import com.tacz.guns.resource.manager.GunDataManager;
 import com.tacz.guns.resource.modifier.AttachmentPropertyManager;
 import com.tacz.guns.resource.pojo.GunIndexPOJO;
 import com.tacz.guns.resource.pojo.data.attachment.AttachmentData;
@@ -261,7 +263,7 @@ public enum CommonNetworkCache implements ICommonResourceProvider {
         for (Map.Entry<Identifier, String> entry : data.entrySet()) {
             try {
                 switch (type) {
-                    case GUN_DATA -> gunData.put(entry.getKey(), parse(entry.getValue(), GunData.class));
+                    case GUN_DATA -> gunData.put(entry.getKey(), GunDataManager.parseData(JsonParser.parseString(entry.getValue())));
                     // Decode against this cache even in singleplayer, where the integrated
                     // server's CommonAssetsManager also exists in the same JVM.
                     case GUN_INDEX -> gunIndex.put(entry.getKey(), CommonGunIndex.getInstance(
