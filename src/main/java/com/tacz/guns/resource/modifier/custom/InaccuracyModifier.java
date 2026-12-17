@@ -43,6 +43,11 @@ public class InaccuracyModifier implements IAttachmentModifier<Map<InaccuracyTyp
     }
 
     @Override
+    public java.util.List<String> getOptionalFieldList() {
+        return java.util.List.of("inaccuracy_addend", "aim_inaccuracy", "sneak_inaccuracy", "lie_inaccuracy");
+    }
+
+    @Override
     public boolean hasJsonField(JsonObject jsonObject) {
         return IAttachmentModifier.super.hasJsonField(jsonObject)
                 || jsonObject.has("aim_inaccuracy")

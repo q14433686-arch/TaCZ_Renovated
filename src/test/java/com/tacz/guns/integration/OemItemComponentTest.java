@@ -29,6 +29,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.Field;
 import java.util.EnumMap;
 import java.util.Map;
 
@@ -44,6 +45,14 @@ class OemItemComponentTest {
     private static final Identifier ALLOW_TAG = Identifier.parse("oemtest:allow_attachments/rifle");
     private final CommonNetworkCache cache = CommonNetworkCache.INSTANCE;
     private boolean ownsFixtureCache;
+    private Object suspendedServerCache;
+
+    /** The session-wide ephemeral JUnit server installs a live cache; suspend it per test. */
+    private static Field serverCacheField() throws NoSuchFieldException {
+        Field field = CommonAssetsManager.class.getDeclaredField("INSTANCE");
+        field.setAccessible(true);
+        return field;
+    }
 
     /**
      * 26.x 起，物品的默认数据组件不再随注册就绪，而是等**服务端数据包重载**时由
@@ -73,9 +82,13 @@ class OemItemComponentTest {
     }
 
     @BeforeEach
-    void loadSyntheticIndex() {
+    void loadSyntheticIndex() throws Exception {
         // No world or packet handshake is running: seed the already-bootstrapped
         // common cache directly, without claiming that v1 can transmit this schema.
+        // The shared ephemeral JUnit server may already have installed its manager;
+        // suspend it for this unit test and restore it afterwards.
+        suspendedServerCache = serverCacheField().get(null);
+        CommonAssetsManager.clearInstance();
         assertSame(cache, CommonAssetsManager.get(), "this fixture must not replace a live server's resources");
         ownsFixtureCache = true;
         cache.fromNetwork(Map.of(
@@ -98,8 +111,12 @@ class OemItemComponentTest {
     }
 
     @AfterEach
-    void clearSyntheticIndex() {
+    void clearSyntheticIndex() throws Exception {
         if (ownsFixtureCache) cache.clear();
+        if (suspendedServerCache != null) {
+            serverCacheField().set(null, suspendedServerCache);
+            suspendedServerCache = null;
+        }
     }
 
     private static IGun gun(ItemStack stack) {

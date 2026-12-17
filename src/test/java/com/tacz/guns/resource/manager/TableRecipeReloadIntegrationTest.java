@@ -69,10 +69,13 @@ class TableRecipeReloadIntegrationTest {
 
     private static void assertCached(CommonAssetsManager manager, String name, boolean present) {
         Identifier id = Identifier.fromNamespaceAndPath(NAMESPACE, name);
-        assertEquals(present, manager.getTableRecipe(id) != null, name + " server cache");
+        var serverIds = manager.getAllTableRecipes().stream().map(Map.Entry::getKey).toList();
+        assertEquals(present, manager.getTableRecipe(id) != null,
+                name + " server cache; cached=" + serverIds);
         var cache = manager.getNetworkCache().get(DataType.RECIPES);
         assertNotNull(cache, "recipe network cache");
-        assertEquals(present, cache.containsKey(id), name + " network cache");
+        assertEquals(present, cache.containsKey(id),
+                name + " network cache; keys=" + cache.keySet());
         if (present && name.endsWith("wrapped")) {
             var body = JsonParser.parseString(cache.get(id)).getAsJsonObject();
             assertEquals("tacz:gun_smith_table_crafting", body.get("type").getAsString());
