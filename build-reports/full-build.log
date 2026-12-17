@@ -1,4 +1,4 @@
-commit: 117409632804000d875213a5b7924ad5b793b95f
+commit: f9453e1f77ea35aad31e27b683709e0af95404cb
 Downloading https://services.gradle.org/distributions/gradle-9.2.1-bin.zip
 ............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%.............100%
 
@@ -28,9 +28,11 @@ Creating Minecraft artifacts without recompilation.
 Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.61s
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.54s
 [1m*** Started working on [4mdownloadJson[0m[0m
-Waiting for lock on /home/runner/.gradle/caches/neoformruntime/artifacts/minecraft_26.2_version_manifest.json. [1m[92m✓[0m Completed [4mdownloadJson[0m in 1.01s
+  ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
+  ↓ https://piston-meta.mojang.com/v1/packages/f0928807c1b2ea03b0ed52f8a0f3d45d68ced825/26.2.json
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.19s
 [1m*** Started working on [4mdownloadClient[0m[0m
 [1m*** Started working on [4mdownloadServer[0m[0m
   ↓ https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar
@@ -40,8 +42,6 @@ Waiting for lock on /home/runner/.gradle/caches/neoformruntime/artifacts/minecra
 
 > Task :downloadAssets
 Loaded 137 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
-  ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
-  ↓ https://piston-meta.mojang.com/v1/packages/f0928807c1b2ea03b0ed52f8a0f3d45d68ced825/26.2.json
 Downloading asset index 32
 Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
   ↓ https://piston-meta.mojang.com/v1/packages/fe9f38c4c22202a41d7ed5e21f32a7246db0a751/32.json
@@ -100,22 +100,22 @@ Downloaded 5059 files with a total size of 462 MiB
 > Task :prepareNeoForgeTestFiles
 
 > Task :createMinecraftArtifacts
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.55s
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.70s
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.43s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.60s
 [1m*** Started working on [4mpreProcessJar[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.16:fatjar
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 3.36s
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 4.30s
 [1m*** Started working on [4mbinaryPatch[0m[0m
   [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.51s
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 4.45s
 [1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
- [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.51s
+ [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 3.10s
 [1m*** Started working on [4mapplyDevTransforms[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.84s
-Total runtime: 16.65s
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 3.29s
+Total runtime: 18.58s
 
 
 > Task :compileJava
@@ -126,37 +126,54 @@ Note: Recompile with -Xlint:unchecked for details.
 
 > Task :classes
 
-> Task :compileTestJava FAILED
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/manager/TableRecipeReloadIntegrationTest.java:72: error: package Map does not exist
-        var serverIds = manager.getAllTableRecipes().stream().map(Map.Entry::getKey).toList();
-                                                                     ^
+> Task :compileTestJava
 Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/integration/OemItemComponentTest.java uses or overrides a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
-1 error
 
+> Task :testClasses
 > Task :jar
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle_build-1797468866073.json
+> Task :assemble
+
+> Task :test
+
+TableRecipeReloadIntegrationTest > reloadUsesNativeRegistryAndCurrentStagedTagsForBothCaches(MinecraftServer, Path) FAILED
+    org.opentest4j.AssertionFailedError: current_on server cache; cached=[tacz:gun/lonetrail, tacz:ammo/300blk, tacz:ammo/50ae, tacz:gun/m4a1, tacz:attachments/scope_acog_ta31, tacz:ammo/46x30, tacz:gun/timeless50, tacz:attachments/ammo_mod_slug, tacz:attachments/stock_sba3, tacz:gun/vector45, tacz:gun/type_81, tacz:ammo/50bmg, tacz:gun/taurus500, tacz:gun/db_short, tacz:gun/m870, tacz:attachments/stock_tactical_ar, tacz:attachments/sight_okp7, tacz:attachments/stock_heavy_spas_12, tacz:attachments/light_extended_mag_3, tacz:attachments/light_extended_mag_2, tacz:gun/cz75, tacz:attachments/light_extended_mag_1, tacz:attachments/scope_xm157, tacz:gun/hm50b, tacz:ammo/57x28, tacz:attachments/scope_elcan_4x, tacz:attachments/stock_hk_slim_line, tacz:attachments/scope_reap_ir, tacz:gun/hk_mk23, tacz:gun/rpg7, tacz:gun/springfield1873, tacz:attachments/sight_fastfire_rifle, tacz:gun/deagle, tacz:attachments/sight_uh1, tacz:gun/mcx_spear_lt, tacz:attachments/grip_rk0, tacz:attachments/grip_magpul_afg_2, tacz:attachments/grip_rk6, tacz:attachments/stock_ripstock, tacz:attachments/scope_retro_2x, tacz:gun/p320, tacz:attachments/scope_1873_6x, tacz:attachments/deagle_golden_long_barrel, tacz:attachments/sight_deltapoint_pistol, tacz:attachments/bayonet_m9, tacz:attachments/sight_t2, tacz:attachments/sight_t1, tacz:gun/kar98, tacz:attachments/laser_compact, tacz:attachments/muzzle_choke_sg, tacz:attachments/sight_fastfire_pistol, tacz:attachments/oem_stock_tactical, tacz:attachments/muzzle_silencer_vulture, tacz:gun/m1014, tacz:gun/rhino357, tacz:attachments/stock_m4ss, tacz:attachments/sight_rmr_dot, tacz:misc/blood_strike_1, tacz:ammo/308, tacz:attachments/stock_militech_b5, tacz:attachments/sight_apm4s, tacz:attachments/oem_stock_heavy, tacz:ammo/762x25, tacz:gun/b93r, tacz:attachments/scope_amg_10, tacz:ammo/9mm, tacz:gun/taurus943, tacz:attachments/scope_vudu, tacz:gun/spr15hb, tacz:attachments/ammo_mod_i, tacz_condition_test:legacy_wrapped, tacz:attachments/scope_mk5hd, tacz_condition_test:legacy_tag_nonempty, tacz:attachments/stock_carbon_bone_c5, tacz:gun/m1911, tacz:ammo/58x42, tacz:attachments/muzzle_brake_trex, tacz:gun/aug, tacz:attachments/sight_pk06_rifle, tacz:gun/ak74m, tacz:gun/qbz_191, tacz:attachments/sight_acro_pistol, tacz:ammo/500mag, tacz:ammo/357mag, tacz:gun/db_long, tacz:gun/m700, tacz:ammo/30_06, tacz:attachments/sight_552, tacz:ammo/rpg_rocket, tacz:ammo/45_70, tacz:attachments/muzzle_silencer_mirage, tacz:attachments/sight_srs_02, tacz:attachments/grip_vertical_military, tacz:ammo/338, tacz:gun/scar_h, tacz:attachments/laser_peq6, tacz:attachments/grip_troy, lrtactical:throwable/test_sticky_grenade, tacz:gun/scar_l, tacz:attachments/grip_rk1_b25u, tacz_condition_test:legacy_on, tacz:attachments/sniper_extended_mag_3, tacz:attachments/ammo_mod_fmj, lrtactical:melee/test_knife, tacz:attachments/sniper_extended_mag_1, tacz:attachments/sniper_extended_mag_2, tacz:attachments/muzzle_brake_timeless50, tacz:ammo/545x39, tacz:gun/ai_awp, tacz:attachments/muzzle_brake_mastiff_sg, tacz:gun/uzi, tacz:gun/svd, tacz:gun/m249, tacz:gun/deagle_golden, tacz:gun/fn_fal, tacz:gun/scar_mk20, tacz:attachments/scope_contender, tacz:ammo/556x45, tacz:attachments/muzzle_silencer_wraith, tacz:gun/sks_tactical, tacz:attachments/grip_osovets_black, lrtactical:consumable/test_medkit, tacz:attachments/muzzle_brake_pioneer, tacz:gun/m95, tacz:gun/m16a4, tacz:gun/tec_9, tacz:gun/g36k, tacz:gun/mrad, tacz:ammo/762x54, tacz:gun/m16a1, tacz:attachments/sight_exp3, tacz:attachments/laser_nightstick, lrtactical:throwable/test_grenade, tacz:ammo/22wmr, tacz:attachments/stock_moe, tacz:attachments/scope_mk4ert, tacz:attachments/scope_98k, tacz:gun/hk_mp5a5, tacz:attachments/stock_ak12, tacz:gun/glock_17, tacz:gun/m9a4, tacz:attachments/grip_magpul_afg, tacz:attachments/grip_vertical_ranger, tacz:attachments/grip_cobra, tacz:gun/m107, tacz:gun/aa12, tacz:attachments/laser_lopro, tacz:ammo/792x57, tacz:gun/m1866, tacz:gun/ump45, tacz:attachments/extended_mag_3, tacz:attachments/muzzle_silencer_sg, tacz:attachments/grip_vertical_talon, tacz:attachments/extended_mag_2, tacz:attachments/extended_mag_1, tacz:gun/hcar, tacz:attachments/stock_tactical_spas_12, tacz:gun/mk14, tacz:gun/urgi, tacz:gun/mk18, tacz:attachments/sight_pk06_pistol, lrtactical:throwable/test_flashbang, tacz:attachments/sight_deltapoint_rifle, tacz:ammo/762x39, lrtactical:throwable/test_splash_grenade, tacz:gun/rpk, tacz:attachments/ammo_mod_overpressure_recoil, tacz:gun/m1897, tacz:attachments/scope_standard_8x, tacz:attachments/shotgun_extended_mag_1, tacz:attachments/shotgun_extended_mag_3, tacz:attachments/shotgun_extended_mag_2, tacz:gun/m320, tacz:attachments/scope_hamr, tacz:attachments/grip_se_5, tacz:attachments/scope_lpvo_1_6, tacz:attachments/scope_1866_4x, tacz:ammo/12g, lrtactical:throwable/test_smoke_grenade, tacz:attachments/muzzle_brake_cyclone_d2, tacz:gun/pkm, tacz:attachments/ammo_mod_he, tacz:gun/ak47, tacz:attachments/muzzle_compensator_trident, tacz:attachments/muzzle_brake_cthulhu, tacz:attachments/stock_heavy_ctr, tacz:attachments/sight_coyote, tacz:attachments/bayonet_6h3, tacz:ammo/45acp, tacz:attachments/scope_xl50, tacz:attachments/muzzle_silencer_ursus, tacz:gun/fn_evolys, tacz:attachments/ammo_mod_hp, tacz:gun/hk_g3, lrtactical:throwable/test_c4, tacz:attachments/scope_qmk152, tacz:attachments/sight_acro_rifle, tacz:gun/hk_mp7a1, tacz:gun/minigun, tacz:gun/qbz_95, tacz:attachments/muzzle_silencer_ptilopsis, tacz:gun/ak12, tacz:ammo/68x51fury, tacz:attachments/muzzle_silencer_phantom_s1, tacz:gun/hk416d, tacz:gun/spas_12, tacz:ammo/40mm, tacz:attachments/laser_ngal, tacz:attachments/grip_td, tacz:attachments/sight_1p87, tacz:gun/p90, tacz:attachments/sight_sro_dot, tacz:attachments/scope_c79, tacz:attachments/muzzle_silencer_knight_qd, tacz:attachments/oem_stock_light, tacz:attachments/muzzle_silencer_socom_rc1, tacz:gun/qr_24, lrtactical:throwable/test_gas_grenade] ==> expected: <true> but was: <false>
+        at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+        at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+        at app//org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+        at app//org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+        at app//org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1156)
+        at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.resource.manager.TableRecipeReloadIntegrationTest.assertCached(TableRecipeReloadIntegrationTest.java:74)
+        at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.resource.manager.TableRecipeReloadIntegrationTest.reloadUsesNativeRegistryAndCurrentStagedTagsForBothCaches(TableRecipeReloadIntegrationTest.java:136)
+
+AttachmentDataTest > fileAndSyncUseTheSameExclusiveModifiers() FAILED
+    org.opentest4j.AssertionFailedError: expected: <true> but was: <false>
+        at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+        at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+        at app//org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+        at app//org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+        at app//org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:31)
+        at app//org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:183)
+        at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.util.AttachmentDataTest.fileAndSyncUseTheSameExclusiveModifiers(AttachmentDataTest.java:44)
+
+157 tests completed, 2 failed
+
+> Task :test FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle_build-1797469202654.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/problems/problems-report.html
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':compileTestJava'.
-> Compilation failed; see the compiler output below.
-  Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/integration/OemItemComponentTest.java uses or overrides a deprecated API.
-  Note: Recompile with -Xlint:deprecation for details.
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/manager/TableRecipeReloadIntegrationTest.java:72: error: package Map does not exist
-          var serverIds = manager.getAllTableRecipes().stream().map(Map.Entry::getKey).toList();
-                                                                       ^
-  1 error
+Execution failed for task ':test'.
+> There were failing tests. See the report at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/tests/test/index.html
 
 * Try:
-> Check your code and dependencies to fix the compilation error(s)
 > Run with --scan to generate a Build Scan (powered by Develocity).
 
 * Exception is:
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileTestJava'.
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':test'.
 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:135)
 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:133)
@@ -221,47 +238,14 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compile
 	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.run(DefaultBuildController.java:198)
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
-Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
-Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/integration/OemItemComponentTest.java uses or overrides a deprecated API.
-Note: Recompile with -Xlint:deprecation for details.
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/resource/manager/TableRecipeReloadIntegrationTest.java:72: error: package Map does not exist
-        var serverIds = manager.getAllTableRecipes().stream().map(Map.Entry::getKey).toList();
-                                                                     ^
-1 error
-	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:89)
-	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:50)
-	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
-	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:52)
-	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:38)
-	at org.gradle.api.internal.tasks.compile.AnnotationProcessorDiscoveringCompiler.execute(AnnotationProcessorDiscoveringCompiler.java:52)
-	at org.gradle.api.internal.tasks.compile.AnnotationProcessorDiscoveringCompiler.execute(AnnotationProcessorDiscoveringCompiler.java:38)
-	at org.gradle.api.internal.tasks.compile.ModuleApplicationNameWritingCompiler.execute(ModuleApplicationNameWritingCompiler.java:46)
-	at org.gradle.api.internal.tasks.compile.ModuleApplicationNameWritingCompiler.execute(ModuleApplicationNameWritingCompiler.java:36)
-	at org.gradle.jvm.toolchain.internal.DefaultToolchainJavaCompiler.execute(DefaultToolchainJavaCompiler.java:57)
-	at org.gradle.api.tasks.compile.JavaCompile.lambda$createToolchainCompiler$3(JavaCompile.java:206)
-	at org.gradle.api.internal.tasks.compile.CleaningJavaCompiler.execute(CleaningJavaCompiler.java:53)
-	at org.gradle.api.internal.tasks.compile.incremental.IncrementalCompilerFactory.lambda$createRebuildAllCompiler$0(IncrementalCompilerFactory.java:55)
-	at org.gradle.api.internal.tasks.compile.incremental.SelectiveCompiler.execute(SelectiveCompiler.java:70)
-	at org.gradle.api.internal.tasks.compile.incremental.SelectiveCompiler.execute(SelectiveCompiler.java:44)
-	at org.gradle.api.internal.tasks.compile.incremental.IncrementalResultStoringCompiler.execute(IncrementalResultStoringCompiler.java:66)
-	at org.gradle.api.internal.tasks.compile.incremental.IncrementalResultStoringCompiler.execute(IncrementalResultStoringCompiler.java:52)
-	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler$1.call(CompileJavaBuildOperationReportingCompiler.java:64)
-	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler$1.call(CompileJavaBuildOperationReportingCompiler.java:48)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
-	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler.execute(CompileJavaBuildOperationReportingCompiler.java:48)
-	at org.gradle.api.tasks.compile.JavaCompile.performCompilation(JavaCompile.java:224)
-	at org.gradle.api.tasks.compile.JavaCompile.performIncrementalCompilation(JavaCompile.java:165)
-	at org.gradle.api.tasks.compile.JavaCompile.compile(JavaCompile.java:150)
+Caused by: org.gradle.api.internal.exceptions.MarkedVerificationException: There were failing tests. See the report at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/tests/test/index.html
+	at org.gradle.api.tasks.testing.AbstractTestTask.handleTestFailures(AbstractTestTask.java:703)
+	at org.gradle.api.tasks.testing.AbstractTestTask.handleCollectedResults(AbstractTestTask.java:535)
+	at org.gradle.api.tasks.testing.AbstractTestTask.executeTests(AbstractTestTask.java:527)
+	at org.gradle.api.tasks.testing.Test.executeTests(Test.java:714)
 	at org.gradle.internal.reflect.JavaMethod.invoke(JavaMethod.java:125)
-	at org.gradle.api.internal.project.taskfactory.IncrementalTaskAction.doExecute(IncrementalTaskAction.java:45)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.doExecute(StandardTaskAction.java:58)
 	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:51)
-	at org.gradle.api.internal.project.taskfactory.IncrementalTaskAction.execute(IncrementalTaskAction.java:26)
 	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:29)
 	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:252)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:29)
@@ -362,11 +346,87 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 1m 13s
-11 actionable tasks: 11 executed
+BUILD FAILED in 1m 41s
+12 actionable tasks: 12 executed
 Configuration cache entry stored.
 
 == Gradle JUnit XML diagnostics ==
-No JUnit XML reports found (the test worker may not have started).
+com.tacz.guns.advancement.CriteriaRegistrationTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.api.client.animation.AnimationLifecycleTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.api.client.animation.AnimationParticleChannelTest: tests=4, failures=0, errors=0, skipped=0
+com.tacz.guns.block.entity.DisplayRackRotationCodecTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.client.gameplay.ClientActionTasksTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.client.gameplay.ShotEnvelopeTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.model.ConstraintMagnitudeTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.model.IlluminatedSubtreeTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.client.model.OcularBakeTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.client.particle.LegacyShotLightTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.particle.MuzzleDefinitionTest: tests=3, failures=0, errors=0, skipped=0
+com.tacz.guns.client.particle.ParticleMolangRuntimeTest: tests=3, failures=0, errors=0, skipped=0
+com.tacz.guns.client.particle.bedrock.particle.render.BillboardAxesTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.client.render.light.SpillFieldTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.render.scope.ScopeHullFilterTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.render.scope.ScopeThermalConfigTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.client.render.scope.ScopeThermalPipelineTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.renderer.PlayerFeedbackTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.renderer.crosshair.GunSpreadTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.renderer.item.FirstPersonRenderMathTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.resource.AdsPresetTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.resource.DisplayBakeTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.resource.HitSurfaceParticleTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.client.resource.MuzzleEffectConfigTest: tests=5, failures=0, errors=0, skipped=0
+com.tacz.guns.client.resource.RangefinderTest: tests=4, failures=0, errors=0, skipped=0
+com.tacz.guns.client.resource.ScopeLensConfigTest: tests=3, failures=0, errors=0, skipped=0
+com.tacz.guns.client.resource.SoundDataTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.config.util.InteractKeyBoatTagTest: tests=3, failures=0, errors=0, skipped=0
+com.tacz.guns.entity.sync.core.DataHolderCapabilityProviderTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.entity.sync.core.DataHolderPersistenceTest: tests=7, failures=0, errors=0, skipped=0
+com.tacz.guns.entity.sync.core.SyncedEntityDataRegistryTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.event.EntityTeleportTargetTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.event.GunSoundAngerTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.init.BulletResistanceAliasTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.integration.OemItemComponentTest: tests=3, failures=0, errors=0, skipped=0
+com.tacz.guns.item.MagazineCapacityTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.loot.GunPackLootModifierTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.network.message.GunPackSyncTest: tests=6, failures=0, errors=0, skipped=0
+com.tacz.guns.network.message.handshake.SyncedHandshakeTest: tests=3, failures=0, errors=0, skipped=0
+com.tacz.guns.resource.GunPackInvalidPathTest: tests=8, failures=0, errors=0, skipped=0
+com.tacz.guns.resource.GunPackOverlayTest: tests=7, failures=0, errors=0, skipped=0
+com.tacz.guns.resource.GunPackVersionsTest: tests=3, failures=0, errors=0, skipped=0
+com.tacz.guns.resource.WorkbenchFilterTest: tests=5, failures=0, errors=0, skipped=0
+com.tacz.guns.resource.convert.UniversalPackConverterConditionsTest: tests=8, failures=0, errors=0, skipped=0
+com.tacz.guns.resource.manager.AttachmentScriptManagerTest: tests=8, failures=0, errors=0, skipped=0
+com.tacz.guns.resource.manager.TableRecipeConditionsTest: tests=6, failures=0, errors=0, skipped=0
+com.tacz.guns.resource.manager.TableRecipeReloadIntegrationTest: tests=1, failures=1, errors=0, skipped=0
+  FAILED com.tacz.guns.resource.manager.TableRecipeReloadIntegrationTest.reloadUsesNativeRegistryAndCurrentStagedTagsForBothCaches(MinecraftServer, Path)
+    org.opentest4j.AssertionFailedError: current_on server cache; cached=[tacz:gun/lonetrail, tacz:ammo/300blk, tacz:ammo/50ae, tacz:gun/m4a1, tacz:attachments/scope_acog_ta31, tacz:ammo/46x30, tacz:gun/timeless50, tacz:attachments/ammo_mod_slug, tacz:attachments/stock_sba3, tacz:gun/vector45, tacz:gun/type_81, tacz:ammo/50bmg, tacz:gun/taurus500, tacz:gun/db_short, tacz:gun/m870, tacz:attachments/stock_tactical_ar, tacz:attachments/sight_okp7, tacz:attachments/stock_heavy_spas_12, tacz:attachments/
+    	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+    	at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+    	at app//org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+    	at app//org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+    	at app//org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1156)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.resource.manager.TableRecipeReloadIntegrationTest.assertCached(TableRecipeReloadIntegrationTest.java:74)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.resource.manager.TableRecipeReloadIntegrationTest.reloadUsesNativeRegistryAndCurrentStagedTagsForBothCaches(TableRecipeReloadIntegrationTest.java:136)
+    	at java.base@25.0.5.1/java.lang.reflect.Method.invoke(Method.java:565)
+    	at java.base@25.0.5.1/java.util.ArrayList.forEach(ArrayList.java:1604)
+com.tacz.guns.util.AmmoBoxReplacementTest: tests=7, failures=0, errors=0, skipped=0
+com.tacz.guns.util.AttachmentDataTest: tests=4, failures=1, errors=0, skipped=0
+  FAILED com.tacz.guns.util.AttachmentDataTest.fileAndSyncUseTheSameExclusiveModifiers()
+    org.opentest4j.AssertionFailedError: expected: <true> but was: <false>
+    	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+    	at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+    	at app//org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+    	at app//org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+    	at app//org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:31)
+    	at app//org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:183)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.2.R1/com.tacz.guns.util.AttachmentDataTest.fileAndSyncUseTheSameExclusiveModifiers(AttachmentDataTest.java:44)
+    	at java.base@25.0.5.1/java.lang.reflect.Method.invoke(Method.java:565)
+    	at java.base@25.0.5.1/java.util.ArrayList.forEach(ArrayList.java:1604)
+com.tacz.guns.util.CycleTaskTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.util.ExportFingerprintTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.util.GunAttachmentChangeTest: tests=8, failures=0, errors=0, skipped=0
+com.tacz.guns.util.RenderDistanceTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.util.time.GunTimeTest: tests=1, failures=0, errors=0, skipped=0
+TOTAL tests=157, failures=2, errors=0, skipped=0
 
 == full-build step outcome: failure ==
