@@ -166,7 +166,7 @@ class JUnitSummaryTests(unittest.TestCase):
             env = {**os.environ, "GITHUB_ACTIONS": "true"}
             result = subprocess.run(["python3", str(SUMMARY), directory], env=env,
                                     text=True, capture_output=True, check=True)
-            notice = next(line for line in result.stdout.splitlines() if line.startswith("::notice title=Gradle JUnit results::"))
+            notice = next(line for line in result.stdout.splitlines() if line.startswith("::notice title=Gradle JUnit results "))
             self.assertIn("TOTAL tests=2, failures=0, errors=0, skipped=1", notice)
             self.assertIn("%0Aexample%250A::error::bad: tests=2, skipped=1", notice)
             self.assertEqual(1, len([line for line in result.stdout.splitlines() if line.startswith("::notice")]))
@@ -187,7 +187,23 @@ class JUnitSummaryTests(unittest.TestCase):
                                     text=True, capture_output=True, check=True)
             notice = next(line for line in result.stdout.splitlines() if line.startswith("::notice"))
             self.assertLess(len(notice), 13000)
-            self.assertIn("[remaining suites omitted; see full log]", notice)
+            self.assertIn("[oversized suite name omitted; see full log]", notice)
+
+    def test_github_annotations_split_before_the_platform_limit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for index in range(150):
+                (root / f"TEST-{index:03}.xml").write_text(
+                    f'<testsuite name="example.Suite{index:03}'+ 'x' * 35 + '" tests="1"/>')
+            env = {**os.environ, "GITHUB_ACTIONS": "true"}
+            result = subprocess.run(["python3", str(SUMMARY), directory], env=env,
+                                    text=True, capture_output=True, check=True)
+            notices = [line for line in result.stdout.splitlines() if line.startswith("::notice")]
+            self.assertGreater(len(notices), 1)
+            self.assertLessEqual(len(notices), 8)
+            self.assertTrue(all(len(line.encode("utf-8")) < 3100 for line in notices))
+            self.assertIn("example.Suite000", notices[0])
+            self.assertIn("example.Suite149", notices[-1])
 
     def test_missing_reports_is_reported(self):
         with tempfile.TemporaryDirectory() as directory:

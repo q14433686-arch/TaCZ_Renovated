@@ -6,6 +6,36 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 
+def escape_workflow_data(text: str) -> str:
+    return text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+
+
+def emit_github_notices(total_line: str, suite_summaries: list[str]) -> None:
+    # GitHub currently truncates individual annotation messages at 4096 chars.
+    # Bound *escaped UTF-8 bytes* instead, and split at suite boundaries.
+    budget = 3000
+    chunks: list[str] = []
+    current = total_line
+    for line in suite_summaries:
+        if len(escape_workflow_data(line).encode("utf-8")) > budget - 100:
+            line = "[oversized suite name omitted; see full log]"
+        candidate = current + "\n" + line
+        if len(escape_workflow_data(candidate).encode("utf-8")) > budget:
+            if len(chunks) == 7:
+                marker = "[remaining suites omitted; see full log]"
+                while "\n" in current and len(escape_workflow_data(current + "\n" + marker).encode("utf-8")) > budget:
+                    current = current.rsplit("\n", 1)[0]
+                current = current + "\n" + marker
+                break
+            chunks.append(current)
+            current = line
+        else:
+            current = candidate
+    chunks.append(current)
+    for index, chunk in enumerate(chunks, 1):
+        print(f"::notice title=Gradle JUnit results {index}/{len(chunks)}::" + escape_workflow_data(chunk))
+
+
 def summarize(directory: Path) -> None:
     reports = sorted(directory.glob("TEST-*.xml"))
     print("\n== Gradle JUnit XML diagnostics ==")
@@ -34,19 +64,9 @@ def summarize(directory: Path) -> None:
     total_line = "TOTAL " + ", ".join(f"{key}={value}" for key, value in totals.items())
     print(total_line)
     if os.environ.get("GITHUB_ACTIONS") == "true":
-        # The Actions log/artifact store may be inaccessible to some clients.
-        # Publish counts and discovered suites as one bounded check annotation;
-        # escape workflow-command data to prevent names from injecting commands.
-        lines = [total_line]
-        length = len(total_line)
-        for line in suite_summaries:
-            if length + len(line) + 1 > 12000:
-                lines.append("[remaining suites omitted; see full log]")
-                break
-            lines.append(line)
-            length += len(line) + 1
-        message = "\n".join(lines).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
-        print("::notice title=Gradle JUnit results::" + message)
+        # Logs may be unavailable to some clients; expose totals and discovered
+        # suites without allowing a test name to inject a workflow command.
+        emit_github_notices(total_line, suite_summaries)
 
 
 if __name__ == "__main__":
