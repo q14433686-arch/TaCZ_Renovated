@@ -315,6 +315,15 @@ except port.AssetError as error:
 
 
 class RepositoryAssetTest(unittest.TestCase):
+    def test_gradle_uses_single_source_configured_copy_specs_for_notices(self):
+        # Static regression guard for the exact multi-source/closure form that
+        # produced processResources -> processResources in Gradle 9.2.1. A real
+        # Gradle build and jar audit are still needed to validate packaging.
+        build = (ROOT / "build.gradle").read_text(encoding="utf-8")
+        for name in ("LICENSES/LRTactical-Assets.NOTICE.md", "LRTACTICAL_ASSETS.tsv"):
+            with self.subTest(name=name):
+                self.assertIn(f"from('{name}') {{\n        into 'META-INF/licenses'\n    }}", build)
+
     def test_ledger_has_explicit_final_notes_without_trailing_whitespace(self):
         ledger = (ROOT / "LRTACTICAL_ASSETS.tsv").read_text(encoding="utf-8")
         self.assertTrue(all(line == line.rstrip(" \t") for line in ledger.splitlines()))

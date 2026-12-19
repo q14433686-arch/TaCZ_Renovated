@@ -37,7 +37,12 @@ tasks.named('processResources').configure {
         rename { 'TaCZ-GPL-3.0.txt' }
     }
     // ARR resources carry their own conditions and per-file provenance, not the GPL grant.
-    from('LICENSES/LRTactical-Assets.NOTICE.md', 'LRTACTICAL_ASSETS.tsv') {
+    // Use one source per configured CopySpec: a trailing closure on a multi-source
+    // from(...) is treated as another source and can make this task depend on itself.
+    from('LICENSES/LRTactical-Assets.NOTICE.md') {
+        into 'META-INF/licenses'
+    }
+    from('LRTACTICAL_ASSETS.tsv') {
         into 'META-INF/licenses'
     }
 }
