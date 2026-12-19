@@ -68,6 +68,8 @@
 - `RECIPE_VIEWER_SYNC_262_20260908.md` —— JEI / REI 默认弹药工作台配方与 Ammo Query
   的 native recipe-sync 时序、REI null-entry 根因、修复与待验收矩阵；
 - `SISTER_SYNC_120_263_20261203.md` —— 1.2.0 同步范围、API 证据与未完成验证；
+- [`SISTER_263_UPDATE_1E7D2FA_20261203.md`](records/SISTER_263_UPDATE_1E7D2FA_20261203.md) —— 姊妹 44 个提交的路径清单与选择性阶段记录；
+- [`SISTER_263_LR_CANDIDATE_FOLLOWUP_20261203.md`](records/SISTER_263_LR_CANDIDATE_FOLLOWUP_20261203.md) —— 后续 LR 资源、事件语义、隔离测试与未验证边界；
 - [`THERMAL_EXPERIMENT_OPT_IN_20261203.md`](records/THERMAL_EXPERIMENT_OPT_IN_20261203.md) —— 默认关闭的热像光影补偿、配置、遮挡反例与待验边界；
 - `SISTER_SYNC_263_20261027.md` —— 26.3 NeoForge R1-hotfix3 候选的工作台、雕像、标靶档案/皮肤
   移植、上游证据、版本决策和未完成的实机验收；

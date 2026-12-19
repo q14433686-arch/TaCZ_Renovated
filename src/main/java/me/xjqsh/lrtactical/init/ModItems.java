@@ -3,6 +3,7 @@ package me.xjqsh.lrtactical.init;
 import me.xjqsh.lrtactical.EquipmentMod;
 import me.xjqsh.lrtactical.item.ConsumableItem;
 import me.xjqsh.lrtactical.item.DetonatorItem;
+import me.xjqsh.lrtactical.item.FlashShieldItem;
 import me.xjqsh.lrtactical.item.MeleeItem;
 import me.xjqsh.lrtactical.item.ThrowableItem;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -45,6 +46,9 @@ public final class ModItems {
 
     public static final DeferredItem<ConsumableItem> CONSUMABLE =
             ITEMS.registerItem("consumable", ConsumableItem::new);
+
+    public static final DeferredItem<FlashShieldItem> FLASH_SHIELD =
+            ITEMS.registerItem("flash_shield", FlashShieldItem::new);
 
     private ModItems() {
     }

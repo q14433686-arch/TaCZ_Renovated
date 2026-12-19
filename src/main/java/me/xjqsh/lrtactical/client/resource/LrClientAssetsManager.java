@@ -40,8 +40,8 @@ import java.util.Locale;
  * 再建一套只会重复占内存，还会与 TACZ 的缓存不一致。
  *
  * <h2>顺序依赖：必须排在 TACZ 之后</h2>
- * 三种 display 的 {@code create()} 同步读取 TACZ 模型、动画和脚本。姊妹线用
- * Fabric 依赖声明；本线在同一 NeoForge 重载事件中先注册 TACZ，再为三个 LR
+ * 四种 display 的 {@code create()} 同步读取 TACZ 模型、动画和脚本。姊妹线用
+ * Fabric 依赖声明；本线在同一 NeoForge 重载事件中先注册 TACZ，再为四个 LR
  * listener 分别添加依赖边。NeoForge 会拒绝未知 id，避免顺序约束静默失效。
  */
 public enum LrClientAssetsManager {
@@ -98,25 +98,35 @@ public enum LrClientAssetsManager {
     private MeleeDisplayManager meleeDisplay;
     @Nullable
     private ConsumableDisplayManager consumableDisplay;
+    @Nullable
+    private me.xjqsh.lrtactical.client.resource.manager.ShieldDisplayManager shieldDisplay;
 
-    /** Register the three displays after TaCZ's listeners in the same reload event. */
+    /** Register the four displays after TaCZ's listeners in the same reload event. */
     public void reloadAndRegister(AddClientReloadListenersEvent event) {
         if (throwableDisplay == null) {
             throwableDisplay = new ThrowableDisplayManager(GSON);
             meleeDisplay = new MeleeDisplayManager(GSON);
             consumableDisplay = new ConsumableDisplayManager(GSON);
+            shieldDisplay = new me.xjqsh.lrtactical.client.resource.manager.ShieldDisplayManager(GSON);
         }
         var throwableId = me.xjqsh.lrtactical.EquipmentMod.id("throwable_display");
         var meleeId = me.xjqsh.lrtactical.EquipmentMod.id("melee_display");
         var consumableId = me.xjqsh.lrtactical.EquipmentMod.id("consumable_display");
+        var shieldId = me.xjqsh.lrtactical.EquipmentMod.id("shield_display");
         event.addListener(throwableId, throwableDisplay);
         event.addListener(meleeId, meleeDisplay);
         event.addListener(consumableId, consumableDisplay);
+        event.addListener(shieldId, shieldDisplay);
         for (Identifier prerequisite : taczAssetDependencies()) {
-            for (Identifier display : List.of(throwableId, meleeId, consumableId)) {
+            for (Identifier display : List.of(throwableId, meleeId, consumableId, shieldId)) {
                 event.addDependency(prerequisite, display);
             }
         }
+    }
+
+    @Nullable
+    public me.xjqsh.lrtactical.client.resource.display.ShieldDisplayInstance getShieldDisplay(Identifier id) {
+        return shieldDisplay == null ? null : shieldDisplay.getData(id);
     }
 
     @Nullable

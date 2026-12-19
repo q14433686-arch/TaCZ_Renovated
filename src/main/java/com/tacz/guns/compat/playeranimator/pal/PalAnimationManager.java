@@ -67,6 +67,9 @@ public final class PalAnimationManager {
 
     private static void registerController(Identifier id, int priority) {
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(id, priority, avatar -> {
+            // PAL also invokes factories for other Avatars and integrated-server players.
+            // Only client players are driven here; null tells PAL not to add a layer.
+            if (!(avatar instanceof AbstractClientPlayer)) return null;
             PlayerAnimationController controller = new PlayerAnimationController(
                     avatar, (animationController, data, setter) -> PlayState.STOP
             );

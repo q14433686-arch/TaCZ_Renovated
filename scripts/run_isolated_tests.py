@@ -175,8 +175,10 @@ def extract_method(path: Path, name: str, return_type: str | None = None) -> str
     source = path.read_text(encoding="utf-8")
     returns = re.escape(return_type) if return_type is not None else r"(?:boolean|int|void|Globals)"
     pattern = re.compile(
-        r"(?m)^    (?:public|protected|private)\s+(?:static\s+)?" + returns + r"\s+"
-        + re.escape(name) + r"\([^\n]*\)\s*\{"
+        r"(?m)^    (?:public|protected|private)\s+(?:static\s+)?(?:final\s+)?" + returns + r"\s+"
+        # Permit line breaks, but do not cross another declaration or nested
+        # parentheses (e.g. parameterized annotations); those require review.
+        + re.escape(name) + r"\([^(){};]*\)\s*\{"
     )
     matches = list(pattern.finditer(source))
     if len(matches) != 1:
@@ -425,7 +427,7 @@ def main() -> int:
     parser.add_argument("--javac", help="Java 25 compiler; defaults to JAVA_HOME/bin/javac or PATH")
     parser.add_argument("--javac-classpath", help="advanced: compiler module jars used with --java instead of javac")
     parser.add_argument("--converter-gson-classpath", type=Path,
-                        help="also run converter fixture tests using the pinned Gson 2.13.2 jar or an explicitly unverified classes directory")
+                        help="also run converter and JSON/disk fixture tests using the pinned Gson 2.13.2 jar or an explicitly unverified classes directory")
     parser.add_argument("--with-static", action="store_true", help="also run existing strict release/block guards and mutation tests")
     parser.add_argument("--fail-on-known-issues", action="store_true", help="exit 2 if the documented reentrant-provider issue probes still fail")
     args = parser.parse_args()
@@ -449,6 +451,16 @@ def main() -> int:
         run([sys.executable, "scripts/test_interact_key_tags.py"])
         run([sys.executable, "scripts/test_sister_inventory.py"])
         run([sys.executable, "scripts/test_thermal_compensation_ui.py"])
+        run([sys.executable, "scripts/test_display_case_translucency.py"])
+        run([sys.executable, "scripts/test_hud_translations.py"])
+        run([sys.executable, "scripts/verify_lr_assets.py", "--strict"])
+        run([sys.executable, "scripts/test_lr_workbench_resources.py"])
+        run([sys.executable, "scripts/test_lr_shield_display.py"])
+        run([sys.executable, "scripts/test_lr_resource_withdrawal.py"])
+        run([sys.executable, "scripts/verify_lr_lua_context_api.py", "--strict"])
+        run([sys.executable, "scripts/test_lr_lua_context_api.py"])
+        run([sys.executable, "scripts/test_lr_asset_port.py"])
+        run([sys.executable, "scripts/test_release_jar.py"])
     with tempfile.TemporaryDirectory(prefix="tacz-isolated-") as temp:
         temp_path = Path(temp)
         directory = args.junit_dir or (Path(os.environ["TACZ_JUNIT_DIR"]) if os.environ.get("TACZ_JUNIT_DIR") else None)
@@ -517,6 +529,26 @@ def main() -> int:
         lr_extract = temp_path / "lr-extract/com/tacz/guns/client/init/ClientSetupEventExtract.java"
         lr_extract.parent.mkdir(parents=True)
         lr_extract.write_text(lr_template.replace(lr_marker, lr_method), encoding="utf-8")
+        pal_template = (ISOLATED / "lr-templates/PalAnimationManagerExtract.java.template").read_text(encoding="utf-8")
+        pal_marker = "/* PRODUCTION_METHOD */"
+        if pal_template.count(pal_marker) != 1:
+            raise TestSetupError("Expected exactly one PAL factory fixture method marker.")
+        pal_method = extract_method(ROOT / "src/main/java/com/tacz/guns/compat/playeranimator/pal/PalAnimationManager.java", "registerController")
+        pal_extract = temp_path / "lr-extract/com/tacz/guns/compat/playeranimator/pal/PalAnimationManagerExtract.java"
+        pal_extract.parent.mkdir(parents=True)
+        pal_extract.write_text(pal_template.replace(pal_marker, pal_method), encoding="utf-8")
+        movement_template = (ISOLATED / "lr-templates/LrPalMovementExtract.java.template").read_text(encoding="utf-8")
+        movement_source = ROOT / "src/main/java/me/xjqsh/lrtactical/compat/pal/LrPalAnimations.java"
+        for marker, name, returns in (("/* PRODUCTION_PLAY */", "play", "void"),
+                                      ("/* PRODUCTION_STOP */", "stop", "void"),
+                                      ("/* PRODUCTION_CLEAR */", "clearStopMark", "void"),
+                                      ("/* PRODUCTION_CONTROLLER */", "controller", "PlayerAnimationController")):
+            if movement_template.count(marker) != 1:
+                raise TestSetupError(f"Expected exactly one LR PAL movement fixture marker for {name}.")
+            movement_template = movement_template.replace(marker, extract_method(movement_source, name, returns))
+        movement_extract = temp_path / "lr-extract/me/xjqsh/lrtactical/compat/pal/LrPalMovementExtract.java"
+        movement_extract.parent.mkdir(parents=True)
+        movement_extract.write_text(movement_template, encoding="utf-8")
         tabs_template = (ISOLATED / "lr-templates/ClientPacketHandlers.java.template").read_text(encoding="utf-8")
         client_source = ROOT / "src/main/java/com/tacz/guns/client/network/ClientPacketHandlers.java"
         client_methods = {
@@ -546,6 +578,9 @@ def main() -> int:
             packet_extracts.append(extracted)
         lr_sources = [ROOT / path for path in [
             "src/main/java/me/xjqsh/lrtactical/client/resource/LrClientAssetsManager.java",
+            "src/main/java/me/xjqsh/lrtactical/api/melee/MeleeAction.java",
+            "src/main/java/me/xjqsh/lrtactical/item/melee/CombatData.java",
+            "src/test/java/me/xjqsh/lrtactical/item/melee/CombatDataComboTest.java",
             "src/main/java/me/xjqsh/lrtactical/api/animation/BaseAnimationStateContext.java",
             "src/main/java/me/xjqsh/lrtactical/api/animation/ConsumableAnimationStateContext.java",
             "src/main/java/me/xjqsh/lrtactical/init/ModCapabilities.java",
@@ -553,19 +588,137 @@ def main() -> int:
             "src/main/java/com/tacz/guns/client/animation/statemachine/ItemAnimationStateContext.java",
             "src/main/java/me/xjqsh/lrtactical/network/ServerMessageSyncLrPack.java",
             "src/main/java/me/xjqsh/lrtactical/network/ServerMessageCustomCooldown.java",
+            "src/main/java/me/xjqsh/lrtactical/network/ServerMessageCustomSound.java",
+            "src/main/java/me/xjqsh/lrtactical/network/ServerMessageMeleeAnimation.java",
+            "src/main/java/me/xjqsh/lrtactical/network/ServerMessageScreenShake.java",
+            "src/main/java/me/xjqsh/lrtactical/network/ServerMessageShieldFeedback.java",
+            "src/main/java/me/xjqsh/lrtactical/client/audio/ICustomSoundSupplier.java",
+            "src/main/java/me/xjqsh/lrtactical/client/animation/LrThirdPersonAnimation.java",
+            "src/main/java/me/xjqsh/lrtactical/client/camera/ScreenShake.java",
             "src/main/java/me/xjqsh/lrtactical/network/LrClientBridge.java",
             "src/main/java/me/xjqsh/lrtactical/client/network/LrClientPacketHandlers.java",
             "src/main/java/com/tacz/guns/network/ClientPacketBridge.java",
         ]]
         lr_sources += sorted((ISOLATED / "lr-fixtures").rglob("*.java"))
         lr_sources += sorted((ISOLATED / "lr-tests").rglob("*.java"))
-        lr_sources += [lr_extract, tabs_extract, *packet_extracts, ISOLATED / "SuiteLauncher.java"]
+        lr_sources += [lr_extract, pal_extract, movement_extract, tabs_extract, *packet_extracts, ISOLATED / "SuiteLauncher.java"]
         run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
                         "-cp", classpath, "-d", str(lr_classes), *map(str, lr_sources)], timeout=180,
             display=f"Java 25 compiler: LR production classes and extracted event wiring ({len(lr_sources)} sources)")
         lr_classpath = os.pathsep.join([str(lr_classes), classpath])
         run([java, "-ea", "-Xmx512m", "-cp", lr_classpath, "SuiteLauncher", "lr"],
             display="JUnit: LR reload dependency graph and Lua context against fixtures")
+        # Compile the real server/client combat state machine in a separate JVM:
+        # the LR lifecycle suite intentionally uses a different state substitute.
+        combat_classes = temp_path / "lr-combat-classes"
+        combat_classes.mkdir()
+        combat_sources = [ROOT / name for name in [
+            "src/main/java/me/xjqsh/lrtactical/capability/CombatProperties.java",
+            "src/main/java/me/xjqsh/lrtactical/client/input/MeleeAttackKeys.java",
+            "src/main/java/me/xjqsh/lrtactical/effect/EffectCureProtection.java",
+            "src/main/java/me/xjqsh/lrtactical/effect/BurnedEffect.java",
+            "src/main/java/me/xjqsh/lrtactical/enchantment/Backstab.java",
+            "src/main/java/me/xjqsh/lrtactical/event/LrEffectCureEvents.java",
+            "src/main/java/me/xjqsh/lrtactical/event/LrCombatEvents.java",
+            "src/main/java/me/xjqsh/lrtactical/mixin/common/ClearAllEffectsConsumeMixin.java",
+            "src/main/java/me/xjqsh/lrtactical/mixin/common/RemoveEffectsConsumeMixin.java",
+            "src/main/java/me/xjqsh/lrtactical/mixin/common/LivingEntityFlashShieldMixin.java",
+            "src/main/java/me/xjqsh/lrtactical/api/item/ICustomItem.java",
+            "src/main/java/me/xjqsh/lrtactical/api/melee/MeleeAction.java",
+        ]]
+        combat_sources += sorted((ISOLATED / "lr-combat-fixtures").rglob("*.java"))
+        combat_sources += sorted((ISOLATED / "lr-combat-tests").rglob("*.java"))
+        motion_source = ROOT / "src/main/java/me/xjqsh/lrtactical/entity/ThrowableItemEntity.java"
+        motion_template = (ISOLATED / "lr-templates/ThrowableMotionExtract.java.template").read_text(encoding="utf-8")
+        for marker, name, returns in (("/* PRODUCTION_BOUNCE */", "doMultiBounce", "BounceResult"),
+                                      ("/* PRODUCTION_TICK */", "tick", "void"),
+                                      ("/* PRODUCTION_BEGIN */", "beginTerminalEffect", "boolean"),
+                                      ("/* PRODUCTION_DEATH */", "onDeath", "void")):
+            if motion_template.count(marker) != 1:
+                raise TestSetupError(f"Expected exactly one throwable motion fixture marker for {name}.")
+            motion_template = motion_template.replace(marker, extract_method(motion_source, name, returns))
+        motion_extract = temp_path / "lr-combat-extract/me/xjqsh/lrtactical/entity/ThrowableMotionExtract.java"
+        motion_extract.parent.mkdir(parents=True)
+        motion_extract.write_text(motion_template, encoding="utf-8")
+        shield_template = (ISOLATED / "lr-templates/LrShieldBlockExtract.java.template").read_text(encoding="utf-8")
+        shield_marker = "/* PRODUCTION_SHIELD_BLOCK */"
+        if shield_template.count(shield_marker) != 1:
+            raise TestSetupError("Expected exactly one LR shield block fixture marker.")
+        shield_source = ROOT / "src/main/java/me/xjqsh/lrtactical/mixin/common/LivingEntityFlashShieldMixin.java"
+        shield_template = shield_template.replace(
+            shield_marker, extract_method(shield_source, "lrtactical$flashShieldBlock", "void"))
+        shield_extract = temp_path / "lr-combat-extract/me/xjqsh/lrtactical/mixin/common/LrShieldBlockExtract.java"
+        shield_extract.parent.mkdir(parents=True)
+        shield_extract.write_text(shield_template, encoding="utf-8")
+        effects_template = (ISOLATED / "lr-templates/LrShieldEffectsExtract.java.template").read_text(encoding="utf-8")
+        effects_marker = "/* PRODUCTION_SHIELD_SIDE_EFFECTS */"
+        if effects_template.count(effects_marker) != 1:
+            raise TestSetupError("Expected exactly one LR shield side-effects fixture marker.")
+        effects_source = ROOT / "src/main/java/me/xjqsh/lrtactical/item/FlashShieldItem.java"
+        effects_template = effects_template.replace(effects_marker, extract_method(effects_source, "onBlocked", "void"))
+        effects_extract = temp_path / "lr-combat-extract/me/xjqsh/lrtactical/item/LrShieldEffectsExtract.java"
+        effects_extract.parent.mkdir(parents=True)
+        effects_extract.write_text(effects_template, encoding="utf-8")
+        combat_sources += [ISOLATED / "SuiteLauncher.java", motion_extract, shield_extract, effects_extract]
+        run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
+                        "-cp", classpath, "-d", str(combat_classes), *map(str, combat_sources)], timeout=180,
+            display=f"Java 25 compiler: actual LR combat state machine against scoped fixtures ({len(combat_sources)} sources)")
+        combat_cp = os.pathsep.join([str(combat_classes), classpath])
+        run([java, "-ea", "-Xmx512m", "-cp", combat_cp, "SuiteLauncher", "lr-combat"],
+            display="JUnit: LR combo, server aim, buffering, switching and lifecycle contracts")
+        # Compile the editor, renderer, share codec and config against scoped
+        # substitutes. This exercises a fake widget tree, not Minecraft or a GPU.
+        hud_classes = temp_path / "hud-classes"
+        hud_classes.mkdir()
+        hud_sources = [ROOT / path for path in [
+            "src/main/java/com/tacz/guns/client/gui/ViewTuningScreen.java",
+            "src/main/java/com/tacz/guns/client/gui/HudAssignments.java",
+            "src/main/java/com/tacz/guns/client/gui/TuningColorPicker.java",
+            "src/main/java/com/tacz/guns/client/renderer/crosshair/CrosshairType.java",
+            "src/main/java/com/tacz/guns/client/renderer/crosshair/GunCrosshair.java",
+            "src/main/java/com/tacz/guns/client/renderer/crosshair/RingBand.java",
+            "src/main/java/com/tacz/guns/client/gameplay/ShotEnvelope.java",
+            "src/main/java/com/tacz/guns/client/tuning/TuningValues.java",
+            "src/main/java/com/tacz/guns/client/tuning/TuningProfile.java",
+            "src/main/java/com/tacz/guns/client/tuning/TuningShare.java",
+            "src/main/java/com/tacz/guns/client/tuning/ForeignCrosshairs.java",
+            "src/main/java/com/tacz/guns/config/client/ViewTuningConfig.java",
+            "src/test/java/com/tacz/guns/client/tuning/foreign/Cs2CodesTest.java",
+            "src/test/java/com/tacz/guns/client/tuning/foreign/ForeignCodesTest.java",
+            "tests/isolated/fixtures/javax/annotation/Nullable.java",
+            "tests/isolated/lr-fixtures/org/jetbrains/annotations/Nullable.java",
+        ]]
+        hud_sources += sorted((ROOT / "src/main/java/com/tacz/guns/client/tuning/foreign").glob("*.java"))
+        hud_sources += sorted((ISOLATED / "hud-fixtures").rglob("*.java"))
+        hud_sources += sorted((ISOLATED / "hud-tests").rglob("*.java"))
+        hud_sources += [ISOLATED / "SuiteLauncher.java"]
+        run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
+                        "-cp", classpath, "-d", str(hud_classes), *map(str, hud_sources)], timeout=180,
+            display=f"Java 25 compiler: HUD editor, renderer, codec and fixtures ({len(hud_sources)} sources)")
+        hud_classpath = os.pathsep.join([str(hud_classes), classpath])
+        run([java, "-ea", "-Xmx512m", "-cp", hud_classpath, "SuiteLauncher", "hud"],
+            display="JUnit: HUD editor, geometry, sharing and migration against fixtures")
+        if args.converter_gson_classpath:
+            # Separately recompile without the synthetic Gson tree, using the same
+            # explicitly supplied Gson as the converter. Other game APIs remain stubs.
+            json_classes = temp_path / "json-classes"
+            json_classes.mkdir()
+            fake_gson = ISOLATED / "hud-fixtures/com/google/gson"
+            json_sources = [p for p in hud_sources if not p.is_relative_to(fake_gson)]
+            json_sources += [ROOT / path for path in [
+                "src/main/java/com/tacz/guns/client/tuning/TuningProfileStore.java",
+                "src/main/java/me/xjqsh/lrtactical/api/melee/MeleeAction.java",
+                "src/main/java/me/xjqsh/lrtactical/item/melee/CombatData.java",
+                "tests/isolated/lr-fixtures/me/xjqsh/lrtactical/api/collision/ITargetFilter.java",
+                "tests/isolated/lr-fixtures/me/xjqsh/lrtactical/api/collision/ConeFilter.java",
+            ]]
+            json_sources += sorted((ISOLATED / "json-tests").rglob("*.java"))
+            run(compiler + ["-source", "25", "-target", "25", "-encoding", "UTF-8", "-sourcepath", str(empty_sourcepath),
+                            "-cp", converter_cp, "-d", str(json_classes), *map(str, json_sources)], timeout=180,
+                display=f"Java 25 compiler: profile store and melee JSON against supplied Gson ({len(json_sources)} sources)")
+            json_classpath = os.pathsep.join([str(json_classes), converter_cp])
+            run([java, "-ea", "-Xmx512m", "-cp", json_classpath, "SuiteLauncher", "json"],
+                display="JUnit: profile JSON/disk and melee JSON against supplied Gson and fixtures")
         # Synced-data persistence uses separate NBT/attachment fixtures, so its actual
         # holder and serializer do not share the LR suite's intentionally tiny stub.
         synced_classes = temp_path / "synced-data-classes"

@@ -30,9 +30,9 @@ class LrIntegrationContractTest {
         var event = new AddClientReloadListenersEvent();
         ClientSetupEventExtract.onClientResourceReload(event);
         var sources = Set.of(id("tacz:bedrockmodelloader"), id("tacz:bedrockanimationloader"), id("tacz:script_manager"));
-        var consumers = Set.of(id("lrtactical:throwable_display"), id("lrtactical:melee_display"), id("lrtactical:consumable_display"));
-        assertEquals(6, event.registry.size());
-        assertEquals(9, event.edges.size());
+        var consumers = Set.of(id("lrtactical:throwable_display"), id("lrtactical:melee_display"), id("lrtactical:consumable_display"), id("lrtactical:shield_display"));
+        assertEquals(7, event.registry.size());
+        assertEquals(12, event.edges.size());
         for (var source : sources) for (var consumer : consumers)
             assertTrue(event.edges.contains(new AddClientReloadListenersEvent.Edge(source, consumer)), source + " -> " + consumer);
         // The old independent subscriber must not also register the same listener objects.

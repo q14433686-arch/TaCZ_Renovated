@@ -1,0 +1,15 @@
+package com.tacz.guns.compat.playeranimator.pal;
+
+import com.tacz.guns.compat.playeranimator.PlayerAnimatorCompat;
+import com.zigythebird.playeranim.animation.PlayerAnimationController;
+import com.zigythebird.playeranim.api.PlayerAnimationFactory;
+import com.zigythebird.playeranimcore.api.firstPerson.FirstPersonMode;
+import com.zigythebird.playeranimcore.enums.PlayState;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.resources.Identifier;
+
+/** Only the production factory registration body, with test-only PAL/platform types. */
+public final class PalAnimationManagerExtract {
+    public static void register(Identifier id, int priority) { registerController(id, priority); }
+    /* PRODUCTION_METHOD */
+}

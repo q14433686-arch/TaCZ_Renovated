@@ -37,6 +37,27 @@ class IsolatedRunnerTests(unittest.TestCase):
         self.assertNotIn("other()", method)
         self.assertTrue(method.endswith("}"))
 
+    def test_extractor_accepts_final_instance_methods(self):
+        path = self.fixture('''class Example {
+    protected final boolean target() { return true; }
+}
+''')
+        self.assertIn("return true;", suite.extract_method(path, "target"))
+
+    def test_extractor_accepts_multiline_parameter_lists(self):
+        path = self.fixture('''class Example {
+    private static void target(int x,
+                               @Nullable String value) {
+        if (value != null) { System.out.println(value); }
+    }
+    private static void other() {}
+}
+''')
+        method = suite.extract_method(path, "target", "void")
+        self.assertIn("@Nullable String value", method)
+        self.assertIn("System.out.println(value);", method)
+        self.assertNotIn("other()", method)
+
     def test_duplicate_or_missing_method_is_rejected(self):
         path = self.fixture('''class Example {
     public int target() { return 1; }

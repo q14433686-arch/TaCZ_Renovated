@@ -92,6 +92,9 @@ public class StunGrenadeEntity extends ThrowableItemEntity {
 
     @Override
     public void onDeath(@Nullable HitResult hitResult) {
+        if (!beginTerminalEffect()) {
+            return;
+        }
         if (this.level() instanceof ServerLevel serverLevel) {
             double radius = this.data.getRadius();
             AABB area = this.getBoundingBox().inflate(radius);
@@ -100,7 +103,7 @@ public class StunGrenadeEntity extends ThrowableItemEntity {
                     applyStun(this, living, this.data);
                 }
             }
-            // 爆闪：FLASH 在 26.2 是 ParticleType<ColorParticleOption>，须带颜色构造
+            // 26.x FLASH needs a ColorParticleOption; match the sister's white flash.
             Vec3 pos = this.position();
             ParticleUtil.sendParticle(serverLevel,
                     ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFFF),

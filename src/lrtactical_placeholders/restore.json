@@ -1,0 +1,213 @@
+{
+  "schema": 1,
+  "backup_sha256": {
+    "assets/lrtactical/display/blocks/smith_table.json": "3ea48fe9cbff57e10db4f528b872fa6d514ff1165ae11cdda6c430b91913d365",
+    "assets/lrtactical/models/item/detonator.json": "193f5d8c835ca0500f4fb1708a869a499888320f754061512990cb63fcbc99d3",
+    "assets/lrtactical/particles/smoke_cloud.json": "d6c198d4a45c91f3e2da5e1d26141b662010f850b4da49f9efc1bf7f94da2d36",
+    "assets/lrtactical/textures/mob_effect/blinded.png": "743ed13269176a066806e3af9caeabd3f81242cc9e2f132d46f57d5a22486a4d",
+    "assets/lrtactical/textures/mob_effect/deafened.png": "d3afdcdcdfd753ce19d25670400dab66d970158767995c76e6428411676f352a",
+    "assets/lrtactical/textures/mob_effect/flammable.png": "6433d1498035e2b2aabdeda2152247286816ad1af306f2319db5ae7c3458f341"
+  },
+  "merged_keys": {
+    "assets/lrtactical/lang/en_us.json": {
+      "item_group.lrtactical.throwable": "LesRaisins - Throwable",
+      "item_group.lrtactical.consumable": "LesRaisins - Consumable",
+      "item_group.lrtactical.melee": "LesRaisins - Melee Weapon",
+      "item.lrtactical.blood_pack": "Blood Pack",
+      "item.lrtactical.blood_pack.desc": "Emergency transfusion, quickly restores health and hunger.",
+      "item.lrtactical.condensed_milk": "Condensed Milk",
+      "item.lrtactical.condensed_milk.desc": "High-calorie condensed milk, quickly fills hunger.",
+      "item.lrtactical.ibuprofen": "Ibuprofen",
+      "item.lrtactical.ibuprofen.desc": "Relieves pain and cures negative effects.",
+      "item.lrtactical.ai2": "AI-2 Medkit",
+      "item.lrtactical.ai2.desc": "Soviet standard medkit, stops bleeding quickly.",
+      "item.lrtactical.amoxycillin": "Amoxicillin",
+      "item.lrtactical.amoxycillin.desc": "Antibiotic for treating infections.",
+      "item.lrtactical.carfak": "CAR First Aid Kit",
+      "item.lrtactical.carfak.desc": "Combat first aid kit for moderate injuries.",
+      "item.lrtactical.cms": "CMS Surgical Kit",
+      "item.lrtactical.cms.desc": "Surgical kit, removes all negative effects.",
+      "item.lrtactical.goldenstar": "Golden Star Balm",
+      "item.lrtactical.goldenstar.desc": "Relieves a variety of discomforts.",
+      "item.lrtactical.surv12": "Surv12 Field Surgical Kit",
+      "item.lrtactical.surv12.desc": "Field surgical kit for severe injuries.",
+      "item.lrtactical.vaseline": "Vaseline",
+      "item.lrtactical.vaseline.desc": "Grants resistance when applied.",
+      "item.lrtactical.m67": "M67 Grenade",
+      "item.lrtactical.m67.desc": "Classic fragmentation grenade, pull the pin and throw,\ndeals area damage on explosion.",
+      "item.lrtactical.rgn": "RGN Grenade",
+      "item.lrtactical.rgn.desc": "Soviet offensive grenade with a large kill radius.",
+      "item.lrtactical.smoke_grenade": "Smoke Grenade",
+      "item.lrtactical.smoke_grenade.desc": "Releases a large smoke screen,\nblocks vision for cover and movement.",
+      "item.lrtactical.flash_grenade": "Flash Grenade",
+      "item.lrtactical.flash_grenade.desc": "Blinds with intense light and deafens with loud noise,\nturn away or keep distance to avoid.",
+      "item.lrtactical.molotov": "Molotov",
+      "item.lrtactical.molotov.desc": "Molotov cocktail, ignites the area on impact.",
+      "item.lrtactical.c4": "C4 [WIP]",
+      "item.lrtactical.c4.desc": "Remote explosive, sticks and detonates from afar.",
+      "item.lrtactical.dagger": "Dagger",
+      "item.lrtactical.dagger.desc": "Light military dagger, quick to draw and strike.",
+      "item.lrtactical.baseball_bat": "Baseball Bat",
+      "item.lrtactical.baseball_bat.desc": "Solid baseball bat, hits hard.",
+      "item.lrtactical.karambit": "Karambit",
+      "item.lrtactical.karambit.desc": "Karambit, great for rapid consecutive attacks.",
+      "item.lrtactical.flash_shield": "Flash Shield",
+      "effect.lrtactical.flammable": "Flammable",
+      "enchantment.lrtactical.backstab": "Backstab",
+      "config.lrtactical.effect": "Effects",
+      "config.lrtactical.effect.blackflash": "Black Flash",
+      "config.lrtactical.effect.blackflash.desc": "Use black overlay instead of white when blinded by flashbang",
+      "config.lrtactical.grenade": "Grenades",
+      "config.lrtactical.grenade.explode": "Grenade Explosion Destroy Blocks",
+      "config.lrtactical.grenade.explode.desc": "If enabled, grenades may destroy blocks on explosion if it can",
+      "config.lrtactical.grenade.screen_shake": "Explosion Screen Shake Strength Multiplier",
+      "config.lrtactical.grenade.screen_shake.desc": "The multiplier for the screen shake effect when a grenade explodes. Set to 0 to disable.",
+      "config.lrtactical.melee": "Melee",
+      "config.lrtactical.melee.durability": "Consume Durability",
+      "config.lrtactical.melee.durability.desc": "If enabled, melee weapons will consume durability when used (if it will).",
+      "config.lrtactical.melee.max_target": "Max Target Count",
+      "config.lrtactical.melee.max_target.desc": "The maximum number of targets that can be hit by a single melee attack.",
+      "key.category.lrtactical": "LesRaisins Tactical",
+      "key.lrtactical.normal_attack.desc": "Normal Attack",
+      "key.lrtactical.sp_attack.desc": "Special Attack/Action",
+      "pack.lrtactical.default_pack.name": "LesRaisins Tactical",
+      "pack.lrtactical.default_pack.desc": "Default Pack for LesRaisins Tactical",
+      "subtitle.lrtactical.entity.grenade.bounce": "Grenade Bounce",
+      "subtitle.lrtactical.entity.grenade.flash.explode": "Flashbang Explosion",
+      "subtitle.lrtactical.entity.grenade.m67.explode": "M67 Grenade Explosion",
+      "subtitle.lrtactical.entity.grenade.rgn.explode": "RGN Grenade Explosion",
+      "subtitle.lrtactical.entity.grenade.smoke.start": "Smoke Grenade Opening",
+      "subtitle.lrtactical.entity.grenade.smoke.loop": "Smoke Grenade Release",
+      "subtitle.lrtactical.entity.grenade.smoke.end": "Smoke Grenade Dissipation",
+      "subtitle.lrtactical.player.ring": "*Deafened Ringing*"
+    },
+    "assets/lrtactical/lang/zh_cn.json": {
+      "item_group.lrtactical.throwable": "LesRaisins - 投掷武器",
+      "item_group.lrtactical.consumable": "LesRaisins - 消耗品",
+      "item_group.lrtactical.melee": "LesRaisins - 近战武器",
+      "item.lrtactical.blood_pack": "血包",
+      "item.lrtactical.blood_pack.desc": "紧急输血，快速恢复生命与饥饿。",
+      "item.lrtactical.condensed_milk": "炼乳",
+      "item.lrtactical.condensed_milk.desc": "高热量炼乳，快速补充饥饿。",
+      "item.lrtactical.ibuprofen": "布洛芬",
+      "item.lrtactical.ibuprofen.desc": "布洛芬，镇痛并缓解负面状态。",
+      "item.lrtactical.ai2": "AI-2 急救包",
+      "item.lrtactical.ai2.desc": "苏军标准急救包，快速止血。",
+      "item.lrtactical.amoxycillin": "阿莫西林",
+      "item.lrtactical.amoxycillin.desc": "阿莫西林，抗生素消炎。",
+      "item.lrtactical.carfak": "CAR 急救包",
+      "item.lrtactical.carfak.desc": "战斗急救包，处理中度伤势。",
+      "item.lrtactical.cms": "CMS 手术包",
+      "item.lrtactical.cms.desc": "手术包，清除一切负面效果。",
+      "item.lrtactical.goldenstar": "金星万金油",
+      "item.lrtactical.goldenstar.desc": "万金油，缓解多种不适。",
+      "item.lrtactical.surv12": "Surv12 野战手术包",
+      "item.lrtactical.surv12.desc": "野战手术包，重伤急救。",
+      "item.lrtactical.vaseline": "凡士林",
+      "item.lrtactical.vaseline.desc": "凡士林，涂抹后获得抗性。",
+      "item.lrtactical.m67": "M67 手雷",
+      "item.lrtactical.m67.desc": "经典破片手雷，拔掉保险销后投掷，\n爆炸造成范围伤害。",
+      "item.lrtactical.rgn": "RGN 手雷",
+      "item.lrtactical.rgn.desc": "苏制进攻手雷，杀伤半径大。",
+      "item.lrtactical.smoke_grenade": "M18 烟雾弹",
+      "item.lrtactical.smoke_grenade.desc": "释放大片烟雾，\n遮蔽视线用于掩护转移。",
+      "item.lrtactical.flash_grenade": "闪光弹",
+      "item.lrtactical.flash_grenade.desc": "强光致盲与巨响失聪，\n背身或远离可规避。",
+      "item.lrtactical.molotov": "燃烧瓶",
+      "item.lrtactical.molotov.desc": "燃烧瓶，投掷后点燃区域。",
+      "item.lrtactical.c4": "C4 [未完成]",
+      "item.lrtactical.c4.desc": "遥控炸药，黏着后远程起爆。",
+      "item.lrtactical.dagger": "军用匕首",
+      "item.lrtactical.dagger.desc": "轻便的军用匕首，出刀迅速。",
+      "item.lrtactical.baseball_bat": "棒球棍",
+      "item.lrtactical.baseball_bat.desc": "结实的棒球棍，势大力沉。",
+      "item.lrtactical.karambit": "爪刀",
+      "item.lrtactical.karambit.desc": "爪刀，适合快速连续攻击。",
+      "item.lrtactical.flash_shield": "闪光盾",
+      "effect.lrtactical.flammable": "易燃",
+      "enchantment.lrtactical.backstab": "背刺",
+      "config.lrtactical.effect": "效果",
+      "config.lrtactical.effect.blackflash": "黑色致盲",
+      "config.lrtactical.effect.blackflash.desc": "使用黑色遮罩替代闪光弹的白色致盲效果",
+      "config.lrtactical.grenade": "手雷",
+      "config.lrtactical.grenade.explode": "手雷爆炸破坏方块",
+      "config.lrtactical.grenade.explode.desc": "如果启用，手雷爆炸时可能会破坏方块（如果它可以的话）",
+      "config.lrtactical.grenade.screen_shake": "爆炸屏幕晃动强度修正",
+      "config.lrtactical.grenade.screen_shake.desc": "手雷爆炸时屏幕晃动的强度修正。设置为 0 以禁用。",
+      "config.lrtactical.melee": "近战",
+      "config.lrtactical.melee.durability": "是否消耗耐久",
+      "config.lrtactical.melee.durability.desc": "如果启用，近战武器在使用时将消耗耐久（如果它有的话）。",
+      "config.lrtactical.melee.max_target": "最大目标数量",
+      "config.lrtactical.melee.max_target.desc": "单次近战攻击可以命中的最大目标数量。",
+      "key.category.lrtactical": "LesRaisins 战术装备",
+      "key.lrtactical.normal_attack.desc": "普通攻击",
+      "key.lrtactical.sp_attack.desc": "重击/特殊动作",
+      "pack.lrtactical.default_pack.name": "LesRaisins 战术装备",
+      "pack.lrtactical.default_pack.desc": "LesRaisins 战术装备默认包",
+      "subtitle.lrtactical.entity.grenade.bounce": "手雷弹跳",
+      "subtitle.lrtactical.entity.grenade.flash.explode": "闪光弹爆炸",
+      "subtitle.lrtactical.entity.grenade.m67.explode": "M67 手雷爆炸",
+      "subtitle.lrtactical.entity.grenade.rgn.explode": "RGN 手雷爆炸",
+      "subtitle.lrtactical.entity.grenade.smoke.start": "烟雾弹启动",
+      "subtitle.lrtactical.entity.grenade.smoke.loop": "烟雾弹释放",
+      "subtitle.lrtactical.entity.grenade.smoke.end": "烟雾弹消散",
+      "subtitle.lrtactical.player.ring": "*耳鸣*"
+    },
+    "assets/lrtactical/sounds.json": {
+      "entity.grenade.bounce": {
+        "subtitle": "subtitle.lrtactical.entity.grenade.bounce",
+        "sounds": [
+          "lrtactical:entity/grenade_bounce_1",
+          "lrtactical:entity/grenade_bounce_2",
+          "lrtactical:entity/grenade_bounce_3",
+          "lrtactical:entity/grenade_bounce_4"
+        ]
+      },
+      "entity.grenade.flash.explode": {
+        "subtitle": "subtitle.lrtactical.entity.grenade.flash.explode",
+        "sounds": [
+          "lrtactical:entity/grenade_exp_flash"
+        ]
+      },
+      "entity.grenade.m67.explode": {
+        "subtitle": "subtitle.lrtactical.entity.grenade.m67.explode",
+        "sounds": [
+          "lrtactical:entity/grenade_exp_m67"
+        ]
+      },
+      "entity.grenade.rgn.explode": {
+        "subtitle": "subtitle.lrtactical.entity.grenade.rgn.explode",
+        "sounds": [
+          "lrtactical:entity/grenade_exp_rgn"
+        ]
+      },
+      "entity.grenade.smoke.start": {
+        "subtitle": "subtitle.lrtactical.entity.grenade.smoke.start",
+        "sounds": [
+          "lrtactical:entity/grenade_exp_smoke_start"
+        ]
+      },
+      "entity.grenade.smoke.loop": {
+        "subtitle": "subtitle.lrtactical.entity.grenade.smoke.loop",
+        "sounds": [
+          "lrtactical:entity/grenade_exp_smoke_loop"
+        ]
+      },
+      "entity.grenade.smoke.end": {
+        "subtitle": "subtitle.lrtactical.entity.grenade.smoke.end",
+        "sounds": [
+          "lrtactical:entity/grenade_exp_smoke_end"
+        ]
+      },
+      "player.ring": {
+        "sounds": [
+          {
+            "name": "lrtactical:player/ring",
+            "stream": true
+          }
+        ],
+        "subtitle": "subtitle.lrtactical.player.ring"
+      }
+    }
+  }
+}

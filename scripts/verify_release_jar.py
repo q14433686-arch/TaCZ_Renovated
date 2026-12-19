@@ -10,6 +10,8 @@ import sys
 import tomllib
 import zipfile
 
+from port_lrtactical_assets import Assets, AssetError
+
 ROOT = Path(__file__).resolve().parent.parent
 GUNPACK = "assets/tacz/custom/tacz_default_gun/"
 GENERATED = "com/tacz/guns/client/particle/bedrock/molang/generated/"
@@ -59,6 +61,74 @@ def read_entry(archive: zipfile.ZipFile, path: str) -> bytes:
         return archive.read(path)
     except KeyError as exc:
         raise AuditError(f"missing archive entry: {path}") from exc
+
+
+def audit_lr_assets(archive: zipfile.ZipFile, files: set[str], root: Path) -> None:
+    """Compare the revocable LR set, overrides, merged keys and notices to the checkout.
+
+    An entirely withdrawn set is also valid, but a partial withdrawal fails closed.
+    This is a byte/provenance check, not a grant of rights or a runtime resource test.
+    """
+    for source, destination in (
+            ("LICENSES/LRTactical-Assets.NOTICE.md", "META-INF/licenses/LRTactical-Assets.NOTICE.md"),
+            ("LRTACTICAL_ASSETS.tsv", "META-INF/licenses/LRTACTICAL_ASSETS.tsv")):
+        require(read_entry(archive, destination) == (root / source).read_bytes(),
+                f"LR notice/ledger differs: {destination}")
+    try:
+        assets = Assets(root)
+        shipped = {row["path"] for row in assets.rows if row["status"] == "ship"}
+        require(bool(shipped), "LR ledger has no recorded resource set")
+        isolated = assets.iso_files()
+        if isolated:
+            problems = assets.verify()
+            require(not problems, "LR source verification failed: " + "; ".join(problems[:3]))
+            for row in assets.rows:
+                status, path = row["status"], row["path"]
+                if status in ("ship", "override-main", "merge-main"):
+                    source = (assets.iso if status == "ship" else assets.main) / path
+                    require(read_entry(archive, path) == source.read_bytes(), f"LR jar bytes differ: {path}")
+            print(f"LR assets: {len(shipped)} isolated files, overrides and merged JSON match checkout")
+        else:
+            # --remove leaves the ledger/notices in place but restores the recorded
+            # placeholders and removes only the imported keys from the merged files.
+            require(not (shipped & files), "withdrawn LR assets still appear in jar")
+            problems = assets.verify_withdrawn()
+            require(not problems, "LR withdrawn source verification failed: " + "; ".join(problems[:3]))
+            for row in assets.rows:
+                status, path = row["status"], row["path"]
+                if status in ("override-main", "merge-main"):
+                    source = assets.main / path
+                    require(read_entry(archive, path) == source.read_bytes(), f"LR withdrawn jar bytes differ: {path}")
+            print("LR assets: withdrawn set absent; placeholders and merged-key removals verified")
+
+        # A flat jar no longer records which source root supplied an entry. Compare
+        # the entire LR namespace (including project-owned files outside the ledger)
+        # with its allowed source roots so an extra/changed jar file cannot evade the
+        # revocable-set check. This is not a search for renamed copies elsewhere.
+        prefixes = ("assets/lrtactical/", "data/lrtactical/")
+        sources: dict[str, Path] = {}
+        for source_root in (assets.main, assets.iso, root / "src/generated/resources"):
+            for prefix in prefixes:
+                directory = source_root / prefix
+                if not directory.exists():
+                    continue
+                for source in directory.rglob("*"):
+                    if not source.is_file() and not source.is_symlink():
+                        continue
+                    rel = source.relative_to(source_root).as_posix()
+                    if rel.endswith(".bbmodel"):  # excluded by processResources
+                        continue
+                    require(not source.is_symlink(), f"LR namespace source is a symlink: {rel}")
+                    require(rel not in sources, f"duplicate LR namespace source: {rel}")
+                    sources[rel] = source
+        packaged = {path for path in files if path.startswith(prefixes)}
+        unexpected = packaged - sources.keys()
+        require(not unexpected, "unexpected LR namespace jar entries: " + ", ".join(sorted(unexpected)[:3]))
+        for path in sorted(packaged):
+            require(read_entry(archive, path) == sources[path].read_bytes(), f"LR namespace bytes differ: {path}")
+        print(f"LR namespace: {len(packaged)} packaged files match allowed source roots")
+    except (AssetError, OSError, ValueError, KeyError, TypeError) as exc:
+        raise AuditError(f"cannot verify LR assets: {exc}") from exc
 
 
 def properties(root: Path) -> dict[str, str]:
@@ -160,6 +230,7 @@ def audit(jar: Path, root: Path = ROOT) -> None:
             require(read_entry(archive, name) == path.read_bytes(), f"gunpack bytes differ: {name}")
         print(f"default gunpack: {len(source_files)} files match checkout byte-for-byte")
 
+        audit_lr_assets(archive, files, root)
         for name in LICENSES:
             path = f"META-INF/licenses/{name}"
             require(read_entry(archive, path) == (resources / path).read_bytes(), f"license differs: {path}")

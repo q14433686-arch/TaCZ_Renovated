@@ -5,15 +5,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -44,11 +40,8 @@ import java.util.function.Predicate;
  *
  * <h2>26.2 / Fabric 移植要点</h2>
  *
- * <b>1. {@code IEntityWithComplexSpawn} → {@link IEntityAdditionalSpawnData}</b><br>
- * 前者是 NeoForge 专有接口。本仓库已有等价的 Fabric 实现
- * （{@code cn.sh1rocu.tacz.api.extension}，TACZ 的子弹实体在用），直接复用。
- * 注意其方法签名是 {@link FriendlyByteBuf} 而非 {@code RegistryFriendlyByteBuf}
- * —— 这直接影响下面第 4 点。
+ * <b>1. 生成数据走 NeoForge 的 IEntityWithComplexSpawn</b><br>
+ * 该接口的读写方法使用 {@code RegistryFriendlyByteBuf}，允许编码带参数的粒子。
  *
  * <b>2. 实体存档已从 {@code CompoundTag} 换成 {@code ValueInput}/{@code ValueOutput}</b><br>
  * 26.2 字节码确认签名为
@@ -65,17 +58,9 @@ import java.util.function.Predicate;
  * 「卸除配件复制物品」与「联机全服踢线」两个严重 bug 的同源坑
  * （详见 PORTING_NOTES 6.2）。
  *
- * <b>4. 尾迹粒子的同步方式改为「按注册名」</b><br>
- * 上游用 {@code ParticleTypes.STREAM_CODEC} 编解码，但该 codec 的签名是
- * {@code StreamCodec<RegistryFriendlyByteBuf, ParticleOptions>}（字节码确认），
- * <b>需要带注册表的 buf</b>，而第 1 点里的接口只给普通 {@code FriendlyByteBuf}。
- *
- * <p>解法：只同步<b>粒子类型的注册名</b>。这样做是安全的，因为本类的尾迹粒子
- * 全部来自数据驱动配置、且都是<b>无额外参数</b>的 {@link SimpleParticleType}
- * （字节码确认 {@code SimpleParticleType implements ParticleOptions}，
- * 即类型本身就是一个合法的 options 实例）。
- * <b>不</b>把它硬转成需要参数的粒子 —— 若将来真需要带参粒子，
- * 应改走带注册表的通道，而不是在这里猜参数。
+ * <b>4. 尾迹粒子使用注册表感知的 codec</b><br>
+ * NeoForge's IEntityWithComplexSpawn supplies RegistryFriendlyByteBuf. The optional value is
+ * preceded by a boolean and ParticleTypes.STREAM_CODEC preserves both type and parameters.
  */
 public abstract class ThrowableItemEntity extends Projectile
         implements IEntityWithComplexSpawn, net.minecraft.world.entity.projectile.ItemSupplier {
@@ -88,6 +73,8 @@ public abstract class ThrowableItemEntity extends Projectile
     private boolean shouldBounce = true;
     private boolean brokeOnGround = false;
     private float hitDamage = 1.0f;
+    /** Guards subclass detonation effects against duplicate or reentrant calls. */
+    private boolean terminalEffectStarted;
     @Nullable
     private ParticleOptions tailParticle = null;
 
@@ -181,10 +168,9 @@ public abstract class ThrowableItemEntity extends Projectile
                 if (speed > 0.1) {
                     this.level().playSound(null, result.getLocation().x, result.getLocation().y, result.getLocation().z,
                             event, SoundSource.AMBIENT, 2.0F, 1.0F);
-                    // Audited limitation: upstream plays its ARR grenade-bounce asset here; that
-                    // sound is intentionally not redistributed by this code-only LRTactical port.
-                    //  音效资源属原作 All Rights Reserved 素材，本移植不打包，
-                    //  故只保留方块本身的脚步声。内容包可自行提供弹跳音效。
+                    // Layer the LR bounce sound over the block step sound, as in the original.
+                    this.level().playSound(null, result.getLocation().x, result.getLocation().y, result.getLocation().z,
+                            me.xjqsh.lrtactical.init.ModSounds.GRENADE_BOUNCE, SoundSource.AMBIENT, 2.0F, 1.0F);
                 }
                 state.onProjectileHit(this.level(), state, blockResult, this);
             }
@@ -256,6 +242,11 @@ public abstract class ThrowableItemEntity extends Projectile
                 break;
             }
             this.onHit(hitResult);
+            // A non-bouncing throwable may have detonated and discarded itself.
+            // Do not trace another collision or apply a second impact this tick.
+            if (this.isRemoved()) {
+                return new BounceResult(hitResult.getLocation(), Vec3.ZERO);
+            }
         }
         return new BounceResult(end, deltaMovement);
     }
@@ -309,7 +300,15 @@ public abstract class ThrowableItemEntity extends Projectile
     @Override
     public void tick() {
         super.tick();
+        if (this.isRemoved()) {
+            return;
+        }
         BounceResult result = this.doMultiBounce(this.getDeltaMovement());
+        // Collision callbacks can discard the entity. In particular, never run
+        // the fuse after an impact detonation in the same tick.
+        if (this.isRemoved()) {
+            return;
+        }
 
         // 26.2: Entity#checkInsideBlocks() 的无参重载已移除（现只剩带
         // InsideBlockEffectApplier 的内部重载）。原版 ThrowableProjectile#tick
@@ -369,15 +368,39 @@ public abstract class ThrowableItemEntity extends Projectile
         }
     }
 
+    /** Enter once before a subclass applies explosion, splash or stun side effects. */
+    protected final boolean beginTerminalEffect() {
+        if (terminalEffectStarted || this.isRemoved()) {
+            return false;
+        }
+        terminalEffectStarted = true;
+        return true;
+    }
+
     /**
      * 生命周期结束时调用。
      *
      * @param hitResult 由撞击导致时为碰撞结果，超时则为 {@code null}
      */
     public void onDeath(@Nullable HitResult hitResult) {
+        if (this.isRemoved()) {
+            return;
+        }
         this.discard();
-        // Audited limitation: upstream broadcasts an ARR death-sound asset here. The index network
-        // layer is complete, but this code-only port deliberately neither redistributes nor requests that asset.
+        if (!this.level().isClientSide()) {
+            playThrowableSound("death", 16.0F, 1.0F);
+        }
+    }
+
+    /** Broadcast a display-resolved sound to nearby clients in this dimension. */
+    public void playThrowableSound(String key, float volume, float pitch) {
+        ItemStack stack = this.getItem();
+        if (stack.getItem() instanceof me.xjqsh.lrtactical.api.item.IThrowable throwable) {
+            me.xjqsh.lrtactical.network.ServerMessageCustomSound.sendNearby(this.level(), this.position(),
+                    new me.xjqsh.lrtactical.network.ServerMessageCustomSound(
+                            me.xjqsh.lrtactical.network.ServerMessageCustomSound.Kind.THROWABLE,
+                            throwable.getDisplayId(stack), key, this.position(), volume, pitch), null);
+        }
     }
 
     @Override
@@ -472,16 +495,10 @@ public abstract class ThrowableItemEntity extends Projectile
         buffer.writeDouble(bounceFactor);
         buffer.writeBoolean(shouldBounce);
         buffer.writeBoolean(brokeOnGround);
-        // 见类注释第 4 点：只同步注册名，避免依赖 RegistryFriendlyByteBuf。
+        buffer.writeBoolean(tailParticle != null);
         if (tailParticle != null) {
-            Identifier id = BuiltInRegistries.PARTICLE_TYPE.getKey(tailParticle.getType());
-            if (id != null) {
-                buffer.writeBoolean(true);
-                buffer.writeIdentifier(id);
-                return;
-            }
+            ParticleTypes.STREAM_CODEC.encode(buffer, tailParticle);
         }
-        buffer.writeBoolean(false);
     }
 
     @Override
@@ -491,15 +508,6 @@ public abstract class ThrowableItemEntity extends Projectile
         bounceFactor = buffer.readDouble();
         shouldBounce = buffer.readBoolean();
         brokeOnGround = buffer.readBoolean();
-        if (buffer.readBoolean()) {
-            Identifier id = buffer.readIdentifier();
-            // 只还原无参粒子（SimpleParticleType 自身即 ParticleOptions）。
-            // 带参粒子无法仅凭注册名重建，此时保持 null 而不是猜一个默认值。
-            tailParticle = BuiltInRegistries.PARTICLE_TYPE.getValue(id) instanceof SimpleParticleType simple
-                    ? simple
-                    : null;
-        } else {
-            tailParticle = null;
-        }
+        tailParticle = buffer.readBoolean() ? ParticleTypes.STREAM_CODEC.decode(buffer) : null;
     }
 }

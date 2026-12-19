@@ -4,7 +4,13 @@ from __future__ import annotations
 
 import unittest
 
-from inventory_sister_production import SISTER_COMMIT, blob_sha, classify, verify_sister
+from inventory_sister_production import (
+    LATEST_SISTER_COMMIT, LR_PREFIX, PREFIXES, SISTER_COMMIT, SNAPSHOTS,
+    blob_sha, classify, snapshot, verify_sister,
+)
+
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 
 class SisterInventoryTest(unittest.TestCase):
@@ -41,6 +47,31 @@ class SisterInventoryTest(unittest.TestCase):
         tree = self.tree | {"tree": [self.tree["tree"][0] | {"mode": "120000"}]}
         with self.assertRaises(ValueError):
             verify_sister({self.path: self.sha}, tree)
+
+    def test_latest_verifies_and_classifies_the_separate_resource_root(self) -> None:
+        asset = LR_PREFIX + "assets/lrtactical/example.png"
+        latest_tree = {"sha": LATEST_SISTER_COMMIT, "truncated": False,
+                       "tree": self.tree["tree"] + [{"type": "blob", "mode": "100644",
+                                                     "path": asset, "sha": self.sha}]}
+        commit, prefixes = SNAPSHOTS["1e7d2fa5"]
+        self.assertEqual((LATEST_SISTER_COMMIT, PREFIXES + (LR_PREFIX,)), (commit, prefixes))
+        verify_sister({self.path: self.sha, asset: self.sha}, latest_tree, commit, prefixes)
+        with self.assertRaises(ValueError):
+            verify_sister({self.path: self.sha}, latest_tree, commit, prefixes)
+        row = next(row for row in classify({asset: self.sha}, {}) if row[2] == asset)
+        self.assertEqual(("lr-resource", "sister-only"), row[:2])
+
+    def test_snapshot_rejects_symlink_and_requires_selected_resource_roots(self) -> None:
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for prefix in PREFIXES:
+                (root / prefix).mkdir(parents=True)
+            with self.assertRaises(ValueError):
+                snapshot(root, PREFIXES + (LR_PREFIX,))
+            (root / LR_PREFIX).mkdir(parents=True)
+            (root / LR_PREFIX / "link").symlink_to(root / "elsewhere")
+            with self.assertRaises(ValueError):
+                snapshot(root, PREFIXES + (LR_PREFIX,))
 
 
 if __name__ == "__main__":

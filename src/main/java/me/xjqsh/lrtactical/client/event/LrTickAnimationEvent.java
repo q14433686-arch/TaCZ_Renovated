@@ -27,8 +27,7 @@ import net.minecraft.world.item.ItemStack;
  *
  * <h2>26.2 差异</h2>
  * <ul>
- *   <li>上游用 NeoForge 的 {@code ClientTickEvent.Post}；这里用 Fabric 的
- *       {@code ClientTickEvents}（注册点在 {@code TaCZFabricClient}）。</li>
+ *   <li>由 NeoForge 客户端 tick 事件调用；渲染帧入口使用 {@code RenderFrameEvent}。</li>
  *   <li>上游判断移动用 {@code player.input.getMoveVector().length() > 0.01}，
  *       该方法在 26.2 <b>仍然存在</b>（字节码确认
  *       {@code ClientInput#getMoveVector()Lnet/minecraft/world/phys/Vec2;}），
@@ -43,11 +42,11 @@ public final class LrTickAnimationEvent {
     }
 
     /**
-     * 每客户端 tick：按玩家移动状态推进<b>近战</b>状态机。
+     * 每客户端 tick：按玩家移动状态推进<b>近战和闪光盾</b>状态机。
      *
      * <p>官方 LR {@code ClientEventsHandler#tickAnimation} 只给
      * {@code MeleeItemRenderer} / {@code FlashShieldItemRenderer} 发
-     * {@code INPUT_IDLE/WALK/RUN}。本仓战略遗弃 flash_shield，因此这里只驱动近战。</p>
+     * {@code INPUT_IDLE/WALK/RUN}。</p>
      *
      * <p><b>不能</b>把同一组输入打给投掷物。官方手雷脚本把取消拔销写成
      * {@code trigger("idle")} / {@code input == "idle"}，与
@@ -63,10 +62,16 @@ public final class LrTickAnimationEvent {
         }
         ItemStack mainHandItem = player.getMainHandItem();
         var renderer = BuiltinItemRendererRegistry.INSTANCE.get(mainHandItem.getItem());
-        if (!(renderer instanceof MeleeItemRenderer geoRenderer)) {
+        // 近战与闪光盾的脚本都有移动轨道（idle/walk/run），需要外部广播移动输入；
+        // 投掷物/消耗品不要（理由见上方方法注释）。
+        com.tacz.guns.api.client.animation.statemachine.LuaAnimationStateMachine<?> stateMachine;
+        if (renderer instanceof MeleeItemRenderer geoRenderer) {
+            stateMachine = geoRenderer.getStateMachine(mainHandItem);
+        } else if (renderer instanceof me.xjqsh.lrtactical.client.renderer.item.FlashShieldItemRenderer shieldRenderer) {
+            stateMachine = shieldRenderer.getStateMachine(mainHandItem);
+        } else {
             return;
         }
-        var stateMachine = geoRenderer.getStateMachine(mainHandItem);
         if (stateMachine == null) {
             // 没装内容包 → 没有 display → 没有状态机。属正常情况，不是错误。
             return;
@@ -133,6 +138,7 @@ public final class LrTickAnimationEvent {
         var renderer = BuiltinItemRendererRegistry.INSTANCE.get(stack.getItem());
         return renderer instanceof MeleeItemRenderer
                 || renderer instanceof ThrowableItemRendererWrapper
-                || renderer instanceof ConsumableItemRenderer;
+                || renderer instanceof ConsumableItemRenderer
+                || renderer instanceof me.xjqsh.lrtactical.client.renderer.item.FlashShieldItemRenderer;
     }
 }

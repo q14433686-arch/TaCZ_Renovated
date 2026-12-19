@@ -7,14 +7,15 @@
 <b>紫黑块</b>（missing texture）。26.2 分支只有 `deafened.png`，`blinded.png` 一直缺失；
 26.1.2 / 1.21.11 / 姊妹仓 TaCZ_Renovated 两张都没有。
 
-图标<b>不</b>取自原作 LRTactical（其美术为 All Rights Reserved，本仓不分发、不二次创作），
-而是用本脚本按同一套配色现画，风格与已有的 `deafened.png`（18×18 RGBA 手绘耳朵）保持一致。
-需要调整或给别的分支补文件时，直接跑本脚本即可产出逐字节可复现的 PNG。
+此脚本生成的占位图标不取自原作 LRTactical 美术；当前候选可能同时包含单独记录的原作图标，
+条件及撤回流程见 LICENSES/LRTactical-Assets.NOTICE.md。可重现的占位备份存放在
+src/lrtactical_placeholders/resources/，不随当前包加载。请勿用 --force 覆盖当前原作图标，
+否则资源账本校验会失败。
 
 用法
 ----
     python3 scripts/gen_effect_icons.py            # 只补缺失的（默认）
-    python3 scripts/gen_effect_icons.py --force    # 覆盖已存在的
+    python3 scripts/gen_effect_icons.py --output-dir DIR  # 写到指定的空目录
     python3 scripts/gen_effect_icons.py --print blinded   # 只打印 ASCII 预览，不写文件
 """
 
@@ -101,25 +102,65 @@ def blinded() -> list[list[tuple[int, int, int, int]]]:
     return px
 
 
-ICONS = {"blinded": blinded}
+def flammable() -> list[list[tuple[int, int, int, int]]]:
+    """Independent 18px geometric flame for withdrawal, not derived from LR art."""
+    shape = (
+        "..................",
+        ".........#........",
+        "........##........",
+        ".......###........",
+        ".......####.......",
+        "......#####.......",
+        "....#.###.##......",
+        "....#####.###.....",
+        "...######..###....",
+        "...#####...###....",
+        "..####.....####...",
+        "..####......###...",
+        "..#####....####...",
+        "...####...#####...",
+        "...###########....",
+        "....#########.....",
+        "......#####.......",
+        "..................",
+    )
+    assert len(shape) == SIZE and all(len(row) == SIZE for row in shape)
+    pixels = _blank()
+    for y, row in enumerate(shape):
+        for x, value in enumerate(row):
+            if value != "#":
+                continue
+            edge = any(not (0 <= x + dx < SIZE and 0 <= y + dy < SIZE)
+                       or shape[y + dy][x + dx] != "#"
+                       for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            pixels[y][x] = (92, 43, 25, 255) if edge else (237, 105, 31, 255)
+            if not edge and y >= 12 and 7 <= x <= 10:
+                pixels[y][x] = (255, 202, 91, 255)
+    return pixels
+
+
+ICONS = {"blinded": blinded, "flammable": flammable}
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--force", action="store_true", help="覆盖已存在的 PNG")
+    ap.add_argument("--force", action="store_true", help="覆盖已存在的 PNG（会使原作资源账本校验失败）")
+    ap.add_argument("--output-dir", type=pathlib.Path, default=OUT_DIR, help="输出目录（默认为主资源目录）")
     ap.add_argument("--print", dest="only", choices=sorted(ICONS), help="只打印预览，不写文件")
     args = ap.parse_args()
 
     for name, fn in ICONS.items():
+        if args.only and args.only != name:
+            continue
         pixels = fn()
         if args.only == name:
             for row in pixels:
                 print("".join("." if px[3] < 16 else ("#" if px == OUTLINE else
                                                       ("X" if px == SLASH else "o")) for px in row))
             continue
-        OUT_DIR.mkdir(parents=True, exist_ok=True)
-        path = OUT_DIR / f"{name}.png"
+        args.output_dir.mkdir(parents=True, exist_ok=True)
+        path = args.output_dir / f"{name}.png"
         if path.exists() and not args.force:
             print(f"skip（已存在，加 --force 覆盖）: {path}")
             continue

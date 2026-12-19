@@ -50,9 +50,8 @@ import java.util.UUID;
  *       已移除；{@code setTrackingRange/setUpdateInterval} →
  *       {@code clientTrackingRange/updateInterval}；{@code build(String)} →
  *       {@code build(ResourceKey)}。沿用 {@link GrenadeEntity} 的既有写法。</li>
- *   <li><b>音效</b>：上游还会播 {@code ModSounds.GRENADE_BOUNCE}（原作受限素材，
- *       本移植不打包），已删除，只保留方块本身的脚步声 ——
- *       与基类对同一音效的处理一致。</li>
+ *   <li><b>音效</b>：命中方块时叠加方块脚步声与 {@code ModSounds.GRENADE_BOUNCE}；
+ *       原作音源的限制与撤回条件见资源 NOTICE。实际播放尚待游戏验证。</li>
  * </ol>
  *
  * <h2>与上游的差异：不覆写位置插值</h2>
@@ -114,7 +113,7 @@ public class StickyGrenadeEntity extends GrenadeEntity {
     @Override
     public void tick() {
         super.tick();
-        if (!this.isSticked()) {
+        if (this.isRemoved() || !this.isSticked()) {
             return;
         }
         this.setDeltaMovement(Vec3.ZERO);
@@ -217,7 +216,8 @@ public class StickyGrenadeEntity extends GrenadeEntity {
         SoundEvent event = state.getSoundType().getStepSound();
         Vec3 loc = blockResult.getLocation();
         this.level().playSound(null, loc.x, loc.y, loc.z, event, SoundSource.AMBIENT, 2.0F, 1.0F);
-        // 上游此处还会播 ModSounds.GRENADE_BOUNCE（原作受限音效），本移植不打包。
+        this.level().playSound(null, loc.x, loc.y, loc.z,
+                me.xjqsh.lrtactical.init.ModSounds.GRENADE_BOUNCE, SoundSource.AMBIENT, 2.0F, 1.0F);
 
         this.entityData.set(STICKED, true);
         this.setNoGravity(true);

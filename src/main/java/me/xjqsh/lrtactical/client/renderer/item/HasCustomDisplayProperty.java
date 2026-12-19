@@ -29,10 +29,9 @@ import javax.annotation.Nullable;
  * </pre>
  *
  * <h2>为什么需要它（这是本次移植的核心设计取舍）</h2>
- * 本移植<b>刻意不打包任何美术资源</b>（上游为 {@code Art Assets: All Rights Reserved}），
- * 所以必须同时满足两种互斥的场景：
+ * 原作资源现按 NOTICE 条件单独打包，也可能在撤回或加载失败后不存在；因此仍需满足：
  * <ul>
- *   <li><b>没装内容包</b>（绝大多数用户的默认状态）：应当沿用现在的原版物品模型，
+ *   <li><b>没有对应 display</b>：应当沿用原版物品模型，
  *       与移植当前的行为完全一致，<b>不能有任何退化</b>；</li>
  *   <li><b>装了内容包</b>：内容包自带的 geo/animation 要真正生效。</li>
  * </ul>
@@ -77,7 +76,10 @@ public record HasCustomDisplayProperty() implements ConditionalItemModelProperty
         // 三类物品各查各的通道；都查不到就返回 false → 走原版占位模型
         return LrTacticalAPI.getMeleeDisplay(stack).isPresent()
                 || LrTacticalAPI.getThrowableDisplay(stack).isPresent()
-                || LrTacticalAPI.getConsumableDisplay(stack).isPresent();
+                || LrTacticalAPI.getConsumableDisplay(stack).isPresent()
+                || (stack.getItem() instanceof me.xjqsh.lrtactical.item.FlashShieldItem
+                    && me.xjqsh.lrtactical.client.resource.LrClientAssetsManager.INSTANCE
+                        .getShieldDisplay(me.xjqsh.lrtactical.item.FlashShieldItem.ID) != null);
     }
 
     @Override

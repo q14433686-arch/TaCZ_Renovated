@@ -43,10 +43,11 @@ TML / PIP 专项说明见根 README §2 与 [`docs/MESH_LOADER.md`](docs/MESH_LO
 
 | 范围 | 本仓接入 | 当前状态 |
 |---|---|---|
-| 四类物品与五类投掷行为 | throwable / melee / detonator / consumable；explode / sticky / smoke / stun / effect-cloud | 26.2 source/API 已核；未实机 |
-| 数据与网络 | index/data/recipe/filter/Lua；独立 `lr1` payload；登录/重载同步 | NeoForge 26.2 API 已核；未实机 |
-| 客户端反馈 | tooltip、使用进度 HUD、分类冷却、耳鸣、实体/动态物品渲染 | 26.2 mixin/事件目标已核；未实机 |
-| 明确排除 | flash_shield；原作 ARR 美术 | 不实现/不打包，不宣称支持 |
+| 物品与投掷行为 | throwable / melee / detonator / consumable；explode / sticky / smoke / stun / effect-cloud | 26.3 候选改动尚未正式构建或实机 |
+| 闪光盾和新增战斗逻辑 | 被动格挡、闪光、推击、背刺及易燃效果 | 源码候选；NeoForge 事件、专服和多人均未验 |
+| 数据与网络 | index/data/recipe/filter/Lua；独立 `lr2` payload；登录/重载同步 | 与旧 `lr1` 不兼容，双端须同构件；未实机 |
+| 客户端反馈 | tooltip、HUD、冷却、声音、震屏、动态物品与 PAL 动画 | 源码候选；GPU、可选 PAL 和真实连接未验 |
+| 原作资源 | 独立资源根与少量主资源覆盖，打包配置已接入 | ARR、不重新授权、非商业；作者意见和撤回机制见 [NOTICE](LICENSES/LRTactical-Assets.NOTICE.md)，实际 jar 未核 |
 
 来源与 descriptor 证据见
 [`docs/records/LR_R1_SYNC_26_2_20260822.md`](docs/records/LR_R1_SYNC_26_2_20260822.md)。
