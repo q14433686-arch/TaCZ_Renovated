@@ -159,6 +159,36 @@ class JUnitSummaryTests(unittest.TestCase):
             self.assertIn("boom", result.stdout)
             self.assertIn("TOTAL tests=2, failures=1, errors=0, skipped=0", result.stdout)
 
+    def test_github_annotation_reports_totals_and_escapes_suite_names(self):
+        with tempfile.TemporaryDirectory() as directory:
+            report = Path(directory) / "TEST-example.xml"
+            report.write_text('''<testsuite name="example%0A::error::bad" tests="2" failures="0" errors="0" skipped="1"/>''')
+            env = {**os.environ, "GITHUB_ACTIONS": "true"}
+            result = subprocess.run(["python3", str(SUMMARY), directory], env=env,
+                                    text=True, capture_output=True, check=True)
+            notice = next(line for line in result.stdout.splitlines() if line.startswith("::notice title=Gradle JUnit results::"))
+            self.assertIn("TOTAL tests=2, failures=0, errors=0, skipped=1", notice)
+            self.assertIn("%0Aexample%250A::error::bad: tests=2, skipped=1", notice)
+            self.assertEqual(1, len([line for line in result.stdout.splitlines() if line.startswith("::notice")]))
+
+    def test_non_github_output_has_no_workflow_command(self):
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / "TEST-example.xml").write_text('<testsuite name="example" tests="1"/>')
+            env = {**os.environ, "GITHUB_ACTIONS": "false"}
+            result = subprocess.run(["python3", str(SUMMARY), directory], env=env,
+                                    text=True, capture_output=True, check=True)
+            self.assertNotIn("::notice", result.stdout)
+
+    def test_github_annotation_is_bounded(self):
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / "TEST-long.xml").write_text('<testsuite name="' + 'x' * 13000 + '" tests="1"/>')
+            env = {**os.environ, "GITHUB_ACTIONS": "true"}
+            result = subprocess.run(["python3", str(SUMMARY), directory], env=env,
+                                    text=True, capture_output=True, check=True)
+            notice = next(line for line in result.stdout.splitlines() if line.startswith("::notice"))
+            self.assertLess(len(notice), 13000)
+            self.assertIn("[remaining suites omitted; see full log]", notice)
+
     def test_missing_reports_is_reported(self):
         with tempfile.TemporaryDirectory() as directory:
             result = subprocess.run(["python3", str(SUMMARY), directory], text=True, capture_output=True, check=True)

@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import sys
 import tomllib
@@ -151,7 +152,7 @@ def manifest_fields(data: bytes) -> dict[str, str]:
     return fields
 
 
-def audit(jar: Path, root: Path = ROOT) -> None:
+def audit(jar: Path, root: Path = ROOT) -> str:
     props = properties(root)
     resources = root / "src/main/resources"
     with zipfile.ZipFile(jar) as archive:
@@ -289,8 +290,10 @@ def audit(jar: Path, root: Path = ROOT) -> None:
     with jar.open("rb") as stream:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
-    print(f"jar SHA-256: {digest.hexdigest()}  {jar.name}")
+    jar_digest = digest.hexdigest()
+    print(f"jar SHA-256: {jar_digest}  {jar.name}")
     print("Archive audit passed; this is not a Minecraft launch, GPU, compatibility or license-compliance test.")
+    return jar_digest
 
 
 def main() -> int:
@@ -303,10 +306,14 @@ def main() -> int:
         print(f"ERROR: expected exactly one binary jar; found {len(jars)}", file=sys.stderr)
         return 1
     try:
-        audit(jars[0])
+        digest = audit(jars[0])
     except (AuditError, OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
         print(f"ERROR: jar audit failed: {exc}", file=sys.stderr)
         return 1
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        # A digest-only notice is safe to surface in the check even when the
+        # log store is inaccessible; it does not assert runtime correctness.
+        print(f"::notice title=Audited jar SHA-256::{digest}")
     return 0
 
 

@@ -6,9 +6,12 @@ import csv
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
+import sys
 import tempfile
 import unittest
+from unittest import mock
 import warnings
 import zipfile
 
@@ -161,10 +164,26 @@ side="CLIENT"
         entries["META-INF/jarjar/metadata.json"] = json.dumps(self.metadata if metadata is None else metadata).encode()
         self.jar.write_bytes(make_zip(entries))
         with contextlib.redirect_stdout(io.StringIO()):
-            auditor.audit(self.jar, self.root)
+            return auditor.audit(self.jar, self.root)
 
     def test_valid_fixture(self):
-        self.run_audit()
+        digest = self.run_audit()
+        self.assertEqual(hashlib.sha256(self.jar.read_bytes()).hexdigest(), digest)
+
+    def test_cli_announces_digest_only_after_a_successful_audit(self):
+        digest = self.run_audit()
+        with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}), \
+                mock.patch.object(sys, "argv", ["verify_release_jar.py", str(self.jar)]), \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            with mock.patch.object(auditor, "audit", return_value=digest):
+                self.assertEqual(0, auditor.main())
+            self.assertIn(f"::notice title=Audited jar SHA-256::{digest}", out.getvalue())
+            out.seek(0)
+            out.truncate()
+            with mock.patch.object(auditor, "audit", side_effect=auditor.AuditError("bad jar")), \
+                    contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(1, auditor.main())
+            self.assertNotIn("::notice", out.getvalue())
 
     def test_lr_assets_notices_and_merged_values_are_packaged_exactly(self):
         for path in (self.lr_ship, self.lr_override, self.lr_merge,
