@@ -331,8 +331,24 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
 }
 
+// NeoForge's JUnit runtime is server-side and its classloader cannot expose the
+// client classes. Pass the actual ordered compile classpath as a task input so
+// client-target bytecode tests can inspect the resolved jars directly instead.
+abstract class ClientTargetClasspathArguments implements org.gradle.process.CommandLineArgumentProvider {
+    @org.gradle.api.tasks.Classpath
+    abstract org.gradle.api.file.ConfigurableFileCollection getClasspath()
+
+    @Override
+    Iterable<String> asArguments() {
+        return ["-Dtacz.clientTargetClasspath=${classpath.asPath}".toString()]
+    }
+}
+
+def clientTargetClasspathArguments = objects.newInstance(ClientTargetClasspathArguments)
+clientTargetClasspathArguments.classpath.from(sourceSets.main.compileClasspath)
 tasks.named('test', Test).configure {
     useJUnitPlatform()
+    jvmArgumentProviders.add(clientTargetClasspathArguments)
 }
 
 // IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.

@@ -18,28 +18,25 @@ class GuiScopeTargetsIntegrationTest {
     private record MethodShape(int access, List<Call> calls) {}
 
     private static MethodShape method(String owner, String name, String descriptor) throws IOException {
-        String resource = "/" + owner + ".class";
-        try (var input = GuiScopeTargetsIntegrationTest.class.getResourceAsStream(resource)) {
-            assertNotNull(input, "missing resolved client class: " + resource);
-            MethodShape[] found = {null};
-            new ClassReader(input).accept(new ClassVisitor(Opcodes.ASM9) {
-                @Override public MethodVisitor visitMethod(int access, String candidate, String desc,
-                                                          String signature, String[] exceptions) {
-                    if (!candidate.equals(name) || (descriptor != null && !desc.equals(descriptor))) return null;
-                    assertNull(found[0], "ambiguous method: " + owner + "." + name);
-                    var calls = new ArrayList<Call>();
-                    found[0] = new MethodShape(access, calls);
-                    return new MethodVisitor(Opcodes.ASM9) {
-                        @Override public void visitMethodInsn(int opcode, String targetOwner, String targetName,
-                                                              String targetDesc, boolean isInterface) {
-                            calls.add(new Call(opcode, targetOwner, targetName, targetDesc));
-                        }
-                    };
-                }
-            }, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
-            assertNotNull(found[0], "missing target method: " + owner + "." + name + descriptor);
-            return found[0];
-        }
+        byte[] targetClass = ClasspathTargetReader.read(owner);
+        MethodShape[] found = {null};
+        new ClassReader(targetClass).accept(new ClassVisitor(Opcodes.ASM9) {
+            @Override public MethodVisitor visitMethod(int access, String candidate, String desc,
+                                                       String signature, String[] exceptions) {
+                if (!candidate.equals(name) || (descriptor != null && !desc.equals(descriptor))) return null;
+                assertNull(found[0], "ambiguous method: " + owner + "." + name);
+                var calls = new ArrayList<Call>();
+                found[0] = new MethodShape(access, calls);
+                return new MethodVisitor(Opcodes.ASM9) {
+                    @Override public void visitMethodInsn(int opcode, String targetOwner, String targetName,
+                                                          String targetDesc, boolean isInterface) {
+                        calls.add(new Call(opcode, targetOwner, targetName, targetDesc));
+                    }
+                };
+            }
+        }, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+        assertNotNull(found[0], "missing target method: " + owner + "." + name + descriptor);
+        return found[0];
     }
 
     private static int callIndex(MethodShape method, String owner, String name) {
