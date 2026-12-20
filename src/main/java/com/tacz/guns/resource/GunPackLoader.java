@@ -59,6 +59,11 @@ public enum GunPackLoader implements RepositorySource {
         if (pack != null) output.accept(pack);
     }
 
+    /** Capture the repository's type; the two repositories coexist on an integrated server. */
+    public static RepositorySource forType(PackType type) {
+        return output -> INSTANCE.loadPacksForType(output, type);
+    }
+
     public List<String> getPacksNeedingConversion(PackType type) {
         return type == PackType.SERVER_DATA ? serverWarnings : clientWarnings;
     }

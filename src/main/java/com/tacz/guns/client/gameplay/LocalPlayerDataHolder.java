@@ -67,6 +67,7 @@ public class LocalPlayerDataHolder {
 
     /** Cancel timers and invalidate any of their wakes already queued on the client thread. */
     public void cancelPendingActions() {
+        hudShotEnvelope.clear();
         shots.cancelAll();
         draws.cancelAll();
         drawFuture = null;
@@ -110,6 +111,7 @@ public class LocalPlayerDataHolder {
      * 用于标记 bolt 是否已经执行完成，防止因为客户端、服务端异步产生的数据不同步而造成的重复 bolt
      */
     public boolean isBolting = false;
+    public final ShotEnvelope hudShotEnvelope = new ShotEnvelope();
     /** Locally accepted actions awaiting either synced state or the existing lock timeout. */
     public boolean clientReloadStarting = false;
     public boolean clientBoltStarting = false;

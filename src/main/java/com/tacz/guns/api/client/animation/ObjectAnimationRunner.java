@@ -1,7 +1,7 @@
 package com.tacz.guns.api.client.animation;
 
+import com.tacz.guns.util.time.GunTime;
 import com.tacz.guns.util.math.MathUtil;
-import com.tacz.guns.util.time.ClientGunTime;
 import net.minecraft.client.Minecraft;
 
 import javax.annotation.Nonnull;
@@ -60,10 +60,20 @@ public class ObjectAnimationRunner {
      * 用于动画过渡，储存的是过渡起点动画需要恢复到原位的channel
      */
     protected ArrayList<ObjectAnimationChannel> recoverChannels;
+    private final List<AnimationParticleEvent> pendingParticles = new ArrayList<>();
+    private boolean firstParticleUpdate = true;
+    public List<AnimationParticleEvent> consumeParticleEvents(){var result=List.copyOf(pendingParticles);pendingParticles.clear();return result;}
+    private void collectParticles(long elapsed){
+        var channel=animation.getParticleChannel();
+        if(channel!=null && running && !isTransitioning){
+            channel.collect(progressNs/1e9,elapsed/1e9,animation.getMaxEndTimeS(),animation.playType==ObjectAnimation.PlayType.LOOP,firstParticleUpdate,pendingParticles);
+            firstParticleUpdate=false;
+        }
+    }
     private boolean running = false;
     private boolean pausing = false;
     private long lastUpdateNs;
-    private long lastUpdateEpoch = ClientGunTime.epoch();
+    private long lastUpdateEpoch = GunTime.epoch();
     /**
      * 当前动画播放进度
      */
@@ -92,8 +102,8 @@ public class ObjectAnimationRunner {
     public void run() {
         if (!running) {
             running = true;
-            lastUpdateEpoch = ClientGunTime.epoch();
-            lastUpdateNs = ClientGunTime.nowNanos();
+            lastUpdateEpoch = GunTime.epoch();
+            lastUpdateNs = GunTime.nowNanos();
         }
         pausing = false;
     }
@@ -114,6 +124,7 @@ public class ObjectAnimationRunner {
     }
 
     public void reset() {
+        pendingParticles.clear();firstParticleUpdate=true;
         progressNs = 0;
     }
 
@@ -122,6 +133,7 @@ public class ObjectAnimationRunner {
     }
 
     public void setProgressNs(long progressNs) {
+        pendingParticles.clear();firstParticleUpdate=progressNs==0;
         this.progressNs = progressNs;
     }
 
@@ -229,8 +241,8 @@ public class ObjectAnimationRunner {
         this.transitionProgressNs = 0;
         this.isTransitioning = true;
         // Transition time starts now, not at the last render of the previous animation.
-        this.lastUpdateEpoch = ClientGunTime.epoch();
-        this.lastUpdateNs = ClientGunTime.nowNanos();
+        this.lastUpdateEpoch = GunTime.epoch();
+        this.lastUpdateNs = GunTime.nowNanos();
     }
 
     public long getTransitionTimeNs() {
@@ -283,11 +295,21 @@ public class ObjectAnimationRunner {
         }
     }
 
+    private long elapsedSinceLastUpdate() {
+        long epoch = GunTime.epoch();
+        long now = GunTime.nowNanos();
+        long elapsed = epoch == lastUpdateEpoch ? Math.max(0, now - lastUpdateNs) : 0;
+        lastUpdateNs = now;
+        lastUpdateEpoch = epoch;
+        return elapsed;
+    }
+
     public void update(boolean blend) {
         long fromTimeNs = progressNs;
         long alphaProgress = elapsedSinceLastUpdate();
-        boolean ticking = ClientGunTime.shouldTick();
+        boolean ticking = GunTime.shouldTick();
         if (ticking) {
+            collectParticles(alphaProgress);
             updateProgress(alphaProgress);
         }
         if (isTransitioning) {
@@ -313,13 +335,11 @@ public class ObjectAnimationRunner {
     public void updateSoundOnly() {
         long fromTimeNs = progressNs;
         long elapsed = elapsedSinceLastUpdate();
-        if (!ClientGunTime.shouldTick()) {
+        if (!GunTime.shouldTick()) {
             return;
         }
+        collectParticles(elapsed);
         updateProgress(elapsed);
-        // Third-person/off-screen updates may use only the sound path for a long
-        // time. They must still complete the transition so the controller can
-        // promote its target runner and advance subsequent animation plans.
         if (isTransitioning) {
             transitionProgressNs += elapsed;
             if (transitionProgressNs >= transitionTimeNs) {
@@ -458,14 +478,5 @@ public class ObjectAnimationRunner {
         result[1] = ry;
         result[2] = rz;
         result[3] = rw;
-    }
-
-    private long elapsedSinceLastUpdate() {
-        long epoch = ClientGunTime.epoch();
-        long now = ClientGunTime.nowNanos();
-        long elapsed = epoch == lastUpdateEpoch ? Math.max(0, now - lastUpdateNs) : 0;
-        lastUpdateNs = now;
-        lastUpdateEpoch = epoch;
-        return elapsed;
     }
 }

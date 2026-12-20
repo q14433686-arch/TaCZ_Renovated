@@ -548,6 +548,28 @@ public final class ScopePipRenderer {
      */
     private static long frameIndex = 0;
 
+    /** 当前帧序号（给 SurfaceLights 等做隔帧校验）。 */
+    public static long frameNumber() {
+        return frameIndex;
+    }
+
+    /** 1.2.0：断开连接时作废瞄具镜片相关资源（与姊妹线 LOGGING_OUT 同一语义）。 */
+    public static void invalidateLensResources() {
+        ScopeMaskGeometry.clear();
+        ScopeMaskRenderer.lensLastFrame = ScopeMaskRenderer.lensThisFrame = ScopeLensFrame.expected = null;
+        ScopeLensFrame.disabled = false;
+        sceneCaptured = false;
+        ScopeThermalCapture.close();
+        ScopePipTarget.close();
+    }
+
+    /** 相机眼睛是否泡在不透明介质（岩浆）里 —— 此时不做光影后的无雾前景重绘。 */
+    public static boolean opaqueCameraMedium() {
+        var mc = Minecraft.getInstance();
+        return mc.player != null && mc.options.getCameraType().isFirstPerson()
+                && mc.player.isEyeInFluid(net.minecraft.tags.FluidTags.LAVA);
+    }
+
     /** 上一次真正跑完镜内那一遍的帧序号；从未跑过 = {@code Long.MIN_VALUE}。 */
     private static long lastScopePassFrame = Long.MIN_VALUE;
 
@@ -610,7 +632,7 @@ public final class ScopePipRenderer {
      * <p>与无光影路径共用同一套闸门，只是<b>反过来</b>要求光影处于启用状态。
      */
     public static boolean wantsIrisComposite() {
-        if (failed) {
+        if (failed || opaqueCameraMedium()) {
             return false;
         }
         if (RenderConfig.SCOPE_PIP_ENABLE == null || !RenderConfig.SCOPE_PIP_ENABLE.get()) {

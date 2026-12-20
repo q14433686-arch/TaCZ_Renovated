@@ -229,6 +229,38 @@ public final class ScopeBodyRenderTypes {
      * 一旦交给 Iris 接管，它就会被塞回光影管线里 —— 既拿不到无雾语义，
      * 也会被 {@code ScopeFinalRingOverlay} 想躲开的那些后置 pass 再盖一次。
      */
+    private static RenderPipeline finalReticlePipeline(boolean emissive) {
+        var b = RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
+                .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "pipeline/scope_reticle_final_" + emissive))
+                .withVertexShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_body"))
+                .withFragmentShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_ring_final"))
+                .withShaderDefine("ALPHA_CUTOUT", 0.1F).withShaderDefine("SCOPE_MASK")
+                .withBindGroupLayout(BindGroupLayouts.SAMPLER1).withBindGroupLayout(MASK_SAMPLER_LAYOUT)
+                .withCull(false).withDepthStencilState(new DepthStencilState(
+                        com.mojang.blaze3d.platform.CompareOp.ALWAYS_PASS, false))
+                .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT));
+        if (emissive) b.withShaderDefine("EMISSIVE").withShaderDefine("NO_CARDINAL_LIGHTING");
+        else b.withShaderDefine("PER_FACE_LIGHTING");
+        return b.build();
+    }
+
+    private static final RenderPipeline FINAL_RETICLE = finalReticlePipeline(false);
+    private static final RenderPipeline FINAL_RETICLE_EMISSIVE = finalReticlePipeline(true);
+    private static final Map<String, RenderType> FINAL_RETICLES = new HashMap<>();
+
+    /** 光影 + PIP 下排在 PIP 合成之后重画的准星（由 {@code ScopeFinalOverlayState} 回放）。 */
+    public static RenderType finalReticle(Identifier texture, boolean emissive) {
+        return FINAL_RETICLES.computeIfAbsent(texture + ":" + emissive, key -> RenderType.create("tacz_final_reticle",
+                RenderSetup.builder(emissive ? FINAL_RETICLE_EMISSIVE : FINAL_RETICLE)
+                        .withTexture("Sampler0", texture)
+                        .withTexture(MASK_SAMPLER, ScopeMaskTextureHandle.ID)
+                        .useLightmap().useOverlay().createRenderSetup()));
+    }
+
+    static boolean usesReticleCoverage(RenderType type) {
+        return type.pipeline() == FINAL_RETICLE_EMISSIVE || type.pipeline() == FINAL_RETICLE;
+    }
+
     private static final RenderPipeline RING_FINAL_PIPELINE =
             RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
                     .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "pipeline/scope_ring_final"))
@@ -307,7 +339,8 @@ public final class ScopeBodyRenderTypes {
     private static final Map<Identifier, RenderType> EMISSIVE_CACHE = new HashMap<>();
     private static final Map<Identifier, RenderType> FLASH_TRANSLUCENT_CACHE = new HashMap<>();
     private static final Map<Identifier, RenderType> ARM_CACHE = new HashMap<>();
-    private static final Map<Identifier, RenderType> FLASH_SWIRL_CACHE = new HashMap<>();
+    private record Swirl(Identifier texture, float offset) {}
+    private static final Map<Swirl, RenderType> FLASH_SWIRL_CACHE = new HashMap<>();
     private static final Map<Identifier, RenderType> RING_FINAL_CACHE = new HashMap<>();
 
     private ScopeBodyRenderTypes() {
@@ -322,6 +355,13 @@ public final class ScopeBodyRenderTypes {
         event.registerPipeline(RETICLE_EMISSIVE_PIPELINE);
         event.registerPipeline(EMISSIVE_PIPELINE);
         event.registerPipeline(RING_FINAL_PIPELINE);
+        event.registerPipeline(FINAL_RETICLE);
+        event.registerPipeline(FINAL_RETICLE_EMISSIVE);
+    }
+
+    /** 该 RenderType 是否就是本贴图的裁剪镜身（{@code IlluminatedMaterials} 用来判断自发光替换）。 */
+    public static boolean isClippedBody(RenderType type, Identifier texture) {
+        return BODY_CACHE.get(texture) == type;
     }
 
     /**
@@ -368,6 +408,10 @@ public final class ScopeBodyRenderTypes {
      * 这里复用 {@link #create} 的 {@code bindMask=false} 分支 —— 该管线没有声明
      * 掩码采样器，多绑一个反而会抛 {@code Missing sampler}。</p>
      */
+    public static RenderType finalOcularRing(Identifier texture) {
+        return ringFinal(texture);
+    }
+
     public static RenderType ringFinal(Identifier texture) {
         return RING_FINAL_CACHE.computeIfAbsent(texture,
                 tex -> create("tacz_scope_ring_final", RING_FINAL_PIPELINE, tex, false));
@@ -434,13 +478,17 @@ public final class ScopeBodyRenderTypes {
      * <p>调用方须先过 {@link #maskReadyForViewmodel}。 </p>
      */
     public static RenderType flashSwirlClipped(Identifier texture) {
+        return swirlClipped(texture, 0);
+    }
+
+    public static RenderType swirlClipped(Identifier texture, float offset) {
         ensureIrisCompatibility();
-        return FLASH_SWIRL_CACHE.computeIfAbsent(texture,
+        return FLASH_SWIRL_CACHE.computeIfAbsent(new Swirl(texture, offset),
                 tex -> RenderType.create("tacz_scope_flash_swirl_clipped",
                         RenderSetup.builder(FLASH_SWIRL_CLIPPED_PIPELINE)
-                                .withTexture("Sampler0", tex)
+                                .withTexture("Sampler0", tex.texture())
                                 .withTexture(MASK_SAMPLER, ScopeMaskTextureHandle.ID)
-                                .setTextureTransform(new TextureTransform.OffsetTextureTransform(1.0F, 1.0F))
+                                .setTextureTransform(new TextureTransform.OffsetTextureTransform(tex.offset(), tex.offset()))
                                 .useLightmap()
                                 .useOverlay()
                                 .sortOnUpload()

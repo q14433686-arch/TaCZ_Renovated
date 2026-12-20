@@ -22,6 +22,7 @@
     "client.LevelExtractorScopePassMixin",
     "client.LevelRendererAccessor",
     "client.LevelRendererWorldPassMixin",
+    "client.ScopeProjectionUploadMixin",
     "client.LocalPlayerMixin",
     "client.MinecraftGunSessionMixin",
     "client.MinecraftUseRestartMixin",

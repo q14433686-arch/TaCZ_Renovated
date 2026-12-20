@@ -29,6 +29,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 import org.joml.Vector4f;
 
 import java.util.Optional;
@@ -267,6 +268,32 @@ public final class ScopeMaskRenderer {
      * {@link #beginFrame()} 复位。</p>
      */
     private static boolean viewmodelClipMaskThisFrame = false;
+    /** 上一帧的「允许裁视模」快照（给跑在掩码之前、看上一帧结果的消费者）。 */
+    private static boolean viewmodelClipMaskLastFrame = false;
+
+    /** 本帧画成掩码的镜片配置（{@link ScopeMaskGeometry#lens()} 的快照）；非镜片或有歧义时为 null。 */
+    static com.tacz.guns.client.resource.pojo.display.attachment.ScopeLensConfig lensThisFrame;
+    static com.tacz.guns.client.resource.pojo.display.attachment.ScopeLensConfig lensLastFrame;
+
+    /** 本帧目镜投影的 NDC 包围盒 {@code {minX, minY, maxX, maxY}}（仅 {@link #hasMaskBounds()} 为真时有效）。 */
+    private static final float[] MASK_BOUNDS_NDC = new float[4];
+    private static boolean maskBoundsValid = false;
+
+    public static boolean hasMaskBounds() {
+        return maskBoundsValid;
+    }
+
+    public static float[] maskBoundsNdc() {
+        return MASK_BOUNDS_NDC;
+    }
+
+    public static boolean wasViewmodelClipMaskLastFrame() {
+        return viewmodelClipMaskLastFrame;
+    }
+
+    public static boolean isViewmodelClipMaskThisFrame() {
+        return viewmodelClipMaskThisFrame;
+    }
 
     /**
      * 【2026-08-30 移除】这里曾经放「目镜斜率包围盒 → 屏幕 NDC」的换算与状态，
@@ -295,10 +322,14 @@ public final class ScopeMaskRenderer {
      * <p>刻意<b>不</b>放在手部 pass 里：Iris 一帧有两次手部 pass，放那儿会被第二次抹掉。
      */
     public static void beginFrame() {
+        lensLastFrame = lensThisFrame;
+        lensThisFrame = null;
         maskDrawnLastFrame = maskDrawnThisFrame;
         maskDrawnThisFrame = false;
+        viewmodelClipMaskLastFrame = viewmodelClipMaskThisFrame;
         viewmodelClipMaskThisFrame = false;
         compositedThisFrame = false;
+        maskBoundsValid = false;
     }
 
     /** 本帧掩码是否已成功画进 target（供合成阶段判定 —— 它跑在掩码之后）。 */
@@ -414,6 +445,7 @@ public final class ScopeMaskRenderer {
             // 【绘制时快照】在 finally 清空之前记下：executeSolid 之后才画的
             // mesh 手部表只能靠这个快照知道「本帧画过允许裁视模的掩码」。
             viewmodelClipMaskThisFrame = ScopeMaskGeometry.isViewmodelClipEnabled();
+            lensThisFrame = ScopeMaskGeometry.lens();
         } catch (Exception e) {
             failed = true;
             GunMod.LOGGER.error("[TACZ Scope] Failed to render ocular mask; mask disabled.", e);
@@ -720,6 +752,22 @@ public final class ScopeMaskRenderer {
         // 扇面深度：取目镜顶点的平均视深度（只影响扇面落在视锥里的位置，不影响形状）。
         // 夹到近平面之外，避免个别擦近平面的顶点把整片扇面拖到被裁掉的位置。
         float depth = Math.max(HULL_DEPTH_MIN, depthSum / depthCount);
+        // 【镜片取景框】把凸包顶点的斜率包围盒换算成 NDC 包围盒（x = P00 * slopeX, y = P11 * slopeY）。
+        // 投影矩阵由 ScopeProjection 的 CPU 镜像提供（26.2 的投影 UBO 不可读回）；拿不到时本帧放弃包围盒。
+        Matrix4fc proj = ScopeProjection.current();
+        if (proj != null) {
+            float minX = Float.POSITIVE_INFINITY, minY = Float.POSITIVE_INFINITY;
+            float maxX = Float.NEGATIVE_INFINITY, maxY = Float.NEGATIVE_INFINITY;
+            for (float[] p : hull) {
+                float nx = proj.m00() * p[0];
+                float ny = proj.m11() * p[1];
+                minX = Math.min(minX, nx); maxX = Math.max(maxX, nx);
+                minY = Math.min(minY, ny); maxY = Math.max(maxY, ny);
+            }
+            MASK_BOUNDS_NDC[0] = minX; MASK_BOUNDS_NDC[1] = minY;
+            MASK_BOUNDS_NDC[2] = maxX; MASK_BOUNDS_NDC[3] = maxY;
+            maskBoundsValid = true;
+        }
         float[] p0 = hull.get(0);
         for (int i = 1; i + 1 < hull.size(); i++) {
             emitSlopeAsQuad(builder, depth, p0, hull.get(i), hull.get(i + 1));

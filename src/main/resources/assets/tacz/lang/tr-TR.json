@@ -10,10 +10,6 @@
   "key.category.tacz.tacz": "Zamansız & Klasik Silahlar: Sıfırdan",
   "key.category.tacz": "Zamansız & Klasik Silahlar: Sıfırdan",
   "message.tacz.target_minecart.hit": "Hasar: %s Uzaklık: %s",
-  "key.tacz.unload.desc": "Unload Ammo",
-  "message.tacz.unload.cannot": "Cannot unload right now",
-  "message.tacz.unload.unsupported": "This weapon does not support quick ammo unloading",
-  "message.tacz.unload.no_ammo": "No ammo to unload",
   "key.tacz.reload.desc": "Yeniden Doldur",
   "key.tacz.inspect.desc": "İncele",
   "key.tacz.interact.desc": "Silah eldeyken etkileşime gir",
@@ -157,8 +153,5 @@
   "config.tacz.common.other.target_sound_distance": "Hedef Ses Uzaklığı",
   "config.tacz.common.other.target_sound_distance.desc": "Hedef vurulduğu zaman geri dönen sesin maksimum uzaklığı, vagon tipi dahil",
   "death.attack.tacz.bullet": "%1$s, %2$s tarafından vurularak öldürüldü",
-  "death.attack.tacz.bullet.item": "%1$s, %2$s tarafından %3$s ile vurularak öldürüldü",
-  "gui.tacz.refit.variant_default": "Standard",
-  "gui.tacz.refit.adapter_none": "No Adapter",
-  "gui.tacz.refit.adapter_requires_unload": "Unload the current attachment before changing this Adapter."
+  "death.attack.tacz.bullet.item": "%1$s, %2$s tarafından %3$s ile vurularak öldürüldü"
 }

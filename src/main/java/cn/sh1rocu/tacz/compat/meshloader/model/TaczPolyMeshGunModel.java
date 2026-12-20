@@ -505,6 +505,12 @@ public class TaczPolyMeshGunModel extends BedrockGunModel {
         worldBakedByLight.clear();
     }
 
+    /** Called on the render thread when this display is retired; submitted draws may still reference its buffers. */
+    public void retire() {
+        releaseWorldBaked();
+        releaseBaked();
+    }
+
     private void releaseBaked() {
         for (PolyMeshGpuRenderer.BakedBone baked : bakedBones.values()) {
             baked.close();
