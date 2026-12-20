@@ -194,7 +194,8 @@ public class ObjectAnimationRunner {
                 float[] from = valueFrom.get(i);
                 float[] to = toChannel.getResult(this.transitionTo.progressNs / 1e9f);
                 float[] result;
-                float progress = easeOutCubic((float) transitionProgressNs / transitionTimeNs);
+                float fraction = transitionTimeNs <= 0 ? 1f : Math.min(1f, Math.max(0f, (float) transitionProgressNs / transitionTimeNs));
+                float progress = easeOutCubic(fraction);
                 if (fromChannel.type.equals(ObjectAnimationChannel.ChannelType.TRANSLATION)) {
                     result = new float[3];
                     lerp(from, to, progress, result);
@@ -239,6 +240,9 @@ public class ObjectAnimationRunner {
         this.transitionTimeNs = transitionTimeNS;
         this.transitionProgressNs = 0;
         this.isTransitioning = true;
+        // Transition time starts now, not at the last render of the previous animation.
+        this.lastUpdateEpoch = GunTime.epoch();
+        this.lastUpdateNs = GunTime.nowNanos();
     }
 
     public long getTransitionTimeNs() {
@@ -284,11 +288,8 @@ public class ObjectAnimationRunner {
             }
             case LOOP -> {
                 if (progressNs / 1e9 > animation.getMaxEndTimeS()) {
-                    if (animation.getMaxEndTimeS() == 0) {
-                        progressNs = 0;
-                    } else {
-                        progressNs = progressNs % (long) (animation.getMaxEndTimeS() * 1e9);
-                    }
+                    long durationNs = (long) (animation.getMaxEndTimeS() * 1e9);
+                    progressNs = durationNs <= 0 ? 0 : progressNs % durationNs;
                 }
             }
         }
@@ -306,20 +307,26 @@ public class ObjectAnimationRunner {
     public void update(boolean blend) {
         long fromTimeNs = progressNs;
         long alphaProgress = elapsedSinceLastUpdate();
-        collectParticles(alphaProgress);
-        updateProgress(alphaProgress);
+        boolean ticking = GunTime.shouldTick();
+        if (ticking) {
+            collectParticles(alphaProgress);
+            updateProgress(alphaProgress);
+        }
         if (isTransitioning) {
-            transitionProgressNs += alphaProgress;
-            if (transitionProgressNs >= transitionTimeNs) {
+            if (ticking) {
+                transitionProgressNs += alphaProgress;
+            }
+            if (ticking && transitionProgressNs >= transitionTimeNs) {
                 stopTransition();
             } else {
-                float transitionProgress = (float) transitionProgressNs / transitionTimeNs;
+                float transitionProgress = transitionTimeNs <= 0 ? 1f : (float) transitionProgressNs / transitionTimeNs;
                 updateTransition(easeOutCubic(transitionProgress), blend);
             }
         } else {
+            // A paused render still needs the last pose; it must not advance or play audio.
             animation.update(blend, progressNs);
             ObjectAnimationSoundChannel soundChannel = animation.getSoundChannel();
-            if (soundChannel != null && Minecraft.getInstance().player != null) {
+            if (ticking && soundChannel != null && Minecraft.getInstance().player != null) {
                 soundChannel.playSound(fromTimeNs / 1e9, progressNs / 1e9, Minecraft.getInstance().player, 16, 1, 1);
             }
         }
@@ -328,8 +335,17 @@ public class ObjectAnimationRunner {
     public void updateSoundOnly() {
         long fromTimeNs = progressNs;
         long elapsed = elapsedSinceLastUpdate();
+        if (!GunTime.shouldTick()) {
+            return;
+        }
         collectParticles(elapsed);
         updateProgress(elapsed);
+        if (isTransitioning) {
+            transitionProgressNs += elapsed;
+            if (transitionProgressNs >= transitionTimeNs) {
+                stopTransition();
+            }
+        }
         ObjectAnimationSoundChannel soundChannel = animation.getSoundChannel();
         if (soundChannel != null && Minecraft.getInstance().player != null) {
             soundChannel.playSound(fromTimeNs / 1e9, progressNs / 1e9, Minecraft.getInstance().player, 16, 1, 1);

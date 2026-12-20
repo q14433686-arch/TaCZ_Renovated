@@ -6,6 +6,7 @@ import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.entity.ReloadState;
 import com.tacz.guns.api.item.gun.AbstractGunItem;
 import com.tacz.guns.api.item.gun.FireMode;
+import com.tacz.guns.client.input.GunInputHandler;
 import com.tacz.guns.client.input.ReloadKey;
 import com.tacz.guns.client.resource.GunDisplayInstance;
 import com.tacz.guns.config.client.KeyConfig;
@@ -70,11 +71,12 @@ public final class ClientUnloadTest {
             TimelessAPI.noDisplay=false; TimelessAPI.noCommonIndex=false; TimelessAPI.display=new GunDisplayInstance();
             ClientPacketDistributor.SENT.clear(); InputExtraCheck.inGame=true; KeyConfig.AUTO_RELOAD.value=true;
             ReloadKey.RELOAD_KEY.setBinding(InputConstants.Type.KEYSYM,GLFW.GLFW_KEY_R);
-            ReloadKey.UNLOAD_KEY.setBinding(InputConstants.Type.KEYSYM,-1);
+            GunInputHandler.UNLOAD_KEY.setBinding(InputConstants.Type.KEYSYM,-1);
         }
         void tick(){ReloadKey.autoReload(new PlayerTickEvent.Pre(player));}
-        void key(int key,int mods){ReloadKey.onReloadPress(new InputEvent.Key(key,0,mods,GLFW.GLFW_PRESS));}
-        void mouse(int button,int mods){ReloadKey.onMousePress(new InputEvent.MouseButton.Post(button,mods,GLFW.GLFW_PRESS));}
+        private void holdAlt(int mods){InputConstants.HELD.clear(); if((mods&GLFW.GLFW_MOD_ALT)!=0) InputConstants.HELD.add(GLFW.GLFW_KEY_LEFT_ALT);}
+        void key(int key,int mods){holdAlt(mods); GunInputHandler.onKey(new InputEvent.Key(key,0,mods,GLFW.GLFW_PRESS)); InputConstants.HELD.clear();}
+        void mouse(int button,int mods){holdAlt(mods); GunInputHandler.onMouseButtonPost(new InputEvent.MouseButton.Post(button,mods,GLFW.GLFW_PRESS)); InputConstants.HELD.clear();}
     }
     public static void main(String[] args){
         Case unavailable=new Case(); unavailable.listener.supported=false; unavailable.unload.unloadAmmo();
@@ -107,13 +109,13 @@ public final class ClientUnloadTest {
         Case alt=new Case(); alt.listener.supported=false; alt.key(GLFW.GLFW_KEY_R,GLFW.GLFW_MOD_ALT);
         check(alt.player.unloadCalls==1 && alt.player.reloadCalls==0 && ClientPacketDistributor.SENT.isEmpty(),
                 "Alt+reload routes to unload only, even when the server rejects support");
-        Case dedicated=new Case(); ReloadKey.UNLOAD_KEY.setBinding(InputConstants.Type.KEYSYM,75); dedicated.key(75,0);
+        Case dedicated=new Case(); GunInputHandler.UNLOAD_KEY.setBinding(InputConstants.Type.KEYSYM,75); dedicated.key(75,0);
         check(dedicated.player.unloadCalls==1 && dedicated.player.reloadCalls==0 && ClientPacketDistributor.SENT.size()==1,
                 "dedicated keyboard binding triggers unload");
         Case mouse=new Case(); ReloadKey.RELOAD_KEY.setBinding(InputConstants.Type.MOUSE,4); mouse.mouse(4,GLFW.GLFW_MOD_ALT);
         check(mouse.player.unloadCalls==1 && mouse.player.reloadCalls==0 && ClientPacketDistributor.SENT.size()==1,
                 "Alt plus a mouse-bound reload triggers unload");
-        Case mouseDedicated=new Case(); ReloadKey.UNLOAD_KEY.setBinding(InputConstants.Type.MOUSE,5); mouseDedicated.mouse(5,0);
+        Case mouseDedicated=new Case(); GunInputHandler.UNLOAD_KEY.setBinding(InputConstants.Type.MOUSE,5); mouseDedicated.mouse(5,0);
         check(mouseDedicated.player.unloadCalls==1 && ClientPacketDistributor.SENT.size()==1,
                 "dedicated mouse binding triggers unload");
         Case unbound=new Case(); unbound.key(65,GLFW.GLFW_MOD_ALT);

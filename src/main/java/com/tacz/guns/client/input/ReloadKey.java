@@ -44,7 +44,7 @@ public class ReloadKey {
         }
 
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null || player.isSpectator() || player.tickCount % 5 != 0) {
+        if (player == null || event.getEntity() != player || player.isSpectator() || player.tickCount % 5 != 0) {
             return;
         }
         if (IClientPlayerGunOperator.fromLocalPlayer(player).getDataHolder().autoReloadSuppressed) return;
@@ -58,7 +58,8 @@ public class ReloadKey {
                     .map(gunIndex -> gunIndex.getGunData().getBolt() != Bolt.OPEN_BOLT)
                     .orElse(false);
 
-            int ammoCount = iGun.getCurrentAmmoCount(currentGunItem) + (iGun.hasBulletInBarrel(currentGunItem) && flag ? 1 : 0);
+            long ammoCount = Math.max(0L, iGun.getCurrentAmmoCount(currentGunItem))
+                    + (iGun.hasBulletInBarrel(currentGunItem) && flag ? 1L : 0L);
             if (ammoCount > 0) {
                 return;
             }

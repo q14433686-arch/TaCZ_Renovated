@@ -10,6 +10,7 @@ import com.tacz.guns.client.renderer.item.GunItemRendererWrapper;
 import com.tacz.guns.client.renderer.other.GunHurtBobTweak;
 import com.tacz.guns.util.DelayedTask;
 import com.tacz.guns.util.time.ClientGunTime;
+import com.tacz.guns.util.time.GunTime;
 import me.xjqsh.lrtactical.client.renderer.JumpSwayUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -28,7 +29,9 @@ public final class ClientGunTimeLifecycle {
 
     public static void onPauseChanged(ClientPauseChangeEvent.Post event) {
         Minecraft client = Minecraft.getInstance();
-        ClientGunTime.setPaused(client.level != null && !isWorldEnding(client) && event.isPaused());
+        boolean paused = client.level != null && !isWorldEnding(client) && event.isPaused();
+        ClientGunTime.setPaused(paused);
+        GunTime.setPaused(paused);
     }
 
     /** 1.2.0：客户端 tick 入口驱动 GunTime 的暂停标记（与暂停事件互为兜底）。 */
@@ -42,7 +45,9 @@ public final class ClientGunTimeLifecycle {
             sessionEnded = false;
             lastEnded = new WeakReference<>(null);
         }
-        ClientGunTime.setPaused(client.level != null && !isWorldEnding(client) && client.isPaused());
+        boolean paused = client.level != null && !isWorldEnding(client) && client.isPaused();
+        ClientGunTime.setPaused(paused);
+        GunTime.setPaused(paused);
     }
 
     /** A teardown can run nested client ticks before Minecraft clears the old player. */
@@ -61,6 +66,7 @@ public final class ClientGunTimeLifecycle {
         // Existing display instances can outlive a local player; discard old shell queues
         // and re-anchor animation runners without changing an active pause state.
         ClientGunTime.invalidateEpoch();
+        GunTime.invalidateEpoch();
         KeepingItemRenderer.getRenderer().clearKeptItem();
         if (event.getOldPlayer().isDeadOrDying()) {
             LocalPlayerDataHolder.oldAimingProgress = 0;
@@ -91,6 +97,7 @@ public final class ClientGunTimeLifecycle {
         sessionEnded = true;
         lastEnded = new WeakReference<>(player);
         ClientGunTime.resetEpoch();
+        GunTime.resetEpoch();
         LocalPlayerDataHolder.clientClickButtonTimestamp = -1;
         LocalPlayerDataHolder.oldAimingProgress = 0;
         InventoryEvent.onWorldCleared();

@@ -8,7 +8,9 @@ public final class FirstPersonRenderMath {
 
     public static double lateralFovScale(double itemFov, double worldFov) {
         double itemTan = Math.tan(Math.toRadians(itemFov) / 2);
-        return itemTan <= 1e-6 ? 1 : Math.tan(Math.toRadians(worldFov) / 2) / itemTan;
+        double worldTan = Math.tan(Math.toRadians(worldFov) / 2);
+        if (!(itemTan > 1e-6) || !Double.isFinite(worldTan)) return 1;
+        return worldTan / itemTan;
     }
 
     /** Keep view depth; scale x/y to preserve the item's screen-space muzzle position. */

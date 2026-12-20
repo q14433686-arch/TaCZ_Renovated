@@ -14,15 +14,15 @@ public final class SisterRenderPolicyTest {
         if (Math.abs(actual - expected) > tolerance) throw new AssertionError(message + ": " + actual + " != " + expected);
     }
     public static void main(String[] args) {
-        float ratio = FirstPersonRenderMath.muzzleLateralScale(55, 70);
+        double ratio = FirstPersonRenderMath.lateralFovScale(55, 70);
         double itemTan = Math.tan(Math.toRadians(55) / 2);
         double worldTan = Math.tan(Math.toRadians(70) / 2);
         near(ratio, worldTan / itemTan, 1e-6, "world/item tangent ratio");
         near((0.237 * ratio) / worldTan, 0.237 / itemTan, 1e-6, "same projected X");
         near((-0.113 * ratio) / worldTan, -0.113 / itemTan, 1e-6, "same projected Y");
-        near(FirstPersonRenderMath.muzzleLateralScale(70, 70), 1, 1e-6, "equal FOV");
-        near(FirstPersonRenderMath.muzzleLateralScale(0, 70), 1, 1e-6, "invalid item FOV fallback");
-        near(FirstPersonRenderMath.muzzleLateralScale(70, Double.NaN), 1, 1e-6, "invalid world FOV fallback");
+        near(FirstPersonRenderMath.lateralFovScale(70, 70), 1, 1e-6, "equal FOV");
+        near(FirstPersonRenderMath.lateralFovScale(0, 70), 1, 1e-6, "invalid item FOV fallback");
+        near(FirstPersonRenderMath.lateralFovScale(70, Double.NaN), 1, 1e-6, "invalid world FOV fallback");
 
         RenderConfig.GUN_LOD_RENDER_DISTANCE.distance = 5;
         PoseStack near = new PoseStack(3, 0, 0), far = new PoseStack(6, 0, 0);

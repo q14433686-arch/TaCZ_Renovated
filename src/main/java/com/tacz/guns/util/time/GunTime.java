@@ -13,6 +13,8 @@ public final class GunTime {
     public static long epoch() { return CLOCK.generation(); }
     public static void setPaused(boolean value) { CLOCK.pause(value); }
     public static void resetEpoch() { CLOCK.nextEpoch(); }
+    /** Invalidate per-player work while retaining the current pause state. */
+    public static void invalidateEpoch() { CLOCK.invalidateEpoch(); }
     public static boolean isWithin(long timestamp, long durationMillis) {
         long elapsed = nowMillis() - timestamp;
         return timestamp >= 0 && elapsed >= 0 && elapsed < durationMillis;
@@ -46,5 +48,6 @@ public final class GunTime {
             // Invalidate pending work without moving time backwards under the integrated server.
             epoch++;
         }
+        synchronized void invalidateEpoch() { epoch++; }
     }
 }
