@@ -48,8 +48,16 @@ public final class PalAnimationManager {
         registerController(PlayerAnimatorCompat.ONCE_UPPER_ANIMATION, 95);
         registerController(PlayerAnimatorCompat.ROTATION_ANIMATION, 96);
 
-        // NeoForge: TACZ api events are posted on the game event bus
-        // (NeoForge.EVENT_BUS.post(...), see ClientPacketHandlers / LivingEntityShootGun).
+        // NeoForge: client END tick drives PAL layers once per entity tick (including offscreen
+        // players); TACZ api events are posted on the game event bus.
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+                net.neoforged.neoforge.client.event.ClientTickEvent.Post.class,
+                event -> {
+                    Minecraft mc = Minecraft.getInstance();
+                    if (mc.level != null && !mc.isPaused()) {
+                        mc.level.players().forEach(PlayerAnimatorCompat::updatePlayerLayers);
+                    }
+                });
         PalAnimationManager manager = new PalAnimationManager();
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(manager::onFire);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(manager::onReload);
@@ -59,6 +67,9 @@ public final class PalAnimationManager {
 
     private static void registerController(Identifier id, int priority) {
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(id, priority, avatar -> {
+            // PAL runs every factory for every Avatar: Mannequins (26.x, #145) and, in single player, the
+            // integrated server's own players. Only client players are ever driven here; null = no layer.
+            if (!(avatar instanceof AbstractClientPlayer)) return null;
             PlayerAnimationController controller = new PlayerAnimationController(
                     avatar, (animationController, data, setter) -> PlayState.STOP
             );
@@ -74,6 +85,26 @@ public final class PalAnimationManager {
     public static boolean hasAnimations(GunDisplayInstance display) {
         Identifier fileId = display.getPlayerAnimator3rd();
         return fileId != null && PalAssetManager.INSTANCE.contains(fileId);
+    }
+
+    // The same player can be extracted repeatedly (inventory, hand, PIP) or not at all when
+    // outside the frustum. Only decide clips once per entity tick; PAL advances its own clock.
+    private static final class Update { int tick = Integer.MIN_VALUE; boolean playing; }
+    private static final Map<AbstractClientPlayer, Update> updates = new WeakHashMap<>();
+
+    public static boolean update(AbstractClientPlayer player) {
+        if (player.tickCount <= 0) return false;
+        var state = updates.computeIfAbsent(player, unused -> new Update());
+        if (state.tick == player.tickCount || Minecraft.getInstance().isPaused()) return state.playing;
+        state.tick = player.tickCount;
+        var stack = player.getMainHandItem();
+        var display = !skipLocalFirstPerson(player) && stack.getItem() instanceof IGun && player.getPose() != Pose.SLEEPING
+                && !player.onClimbable() && !player.isSwimming() && player.getPose() != Pose.FALL_FLYING
+                ? TimelessAPI.getGunDisplay(stack).orElse(null) : null;
+        state.playing = display != null && hasAnimations(display);
+        if (state.playing) play(player, display, player.walkAnimation.speed());
+        else stopAll(player, 8);
+        return state.playing;
     }
 
     public static void play(AbstractClientPlayer player, GunDisplayInstance display, float limbSwingAmount) {
@@ -93,6 +124,7 @@ public final class PalAnimationManager {
 
     private static void playLower(AbstractClientPlayer player, GunDisplayInstance display, float limbSwingAmount) {
         if (isPlayerLie(player)) {
+            stop(player, PlayerAnimatorCompat.LOWER_ANIMATION, 8);
             return;
         }
         String name;

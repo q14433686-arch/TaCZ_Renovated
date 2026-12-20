@@ -37,6 +37,11 @@ public class GunSmithTableIngredient {
         this.count = Math.max(1, count);
     }
 
+    @Nullable
+    public JsonElement getRawItem() {
+        return rawIngredient;
+    }
+
     public Ingredient getIngredientOrThrow() {
         return Objects.requireNonNull(getIngredient(), "Gun smith ingredient has not been resolved");
     }
@@ -76,6 +81,10 @@ public class GunSmithTableIngredient {
             }
         }
         return ingredient;
+    }
+
+    public boolean isResolved() {
+        return this.getIngredient() != null;
     }
 
     public int getCount() {

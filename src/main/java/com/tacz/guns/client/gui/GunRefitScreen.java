@@ -142,14 +142,22 @@ public class GunRefitScreen extends Screen {
             tooltipWidget.renderTooltip(stack -> {
                 if (!stack.isEmpty()) {
                     List<Component> lines = Screen.getTooltipFromItem(Minecraft.getInstance(), stack);
+                    lines = new ArrayList<>(lines);
+                    if (isBuiltinOem(stack) && !lines.isEmpty()) {
+                        lines.set(0, lines.getFirst().copy().append(Component.translatable("gui.tacz.refit.builtin_suffix")));
+                    }
                     if (tooltipWidget instanceof InventoryAttachmentSlot slot && slot.isVirtual()) {
-                        lines = new ArrayList<>(lines);
                         lines.add(Component.translatable("gui.tacz.gun_refit.virtual_oem").withStyle(ChatFormatting.GOLD));
                     }
                     graphics.setTooltipForNextFrame(font, lines, stack.getTooltipImage(), mouseX, mouseY);
                 }
             });
         });
+    }
+
+    private static boolean isBuiltinOem(ItemStack stack) {
+        return stack.getItem() instanceof com.tacz.guns.api.item.IAttachment part
+                && com.tacz.guns.util.VirtualOemAttachment.isBuiltinAttachment(part.getAttachmentId(stack));
     }
 
     /**

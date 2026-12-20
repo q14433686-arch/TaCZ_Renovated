@@ -14,5 +14,9 @@ public class Minecraft {
     public final Options options = new Options();
     public boolean ending;
     public static Minecraft getInstance() { return INSTANCE; }
+    public final ParticleEngine particleEngine = new ParticleEngine();
+    public static class ParticleEngine {
+        public void createParticle(Object option, double x, double y, double z, double vx, double vy, double vz) {}
+    }
     public ClientPacketListener getConnection() { return player == null ? null : player.connection; }
 }

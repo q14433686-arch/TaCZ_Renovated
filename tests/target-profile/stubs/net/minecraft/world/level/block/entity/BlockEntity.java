@@ -12,11 +12,13 @@ public class BlockEntity {
     protected Level level;
     protected final BlockPos worldPosition;
     private final BlockState state;
-    public int parentLoads, parentSaves, parentRemovals;
+    public int parentLoads, parentSaves, parentRemovals; private boolean removed;
     public BlockEntity(Object type, BlockPos pos, BlockState state) { this.worldPosition = pos; this.state = state; }
     public void setLevel(Level level) { this.level = level; }
     public BlockState getBlockState() { return state; }
     public void setChanged() {}
+    public void setRemoved() { removed = true; }
+    public boolean isRemoved() { return removed; }
     protected void loadAdditional(ValueInput input) { parentLoads++; }
     protected void saveAdditional(ValueOutput output) { parentSaves++; }
     public void preRemoveSideEffects(BlockPos pos, BlockState state) { parentRemovals++; }

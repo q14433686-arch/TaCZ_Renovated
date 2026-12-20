@@ -67,15 +67,22 @@ public class ShellRender implements IFunctionalSubmitter {
             SHELL_QUEUE.clear();
             return;
         }
-        TimelessAPI.getClientAmmoIndex(gunData.getAmmoId()).ifPresent(ammoIndex -> {
-            BedrockAmmoModel model = ammoIndex.getShellModel();
-            if (model == null) {
+        BedrockAmmoModel resolvedModel;
+        Identifier resolvedLocation;
+        if (shellEjection.getModelLocation() != null && display.getShellModel() != null && display.getShellTextureLocation() != null) {
+            resolvedModel = display.getShellModel();
+            resolvedLocation = display.getShellTextureLocation();
+        } else {
+            var ammoIndex = TimelessAPI.getClientAmmoIndex(gunData.getAmmoId()).orElse(null);
+            if (ammoIndex == null || ammoIndex.getShellModel() == null || ammoIndex.getShellTextureLocation() == null) {
                 return;
             }
-            Identifier location = ammoIndex.getShellTextureLocation();
-            if (location == null) {
-                return;
-            }
+            resolvedModel = ammoIndex.getShellModel();
+            resolvedLocation = ammoIndex.getShellTextureLocation();
+        }
+        final BedrockAmmoModel model = resolvedModel;
+        final Identifier location = resolvedLocation;
+        if (true) {
             long lifeTime = (long) (shellEjection.getLivingTime() * 1000);
 
             // 检查有没有需要踢出去的队列
@@ -98,7 +105,7 @@ public class ShellRender implements IFunctionalSubmitter {
             gunModel.delegateRender((poseStack1, vertexConsumer1, transformType1, light, overlay) -> {
                 SHELL_QUEUE.forEach(data -> renderSingleShell(transformType1, light, overlay, data, initialVelocity, acceleration, angularVelocity, model, location));
             });
-        });
+        }
     }
 
     private void renderSingleShell(ItemDisplayContext transformType1, int light, int overlay, Data data, Vector3f initialVelocity, Vector3f acceleration, Vector3f angularVelocity, BedrockAmmoModel model, Identifier location) {
@@ -172,12 +179,18 @@ public class ShellRender implements IFunctionalSubmitter {
         }
 
         ShellEjection shellEjection = display.getShellEjection();
-        var ammoIndex = TimelessAPI.getClientAmmoIndex(gunData.getAmmoId()).orElse(null);
-        if (ammoIndex == null || ammoIndex.getShellModel() == null || ammoIndex.getShellTextureLocation() == null) {
-            return;
+        // A display override is a pair: never combine the ammo's geometry with the gun's UVs.
+        BedrockAmmoModel model;
+        Identifier texture;
+        if (shellEjection.getModelLocation() != null && display.getShellModel() != null && display.getShellTextureLocation() != null) {
+            model = display.getShellModel();
+            texture = display.getShellTextureLocation();
+        } else {
+            var ammoIndex = TimelessAPI.getClientAmmoIndex(gunData.getAmmoId()).orElse(null);
+            if (ammoIndex == null || ammoIndex.getShellModel() == null || ammoIndex.getShellTextureLocation() == null) return;
+            model = ammoIndex.getShellModel();
+            texture = ammoIndex.getShellTextureLocation();
         }
-        BedrockAmmoModel model = ammoIndex.getShellModel();
-        Identifier texture = ammoIndex.getShellTextureLocation();
         long lifeTime = (long) (shellEjection.getLivingTime() * 1000);
         checkShellQueue(lifeTime);
 

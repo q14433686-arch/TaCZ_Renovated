@@ -1,3 +1,6 @@
 package com.tacz.guns.resource.index;
 import com.tacz.guns.api.item.attachment.AttachmentType;
-public record CommonAttachmentIndex(AttachmentType getType) { }
+public record CommonAttachmentIndex(AttachmentType getType) {
+    public Pojo getPojo() { return new Pojo(); }
+    public static final class Pojo { public boolean isBuiltinAttachment() { return false; } }
+}

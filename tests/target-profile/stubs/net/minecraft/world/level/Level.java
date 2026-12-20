@@ -7,7 +7,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-public final class Level {
+public class Level {
     public record Drop(BlockPos pos, String item) {}
     public final List<Drop> drops = new ArrayList<>();
     public int updates;
