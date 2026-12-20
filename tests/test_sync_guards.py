@@ -98,14 +98,14 @@ class GuardMutationTests(unittest.TestCase):
 
     def test_target_placement_without_refresh_is_detected(self):
         self.mutate("src/main/java/com/tacz/guns/block/entity/TargetBlockEntity.java",
-                    "        this.refresh();", "")
+                    "        refresh();", "")
         result = self.run_guard("verify_block_entity_persistence.py")
         self.assertNotEqual(0, result.returncode)
         self.assertIn("[G]", result.stdout)
 
     def test_skin_lookup_regression_is_detected(self):
         self.mutate("src/main/java/com/tacz/guns/client/renderer/other/TargetOwnerSkins.java",
-                    "playerSkinRenderCache().getOrDefault(profile)", "getSkinManager()")
+                    "cache.getOrDefault(profile).renderType()", "getSkinManager()")
         result = self.run_guard("verify_block_entity_persistence.py")
         self.assertNotEqual(0, result.returncode)
         self.assertIn("[G]", result.stdout)

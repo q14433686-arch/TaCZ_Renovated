@@ -3,6 +3,20 @@
 版本号格式：`1.1.8+neoforge.26.1.2.<标签>`。`+` 之后是 SemVer build metadata，
 因此枪包的 `tacz >= 1.1.8` 依赖检查照常通过（**禁止**改用 `-`，那是 pre-release，会静默不满足 `>=1.1.8`）。
 
+## 1.2.0+neoforge.26.1.2.R1 — 2026-12-20（未发布）
+
+全量移植姊妹项目 `26.1.2` 线 1.2.0 的行为，并补齐源码级等价审计发现的遗漏：
+Bedrock 动画 `particle_effects` 与动画状态机 exiting epoch、Lua 脚本 API 守卫、
+`SoundData` 随机音量/音高与 vanilla `SoundEvent` 回退、工作台配方组件与结果序列化、
+空手筛选提示与配方选择、内建 OEM 配件元数据/排序/提示、快捷卸弹 Mixin 接线、
+多方块结构旋转、PAL 兼容 API、弹壳显示覆盖、弹孔/燃烧命中包与表面粒子路由、
+第一人称弹道旋转冻结，以及标靶/雕像主人档案的原生 `ResolvableProfile` 持久化、
+旧 `owner_name`/`Owner` 标签迁移、异步身份解析与渲染插值。
+
+验证：`./gradlew build` 通过；NeoForge 26.1.2.97 客户端使用本构建启动并进入世界，
+截图确认 AKM 手持与 HUD 正常。本机实例未安装 Iris/光影包，真实光影与热成像画面仍待有环境时验收。
+有意保留 Renovated 的 Glock 17 draw 音效清理与 XMAG 空仓换弹保护。
+
 ## 1.1.8+neoforge.26.1.2.R3-hotfix4 — 未发布
 
 > 跟进本仓库 `1.21.11` 分支 [PR #64](https://github.com/q14433686-arch/TaCZ_Renovated/pull/64)、

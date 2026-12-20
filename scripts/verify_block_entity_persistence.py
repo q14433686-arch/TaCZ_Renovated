@@ -17,11 +17,12 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src/main/java"
 
 WRITE_CALL = re.compile(
-    r"\.(?:putString|putInt|putBoolean|putFloat|putLong|putDouble|putUUID|store)\(\s*([^,]+),"
+    r"\.(?:putString|putInt|putBoolean|putFloat|putLong|putDouble|putUUID|store|storeNullable)\(\s*([^,]+),"
 )
 READ_CALL = re.compile(
     r"\.(?:getStringOr|getIntOr|getBooleanOr|getFloatOr|getLongOr|getDoubleOr|read)\(\s*([^,]+),"
 )
+READ_SINGLE_CALL = re.compile(r"\.(?:getString|getIntArray)\(\s*([^)]+?)\s*\)")
 GATE = re.compile(r'(?:getStringOr|getIntOr)\(\s*([^,]+),\s*(?:""|0)\s*\)\s*(?:\.isEmpty\(\)|> 0|== 0)')
 CONST = re.compile(r'static\s+final\s+String\s+([A-Za-z0-9_]+)\s*=\s*"([^"]*)"')
 NEW_GAME_PROFILE = re.compile(r"\bnew\s+(?:[A-Za-z0-9_]+\.)*GameProfile\s*\(")
@@ -88,16 +89,21 @@ def check_block_entity(path: Path) -> None:
         if "super.saveAdditional(" not in save or "super.loadAdditional(" not in load:
             errors.append(f"[F] {name}: 覆写持久化方法时必须调用 NeoForge 父类")
         written = keys_in(save, WRITE_CALL, consts)
-        read = keys_in(load, READ_CALL, consts)
+        read = keys_in(load, READ_CALL, consts) | keys_in(load, READ_SINGLE_CALL, consts)
 
         for key in sorted(keys_in(load, GATE, consts) - written):
             errors.append(
                 f"[A] {name}: loadAdditional 用 `{key}` 作前置判据，但 saveAdditional 从不写这个键"
                 " —— 判据恒为假，整段数据读不回来（标靶主人的同款坑）"
             )
-        for key in sorted(written - read):
+        written_not_read = written - read
+        if "readCustomName(input)" in load and re.search(r"input\.read\(CUSTOM_NAME_TAG\b", text):
+            written_not_read.discard("CustomName")
+        for key in sorted(written_not_read):
             errors.append(f"[B] {name}: saveAdditional 写了 `{key}` 却从不读回（死数据，或读取处漏了）")
-        for key in sorted(read - written):
+        # Legacy keys intentionally read for one-way migration stay read-only.
+        read_only_compat_keys = {"OwnerProfile"}
+        for key in sorted((read - written) - read_only_compat_keys):
             errors.append(f"[B] {name}: loadAdditional 读 `{key}` 却从不写入（永远读不到默认值之外的内容）")
 
     # C. 持有物品的方块实体必须在移除时处理内容物
@@ -221,12 +227,28 @@ def check_target_skin_wiring() -> None:
     sources = {name: strip_comments(path.read_text(encoding="utf-8")) for name, path in paths.items()}
     required = {
         "profile": ("ResolvableProfile.createUnresolved(name)", "name.isBlank()"),
-        "skin": ("playerSkinRenderCache().getOrDefault(profile)", "DefaultPlayerSkin.get(profile.partialProfile())"),
-        "block": ("TargetOwnerProfiles.fromName(",),
-        "entity": ("TargetOwnerProfiles.fromName(input.getStringOr(OWNER_NAME_TAG", "output.putString(OWNER_NAME_TAG"),
+        "skin": ("cache.getOrDefault(profile).renderType()", "PlayerSkinRenderCache.DEFAULT_PLAYER_SKIN_RENDER_TYPE"),
+        "block": ("TargetOwnerProfiles.fromName(", "e.setCustomName(", "e.setOwner("),
+        # Native profile persistence with one-way migration reads for legacy owner_name/OwnerProfile.
+        "entity": (
+            "ResolvableProfile.CODEC",
+            "output.store(PROFILE_TAG, ResolvableProfile.CODEC, owner)",
+            "output.storeNullable(CUSTOM_NAME_TAG, ComponentSerialization.CODEC, this.name)",
+            "input.getString(LEGACY_OWNER_NAME_TAG)",
+            "input.read(PROFILE_TAG, ResolvableProfile.CODEC)",
+            "output.putString(LEGACY_OWNER_NAME_TAG",
+            "this.owner = loaded",
+            "this.name = readCustomName(input)",
+            "resolveOwnerIdentity()",
+            "ResolvableProfile.createUnresolved(found.id())",
+            "profileResolver()",
+        ),
         "cart": ("TargetOwnerProfiles.fromName(name)", "Objects.equals(name, this.cachedOwnerName)"),
-        "block_renderer": ("TargetOwnerSkins.texture(owner)",),
-        "cart_renderer": ("TargetOwnerSkins.texture(owner)", "entity.getOwnerProfile()"),
+        "block_renderer": ('blockEntity.getOwnerProfile()', 'context.playerSkinRenderCache()', 'TargetOwnerSkins.renderType(this.skinRenderCache, owner)', 'BedrockRenderSnapshot.captureSubtree'),
+        "cart_renderer": (('TargetOwnerSkins.texture(owner)', 'entity.getOwnerProfile()')
+                          if "w2612" == "w26111"
+                          else ('TargetOwnerSkins.renderType(this.skinRenderCache, owner)',
+                                'entity.getOwnerProfile()', 'ctx.getPlayerSkinRenderCache()')),
     }
     for name, needles in required.items():
         for needle in needles:
@@ -237,14 +259,21 @@ def check_target_skin_wiring() -> None:
             errors.append(f"[G] {paths[name].relative_to(ROOT)}: 不应直接查询 SkinManager")
     placement = method_body(sources["block"], "void setPlacedBy(") or ""
     setter = method_body(sources["entity"], "void setOwner(") or ""
+    setter_name = method_body(sources["entity"], "void setOwnerName(") or ""
+    replacement = method_body(sources["entity"], "void replaceOwner(") or ""
+    if ("replaceOwner(" not in setter or "setOwner(" not in setter_name
+            or "invalidateLookup()" not in replacement or "refresh()" not in replacement
+            or "resolveOwnerIdentity()" not in replacement):
+        errors.append("[G] 标靶档案 setter 必须失效查找、刷新并解析身份")
     name_at, owner_at, refresh_at = (placement.find("e.setCustomName("),
                                       placement.find("e.setOwner("), placement.rfind("e.refresh("))
     if name_at < 0 or owner_at < 0 or not (
-        (name_at < owner_at and "this.refresh()" in setter) or refresh_at > max(name_at, owner_at)
+        (name_at < owner_at and "refresh()" in (setter + replacement))
+        or refresh_at > max(name_at, owner_at)
     ):
         errors.append("[G] 标靶放置后必须在名称和档案都设置完毕后同步")
     removal = method_body(sources["entity"], "void loadAdditional(") or ""
-    if "this.owner = " not in removal or "this.name = null" not in removal:
+    if "this.owner = loaded" not in removal or "this.name = readCustomName(input)" not in removal:
         errors.append("[G] TargetBlockEntity 重读数据时应清除缺失的主人和名称")
     statue = strip_comments((guns / "block/entity/StatueBlockEntity.java").read_text(encoding="utf-8"))
     removal = method_body(statue, "void preRemoveSideEffects(") or ""
