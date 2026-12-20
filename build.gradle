@@ -27,6 +27,15 @@ sourceSets.main.resources {
     exclude("src/generated/**/.cache") // datagen cache files
 }
 
+// The LGPL supplement and other notices live in main resources. Include the
+// project's GPL text as well when building the binary, without modifying it.
+tasks.named('processResources').configure {
+    from('LICENSE') {
+        into 'META-INF/licenses'
+        rename { 'TaCZ-GPL-3.0.txt' }
+    }
+}
+
 repositories {
     mavenCentral()
     maven { url "https://jitpack.io" }
@@ -1069,6 +1078,85 @@ tasks.register("sisterLuaAmmoTest", JavaExec) {
     workingDir = project.projectDir
 }
 
+// 26.2 draw + 1.2 script binding and deterministic server scheduler contracts.
+// Real production holder/draw/script/scheduler classes are exercised; Minecraft,
+// NeoForge events/network and the scheduler clock are explicit doubles, not a game test.
+def sisterDrawBindingClasses = layout.buildDirectory.dir("classes/sisterDrawBindingTest")
+tasks.register("compileSisterDrawBindingTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/item/ModernKineticGunItem.java",
+            "src/main/java/com/tacz/guns/item/ModernKineticGunScriptAPI.java",
+            "src/main/java/com/tacz/guns/item/MagazineCapacity.java",
+            "src/main/java/com/tacz/guns/api/entity/ReloadState.java",
+            "src/main/java/com/tacz/guns/api/item/gun/FireMode.java",
+            "src/main/java/com/tacz/guns/entity/shooter/ShooterDataHolder.java",
+            "src/main/java/com/tacz/guns/entity/shooter/LivingEntityDrawGun.java",
+            "src/main/java/com/tacz/guns/entity/shooter/GunScriptGuard.java",
+            "src/main/java/com/tacz/guns/util/CycleTaskHelper.java",
+            "src/main/java/com/tacz/guns/resource/pojo/data/gun/Bolt.java",
+            "src/main/java/com/tacz/guns/resource/pojo/data/gun/FeedType.java",
+            "src/main/java/com/tacz/guns/resource/pojo/data/gun/GunHeatData.java",
+            "src/main/java/com/tacz/guns/resource/pojo/data/gun/GunRecoilPushData.java",
+            "tests/sister-cycle/stubs/com/tacz/guns/util/time/GunTime.java")
+    source fileTree(dir: "tests/sister-lua-actions/stubs", includes: ["**/*.java"], excludes: [
+            "com/tacz/guns/entity/shooter/ShooterDataHolder.java",
+            "com/tacz/guns/entity/shooter/GunScriptGuard.java",
+            "com/tacz/guns/util/CycleTaskHelper.java"])
+    source fileTree(dir: "tests/sister-draw-binding/src", include: "**/*.java")
+    classpath = sourceSets.main.compileClasspath
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterDrawBindingClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterDrawBindingTest", JavaExec) {
+    dependsOn "compileSisterDrawBindingTest"
+    classpath = files(sisterDrawBindingClasses) + sourceSets.main.compileClasspath
+    mainClass = "com.tacz.guns.item.DrawFireBindingTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+    workingDir = project.projectDir
+}
+
+def sisterCycleClasses = layout.buildDirectory.dir("classes/sisterCycleTest")
+tasks.register("compileSisterCycleTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/util/CycleTaskHelper.java",
+            "tests/sister-cycle/stubs/com/tacz/guns/util/time/GunTime.java",
+            "tests/sister-cycle/src/com/tacz/guns/util/CycleTaskContractTest.java")
+    classpath = files()
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterCycleClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterCycleTest", JavaExec) {
+    dependsOn "compileSisterCycleTest"
+    classpath = files(sisterCycleClasses)
+    mainClass = "com.tacz.guns.util.CycleTaskContractTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+
+def sisterGunTimeClasses = layout.buildDirectory.dir("classes/sisterGunTimeTest")
+tasks.register("compileSisterGunTimeTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/util/time/GunTime.java",
+            "src/main/java/com/tacz/guns/util/CycleTaskHelper.java",
+            "tests/sister-cycle/src/com/tacz/guns/util/time/ServerGunTimeTest.java",
+            "tests/sister-cycle/src/com/tacz/guns/util/time/ProductionSchedulerClockTest.java")
+    classpath = files()
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterGunTimeClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterGunTimeTest", JavaExec) {
+    dependsOn "compileSisterGunTimeTest"
+    classpath = files(sisterGunTimeClasses)
+    mainClass = "com.tacz.guns.util.time.ServerGunTimeTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+
+tasks.register("sisterSchedulerClockIntegrationTest", JavaExec) {
+    dependsOn "compileSisterGunTimeTest"
+    classpath = files(sisterGunTimeClasses)
+    mainClass = "com.tacz.guns.util.time.ProductionSchedulerClockTest"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+
 // Transform the real LocalPlayer Mixin against a mock inherited common unload operator.
 // MixinExtras' WrapOperation annotation is a fixture here; this does not test its transformer.
 def sisterUnloadMixinClasses = layout.buildDirectory.dir("classes/sisterUnloadMixinTest")
@@ -1136,7 +1224,7 @@ tasks.named("check") {
             "sisterClientAnimationPauseTest", "sisterClientMotionTest", "sisterClientPayloadTest", "sisterAmmoComponentTest",
             "sisterAmmoProviderTest", "sisterAmmoLegacyBinaryTest", "sisterOemBuilderTest", "sisterOemBuilderLegacyTest", "verifyOemComponentTestResults", "sisterAmmoRefitTest", "sisterAmmoUnloadSettlementTest", "sisterAmmoUnloadPayloadTest", "sisterServerAmmoChamberTest", "sisterServerUnloadGateTest",
             "sisterKeptItemTest", "sisterServerTimeTest", "sisterSessionTransformTest", "sisterUnloadMixinTest", "sisterLuaAmmoTest",
-            "sisterRefitOptionTest"
+            "sisterRefitOptionTest", "sisterDrawBindingTest", "sisterCycleTest", "sisterGunTimeTest", "sisterSchedulerClockIntegrationTest"
 }
 
 // IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.
@@ -1146,5 +1234,3 @@ idea {
         downloadJavadoc = true
     }
 }
-
-

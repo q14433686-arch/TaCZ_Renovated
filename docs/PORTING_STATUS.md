@@ -1,13 +1,15 @@
 # 移植状态
 
 目标版本：Minecraft **26.2** + NeoForge **26.2.0.64**（release）。
-当前源码版本：**1.2.0+neoforge.26.2.R1**（未发布）。
+当前源码版本：**1.2.0+neoforge.26.2.R1**（2026-12-21 发布）。
 状态：**R3-hotfix4 已发布（2026-10-27）；R3-hotfix / R3 / R2 / R1 / R1-hotfix 亦已发布。**
-1.2.0 R1 目前**只有 CI 编译/门禁结论，没有任何实机、专服、联机或 GPU 验证**。本页按工作包
-记录历史矩阵；发布封口的验证状态以 CHANGELOG / docs/records 为准，本文未把
-未跑项标为 PASS。
+1.2.0 R1 已完成 JDK 25 clean build、全部 check 门禁、真实 jar 内容审计、独立专服启停、
+单人 AKM/M870 交互，以及独立专服 + 客户端 `MPDev` 的 AKM 换弹/开火实机冒烟；
+证据与精确范围见
+[运行时回迁与实机验收记录](records/RUNTIME_BINDING_BACKPORT_262_20261221.md)。
+本页其余矩阵中未跑项仍不标为 PASS。
 
-> 最后更新：2026-10-27（1.2.0 全量移植）。本文只记录诚实状态；README 不作为逐包进度日志。
+> 最后更新：2026-12-21（1.2.0 R1 运行时修复与实机冒烟）。本文只记录诚实状态；README 不作为逐包进度日志。
 
 ## 26.2 工作包
 
@@ -19,8 +21,8 @@
 | WP-262-3 渲染 | stage-boundary ocular mask、Feature/PiP/Gizmo/hand API、Iris bridge | OpenGL/Iris/Vulkan 完整 GPU 矩阵 |
 | WP-262-4 可选兼容 | 26.2 坐标重钉、Carry On 2.11、FPM/NEA dormant bridge、Punchy 让出 mixin、矩阵文档 | `COMPATIBILITY.md` 全部游戏内项目 |
 | WP-262-LR | 26.1.2 R1 的 109 Java LR 层、资源、四处接线；粒子/药效/mixin/item-model 对齐 26.2 | LR 单机、专服、多人、内容包专项 |
-| WP-262-5 发布准备 | README/CHANGELOG/LICENSES/状态文档 | **发布 jar 与源码包被上述构建/实测闸门阻塞** |
-| WP-262-6 1.2.0 移植 | 供体 1.2.0 全量语义（枪包覆盖层/分片同步、弹药源与卸弹、变体与适配器、OEM、计时、默认包）+ 30 组离线夹具 | 1.2.0 R1 的 clean build、L0–L4、GL/Iris/联机、默认包实机 |
+| WP-262-5 发布准备 | README/CHANGELOG/LICENSES/状态文档 | 1.2.0 R1 的构建、审计、专服与单/联机冒烟已落档；完整 L0–L4 与可选矩阵仍未全跑 |
+| WP-262-6 1.2.0 移植 | 供体 1.2.0 全量语义（枪包覆盖层/分片同步、弹药源与卸弹、变体与适配器、OEM、计时、默认包）+ 运行时绑定/重入修复 + 30 组离线夹具 | clean build 与离线门禁通过；已做专服/单人/联机 OpenGL 冒烟；完整 L0–L4、Iris/Vulkan、默认包全矩阵未全跑 |
 
 基础证据：`docs/investigations/WP262_0_EVIDENCE.md` 至 `docs/investigations/WP262_5_EVIDENCE.md`。LR 前滚证据：
 `docs/records/LR_R1_SYNC_26_2_20260822.md`。
@@ -94,7 +96,8 @@
 
 ## 发布阻塞项
 
-在以下项目全部完成前，仍不得发布 R2 或声称移植完成：
+以下为后续版本尚缺的完整验收矩阵；R1 只宣告
+[实机验收记录](records/RUNTIME_BINDING_BACKPORT_262_20261221.md) 中实际跑过的范围：
 
 1. 当前 R2 候选：JDK 25 clean build、L0、Mod List 与 `Done`；
 2. 当前 artifact：L2 生产专服、L3 双客户端与 L2.5 枪包专项；

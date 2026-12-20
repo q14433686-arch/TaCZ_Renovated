@@ -13,7 +13,8 @@ public class AbstractGunItem implements IGun {
  public boolean hasBulletInBarrel(ItemStack s){return chamber;} public void setBulletInBarrel(ItemStack s,boolean b){chamber=b;}
  public boolean useDummyAmmo(ItemStack s){return dummy;} public boolean useInventoryAmmo(ItemStack s){return inventory;}
  public int getDummyAmmoAmount(ItemStack s){return reserve;} public int findAndExtractDummyAmmo(ItemStack s,int n){int v=Math.min(Math.max(0,reserve),n);reserve-=v;return v;}
- public boolean hasInventoryAmmo(LivingEntity e,ItemStack s,boolean check){return true;}
+ public Runnable availabilityHook;
+ public boolean hasInventoryAmmo(LivingEntity e,ItemStack s,boolean check){if(availabilityHook!=null) availabilityHook.run();return true;}
  public FireMode getFireMode(ItemStack s){return mode;} public void setFireMode(ItemStack s,FireMode m){mode=m;}
  public int unloadAmmo(ItemStack s,LivingEntity e,boolean b,int amount){unloadCalls++; lastUnloadChamber=b; lastUnloadAmount=amount; return unloadResult;}
  public void unloadAmmo(ShooterDataHolder d,ItemStack s,LivingEntity e){fallbackCalls++; unloadAmmo(s,e,true,-1);}
@@ -26,5 +27,5 @@ public class AbstractGunItem implements IGun {
  public float getHeatAmount(ItemStack s){return heat;} public void setHeatAmount(ItemStack s,float a){heat=a;} public boolean isOverheatLocked(ItemStack s){return overheatLocked;} public void setOverheatLocked(ItemStack s,boolean b){overheatLocked=b;}
  public <T> T modifyProperty(ShooterDataHolder d,ItemStack s,LivingEntity e,GunProperty<?> p,Class<T> t,T v){return v;}
  public <T> T modifyProperty(ShooterDataHolder d,ItemStack s,LivingEntity e,String p,Class<T> t,T v){return v;}
- public void doBulletSpread(ShooterDataHolder d,ItemStack s,LivingEntity e,net.minecraft.world.entity.projectile.Projectile b,int i,float speed,float inaccuracy,float pitch,float yaw){}
+ public Runnable spreadHook; public int spreadCalls; public void doBulletSpread(ShooterDataHolder d,ItemStack s,LivingEntity e,net.minecraft.world.entity.projectile.Projectile b,int i,float speed,float inaccuracy,float pitch,float yaw){spreadCalls++; if(spreadHook!=null)spreadHook.run();}
 }

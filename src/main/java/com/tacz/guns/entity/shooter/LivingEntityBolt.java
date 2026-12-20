@@ -41,6 +41,8 @@ public class LivingEntityBolt {
      * Stable server-side manual-bolt hook after the gun index has been resolved.
      */
     protected void boltWithIndex(AbstractGunItem iGun, ItemStack currentGunItem, CommonGunIndex gunIndex) {
+        final long generation = data.drawGeneration();
+        final Identifier gunId = iGun.getGunId(currentGunItem);
         // 判断是否正在射击冷却
         if (shoot.getShootCoolDown() != 0) {
             return;
@@ -77,14 +79,26 @@ public class LivingEntityBolt {
             return;
         }
         // 检查弹匣内是否有子弹
-        if (noAmmo) {
+        if (noAmmo || !sameDraw(currentGunItem, iGun, gunId, generation)) {
             return;
         }
         data.boltTimestamp = System.currentTimeMillis();
-        data.isBolting = iGun.startBolt(data, currentGunItem, shooter);
+        boolean accepted = iGun.startBolt(data, currentGunItem, shooter);
+        if (!sameDraw(currentGunItem, iGun, gunId, generation)) {
+            if (generation == data.drawGeneration() && !data.gunScriptFailed) data.cancelGunScriptState();
+            return;
+        }
+        data.isBolting = accepted;
         if (data.isBolting && gunIndex.getGunData().isForceAimExitOnBolt()) {
             data.isAiming = false;
         }
+    }
+
+    private boolean sameDraw(ItemStack stack, AbstractGunItem gun, Identifier gunId, long generation) {
+        return generation == data.drawGeneration() && !data.gunScriptFailed && data.isDrawnGunItem(stack)
+                && data.currentGunItem != null && data.currentGunItem.get() == stack && shooter.getMainHandItem() == stack
+                && !stack.isEmpty() && stack.getItem() == gun && gunId != null
+                && gunId.equals(data.currentGunId) && gunId.equals(gun.getGunId(stack));
     }
 
     public void tickBolt() {
@@ -102,7 +116,13 @@ public class LivingEntityBolt {
             return;
         }
         Identifier gunId = iGun.getGunId(currentGunItem);
+        long generation = data.drawGeneration();
         Optional<CommonGunIndex> gunIndex = TimelessAPI.getCommonGunIndex(gunId);
-        data.isBolting = gunIndex.map(index -> iGun.tickBolt(data, currentGunItem, shooter)).orElse(false);
+        boolean continuing = gunIndex.map(index -> iGun.tickBolt(data, currentGunItem, shooter)).orElse(false);
+        if (!sameDraw(currentGunItem, iGun, gunId, generation)) {
+            if (generation == data.drawGeneration() && !data.gunScriptFailed) data.cancelGunScriptState();
+            return;
+        }
+        data.isBolting = continuing;
     }
 }

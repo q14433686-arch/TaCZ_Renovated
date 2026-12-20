@@ -1,99 +1,76 @@
 package com.tacz.guns.util;
 
-import java.util.LinkedList;
+import com.tacz.guns.util.time.GunTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 
+/** Server-thread scheduler for gun scripts; callbacks may schedule or clear other work. */
 public final class CycleTaskHelper {
-    private static final List<CycleTaskTicker> CYCLE_TASKS = new LinkedList<>();
-    private static final List<CycleTaskTicker> TEMP_CYCLE_TASKS = new LinkedList<>();
+    private static final List<Cycle> TASKS = new ArrayList<>();
+    private static long generation;
 
-    /**
-     * 根据提供的时间间隔循环执行任务。会立刻调用一次。
-     *
-     * @param task     循环执行的任务，会根据返回的 boolean 值决定是否继续下一次循环。如果返回 false ，则将不再循环。
-     * @param periodMs 循环调用的时间间隔，单位为毫秒。
-     * @param cycles   最大循环次数。-1 代表无限次。
-     */
+    private CycleTaskHelper() {}
+
     public static void addCycleTask(BooleanSupplier task, long periodMs, int cycles) {
-        CycleTaskTicker ticker = new CycleTaskTicker(task, periodMs, cycles);
-        if (ticker.tick()) {
-            CYCLE_TASKS.add(ticker);
-        }
+        addCycleTask(task, 0, periodMs, cycles);
     }
 
     public static void addCycleTask(BooleanSupplier task, long delayMs, long periodMs, int cycles) {
-        if (delayMs <= 0) {
-            addCycleTask(task, periodMs, cycles);
-            return;
-        }
-        CycleTaskTicker ticker = new CycleTaskTicker(task, delayMs, periodMs, cycles);
-        CYCLE_TASKS.add(ticker);
+        long now = GunTime.nowMillis();
+        Cycle cycle = new Cycle(task, addSaturated(now, Math.max(0, delayMs)), periodMs, cycles, generation);
+        if (cycle.tick(now, GunTime.shouldTick())) TASKS.add(cycle);
     }
 
     public static void tick() {
-        TEMP_CYCLE_TASKS.addAll(CYCLE_TASKS);
-        CYCLE_TASKS.clear();
-        TEMP_CYCLE_TASKS.removeIf(ticker -> !ticker.tick());
-        CYCLE_TASKS.addAll(TEMP_CYCLE_TASKS);
-        TEMP_CYCLE_TASKS.clear();
+        if (TASKS.isEmpty()) return;
+        // Snapshot before running user callbacks: they can schedule or clear tasks recursively.
+        List<Cycle> current = List.copyOf(TASKS);
+        TASKS.clear();
+        long now = GunTime.nowMillis();
+        for (Cycle cycle : current) {
+            if (cycle.tick(now, GunTime.shouldTick())) TASKS.add(cycle);
+        }
     }
 
-    private static class CycleTaskTicker {
-        private final BooleanSupplier task;
-        private final float periodS;
-        private final int cycles;
-        private float delayS = 0;
-        private long timestamp = -1;
-        private float compensation = 0;
-        private int count = 0;
+    /** Called on server stop; also invalidates any in-flight snapshot if called reentrantly. */
+    public static void clear() {
+        generation++;
+        TASKS.clear();
+    }
 
-        private CycleTaskTicker(BooleanSupplier task, long periodMs, int cycles) {
-            this.task = task;
-            this.periodS = periodMs / 1000f;
-            this.cycles = cycles;
+    private static long addSaturated(long start, long nonnegative) {
+        return start > Long.MAX_VALUE - nonnegative ? Long.MAX_VALUE : start + nonnegative;
+    }
+
+    private static final class Cycle {
+        private final BooleanSupplier action;
+        private final long period, ownerGeneration;
+        private long due;
+        private int remaining;
+
+        private Cycle(BooleanSupplier action, long due, long period, int cycles, long ownerGeneration) {
+            this.action = action;
+            this.due = due;
+            this.period = Math.max(1, period);
+            this.remaining = cycles;
+            this.ownerGeneration = ownerGeneration;
         }
 
-        private CycleTaskTicker(BooleanSupplier task, long delayMs, long periodMs, int cycles) {
-            this.delayS = delayMs / 1000f;
-            this.timestamp = System.currentTimeMillis();
-            this.task = task;
-            this.periodS = periodMs / 1000f;
-            this.cycles = cycles;
-        }
-
-        private boolean tick() {
-            if (timestamp == -1) {
-                timestamp = System.currentTimeMillis();
-                if (cycles > 0 && ++count > cycles) {
-                    return false;
-                }
-                return task.getAsBoolean();
-            }
-            float duration = (System.currentTimeMillis() - timestamp) / 1000f + compensation;
-            if (delayS > 0) {
-                if (delayS > duration) {
-                    // 延迟还没结束，减少延迟，继续tick
-                    delayS = delayS - duration;
-                    return true;
-                } else {
-                    // 延迟执行结束，将延迟设为 0
-                    // 减少 duration 再加上一个 period，使得后续循环中 task 至少被执行一次。
-                    delayS = 0;
-                    duration = duration - delayS + periodS;
-                }
-            }
-            if (duration > periodS) {
-                compensation = duration;
-                timestamp = System.currentTimeMillis();
-                while (compensation > periodS) {
-                    if (cycles > 0 && ++count > cycles) {
-                        return false;
-                    }
-                    if (!task.getAsBoolean()) {
-                        return false;
-                    }
-                    compensation -= periodS;
+        private boolean tick(long now, boolean running) {
+            if (ownerGeneration != generation || remaining == 0 || remaining < -1) return false;
+            if (!running) return true;
+            for (int n = 0; due <= now; n++) {
+                boolean keep = action.getAsBoolean();
+                if (ownerGeneration != generation || !keep || remaining > 0 && --remaining == 0) return false;
+                long next = addSaturated(due, period);
+                if (next <= due) return false; // saturated at the end of the clock domain
+                due = next;
+                // Preserve sub-tick cadence but never replay an unbounded backlog in one tick.
+                if (n == 63 && due <= now) {
+                    due = addSaturated(now, period);
+                    if (due <= now) return false;
+                    break;
                 }
             }
             return true;

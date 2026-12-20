@@ -66,6 +66,7 @@ public class LivingEntityShoot {
             return ShootResult.NOT_GUN;
         }
         Identifier gunId = iGun.getGunId(currentGunItem);
+        long generation = data.drawGeneration();
         Optional<CommonGunIndex> gunIndexOptional = TimelessAPI.getCommonGunIndex(gunId);
         if (gunIndexOptional.isEmpty()) {
             return ShootResult.ID_NOT_EXIST;
@@ -127,6 +128,8 @@ public class LivingEntityShoot {
         boolean hasAmmoInBarrel = iGun.hasBulletInBarrel(currentGunItem) && boltType != Bolt.OPEN_BOLT;
         // 是否还有子弹 (创造模式是否消耗背包备弹)
         boolean hasInventoryAmmo = iGun.hasInventoryAmmo(shooter, currentGunItem, gunOperator.needCheckAmmo()) || hasAmmoInBarrel;
+        // The custom source may synchronously redraw or swap the shooter's stack.
+        if (!sameDraw(currentGunItem, iGun, gunId, generation)) return ShootResult.UNKNOWN_FAIL;
         int ammoCount = iGun.getCurrentAmmoCount(currentGunItem) + (hasAmmoInBarrel ? 1 : 0);
         // 判断没有子弹的条件 (背包直读且包内没子弹 / 非背包直读且总子弹数 < 1)
         boolean noAmmo = useInventoryAmmo && !hasInventoryAmmo ||
@@ -148,13 +151,15 @@ public class LivingEntityShoot {
         if (boltType == Bolt.CLOSED_BOLT && !hasAmmoInBarrel) {
             // 两种不同的上膛情况
             if (useInventoryAmmo) {
-                if (!consumeAmmoForChamber(currentGunItem, gunOperator.needCheckAmmo())) {
-                    return ShootResult.NO_AMMO;
-                }
+                boolean consumed = consumeAmmoForChamber(currentGunItem, gunOperator.needCheckAmmo());
+                if (!sameDraw(currentGunItem, iGun, gunId, generation)) return ShootResult.UNKNOWN_FAIL;
+                if (!consumed) return ShootResult.NO_AMMO;
             } else {
                 iGun.reduceCurrentAmmoCount(currentGunItem);
+                if (!sameDraw(currentGunItem, iGun, gunId, generation)) return ShootResult.UNKNOWN_FAIL;
             }
             iGun.setBulletInBarrel(currentGunItem, true);
+            if (!sameDraw(currentGunItem, iGun, gunId, generation)) return ShootResult.UNKNOWN_FAIL;
         }
         // 触发射击事件
         GunShootEvent gunShootEvent = new GunShootEvent(shooter, currentGunItem, LogicalSide.SERVER);
@@ -162,6 +167,7 @@ public class LivingEntityShoot {
         if (gunShootEvent.isCanceled()) {
             return ShootResult.FORGE_EVENT_CANCEL;
         }
+        if (!sameDraw(currentGunItem, iGun, gunId, generation)) return ShootResult.UNKNOWN_FAIL;
 
         NetworkHandler.sendToTrackingEntity(new ServerMessageGunShoot(shooter.getId(), currentGunItem), shooter);
         data.recordShot(timestamp);
@@ -172,6 +178,13 @@ public class LivingEntityShoot {
             logicGun.shoot(data, currentGunItem, pitch, yaw, shooter);
         }
         return ShootResult.SUCCESS;
+    }
+
+    private boolean sameDraw(ItemStack stack, IGun gun, Identifier gunId, long generation) {
+        return generation == data.drawGeneration() && !data.gunScriptFailed && data.isDrawnGunItem(stack)
+                && data.currentGunItem != null && data.currentGunItem.get() == stack && shooter.getMainHandItem() == stack
+                && !stack.isEmpty() && stack.getItem() == gun && gunId != null
+                && gunId.equals(data.currentGunId) && gunId.equals(gun.getGunId(stack));
     }
 
     // 简单校验，服务端不追踪扳机按住状态，所以只拒绝超过“客户端一直按住蓄力”时理论可达到的最大进度。

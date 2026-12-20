@@ -1,62 +1,64 @@
-**环境：较新的 Minecraft 版本 · NeoForge · 无必装前置 · 具体支持范围以当前发布文件的兼容性标签为准**
+**Minecraft 26.2 · NeoForge 26.2.0.64 · Java 25 · 无必装前置**
 
-> **Unofficial NeoForge port of TaCZ (Timeless & Classics Guns: Zero). Not an
-> official TaCZ release; not reviewed or endorsed by the TACZ Dev Team. GPL-3.0.**
->
-> **非官方社区移植，不是 TaCZ 官方发布，也未获 TACZ Dev Team 审核或背书。
-> 问题请报本仓库 Issues，不要打扰原作者。**
+> **非官方社区移植**：本项目不是 TaCZ 官方发布，未获 TaCZ Dev Team 审核或背书。
+> GPL-3.0 源码开放；问题请报本仓库 Issues，不要打扰原作者。
 
-### 这是什么
+### 本次发布：TaCZ: Renovated 1.2.0 R1（26.2 / NeoForge）
 
-TaCZ 枪械 mod 面向 Minecraft 26.2 / NeoForge 的社区移植，代码开源（GPL-3.0-only）、
-谱系可审计（26.1.2 线 R1 完整基线前滚）。游戏语义源自姊妹项目
-[TaCZ Refabricated Unofficial](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial)（Fabric 姊妹项目，26.2 线为语义权威）。
+本版把 NeoForge 26.2 线从 1.1.8 系列升到 **1.2.0**，全量移植姊妹 Fabric 26.2
+的 1.2.0 游戏语义，并合入 2026-12-21 的运行时绑定与重入边界修复。
 
-### 本次更新（相对上一版 R2）
+#### 主要更新
 
-- **修复：第三方枪包脚本一使用 `string.*` 即崩服**（实测：Phoenix Gunpack 持枪即
-  `Ticking player` 崩溃循环；官方 TaCZ 上正常）——脚本环境补回 Lua `string` 库，
-  `string.format` 与 `("…"):method()` 写法恢复可用；
-- **修复：创造模式搜索栏搜不到任何物品**（含 tacz / lrtactical 全部条目）——
-  枪包同步后补建 `SessionSearchTrees` 搜索树；
-- **修复：开镜 mesh 枪身/配件裁剪判据时序**——高模枪身在二次渲染下从未被镜内
-  孔径裁掉，现按孔径正确裁切；
-- **修复：七个「静默失效」事件处理器批量接线**——跨维度枪械状态机不刷新、
-  服务端 BURST 连发只出第一发、第三方生物自定义爆头 AABB 与交互键黑白名单配置
-  不加载等；
-- 以上四批修复均经维护者实机测试 PASS（2026-09-07）。R2 起的内容（LRTactical 内置层、
-  镜内画中画 PIP、内置 TacZ Mesh Loader GPU 烘焙、镜内裁手/文字、Iris 时域隔离等）
-  见仓库 [CHANGELOG](https://github.com/q14433686-arch/TaCZ_Renovated/blob/26.2/CHANGELOG.md)。
+- **1.2.0 枪包与同步**：按 Minecraft 版本分层的资源覆盖层、确定性优先级、跨包过滤；
+  附件标签分层合并；旧配方迁移与损坏语言资源恢复；可选 gzip 分片同步与 v2 扩展
+  schema 协商。
+- **自定义弹源与快捷卸弹**：`AmmoSourceRegistry` 可注册外部弹源；扩展附件、槽适配器
+  与 OEM 虚拟件；快捷卸弹走服务端结算，退款/拒绝时保留枪内弹药。
+- **玩法与工作台**：暂停感知计时、装弹/拉栓退出瞄准、库存冷却；工作台材料按全体
+  需求规划扣除，同一材料格不重复扣料；多方块与配方同步修复。
+- **渲染与兼容**：26.2 的 PIP、目镜掩码、mesh 枪模、Iris 桥与可选 Mod 适配随 1.2.0
+  供体更新；默认枪包更新到 1.2.0。
+- **本轮运行时加固**：持枪动作绑定到实际 `ItemStack` 与 draw 代次；弹源、Lua 或事件
+  回调同步切枪/重抽时，旧换弹、拉栓、射击、卸弹、近战与周期任务不会继续作用于新枪；
+  Lua 错误只暂停当前持枪脚本，下一次 draw 恢复；零容量 FUEL 换弹不扣燃料；服务端
+  循环任务处理递归调度、停服清理与有界补跑，同时保留 26.2 原有网络/换弹时间戳语义。
 
-### 实测覆盖（如实分级）
+#### 验证范围（如实分级）
 
-✅ **本次四批修复**：维护者实机测试 PASS（含 Phoenix Gunpack 崩溃场景复现与复测）
-✅ **历史基线**（日志归档于源码仓库 docs/records/）：单机 · 局域网双客户端 ·
-专用服务器（生产 jar + 双客户端，含 /give、工作台合成、枪包热重载）
-❌ **本次未重跑**：面板服、Velocity 代理、混合服（Youer/Arclight 系）、Geyser——
-这些环境的问题**须先在原生 NeoForge 专服复现**后再提交。
+- ✅ Temurin JDK 25 clean build 与全部 Gradle `check` / JavaExec / JUnit 门禁通过；
+  GitHub Actions 远程候选构建与真实 jar 内容审计通过。
+- ✅ 生产 jar（SHA-256 `9494bab1c9cd8ac718bef6bba1ae0ca1e5e2a6a99e36defb5ce03b847dc0cc18`）
+  在 Windows 11、AMD RX 7800 XT、OpenGL 3.3、NeoForge 26.2.0.64、无其它可选 Mod 环境：
+  独立专服完成启动与正常停服（枪包 70 枪 / 25 弹药 / 126 附件 / 4 方块 / 215 配方）；
+  单人 AKM 换弹 `028→031`、开火两次 `031→029`，Lua 脚本枪 M870 换弹 `000→004`；
+  独立专服联机 `MPDev` 进服成功，AKM 换弹 `000→030`、开火两次 `030→028`。
+- ⚠️ 本轮未重跑：Iris / Vulkan / 光影、可选 Mod 全矩阵、完整 L0–L4 专服流程、
+  LR 内容包专项与旧存档迁移矩阵。`COMPATIBILITY.md` 中未实测项保持未实测。
+
+源码、逐项修复和截图记录见仓库 `docs/records/RUNTIME_BINDING_BACKPORT_262_20261221.md`。
 
 ### 安装
 
-1. 安装 Minecraft 26.2 与 NeoForge `26.2.0.64`（release；以发布文件兼容性标签为准）；
-2. jar 放入 `mods/`（无必装前置）；首次启动默认枪包自动解压到 `游戏目录/tacz/`；
-3. 第三方枪包放 `游戏目录/tacz/`；联机需**双端安装**同一枪包
-   （服务端 `/tacz reload` 生效；客户端新增包按 F3+T 重载）。
+1. 安装 Minecraft 26.2、NeoForge `26.2.0.64` 与 Java 25；
+2. 把 `tacz-1.2.0+neoforge.26.2.R1.jar` 放入 `mods/`，无必装前置；
+3. 首次启动会把默认枪包释放到游戏目录 `tacz/`；第三方枪包也放在该目录，联机需双端
+   安装同一枪包；
+4. 可选 Mod、图形后端与配置说明见仓库 `README.md` / `COMPATIBILITY.md`。
 
 ### 反馈
 
-[Issues](https://github.com/q14433686-arch/TaCZ_Renovated/issues) 按模板提交，
-必附完整 latest.log（联机问题双端都要）。
+[Issues](https://github.com/q14433686-arch/TaCZ_Renovated/issues) 请附完整
+`latest.log`（联机问题请附双端日志）。
 
-### 许可与源码
+### 许可与来源
 
-- 代码 **GPL-3.0-only**：本 Release 的 Source code 归档即完整对应源码
-  （构建脚本、文档、审计记录齐全）；
-- 默认枪包资源 **CC BY-NC-ND 4.0**（沿用上游声明）；内嵌 LuaJ（MIT）、
-  commons-math3（Apache-2.0）；内置 TacZ Mesh Loader（GPL-3.0，源自
-  VellEagle/TacZMeshLoader），详见仓库 `LICENSES.md`；
+- 代码 GPL-3.0-only；本 Release 的源码归档即对应源码。
+- 默认枪包资源沿用上游 **CC BY-NC-ND 4.0** 声明；嵌入 LuaJ（MIT）、
+  commons-math3（Apache-2.0）、SimpleBedrockModel（LGPL-3.0）、
+  TacZ Mesh Loader（GPL-3.0，源自 VellEagle/TacZMeshLoader），详见 `LICENSES.md`。
 - 谱系：MCModderAnchor/TACZ → Sh1roCu/TACZ-Refabricated →
-  TaCZ_Refabricated_Unofficial → 本仓库（LRTactical 原作：LesRaisins-Studios，
-  Programmer xjqsh / Artist LeComte，代码 GPL-3.0）。
+  TaCZ_Refabricated_Unofficial → 本仓库；LRTactical 代码源自 LesRaisins-Studios
+  （GPL-3.0），不包含其 ARR 原作美术。
 
-本项目按"原样"提供，不附带担保。
+本项目按“原样”提供，不附带担保。

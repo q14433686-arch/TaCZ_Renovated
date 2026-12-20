@@ -19,7 +19,7 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 
 import java.lang.ref.WeakReference;
 
-/** Client-only pause and session boundaries; authoritative server clocks are untouched. */
+/** Client pause/session hook; the integrated scheduler shares GunTime, while 26.2 wire and reload timestamps retain their wall-clock domain. */
 public final class ClientGunTimeLifecycle {
     private static WeakReference<LocalPlayer> lastEnded = new WeakReference<>(null);
     private static boolean sessionEnded;

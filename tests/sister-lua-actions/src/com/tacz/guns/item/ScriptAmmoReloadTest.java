@@ -12,6 +12,7 @@ import com.tacz.guns.api.item.gun.FireMode;
 import com.tacz.guns.entity.shooter.ShooterDataHolder;
 import com.tacz.guns.resource.index.CommonGunIndex;
 import com.tacz.guns.resource.pojo.data.gun.Bolt;
+import com.tacz.guns.resource.pojo.data.gun.FeedType;
 import com.tacz.guns.resource.pojo.data.gun.GunHeatData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -165,11 +166,13 @@ public final class ScriptAmmoReloadTest {
         f.gun.magazine = 0;
         AmmoSourceRegistry.available = 10;
         AmmoSourceRegistry.limit = Integer.MAX_VALUE;
-        AmmoSourceRegistry.consumeHook = () -> f.api.setItemStack(new ItemStack(f.gun));
+        AbstractGunItem replacement = new AbstractGunItem();
+        AmmoSourceRegistry.consumeHook = () -> f.api.setItemStack(new ItemStack(replacement));
         int retained = f.api.loadMagazineFromReserve(3);
         check(retained == 0, "rebind during debit stops the script loop instead of crediting another gun");
         check(AmmoSourceRegistry.debited == 3, "the provider debit still happened exactly once");
-        check(f.gun.magazine == 3, "paid rounds are retained on the original gun stack, not discarded");
+        check(f.gun.magazine == 3 && replacement.magazine == 0,
+                "paid rounds are retained on the original gun, not discarded or credited to the replacement");
         AmmoSourceRegistry.consumeHook = null;
     }
 
@@ -360,6 +363,79 @@ public final class ScriptAmmoReloadTest {
                 "infinite open-bolt default reload fills the magazine without debiting the source");
     }
 
+    private static void defaultFuelCapacity() {
+        for (int[] counts : new int[][]{{0, 0}, {4, 4}, {4, 7}}) {
+            Fixture f = new Fixture();
+            f.index.data.reload.type = FeedType.FUEL;
+            f.index.data.bolt = Bolt.OPEN_BOLT;
+            f.index.data.max = counts[0];
+            f.gun.magazine = counts[1];
+            AmmoSourceRegistry.available = 1;
+            f.gun.defaultReloadFinishing(f.api, true);
+            check(AmmoSourceRegistry.calls == 0 && AmmoSourceRegistry.available == 1
+                            && f.gun.magazine == counts[1],
+                    "fuel reload with no remaining capacity must not consume a fuel item");
+        }
+        Fixture funded = new Fixture();
+        funded.index.data.reload.type = FeedType.FUEL;
+        funded.index.data.bolt = Bolt.OPEN_BOLT;
+        funded.index.data.max = 4;
+        AmmoSourceRegistry.available = 1;
+        funded.gun.defaultReloadFinishing(funded.api, true);
+        check(AmmoSourceRegistry.debited == 1 && funded.gun.magazine == 4,
+                "one fuel item fills one nonempty magazine");
+        Fixture empty = new Fixture();
+        empty.index.data.reload.type = FeedType.FUEL;
+        empty.index.data.bolt = Bolt.OPEN_BOLT;
+        empty.index.data.max = 4;
+        empty.gun.defaultReloadFinishing(empty.api, true);
+        check(AmmoSourceRegistry.calls == 1 && empty.gun.magazine == 0,
+                "an unavailable fuel item cannot grant ammunition");
+        for (boolean creative : new boolean[]{true, false}) {
+            Fixture free = new Fixture();
+            free.index.data.reload.type = FeedType.FUEL;
+            free.index.data.bolt = Bolt.OPEN_BOLT;
+            free.index.data.max = 4;
+            free.shooter.needsAmmo = !creative;
+            free.index.data.reload.infinite = !creative;
+            free.gun.defaultReloadFinishing(free.api, true);
+            check(free.gun.magazine == 4 && AmmoSourceRegistry.calls == 0,
+                    "creative or infinite fuel reload does not debit a source");
+        }
+    }
+
+    private static void defaultReloadRejectsReboundTarget() {
+        for (FeedType type : new FeedType[]{FeedType.FUEL, FeedType.MAGAZINE, FeedType.INVENTORY}) {
+            Fixture f = new Fixture();
+            f.index.data.reload.type = type;
+            f.index.data.bolt = Bolt.CLOSED_BOLT;
+            f.index.data.max = 4;
+            AbstractGunItem replacement = new AbstractGunItem();
+            replacement.magazine = 2;
+            AmmoSourceRegistry.available = 1;
+            AmmoSourceRegistry.consumeHook = () -> f.api.setItemStack(new ItemStack(replacement));
+            f.gun.defaultReloadFinishing(f.api, false);
+            check(replacement.magazine == 2 && !replacement.chamber,
+                    "rebound " + type + " reload cannot insert into or chamber a replacement gun");
+            check(AmmoSourceRegistry.debited == 1, "callback debited the source exactly once");
+            if (type == FeedType.MAGAZINE) {
+                check(f.gun.magazine == 1, "magazine reload retains the paid round on the original gun");
+            }
+            // FUEL and INVENTORY have no transactional refund interface. This fixture checks
+            // the replacement is protected, not that a hostile source can always be refunded.
+        }
+        Fixture redrawn = new Fixture();
+        redrawn.index.data.reload.type = FeedType.MAGAZINE;
+        redrawn.index.data.bolt = Bolt.CLOSED_BOLT;
+        redrawn.index.data.max = 4;
+        AmmoSourceRegistry.available = 1;
+        AmmoSourceRegistry.consumeHook = () -> redrawn.holder.generation++;
+        redrawn.gun.defaultReloadFinishing(redrawn.api, false);
+        check(redrawn.gun.magazine == 1 && !redrawn.gun.chamber,
+                "same-stack redraw preserves paid rounds without chambering during the replacement action");
+        AmmoSourceRegistry.consumeHook = null;
+    }
+
     private static void staleEmptyReloadDoesNotDiscardChamber() throws Exception {
         for (boolean scripted : new boolean[]{false, true}) {
             Fixture f = new Fixture();
@@ -483,6 +559,10 @@ public final class ScriptAmmoReloadTest {
     }
 
     public static void main(String[] args) throws Exception {
+        if (args.length == 1 && args[0].equals("fuel")) { defaultFuelCapacity(); return; }
+        if (args.length == 1 && args[0].equals("rebind")) { defaultReloadRejectsReboundTarget(); return; }
+        defaultFuelCapacity();
+        defaultReloadRejectsReboundTarget();
         inventoryCooling();
         transferBoundaries();
         rebindRetainsPaidRounds();
