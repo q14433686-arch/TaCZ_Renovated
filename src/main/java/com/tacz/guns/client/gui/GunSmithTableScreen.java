@@ -85,6 +85,8 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
     private boolean filterEnabled = false;
     private GunPackList filterList;
     private boolean autoByHandFilterApplied = false;
+    private List<net.minecraft.util.FormattedCharSequence> emptyByHandFilterMessage = List.of();
+    private int emptyByHandFilterMessageY;
 
     public GunSmithTableScreen(GunSmithTableMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 344, 186);
@@ -268,6 +270,29 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
         this.getPlayerIngredientCount(this.selectedRecipe);
     }
 
+    private void applyRequestedRecipeSelection() {
+        var id = menu.consumeRecipeSelection();
+        if (id == null || !menu.selectFromViewer(id, false)) return;
+        var recipe = getSelectedRecipe(id);
+        if (recipe == null) return;
+        var type = recipe.getTab();
+        var list = recipes.getOrDefault(type, List.of());
+        if (!list.contains(id)) {
+            // Hand, search and namespace are presentation filters. Table restrictions remain active.
+            filterList.clearFilters();
+            classifyRecipes();
+            list = recipes.getOrDefault(type, List.of());
+        }
+        int index = list.indexOf(id);
+        if (index < 0) return;
+        selectedType = type;
+        selectedRecipe = recipe;
+        selectedRecipeList = list;
+        typePage = new ArrayList<>(recipeKeys.keySet()).indexOf(type) / 7;
+        indexPage = index / 6;
+        filterEnabled = false;
+    }
+
     public void setIndexPage(int indexPage) {
         this.indexPage = indexPage;
     }
@@ -335,6 +360,7 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
         this.filterList.setPosition(leftPos, topPos);
 
         this.classifyRecipes();
+        this.applyRequestedRecipeSelection();
         this.updateSelectedRecipeAfterFiltering();
         this.clearWidgets();
 
@@ -352,7 +378,26 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
             this.addScaleButtons();
             this.addUrlButton();
         }
-        this.addCraftButton();
+        this.addEmptyByHandFilterHint();
+        if (this.emptyByHandFilterMessage.isEmpty()) this.addCraftButton();
+    }
+
+    private void addEmptyByHandFilterHint() {
+        this.emptyByHandFilterMessage = List.of();
+        if (!this.recipes.isEmpty() || !this.filterList.isByHandSelected() || !this.shouldFilterByMainHand()) {
+            return;
+        }
+        this.emptyByHandFilterMessage = this.font.split(
+                Component.translatable("gui.tacz.gun_smith_table.filter.hand.empty"), 184);
+        int messageHeight = this.emptyByHandFilterMessage.size() * (this.font.lineHeight + 2);
+        this.emptyByHandFilterMessageY = topPos + (this.imageHeight + 1 - messageHeight - 10 - 18) / 2;
+        this.addRenderableWidget(new FlatColorButton(leftPos + 190, this.emptyByHandFilterMessageY + messageHeight + 10, 100, 18,
+                Component.translatable("gui.tacz.gun_smith_table.filter.hand.clear"), b -> {
+            this.filterList.setByHandSelected(false);
+            this.typePage = 0;
+            this.indexPage = 0;
+            this.init();
+        }));
     }
 
     /**
@@ -551,6 +596,14 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
     @Override
     public void extractRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        if (!emptyByHandFilterMessage.isEmpty()) {
+            int y = emptyByHandFilterMessageY;
+            for (var line : emptyByHandFilterMessage) {
+                graphics.text(font, line, leftPos + 240 - font.width(line) / 2, y, 0xff444444, false);
+                y += font.lineHeight + 2;
+            }
+            return;
+        }
         drawModCenteredString(graphics, font, Component.translatable("gui.tacz.gun_smith_table.preview"), leftPos + 108, topPos + 5, 0xFF555555);
         if (selectedType != null) {
             var config = recipeKeys.get(selectedType);
@@ -845,6 +898,12 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
         //
         // 三个工作台共用本 Screen，所以这一处修好，三个界面一起恢复。
         gui.blit(RenderPipelines.GUI_TEXTURED, SIDE, leftPos, topPos, 0, 0, 134, 187, 256, 256);
+        if (!emptyByHandFilterMessage.isEmpty()) {
+            int x = leftPos + 136;
+            gui.fill(x, topPos, x + 208, topPos + imageHeight + 1, 0xff484848);
+            gui.fill(x + 2, topPos + 2, x + 206, topPos + imageHeight - 1, 0xffc6c6c6);
+            return;
+        }
         gui.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos + 136, topPos + 27, 0, 0, 208, 160, 256, 256);
     }
 

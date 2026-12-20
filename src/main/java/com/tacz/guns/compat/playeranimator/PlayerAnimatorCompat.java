@@ -10,7 +10,9 @@ import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.fml.ModList;
 
+import java.io.File;
 import java.util.Set;
+import java.util.zip.ZipFile;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 
@@ -73,6 +75,27 @@ public final class PlayerAnimatorCompat {
             return false;
         }
         return true;
+    }
+
+    public static boolean loadAnimationFromZip(ZipFile zipFile, String zipPath) {
+        return installed && PalAssetManager.INSTANCE.load(zipFile, zipPath);
+    }
+
+    public static void loadAnimationFromFile(File file) {
+        if (installed) {
+            PalAssetManager.INSTANCE.load(file);
+        }
+    }
+
+    public static void clearAllAnimationCache() {
+        if (installed) {
+            PalAssetManager.INSTANCE.clearAll();
+        }
+    }
+
+    /** Rendering fallback for a first visible frame; ticks also update out-of-view players. */
+    public static boolean updatePlayerLayers(LivingEntity entity) {
+        return installed && entity instanceof AbstractClientPlayer player && PalAnimationManager.update(player);
     }
 
     public static void playAnimation(LivingEntity livingEntity, GunDisplayInstance display, float limbSwingAmount) {

@@ -126,15 +126,21 @@ public class EntityBulletRenderer extends EntityRenderer<EntityKineticBullet, En
                     // 归一化为纯视图空间，因此必须用 camera.rotation()（view->world）
                     // 旋到世界轴后再平移。直接使用视图向量会产生随 yaw 呈正弦变化的侧偏。
                     Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
-                    Vector3f viewOffset = new Vector3f(GunItemRendererWrapper.muzzleRenderOffset);
-                    if (bullet.getFirstPersonRenderOffset() == null) {
-                        // 保留精确出生帧的诊断快照；定位实际使用当帧枪口，避免转头后
-                        // 长时间沿用旧相机朝向下的缓存。
-                        bullet.setFirstPersonRenderOffset(new Vector3f(viewOffset));
+                    Vector3f offset = bullet.getFirstPersonRenderOffset();
+                    if (offset == null) {
+                        // Freeze both view-space origin and view-to-world frame on this tracer's first draw.
+                        offset = new Vector3f(GunItemRendererWrapper.muzzleRenderOffset);
                         bullet.setCameraXRot(camera.xRot());
                         bullet.setCameraYRot(camera.yRot());
+                        bullet.setFirstPersonCameraRotation(camera.rotation());
+                        bullet.setFirstPersonRenderOffset(new Vector3f(offset));
                     }
-                    Vector3f worldOffset = viewOffset.rotate(camera.rotation());
+                    var rotation = bullet.getFirstPersonCameraRotation();
+                    if (rotation == null) { // Offset supplied by an older add-on using the Euler API.
+                        rotation = new org.joml.Quaternionf().rotationY((float) Math.toRadians(-bullet.getCameraYRot() - 180))
+                                .rotateX((float) Math.toRadians(-bullet.getCameraXRot()));
+                    }
+                    Vector3f worldOffset = new Vector3f(offset).rotate(rotation);
                     // 近端从枪口发出，随后平滑收敛到服务器的真实弹道。
                     double offsetReducer = Math.max(0, (50.0 - disToEye)) / 50.0;
                     poseStack.translate(worldOffset.x() * offsetReducer,

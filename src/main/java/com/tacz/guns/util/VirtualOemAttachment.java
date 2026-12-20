@@ -30,6 +30,13 @@ public final class VirtualOemAttachment {
         }).orElse(false);
     }
 
+    public static boolean isBuiltinAttachment(Identifier attachmentId) {
+        if (attachmentId == null) return false;
+        return TimelessAPI.getCommonAttachmentIndex(attachmentId)
+                .map(index -> index.getPojo().isBuiltinAttachment())
+                .orElse(false);
+    }
+
     public static void mark(ItemStack stack) {
         if (!stack.isEmpty()) {
             ItemNbtUtils.updateTag(stack, tag -> tag.putBoolean(VIRTUAL_OEM_TAG, true));

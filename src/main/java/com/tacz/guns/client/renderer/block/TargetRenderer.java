@@ -6,10 +6,11 @@ import com.tacz.guns.block.TargetBlock;
 import com.tacz.guns.block.entity.TargetBlockEntity;
 import com.tacz.guns.client.model.bedrock.BedrockModel;
 import com.tacz.guns.client.model.bedrock.BedrockPart;
-import com.tacz.guns.client.renderer.other.TargetOwnerSkins;
 import com.tacz.guns.client.resource.InternalAssetLoader;
+import com.tacz.guns.client.renderer.other.TargetOwnerSkins;
 import com.tacz.guns.config.client.RenderConfig;
 import net.minecraft.client.renderer.PlayerSkinRenderCache;
+import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -18,9 +19,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
@@ -30,22 +29,19 @@ public class TargetRenderer implements BlockEntityRenderer<TargetBlockEntity, Ta
     private static final String UPPER_NAME = "target_upper";
     private static final String HEAD_NAME = "head";
 
-    /** 原版头颅用的同一个皮肤缓存：异步解析档案 → 皮肤，解析期间/失败时给默认皮肤。 */
+    /** 原版头颅用的同一个皮肤缓存：内部按档案异步解析（{@code ResolvableProfile} → 皮肤）。 */
     private final PlayerSkinRenderCache skinRenderCache;
 
     public TargetRenderer(BlockEntityRendererProvider.Context context) {
-        // 26.2 由渲染器 context 提供缓存（1.21.11 线是 Minecraft#playerSkinRenderCache()）。
         this.skinRenderCache = context.playerSkinRenderCache();
     }
 
     /** Custom render state for target block entity */
     public static class TargetRenderState extends BlockEntityRenderState {
         public Direction facing = Direction.NORTH;
-        public float rot;
-        public float oRot;
+        public float tiltDegrees;
         /** 主人头像的渲染类型；{@code null} 表示没有主人（或档案解析失败），不画头。 */
         public RenderType skinRenderType;
-        public boolean hasOwner;
     }
 
     @Override
@@ -62,16 +58,9 @@ public class TargetRenderer implements BlockEntityRenderer<TargetBlockEntity, Ta
         BlockEntityRenderState.extractBase(blockEntity, state, crumblingOverlay);
         BlockState blockState = blockEntity.getBlockState();
         state.facing = blockState.getValue(TargetBlock.FACING);
-        state.rot = blockEntity.rot;
-        state.oRot = blockEntity.oRot;
-        ResolvableProfile owner = blockEntity.getOwner();
-        if (owner != null) {
-            state.hasOwner = true;
-            state.skinRenderType = TargetOwnerSkins.renderType(this.skinRenderCache, owner);
-        } else {
-            state.hasOwner = false;
-            state.skinRenderType = null;
-        }
+        state.tiltDegrees = -net.minecraft.util.Mth.lerp(partialTick, blockEntity.oRot, blockEntity.rot);
+        ResolvableProfile owner = blockEntity.getOwnerProfile();
+        state.skinRenderType = owner == null ? null : TargetOwnerSkins.renderType(this.skinRenderCache, owner);
     }
 
     @Override
@@ -79,36 +68,37 @@ public class TargetRenderer implements BlockEntityRenderer<TargetBlockEntity, Ta
         getModel().ifPresent(model -> {
             int combinedLightIn = state.lightCoords;
             int combinedOverlayIn = OverlayTexture.NO_OVERLAY;
-            // partialTick is not available in submit; use 1.0f (latest tick state)
-            float deg = -state.rot;
-
-            BedrockPart headModel = model.getNode(HEAD_NAME);
-            BedrockPart upperModel = model.getNode(UPPER_NAME);
-            upperModel.xRot = (float) Math.toRadians(deg);
-            headModel.visible = false;
-
+            BedrockPart head = model.getNode(HEAD_NAME);
+            BedrockPart upper = model.getNode(UPPER_NAME);
+            float oldRotation = upper.xRot;
+            boolean oldHeadVisible = head.visible;
             poseStack.pushPose();
-            poseStack.translate(0.5, 0.225, 0.5);
-            poseStack.mulPose(Axis.YN.rotationDegrees(state.facing.get2DDataValue() * 90));
-            poseStack.mulPose(Axis.ZN.rotationDegrees(180));
-            poseStack.translate(0, -1.275, 0.0125);
-            RenderType renderType = RenderTypes.entityTranslucent(InternalAssetLoader.TARGET_TEXTURE_LOCATION);
-            model.submit(poseStack, ItemDisplayContext.NONE, collector, renderType, combinedLightIn, combinedOverlayIn);
+            try {
+                upper.xRot = (float) Math.toRadians(state.tiltDegrees);
+                head.visible = false;
+                poseStack.translate(0.5, 0.225, 0.5);
+                poseStack.mulPose(Axis.YN.rotationDegrees(state.facing.get2DDataValue() * 90));
+                poseStack.mulPose(Axis.ZN.rotationDegrees(180));
+                poseStack.translate(0, -1.275, 0.0125);
+                RenderType body = RenderTypes.entityTranslucent(InternalAssetLoader.TARGET_TEXTURE_LOCATION);
+                model.submit(poseStack, ItemDisplayContext.NONE, collector, body, combinedLightIn, combinedOverlayIn);
 
-            if (state.hasOwner && state.skinRenderType != null) {
-                poseStack.translate(0, 1.25, 0);
-                poseStack.mulPose(Axis.XP.rotationDegrees(deg));
-                headModel.visible = true;
-                RenderType skullRenderType = state.skinRenderType;
-                // Use submitCustomGeometry to render the head part with a VertexConsumer
-                collector.submitCustomGeometry(poseStack, skullRenderType, (entryPose, consumer) -> {
-                    PoseStack working = new PoseStack();
-                    working.last().pose().set(entryPose.pose());
-                    working.last().normal().set(entryPose.normal());
-                    headModel.render(working, ItemDisplayContext.NONE, consumer, combinedLightIn, combinedOverlayIn);
-                });
+                if (state.skinRenderType != null) {
+                    poseStack.translate(0, 1.25, 0);
+                    poseStack.mulPose(Axis.XP.rotationDegrees(state.tiltDegrees));
+                    head.visible = true;
+                    // Capture now, just like the plate. Another target can hide or rotate
+                    // bones on this shared model before the collector replays its draws.
+                    head.translateAndRotateAndScale(poseStack);
+                    var snapshot = com.tacz.guns.client.renderer.snapshot.BedrockRenderSnapshot.captureSubtree(head, poseStack, ItemDisplayContext.NONE,
+                            combinedLightIn, combinedOverlayIn, 1, 1, 1, 1);
+                    collector.submitCustomGeometry(new PoseStack(), state.skinRenderType, (ignored, consumer) -> snapshot.write(consumer));
+                }
+            } finally {
+                head.visible = oldHeadVisible;
+                upper.xRot = oldRotation;
+                poseStack.popPose();
             }
-            poseStack.popPose();
         });
     }
 

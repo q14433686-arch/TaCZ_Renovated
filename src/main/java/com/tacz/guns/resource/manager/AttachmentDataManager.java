@@ -32,7 +32,7 @@ public class AttachmentDataManager extends CommonDataManager<AttachmentData> {
         JsonObject fields = element.getAsJsonObject();
         String json = gson.toJson(element);
         AttachmentPropertyManager.getModifiers().forEach((key, modifier) -> {
-            if (fields.has(key) || modifier.getOptionalFieldList().stream().anyMatch(fields::has)) {
+            if (modifier.hasJsonField(fields)) {
                 JsonProperty<?> property = modifier.readJson(json);
                 property.initComponents();
                 data.addModifier(key, property);
