@@ -425,6 +425,9 @@ public class GunItemRendererWrapper extends AnimateGeoItemRenderer<BedrockGunMod
             if (RefitTransform.getOpeningProgress() != 0) {
                 gunModel.setRenderHand(false);
             }
+            // Reset the extraction-time aperture marker before the scope attachment and gun FX
+            // are traversed synchronously by gunModel.submit.
+            com.tacz.guns.client.render.scope.ScopeRenderTypes.beginViewmodelSubmission();
             // 调用枪械模型渲染
             RenderType renderType = display.enablesTransparency()
                     ? RenderTypes.entityTranslucent(display.getModelTexture())

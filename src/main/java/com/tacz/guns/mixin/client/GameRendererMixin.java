@@ -5,6 +5,7 @@ import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.tacz.guns.api.client.event.RenderItemInHandBobEvent;
 import com.tacz.guns.api.client.event.RenderLevelBobEvent;
+import com.tacz.guns.api.item.gun.AbstractGunItem;
 import com.tacz.guns.client.render.scope.ScopeDepthCopyState;
 import com.tacz.guns.client.render.scope.ScopeFinalOverlayState;
 import com.tacz.guns.client.render.scope.ScopePipDepthDebug;
@@ -12,6 +13,7 @@ import com.tacz.guns.client.render.scope.ScopePipRenderState;
 import com.tacz.guns.client.render.scope.ScopePipRerender;
 import com.tacz.guns.client.renderer.other.GunHurtBobTweak;
 import com.tacz.guns.compat.iris.IrisCompat;
+import com.tacz.guns.config.client.RenderConfig;
 import cn.sh1rocu.tacz.compat.meshloader.render.PolyMeshGpuRenderer;
 import cn.sh1rocu.tacz.compat.meshloader.render.ShaderStateTracker;
 import net.minecraft.client.DeltaTracker;
@@ -129,6 +131,25 @@ public abstract class GameRendererMixin {
         }
     }
 
+    // 26.1.2 bobHurt uses four axis rotations. Start at vanilla's ordinary damage tilt
+    // strength, after the death roll and the first direction rotation; leave both Y rotations alone.
+    @org.spongepowered.asm.mixin.injection.ModifyArg(method = "bobHurt", slice = @org.spongepowered.asm.mixin.injection.Slice(from = @At(value = "FIELD",
+            target = "Lnet/minecraft/client/renderer/state/OptionsRenderState;damageTiltStrength:D")),
+            at = @At(value = "INVOKE", target = "Lcom/mojang/math/Axis;rotationDegrees(F)Lorg/joml/Quaternionf;", ordinal = 0), index = 0)
+    private float tacz$heldGunHurtTilt(float angle) {
+        LocalPlayer player = minecraft.player;
+        if (player != null && minecraft.getCameraEntity() == player && minecraft.options.getCameraType().isFirstPerson()
+                && !player.isDeadOrDying() && player.getMainHandItem().getItem() instanceof AbstractGunItem) {
+            return GunHurtBobTweak.heldGunTilt(angle, player.getHurtDir(), RenderConfig.GUN_HURT_BOB_MULTIPLIER.get());
+        }
+        return angle;
+    }
+
+    @Inject(method = "extract", at = @At("HEAD"))
+    private void tacz$beginLensExtraction(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo ci) {
+        com.tacz.guns.client.render.scope.ScopeLensFrame.beginFrame(minecraft);
+    }
+
     @Inject(method = "bobView", at = @At("HEAD"), cancellable = true)
     private void tacz$bobView(CameraRenderState cameraState, PoseStack poseStack, CallbackInfo ci) {
         if (this.tacz$isItemInHandBobPass()) {
@@ -205,6 +226,11 @@ public abstract class GameRendererMixin {
                     cameraState, viewMatrix, fogBuffer, fogColor, renderSky, chunkSectionsToRender);
             levelRenderer.renderLevel(allocator, deltaTracker, blockOutline, cameraState,
                     viewMatrix, fogBuffer, fogColor, renderSky, chunkSectionsToRender);
+            // Non-Iris path: complete the thermal world-view capture after the main level pass.
+            if (!IrisCompat.isUsingRenderPack()) {
+                com.tacz.guns.client.render.scope.ScopeThermalCapture.finish(
+                        minecraft.getMainRenderTarget(), cameraState);
+            }
         } finally {
             PolyMeshGpuRenderer.setLevelRenderActive(false);
         }

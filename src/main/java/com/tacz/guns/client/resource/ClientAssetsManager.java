@@ -151,6 +151,7 @@ public enum ClientAssetsManager {
             // 1.2.0：reload 时先让依赖旧资源的一切缓存失效，再重建客户端索引。
             return barrier.wait(null).thenRunAsync(() -> {
                 com.tacz.guns.client.particle.NativeMuzzleEffects.clear();
+                com.tacz.guns.client.render.scope.ScopeLensFrame.clear();
                 com.tacz.guns.client.model.bedrock.IlluminatedMaterials.clearTextures();
                 com.tacz.guns.client.render.FlashMaterials.clearTextures();
                 // Index reload may construct mesh models before the separate reload listener runs.
