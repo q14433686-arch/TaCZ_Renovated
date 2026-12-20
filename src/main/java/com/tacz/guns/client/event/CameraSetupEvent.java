@@ -10,6 +10,7 @@ import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
 import com.tacz.guns.api.client.other.KeepingItemRenderer;
 import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.event.common.GunFireEvent;
+import com.tacz.guns.api.event.common.GunFirePostEvent;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.attachment.AttachmentType;
 import com.tacz.guns.api.item.gun.AbstractGunItem;
@@ -194,9 +195,16 @@ public class CameraSetupEvent {
         }
     }
 
+    // Kept callable for integrations. Our own listener only runs after all pre callbacks voted.
     public static void initialCameraRecoil(GunFireEvent event) {
-        if (event.getLogicalSide().isClient()) {
-            LivingEntity shooter = event.getShooter();
+        if (!event.isCanceled() && event.getLogicalSide().isClient()) initialCameraRecoil(event.getShooter());
+    }
+
+    public static void initialCameraRecoilPost(GunFirePostEvent event) {
+        if (event.getLogicalSide().isClient()) initialCameraRecoil(event.getShooter());
+    }
+
+    private static void initialCameraRecoil(LivingEntity shooter) {
             LocalPlayer player = Minecraft.getInstance().player;
             if (!shooter.equals(player)) {
                 return;
@@ -232,7 +240,6 @@ public class CameraSetupEvent {
             shootTimeStamp = ClientGunTime.nowMillis();
             xRotO = 0;
             yRotO = 0;
-        }
     }
 
     public static void applyCameraRecoil(ViewportEvent.ComputeCameraAngles event) {

@@ -7,6 +7,8 @@ import com.tacz.guns.api.event.common.EntityKillByGunEvent;
 import com.tacz.guns.api.event.common.GunDrawEvent;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.event.common.GunFireEvent;
+import com.tacz.guns.api.event.common.GunFirePostEvent;
+import com.tacz.guns.api.event.common.GunFinishReloadEvent;
 import com.tacz.guns.api.event.common.GunFireSelectEvent;
 import com.tacz.guns.api.event.common.GunMeleeEvent;
 import com.tacz.guns.api.event.common.GunReloadEvent;
@@ -30,6 +32,7 @@ import com.tacz.guns.network.message.ServerMessageSyncGunPackPart;
 import com.tacz.guns.network.message.ServerMessageSyncGunPackPartV2;
 import com.tacz.guns.network.message.ServerMessageUpdateEntityData;
 import com.tacz.guns.resource.modifier.AttachmentPropertyManager;
+import com.tacz.guns.network.message.event.ServerMessageGunActionPost;
 import com.tacz.guns.network.message.event.ServerMessageGunDraw;
 import com.tacz.guns.network.message.event.ServerMessageGunFire;
 import com.tacz.guns.network.message.event.ServerMessageGunFireSelect;
@@ -83,6 +86,25 @@ public final class ClientPacketHandlers {
         LivingEntity living = living(message.shooterId);
         if (living != null) {
             NeoForge.EVENT_BUS.post(new GunFireEvent(living, message.gunItemStack, LogicalSide.CLIENT));
+        }
+    }
+
+    /**
+     * 远程玩家的击发后/换弹完成观察事件。本地玩家自己不走这条包（FIRE 由
+     * LocalPlayerShoot 在本地直接发布 GunFirePostEvent；FINISH_RELOAD 会回送给自己一次）。
+     * 远程的 GunFireEvent（击发前、可取消语义的观察）仍经 onGunFire 发布，不受影响。
+     */
+    public static void onGunActionPost(ServerMessageGunActionPost message) {
+        if (Minecraft.getInstance().player == null) {
+            return;
+        }
+        LivingEntity shooter = living(message.entityId());
+        if (shooter == null) {
+            return;
+        }
+        switch (message.kind()) {
+            case FIRE -> NeoForge.EVENT_BUS.post(new GunFirePostEvent(shooter, message.stack(), LogicalSide.CLIENT));
+            case FINISH_RELOAD -> NeoForge.EVENT_BUS.post(new GunFinishReloadEvent(shooter, message.stack(), LogicalSide.CLIENT));
         }
     }
 

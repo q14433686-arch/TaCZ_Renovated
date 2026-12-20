@@ -15,6 +15,7 @@ import com.tacz.guns.init.ModBlocks;
 import com.tacz.guns.init.ModCreativeTabs;
 import com.tacz.guns.init.ModEntities;
 import com.tacz.guns.init.ModItems;
+import com.tacz.guns.init.ModLoot;
 import com.tacz.guns.init.ModParticles;
 import com.tacz.guns.init.ModRecipe;
 import com.tacz.guns.init.ModSounds;
@@ -55,10 +56,12 @@ public class GunMod {
         ModSounds.SOUNDS.register(modEventBus);
         ModParticles.PARTICLE_TYPES.register(modEventBus);
         ModAttributes.ATTRIBUTES.register(modEventBus);
+        ModLoot.GLOBAL_LOOT_MODIFIERS.register(modEventBus);
 
         modEventBus.addListener(ModItems::onCommonSetup);
         modEventBus.addListener(NetworkHandler::register);
         modEventBus.addListener(NetworkHandler::registerConfigurationTasks);
+        modEventBus.addListener(CommonRegistry::registerCriteria);
         modEventBus.addListener(CommonRegistry::onSetupEvent);
         modEventBus.addListener(CommonRegistry::onLoadComplete);
         modEventBus.addListener(CommonRegistry::registerAttributes);

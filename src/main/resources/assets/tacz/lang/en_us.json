@@ -160,6 +160,7 @@
   "tooltip.tacz.attachment.head_shot.decrease": "- HS Ratio",
   "tooltip.tacz.attachment.knockback.increase": "+ Knockback Strength",
   "tooltip.tacz.attachment.knockback.decrease": "- Knockback Strength",
+  "tooltip.tacz.attachment.recoil_push": "+ Recoil Propulsion",
   "tooltip.tacz.attachment.aim_inaccuracy.decrease": "- Aim Inaccuracy",
   "tooltip.tacz.attachment.aim_inaccuracy.increase": "+ Aim Inaccuracy",
   "tooltip.tacz.attachment.inaccuracy.increase": "+ Hipfire Inaccuracy",

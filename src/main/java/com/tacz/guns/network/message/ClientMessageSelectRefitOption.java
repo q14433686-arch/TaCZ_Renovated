@@ -1,6 +1,7 @@
 package com.tacz.guns.network.message;
 
 import com.tacz.guns.GunMod;
+import com.tacz.guns.advancement.GunRefitTrigger;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.item.IAttachment;
 import com.tacz.guns.api.item.IGun;
@@ -79,10 +80,12 @@ public record ClientMessageSelectRefitOption(int gunSlot, AttachmentType slot, K
             if (iGun == null || gun.getCount() != 1) {
                 return;
             }
+            ItemStack before = gun.copy();
             if (!message.apply(gun)) {
                 return;
             }
             AttachmentPropertyManager.postChangeEvent(player, gun);
+            GunRefitTrigger.INSTANCE.trigger(player, before, gun);
             player.inventoryMenu.broadcastChanges();
             NetworkHandler.sendToClientPlayer(ServerMessageRefreshRefitScreen.INSTANCE, player);
         });

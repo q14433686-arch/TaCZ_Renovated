@@ -1,6 +1,7 @@
 package com.tacz.guns.network.message;
 
 import com.tacz.guns.GunMod;
+import com.tacz.guns.advancement.GunRefitTrigger;
 import com.tacz.guns.api.item.IAttachment;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.ammo.AmmoSourceRegistry;
@@ -105,6 +106,7 @@ public record ClientMessageInstallVirtualAttachment(int slot, Identifier gunId, 
                 if (returnOld) inventory.setItem(returnSlot, old);
                 if (message.attachmentType == AttachmentType.EXTENDED_MAG) gun.dropAllAmmo(player, gunItem);
                 AttachmentPropertyManager.postChangeEvent(player, gunItem);
+                GunRefitTrigger.INSTANCE.trigger(player, before, gunItem);
                 player.inventoryMenu.broadcastChanges();
                 NetworkHandler.sendToClientPlayer(ServerMessageRefreshRefitScreen.INSTANCE, player);
             };

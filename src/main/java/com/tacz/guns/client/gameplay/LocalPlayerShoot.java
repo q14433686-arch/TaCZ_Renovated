@@ -8,6 +8,7 @@ import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
 import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.entity.ShootResult;
 import com.tacz.guns.api.event.common.GunFireEvent;
+import com.tacz.guns.api.event.common.GunFirePostEvent;
 import com.tacz.guns.api.event.common.GunShootEvent;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.gun.FireMode;
@@ -390,6 +391,9 @@ public class LocalPlayerShoot {
             } else {
                 SoundPlayManager.playShootSound(player, display, gunData);
             }
+            // 1.2.0：动画与声音之后发布击发后事件（不可取消）。26.2 的 epoch/连接/显示实例/
+            // 状态锁守卫全部保留在调度层（runClientShootCycle 的外层回调），此处只是追加发布。
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new GunFirePostEvent(player, mainHandItem, LogicalSide.CLIENT));
         }
     }
 

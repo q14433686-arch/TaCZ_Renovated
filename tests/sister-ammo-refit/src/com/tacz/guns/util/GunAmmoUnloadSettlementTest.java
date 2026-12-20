@@ -215,12 +215,24 @@ public final class GunAmmoUnloadSettlementTest {
                 "malformed loaded counts are bounded to 256 loose stacks per action");
 
         Fixture forbidden = new Fixture(new Player(), 5, true);
+        // 26.3/sister discard rule (ported this round): infinite and fuel feeds settle by
+        // debiting the gun without minting physical ammo — the returned settled count is
+        // still reported, but nothing enters inventory or the world.
+        Player forbiddenPlayer = (Player) forbidden.shooter;
         TimelessAPI.INDEX.data.reload.infinite = true;
-        check(forbidden.unload(true, -1) == 0, "infinite reload is not a physical refund");
+        check(forbidden.unload(true, -1) == 6 && forbidden.item.magazine == 0 && !forbidden.item.chamber
+                        && forbiddenPlayer.inventory.ammoInserted == 0 && forbiddenPlayer.world.spawned.isEmpty(),
+                "infinite reload unload discards magazine and chamber without a physical refund");
         TimelessAPI.INDEX.data.reload.infinite = false;
         TimelessAPI.INDEX.data.reload.type = FeedType.FUEL;
-        check(forbidden.unload(true, -1) == 0, "fuel reload is not a physical refund");
+        forbidden.item.magazine = 5;
+        forbidden.item.chamber = true;
+        check(forbidden.unload(true, -1) == 6 && forbidden.item.magazine == 0 && !forbidden.item.chamber
+                        && forbiddenPlayer.inventory.ammoInserted == 0 && forbiddenPlayer.world.spawned.isEmpty(),
+                "fuel reload unload discards magazine and chamber without a physical refund");
         TimelessAPI.INDEX.data.reload.type = FeedType.INVENTORY;
+        forbidden.item.magazine = 5;
+        forbidden.item.chamber = true;
         check(forbidden.unload(true, -1) == 0 && forbidden.item.magazine == 5 && forbidden.item.chamber,
                 "direct-feed guns cannot be unloaded");
 

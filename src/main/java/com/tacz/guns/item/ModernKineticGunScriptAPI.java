@@ -8,6 +8,7 @@ import com.tacz.guns.api.GunProperty;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.event.common.GunFireEvent;
+import com.tacz.guns.api.event.common.GunFirePostEvent;
 import com.tacz.guns.api.item.ammo.AmmoSourceRegistry;
 import com.tacz.guns.api.item.attachment.AttachmentType;
 import com.tacz.guns.api.item.gun.AbstractGunItem;
@@ -19,9 +20,11 @@ import com.tacz.guns.config.common.AmmoConfig;
 import com.tacz.guns.entity.EntityKineticBullet;
 import com.tacz.guns.entity.shooter.ShooterDataHolder;
 import com.tacz.guns.network.NetworkHandler;
+import com.tacz.guns.network.message.event.ServerMessageGunActionPost;
 import com.tacz.guns.network.message.event.ServerMessageGunFire;
 import com.tacz.guns.resource.index.CommonGunIndex;
 import com.tacz.guns.resource.modifier.AttachmentCacheProperty;
+import com.tacz.guns.resource.modifier.custom.RecoilPushModifier;
 import com.tacz.guns.resource.modifier.custom.SilenceModifier;
 import com.tacz.guns.resource.pojo.data.gun.*;
 import com.tacz.guns.sound.SoundManager;
@@ -29,12 +32,17 @@ import com.tacz.guns.util.AttachmentDataUtils;
 import com.tacz.guns.util.CycleTaskHelper;
 import it.unimi.dsi.fastutil.Pair;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import org.luaj.vm2.LuaError;
 import org.luaj.vm2.LuaFunction;
 import org.luaj.vm2.LuaTable;
@@ -184,6 +192,9 @@ public class ModernKineticGunScriptAPI {
             // 获取射击方向（pitch 和 yaw）
             float pitch = pitchSupplier != null ? pitchSupplier.get() : shooter.getXRot();
             float yaw = yawSupplier != null ? yawSupplier.get() : shooter.getYRot();
+            if (gunOperator.getCacheProperty() != null) {
+                applyRecoilPush(gunOperator.getCacheProperty(), bulletAmount, pitch, yaw);
+            }
             // 生成子弹
             spawnProjectiles(gunData, bulletData, gunOperator, shotDamageMultiplier, inaccuracy,
                     processedSpeed, bulletAmount, pitch, yaw);
@@ -192,8 +203,39 @@ public class ModernKineticGunScriptAPI {
                 String soundId = useSilenceSound ? SoundManager.SILENCE_3P_SOUND : SoundManager.SHOOT_3P_SOUND;
                 SoundManager.sendSoundToNearby(shooter, soundDistance, gunId, gunDisplayId, soundId, 0.8f, 0.9f + shooter.getRandom().nextFloat() * 0.125f);
             }
+            // 1.2.0：弹丸与枪声之后发布击发后事件，并通知观察者（不含射手本人）。
+            // 注：26.3 在 GunFireEvent 之后还有 isBoundDraw() 复检（依赖统一逻辑时钟的绑定代次），
+            // 本线尚未移植，见台账 OPEN 项；其余顺序与 26.3 一致。
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new GunFirePostEvent(shooter, itemStack, LogicalSide.SERVER));
+            ServerMessageGunActionPost.notifyClients(ServerMessageGunActionPost.Kind.FIRE, shooter, itemStack);
         }
         return true;
+    }
+
+    /**
+     * 后坐推力：把与射击方向相反的冲量加到射手自身的速度上（配件可改），并同步给本人客户端。
+     * 乘坐载具的玩家不推；趴下视为着地。数值钳制在 GunRecoilPushData 内完成。
+     */
+    private void applyRecoilPush(AttachmentCacheProperty cacheProperty, int bulletAmount, float pitch, float yaw) {
+        GunRecoilPushData recoilPush = cacheProperty.getCache(RecoilPushModifier.ID);
+        if (recoilPush == null) {
+            return;
+        }
+        if (!(shooter instanceof Player player) || player.isPassenger()) {
+            return;
+        }
+        boolean crawling = !player.isSwimming() && player.getPose() == Pose.SWIMMING;
+        boolean onGround = player.onGround() || crawling;
+        boolean sneaking = player.getPose() == Pose.CROUCHING;
+        double strength = recoilPush.getFinalStrength(onGround, sneaking, crawling, bulletAmount);
+        if (strength <= 0.0D) {
+            return;
+        }
+        Vec3 push = Vec3.directionFromRotation(pitch, yaw).scale(-strength);
+        player.setDeltaMovement(player.getDeltaMovement().add(push));
+        if (player instanceof ServerPlayer serverPlayer) {
+            serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(serverPlayer));
+        }
     }
 
     /**
@@ -540,7 +582,8 @@ public class ModernKineticGunScriptAPI {
     public int getNeededAmmoAmount() {
         int maxAmmoCount = AttachmentDataUtils.getAmmoCountWithAttachment(itemStack, gunIndex.getGunData());
         int currentAmmoCount = abstractGunItem.getCurrentAmmoCount(itemStack);
-        return maxAmmoCount - currentAmmoCount;
+        // 饱和差值：超载（拒退留存）或损坏的负数都钳到 [0, ...]，不溢出、不返回负需求。
+        return MagazineCapacity.available(maxAmmoCount, currentAmmoCount);
     }
 
     /**
@@ -591,35 +634,94 @@ public class ModernKineticGunScriptAPI {
     }
 
     /**
-     * Reload-only transfer: debit at most the free magazine space and return the number inserted.
-     * This differs from {@link #putAmmoInMagazine(int)}, which returns overflow. As with the source
-     * API, callbacks must not mutate the gun while a transfer is being settled.
+     * Reload-only transfer. Returns the number retained on the gun (unlike putAmmoInMagazine,
+     * which returns overflow). Check current capacity before debiting the reserve. A custom
+     * source can reenter and shrink capacity during its callback, so retain paid overflow on
+     * the gun rather than silently discard it, even if it temporarily exceeds capacity.
+     * If the API is rebound during the debit, stop the script loop (return zero) and attempt
+     * to retain the paid rounds on the original stack rather than credit a different gun.
      */
     public int loadMagazineFromReserve(int requested) {
-        if (requested <= 0 || useInventoryAmmo()) {
-            return 0;
-        }
-        int current = getAmmoAmount();
-        int maximum = getMaxAmmoCount();
-        if (current < 0 || maximum < 0 || current >= maximum) {
-            return 0;
-        }
-        int wanted = Math.min(requested, maximum - current);
-        int funded = reloadDebitsReserve() ? consumeAmmoFromPlayer(wanted) : wanted;
-        funded = Math.max(0, Math.min(wanted, funded));
-        return funded == 0 ? 0 : funded - putAmmoInMagazine(funded);
+        if (requested <= 0 || useInventoryAmmo()) return 0;
+        return transferMagazineFromReserve(requested, reloadDebitsReserve());
     }
 
-    /** Reload one chamber only after its physical or virtual reserve actually supplied a round. */
+    /** The sister respawn hook consumes in survival even for infinite-reload guns. Preserve
+     * that policy while using the same paid-overflow handling as the normal reload path. */
+    public int loadMagazineForRespawn(int requested) {
+        if (!(shooter instanceof ServerPlayer player)) return 0;
+        return transferMagazineFromReserve(requested, !player.isCreative());
+    }
+
+    private int transferMagazineFromReserve(int requested, boolean debited) {
+        if (requested <= 0 || useInventoryAmmo()) return 0;
+        int wanted = Math.min(requested, getNeededAmmoAmount());
+        if (wanted <= 0) return 0;
+        var target = itemStack;
+        var gun = abstractGunItem;
+        var index = gunIndex;
+        var owner = shooter;
+        int funded = debited ? consumeAmmoFromPlayer(wanted) : wanted;
+        if (funded <= 0) return 0;
+        if (itemStack != target || abstractGunItem != gun || gunIndex != index || shooter != owner
+                || target.isEmpty() || target.getItem() != gun) {
+            if (debited) retainPaidRounds(gun, target, funded);
+            return 0;
+        }
+        int overflow = putAmmoInMagazine(funded);
+        return funded - overflow + (debited ? retainPaidRounds(gun, target, overflow) : 0);
+    }
+
+    /** Complete a magazine reload for the bundled xmag script without continuing on a
+     * different gun or shooter if a custom source rebinds this API during its callback.
+     * With no reserve, an existing magazine round may still be fed as before. */
+    public void finishMagazineReloadFromReserve(boolean chamberIfEmpty) {
+        var target = itemStack;
+        var gun = abstractGunItem;
+        var index = gunIndex;
+        var owner = shooter;
+        loadMagazineFromReserve(getNeededAmmoAmount());
+        if (itemStack != target || abstractGunItem != gun || gunIndex != index || shooter != owner
+                || target.isEmpty() || target.getItem() != gun) return;
+        if (chamberIfEmpty && !hasAmmoInBarrel() && index.getGunData().getBolt() != Bolt.OPEN_BOLT
+                && removeAmmoFromMagazine(1) != 0) {
+            setAmmoInBarrel(true);
+        }
+    }
+
+    /** A script's empty feed must not set the chamber when a partial/custom source supplies zero. */
     public boolean loadChamberFromReserve() {
-        if (useInventoryAmmo() || gunIndex.getGunData().getBolt() == Bolt.OPEN_BOLT || hasAmmoInBarrel()) {
+        if (useInventoryAmmo() || gunIndex.getGunData().getBolt() == Bolt.OPEN_BOLT || hasAmmoInBarrel()) return false;
+        var target = itemStack;
+        var gun = abstractGunItem;
+        var index = gunIndex;
+        var owner = shooter;
+        boolean debited = reloadDebitsReserve();
+        if (debited && consumeAmmoFromPlayer(1) != 1) return false;
+        if (itemStack != target || abstractGunItem != gun || gunIndex != index || shooter != owner
+                || target.isEmpty() || target.getItem() != gun) {
+            if (debited) retainPaidRounds(gun, target, 1);
             return false;
         }
-        if (reloadDebitsReserve() && consumeAmmoFromPlayer(1) != 1) {
+        // A reentrant provider may have chambered a round while consuming. Do not overwrite
+        // it; keep the paid round in the magazine instead, even if that is temporarily full.
+        if (hasAmmoInBarrel()) {
+            if (debited) retainPaidRounds(gun, target, 1);
             return false;
         }
         setAmmoInBarrel(true);
         return true;
+    }
+
+    private int retainPaidRounds(AbstractGunItem gun, ItemStack target, int rounds) {
+        if (rounds <= 0 || target.isEmpty() || target.getItem() != gun) return 0;
+        int current = Math.max(0, gun.getCurrentAmmoCount(target));
+        int retained = (int) Math.min((long) rounds, (long) Integer.MAX_VALUE - current);
+        if (retained > 0) gun.setCurrentAmmoCount(target, current + retained);
+        // No int-backed magazine can retain more than Integer.MAX_VALUE. An arbitrary
+        // third-party provider can also change/remove the stack or refuse refunds; its
+        // callbacks are not transactional, so those pathological cases remain unproven.
+        return retained;
     }
 
     private boolean reloadDebitsReserve() {
@@ -649,20 +751,13 @@ public class ModernKineticGunScriptAPI {
      * @return 多余的子弹
      */
     public int putAmmoInMagazine(int amount) {
-        if (amount < 0) {
-            return 0;
-        }
+        if (amount <= 0) return 0;
         int maxAmmoCount = AttachmentDataUtils.getAmmoCountWithAttachment(itemStack, gunIndex.getGunData());
-        int currentAmmoCount = abstractGunItem.getCurrentAmmoCount(itemStack);
-        // A refused refit refund can legitimately leave more rounds than the new capacity.
-        // Do not erase those rounds (or overflow int arithmetic) when another reload is attempted.
-        if (currentAmmoCount < 0 || maxAmmoCount < 0 || currentAmmoCount >= maxAmmoCount) {
-            return amount;
-        }
-        int inserted = Math.min(amount, maxAmmoCount - currentAmmoCount);
-        if (inserted > 0) {
-            abstractGunItem.setCurrentAmmoCount(itemStack, currentAmmoCount + inserted);
-        }
+        int currentAmmoCount = Math.max(0, abstractGunItem.getCurrentAmmoCount(itemStack));
+        int inserted = MagazineCapacity.accepted(maxAmmoCount, currentAmmoCount, amount);
+        // A failed detach refund may leave more rounds than the new capacity. Loading must
+        // not clamp those rounds away, even when a reload completes with zero free space.
+        if (inserted > 0) abstractGunItem.setCurrentAmmoCount(itemStack, currentAmmoCount + inserted);
         return amount - inserted;
     }
 
@@ -677,8 +772,9 @@ public class ModernKineticGunScriptAPI {
             return 0;
         }
         int currentAmmoCount = abstractGunItem.getCurrentAmmoCount(itemStack);
-        // A corrupt negative count must not be returned to Lua as a successful removal:
-        // several bolt scripts treat any nonzero result as a round for the chamber.
+        // 保留本线守卫，不随姊妹线改形状：损坏的负库存必须返回 0 且不变更。
+        // 姊妹线形状会清零并返回负数，而默认包多支栓动脚本以「返回值 ~= 0」判上膛，
+        // 那样一枚损坏的负库存会被凭空上膛（离线守恒测试在 CI 中证实了这一点）。
         if (currentAmmoCount <= 0) {
             return 0;
         }
@@ -775,6 +871,18 @@ public class ModernKineticGunScriptAPI {
      * @return 当前系统时间
      */
     public long getCurrentTimestamp() {
+        return System.currentTimeMillis();
+    }
+
+    /**
+     * 真实系统时间（Unix 毫秒），用于需要日期的脚本，不用于动作冷却。
+     * 26.3 把它作为 {@code getCurrentTimestamp} 改指统一逻辑时钟时的旧墙钟别名；
+     * 本线统一逻辑时钟尚未移植（见台账 OPEN 项），故两法当前同值，枪包脚本显式调用
+     * 本方法时在两条线上行为一致。
+     *
+     * @return 当前 Unix 时间（毫秒）
+     */
+    public long getRealSystemTimestamp() {
         return System.currentTimeMillis();
     }
 

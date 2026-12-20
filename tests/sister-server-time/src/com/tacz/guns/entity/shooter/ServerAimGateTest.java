@@ -5,6 +5,7 @@ import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.entity.ReloadState;
 import com.tacz.guns.api.item.gun.AbstractGunItem;
 import com.tacz.guns.api.item.gun.FireMode;
+import com.tacz.guns.network.message.event.ServerMessageGunActionPost;
 import com.tacz.guns.resource.pojo.data.gun.Bolt;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
 import net.minecraft.resources.Identifier;
@@ -109,6 +110,21 @@ public final class ServerAimGateTest {
         check(data.isAiming, "aim unlocks after bolt");
         aim.aim(false);
         check(!data.isAiming, "explicit aim exit always works");
+
+        // 1.2.0 finish edge: tickReloadState returns NOT_RELOADING once, so exactly one
+        // GunFinishReloadEvent + one FINISH_RELOAD client notification must fire.
+        player.mainHand = stack;
+        data.reloadStateType = ReloadState.StateType.TACTICAL_RELOAD_FEEDING;
+        data.reloadTimestamp = data.baseTimestamp;
+        NeoForge.EVENT_BUS.gunFinishReloadCount = 0;
+        ServerMessageGunActionPost.reset();
+        reload.tickReloadState();
+        check(!data.reloadStateType.isReloading() && data.reloadTimestamp == -1, "stub tick completes the reload");
+        check(NeoForge.EVENT_BUS.gunFinishReloadCount == 1 && ServerMessageGunActionPost.finishReloadNotifications == 1,
+                "finish edge posts the event and notifies clients exactly once");
+        reload.tickReloadState();
+        check(NeoForge.EVENT_BUS.gunFinishReloadCount == 1 && ServerMessageGunActionPost.finishReloadNotifications == 1,
+                "idle tick after finish does not re-notify");
         data.currentGunItem = () -> null;
         aim.aim(true);
         check(data.isAiming, "a missing supplier result does not crash the aim gate");
