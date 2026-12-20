@@ -1136,3 +1136,7 @@ idea {
         downloadJavadoc = true
     }
 }
+
+// TEMP-PORT: raise javac error cap for 26.2 adaptation
+tasks.withType(JavaCompile).configureEach { options.compilerArgs += ['-Xmaxerrs', '4000'] }
+

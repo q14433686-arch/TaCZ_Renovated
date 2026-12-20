@@ -13,23 +13,24 @@ import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
+import org.slf4j.Marker;
+import org.slf4j.MarkerFactory;
 
 /**
  * Mod-bus listeners are registered from {@link com.tacz.guns.GunMod} via {@code addListener}.
  * Evidence: AddPackFindersEvent implements IModBusEvent ②; EntityAttributeModificationEvent implements IModBusEvent ②.
  */
 public final class CommonRegistry {
+    private static final Marker MARKER = MarkerFactory.getMarker("CommonRegistry");
     private static boolean LOAD_COMPLETE = false;
 
     private CommonRegistry() {
     }
 
-    /**
-     * 成就触发器注册。NeoForge 在 RegisterEvent 窗口解冻注册表、窗口后重新冻结，
-     * 因此必须用共享的 {@code INSTANCE} 在此登记，命中/改装的调用方与成就注册表
-     * 才能看到同一个触发器实例（默认包的 craft_first_attachment/target_hit 成就靠它）。
-     */
     public static void registerCriteria(RegisterEvent event) {
+        // NeoForge unfreezes registries for RegisterEvent and freezes them again
+        // before FMLCommonSetupEvent. Preserve the shared instances used by the
+        // hit/refit callers and by the advancement registry.
         event.register(Registries.TRIGGER_TYPE, registry -> {
             registry.register(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "target_hit"), TargetHitTrigger.INSTANCE);
             registry.register(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "gun_refit"), GunRefitTrigger.INSTANCE);
@@ -53,16 +54,10 @@ public final class CommonRegistry {
     }
 
     public static void onAddPackFinders(AddPackFindersEvent event) {
-        // Capture the pack type at event-handling time (when we know the
-        // correct type from the event) rather than setting a mutable field
-        // on the singleton that can be overwritten by a later event firing
-        // for the opposite PackType.  The lambda closes over the local
-        // variable, so each repository gets the correct type.
+        // 1.2.0：按事件自身的 PackType 生成仓库（两个仓库在集成服务端并存），
+        // 不再用「可被后一次事件覆盖」的单例字段。
         PackType type = event.getPackType();
-        GunMod.LOGGER.info("WP③ onAddPackFinders called with packType={}", type);
-        event.addRepositorySource(pOnLoad -> {
-            GunMod.LOGGER.info("WP③ RepositorySource.loadPacks invoked for packType={}", type);
-            GunPackLoader.INSTANCE.loadPacksForType(pOnLoad, type);
-        });
+        GunMod.LOGGER.info(MARKER, "onAddPackFinders called with packType={}", type);
+        event.addRepositorySource(GunPackLoader.forType(type));
     }
 }

@@ -35,6 +35,13 @@ public final class ModCreativeTabs {
                         GunSmithTableItem.fillItemCategory().forEach(output::accept);
                         output.accept(ModItems.TARGET.get());
                         output.accept(ModItems.STATUE.get());
+                        // 1.2.0：展示柜、挂板（普通/发光）、三级弹药库
+                        output.accept(ModItems.GUN_DISPLAY_CASE.get());
+                        output.accept(ModItems.GUN_PEGBOARD.get());
+                        output.accept(ModItems.GLOW_GUN_PEGBOARD.get());
+                        output.accept(ModItems.AMMO_STORAGE.get());
+                        output.accept(ModItems.AMMO_STORAGE_GOLD.get());
+                        output.accept(ModItems.AMMO_STORAGE_DIAMOND.get());
                         output.accept(ModItems.TARGET_MINECART.get());
                         AmmoBoxItem.fillItemCategory(output);
                     }).build());
@@ -66,8 +73,11 @@ public final class ModCreativeTabs {
             registerGunTab("pistol", GunTabType.PISTOL, "glock_17", ATTACHMENT_LASER_TAB);
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> GUN_SNIPER_TAB =
             registerGunTab("sniper", GunTabType.SNIPER, "ai_awp", GUN_PISTOL_TAB);
+    // 1.2.0 新增精确射手步枪页签（姊妹线 regiser("dmr")，位于 sniper 与 rifle 之间）
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> GUN_DMR_TAB =
+            registerGunTab("dmr", GunTabType.DMR, "mk14", GUN_SNIPER_TAB);
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> GUN_RIFLE_TAB =
-            registerGunTab("rifle", GunTabType.RIFLE, "ak47", GUN_SNIPER_TAB);
+            registerGunTab("rifle", GunTabType.RIFLE, "ak47", GUN_DMR_TAB);
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> GUN_SHOTGUN_TAB =
             registerGunTab("shotgun", GunTabType.SHOTGUN, "db_short", GUN_RIFLE_TAB);
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> GUN_SMG_TAB =
