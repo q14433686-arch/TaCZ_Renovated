@@ -50,7 +50,7 @@ public final class RefitAttachmentOptions {
             }
         }
         if (!virtualChannel || gunItem.getCount() != 1 || !ItemStack.matches(gunItem, snapshot)) {
-            return List.copyOf(physical);
+            return builtinFirst(physical);
         }
 
         List<Entry> virtual = new ArrayList<>();
@@ -58,7 +58,7 @@ public final class RefitAttachmentOptions {
             ItemStack probe = snapshot.copy();
             Identifier gunId = gun.getGunId(probe);
             if (gunId == null || gun.hasAttachmentLock(probe) || !gun.allowAttachmentType(probe, type)) {
-                return List.copyOf(physical);
+                return builtinFirst(physical);
             }
             // The mounted part, its fallback preview and anything already carried as a real
             // stack are not offered again; the physical stack keeps its existing payload.
@@ -102,7 +102,18 @@ public final class RefitAttachmentOptions {
         }
         List<Entry> entries = new ArrayList<>(virtual);
         entries.addAll(physical);
-        return List.copyOf(entries);
+        return builtinFirst(entries);
+    }
+
+    private static boolean isBuiltin(ItemStack stack) {
+        return stack != null && stack.getItem() instanceof IAttachment part
+                && VirtualOemAttachment.isBuiltinAttachment(part.getAttachmentId(stack));
+    }
+
+    private static List<Entry> builtinFirst(List<Entry> entries) {
+        List<Entry> sorted = new ArrayList<>(entries);
+        sorted.sort(Comparator.comparingInt(entry -> isBuiltin(entry.stack()) ? 0 : 1));
+        return List.copyOf(sorted);
     }
 
     /**

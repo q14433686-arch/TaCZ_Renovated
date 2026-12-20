@@ -29,6 +29,9 @@ public class AttachmentIndexPOJO {
     @SerializedName("hidden")
     private boolean hidden = false;
 
+    @SerializedName("builtin_attachment")
+    private boolean builtinAttachment = false;
+
     public String getName() {
         return name;
     }
@@ -52,6 +55,10 @@ public class AttachmentIndexPOJO {
 
     public boolean isHidden() {
         return hidden;
+    }
+
+    public boolean isBuiltinAttachment() {
+        return builtinAttachment;
     }
 
     public int getSort() {

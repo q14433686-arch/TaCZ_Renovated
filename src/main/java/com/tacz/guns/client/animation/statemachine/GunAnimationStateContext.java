@@ -138,6 +138,13 @@ public class GunAnimationStateContext extends ItemAnimationStateContext {
     }
 
     /**
+     * 真实系统时间（Unix 毫秒），用于需要日期的脚本，不用于动作冷却。
+     */
+    public long getRealSystemTimestamp() {
+        return System.currentTimeMillis();
+    }
+
+    /**
      * 调整射击间隔。(仅在客户端表现)
      *
      * @param alpha 需要加上或减少的射击间隔，单位为毫秒。正数即增加射击间隔，负数则是减少。

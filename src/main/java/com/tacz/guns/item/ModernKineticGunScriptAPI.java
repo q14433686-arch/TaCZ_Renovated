@@ -1,5 +1,7 @@
 package com.tacz.guns.item;
 
+import com.tacz.guns.entity.shooter.GunScriptGuard;
+
 import com.tacz.guns.GunMod;
 import com.tacz.guns.api.LogicalSide;
 import com.tacz.guns.api.DefaultAssets;
@@ -60,6 +62,8 @@ public class ModernKineticGunScriptAPI {
     private LivingEntity shooter;
 
     private ShooterDataHolder dataHolder;
+
+    private long boundDraw = -1;
 
     private ItemStack itemStack;
 
@@ -170,12 +174,16 @@ public class ModernKineticGunScriptAPI {
     protected boolean runShootCycle(boolean consumeAmmo, GunData gunData, BulletData bulletData,
                                     IGunOperator gunOperator, float shotDamageMultiplier, float inaccuracy,
                                     int soundDistance, boolean useSilenceSound, float processedSpeed, int bulletAmount) {
-        if (!canContinueShootCycle()) {
+        if (!canContinueShootCycle() || !isBoundDraw()) {
             return false;
         }
         // 触发击发事件
         GunFireEvent gunFireEvent = new GunFireEvent(shooter, itemStack, LogicalSide.SERVER);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(gunFireEvent);
+        // A pre listener may switch stacks or redraw synchronously.
+        if (!isBoundDraw()) {
+            return false;
+        }
         boolean fire = !gunFireEvent.isCanceled();
         if (fire) {
             NetworkHandler.sendToTrackingEntity(new ServerMessageGunFire(shooter.getId(), itemStack), shooter);
@@ -204,8 +212,6 @@ public class ModernKineticGunScriptAPI {
                 SoundManager.sendSoundToNearby(shooter, soundDistance, gunId, gunDisplayId, soundId, 0.8f, 0.9f + shooter.getRandom().nextFloat() * 0.125f);
             }
             // 1.2.0：弹丸与枪声之后发布击发后事件，并通知观察者（不含射手本人）。
-            // 注：26.3 在 GunFireEvent 之后还有 isBoundDraw() 复检（依赖统一逻辑时钟的绑定代次），
-            // 本线尚未移植，见台账 OPEN 项；其余顺序与 26.3 一致。
             net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new GunFirePostEvent(shooter, itemStack, LogicalSide.SERVER));
             ServerMessageGunActionPost.notifyClients(ServerMessageGunActionPost.Kind.FIRE, shooter, itemStack);
         }
@@ -855,7 +861,17 @@ public class ModernKineticGunScriptAPI {
      */
     public void safeAsyncTask(LuaValue value, long delayMs, long periodMs, int cycles) {
         LuaFunction func = value.checkfunction();
-        CycleTaskHelper.addCycleTask(() -> runLuaCycleTask(func), delayMs, periodMs, cycles);
+        // The action closes over this particular stack, not just a gun ID. Dropping an old callback
+        // must not cancel the reload/script data of a replacement of the same type.
+        CycleTaskHelper.addCycleTask(() -> isBoundDraw() && GunScriptGuard.run(dataHolder, shooter, gunId,
+                "safe_async_task", () -> runLuaCycleTask(func), false), delayMs, periodMs, cycles);
+    }
+
+    private boolean isBoundDraw() {
+        return dataHolder != null && boundDraw == dataHolder.drawGeneration() && !dataHolder.gunScriptFailed
+                && !shooter.isRemoved() && !shooter.isDeadOrDying() && shooter.getMainHandItem() == itemStack
+                && !itemStack.isEmpty() && gunId != null && gunId.equals(dataHolder.currentGunId)
+                && abstractGunItem != null && gunId.equals(abstractGunItem.getGunId(itemStack));
     }
 
     /**
@@ -1052,6 +1068,7 @@ public class ModernKineticGunScriptAPI {
 
     public void setDataHolder(ShooterDataHolder dataHolder) {
         this.dataHolder = dataHolder;
+        this.boundDraw = dataHolder == null ? -1 : dataHolder.drawGeneration();
     }
 
     public boolean useInventoryAmmo() {

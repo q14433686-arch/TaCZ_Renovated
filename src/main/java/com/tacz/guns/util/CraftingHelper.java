@@ -5,6 +5,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.RegistryOps;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -53,6 +54,20 @@ public class CraftingHelper {
         } catch (CommandSyntaxException e) {
             throw new JsonSyntaxException("Invalid NBT Entry: " + e);
         }
+    }
+
+    public static JsonElement encodeItemStack(ItemStack stack) {
+        var ops = RegistryOps.create(
+                JsonOps.INSTANCE,
+                RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
+        return ItemStack.OPTIONAL_CODEC.encodeStart(ops, stack).getOrThrow();
+    }
+
+    public static DataComponentPatch parseComponents(JsonObject json) {
+        var ops = RegistryOps.create(
+                JsonOps.INSTANCE,
+                RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
+        return DataComponentPatch.CODEC.parse(ops, json).getOrThrow();
     }
 
     public static ItemStack getItemStack(JsonObject json, boolean readNBT, boolean disallowsAirInRecipe) {
