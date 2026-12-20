@@ -38,7 +38,9 @@ public final class TargetBlockEntitiesTest {
             Memory values = new Memory();
             original.saveAdditional(values);
             require(original.parentSaves == 1, "NeoForge superclass save");
-            require(name.equals(values.data.get("owner_name")), "owner name written");
+            boolean validName = name.equals("Notch");
+            require(validName ? values.data.get("profile") != null : name.equals(values.data.get("owner_name")),
+                    "owner stored as native profile for valid names, literal owner_name otherwise");
 
             TargetBlockEntity loaded = new TargetBlockEntity(POS, new BlockState());
             loaded.loadAdditional(values);
@@ -58,7 +60,19 @@ public final class TargetBlockEntitiesTest {
         TargetBlockEntity loaded = new TargetBlockEntity(POS, new BlockState());
         loaded.loadAdditional(legacy);
         require(loaded.getOwner().name().orElseThrow().equals("legacy"), "legacy flat owner");
-        require(loaded.getCustomName().getString().equals("{broken"), "malformed name is contained");
+        require(loaded.getCustomName() == null, "malformed legacy component name is contained");
+
+        Memory legacyCompound = new Memory();
+        Memory ownerTag = new Memory();
+        ownerTag.data.put("Name", "LegacyName");
+        ownerTag.data.put("Id", new int[]{1, 2, 3, 4});
+        legacyCompound.data.put("Owner", ownerTag);
+        TargetBlockEntity migrated = new TargetBlockEntity(POS, new BlockState());
+        migrated.loadAdditional(legacyCompound);
+        require(migrated.getGameProfile() != null && "LegacyName".equals(migrated.getGameProfile().name()),
+                "legacy 1.20.1 Owner compound migrates with name hint");
+        require(migrated.getOwnerProfile() != null && migrated.getOwnerProfile().partialProfile().id()
+                .equals(new java.util.UUID((1L << 32) | 2L, (3L << 32) | 4L)), "legacy Owner UUID array migrated");
     }
 
     private static void statueDropsOnceWithOldState() {
@@ -108,18 +122,34 @@ public final class TargetBlockEntitiesTest {
     private static final class Memory implements ValueInput, ValueOutput {
         private final Map<String, Object> data = new HashMap<>();
         @Override
-        public String getStringOr(String key, String fallback) {
+        public Optional<String> getString(String key) {
             Object value = data.get(key);
-            return value instanceof String s ? s : fallback;
+            return value instanceof String s ? Optional.of(s) : Optional.empty();
         }
         @Override
         @SuppressWarnings("unchecked")
         public <T> Optional<T> read(String key, Codec<T> codec) {
-            return Optional.ofNullable((T) data.get(key));
+            Object value = data.get(key);
+            if (value == null || value instanceof String) return Optional.empty();
+            return Optional.of((T) value);
+        }
+        @Override
+        public Optional<ValueInput> child(String key) {
+            Object value = data.get(key);
+            return value instanceof ValueInput input ? Optional.of(input) : Optional.empty();
+        }
+        @Override
+        public Optional<int[]> getIntArray(String key) {
+            Object value = data.get(key);
+            return value instanceof int[] array ? Optional.of(array) : Optional.empty();
         }
         @Override
         public void putString(String key, String value) { data.put(key, value); }
         @Override
         public <T> void store(String key, Codec<T> codec, T value) { data.put(key, value); }
+        @Override
+        public <T> void storeNullable(String key, Codec<T> codec, T value) {
+            if (value == null) data.remove(key); else data.put(key, value);
+        }
     }
 }

@@ -83,6 +83,10 @@ public class GunSmithTableIngredient {
         return ingredient;
     }
 
+    public boolean isResolved() {
+        return this.getIngredient() != null;
+    }
+
     public int getCount() {
         return count;
     }

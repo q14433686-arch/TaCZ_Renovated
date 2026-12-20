@@ -14,6 +14,9 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 
+import java.io.File;
+import java.util.zip.ZipFile;
+
 /**
  * Compatibility facade for ZigyTheBird's Player Animation Library (PAL 1.2.6).
  *
@@ -74,6 +77,22 @@ public final class PlayerAnimatorCompat {
             return false;
         }
         return true;
+    }
+
+    public static boolean loadAnimationFromZip(ZipFile zipFile, String zipPath) {
+        return installed && PalAssetManager.INSTANCE.load(zipFile, zipPath);
+    }
+
+    public static void loadAnimationFromFile(File file) {
+        if (installed) {
+            PalAssetManager.INSTANCE.load(file);
+        }
+    }
+
+    public static void clearAllAnimationCache() {
+        if (installed) {
+            PalAssetManager.INSTANCE.clearAll();
+        }
     }
 
     /** Rendering fallback for a first visible frame; ticks also update out-of-view players. */

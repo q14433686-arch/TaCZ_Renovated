@@ -22,6 +22,7 @@ import com.tacz.guns.client.sound.SoundPlayManager;
 import com.tacz.guns.network.message.ClientMessageSyncBaseTimestamp;
 import com.tacz.guns.network.message.ServerMessageCraft;
 import com.tacz.guns.network.message.ServerMessageLevelUp;
+import com.tacz.guns.network.message.ServerMessageBulletHitBlock;
 import com.tacz.guns.network.message.ServerMessageGunUnload;
 import com.tacz.guns.network.message.ServerMessageRefreshRefitScreen;
 import com.tacz.guns.network.message.ServerMessageSound;
@@ -31,6 +32,7 @@ import com.tacz.guns.network.message.ServerMessageSyncGunPack;
 import com.tacz.guns.network.message.ServerMessageSyncGunPackPart;
 import com.tacz.guns.network.message.ServerMessageSyncGunPackPartV2;
 import com.tacz.guns.network.message.ServerMessageUpdateEntityData;
+import com.tacz.guns.particles.BulletHoleOption;
 import com.tacz.guns.resource.modifier.AttachmentPropertyManager;
 import com.tacz.guns.network.message.event.ServerMessageGunActionPost;
 import com.tacz.guns.network.message.event.ServerMessageGunDraw;
@@ -80,6 +82,17 @@ public final class ClientPacketHandlers {
         }
         Entity entity = level.getEntity(id);
         return entity instanceof LivingEntity living ? living : null;
+    }
+
+    public static void onBulletHitBlock(ServerMessageBulletHitBlock packet, boolean incendiary) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || packet == null || packet.hit() == null
+                || !Double.isFinite(packet.hit().x) || !Double.isFinite(packet.hit().y) || !Double.isFinite(packet.hit().z)) {
+            return;
+        }
+        minecraft.particleEngine.createParticle(
+                new BulletHoleOption(packet.face(), packet.block(), packet.ammo(), packet.gun(), packet.display(), incendiary),
+                packet.hit().x, packet.hit().y, packet.hit().z, 0, 0, 0);
     }
 
     public static void onGunFire(ServerMessageGunFire message) {

@@ -1,9 +1,13 @@
 package com.tacz.guns.crafting.result;
 
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.util.CraftingHelper;
+import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
@@ -32,6 +36,8 @@ public class GunSmithTableResult {
     @Nullable
     private final Identifier groupOverride;
     private boolean initialized;
+    @Nullable
+    private JsonObject extraComponents;
     @Nullable
     private com.google.gson.JsonObject sourceJson;
 
@@ -79,6 +85,17 @@ public class GunSmithTableResult {
             } else if (customResult != null && customResult.isJsonObject()) {
                 this.result = CraftingHelper.getItemStack(customResult.getAsJsonObject(), true);
             }
+            if (extraComponents != null) {
+                try {
+                    if (!result.isEmpty()) applyComponents(result, CraftingHelper.parseComponents(extraComponents));
+                } catch (RuntimeException e) {
+                    GunMod.LOGGER.error("Invalid component patch on workbench result {}", extraComponents, e);
+                    result = ItemStack.EMPTY;
+                    group = EMPTY_GROUP;
+                } finally {
+                    extraComponents = null;
+                }
+            }
         } catch (RuntimeException exception) {
             GunMod.LOGGER.warn("Failed to resolve gun smith table result", exception);
             this.result = ItemStack.EMPTY;
@@ -108,10 +125,26 @@ public class GunSmithTableResult {
         if (customResult != null) return customResult.deepCopy();
         com.google.gson.JsonObject obj = new com.google.gson.JsonObject();
         obj.addProperty("type", CUSTOM);
-        var encoded = ItemStack.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, result);
-        if (encoded.result().isPresent()) obj.add("item", encoded.result().get());
+        try {
+            obj.add("item", CraftingHelper.encodeItemStack(result));
+        } catch (RuntimeException e) {
+            GunMod.LOGGER.error("Failed to encode workbench result item {}", result, e);
+        }
         if (group != null) obj.addProperty("group", group.toString());
         return obj;
+    }
+
+    public void setComponents(JsonObject components) {
+        this.extraComponents = components == null ? null : components.deepCopy();
+    }
+
+    private static void applyComponents(ItemStack stack, DataComponentPatch patch) {
+        var original = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        stack.applyComponents(patch);
+        // A patch that explicitly removes custom data must stay removed. Otherwise merge into the
+        // builder-generated id/attachments, rather than replacing them with only a user-supplied flag.
+        var data = stack.get(DataComponents.CUSTOM_DATA);
+        if (data != null && !original.isEmpty()) stack.set(DataComponents.CUSTOM_DATA, CustomData.of(original.merge(data.copyTag())));
     }
 
     public ItemStack getResult() {
