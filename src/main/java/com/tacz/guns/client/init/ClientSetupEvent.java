@@ -13,6 +13,7 @@ import com.tacz.guns.client.input.AimKey;
 import com.tacz.guns.client.input.ConfigKey;
 import com.tacz.guns.client.input.CrawlKey;
 import com.tacz.guns.client.input.FireSelectKey;
+import com.tacz.guns.client.input.GunInputHandler;
 import com.tacz.guns.client.input.InspectKey;
 import com.tacz.guns.client.input.InteractKey;
 import com.tacz.guns.client.input.MeleeKey;
@@ -77,7 +78,7 @@ public class ClientSetupEvent {
         event.registerCategory(TaCZKeyCategory.TACZ);
         event.register(InspectKey.INSPECT_KEY);
         event.register(ReloadKey.RELOAD_KEY);
-        event.register(ReloadKey.UNLOAD_KEY);
+        event.register(GunInputHandler.UNLOAD_KEY);
         event.register(ShootKey.SHOOT_KEY);
         event.register(InteractKey.INTERACT_KEY);
         event.register(FireSelectKey.FIRE_SELECT_KEY);

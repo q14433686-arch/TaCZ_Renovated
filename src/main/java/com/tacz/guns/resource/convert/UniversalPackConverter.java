@@ -162,7 +162,7 @@ public final class UniversalPackConverter {
         Set<String> existing = new HashSet<>();
         if (meta.has("overlays")) {
             PackMeta parsed = GSON.fromJson(meta, PackMeta.class);
-            GunPackOverlayResolver.resolve(parsed, Version.parse("1.20.1"));
+            GunPackOverlayResolver.resolve(parsed, "1.20.1");
             boolean hasTargetOverlay = false;
             for (var overlay : parsed.getOverlays().entries()) {
                 existing.add(overlay.directory());
@@ -185,7 +185,7 @@ public final class UniversalPackConverter {
         // A source-version overlay would have to be flattened before converting the effective old pack.
         if (meta.has("overlays")) {
             PackMeta parsed = GSON.fromJson(meta, PackMeta.class);
-            if (!GunPackOverlayResolver.resolve(parsed, Version.parse("1.20.1")).isEmpty()) {
+            if (!GunPackOverlayResolver.resolve(parsed, "1.20.1").isEmpty()) {
                 plan.error("gunpack.meta.json", "$.overlays", "SOURCE_OVERLAY", "Flatten 1.20.1 overlays before converting this pack");
             }
         }
@@ -403,7 +403,7 @@ public final class UniversalPackConverter {
                 recipe.add("result", items.upgrade(oldItem, plan, "$.result"));
                 plan.converted("$.result", "upgrade_item_stack");
             }
-            ConversionValidation.validate(Recipe.DIRECT_CODEC, items.ops(), ConversionValidation.recipeCopy(recipe, plan), plan, "$");
+            ConversionValidation.validate(Recipe.CODEC, items.ops(), ConversionValidation.recipeCopy(recipe, plan), plan, "$");
         } else throw fail("$.type", "RECIPE_ADAPTER", "Recipe serializer requires an adapter: " + type);
     }
 

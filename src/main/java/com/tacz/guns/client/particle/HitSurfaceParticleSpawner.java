@@ -95,7 +95,7 @@ public final class HitSurfaceParticleSpawner {
 
     private static int spawnDisplayParticle(ParticleEngine particleEngine, RandomSource random, BlockState blockState, Vec3 hitPos, Vec3 normal, HitSurfaceParticle particle, int maxCount, ClientLevel level) {
         ParticleOptions options = parseParticle(level, blockState, particle);
-        if (options == null || options.getType() == ModParticles.BULLET_HOLE || maxCount <= 0) {
+        if (options == null || options.getType() == ModParticles.BULLET_HOLE.get() || maxCount <= 0) {
             return 0;
         }
         int count = Math.min(randomCount(random, particle), maxCount);

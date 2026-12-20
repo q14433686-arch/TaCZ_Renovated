@@ -101,6 +101,40 @@ public final class IrisCompat {
         return assignPipelineToIris(pipeline, "HAND", debugName);
     }
 
+    /** 当前是否真的有一套生效中的光影包（Iris 在跑光影、或 Sulkan 存在时保守视为启用）。 */
+    public static boolean hasActiveIrisPack() {
+        if (isUsingRenderPack()) {
+            return true;
+        }
+        return ModList.get().isLoaded("sulkan");
+    }
+
+    /** 自定义实体顶点材质（粒子 / 自发光件）：按用途归到 HAND / EMISSIVE_ENTITIES / ENTITIES。 */
+    public static void assignEntityPipeline(RenderPipeline pipeline, boolean hand, boolean emissive) {
+        tryAssignPipeline(pipeline, hand ? "HAND" : emissive ? "EMISSIVE_ENTITIES" : "ENTITIES");
+    }
+
+    public static void assignEmissivePipeline(RenderPipeline pipeline) {
+        tryAssignPipeline(pipeline, "EMISSIVE_ENTITIES");
+    }
+
+    public static void assignRackOutlinePipeline(RenderPipeline pipeline) {
+        tryAssignPipeline(pipeline, "LINES");
+    }
+
+    private static void tryAssignPipeline(RenderPipeline pipeline, String program) {
+        if (!ModList.get().isLoaded(CompatRegistry.IRIS)) {
+            return;
+        }
+        try {
+            if (!assignPipelineToIris(pipeline, program, pipeline.getLocation() + " -> " + program)) {
+                GunMod.LOGGER.warn("Iris cannot assign {} to {}", pipeline.getLocation(), program);
+            }
+        } catch (RuntimeException e) {
+            GunMod.LOGGER.warn("Cannot assign {} to Iris {}", pipeline.getLocation(), program, e);
+        }
+    }
+
     /**
      * Iris on the OpenGL backend uses the optional uniform bridge. A Vulkan shader replacement
      * such as Sulkan has no verified equivalent API, so it takes the ordinary unmasked fallback.

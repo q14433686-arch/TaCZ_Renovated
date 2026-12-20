@@ -1,6 +1,7 @@
 package com.tacz.guns.client.render.scope;
 
 import com.tacz.guns.client.model.bedrock.BedrockCube;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
 import java.util.ArrayList;
@@ -51,14 +52,36 @@ public final class ScopeMaskGeometry {
     }
 
     private static final List<Entry> ENTRIES = new ArrayList<>();
+    private static final List<Entry> RIMS = new ArrayList<>();
     /**
      * Whether this frame's mask should also clip the gun body, non-scope attachments and muzzle
      * flash. Low-power sight channels still need the mask for reticle containment, but upstream
      * renderSight leaves the sight/viewmodel body unmasked.
      */
     private static boolean viewmodelClipEnabled;
+    // The mask may contain several render submissions. Never apply one display's sensor
+    // to a different ocular (including a sight-only group in an overlay).
+    private static @Nullable com.tacz.guns.client.resource.pojo.display.attachment.ScopeLensConfig lens;
 
     private ScopeMaskGeometry() {
+    }
+
+    public static void addRim(Matrix4f pose, List<BedrockCube> cubes) {
+        if (!cubes.isEmpty()) RIMS.add(new Entry(pose, cubes));
+    }
+
+    public static List<Entry> rims() {
+        return RIMS;
+    }
+
+    public static void finishOcular(int firstEntry, @Nullable com.tacz.guns.client.resource.pojo.display.attachment.ScopeLensConfig profile) {
+        if (firstEntry == ENTRIES.size()) return;
+        if (firstEntry == 0) lens = profile;
+        else if (profile != lens) lens = null;
+    }
+
+    static @Nullable com.tacz.guns.client.resource.pojo.display.attachment.ScopeLensConfig lens() {
+        return lens;
     }
 
     public static void add(Matrix4f pose, List<BedrockCube> cubes) {
@@ -86,7 +109,9 @@ public final class ScopeMaskGeometry {
     }
 
     public static void clear() {
+        lens = null;
         ENTRIES.clear();
+        RIMS.clear();
         viewmodelClipEnabled = false;
     }
 }

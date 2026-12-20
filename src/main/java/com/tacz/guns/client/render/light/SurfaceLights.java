@@ -42,6 +42,7 @@ public final class SurfaceLights {
     private static final List<Pulse> pulses = new ArrayList<>(MAX_PULSES);
     private static final Map<Integer, Anchor> anchors = new HashMap<>();
     private static @Nullable ClientLevel level;
+    private static long sessionEpoch = Long.MIN_VALUE;
     private static long buildTick;
     private static int builds, muzzleBuilds;
     private static long muzzleEvents, explosionEvents, stunEvents, projections, coincident;
@@ -78,9 +79,15 @@ public final class SurfaceLights {
     public static void clear() {
         level=null; pulses.clear(); anchors.clear(); buildTick=Long.MIN_VALUE; builds=muzzleBuilds=0;
     }
-    private static boolean ready() {
+    public static void synchronizeSession() {
         var current = Minecraft.getInstance().level;
-        if (current != level) { clear(); level=current; }
+        long epoch = GunTime.epoch();
+        if (current != level || epoch != sessionEpoch) {
+            clear(); level = current; sessionEpoch = epoch;
+        }
+    }
+    private static boolean ready() {
+        synchronizeSession();
         return level != null;
     }
     private static Vec3 camera() { return Minecraft.getInstance().gameRenderer.mainCamera().position(); }

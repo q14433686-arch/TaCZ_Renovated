@@ -37,6 +37,12 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 public class BedrockAttachmentModel extends BedrockAnimatedModel {
+    private com.tacz.guns.client.resource.pojo.display.attachment.ScopeLensConfig scopeLens;
+
+    public void setScopeLens(com.tacz.guns.client.resource.pojo.display.attachment.ScopeLensConfig scopeLens) {
+        this.scopeLens = scopeLens;
+    }
+
     private static final String SCOPE_VIEW_NODE = "scope_view";
     private static final String DIVISION_NODE = "division";
     private static final String OCULAR_NODE = "ocular";

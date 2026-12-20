@@ -38,17 +38,16 @@ import org.jetbrains.annotations.Nullable;
 
 
 public class AmmoStorageBlock extends BaseEntityBlock {
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final int IRON_CAPACITY_STACKS = 216;
+    public static final int GOLD_CAPACITY_STACKS = 432;
+    public static final int DIAMOND_CAPACITY_STACKS = 864;
     public static final MapCodec<AmmoStorageBlock> CODEC = simpleCodec(p -> new AmmoStorageBlock(IRON_CAPACITY_STACKS, p));
 
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
         return CODEC;
     }
-
-    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
-    public static final int IRON_CAPACITY_STACKS = 216;
-    public static final int GOLD_CAPACITY_STACKS = 432;
-    public static final int DIAMOND_CAPACITY_STACKS = 864;
 
     private final int capacityStacks;
 

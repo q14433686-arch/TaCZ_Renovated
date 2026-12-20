@@ -31,6 +31,11 @@ public final class ClientGunTimeLifecycle {
         ClientGunTime.setPaused(client.level != null && !isWorldEnding(client) && event.isPaused());
     }
 
+    /** 1.2.0：客户端 tick 入口驱动 GunTime 的暂停标记（与暂停事件互为兜底）。 */
+    public static void tick(Minecraft client) {
+        reconcile(client);
+    }
+
     /** Also reconcile when a level is installed/removed without a new pause-change event. */
     public static void reconcile(Minecraft client) {
         if (sessionEnded && client.level != null && client.player != null && client.player != lastEnded.get()) {

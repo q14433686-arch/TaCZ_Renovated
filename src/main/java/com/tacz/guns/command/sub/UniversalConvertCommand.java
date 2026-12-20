@@ -8,7 +8,9 @@ import com.tacz.guns.GunMod;
 import com.tacz.guns.resource.convert.GunPackConversionBatch;
 import com.tacz.guns.resource.convert.PackConversionRules;
 import com.tacz.guns.resource.convert.UniversalPackConverter;
-import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.SharedConstants;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.loading.FMLPaths;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -43,7 +45,7 @@ public final class UniversalConvertCommand {
                         .then(Commands.literal("export").executes(context -> convert(context, true, true))))
                 .then(Commands.argument("pack", StringArgumentType.string())
                         .suggests((context, builder) -> {
-                            Path root = FabricLoader.getInstance().getGameDir().resolve("tacz");
+                            Path root = FMLPaths.GAMEDIR.get().resolve("tacz");
                             if (Files.isDirectory(root)) {
                                 try (var paths = Files.list(root)) {
                                     paths.filter(path -> Files.isDirectory(path) || path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".zip"))
@@ -65,7 +67,7 @@ public final class UniversalConvertCommand {
         String name = all ? "all" : StringArgumentType.getString(context, "pack");
         List<Path> inputs;
         try {
-            Path root = FabricLoader.getInstance().getGameDir().resolve("tacz");
+            Path root = FMLPaths.GAMEDIR.get().resolve("tacz");
             inputs = all ? GunPackConversionBatch.discover(root) : List.of(GunPackConversionBatch.select(root, name));
             if (inputs.isEmpty()) {
                 source.sendFailure(message("batch_empty"));
@@ -79,15 +81,16 @@ public final class UniversalConvertCommand {
             source.sendFailure(message("busy"));
             return 0;
         }
-        Path output = FabricLoader.getInstance().getGameDir().resolve("tacz-converted");
+        Path output = FMLPaths.GAMEDIR.get().resolve("tacz-converted");
         var versions = new HashMap<String, String>();
-        FabricLoader.getInstance().getAllMods().forEach(mod -> versions.put(mod.getMetadata().getId(), mod.getMetadata().getVersion().getFriendlyString()));
+        ModList.get().getMods().forEach(mod -> versions.put(mod.getModId(), mod.getVersion().toString()));
+        versions.put("minecraft", SharedConstants.getCurrentVersion().name()); // 枪包声明的是纯 MC 版本
         versions.putIfAbsent("lrtactical", "0.3.0"); // bundled port, not a separate mod container
         var registries = source.getServer().reloadableRegistries().lookup();
         try {
             WORKER.execute(() -> {
                 try {
-                    var rules = PackConversionRules.load(FabricLoader.getInstance().getConfigDir().resolve("tacz/gunpack-conversion-rules.json"));
+                    var rules = PackConversionRules.load(FMLPaths.CONFIGDIR.get().resolve("tacz/gunpack-conversion-rules.json"));
                     var converter = new UniversalPackConverter(registries, versions, rules);
                     var summary = GunPackConversionBatch.convert(inputs, converter, output, export, outcome -> {
                         if (outcome.failure() != null)
