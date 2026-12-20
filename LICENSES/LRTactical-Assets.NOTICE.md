@@ -39,8 +39,8 @@ LRTactical 美术作者 LeComte（[@LeComte909](https://github.com/LeComte909)�
 
 - 固定来源：上游 `1.21.1` 分支提交
   [`cd7a39c`](https://github.com/LesRaisins-Studios/LesRaisins-Tactical-Equipements/tree/cd7a39ccd681f15c5953f1b76d108458fc983e7c)（0.4.4）。
-- 逐文件清单：仓库根目录 [`LRTACTICAL_ASSETS.tsv`](../LRTACTICAL_ASSETS.tsv)，列出上游路径、源 blob、发行文件里的
-  SHA-256、做过的适配，以及该文件在上游的提交者。
+- 逐文件清单：本分支未附带独立的 `LRTACTICAL_ASSETS.tsv` 清单文件，也未包含 `src/lrtactical_assets/` 资源根；
+  本分支仅包含程序代码与 `src/main/resources/assets/lrtactical/` 下的既有资源，相关权属记录见 `LICENSES.md`。
   **提交者不等于美术作者**：上游没有逐文件的作者名单，某位作者提出异议时，需要请对方说明涉及哪些文件。
 - 存放位置：独立资源根 `src/lrtactical_assets/resources/`，由 `build.gradle` 中的一行 `srcDir` 打进 jar。
   只有 5 个文件替换了 `src/main/resources` 里的占位文件（清单中状态为 `override-main`），

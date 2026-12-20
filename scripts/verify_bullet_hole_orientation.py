@@ -95,7 +95,8 @@ class BulletHoleOrientationChecks(unittest.TestCase):
         source = re.sub(r"/\*.*?\*/|//[^\n]*", "", SOURCE.read_text(), flags=re.S)
         source = re.sub(r"\s+", " ", source)
         self.assertIn("this.direction.getRotation() .mul(new Quaternionf().rotationX(-Mth.HALF_PI).rotateZ(Mth.PI))", source)
-        self.assertIn("float offset = 0.01F * this.getQuadSize(partialTicks);", source)
+        self.assertIn("this.surfaceOffset = this.random.nextFloat() * .005f + .005f;", source)
+        self.assertIn("float offset = this.surfaceOffset;", source)
         self.assertIn("Vec3 camPos = camera.position();", source)
         for coordinate, step in (("x", "X"), ("y", "Y"), ("z", "Z")):
             self.assertIn(
