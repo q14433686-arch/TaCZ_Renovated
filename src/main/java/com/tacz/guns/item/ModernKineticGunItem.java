@@ -174,7 +174,11 @@ public class ModernKineticGunItem extends AbstractGunItem implements GunItemData
                     Varargs varargs = func.invoke(CoerceJavaToLua.coerce(api));
                     int typeOrdinary = varargs.arg(1).checkint();
                     long countDown = varargs.arg(2).checklong();
-                    reloadState.setStateType(ReloadState.StateType.values()[typeOrdinary]);
+                    var types = ReloadState.StateType.values();
+                    if (typeOrdinary < 0 || typeOrdinary >= types.length) {
+                        throw new LuaError("invalid tick_reload state: " + typeOrdinary);
+                    }
+                    reloadState.setStateType(types[typeOrdinary]);
                     reloadState.setCountDown(countDown);
                     return reloadState;
                 })
@@ -462,25 +466,42 @@ public class ModernKineticGunItem extends AbstractGunItem implements GunItemData
     }
 
     protected void defaultReloadFinishing(ModernKineticGunScriptAPI api, boolean isTactical) {
-        GunData data = api.getGunIndex().getGunData();
+        ItemStack target = api.getItemStack();
+        LivingEntity owner = api.getShooter();
+        AbstractGunItem originalGun = api.getAbstractGunItem();
+        CommonGunIndex originalIndex = api.getGunIndex();
+        ShooterDataHolder holder = api.getDataHolder();
+        long drawGeneration = holder == null ? -1 : holder.drawGeneration();
+        // A source callback can rebind the API or redraw/change the held gun. Once the
+        // old settlement returns, never insert into or chamber a replacement action.
+        java.util.function.BooleanSupplier sameContext = () -> api.getItemStack() == target
+                && api.getShooter() == owner && api.getAbstractGunItem() == originalGun
+                && api.getGunIndex() == originalIndex && target != null && !target.isEmpty()
+                && target.getItem() == originalGun && owner != null && owner.getMainHandItem() == target
+                && (holder == null || api.getDataHolder() == holder && holder.isDrawnGunItem(target)
+                    && holder.drawGeneration() == drawGeneration && !holder.gunScriptFailed);
+        GunData data = originalIndex.getGunData();
         int needAmmoCount = api.getNeededAmmoAmount();
-        boolean needConsumeAmmo = api.isReloadingNeedConsumeAmmo();
-        boolean infinite = data.getReloadData().isInfinite();
-        needConsumeAmmo = needConsumeAmmo && !infinite;
+        boolean needConsumeAmmo = api.isReloadingNeedConsumeAmmo() && !data.getReloadData().isInfinite();
         switch (data.getReloadData().getType()) {
             case MAGAZINE -> api.loadMagazineFromReserve(needAmmoCount);
             case FUEL -> {
-                if (needConsumeAmmo) {
-                    int consumedAmount = api.consumeAmmoFromPlayer(1);
-                    api.putAmmoInMagazine(needAmmoCount * consumedAmount);
-                } else {
-                    api.putAmmoInMagazine(needAmmoCount);
+                // One fuel item fills the available space; never debit when it is full.
+                if (needAmmoCount > 0) {
+                    if (needConsumeAmmo) {
+                        int consumedAmount = api.consumeAmmoFromPlayer(1);
+                        if (!sameContext.getAsBoolean()) return;
+                        api.putAmmoInMagazine(consumedAmount > 0 ? needAmmoCount : 0);
+                    } else {
+                        api.putAmmoInMagazine(needAmmoCount);
+                    }
                 }
             }
             case INVENTORY -> {
-                // 背包直读：换弹时从背包消耗弹药填入弹匣（与 MAGAZINE 行为一致）
+                // Preserve this line's existing fallback while protecting a rebound target.
                 if (needConsumeAmmo) {
                     int consumedAmount = api.consumeAmmoFromPlayer(needAmmoCount);
+                    if (!sameContext.getAsBoolean()) return;
                     api.putAmmoInMagazine(consumedAmount);
                 } else {
                     api.putAmmoInMagazine(needAmmoCount);
@@ -491,8 +512,9 @@ public class ModernKineticGunItem extends AbstractGunItem implements GunItemData
                 api.loadMagazineFromReserve(needAmmoCount);
             }
         }
+        if (!sameContext.getAsBoolean()) return;
         // 如果不是战术换弹，需要将弹匣中的一枚子弹放到枪膛中
-        Bolt boltType = api.getGunIndex().getGunData().getBolt();
+        Bolt boltType = originalIndex.getGunData().getBolt();
         if (!isTactical && !api.hasAmmoInBarrel()
                 && (boltType == Bolt.MANUAL_ACTION || boltType == Bolt.CLOSED_BOLT)) {
             int i = api.removeAmmoFromMagazine(1);

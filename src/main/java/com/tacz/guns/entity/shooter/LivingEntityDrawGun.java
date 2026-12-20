@@ -25,8 +25,15 @@ public class LivingEntityDrawGun {
     }
 
     public void draw(Supplier<ItemStack> gunItemSupplier) {
+        // The old supplier may already follow the new slot. Capture the previously
+        // bound stack before resetting, so the event reports the real transition.
+        ItemStack lastItem = data.drawnGunItem();
+        if (lastItem == null) {
+            lastItem = data.currentGunItem == null ? ItemStack.EMPTY : data.currentGunItem.get();
+        }
         // 重置各个状态
         data.initialData();
+        long generation = data.drawGeneration();
 
         // 更新切枪时间戳
         if (data.drawTimestamp == -1) {
@@ -46,12 +53,20 @@ public class LivingEntityDrawGun {
                 data.drawTimestamp = System.currentTimeMillis() + (long) (data.currentPutAwayTimeS * 1000);
             }
         }
-        ItemStack lastItem = data.currentGunItem == null ? ItemStack.EMPTY : data.currentGunItem.get();
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new GunDrawEvent(shooter, lastItem, gunItemSupplier.get(), LogicalSide.SERVER));
-        NetworkHandler.sendToTrackingEntity(new ServerMessageGunDraw(shooter.getId(), lastItem, gunItemSupplier.get()), shooter);
-        data.currentGunItem = gunItemSupplier;
+        ItemStack nextItem = gunItemSupplier.get();
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new GunDrawEvent(shooter, lastItem, nextItem, LogicalSide.SERVER));
+        // Listeners can draw again or change the selected stack. Do not overwrite the
+        // replacement draw or notify observers about an already superseded action.
+        if (generation != data.drawGeneration()) return;
+        if (nextItem != shooter.getMainHandItem() || nextItem != gunItemSupplier.get()) {
+            data.cancelGunScriptState();
+            data.currentGunId = null;
+            return;
+        }
+        NetworkHandler.sendToTrackingEntity(new ServerMessageGunDraw(shooter.getId(), lastItem, nextItem), shooter);
+        data.setCurrentGunItem(gunItemSupplier);
         // 刷新配件数据
-        AttachmentPropertyManager.postChangeEvent(shooter, gunItemSupplier.get());
+        AttachmentPropertyManager.postChangeEvent(shooter, nextItem);
         updatePutAwayTime();
     }
 

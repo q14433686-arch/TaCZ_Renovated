@@ -8,6 +8,8 @@ import com.tacz.guns.api.item.ammo.AmmoSourceRegistry;
 import com.tacz.guns.api.item.gun.AbstractGunItem;
 import com.tacz.guns.api.item.gun.FireMode;
 import com.tacz.guns.config.sync.SyncConfig;
+import com.tacz.guns.network.NetworkHandler;
+import net.neoforged.neoforge.common.NeoForge;
 import com.tacz.guns.resource.pojo.data.gun.Bolt;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
@@ -24,8 +26,11 @@ public final class ServerAmmoChamberTest {
     private static final class Source implements AmmoSource {
         int result, calls;
         boolean available = true;
-        Runnable duringConsume;
-        @Override public boolean hasAmmo(LivingEntity shooter, ItemStack gun) { return available; }
+        Runnable duringConsume, duringAvailability;
+        @Override public boolean hasAmmo(LivingEntity shooter, ItemStack gun) {
+            if (duringAvailability != null) duringAvailability.run();
+            return available;
+        }
         @Override public int consumeAmmo(LivingEntity shooter, ItemStack gun, int requested) {
             calls++;
             Runnable callback = duringConsume;
@@ -79,7 +84,8 @@ public final class ServerAmmoChamberTest {
         Fixture(boolean legacyOverride) {
             player.operator = operator;
             SOURCES.put(player, source);
-            data.currentGunItem = () -> stack;
+            player.mainHand = stack;
+            data.setCurrentGunItem(() -> stack);
             shoot = legacyOverride ? new LivingEntityShoot(player, data, new LivingEntityDrawGun()) {
                 @Override public void consumeAmmoFromPlayer(int count, ItemStack item, boolean need) { }
             } : new LivingEntityShoot(player, data, new LivingEntityDrawGun());
@@ -115,6 +121,47 @@ public final class ServerAmmoChamberTest {
         Fixture legacy = new Fixture(true);
         check(legacy.fire() == ShootResult.SUCCESS && legacy.gun.chamber,
                 "old void-hook overrides without a result retain their prior behavior");
+
+        Fixture duringAvailability = new Fixture(); duringAvailability.source.result = 1;
+        duringAvailability.source.duringAvailability = () -> {
+            duringAvailability.data.initialData();
+            ItemStack replacement = new ItemStack(new Gun());
+            duringAvailability.player.mainHand = replacement;
+            duringAvailability.data.setCurrentGunItem(() -> replacement);
+        };
+        int messages = NetworkHandler.shots;
+        check(duringAvailability.fire() == ShootResult.UNKNOWN_FAIL && duringAvailability.source.calls == 0
+                        && !duringAvailability.gun.chamber && duringAvailability.gun.shots == 0
+                        && NetworkHandler.shots == messages,
+                "redraw during source availability cannot consume, chamber, shoot, or notify");
+
+        Fixture duringDebit = new Fixture(); duringDebit.source.result = 1;
+        duringDebit.source.duringConsume = () -> {
+            duringDebit.data.initialData();
+            ItemStack replacement = new ItemStack(new Gun());
+            duringDebit.player.mainHand = replacement;
+            duringDebit.data.setCurrentGunItem(() -> replacement);
+        };
+        messages = NetworkHandler.shots;
+        check(duringDebit.fire() == ShootResult.UNKNOWN_FAIL && duringDebit.source.calls == 1
+                        && !duringDebit.gun.chamber && duringDebit.gun.shots == 0
+                        && !duringDebit.data.hasRecordedShot() && NetworkHandler.shots == messages,
+                "redraw during committed debit must not chamber or fire a stale shot");
+        // A custom source may have committed the debit already and may refuse a refund.
+
+        Fixture duringEvent = new Fixture(); duringEvent.source.result = 1;
+        NeoForge.EVENT_BUS.beforeShoot = () -> {
+            duringEvent.data.initialData();
+            ItemStack replacement = new ItemStack(new Gun());
+            duringEvent.player.mainHand = replacement;
+            duringEvent.data.setCurrentGunItem(() -> replacement);
+        };
+        messages = NetworkHandler.shots;
+        check(duringEvent.fire() == ShootResult.UNKNOWN_FAIL && duringEvent.gun.chamber
+                        && duringEvent.gun.shots == 0 && !duringEvent.data.hasRecordedShot()
+                        && NetworkHandler.shots == messages,
+                "redraw in pre-shoot event cannot record, invoke or announce the old shot");
+        NeoForge.EVENT_BUS.beforeShoot = null;
 
         Fixture nested = new Fixture();
         nested.source.duringConsume = () -> {

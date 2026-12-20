@@ -64,7 +64,8 @@ public final class ServerTimestampRebaseTest {
         player.operator = new Operator(holder);
         Gun gun = new Gun();
         ItemStack stack = new ItemStack(gun);
-        holder.currentGunItem = () -> stack;
+        player.mainHand = stack;
+        holder.setCurrentGunItem(() -> stack);
         Shooter shooter = new Shooter(player, holder);
         Context context = new Context(player);
 
@@ -171,7 +172,7 @@ public final class ServerTimestampRebaseTest {
                 "clock rebase leaves both uninitialized sentinels intact");
 
         ShooterDataHolder live = new ShooterDataHolder();
-        live.currentGunItem = () -> stack;
+        live.setCurrentGunItem(() -> stack);
         player.operator = new Operator(live);
         live.baseTimestamp = System.currentTimeMillis() - 10_000;
         live.recordShot(8_000); // A genuine old-clock shot whose cooldown has already elapsed.

@@ -31,8 +31,8 @@ public class LivingEntityUnload {
             return;
         }
         ItemStack stack = shooter.getMainHandItem();
-        if (stack != data.currentGunItem.get() || !(stack.getItem() instanceof AbstractGunItem gun)
-                || gun.useInventoryAmmo(stack)) {
+        if (!data.isDrawnGunItem(stack) || stack != data.currentGunItem.get()
+                || !(stack.getItem() instanceof AbstractGunItem gun) || gun.useInventoryAmmo(stack)) {
             return;
         }
         var index = TimelessAPI.getCommonGunIndex(gun.getGunId(stack)).orElse(null);

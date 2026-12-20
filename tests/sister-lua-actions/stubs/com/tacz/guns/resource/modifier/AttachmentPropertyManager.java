@@ -1,0 +1,1 @@
+package com.tacz.guns.resource.modifier; import net.minecraft.world.entity.LivingEntity; import net.minecraft.world.item.ItemStack; public class AttachmentPropertyManager { public static void postChangeEvent(LivingEntity e, ItemStack s) {} }

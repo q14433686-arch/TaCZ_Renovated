@@ -130,14 +130,26 @@ public class ShooterDataHolder {
     public Identifier currentGunId = null;
     /** 当前持枪期间的脚本发生异常后暂停执行，下一次初始化或 draw 时恢复。 */
     public boolean gunScriptFailed = false;
-    // A redraw of the same ID must also invalidate outstanding Lua callbacks from the previous stack.
+    // The supplier may follow the selected slot; retain the exact stack at bind time
+    // so a same-ID replacement cannot inherit the previous stack's state.
+    @Nullable
+    private ItemStack drawnGunItem;
+    // A redraw of the same stack must also invalidate outstanding Lua callbacks.
     private long drawGeneration;
 
     public long drawGeneration() { return drawGeneration; }
 
+    @Nullable
+    public ItemStack drawnGunItem() { return drawnGunItem; }
+
+    public boolean isDrawnGunItem(@Nullable ItemStack stack) {
+        return drawnGunItem != null && drawnGunItem == stack;
+    }
+
     public void setCurrentGunItem(Supplier<ItemStack> gunItemSupplier) {
         currentGunItem = gunItemSupplier;
         ItemStack stack = gunItemSupplier.get();
+        drawnGunItem = stack;
         IGun gun = IGun.getIGunOrNull(stack);
         currentGunId = gun == null ? null : gun.getGunId(stack);
     }
@@ -206,6 +218,7 @@ public class ShooterDataHolder {
         scriptData = null;
         heatTimestamp = -1;
         ++drawGeneration;
+        drawnGunItem = null;
         currentGunId = null;
         gunScriptFailed = false;
     }

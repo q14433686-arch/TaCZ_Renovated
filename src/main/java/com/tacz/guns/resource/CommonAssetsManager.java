@@ -404,6 +404,8 @@ public class CommonAssetsManager implements ICommonResourceProvider {
 
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
+        // Server-owned scheduled gun tasks must not survive into a later integrated world.
+        com.tacz.guns.util.CycleTaskHelper.clear();
         clearInstance();
     }
 

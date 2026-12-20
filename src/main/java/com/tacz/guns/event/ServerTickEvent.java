@@ -16,7 +16,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
  * <p>官方 1.20.1 挂的是旧 {@code TickEvent.ServerTickEvent}（pre/post 两相都触发，
  * 即每 tick 跑两次）；26.x 拆分为 {@code Pre}/{@code Post} 两个独立事件，
  * 这里取 {@code Post}：每 tick 一次、在服务端完成本 tick 工作之后驱动循环任务，
- * 与 {@code CycleTaskTicker} 的毫秒时间戳节流模型匹配。</p>
+ * 以暂停感知的游戏时间驱动有界的循环任务。</p>
  *
  * <p>不接线本类的后果：BURST 连发只出第一发、Lua {@code safeAsyncTask}
  * 永不执行（{@code ModernKineticGunScriptAPI} 的循环任务全部注册在

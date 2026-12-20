@@ -46,6 +46,8 @@ public class LivingEntityReload {
      * Stable server-side reload hook after the gun index has been resolved.
      */
     protected void reloadWithIndex(AbstractGunItem gunItem, ItemStack currentGunItem, CommonGunIndex gunIndex) {
+        final long generation = data.drawGeneration();
+        final Identifier gunId = gunItem.getGunId(currentGunItem);
         // 检查是否为背包直读
         if (gunItem.useInventoryAmmo(currentGunItem)) {
             return;
@@ -70,10 +72,12 @@ public class LivingEntityReload {
         if (IGunOperator.fromLivingEntity(shooter).needCheckAmmo() && !gunItem.canReload(shooter, currentGunItem)) {
             return;
         }
+        // Both external ammo providers and event listeners can synchronously redraw.
+        if (!sameDraw(currentGunItem, gunItem, gunId, generation)) return;
         // 触发装弹事件
         GunReloadEvent gunReloadEvent = new GunReloadEvent(shooter, currentGunItem, LogicalSide.SERVER);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(gunReloadEvent);
-        if (gunReloadEvent.isCanceled()) {
+        if (gunReloadEvent.isCanceled() || !sameDraw(currentGunItem, gunItem, gunId, generation)) {
             return;
         }
         NetworkHandler.sendToTrackingEntity(new ServerMessageGunReload(shooter.getId(), currentGunItem), shooter);
@@ -87,13 +91,26 @@ public class LivingEntityReload {
             data.reloadStateType = ReloadState.StateType.TACTICAL_RELOAD_FEEDING;
         }
         data.reloadTimestamp = System.currentTimeMillis();
-        // 调用枪械逻辑
-        if (!gunItem.startReload(data, currentGunItem, shooter)) {
+        // 调用枪械逻辑。A hook may have started a different draw before returning.
+        boolean accepted = gunItem.startReload(data, currentGunItem, shooter);
+        if (!sameDraw(currentGunItem, gunItem, gunId, generation)) {
+            if (generation == data.drawGeneration() && !data.gunScriptFailed) data.cancelGunScriptState();
+            return;
+        }
+        if (data.reloadTimestamp == -1 || !data.reloadStateType.isReloading()) return;
+        if (!accepted) {
             data.reloadStateType = ReloadState.StateType.NOT_RELOADING;
             data.reloadTimestamp = -1;
         } else if (gunIndex.getGunData().isForceAimExitOnReload()) {
             data.isAiming = false;
         }
+    }
+
+    private boolean sameDraw(ItemStack stack, AbstractGunItem gun, Identifier gunId, long generation) {
+        return generation == data.drawGeneration() && !data.gunScriptFailed && data.isDrawnGunItem(stack)
+                && data.currentGunItem != null && data.currentGunItem.get() == stack && shooter.getMainHandItem() == stack
+                && !stack.isEmpty() && stack.getItem() == gun && gunId != null
+                && gunId.equals(data.currentGunId) && gunId.equals(gun.getGunId(stack));
     }
 
     public void cancelReload() {
@@ -119,16 +136,20 @@ public class LivingEntityReload {
         }
         ItemStack held = data.currentGunItem == null ? null : data.currentGunItem.get();
         boolean finished = false;
-        // 调用枪械逻辑
-        if (held != null && held.getItem() instanceof AbstractGunItem abstractGunItem) {
-            result = abstractGunItem.tickReload(data, held, shooter);
-            // 只在 reloading → not-reloading 的沿上通知完成；打断换弹走 interrupt 路径，
-            // 其状态不会经过这里的 tickReload 返回，所以不会被误报为成功完成。
-            // 26.3 还要求 drawGeneration 未变、gunScriptFailed 为假、枪仍在主手且 gunId 未变；
-            // 本线没有统一逻辑时钟/绑定代次（见台账 OPEN 项），以主手同一栈对象与非空为准。
-            finished = data.reloadStateType.isReloading() && !result.getStateType().isReloading()
-                    && data.reloadTimestamp != -1
-                    && held == shooter.getMainHandItem() && !held.isEmpty();
+        if (held != null && held.getItem() instanceof AbstractGunItem gun
+                && TimelessAPI.getCommonGunIndex(gun.getGunId(held)).isPresent()) {
+            long generation = data.drawGeneration();
+            result = gun.tickReload(data, held, shooter);
+            // A callback may abort this reload or start another draw. Never install its
+            // stale result over the replacement draw, or announce an interruption as success.
+            if (generation != data.drawGeneration() || data.gunScriptFailed || data.reloadTimestamp == -1) {
+                return new ReloadState();
+            }
+            if (!sameDraw(held, gun, gun.getGunId(held), generation)) {
+                data.cancelGunScriptState();
+                return new ReloadState();
+            }
+            finished = data.reloadStateType.isReloading() && !result.getStateType().isReloading();
         }
         // 将 tick 的结果保存到 data holder
         data.reloadStateType = result.getStateType();

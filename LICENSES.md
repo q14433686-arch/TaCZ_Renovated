@@ -7,6 +7,8 @@
 | 组件 | 许可 |
 |---|---|
 | 本仓库代码（NeoForge 26.2 移植） | GPL-3.0-only |
+| `GunPackVersions` 版本与谓词解析 | 基于 Fabric Loader（Copyright 2016 FabricMC，Apache-2.0），许可证副本见 [`fabric-loader-APACHE-2.0.txt`](src/main/resources/META-INF/licenses/fabric-loader-APACHE-2.0.txt)；二进制内容仍须验包 |
+| `client/particle/bedrock/` 粒子及 Molang 移植 | SimpleBedrockModel `71ad526`，LGPL-3.0；[来源说明](LICENSES/SimpleBedrockModel.NOTICE.md)、[LGPL 文本](LICENSES/SimpleBedrockModel-LGPL-3.0.txt)及 GPL 文本随源码保留，另有部分 Molang 文件保留 Unnamed Team 的 MIT 许可头（[`Mocha-MIT.txt`](src/main/resources/META-INF/licenses/Mocha-MIT.txt)）；二进制内容仍须验包 |
 | 上游代码谱系 MCModderAnchor/TACZ、Sh1roCu/TACZ-Refabricated、q14433686-arch/TaCZ_Refabricated_Unofficial、MUKSC/TACZ-1.21.1 | GPL-3.0 |
 | 内置 LRTactical 代码与 Lua 逻辑（`me/xjqsh/lrtactical`，109 个源文件，仅代码） | GPL-3.0 ← [`LesRaisins-Studios/LesRaisins-Tactical-Equipements`](https://github.com/LesRaisins-Studios/LesRaisins-Tactical-Equipements)（Programmer: xjqsh，Artist: LeComte） |
 | `com/maydaymemory/mae`（`Pose` / `DummyPose`） | Mayday Animation Engine（`com.maydaymemory:mae`，SimpleBedrockModel 的编译期依赖）的**编译期桩**：一个空接口 + 一个 dummy 实现，不含 MAE 任何代码；仅在缺少 MAE 的编译环境中替代其 `Pose` 类型 |
@@ -35,14 +37,14 @@ FML 的模块类加载器看不到这些本地库，会在 `GunMod` 构造期触
 
 | 组件 | 用途 | 许可 / 来源 |
 |---|---|---|
-| `libs/luaj-jse-3.0.1.jar`（`org.luaj.vm2`） | 枪包 Lua 脚本（开火/换弹/动画状态机） | MIT（LuaJ） |
+| `libs/luaj-jse-3.0.1.jar`（`org.luaj.vm2`） | 枪包 Lua 脚本（开火/换弹/动画状态机） | MIT（LuaJ）；[许可与版权说明](src/main/resources/META-INF/licenses/LuaJ-MIT.txt)取自上游 v3.0.1 源码（`70cb74b4`） |
 | `libs/commons-math3-3.6.1.jar` | 后坐力样条插值 | Apache-2.0 |
 | SimpleBedrockModel v1（源码 vendored） | 基岩版几何渲染 | GPL-3.0 ← [`MCModderAnchor/SimpleBedrockModel`](https://github.com/MCModderAnchor/SimpleBedrockModel) |
 
 ## 可选 compile-only / 运行时兼容
 
 这些 Mod 不会被打进 TaCZ jar；玩家按需单独安装。版本、artifact 与验证状态见
-[`COMPATIBILITY.md`](COMPATIBILITY.md)。
+`COMPATIBILITY.md`。
 
 | 组件 | 许可 |
 |---|---|
@@ -59,4 +61,6 @@ FML 的模块类加载器看不到这些本地库，会在 `GunMod` 构造期触
 | Punchy! | ARR（不打包；仅可选 mixin 目标） |
 
 实际发布前仍需对最终解析到的 artifact 内许可文件做一次归档核对；本文不是对第三方许可
-条款的替代。
+条款的替代。默认枪包标注 CC BY-NC-ND 4.0；此 26.2 基线相对 Fabric 26.2 已有 Lua、
+动画和标签等差异，其许可适用范围和分发授权须另行核实。26.3 对 LRTactical 美术的意见
+不自动扩展到 26.2，本回迁未引入 26.3 的 ARR 美术。

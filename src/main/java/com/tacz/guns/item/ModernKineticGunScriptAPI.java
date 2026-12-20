@@ -53,6 +53,7 @@ import org.luaj.vm2.lib.jse.CoerceJavaToLua;
 
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 @SuppressWarnings("unused")
@@ -162,10 +163,9 @@ public class ModernKineticGunScriptAPI {
         // 连发间隔
         long period = modifyProperty(GunProperties.RuntimeOnly.BURST_SHOOT_INTERVAL, Long.class, fireMode == FireMode.BURST ? gunData.getBurstShootInterval() : 1);
 
-        CycleTaskHelper.addCycleTask(
-                () -> runShootCycle(consumeAmmo, gunData, bulletData, gunOperator, shotDamageMultiplier,
-                        inaccuracy, soundDistance, useSilenceSound, processedSpeed, bulletAmount),
-                period, cycles);
+        scheduleCycle("shoot_cycle", () -> runShootCycle(consumeAmmo, gunData, bulletData, gunOperator,
+                shotDamageMultiplier, inaccuracy, soundDistance, useSilenceSound, processedSpeed, bulletAmount),
+                0, period, cycles);
     }
 
     /**
@@ -186,26 +186,30 @@ public class ModernKineticGunScriptAPI {
         }
         boolean fire = !gunFireEvent.isCanceled();
         if (fire) {
-            NetworkHandler.sendToTrackingEntity(new ServerMessageGunFire(shooter.getId(), itemStack), shooter);
-            // 削减弹药
-            if (consumeAmmo) {
-                if (!this.reduceAmmoOnce()) {
-                    return false;
-                }
-            }
+            // Ammo sources and Lua heat hooks can redraw synchronously. A committed debit
+            // cannot always be refunded, but a stale action must never spawn or announce.
+            if (consumeAmmo && !this.reduceAmmoOnce()) return false;
+            if (!isBoundDraw()) return false;
             //Handle Heat Data
             if (gunIndex.getGunData().hasHeatData()) {
                 handleShootHeatWithScript();
             }
+            if (!isBoundDraw()) return false;
             // 获取射击方向（pitch 和 yaw）
             float pitch = pitchSupplier != null ? pitchSupplier.get() : shooter.getXRot();
             float yaw = yawSupplier != null ? yawSupplier.get() : shooter.getYRot();
+            if (!isBoundDraw()) return false;
             if (gunOperator.getCacheProperty() != null) {
                 applyRecoilPush(gunOperator.getCacheProperty(), bulletAmount, pitch, yaw);
             }
-            // 生成子弹
+            if (!isBoundDraw()) return false;
+            // 生成子弹；only notify observers after the spawn hook returns successfully.
             spawnProjectiles(gunData, bulletData, gunOperator, shotDamageMultiplier, inaccuracy,
                     processedSpeed, bulletAmount, pitch, yaw);
+            // A projectile hook/world event can redraw synchronously. A spawned pellet
+            // cannot be recalled, but no later notification belongs to the new draw.
+            if (!isBoundDraw()) return false;
+            NetworkHandler.sendToTrackingEntity(new ServerMessageGunFire(shooter.getId(), itemStack), shooter);
             // 播放枪声
             if (soundDistance > 0) {
                 String soundId = useSilenceSound ? SoundManager.SILENCE_3P_SOUND : SoundManager.SHOOT_3P_SOUND;
@@ -265,13 +269,19 @@ public class ModernKineticGunScriptAPI {
         Level world = shooter.level();
         Identifier ammoId = gunData.getAmmoId();
         for (int i = 0; i < bulletAmount; i++) {
+            // addFreshEntity and gun hooks can synchronously invoke third-party code.
+            // Never continue building pellets against a replacement draw.
+            if (!isBoundDraw()) return;
             boolean isTracer = bulletData.hasTracerAmmo() && gunOperator.nextBulletIsTracer(bulletData.getTracerCountInterval());
+            if (!isBoundDraw()) return;
             EntityKineticBullet bullet = new EntityKineticBullet(world, shooter, itemStack, ammoId, gunId,
                     gunDisplayId, isTracer, gunData, bulletData);
+            if (!isBoundDraw()) return;
             bullet.applyShotgunDamageSpread(bulletAmount);
             bullet.setShotDamageMultiplier(shotDamageMultiplier);
             abstractGunItem.doBulletSpread(dataHolder, itemStack, shooter, bullet, i, processedSpeed,
                     inaccuracy, pitch, yaw);
+            if (!isBoundDraw()) return;
             world.addFreshEntity(bullet);
         }
     }
@@ -324,6 +334,8 @@ public class ModernKineticGunScriptAPI {
         boolean hasAmmoInBarrel = abstractGunItem.hasBulletInBarrel(itemStack) && boltType != Bolt.OPEN_BOLT;
         // 背包内是否还有子弹 (创造模式是否消耗背包备弹)
         boolean hasInventoryAmmo = abstractGunItem.hasInventoryAmmo(shooter, itemStack, isReloadingNeedConsumeAmmo());
+        // Availability may be supplied by another mod and can synchronously redraw.
+        if (!isBoundDraw()) return false;
         // 判断没有子弹的条件 (背包直读且包内没子弹 / 非背包直读且弹匣子弹数 < 1)
         boolean noAmmo = useInventoryAmmo() && !hasInventoryAmmo ||
                 !useInventoryAmmo() && abstractGunItem.getCurrentAmmoCount(itemStack) < 1;
@@ -861,15 +873,18 @@ public class ModernKineticGunScriptAPI {
      */
     public void safeAsyncTask(LuaValue value, long delayMs, long periodMs, int cycles) {
         LuaFunction func = value.checkfunction();
-        // The action closes over this particular stack, not just a gun ID. Dropping an old callback
-        // must not cancel the reload/script data of a replacement of the same type.
+        scheduleCycle("safe_async_task", () -> runLuaCycleTask(func), delayMs, periodMs, cycles);
+    }
+
+    private void scheduleCycle(String operation, BooleanSupplier action, long delayMs, long periodMs, int cycles) {
+        // An old callback must not cancel the reload/script state of a replacement stack.
         CycleTaskHelper.addCycleTask(() -> isBoundDraw() && GunScriptGuard.run(dataHolder, shooter, gunId,
-                "safe_async_task", () -> runLuaCycleTask(func), false), delayMs, periodMs, cycles);
+                operation, action::getAsBoolean, false), delayMs, periodMs, cycles);
     }
 
     private boolean isBoundDraw() {
         return dataHolder != null && boundDraw == dataHolder.drawGeneration() && !dataHolder.gunScriptFailed
-                && !shooter.isRemoved() && !shooter.isDeadOrDying() && shooter.getMainHandItem() == itemStack
+                && dataHolder.isDrawnGunItem(itemStack) && !shooter.isRemoved() && !shooter.isDeadOrDying() && shooter.getMainHandItem() == itemStack
                 && !itemStack.isEmpty() && gunId != null && gunId.equals(dataHolder.currentGunId)
                 && abstractGunItem != null && gunId.equals(abstractGunItem.getGunId(itemStack));
     }

@@ -36,12 +36,18 @@ public final class ServerUnloadGateTest {
     public static void main(String[] args) {
         LivingEntity player = new LivingEntity(); ShooterDataHolder data = new ShooterDataHolder();
         Gun gun = new Gun(); ItemStack stack = new ItemStack(gun); player.mainHand = stack;
-        data.currentGunItem = () -> stack;
+        data.setCurrentGunItem(() -> stack);
         LivingEntityDrawGun draw = new LivingEntityDrawGun(); Shoot shoot = new Shoot(player, data, draw);
         LivingEntityMelee melee = new LivingEntityMelee();
         LivingEntityUnload action = new LivingEntityUnload(player, data, draw, shoot, melee);
         TimelessAPI.available = true; TimelessAPI.INDEX.unloadAllowed = true;
         action.unloadAmmo(); check(gun.calls == 1, "ready main-hand gun invokes unload");
+        data.setCurrentGunItem(() -> player.mainHand);
+        player.mainHand = new ItemStack(gun);
+        action.unloadAmmo();
+        check(gun.calls == 1, "a dynamic supplier cannot authorize an undrawn same-ID replacement");
+        player.mainHand = stack;
+        data.setCurrentGunItem(() -> stack);
         player.world.client = true; action.unloadAmmo(); player.world.client = false;
         player.alive = false; action.unloadAmmo(); player.alive = true;
         player.spectator = true; action.unloadAmmo(); player.spectator = false;
