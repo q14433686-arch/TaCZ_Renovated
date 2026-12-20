@@ -32,13 +32,11 @@ public final class ModCreativeTabs {
             .thenComparing(index -> index.getId().getPath());
 
     // Built-in fallback stacks are displayed only if their index is actually in the jar.
-    // Keep the original test entries too: existing worlds and testing workflows use them.
     private static final List<String> THROWABLES = List.of("m67", "c4", "flash_grenade", "molotov", "rgn",
-            "smoke_grenade", "test_grenade", "test_sticky_grenade", "test_smoke_grenade", "test_gas_grenade",
-            "test_splash_grenade", "test_flashbang", "test_c4");
+            "smoke_grenade");
     private static final List<String> CONSUMABLES = List.of("blood_pack", "ai2", "amoxycillin", "carfak", "cms",
-            "condensed_milk", "goldenstar", "ibuprofen", "surv12", "vaseline", "test_medkit");
-    private static final List<String> MELEE = List.of("karambit", "baseball_bat", "dagger", "test_knife");
+            "condensed_milk", "goldenstar", "ibuprofen", "surv12", "vaseline");
+    private static final List<String> MELEE = List.of("karambit", "baseball_bat", "dagger");
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> THROWABLE_TAB =
             TABS.register("throwable", () -> CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)

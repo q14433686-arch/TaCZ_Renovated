@@ -4,13 +4,16 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import re
 import unittest
 
+from lr_retired_samples import RETIRED_LR_IDS, RETIRED_LR_RESOURCE_PATHS, RETIRED_LR_SAMPLES
 from port_lrtactical_assets import has_isolated_assets
 
 ROOT = Path(__file__).resolve().parent.parent
 MAIN = ROOT / "src/main/resources"
 ASSETS = ROOT / "src/lrtactical_assets/resources"
+GENERATED = ROOT / "src/generated/resources"
 TABLE = MAIN / "data/lrtactical/data/blocks/smith_table.json"
 
 
@@ -21,6 +24,20 @@ def missing_recipe_groups(table: dict, recipes: list[dict]) -> set[str]:
             and recipe.get("result", {}).get("group") not in tabs}
 
 
+def retired_result_ids(value: object) -> set[str]:
+    """Find retired IDs in old NBT or new component-shaped recipe results."""
+    if isinstance(value, str):
+        # Old recipe NBT may be either a JSON object or an SNBT string. Do not
+        # confuse another namespace or a longer identifier with a retired ID.
+        return {item_id for item_id in RETIRED_LR_IDS
+                if re.search(r"(?<![a-z0-9_.-])" + re.escape(item_id) + r"(?![a-z0-9/._-])", value)}
+    if isinstance(value, dict):
+        return set().union(*(retired_result_ids(child) for child in value.values()))
+    if isinstance(value, list):
+        return set().union(*(retired_result_ids(child) for child in value))
+    return set()
+
+
 class LrWorkbenchResourcesTest(unittest.TestCase):
     def test_every_bundled_lr_workbench_recipe_has_a_matching_tab(self):
         table = json.loads(TABLE.read_text(encoding="utf-8"))
@@ -28,8 +45,63 @@ class LrWorkbenchResourcesTest(unittest.TestCase):
         paths += sorted((ASSETS / "data/lrtactical/recipe").rglob("*.json"))
         recipes = [json.loads(path.read_text(encoding="utf-8")) for path in paths]
         workbench_recipes = [r for r in recipes if r.get("type") == "tacz:gun_smith_table_crafting"]
-        self.assertGreaterEqual(len(workbench_recipes), 9)  # project-owned sample recipes
+        if has_isolated_assets(ASSETS):
+            # Official LR recipes are optional and can be withdrawn; retired samples
+            # are not a minimum viable set and must never be shipped as a fallback.
+            self.assertGreaterEqual(len(workbench_recipes), 18)
         self.assertEqual(set(), missing_recipe_groups(table, workbench_recipes))
+
+    def test_retired_samples_are_not_shipped_or_in_creative_fallbacks(self):
+        creative = (ROOT / "src/main/java/me/xjqsh/lrtactical/init/ModCreativeTabs.java").read_text(encoding="utf-8")
+        translations = {
+            lang: json.loads((MAIN / "assets/lrtactical/lang" / (lang + ".json")).read_text(encoding="utf-8"))
+            for lang in ("en_us", "zh_cn")
+        }
+        for resource_root in (MAIN, ASSETS, GENERATED):
+            for rel in RETIRED_LR_RESOURCE_PATHS:
+                with self.subTest(resource_root=resource_root, path=rel):
+                    self.assertFalse((resource_root / rel).exists(), f"retired sample is bundled: {rel}")
+        for names in RETIRED_LR_SAMPLES.values():
+            for name in names:
+                with self.subTest(name=name):
+                    self.assertNotIn(f'"{name}"', creative)
+                    for lang, values in translations.items():
+                        self.assertNotIn("item.lrtactical." + name, values, lang)
+
+    def test_no_bundled_recipe_outputs_retired_ids_even_if_renamed(self):
+        for root in (MAIN, ASSETS, GENERATED):
+            for directory in ("recipe", "recipes"):
+                for path in (root / "data/lrtactical" / directory).rglob("*.json"):
+                    with self.subTest(path=path):
+                        recipe = json.loads(path.read_text(encoding="utf-8"))
+                        self.assertEqual(set(), retired_result_ids(recipe.get("result")), path)
+
+    def test_retired_result_detection_covers_nbt_components_and_other_namespaces(self):
+        old = {"item": {"nbt": {"ThrowableId": "lrtactical:test_grenade"}}}
+        new = {"item": {"components": {"minecraft:custom_data": {"MeleeWeaponId": "lrtactical:test_knife"}}}}
+        snbt = {"item": {"nbt": '{ThrowableId:"lrtactical:test_grenade"}'}}
+        other = {"item": {"nbt": {"ThrowableId": "another_pack:test_grenade"}}}
+        longer = {"item": {"nbt": {"ThrowableId": "lrtactical:test_grenade_mk2"}}}
+        self.assertEqual({"lrtactical:test_grenade"}, retired_result_ids(old))
+        self.assertEqual({"lrtactical:test_knife"}, retired_result_ids(new))
+        self.assertEqual({"lrtactical:test_grenade"}, retired_result_ids(snbt))
+        self.assertEqual(set(), retired_result_ids(other))
+        self.assertEqual(set(), retired_result_ids(longer))
+
+    def test_official_item_indexes_and_fallbacks_remain_intact(self):
+        official = {
+            "throwable": ("m67", "c4", "flash_grenade", "molotov", "rgn", "smoke_grenade"),
+            "consumable": ("blood_pack", "ai2", "amoxycillin", "carfak", "cms", "condensed_milk",
+                           "goldenstar", "ibuprofen", "surv12", "vaseline"),
+            "melee": ("karambit", "baseball_bat", "dagger"),
+        }
+        creative = (ROOT / "src/main/java/me/xjqsh/lrtactical/init/ModCreativeTabs.java").read_text(encoding="utf-8")
+        for category, names in official.items():
+            for name in names:
+                with self.subTest(category=category, name=name):
+                    self.assertIn(f'"{name}"', creative)
+                    if has_isolated_assets(ASSETS):
+                        self.assertTrue((ASSETS / "data/lrtactical/index" / category / (name + ".json")).is_file())
 
     def test_flash_shield_tab_matches_recipe_and_registered_item(self):
         table = json.loads(TABLE.read_text(encoding="utf-8"))

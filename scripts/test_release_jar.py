@@ -170,6 +170,26 @@ side="CLIENT"
         digest = self.run_audit()
         self.assertEqual(hashlib.sha256(self.jar.read_bytes()).hexdigest(), digest)
 
+    def test_retired_builtin_lr_indexes_and_recipes_cannot_be_packaged(self):
+        self.assertEqual(18, len(auditor.RETIRED_LR_RESOURCE_PATHS))
+        for path in sorted(auditor.RETIRED_LR_RESOURCE_PATHS):
+            with self.subTest(path=path):
+                # Even a resource present in an otherwise allowed source root
+                # must not make the old sample acceptable in a release jar.
+                self.write("src/generated/resources/" + path, b"{}")
+                entries = self.entries.copy()
+                entries[path] = b"{}"
+                with self.assertRaisesRegex(auditor.AuditError, "retired built-in LR sample"):
+                    self.run_audit(entries)
+                (self.root / "src/generated/resources" / path).unlink()
+
+    def test_unrelated_namespace_may_use_test_names(self):
+        # The audit targets only former bundled IDs, not arbitrary content packs.
+        entries = self.entries.copy()
+        entries["data/another_pack/index/throwable/test_grenade.json"] = b"{}"
+        entries["data/another_pack/recipe/throwable/test_grenade.json"] = b"{}"
+        self.run_audit(entries)
+
     def test_cli_announces_digest_only_after_a_successful_audit(self):
         digest = self.run_audit()
         with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}), \

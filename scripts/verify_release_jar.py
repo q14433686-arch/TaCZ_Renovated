@@ -11,6 +11,7 @@ import sys
 import tomllib
 import zipfile
 
+from lr_retired_samples import RETIRED_LR_RESOURCE_PATHS
 from port_lrtactical_assets import Assets, AssetError
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -159,6 +160,8 @@ def audit(jar: Path, root: Path = ROOT) -> str:
         names = [item.filename for item in archive.infolist() if not item.is_dir()]
         files = set(names)
         require(len(files) == len(names), "duplicate non-directory entries in outer jar")
+        retired = files & RETIRED_LR_RESOURCE_PATHS
+        require(not retired, "retired built-in LR sample resources in jar: " + ", ".join(sorted(retired)))
 
         metadata = tomllib.loads(read_entry(archive, "META-INF/neoforge.mods.toml").decode("utf-8"))
         mods = metadata.get("mods", [])
