@@ -7,7 +7,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /**
- * LRTactical 网络层（NeoForge 26.1.2，WP-LR2）。
+ * LRTactical 网络层（NeoForge 26.2，前滚自 WP-LR2）。
  *
  * <h2>与 refab（Fabric 三段式）的对应</h2>
  * Fabric 的 registerPayloads / registerC2SPackets / registerS2CPackets 三段

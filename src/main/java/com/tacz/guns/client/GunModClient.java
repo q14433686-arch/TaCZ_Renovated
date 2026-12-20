@@ -23,7 +23,7 @@ public class GunModClient {
         com.tacz.guns.compat.iris.IrisCompat.initCompat();
         // 内置 TacZ Mesh Loader：mesh 枪模构造器 + 状态追踪基建（GUI 提取窗口 / 光影翻转检测）。
         // 必须在客户端资源加载前注册（各 GunModelType 构造器只在 setup 期生效）。
-        com.tacz.guns.compat.meshloader.TaczMeshyIntegration.onClientSetup();
+        cn.sh1rocu.tacz.compat.meshloader.TaczMeshyIntegration.onClientSetup();
         // TACZ classic Cloth Config screen (MUKSC idiom): cloth present -> cloth UI,
         // absent -> download-hint screen. Registration mirrors MUKSC's CompatRegistry.
         if (net.neoforged.fml.ModList.get().isLoaded(com.tacz.guns.init.CompatRegistry.CLOTH_CONFIG)) {

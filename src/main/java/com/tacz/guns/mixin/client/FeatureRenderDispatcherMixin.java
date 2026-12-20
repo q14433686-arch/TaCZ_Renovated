@@ -1,6 +1,6 @@
 package com.tacz.guns.mixin.client;
 
-import com.tacz.guns.compat.meshloader.render.PolyMeshGpuRenderer;
+import cn.sh1rocu.tacz.compat.meshloader.render.PolyMeshGpuRenderer;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

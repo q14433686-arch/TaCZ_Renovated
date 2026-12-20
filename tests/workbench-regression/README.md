@@ -18,7 +18,7 @@ method and verify both handler injections. Its small service and Minecraft stubs
 are in `tests/carryon-transform/`. The test does not use real Carry On bytecode,
 NeoForge mixin-plugin selection, real reach/permission events or a running game.
 
-With a full JDK 25 and the project dependencies:
+With a full JDK 21 and the project dependencies:
 
 ```sh
 ./gradlew workbenchRecipeValidationTest carryOnPickupTest carryOnTransformTest

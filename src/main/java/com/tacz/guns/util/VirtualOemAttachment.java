@@ -1,0 +1,42 @@
+package com.tacz.guns.util;
+
+import com.tacz.guns.api.TimelessAPI;
+import com.tacz.guns.api.item.attachment.AttachmentType;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
+
+/** Marker used for pack-provided virtual parts, which must never be returned as physical items. */
+public final class VirtualOemAttachment {
+    private static final String VIRTUAL_OEM_TAG = "VirtualOemAttachment";
+
+    private VirtualOemAttachment() { }
+
+    /** Only pack-declared options may be installed without consuming a physical item. */
+    public static boolean isAllowedVirtualOem(Identifier gunId, Identifier attachmentId, AttachmentType type) {
+        if (gunId == null || attachmentId == null || type == null || type == AttachmentType.NONE) return false;
+        return TimelessAPI.getCommonGunIndex(gunId).map(index -> {
+            var option = index.getGunData().getBuiltInAttachmentOptions().get(type);
+            return option != null && option.getAttachments().contains(attachmentId);
+        }).orElse(false);
+    }
+
+    /** Visible refit choices exclude hidden defaults and the legacy empty-slot display. */
+    public static boolean shouldShowIcon(Identifier gunId, Identifier attachmentId, AttachmentType type) {
+        if (gunId == null || attachmentId == null || type == null || type == AttachmentType.NONE) return false;
+        return TimelessAPI.getCommonGunIndex(gunId).map(index -> {
+            var option = index.getGunData().getBuiltInAttachmentOptions().get(type);
+            return option != null && option.isShowIcon() && option.getAttachments().contains(attachmentId)
+                    && !attachmentId.equals(option.getDisplayAttachment());
+        }).orElse(false);
+    }
+
+    public static void mark(ItemStack stack) {
+        if (!stack.isEmpty()) {
+            ItemNbtUtils.updateTag(stack, tag -> tag.putBoolean(VIRTUAL_OEM_TAG, true));
+        }
+    }
+
+    public static boolean isMarked(ItemStack stack) {
+        return !stack.isEmpty() && ItemNbtUtils.getTag(stack).getBooleanOr(VIRTUAL_OEM_TAG, false);
+    }
+}

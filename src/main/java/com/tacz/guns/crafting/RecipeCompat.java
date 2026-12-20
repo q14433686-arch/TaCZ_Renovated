@@ -62,11 +62,10 @@ public final class RecipeCompat {
 
     /**
      * The Forge-era gun packs in the wild use {@code forge:partial_nbt} and {@code forge:nbt};
-     * {@code tacz:nbt} is the shape {@code TaCZPackUpgrader} emits for pack-embedded NBT
-     * materials (no {@code strict} field = partial/subset semantics).
-     * NeoForge 26.1 has one native equivalent custom ingredient, registered as
-     * {@code tacz:partial_nbt}; convert only these known types and leave every unknown
-     * custom type untouched rather than guessing its semantics.
+     * packs upgraded for upstream 1.21.1 use {@code tacz:nbt} (items + nbt + partial). NeoForge
+     * has an equivalent native custom ingredient, registered as {@code tacz:partial_nbt} (its
+     * {@code strict} flag covers both match modes). Convert only these known types and leave
+     * every unknown custom type untouched rather than guessing its semantics.
      */
     private static JsonElement normalizeCustomIngredient(JsonObject source) {
         JsonElement typeElement = source.get("type");
@@ -75,14 +74,15 @@ public final class RecipeCompat {
                 || !SUPPORTED_FORGE_INGREDIENTS.contains(typeElement.getAsString())) {
             return source;
         }
+        String type = typeElement.getAsString();
 
-        // The codec declares items as a list; the Upgrader's tacz:nbt form writes a single
-        // string ("Not a json array" was the real-world symptom of skipping this wrap).
-        JsonArray items = new JsonArray();
         JsonElement itemsElement = source.get("items");
+        JsonArray items = new JsonArray();
         if (itemsElement != null && itemsElement.isJsonArray()) {
             itemsElement.getAsJsonArray().forEach(items::add);
         } else if (itemsElement != null && itemsElement.isJsonPrimitive()) {
+            // TaCZPackUpgrader writes tacz:nbt's items as a single string ("Not a json array"
+            // in upstream codecs); wrap it so both shapes parse.
             items.add(itemsElement);
         } else if (source.has("item") && source.get("item").isJsonPrimitive()) {
             items.add(source.get("item"));
@@ -99,8 +99,18 @@ public final class RecipeCompat {
         normalized.addProperty("neoforge:ingredient_type", "tacz:partial_nbt");
         normalized.add("items", items);
         normalized.add("nbt", nbt.deepCopy());
-        if ("forge:nbt".equals(typeElement.getAsString())) {
+        // forge:nbt = strict equality; tacz:nbt carries its own "partial" flag (absent = false
+        // = strict, matching the upstream codec's optionalFieldOf("partial", false)).
+        if ("forge:nbt".equals(type)) {
             normalized.addProperty("strict", true);
+        } else if ("tacz:nbt".equals(type)) {
+            JsonElement partial = source.get("partial");
+            boolean partialMatch = partial != null && partial.isJsonPrimitive()
+                    && partial.getAsJsonPrimitive().isBoolean()
+                    && partial.getAsBoolean();
+            if (!partialMatch) {
+                normalized.addProperty("strict", true);
+            }
         }
         return normalized;
     }
@@ -117,12 +127,13 @@ public final class RecipeCompat {
             }
             JsonElement item = obj.get("item");
             if (item != null && item.isJsonPrimitive() && item.getAsJsonPrimitive().isString()) {
-                // 【隐式 NBT 材料】old packs may write {"item": ..., "nbt": {...}} without a
-                // "type". Previously the nbt was silently dropped: the slot showed a bare gun
-                // and matching degenerated to "any gun of that item". Rewrite to partial_nbt
-                // semantics (subset match - gun items always carry extra fields such as ammo
-                // count, so strict could never match a used gun; partial is the only usable
-                // semantics, same conclusion as the sister line).
+                // 【隐式 NBT 材料 —— 跨包合成 bug 追查轮】旧写法允许不带 "type" 直接写
+                // {"item": "tacz:modern_kinetic_gun", "nbt": {"GunId": ...}}。此前这里把 "nbt"
+                // 【静默丢弃】、只留物品 id —— 后果双重：材料格显示一把没有 GunId 的裸枪（缺省
+                // 模型/名字不对），匹配退化成「任意一把同物品枪都行」。带 nbt 的对象改写成
+                // partial_nbt 语义（宽松子集匹配 —— 枪械物品必然带着弹药数/开火模式等额外字段，
+                // strict 永远不可能命中一把用过的枪，partial 是唯一可用语义，与姊妹线 1.21.11
+                // 2026-09-01 的判定一致）。
                 if (obj.has("nbt") && obj.get("nbt").isJsonObject()) {
                     JsonObject out = new JsonObject();
                     out.addProperty("neoforge:ingredient_type", "tacz:partial_nbt");

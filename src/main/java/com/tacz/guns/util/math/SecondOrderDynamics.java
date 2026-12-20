@@ -31,13 +31,14 @@ public class SecondOrderDynamics {
     private final float k2;
     private final float k3;
 
+    private final Object stateLock = new Object();
     private float py;
     private float pyd;
     private float px;
 
-    private float target;
+    private volatile float target, sample;
 
-    private boolean stop = false;
+    private volatile boolean stop = false;
 
     /**
      * @param f  Natural frequency
@@ -46,6 +47,10 @@ public class SecondOrderDynamics {
      * @param x0 Initial position
      */
     public SecondOrderDynamics(float f, float z, float r, float x0) {
+        this(f, z, r, x0, true);
+    }
+
+    SecondOrderDynamics(float f, float z, float r, float x0, boolean startWorker) {
         k1 = (float) (z / (Math.PI * f));
         k2 = (float) (1 / ((2 * Math.PI * f) * (2 * Math.PI * f)));
         k3 = (float) (r * z / (2 * Math.PI * f));
@@ -53,56 +58,69 @@ public class SecondOrderDynamics {
         py = px = x0;
         pyd = 0;
 
-        target = x0;
+        target = sample = x0;
 
-        executorService.execute(this::update);
+        if (startWorker) {
+            executorService.execute(this::update);
+        }
     }
 
     /**
      * @return processed y value
      */
     public float update(float x) {
-        target = x;
-        return get();
+        synchronized (stateLock) {
+            target = Float.isFinite(x) ? x : 0f;
+            return sample;
+        }
     }
 
     public float get() {
-        // 修正罕见的 NAN 错误
-        if (Float.isNaN(py)) {
-            py = 0;
-        }
-        if (Float.isNaN(pyd)) {
-            pyd = 0;
-        }
-        return py + 0.05f * pyd;
+        return sample;
     }
 
     public void stop() {
         this.stop = true;
     }
 
+    /** Clear the old world's transient motion without racing the dynamics worker. */
+    public void reset(float value) {
+        float initial = Float.isFinite(value) ? value : 0f;
+        synchronized (stateLock) {
+            py = px = target = sample = initial;
+            pyd = 0;
+        }
+    }
+
+    // The same single step is used by the worker and deterministic tests.
+    void advance() {
+        synchronized (stateLock) {
+            if (!com.tacz.guns.util.time.ClientGunTime.shouldTick()) {
+                return;
+            }
+            if (!Float.isFinite(py)) py = 0;
+            if (!Float.isFinite(pyd)) pyd = 0;
+            if (!Float.isFinite(px)) px = 0;
+            float currentTarget = Float.isFinite(target) ? target : 0f;
+            float t = 0.05f;
+            float xd = (currentTarget - px) / t;
+            float y = py + t * pyd;
+            pyd = pyd + t * (px + k3 * xd - py - k1 * pyd) / k2;
+            px = currentTarget;
+            py = y;
+            float next = py + 0.05f * pyd;
+            sample = Float.isFinite(next) ? next : 0f;
+        }
+    }
+
     private void update() {
         while (!stop) {
-            // 修正罕见的 NAN 错误
-            if (Float.isNaN(py)) {
-                py = 0;
-            }
-            if (Float.isNaN(pyd)) {
-                pyd = 0;
-            }
-
-            float t = 0.05f;
-            float xd = (target - px) / t;
-            float y = py + t * pyd;
-
-            pyd = pyd + t * (px + k3 * xd - py - k1 * pyd) / k2;
-            px = target;
-            py = y;
-
+            advance();
             try {
                 Thread.sleep(6);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
+                return;
             }
         }
     }

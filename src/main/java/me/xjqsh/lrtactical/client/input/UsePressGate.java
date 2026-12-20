@@ -15,8 +15,7 @@ import net.minecraft.world.item.ItemStack;
  * 但物品不会被消耗；而且只要不松手，姿势与进度就一直<b>卡在最末尾</b>。
  *
  * <h2>根因是原版行为，不是我们哪一行写错了</h2>
- * 26.2 {@code Minecraft#handleKeybinds}（refab 来源分支对 26.2 jar 字节码逐条核对，
- * 偏移 657-687；26.1.2 属同一代引擎，行为一致，本仓未再持 jar 复核）：
+ * 26.2 {@code Minecraft#handleKeybinds}（本地 jar 字节码逐条核对，偏移 657-687）：
  * <pre>
  * 663  options.keyUse.isDown()          // while：右键按住期间每 tick 都进
  * 670  rightClickDelay == 0
@@ -38,7 +37,7 @@ import net.minecraft.world.item.ItemStack;
  * </ul>
  *
  * <h2>为什么拦在输入层，而不是拦在 {@code Item#use}</h2>
- * {@code MultiPlayerGameMode#useItem}（refab 对 26.2 字节码核对）把
+ * {@code MultiPlayerGameMode#useItem}（字节码核对）把
  * {@code ServerboundUseItemPacket} 放在 {@code startPrediction} 的回调里构造，
  * <b>先于</b> {@code ItemStack#use} 调用 —— 所以只在 {@code use} 里返回 FAIL
  * 拦不住包：服务端照样会被问一次，而服务端没有「这次按压已经用过了」的概念，
@@ -46,15 +45,14 @@ import net.minecraft.world.item.ItemStack;
  * 拦在 {@code startUseItem} 之前则两头都干净：本地不进入使用状态，包也压根不发。
  *
  * <h2>时序为什么可靠（不是碰运气）</h2>
- * 26.2 {@code Minecraft#tick} 的调用顺序（refab 字节码偏移）：
+ * 26.2 {@code Minecraft#tick} 的调用顺序（字节码偏移）：
  * {@code handleKeybinds()} = 181 → {@code ClientLevel#tickEntities()} = 244
  * → {@code ClientLevel#tick(...)} = 379。即<b>输入处理先于实体/世界 tick</b>，
  * 而「使用结束」发生在实体 tick 里（服务端停用时靠同步的
  * {@code DATA_LIVING_ENTITY_FLAGS} 落地）。所以本类挂在
- * {@code ClientTickEvent.Post}（NeoForge 的 {@code Minecraft#tick} 末尾，见
- * {@code LrClientEvents#onClientTickPost}）时，一定能在<b>同一次</b> tick 里看到
- * 下降沿，而下一次 {@code handleKeybinds} 已经是下一个 tick —— 拦得住，
- * 不存在「慢一帧」的窗口。
+ * {@code NeoForge ClientTickEvent.Post}（{@code Minecraft#tick} 末尾）时，
+ * 一定能在<b>同一次</b> tick 里看到下降沿，而下一次 {@code handleKeybinds}
+ * 已经是下一个 tick —— 拦得住，不存在「慢一帧」的窗口。
  *
  * <h2>刻意收窄的范围</h2>
  * <ul>
@@ -88,8 +86,7 @@ public final class UsePressGate {
     }
 
     /**
-     * 每客户端 tick 末尾调用（NeoForge {@code ClientTickEvent.Post}，见
-     * {@code LrClientEvents#onClientTickPost}）。
+     * 每客户端 tick 末尾调用（{@code NeoForge ClientTickEvent.Post}）。
      *
      * <p>挂在末尾而不是开头，是为了在「使用结束」发生的那一次 tick 内就看到下降沿 ——
      * 见类注释的时序论证。</p>
@@ -119,7 +116,7 @@ public final class UsePressGate {
             //   ③ 手里【还是同一件物品】—— 若玩家在使用中途切了快捷栏，
             //      结束的原因是换物品而不是「用完了」，此时不该拦住新物品的使用。
             //      比较用 getItem() == 而不是 ItemStack#is(...)：26.2 的 is 只接受
-            //      Predicate（refab jar 内核对：is(Ljava/util/function/Predicate;)Z，
+            //      Predicate（jar 内核对：is(Ljava/util/function/Predicate;)Z，
             //      没有 is(Item) 重载），直接比 Item 引用最省事也最不容易踩版本差异。
             Item usedItem = lastUsedStack.getItem();
             consumedThisPress = keyDown

@@ -5,25 +5,22 @@ import com.tacz.guns.client.gui.GunSmithTableScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 
-/**
- * 枪械工作台/改装台是全屏界面，需要隐藏原版底部快捷栏（Hotbar）防止穿模。
- *
- * <p>26.x 的 GUI 架构下，原版 Hotbar 渲染钩子对应
- * {@code RenderGuiLayerEvent.Pre} + {@code VanillaGuiLayers.HOTBAR}；
- * 本类由 {@link ClientGameEvents#onRenderGuiLayer} 在该层渲染前调用，
- * 返回 true 则取消该层（与本仓准星层 {@code RenderCrosshairEvent} 同款接线）。</p>
- */
+import java.util.concurrent.atomic.AtomicBoolean;
+
 public class PreventsHotbarEvent {
-    /**
-     * 是否应当隐藏原版快捷栏。
-     */
-    public static boolean shouldHideHotbar() {
+    public static void onRenderHotbarEvent(AtomicBoolean cancelled) {
+        // NeoForge's RenderGuiLayerEvent.Pre forwards this decision for each HUD layer.
+        // In 26.2 the HUD lives in Hud rather than Minecraft/Gui extraction internals, so the
+        // loader event is the stable cancellation surface and needs no vanilla mixin.
         Screen screen = Minecraft.getInstance().screen;
-        // 枪械合成台界面隐藏快捷栏
+        // 枪械合成台界面关闭背景
         if (screen instanceof GunSmithTableScreen) {
-            return true;
+            cancelled.set(true);
+            return;
         }
-        // 枪械改装界面隐藏快捷栏
-        return screen instanceof GunRefitScreen;
+        // 枪械改装界面关闭背景
+        if (screen instanceof GunRefitScreen) {
+            cancelled.set(true);
+        }
     }
 }

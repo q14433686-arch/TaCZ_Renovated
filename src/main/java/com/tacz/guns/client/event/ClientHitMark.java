@@ -1,5 +1,6 @@
 package com.tacz.guns.client.event;
 
+import com.tacz.guns.util.time.ClientGunTime;
 import com.tacz.guns.api.LogicalSide;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
@@ -16,7 +17,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
 public class ClientHitMark {
-    public static long lastHitTimestamp = 0;
+    public static long lastHitTimestamp = -1;
     public static float damageAmount = 0;
 
     public static void onEntityHurt(EntityHurtByGunEvent.Post event) {
@@ -39,7 +40,7 @@ public class ClientHitMark {
             }
 
             if (hurtEntity instanceof TargetMinecart) {
-                if (System.currentTimeMillis() - lastHitTimestamp < RenderConfig.DAMAGE_COUNTER_RESET_TIME.get()) {
+                if (ClientGunTime.nowMillis() - lastHitTimestamp < RenderConfig.DAMAGE_COUNTER_RESET_TIME.get()) {
                     damageAmount += event.getAmount();
                 } else {
                     damageAmount = event.getAmount();
@@ -47,9 +48,14 @@ public class ClientHitMark {
                 float distance = player.distanceTo(event.getHurtEntity());
                 player.sendOverlayMessage(Component.translatable("message.tacz.target_minecart.hit", String.format("%.1f", damageAmount), String.format("%.2f", distance)));
 
-                lastHitTimestamp = System.currentTimeMillis();
+                lastHitTimestamp = ClientGunTime.nowMillis();
             }
         }
+    }
+
+    public static void resetTimestamp() {
+        lastHitTimestamp = -1;
+        damageAmount = 0;
     }
 
     public static void onEntityKill(EntityKillByGunEvent event) {

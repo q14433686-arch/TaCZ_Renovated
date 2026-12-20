@@ -32,7 +32,8 @@ public final class ScopeRenderTypes {
     private static final Map<Identifier, RenderType> VISIBLE_RETICLES = new HashMap<>();
     private static final Map<Identifier, RenderType> VIEWMODEL_CUTOUT_TYPES = new HashMap<>();
     private static final Map<Identifier, RenderType> FLASH_TRANSLUCENT_TYPES = new HashMap<>();
-    private static final Map<Identifier, RenderType> FLASH_SWIRL_TYPES = new HashMap<>();
+    private record Swirl(Identifier texture, int offset) {}
+    private static final Map<Swirl, RenderType> FLASH_SWIRL_TYPES = new HashMap<>();
     /** Iris late-pass reticles: write near depth only after all world translucency has completed. */
     private static final Map<Identifier, RenderType> LATE_ETCHED_RETICLES = new HashMap<>();
     private static final Map<Identifier, RenderType> LATE_VISIBLE_RETICLES = new HashMap<>();
@@ -41,6 +42,8 @@ public final class ScopeRenderTypes {
     private static final Map<Identifier, RenderType> FINAL_ETCHED_RETICLES = new HashMap<>();
     private static final Map<Identifier, RenderType> FINAL_VISIBLE_RETICLES = new HashMap<>();
     private static final Map<Identifier, RenderType> FINAL_OCULAR_RINGS = new HashMap<>();
+
+    private static final Map<Identifier, RenderType> FINAL_READOUTS = new HashMap<>();
 
     /** Set during extraction when this first-person gun submission actually queued an ocular aperture. */
     private static boolean apertureScheduledForViewmodel;
@@ -99,6 +102,15 @@ public final class ScopeRenderTypes {
     private static final RenderPipeline FINAL_ETCHED_RETICLE_PIPELINE = createFinalEtchedReticlePipeline();
     private static final RenderPipeline FINAL_VISIBLE_RETICLE_PIPELINE = createFinalVisibleReticlePipeline();
     private static final RenderPipeline FINAL_OCULAR_RING_PIPELINE = createFinalOcularRingPipeline();
+    // A generated quad has no Bedrock face-coverage coordinates. Keep the exact aperture,
+    // but sample its texture normally, with self-lit vertex colour and no final depth write.
+    private static final RenderPipeline FINAL_READOUT_PIPELINE = RenderPipelines.register(RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
+            .withLocation(Identifier.parse("tacz:pipeline/scope_final_readout"))
+            .withFragmentShader(Identifier.parse("tacz:core/scope_reticle_final"))
+            .withShaderDefine("EMISSIVE").withShaderDefine("NO_CARDINAL_LIGHTING").withSampler("Sampler1")
+            .withSampler(ScopeDepthCopyState.MASK_WORLD_SAMPLER_UNIFORM).withSampler(ScopeDepthCopyState.APERTURE_SAMPLER_UNIFORM)
+            .withColorTargetState(new ColorTargetState(com.mojang.blaze3d.pipeline.BlendFunction.TRANSLUCENT)).withCull(false)
+            .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false)).build());
 
     /**
      * Masked <b>text</b> pipeline for the post-composite overlay (in-scope ammo counters).
@@ -139,18 +151,15 @@ public final class ScopeRenderTypes {
     }
 
     /**
-     * 【低倍镜不裁】手臂 / 枪口火光 / 枪身 / 配件那一类「镜内 discard」的闸门。
+     * 【低倍镜不裁】手臂 / 枪口火光那一类「镜内 discard」的闸门。
      *
-     * <h2>为什么跟枪身不是同一个闸门</h2>
+     * <h2>为什么跟枪身不是一个闸门</h2>
      * 枪身、配件用 {@link #hasScheduledViewmodelAperture()}（见 {@link #clipForViewmodel}）：
      * 那一刀的作用是把<b>镜片本身挖透</b>（模型里那块镜片几何是不透明的），跟倍率无关，
      * 低倍镜也要挖，否则红点/全息就是一块黑片。
      * 而手臂、火光是在「给镜内画面让位」—— 高倍镜时镜内画的是放大后的世界，
      * 手臂压在目镜上就必须让；<b>低倍镜没有镜内画面可让</b>（阈值以下连 PIP 都不跑），
      * 挖出来的洞里是没放大的背景，观感就是手上/火光上破了个洞。
-     * 枪身、配件的目镜孔径裁切经 {@code f086f36d} 线更正后与它们<b>同性质</b>：
-     * {@code AIM_CLIP_START} 之后镜片本体已从可见 body 移到 depth writer，那一刀同样是
-     * 「给镜内画面让位」而非「挖透镜片」，所以低倍镜一样不裁。
      *
      * <h2>阈值取谁的</h2>
      * 复用 {@code ScopePipMinMagnification}（{@link ScopePipRenderState#minMagnification()}，
@@ -159,10 +168,12 @@ public final class ScopeRenderTypes {
      * {@link ScopePipRenderState#currentZoom()}（{@code IGun#getAimingZoom}），
      * 与 PIP 判定同一个值 ⇒ 组合镜切到低倍档自动不裁、切回高倍档自动裁。
      *
+     * <p>1.2 的例外是本次提交确有包定义的镜片效果：即使在 PIP 阈值以下也有镜内场景要合成。
+     * 没有该镜片的低倍档仍保留本线原先的行为。
      * <p>失败哲学照旧：任一条件不满足即不裁，回到「手臂/火光正常画」的行为。</p>
      */
     public static boolean viewmodelFxClipApplies() {
-        return apertureScheduledForViewmodel && magnificationSupportsLensClip();
+        return apertureScheduledForViewmodel && (ScopeLensFrame.usesAuthoredLens() || magnificationSupportsLensClip());
     }
 
     /**
@@ -267,6 +278,16 @@ public final class ScopeRenderTypes {
         return FINAL_VISIBLE_RETICLES.computeIfAbsent(texture, ScopeRenderTypes::createFinalVisibleReticleType);
     }
 
+    public static RenderType finalReadout(Identifier texture) {
+        return FINAL_READOUTS.computeIfAbsent(texture, tex -> {
+            RenderSetup setup = RenderSetup.builder(FINAL_READOUT_PIPELINE).withTexture("Sampler0", tex)
+                    .withTexture(ScopeDepthCopyState.MASK_WORLD_SAMPLER_UNIFORM, tex)
+                    .withTexture(ScopeDepthCopyState.APERTURE_SAMPLER_UNIFORM, tex).useLightmap().useOverlay().createRenderSetup();
+            return new DepthCopyRenderType("tacz_scope_final_readout", RenderType.create("tacz_scope_final_readout_base", setup),
+                    ScopeDepthCopyState.Operation.MASK);
+        });
+    }
+
     /** Final post-composite physical rim, emitted after final reticle geometry. */
     public static RenderType finalOcularRing(Identifier texture) {
         return FINAL_OCULAR_RINGS.computeIfAbsent(texture, ScopeRenderTypes::createFinalOcularRingType);
@@ -287,6 +308,11 @@ public final class ScopeRenderTypes {
         if (!applies || !viewmodelFxClipApplies()) {
             return original;
         }
+        return clipHousing(original, texture);
+    }
+
+    /** The active optic's housing, unlike other viewmodel parts, never occludes its aperture. */
+    public static RenderType clipHousing(RenderType original, Identifier texture) {
         // Gun displays may opt into entityTranslucent; retain that blend/sort recipe rather than
         // silently forcing every body through cutout. AttachmentRender supplies cutout here.
         if (original.hasBlending()) {
@@ -302,7 +328,11 @@ public final class ScopeRenderTypes {
 
     /** Muzzle-flash additive glow: retain vanilla energy-swirl appearance outside the ocular. */
     public static RenderType flashSwirlClipped(Identifier texture) {
-        return FLASH_SWIRL_TYPES.computeIfAbsent(texture, ScopeRenderTypes::createFlashSwirlType);
+        return flashSwirlClipped(texture, 0);
+    }
+
+    public static RenderType flashSwirlClipped(Identifier texture, int offset) {
+        return FLASH_SWIRL_TYPES.computeIfAbsent(new Swirl(texture, offset), ScopeRenderTypes::createFlashSwirlType);
     }
 
     private static RenderType createApertureCopyType(RenderType base) {
@@ -519,14 +549,15 @@ public final class ScopeRenderTypes {
         );
     }
 
-    private static RenderType createFlashSwirlType(Identifier texture) {
+    private static RenderType createFlashSwirlType(Swirl swirl) {
+        Identifier texture = swirl.texture();
         // Exact RenderTypes.energySwirl setup: animated UV transform, lightmap/overlay bindings and
         // upload sorting are preserved; only the depth-mask samplers are additional.
         RenderSetup setup = RenderSetup.builder(FLASH_SWIRL_PIPELINE)
                 .withTexture("Sampler0", texture)
                 .withTexture(ScopeDepthCopyState.MASK_WORLD_SAMPLER_UNIFORM, texture)
                 .withTexture(ScopeDepthCopyState.APERTURE_SAMPLER_UNIFORM, texture)
-                .setTextureTransform(new TextureTransform.OffsetTextureTransform(1.0F, 1.0F))
+                .setTextureTransform(new TextureTransform.OffsetTextureTransform(swirl.offset(), swirl.offset()))
                 .useLightmap()
                 .useOverlay()
                 .sortOnUpload()
@@ -682,6 +713,8 @@ public final class ScopeRenderTypes {
                 Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "pipeline/scope_final_etched_reticle"));
         builder.withFragmentShader(Identifier.fromNamespaceAndPath(
                 GunMod.MOD_ID, "core/scope_reticle_final"));
+        builder.withVertexShader(Identifier.parse("tacz:core/scope_reticle_coverage")).withShaderDefine("RETICLE_COVERAGE")
+                .withColorTargetState(new ColorTargetState(com.mojang.blaze3d.pipeline.BlendFunction.TRANSLUCENT));
         builder.withSampler(ScopeDepthCopyState.MASK_WORLD_SAMPLER_UNIFORM);
         builder.withSampler(ScopeDepthCopyState.APERTURE_SAMPLER_UNIFORM);
         builder.withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false));
@@ -695,6 +728,8 @@ public final class ScopeRenderTypes {
                 Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "pipeline/scope_final_visible_reticle"));
         builder.withFragmentShader(Identifier.fromNamespaceAndPath(
                 GunMod.MOD_ID, "core/scope_reticle_final"));
+        builder.withVertexShader(Identifier.parse("tacz:core/scope_reticle_coverage")).withShaderDefine("RETICLE_COVERAGE")
+                .withColorTargetState(new ColorTargetState(com.mojang.blaze3d.pipeline.BlendFunction.TRANSLUCENT));
         builder.withSampler(ScopeDepthCopyState.MASK_WORLD_SAMPLER_UNIFORM);
         builder.withSampler(ScopeDepthCopyState.APERTURE_SAMPLER_UNIFORM);
         builder.withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false));
@@ -778,7 +813,7 @@ public final class ScopeRenderTypes {
         return pipeline;
     }
 
-    private static RenderPipeline.Builder clonePipeline(RenderPipeline source, Identifier location) {
+    public static RenderPipeline.Builder clonePipeline(RenderPipeline source, Identifier location) {
         RenderPipeline.Builder builder = RenderPipeline.builder()
                 .withLocation(location)
                 .withVertexShader(source.getVertexShader())
@@ -818,6 +853,22 @@ public final class ScopeRenderTypes {
             builder.withShaderDefine(name);
         }
     }
+
+    /** Native primitive for particle/illuminated materials that supply their own blend and depth state. */
+    public static void maskOutsidePipeline(RenderPipeline.Builder builder) {
+        builder.withFragmentShader(Identifier.parse("tacz:core/scope_flash_clip"))
+                .withSampler(ScopeDepthCopyState.MASK_WORLD_SAMPLER_UNIFORM).withSampler(ScopeDepthCopyState.APERTURE_SAMPLER_UNIFORM);
+    }
+    public static RenderType material(String name, RenderSetup.RenderSetupBuilder setup, Identifier texture, boolean clipped) {
+        if (!clipped) return RenderType.create(name, setup.createRenderSetup());
+        setup.withTexture(ScopeDepthCopyState.MASK_WORLD_SAMPLER_UNIFORM, texture)
+                .withTexture(ScopeDepthCopyState.APERTURE_SAMPLER_UNIFORM, texture);
+        return new DepthCopyRenderType(name, RenderType.create(name + "_base", setup.createRenderSetup()), ScopeDepthCopyState.Operation.MASK_OUTSIDE);
+    }
+    public static boolean isClippedBody(RenderType type) {
+        return type instanceof DepthCopyRenderType wrapped && wrapped.operation == ScopeDepthCopyState.Operation.MASK_OUTSIDE;
+    }
+    public static RenderType underlying(RenderType type) { return type instanceof DepthCopyRenderType wrapped ? wrapped.wrapped : type; }
 
     /** Marks the synchronous delegated draw so GlCommandEncoder can back up or restore the active depth FBO. */
     private static final class DepthCopyRenderType extends RenderType {

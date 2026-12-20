@@ -1,7 +1,7 @@
 package com.tacz.guns.client.event;
 
-import com.tacz.guns.client.compat.RecipeViewerReloadBridge;
 import com.tacz.guns.client.gameplay.LocalPlayerDataHolder;
+import com.tacz.guns.client.network.ClientPacketHandlers;
 import com.tacz.guns.client.resource.ClientIndexManager;
 import com.tacz.guns.resource.CommonAssetsManager;
 import com.tacz.guns.resource.network.CommonNetworkCache;
@@ -13,8 +13,6 @@ public final class CommonNetworkCacheEvent {
     }
 
     public static void onClientPlayerLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
-        RecipeViewerReloadBridge.clear();
-
         // An integrated server shares the static CommonAssetsManager instance with the
         // client, so do not clear that server-owned instance while it is still shutting
         // down. The client network cache must nevertheless be cleared on memory
@@ -23,6 +21,12 @@ public final class CommonNetworkCacheEvent {
         if (event.getConnection() != null && !event.getConnection().isMemoryConnection()) {
             CommonAssetsManager.clearInstance();
         }
+        clearClientCaches();
+    }
+
+    /** Also used before play-to-configuration, which has no LoggingOut event. */
+    public static void clearClientCaches() {
+        ClientPacketHandlers.clearPendingGunPackSync();
         CommonNetworkCache.INSTANCE.clear();
         ClientIndexManager.clear();
         // Reset the static base timestamp so a stale value from a previous world does

@@ -1,33 +1,39 @@
 package com.tacz.guns.util;
 
+import cn.sh1rocu.tacz.compat.meshloader.render.ScreenRenderTracker;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.tacz.guns.config.client.RenderConfig;
 import org.joml.Matrix4f;
 
 public final class RenderDistance {
-    private static long guiRenderTimestamp;
+    // Render-thread scope for screen-owned draws that execute after Screen#render,
+    // such as the workbench's picture-in-picture model preview. 1.2 replaces the
+    // 500 ms timestamp window with this exact scope: a timestamp leaks into the
+    // world extraction phase while a menu is open (every mesh gun on screen then
+    // falls back to the collector), whereas the depth counter cannot.
+    private static int screenItemDrawDepth;
 
     private RenderDistance() {
     }
 
-    public static void markGuiRenderTimestamp() {
-        guiRenderTimestamp = System.currentTimeMillis();
+    public static void beginScreenItemDraw() {
+        screenItemDrawDepth++;
+    }
+
+    public static void endScreenItemDraw() {
+        if (screenItemDrawDepth > 0) screenItemDrawDepth--;
     }
 
     /**
-     * 「最近 500ms 内渲染过 GUI」的时间戳标记（枪匠桌 / GUI 预览语境的粗粒度标记）。
+     * True only during screen drawing or a screen-owned deferred PIP draw.
      *
-     * <p>26.1.2 起改为 public：poly_mesh 世界 GPU 路径（{@code TaczPolyMeshGunModel}
-     * 的 {@code isWorldGpuContext}）需要按它把 {@code FIXED}/{@code HEAD} 这两个双面语境
-     * 里的「GUI 内嵌预览」那半拒收在 WORLD_DRAWS 表外 —— 与 1211 分支的用法一致
-     * （{@code ScreenRenderTracker} 拦的是 Screen 提取窗口，枪匠桌这种 500ms 标记语境
-     * 只能靠这里）。</p>
-     *
-     * <p>注：Fabric 姊妹仓同一方法在 26.1.2 上用的是 100ms 窗口；本仓保持历史 500ms
-     * （两边基线早已分叉，本次只移植 public 化这一语义改动，窗口宽度属于既有行为差异）。</p>
+     * <p>Public to the mesh loader's near-range full-model exemption: the FIXED/HEAD
+     * transform type shows up both in the world (statues, item frames, sheathed guns)
+     * and in GUI previews (the gunsmith table). Only the non-GUI side may be exempted
+     * by camera distance, otherwise high-poly models get drawn in full into item icons.</p>
      */
     public static boolean isGuiRender() {
-        return System.currentTimeMillis() - guiRenderTimestamp < 500L;
+        return screenItemDrawDepth > 0 || ScreenRenderTracker.isExtractingScreen();
     }
 
     public static boolean inRenderHighPolyModelDistance(PoseStack poseStack) {

@@ -71,7 +71,7 @@ public class ItemInHandRendererMixin implements KeepingItemRenderer {
      */
     @Inject(method = "renderHandsWithItems", at = @At(value = "RETURN"), require = 0)
     private void tacz$drawMeshGpuAfterHandFeatureFlush(CallbackInfo ci) {
-        com.tacz.guns.compat.meshloader.render.PolyMeshGpuRenderer.renderAtHandFlush();
+        cn.sh1rocu.tacz.compat.meshloader.render.PolyMeshGpuRenderer.renderAtHandFlush();
     }
 
     /**

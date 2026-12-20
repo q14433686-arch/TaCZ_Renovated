@@ -12,6 +12,7 @@ import com.tacz.guns.client.input.AimKey;
 import com.tacz.guns.client.input.ConfigKey;
 import com.tacz.guns.client.input.CrawlKey;
 import com.tacz.guns.client.input.FireSelectKey;
+import com.tacz.guns.client.input.GunInputHandler;
 import com.tacz.guns.client.input.InspectKey;
 import com.tacz.guns.client.input.InteractKey;
 import com.tacz.guns.client.input.MeleeKey;
@@ -27,6 +28,7 @@ import com.tacz.guns.client.renderer.item.BuiltinItemRendererRegistry;
 import com.tacz.guns.client.renderer.item.GunItemRendererWrapper;
 import com.tacz.guns.client.renderer.item.GunSmithTableItemRenderer;
 import com.tacz.guns.client.renderer.item.TaczDynamicItemModel;
+import cn.sh1rocu.tacz.compat.meshloader.TaczMeshyIntegration;
 import com.tacz.guns.client.resource.ClientAssetsManager;
 import com.tacz.guns.client.tooltip.ClientAmmoBoxTooltip;
 import com.tacz.guns.client.tooltip.ClientAttachmentItemTooltip;
@@ -54,16 +56,15 @@ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterItemModelsEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.event.RegisterSelectItemModelPropertyEvent;
 import net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 /**
- * IModBusEvent handlers. 26.1 EventBusSubscriber has no Bus enum; MDK 26.1.2 still
- * delivers IModBusEvent to {@code @EventBusSubscriber(modid, Dist.CLIENT)}.
- * Evidence: official MDK ExampleModClient {@code FMLClientSetupEvent};
- * NeoForge 26.1.2.97 sources: RegisterKeyMappingsEvent / AddClientReloadListenersEvent
- * implement IModBusEvent.
+ * Client-side IModBusEvent handlers. Revalidated against NeoForge 26.2.0.64 sources:
+ * RegisterKeyMappingsEvent, RegisterGuiLayersEvent, the item-model events and
+ * AddClientReloadListenersEvent remain mod-bus events.
  */
 @EventBusSubscriber(modid = GunMod.MOD_ID, value = Dist.CLIENT)
 public class ClientSetupEvent {
@@ -72,6 +73,7 @@ public class ClientSetupEvent {
         event.registerCategory(TaCZKeyCategory.TACZ);
         event.register(InspectKey.INSPECT_KEY);
         event.register(ReloadKey.RELOAD_KEY);
+        event.register(GunInputHandler.UNLOAD_KEY);
         event.register(ShootKey.SHOOT_KEY);
         event.register(InteractKey.INTERACT_KEY);
         event.register(FireSelectKey.FIRE_SELECT_KEY);
@@ -125,8 +127,8 @@ public class ClientSetupEvent {
     public static void onClientResourceReload(AddClientReloadListenersEvent event) {
         PlayerAnimatorCompat.init();
         PlayerAnimatorCompat.registerReloadListener(event::addListener);
-        // 内置 TacZ Mesh Loader：poly_mesh 解析缓存随资源重载失效（材质/F3+T 后重新解析）。
-        com.tacz.guns.compat.meshloader.TaczMeshyIntegration.registerReloadListener(event::addListener);
+        // 内置 TacZ Mesh Loader：资源重载即失效 geo 解析缓存。
+        TaczMeshyIntegration.registerReloadListener(event::addListener);
         ClientAssetsManager.INSTANCE.reloadAndRegister(event);
     }
 

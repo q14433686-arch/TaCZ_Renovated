@@ -147,15 +147,9 @@ public class BulletHoleParticle extends SingleQuadParticle {
      * 随着 {@code colorPercent} 衰减到 0，坐标也趋近摄像机原点，
      * 视觉上就是"逐渐变大后消失"，生命周期约 60 tick ≈ 3 秒 —— 与反馈逐条吻合。</p>
      *
-     * <p>正确做法：位置必须是相机相对坐标（无额外偏移时可用带 Camera 的重载）；
+     * <p>正确做法：用带 Camera 的重载，让父类自己算出相机相对坐标；
      * 颜色则通过 {@code rCol/gCol/bCol/alpha} 字段传递（父类 {@code extractRotatedQuad}
      * 内部用 {@code ARGB.colorFromFloat(this.alpha, this.rCol, this.gCol, this.bCol)} 取值）。</p>
-     *
-     * <p>弹孔朝向修复：{@code Direction#getRotation()} 把局部 +Y 转到命中面法线，
-     * 但 {@code QuadParticleRenderState} 从 XY 平面四角（局部 +Z 法线）生成顶点。
-     * 因此先做 Rx(-90°) 的 +Z→+Y 基变换，末尾 Rz(180°) 保留原 XZ 四边形的 UV 走向。
-     * 原实现局部 Y 的 0.01×quadSize 防 z-fighting 偏移，改为沿命中面法线移动位置，
-     * 再把显式计算的相机相对坐标传入六参数重载，不能把颜色当成坐标。</p>
      */
     @Override
     public void extract(QuadParticleRenderState state, Camera camera, float partialTicks) {
