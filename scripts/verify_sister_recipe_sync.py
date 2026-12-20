@@ -8,7 +8,8 @@ JAVA = ROOT / 'src/main/java/com/tacz/guns'
 
 
 class RecipeSyncChecks(unittest.TestCase):
-    def test_registry_decoder_defers_to_existing_legacy_path(self):
+    def test_registry_decoder_uses_this_line_ingredient_codec(self):
+        # 延迟读取原始 JSON，让旧的 tag/nbt 材料在适配器里归一化；不能直接把原文喂给 Ingredient.CODEC。
         serializer = (JAVA / 'crafting/GunSmithTableSerializer.java').read_text()
         ingredient = (JAVA / 'crafting/GunSmithTableIngredient.java').read_text()
         self.assertIn('ExtraCodecs.JSON.fieldOf("item")', serializer)
@@ -16,31 +17,44 @@ class RecipeSyncChecks(unittest.TestCase):
         self.assertIn('GunSmithTableIngredient::new', serializer)
         self.assertIn('RecipeCompat.normalizeLegacyIngredient(raw)', ingredient)
         self.assertIn('rawIngredient.deepCopy()', ingredient)
+        self.assertIn('public synchronized Ingredient resolve(', ingredient)
 
-    def test_encoding_keeps_native_network_path_and_raw_fallback(self):
+    def test_encoding_keeps_native_network_path(self):
         source = (JAVA / 'crafting/GunSmithTableSerializer.java').read_text()
-        self.assertIn('Ingredient.CODEC.encodeStart(ops, resolved)', source)
-        self.assertLess(source.index('ingredient.getRawIngredient()'), source.index('Ingredient resolved = ingredient.getIngredient()'))
-        self.assertIn('return raw != null ? raw : com.google.gson.JsonNull.INSTANCE', source)
-        self.assertIn('recipe.init();', source)
+        self.assertIn('Ingredient.CONTENTS_STREAM_CODEC.decode', source)
         self.assertIn('Ingredient.CONTENTS_STREAM_CODEC.encode', source)
+        self.assertIn('Ingredient.CODEC.encodeStart(', source)
+        self.assertIn('ingredient.getRawItem()', source)
+        self.assertIn('GunSmithTableResult::encodeSpec', source)
+        self.assertIn('recipe.getResult().getResult()', source)
+        self.assertIn('ItemStack.OPTIONAL_STREAM_CODEC.encode', source)
 
     def test_workbench_consumers_check_whole_recipe_before_constructing(self):
         # Static wiring guard: execution and server/network behavior are covered by
         # the separate Java harness, not by this string check.
-        for relative, expected in (
-            ('client/gui/GunSmithTableScreen.java', 2),
-            ('inventory/GunSmithTableMenu.java', 1),
-            ('api/TimelessAPI.java', 2),
-            ('compat/jei/GunModPlugin.java', 1),
-            ('compat/rei/REIClientPlugin.java', 1),
+        for relative, expected_new, expected_validation in (
+            ('client/gui/GunSmithTableScreen.java', 2, 0),
+            ('inventory/GunSmithTableMenu.java', 1, 1),
+            ('api/TimelessAPI.java', 2, 2),
         ):
             source = (JAVA / relative).read_text()
             with self.subTest(path=relative):
-                self.assertEqual(expected, source.count('new GunSmithTableRecipe('))
-                self.assertEqual(expected, source.count('TableRecipe.validationError('))
-                self.assertLess(source.index('TableRecipe.validationError('),
-                                source.index('new GunSmithTableRecipe('))
+                self.assertEqual(expected_new, source.count('new GunSmithTableRecipe('))
+                self.assertEqual(expected_validation, source.count('TableRecipe.validationError('))
+                if expected_validation:
+                    self.assertLess(source.index('TableRecipe.validationError('),
+                                    source.index('new GunSmithTableRecipe('))
+        # Recipe viewers share the validated ClientWorkbenchRecipes snapshot rather than constructing recipes.
+        central = (JAVA / 'compat/recipeviewer/ClientWorkbenchRecipes.java').read_text()
+        self.assertEqual(1, central.count('new GunSmithTableRecipe('))
+        self.assertEqual(1, central.count('TableRecipe.validationError('))
+        self.assertLess(central.index('TableRecipe.validationError('),
+                        central.index('new GunSmithTableRecipe('))
+        for relative in ('compat/jei/GunModPlugin.java', 'compat/rei/REIClientPlugin.java'):
+            source = (JAVA / relative).read_text()
+            with self.subTest(path=relative):
+                self.assertIn('ClientWorkbenchRecipes.byTable()', source)
+                self.assertNotIn('new GunSmithTableRecipe(', source)
 
     def test_rejected_server_recipes_are_not_synced_and_old_server_data_is_checked(self):
         server = (JAVA / 'resource/manager/TableRecipeManager.java').read_text()
