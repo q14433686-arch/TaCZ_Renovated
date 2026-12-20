@@ -9,13 +9,13 @@
 非商业意见的限制，见 [NOTICE](../LICENSES/LRTactical-Assets.NOTICE.md)。
 [后续记录](records/SISTER_263_LR_CANDIDATE_FOLLOWUP_20261203.md)列出隔离测试、
 盾牌事件边界和仍未生效的爆炸倍率；[选择性阶段记录](records/SISTER_263_UPDATE_1E7D2FA_20261203.md)
-仅反映当时结果。本地 Gradle 下载失败；`70a1c9b` 的三项 CI、正式 JUnit **187/187**
-及 CI 内实际 jar 审计通过。背刺候选 `95324db` 的完整 Gradle 任务 **192/192**、jar
-审计、compile-check 和 consistency 通过，但独立隔离任务因 Maven HTTP 429 失败，故该次
-build workflow 整体失败；`d0afcc0` 同源重试后仍被 429 限流，完整 Gradle 仍通过。
-本地安装态及撤回副本各 660 项隔离测试通过、另 5 项既有 XFAIL。workflow 现显式改用固定
-提交的第三方 GitHub 镜像，逐 jar 保留摘要校验，结果须看对应 CI；构件未独立下载。真实
-Mixin 命中、客户端、GPU、PAL、枪包、专服及双客户端均未验证。不得把测试绿色等同于全量移植或许可验收。
+仅反映当时结果。本地 Gradle 下载失败；`a95baec` 的 build、compile-check、consistency
+三项 CI 均通过，正式 JUnit **192/192**，独立隔离任务和 CI 内实际 jar 审计通过。
+此前 `95324db` 与 `d0afcc0` 的完整 Gradle 任务虽通过，独立隔离任务却因 Maven HTTP 429
+导致 build workflow 失败；现由 workflow 显式选用固定提交的第三方 GitHub 镜像并逐 jar
+校验摘要。本地安装态及撤回副本各 660 项隔离测试通过、另 5 项既有 XFAIL；CI 构件未独立
+下载。真实 Mixin 命中、客户端、GPU、PAL、枪包、专服及双客户端均未验证，不得把测试绿色
+等同于全量移植或许可验收。
 
 **热像实验后续**：姊妹深度补偿现有默认关闭的手动选项；开启可能改善缺面，也可能
 显示遮挡物后的热源。现有合成反例仍在，真实游戏/GPU 未验，不视为热像已修复；

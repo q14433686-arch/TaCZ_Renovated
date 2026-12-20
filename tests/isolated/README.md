@@ -72,8 +72,9 @@ classes 目录只为显式试验保留，不检验内容，结果不能称为官
 完整撤回资源的临时副本也执行相同集合，另有 1 项依赖原作盾牌 display 的静态测试跳过。
 其中默认集合 646 项，可选 converter 8 项和 JSON/磁盘 6 项；Gson 2.13.2 来自第三方镜像，
 匹配上述固定 SHA-256，但不是从官方发行源独立认证。HUD 和 LR 的多数集合使用
-简化 Gson 树替身；可选 JSON/磁盘集合才使用显式提供的 Gson。详情、源码对照与未验清单见
-[LR 后续记录](../../docs/records/SISTER_263_LR_CANDIDATE_FOLLOWUP_20261203.md)；
+简化 Gson 树替身；可选 JSON/磁盘集合才使用显式提供的 Gson。`a95baec` 的 [CI build](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/50571309620)
+独立隔离任务使用固定 GitHub 镜像并通过默认 646 项及已知问题探针；该 CI 未启用可选 Gson 集合。
+详情、源码对照与未验清单见[LR 后续记录](../../docs/records/SISTER_263_LR_CANDIDATE_FOLLOWUP_20261203.md)；
 [选择性快照记录](../../docs/records/SISTER_263_UPDATE_1E7D2FA_20261203.md)是更早阶段。此前使用自编 Gson
 的 498 项结果只属于旧快照，见[生产差异后续记录](../../docs/records/SISTER_263_AUDIT_FOLLOWUP_20261203.md)。
 
