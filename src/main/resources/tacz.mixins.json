@@ -28,7 +28,17 @@
     "client.ScreenAccessor",
     "client.SoundManagerPreparationsMixin",
     "client.StairBlockAccessor",
-    "client.LevelRendererAllChangedScopePassMixin"
+    "client.LevelRendererAllChangedScopePassMixin",
+    "client.CreativeModeInventoryScreenMixin",
+    "client.DetonationLightMixin",
+    "client.GameRendererProjectionAccessor",
+    "client.LevelRendererReceiverLightMixin",
+    "client.ScopeProjectionUploadMixin",
+    "client.ThermalBodyNodesMixin",
+    "client.ThermalEntityMixin",
+    "client.ThermalRenderSetupAccessor",
+    "client.ThermalRenderTypeAccessor",
+    "client.ThermalTextureBindingAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

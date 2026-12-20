@@ -8,6 +8,7 @@ import com.tacz.guns.client.renderer.other.TargetOwnerSkins;
 import com.tacz.guns.client.resource.InternalAssetLoader;
 import com.tacz.guns.entity.TargetMinecart;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.renderer.PlayerSkinRenderCache;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.entity.AbstractMinecartRenderer;
@@ -49,9 +50,14 @@ public class TargetMinecartRenderer extends AbstractMinecartRenderer<TargetMinec
     private static final String HEAD_NAME = "head";
     private static final String HEAD_2_NAME = "head2";
 
+    /** 原版头颅用的同一个皮肤缓存：异步解析档案 → 皮肤，解析期间/失败时给默认皮肤。 */
+    private final PlayerSkinRenderCache skinRenderCache;
+
     public TargetMinecartRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, ModelLayers.TNT_MINECART);
         this.shadowRadius = 0.25F;
+        // 26.2 由渲染器 context 提供缓存（1.21.11 线是 Minecraft#playerSkinRenderCache()）。
+        this.skinRenderCache = ctx.getPlayerSkinRenderCache();
     }
 
     @Override
@@ -59,9 +65,10 @@ public class TargetMinecartRenderer extends AbstractMinecartRenderer<TargetMinec
         return new TargetMinecartRenderState();
     }
 
-    /** The texture is resolved while extracting state, not during geometry submission. */
+    /** The skin is resolved while extracting state, not during geometry submission. */
     public static class TargetMinecartRenderState extends MinecartRenderState {
-        public Identifier skinTexture;
+        /** 主人头像的渲染类型；{@code null} 表示没有自定义名，不画头。 */
+        public RenderType skinRenderType;
     }
 
     @Override
@@ -70,7 +77,7 @@ public class TargetMinecartRenderer extends AbstractMinecartRenderer<TargetMinec
         super.extractRenderState(entity, state, partialTicks);
         if (state instanceof TargetMinecartRenderState targetState) {
             ResolvableProfile owner = entity.getOwnerProfile();
-            targetState.skinTexture = owner == null ? null : TargetOwnerSkins.texture(owner);
+            targetState.skinRenderType = owner == null ? null : TargetOwnerSkins.renderType(this.skinRenderCache, owner);
         }
     }
 
@@ -111,10 +118,9 @@ public class TargetMinecartRenderer extends AbstractMinecartRenderer<TargetMinec
             RenderType renderType = RenderTypes.entityTranslucent(InternalAssetLoader.TARGET_MINECART_TEXTURE_LOCATION);
             model.submit(stack, ItemDisplayContext.NONE, collector, renderType, packedLight, OverlayTexture.NO_OVERLAY);
 
-            Identifier skin = state instanceof TargetMinecartRenderState t ? t.skinTexture : null;
-            if (skin != null) {
+            RenderType skullRenderType = state instanceof TargetMinecartRenderState t ? t.skinRenderType : null;
+            if (skullRenderType != null) {
                 stack.translate(0, 1, -4.5 / 16d);
-                RenderType skullRenderType = RenderTypes.entityTranslucent(skin);
 
                 headModel.visible = true;
                 collector.submitCustomGeometry(stack, skullRenderType, (entryPose, consumer) -> {

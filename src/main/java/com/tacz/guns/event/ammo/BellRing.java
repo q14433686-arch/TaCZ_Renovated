@@ -10,8 +10,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
- * 子弹命中钟时敲响它。{@link AmmoHitBlockEvent} 由
- * {@code EntityKineticBullet#onHitBlock} 发到 {@code NeoForge.EVENT_BUS}（仅服务端）。
+ * 子弹命中方块时敲响钟（发布点：{@code EntityKineticBullet#onHitBlock}，
+ * 游戏总线 {@code NeoForge.EVENT_BUS.post}）。
  */
 @EventBusSubscriber(modid = GunMod.MOD_ID)
 public class BellRing {

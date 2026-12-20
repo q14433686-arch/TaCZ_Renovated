@@ -1,0 +1,32 @@
+package com.tacz.guns.advancement;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.advancements.criterion.ContextAwarePredicate;
+import net.minecraft.advancements.criterion.EntityPredicate;
+import net.minecraft.advancements.criterion.SimpleCriterionTrigger;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.Optional;
+
+public class GunRefitTrigger extends SimpleCriterionTrigger<GunRefitTrigger.TriggerInstance> {
+    public static final GunRefitTrigger INSTANCE = new GunRefitTrigger();
+
+    @Override
+    public Codec<TriggerInstance> codec() {
+        return TriggerInstance.CODEC;
+    }
+
+    public void trigger(ServerPlayer player, ItemStack before, ItemStack after) {
+        if (!ItemStack.isSameItemSameComponents(before, after)) this.trigger(player, instance -> true);
+    }
+
+    // 26.2 的 SimpleInstance#player() 是 Optional<ContextAwarePredicate>（26.3 才改成
+    // Optional<Holder<LootItemCondition>>），编解码走 EntityPredicate.ADVANCEMENT_CODEC。
+    public record TriggerInstance(
+            Optional<ContextAwarePredicate> player) implements SimpleCriterionTrigger.SimpleInstance {
+        public static final Codec<TriggerInstance> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(TriggerInstance::player)).apply(instance, TriggerInstance::new));
+    }
+}

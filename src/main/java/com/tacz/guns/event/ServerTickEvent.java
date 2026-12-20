@@ -6,17 +6,21 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
- * 服务端每 tick 结束时推进 {@link CycleTaskHelper} 的延迟/循环任务队列。
+ * 服务端 tick 驱动 {@link CycleTaskHelper}。
  *
- * <p><b>没有这条接线的可见症状</b>：{@code CycleTaskHelper.addCycleTask} 只会在入队时
- * 立刻执行第一次（见其实现），后续循环全部依赖 {@code tick()} —— 即
- * <b>BURST（连发）模式服务端只打出第一发</b>（{@code ModernKineticGunScriptAPI}
- * 的射击循环）、Lua 脚本的 {@code safeAsyncTask} 延迟任务永不执行。</p>
+ * <p>【grep 陷阱】本类与 NeoForge 的
+ * {@code net.neoforged.neoforge.event.tick.ServerTickEvent} 同名，
+ * 全仓 grep 时注意区分（NeoForge 的在 {@code event/tick/} 包，
+ * 不是 {@code event/server/}）。因类名冲突，事件类型用全限定名指认。</p>
  *
- * <p>事件为 {@code net.neoforged.neoforge.event.tick.ServerTickEvent.Post}
- * （对应上游 Forge {@code TickEvent.Phase.END} / Fabric {@code END_SERVER_TICK}；
- * 本仓先例：{@code SyncedEntityDataEvent#onServerTick} 同款）。
- * 与本类同名的 NeoForge 事件类以全限定名引用，避免混淆。</p>
+ * <p>官方 1.20.1 挂的是旧 {@code TickEvent.ServerTickEvent}（pre/post 两相都触发，
+ * 即每 tick 跑两次）；26.x 拆分为 {@code Pre}/{@code Post} 两个独立事件，
+ * 这里取 {@code Post}：每 tick 一次、在服务端完成本 tick 工作之后驱动循环任务，
+ * 与 {@code CycleTaskTicker} 的毫秒时间戳节流模型匹配。</p>
+ *
+ * <p>不接线本类的后果：BURST 连发只出第一发、Lua {@code safeAsyncTask}
+ * 永不执行（{@code ModernKineticGunScriptAPI} 的循环任务全部注册在
+ * {@code CycleTaskHelper} 中，无人驱动）。</p>
  */
 @EventBusSubscriber(modid = GunMod.MOD_ID)
 public class ServerTickEvent {

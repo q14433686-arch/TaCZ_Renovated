@@ -8,25 +8,22 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * 粒子类型注册（NeoForge 26.1.2）。
+ * 粒子类型注册（NeoForge 26.2）。
  *
- * <h2>WP-LR2 改写说明</h2>
- * refab 侧因 Fabric 上 {@code SimpleParticleType} 构造器 protected 而走
- * {@code FabricParticleTypes.simple(true)}；**26.1.2 NeoForge 环境该构造器
- * 可直接 new**（WP07 坑 B-9，r28 编译实证；26.2 变 protected，前滚时需改
- * 工厂/匿名子类——已在 PORT_262_BRIEF 差异映射 I 节记录在案）。
+ * <p>26.2 vanilla 将 {@link SimpleParticleType#SimpleParticleType(boolean)} 设为
+ * {@code protected}。这里用匿名子类调用受保护构造器，不依赖 Fabric 工厂，也不依赖
+ * NeoForge 自身对该构造器的访问转换。
  *
- * <p>{@code alwaysSpawn = true} 的玩法理由沿用 refab 注释：烟雾遮蔽是战术
- * 平衡项，不能因客户端把粒子调"最少"就失效。
- *
- * <p>消费方注意：取实例需 {@code .get()}（原裸字段 2 处调用点，LR2-2 跟改）。
+ * <p>{@code alwaysSpawn = true}：烟雾遮蔽是战术平衡项，不能因客户端将粒子数量设为
+ * “最少”而失效。消费方通过 {@code DeferredHolder#get()} 取实例。
  */
 public final class ModParticleTypes {
     public static final DeferredRegister<ParticleType<?>> PARTICLE_TYPES =
             DeferredRegister.create(Registries.PARTICLE_TYPE, EquipmentMod.MOD_ID);
 
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SMOKE_CLOUD =
-            PARTICLE_TYPES.register("smoke_cloud", () -> new SimpleParticleType(true));
+            PARTICLE_TYPES.register("smoke_cloud", () -> new SimpleParticleType(true) {
+            });
 
     private ModParticleTypes() {
     }

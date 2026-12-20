@@ -14,8 +14,9 @@ import net.minecraft.world.item.ItemStack;
 
 public class InnerThirdPersonManager {
     public static void setRotationAnglesHead(LivingEntity entityIn, ModelPart rightArm, ModelPart leftArm, ModelPart body, ModelPart head, float limbSwingAmount) {
-        // 游戏暂停时不进行动画计算，否则会 StackOverflow
-        if (Minecraft.getInstance().isPaused()) {
+        // Vanilla pose math is safe while paused. PAL still updates in the model
+        // stage on this line, so retain the pause guard when that integration is loaded.
+        if (Minecraft.getInstance().isPaused() && PlayerAnimatorCompat.isInstalled()) {
             return;
         }
         if (entityIn instanceof IGunOperator operator) {

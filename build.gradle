@@ -287,7 +287,7 @@ idea {
 def meshPassTestClasses = layout.buildDirectory.dir("classes/meshRenderPassTest")
 tasks.register("compileMeshRenderPassTest", JavaCompile) {
     source files(
-            "src/main/java/com/tacz/guns/compat/meshloader/render/MeshRenderPassBatches.java",
+            "src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/MeshRenderPassBatches.java",
             "tests/mesh-render-pass/MeshRenderPassBatchesTest.java")
     classpath = files()
     destinationDirectory = meshPassTestClasses
@@ -298,7 +298,7 @@ tasks.register("compileMeshRenderPassTest", JavaCompile) {
 tasks.register("meshRenderPassTest", JavaExec) {
     dependsOn "compileMeshRenderPassTest"
     classpath = files(meshPassTestClasses)
-    mainClass = "com.tacz.guns.compat.meshloader.render.MeshRenderPassBatchesTest"
+    mainClass = "cn.sh1rocu.tacz.compat.meshloader.render.MeshRenderPassBatchesTest"
     javaLauncher = javaToolchains.launcherFor {
         languageVersion = JavaLanguageVersion.of(25)
     }
@@ -405,3 +405,4 @@ tasks.named("check") {
     dependsOn "meshRenderPassTest", "targetProfileTest", "targetBlockEntitiesTest",
             "workbenchRecipeValidationTest", "carryOnPickupTest", "carryOnTransformTest"
 }
+

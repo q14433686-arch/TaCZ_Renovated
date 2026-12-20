@@ -1,7 +1,6 @@
 package com.tacz.guns.client.event;
 
-import com.tacz.guns.client.render.scope.ScopePipRenderState;
-
+import com.tacz.guns.util.time.ClientGunTime;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
 import com.tacz.guns.api.DefaultAssets;
@@ -11,12 +10,14 @@ import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
 import com.tacz.guns.api.client.other.KeepingItemRenderer;
 import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.event.common.GunFireEvent;
+import com.tacz.guns.api.event.common.GunFirePostEvent;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.attachment.AttachmentType;
 import com.tacz.guns.api.item.gun.AbstractGunItem;
 import com.tacz.guns.api.item.nbt.AttachmentItemDataAccessor;
 import com.tacz.guns.api.modifier.ParameterizedCachePair;
 import com.tacz.guns.client.renderer.item.AnimateGeoItemRenderer;
+import com.tacz.guns.client.render.scope.ScopePipRenderState;
 import com.tacz.guns.client.resource.GunDisplayInstance;
 import com.tacz.guns.client.resource.index.ClientGunIndex;
 import com.tacz.guns.config.client.RenderConfig;
@@ -50,6 +51,29 @@ public class CameraSetupEvent {
     private static long shootTimeStamp = -1L;
     private static double xRotO = 0;
     private static double yRotO = 0;
+    private static final ThreadLocal<FovPass> ACTIVE_FOV_PASS = new ThreadLocal<>();
+
+    private enum FovPass {
+        WORLD,
+        ITEM
+    }
+
+    /**
+     * NeoForge 26.2 removed {@code ComputeFov#usedConfiguredFov()}, although the event is still
+     * posted from the helper shared by Camera's world and HUD/item FOV calculations. CameraMixin
+     * brackets those two callers so this listener can preserve their distinct behavior.
+     */
+    public static void beginWorldFovPass() {
+        ACTIVE_FOV_PASS.set(FovPass.WORLD);
+    }
+
+    public static void beginItemFovPass() {
+        ACTIVE_FOV_PASS.set(FovPass.ITEM);
+    }
+
+    public static void endFovPass() {
+        ACTIVE_FOV_PASS.remove();
+    }
 
     public static void applyLevelCameraAnimation(ViewportEvent.ComputeCameraAngles event) {
         if (!Minecraft.getInstance().options.bobView().get()) {
@@ -83,7 +107,7 @@ public class CameraSetupEvent {
     }
 
     public static void applyScopeMagnification(ViewportEvent.ComputeFov event) {
-        if (!event.usedConfiguredFov()) {
+        if (ACTIVE_FOV_PASS.get() != FovPass.WORLD) {
             return; // 只修改世界渲染的 fov，因此如果是手部渲染 fov 事件，则返回
         }
         Entity entity = event.getCamera().entity();
@@ -94,31 +118,28 @@ public class CameraSetupEvent {
                 event.setFOV(fov);
                 return;
             }
-            float zoom = iGun.getAimingZoom(stack);
-            // Gate on the same interpolated progress the fallback below uses (frame partial-tick),
-            // so a boundary frame cannot "fall through" with a non-1x aim value. A fixed 0/1 tick
-            // value is one frame out of phase at one side of the transition and still caused the
-            // exit POV jump.
+            // 【镜内画中画】开着 PIP 时，倍镜的放大由镜内那一遍负责，
+            // 世界 FOV 必须原样不动 —— 否则镜外也跟着被拉近，两处放大叠在一起。
+            //
+            // 判据刻意【不看开镜进度】：抬镜途中若判据翻转，世界 FOV 会毫无理由地跳一下。
+            //
+            // 每帧重新问一次、不缓存：PIP 若在运行期出错自我停用，
+            // 下一帧整屏变焦就自动接管，不会留下「既没 PIP 也没放大」的死角。
             if (ScopePipRenderState.suppressesWorldFovZoom((float) event.getPartialTick())) {
-                // Step 3 (real PIP): the lens owns the scope zoom, but part of it may be assigned to
-                // the world by ScopePipWorldZoomShare. Apply exactly that share using the same
-                // progress formula as the non-PIP fallback below, and keep WORLD_FOV_DYNAMICS tracking
-                // it (sprint's moving base FOV must not snap on exit). With the default share=0 this
-                // reduces to "keep the live base FOV" — the previous suppression behavior.
-                float aimingProgress;
-                if (livingEntity instanceof LocalPlayer localPlayer) {
-                    IClientPlayerGunOperator gunOperator = IClientPlayerGunOperator.fromLocalPlayer(localPlayer);
-                    aimingProgress = gunOperator.getClientAimingProgress((float) event.getPartialTick());
+                float aimingProgressPip;
+                if (livingEntity instanceof LocalPlayer localPlayerPip) {
+                    aimingProgressPip = IClientPlayerGunOperator.fromLocalPlayer(localPlayerPip).getClientAimingProgress((float) event.getPartialTick());
                 } else {
-                    IGunOperator gunOperator = IGunOperator.fromLivingEntity(livingEntity);
-                    aimingProgress = gunOperator.getSynAimingProgress();
+                    aimingProgressPip = IGunOperator.fromLivingEntity(livingEntity).getSynAimingProgress();
                 }
-                float worldZoom = ScopePipRenderState.worldZoomAtProgress(aimingProgress);
-                float baseFov = (float) event.getFOV();
-                float fov = WORLD_FOV_DYNAMICS.update((float) MathUtil.magnificationToFov(worldZoom, baseFov));
+                float worldZoom = ScopePipRenderState.worldZoomAtProgress(aimingProgressPip);
+                float fov = WORLD_FOV_DYNAMICS.update(worldZoom > 1.0f
+                        ? (float) MathUtil.magnificationToFov(worldZoom, event.getFOV())
+                        : (float) event.getFOV());
                 event.setFOV(fov);
                 return;
             }
+            float zoom = iGun.getAimingZoom(stack);
             if (livingEntity instanceof LocalPlayer localPlayer) {
                 IClientPlayerGunOperator gunOperator = IClientPlayerGunOperator.fromLocalPlayer(localPlayer);
                 float aimingProgress = gunOperator.getClientAimingProgress((float) event.getPartialTick());
@@ -134,7 +155,7 @@ public class CameraSetupEvent {
     }
 
     public static void applyGunModelFovModifying(ViewportEvent.ComputeFov event) {
-        if (event.usedConfiguredFov()) {
+        if (ACTIVE_FOV_PASS.get() != FovPass.ITEM) {
             return; // 只修改手部物品的 fov，因此如果是世界渲染 fov 事件，则返回
         }
         Entity entity = event.getCamera().entity();
@@ -176,9 +197,16 @@ public class CameraSetupEvent {
         }
     }
 
+    // Kept callable for integrations. Our own listener only runs after all pre callbacks voted.
     public static void initialCameraRecoil(GunFireEvent event) {
-        if (event.getLogicalSide().isClient()) {
-            LivingEntity shooter = event.getShooter();
+        if (!event.isCanceled() && event.getLogicalSide().isClient()) initialCameraRecoil(event.getShooter());
+    }
+
+    public static void initialCameraRecoilPost(GunFirePostEvent event) {
+        if (event.getLogicalSide().isClient()) initialCameraRecoil(event.getShooter());
+    }
+
+    private static void initialCameraRecoil(LivingEntity shooter) {
             LocalPlayer player = Minecraft.getInstance().player;
             if (!shooter.equals(player)) {
                 return;
@@ -211,10 +239,9 @@ public class CameraSetupEvent {
             }
             pitchSplineFunction = gunData.getRecoil().genPitchSplineFunction((float) attachmentRecoilModifier.left().eval(aimingRecoilModifier));
             yawSplineFunction = gunData.getRecoil().genYawSplineFunction((float) attachmentRecoilModifier.right().eval(aimingRecoilModifier));
-            shootTimeStamp = System.currentTimeMillis();
+            shootTimeStamp = ClientGunTime.nowMillis();
             xRotO = 0;
             yRotO = 0;
-        }
     }
 
     public static void applyCameraRecoil(ViewportEvent.ComputeCameraAngles event) {
@@ -222,7 +249,7 @@ public class CameraSetupEvent {
         if (player == null) {
             return;
         }
-        long timeTotal = System.currentTimeMillis() - shootTimeStamp;
+        long timeTotal = ClientGunTime.nowMillis() - shootTimeStamp;
         if (pitchSplineFunction != null && pitchSplineFunction.isValidPoint(timeTotal)) {
             double value = pitchSplineFunction.value(timeTotal);
             player.setXRot(player.getXRot() - (float) (value - xRotO));
@@ -233,6 +260,14 @@ public class CameraSetupEvent {
             player.setYRot(player.getYRot() - (float) (value - yRotO));
             yRotO = value;
         }
+    }
+
+    public static void resetTimestamp() {
+        shootTimeStamp = -1;
+        pitchSplineFunction = null;
+        yawSplineFunction = null;
+        xRotO = 0;
+        yRotO = 0;
     }
 
     public static void onComputeMovementFov(ComputeFovModifierEvent event) {

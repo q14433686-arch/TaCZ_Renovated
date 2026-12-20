@@ -5,7 +5,6 @@ import com.google.gson.JsonIOException;
 import com.google.gson.JsonSyntaxException;
 import com.google.gson.annotations.SerializedName;
 import com.tacz.guns.GunMod;
-import org.apache.maven.artifact.versioning.InvalidVersionSpecificationException;
 import org.slf4j.Marker;
 import org.slf4j.MarkerFactory;
 
@@ -52,11 +51,11 @@ public final class VersionChecker {
         try (InputStream stream = Files.newInputStream(packInfoFilePath)) {
             Info info = CommonAssetsManager.GSON.fromJson(new InputStreamReader(stream, StandardCharsets.UTF_8), Info.class);
             return modVersionAllMatch(info);
-        } catch (IOException | JsonSyntaxException | JsonIOException | InvalidVersionSpecificationException exception) {
+        } catch (IOException | JsonSyntaxException | JsonIOException | IllegalArgumentException exception) {
             GunMod.LOGGER.warn(MARKER, "Failed to read info json: {}", packInfoFilePath);
             GunMod.LOGGER.warn(exception.getMessage());
+            return false;
         }
-        return true;
     }
 
     private static boolean checkZipVersion(ZipFile zipFile) {
@@ -76,22 +75,18 @@ public final class VersionChecker {
                 if (!modVersionAllMatch(info)) {
                     return false;
                 }
-            } catch (IOException | JsonSyntaxException | JsonIOException | InvalidVersionSpecificationException exception) {
+            } catch (IOException | JsonSyntaxException | JsonIOException | IllegalArgumentException exception) {
                 GunMod.LOGGER.warn(MARKER, "Failed to read info json: {}", path);
                 GunMod.LOGGER.warn(exception.getMessage());
+                return false;
             }
         }
         return true;
     }
 
-    private static boolean modVersionAllMatch(Info info) throws InvalidVersionSpecificationException {
-        HashMap<String, String> dependencies = info.getDependencies();
-        for (String modId : dependencies.keySet()) {
-            if (!GunPackLoader.modVersionMatch(modId, dependencies.get(modId))) {
-                return false;
-            }
-        }
-        return true;
+    private static boolean modVersionAllMatch(Info info) {
+        // Legacy pack.json dependencies, including Minecraft, remain mandatory.
+        return info != null && GunPackLoader.dependenciesMatch(info.getDependencies(), false);
     }
 
     private static class Info {

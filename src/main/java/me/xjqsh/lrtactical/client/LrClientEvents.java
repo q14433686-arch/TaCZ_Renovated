@@ -27,7 +27,7 @@ import net.neoforged.neoforge.client.event.RenderFrameEvent;
  * <p>modid 必须是 {@code tacz}（LR 内置在 tacz 容器内）；注解扫描不分包名，
  * 与 tacz 自己的 ModEntitiesRender / ClientGameEvents 同形态——
  * IModBusEvent（注册类）与 game 总线事件（tick/输入/渲染帧）均经此投递
- * （records/WP05：MDK 26.1.2 语义）。
+ * （该投递语义已对 NeoForge 26.2 sources 重验）。
  *
  * <p>tick 与渲染帧的双通道驱动照抄 refab / tacz ClientGameEvents：
  * START/END 各推一次状态机（幂等 trigger 降输入延迟），第三人称动画走渲染帧。
@@ -97,12 +97,10 @@ public final class LrClientEvents {
         Minecraft mc = Minecraft.getInstance();
         LrTickAnimationEvent.tickAnimation(mc);
         DeafenState.tick(mc);
-        // 客户端玩家换代检测（小退/重进清客户端冷却表，见 ModCapabilities 注释）
-        ModCapabilities.onClientPlayerTick(mc.player);
-        // 长按右键的「幽灵使用」门禁 + 分叉兜底（必须挂在 tick 末尾，
-        // 才能在「使用结束」同一次 tick 内采到下降沿 —— 见各自类注释的时序论证）。
         UsePressGate.onClientTick(mc);
         StuckUseRecovery.onClientTick(mc);
+        // 客户端玩家换代检测（小退/重进清客户端冷却表，见 ModCapabilities 注释）
+        ModCapabilities.onClientPlayerTick(mc.player);
     }
 
     /** D-12 备注：tickAnimation 双重载，此处经显式类型形参消歧。 */

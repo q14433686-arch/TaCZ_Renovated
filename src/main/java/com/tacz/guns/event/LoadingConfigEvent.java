@@ -9,42 +9,43 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.config.ModConfigEvent;
 
 /**
- * 服务端配置（tacz-server.toml，含 {@code SyncConfig}）加载/热重载时，
- * 触发文本型配置的解析器：
- * <ul>
- * <li>{@link HeadShotAABBConfigRead}：第三方生物（女仆、自定义怪物等）的自定义爆头 AABB；</li>
- * <li>{@link InteractKeyConfigRead}：交互键的方块/实体黑白名单。</li>
- * </ul>
+ * 读取 {@code tacz-server.toml}（{@code GunMod} 以 {@code ModConfig.Type.SERVER}
+ * 注册的 {@code ServerConfig.spec}）中的列表型配置到查找缓存：
+ * 爆头 AABB（{@link HeadShotAABBConfigRead}）与交互键黑白名单
+ * （{@link InteractKeyConfigRead}）。
  *
- * <p>接线说明（NeoForge 26.1.x / FML 11，证据见 docs/records）：
- * {@code ModConfigEvent} 实现 {@code IModBusEvent}，26.1 的
- * {@code @EventBusSubscriber} 没有 Bus 参数，会自动把 {@code IModBusEvent}
- * 子类注册到本 mod 的 mod 事件总线（参照本仓 {@code ClientSetupEvent} 的同款接线）。
- * SERVER 类型配置在玩家登入远程服务器时会由 NeoForge 同步到客户端并在客户端触发
- * {@code Reloading}，因此客户端的白名单/爆头箱也随之刷新。</p>
+ * <p>26.x 的 {@code @EventBusSubscriber} 无 {@code bus} 参数；
+ * {@link ModConfigEvent} 实现 {@code IModBusEvent}，订阅方法自动路由到 mod 总线。</p>
+ *
+ * <p>不接线本类的后果：两个缓存永远为空 —— 爆头 AABB 配置失效
+ * （{@code EntityUtil} 命中判定拿不到 AABB）、交互键黑白名单失效
+ * （{@code InteractKey} 与悬浮提示全部按默认放行）。</p>
  */
 @EventBusSubscriber(modid = GunMod.MOD_ID)
 public class LoadingConfigEvent {
     private static final String CONFIG_NAME = "tacz-server.toml";
 
     /**
-     * 客户端和服务端启动时（配置首次加载），会触发此事件
+     * 客户端和服务端启动时，会触发此事件
      */
     @SubscribeEvent
     public static void onLoadingConfig(ModConfigEvent.Loading event) {
-        initConfig(event.getConfig());
+        onConfigLoaded(event.getConfig());
     }
 
     /**
-     * 玩家进入服务端（服务端配置同步到客户端），或者配置文件热重载时，会触发此方法
+     * 玩家进入服务端，或者服务端自动重置配置时，会触发此方法
      */
     @SubscribeEvent
     public static void onReloadingConfig(ModConfigEvent.Reloading event) {
-        initConfig(event.getConfig());
+        onConfigLoaded(event.getConfig());
     }
 
-    private static void initConfig(ModConfig config) {
+    private static void onConfigLoaded(ModConfig config) {
         String fileName = config.getFileName();
+        if ("tacz-common.toml".equals(fileName)) {
+            com.tacz.guns.config.util.AmmoBlockConfigRead.init();
+        }
         if (CONFIG_NAME.equals(fileName)) {
             HeadShotAABBConfigRead.init();
             InteractKeyConfigRead.init();

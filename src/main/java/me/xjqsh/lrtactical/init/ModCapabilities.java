@@ -19,15 +19,14 @@ import java.util.WeakHashMap;
  *                    player.getCapability(XxxProvider.CAPABILITY).ifPresent(Xxx::tick)
  * 1.21.1 NeoForge  : AttachmentType（两个 *Provider.java 被整个删除）
  *                    player.getData(ModCapabilities.CUSTOM_COOLDOWN).tick()
- * 26.2 Fabric(本类): WeakHashMap
+ * 26.2 本内置层   : WeakHashMap
  *                    ModCapabilities.coolDowns(player).tick()
  * </pre>
  *
- * <h2>为什么用 WeakHashMap 而不是别的</h2>
- * Fabric 26.2 没有 Forge/NeoForge 那套 capability / attachment 设施。
- * 本仓库<b>已经解决过同一个问题</b> —— {@code CapabilityRegistry} 的注释载明
- * 「26.2: CCA 已移除，改用 {@code DataHolderCapabilityProvider} 内置的 WeakHashMap 存储」。
- * 这里<b>沿用同一模式</b>，保持全仓一致，而不是引入第三种做法。
+ * <h2>为什么保留 WeakHashMap</h2>
+ * 26.1.2 R1 已用这套实现完成单机与专服验收；状态只包含瞬时冷却/连招，不需要持久化。
+ * 26.2 前滚继续沿用该稳定语义，而不是仅为换用 attachment 引入新的生命周期变量。
+ * TaCZ 侧 {@code DataHolderCapabilityProvider} 也使用 WeakHashMap，保持全仓一致。
  *
  * <p><b>WeakHashMap 的关键性质</b>：key 是玩家实体本身，实体被 GC 时条目自动消失，
  * 因此<b>不会内存泄漏</b>，也不需要在玩家登出时手动清理。
@@ -182,9 +181,9 @@ public final class ModCapabilities {
     }
 
     /**
-     * 客户端侧的同一问题 —— 由 {@code TaCZFabricClient} 每 tick 调用。
+     * 客户端侧的同一问题 —— 由 {@code LrClientEvents} 每 tick 调用。
      *
-     * <h2>为什么客户端不能用事件，只能轮询</h2>
+     * <h2>为什么这里用引用轮询</h2>
      * 字节码确认 {@code ClientPacketListener#handleRespawn} 同样是
      * 「{@code createPlayer(...)} 新建 {@code LocalPlayer}
      * → {@code setId(oldPlayer.getId())} 沿用旧 id」（offset 264 / 319-322），
@@ -202,9 +201,9 @@ public final class ModCapabilities {
      * @param current 当前的本地玩家，可能为 {@code null}（未进入世界）
      */
     // WP-LR2：@Environment 系注解在 NeoForge 上一律移除（本仓纪律：注解不是保护）。仅客户端调用。
-    public static void onClientPlayerTick(net.minecraft.client.player.LocalPlayer current) {
-        java.lang.ref.WeakReference<net.minecraft.client.player.LocalPlayer> ref = lastClientPlayer;
-        net.minecraft.client.player.LocalPlayer previous = ref == null ? null : ref.get();
+    public static void onClientPlayerTick(Player current) {
+        java.lang.ref.WeakReference<Player> ref = lastClientPlayer;
+        Player previous = ref == null ? null : ref.get();
         if (current == previous) {
             return;
         }
@@ -234,7 +233,7 @@ public final class ModCapabilities {
      * <p>用弱引用，避免退出世界后仍钉住旧的 {@code LocalPlayer}
      * —— 与 {@code RefreshClonePlayerDataEvent} 的处理一致。
      */
-    private static java.lang.ref.WeakReference<net.minecraft.client.player.LocalPlayer> lastClientPlayer;
+    private static java.lang.ref.WeakReference<Player> lastClientPlayer;
 
     // ---------------- 近战状态机 ----------------
 
