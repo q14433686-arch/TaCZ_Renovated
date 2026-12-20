@@ -178,6 +178,40 @@ class JUnitSummaryTests(unittest.TestCase):
             result = subprocess.run(["python3", str(SUMMARY), directory], env=env,
                                     text=True, capture_output=True, check=True)
             self.assertNotIn("::notice", result.stdout)
+            self.assertNotIn("::error", result.stdout)
+
+    def test_github_failure_includes_escaped_case_and_nested_cause(self):
+        with tempfile.TemporaryDirectory() as directory:
+            report = Path(directory) / "TEST-example.xml"
+            report.write_text('''<testsuite name="example" tests="1" failures="1">
+                <testcase classname="example.Fixture" name="bad&#10;::warning::injected">
+                    <failure message="bad">AssertionError: failed 50%&#10;at line&#10;at line&#10;at line&#10;at line&#10;Caused by: specific missing class</failure>
+                </testcase></testsuite>''')
+            env = {**os.environ, "GITHUB_ACTIONS": "true"}
+            result = subprocess.run(["python3", str(SUMMARY), directory], env=env,
+                                    text=True, capture_output=True, check=True)
+            errors = [line for line in result.stdout.splitlines()
+                      if line.startswith("::error title=Gradle JUnit failure::")]
+            self.assertEqual(1, len(errors))
+            self.assertIn("example.Fixture.bad%0A::warning::injected", errors[0])
+            self.assertIn("failed 50%25", errors[0])
+            self.assertIn("Caused by: specific missing class", errors[0])
+            self.assertFalse(any(line.startswith("::warning::injected") for line in result.stdout.splitlines()))
+
+    def test_github_failure_annotations_are_bounded_and_capped(self):
+        with tempfile.TemporaryDirectory() as directory:
+            report = Path(directory) / "TEST-many.xml"
+            case = '<testcase classname="Fixture" name="bad"><failure>' + '界%0A' * 5000 + '</failure></testcase>'
+            report.write_text('<testsuite name="many" tests="35" failures="35">' + case * 35 + '</testsuite>')
+            env = {**os.environ, "GITHUB_ACTIONS": "true"}
+            result = subprocess.run(["python3", str(SUMMARY), directory], env=env,
+                                    text=True, capture_output=True, check=True)
+            errors = [line for line in result.stdout.splitlines()
+                      if line.startswith("::error title=Gradle JUnit failure::")]
+            self.assertEqual(20, len(errors))
+            self.assertTrue(all(len(line.encode("utf-8")) < 3100 for line in errors))
+            self.assertTrue(all("[truncated]" in line for line in errors))
+            self.assertIn("15 additional JUnit failures omitted", result.stdout)
 
     def test_github_annotation_is_bounded(self):
         with tempfile.TemporaryDirectory() as directory:
