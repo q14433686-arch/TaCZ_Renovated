@@ -1,3 +1,4 @@
 {
-  "type": "tacz:gun_pack_injection"
+  "type": "tacz:gun_pack_injection",
+  "conditions": []
 }
