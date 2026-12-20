@@ -121,9 +121,9 @@ public class DetonatorItem extends Item {
 
         if (player instanceof ServerPlayer serverPlayer) {
             if (count > 0) {
-                serverPlayer.sendSystemMessage(Component.literal("BOOM! x" + count).withStyle(ChatFormatting.RED), true);
+                serverPlayer.displayClientMessage(Component.literal("BOOM! x" + count).withStyle(ChatFormatting.RED), true);
             } else {
-                serverPlayer.sendSystemMessage(Component.literal("- NO SIGNAL -").withStyle(ChatFormatting.RED), true);
+                serverPlayer.displayClientMessage(Component.literal("- NO SIGNAL -").withStyle(ChatFormatting.RED), true);
             }
         }
         return count > 0 ? InteractionResult.SUCCESS : InteractionResult.PASS;

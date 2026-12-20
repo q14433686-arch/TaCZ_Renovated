@@ -40,6 +40,9 @@ public final class ScreenRenderTracker {
         return renderingScreen;
     }
 
+    public static void onScreenRenderPre() { renderingScreen = true; }
+    public static void onScreenRenderPost() { renderingScreen = false; }
+
     /** 注册到 NeoForge 的 ScreenEvent（原 Fabric ScreenEvents 的等价物）。客户端 setup 中调用一次。 */
     public static void register() {
         NeoForge.EVENT_BUS.addListener(ScreenEvent.Render.Pre.class, event -> renderingScreen = true);

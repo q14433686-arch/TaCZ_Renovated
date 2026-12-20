@@ -11,6 +11,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
 public class ModSyncedEntityData {
+    private static boolean INITIALIZED = false;
     public static final SyncedDataKey<LivingEntity, Long> SHOOT_COOL_DOWN_KEY = SyncedDataKey.builder(SyncedClassKey.LIVING_ENTITY, Serializers.LONG)
             .id(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "shoot_cool_down"))
             .defaultValueSupplier(() -> -1L)
@@ -65,7 +66,9 @@ public class ModSyncedEntityData {
             .syncMode(SyncedDataKey.SyncMode.SELF_ONLY)
             .build();
 
-    public static void init() {
+    public static synchronized void init() {
+        if (INITIALIZED) return;
+        INITIALIZED = true;
         registerEntityData(SHOOT_COOL_DOWN_KEY);
         registerEntityData(MELEE_COOL_DOWN_KEY);
         registerEntityData(RELOAD_STATE_KEY);

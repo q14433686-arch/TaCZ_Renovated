@@ -30,6 +30,18 @@ public class LivingEntityShoot {
     private final LivingEntity shooter;
     private final ShooterDataHolder data;
     private final LivingEntityDrawGun draw;
+    // Scoped to a synchronous chambering call; retained separately for nested callbacks.
+    private ConsumptionProbe chamberConsumption;
+
+    private static final class ConsumptionProbe {
+        private boolean observed;
+        private boolean consumed;
+
+        void record(int count) {
+            observed = true;
+            consumed |= count > 0;
+        }
+    }
 
     public LivingEntityShoot(LivingEntity shooter, ShooterDataHolder data, LivingEntityDrawGun draw) {
         this.shooter = shooter;
@@ -136,7 +148,9 @@ public class LivingEntityShoot {
         if (boltType == Bolt.CLOSED_BOLT && !hasAmmoInBarrel) {
             // 两种不同的上膛情况
             if (useInventoryAmmo) {
-                consumeAmmoFromPlayer(1, currentGunItem, gunOperator.needCheckAmmo());
+                if (!consumeAmmoForChamber(currentGunItem, gunOperator.needCheckAmmo())) {
+                    return ShootResult.NO_AMMO;
+                }
             } else {
                 iGun.reduceCurrentAmmoCount(currentGunItem);
             }
@@ -150,9 +164,8 @@ public class LivingEntityShoot {
         }
 
         NetworkHandler.sendToTrackingEntity(new ServerMessageGunShoot(shooter.getId(), currentGunItem), shooter);
-        data.lastShootTimestamp = data.shootTimestamp;
+        data.recordShot(timestamp);
         data.heatTimestamp = System.currentTimeMillis();
-        data.shootTimestamp = timestamp;
         data.chargeProgress = validateChargeProgress(chargeData, chargeProgress, hasChargeContext);
         // 执行枪械射击逻辑
         if (iGun instanceof AbstractGunItem logicGun) {
@@ -210,7 +223,7 @@ public class LivingEntityShoot {
      * Delay-charge weapons intentionally reset to zero; other modes retain only configured residual charge.
      */
     protected float getChargeProgressAfterLastFire(ChargeData chargeData) {
-        if (data.shootTimestamp < 0) {
+        if (!data.hasRecordedShot()) {
             return 0f;
         }
         // delay 蓄力模式在客户端开火后总是重置。
@@ -225,9 +238,8 @@ public class LivingEntityShoot {
      * Client timestamps must not replace this server-side time source.
      */
     protected long getChargeElapsedMillis() {
-        if (data.shootTimestamp >= 0) {
-            long startTimestamp = data.baseTimestamp + data.shootTimestamp;
-            return System.currentTimeMillis() - startTimestamp;
+        if (data.hasRecordedShot()) {
+            return System.currentTimeMillis() - data.getShootTimestampMillis();
         }
         if (data.drawTimestamp >= 0) {
             return System.currentTimeMillis() - data.drawTimestamp;
@@ -276,7 +288,7 @@ public class LivingEntityShoot {
         Identifier gunId = iGun.getGunId(currentGunItem);
         Optional<CommonGunIndex> gunIndex = TimelessAPI.getCommonGunIndex(gunId);
         FireMode fireMode = iGun.getFireMode(currentGunItem);
-        long interval = timestamp - data.shootTimestamp;
+        long interval = data.elapsedSinceShot(timestamp);
         if (fireMode == FireMode.BURST) {
             return gunIndex.map(index -> {
                 long coolDown = (long) (index.getGunData().getBurstData().getMinInterval() * 1000f) - interval;
@@ -294,21 +306,38 @@ public class LivingEntityShoot {
     }
 
     /**
+     * Chamber one round only after an actual extraction. The pre-existing public void
+     * hook is still invoked for binary and override compatibility; an old override that
+     * does not call the base hook cannot report failure, so it retains its old behavior.
+     * New overrides can implement this method to report their own outcome explicitly.
+     */
+    protected boolean consumeAmmoForChamber(ItemStack itemStack, boolean needCheckAmmo) {
+        ConsumptionProbe previous = chamberConsumption;
+        ConsumptionProbe probe = new ConsumptionProbe();
+        chamberConsumption = probe;
+        try {
+            consumeAmmoFromPlayer(1, itemStack, needCheckAmmo);
+        } finally {
+            chamberConsumption = previous;
+        }
+        return !needCheckAmmo || !probe.observed || probe.consumed;
+    }
+
+    /**
      * 消耗备弹。统一复用 {@link AbstractGunItem} 的虚拟弹药与物品处理器提取逻辑，
      * 以保持服务端射击和普通换弹对弹药箱/背包槽位的处理一致。
      */
     public void consumeAmmoFromPlayer(int neededAmount, ItemStack itemStack, boolean needCheckAmmo) {
-        if (!(itemStack.getItem() instanceof AbstractGunItem abstractGunItem)) {
+        if (!(itemStack.getItem() instanceof AbstractGunItem abstractGunItem) || !needCheckAmmo) {
             return;
         }
-        // 如果处于创造模式不消耗的情况
-        if (!needCheckAmmo) {
-            return;
-        }
-        if (abstractGunItem.useDummyAmmo(itemStack)) {
-            abstractGunItem.findAndExtractDummyAmmo(itemStack, neededAmount);
-        } else {
-            AmmoSourceRegistry.consumeAmmo(shooter, itemStack, neededAmount);
+        // Capture the probe before calling addon code: a nested shot has its own scope.
+        ConsumptionProbe probe = chamberConsumption;
+        int consumed = abstractGunItem.useDummyAmmo(itemStack)
+                ? abstractGunItem.findAndExtractDummyAmmo(itemStack, neededAmount)
+                : AmmoSourceRegistry.consumeAmmo(shooter, itemStack, neededAmount);
+        if (probe != null) {
+            probe.record(consumed);
         }
     }
 }

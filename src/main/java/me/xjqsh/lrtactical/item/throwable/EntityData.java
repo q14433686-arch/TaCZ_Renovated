@@ -41,7 +41,8 @@ public class EntityData {
      * 的适配器，写在 JSON 里会解析失败。上游同样没有注册该适配器，
      * 因此实际行为是「永远取默认值」。此处保持一致，不擅自加解析逻辑。
      */
-    private final transient ParticleOptions tailParticles = ParticleTypes.SMOKE;
+    @SerializedName("tail_particles")
+    private ParticleOptions tailParticles = ParticleTypes.SMOKE;
 
     public int getLifeTime() {
         return lifeTime;

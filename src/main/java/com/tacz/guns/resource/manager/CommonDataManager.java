@@ -42,8 +42,13 @@ public class CommonDataManager<T> extends JsonDataManager<T> implements INetwork
         super.apply(pObject, pResourceManager, pProfiler);
 
         ImmutableMap.Builder<Identifier, String> builder = ImmutableMap.builder();
-        pObject.forEach((id, element) -> builder.put(id, element.toString()));
+        pObject.forEach((id, element) -> builder.put(id, toNetwork(id, element)));
         this.networkCache = builder.build();
+    }
+
+    /** Transform synchronized metadata without changing the original data-pack JSON. */
+    protected String toNetwork(Identifier id, JsonElement element) {
+        return element.toString();
     }
 
     public void clear() {

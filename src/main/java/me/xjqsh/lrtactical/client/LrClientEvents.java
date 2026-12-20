@@ -3,6 +3,8 @@ package me.xjqsh.lrtactical.client;
 import me.xjqsh.lrtactical.client.audio.DeafenState;
 import me.xjqsh.lrtactical.client.event.LrTickAnimationEvent;
 import me.xjqsh.lrtactical.client.init.ModEntitiesRender;
+import me.xjqsh.lrtactical.client.input.ConsumableToggleUse;
+import me.xjqsh.lrtactical.client.input.LrClickBlocker;
 import me.xjqsh.lrtactical.client.input.MeleeAttackKeys;
 import me.xjqsh.lrtactical.client.input.StuckUseRecovery;
 import me.xjqsh.lrtactical.client.input.UsePressGate;
@@ -27,7 +29,7 @@ import net.neoforged.neoforge.client.event.RenderFrameEvent;
  * <p>modid 必须是 {@code tacz}（LR 内置在 tacz 容器内）；注解扫描不分包名，
  * 与 tacz 自己的 ModEntitiesRender / ClientGameEvents 同形态——
  * IModBusEvent（注册类）与 game 总线事件（tick/输入/渲染帧）均经此投递
- * （records/WP05：MDK 26.1.2 语义）。
+ * （该投递语义已对 NeoForge 26.2 sources 重验）。
  *
  * <p>tick 与渲染帧的双通道驱动照抄 refab / tacz ClientGameEvents：
  * START/END 各推一次状态机（幂等 trigger 降输入延迟），第三人称动画走渲染帧。
@@ -96,11 +98,10 @@ public final class LrClientEvents {
     public static void onClientTickPost(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         LrTickAnimationEvent.tickAnimation(mc);
+        MeleeAttackKeys.onClientTick(mc);
         DeafenState.tick(mc);
-        // 一次按压只消耗一次使用：必须在本 tick 末尾采样，
-        // 才能在「使用结束」的那一次 tick 内看到下降沿（见 UsePressGate 类注释）。
+        me.xjqsh.lrtactical.client.camera.ScreenShakeState.tick(mc);
         UsePressGate.onClientTick(mc);
-        // 分叉兜底：客户端若陷进服务端不存在的使用状态，自动停止（见类注释）。
         StuckUseRecovery.onClientTick(mc);
         // 客户端玩家换代检测（小退/重进清客户端冷却表，见 ModCapabilities 注释）
         ModCapabilities.onClientPlayerTick(mc.player);
@@ -113,7 +114,28 @@ public final class LrClientEvents {
     }
 
     @SubscribeEvent
+    public static void onComputeCameraAngles(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles event) {
+        me.xjqsh.lrtactical.client.camera.ScreenShakeState.apply(event);
+    }
+
+    @SubscribeEvent
     public static void onMouseButton(InputEvent.MouseButton.Post event) {
         MeleeAttackKeys.onMousePress(event);
+    }
+
+    @SubscribeEvent
+    public static void onMouseButtonPre(InputEvent.MouseButton.Pre event) {
+        MeleeAttackKeys.onMouseButtonPre(event);
+        ConsumableToggleUse.onMousePress(event);
+    }
+
+    @SubscribeEvent
+    public static void onKey(InputEvent.Key event) {
+        ConsumableToggleUse.onKeyPress(event);
+    }
+
+    @SubscribeEvent
+    public static void onInteractionKeyMapping(InputEvent.InteractionKeyMappingTriggered event) {
+        LrClickBlocker.onClickInput(event);
     }
 }

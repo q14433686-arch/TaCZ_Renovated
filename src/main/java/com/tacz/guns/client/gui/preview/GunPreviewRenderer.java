@@ -18,7 +18,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
  * collector 由框架传入；26.1.2 的基类签名只有两参
  * {@code renderToTexture(PictureInPictureRenderState, PoseStack)}（字节码确认），
  * 且基类构造器要求 {@link MultiBufferSource.BufferSource}，由 Fabric
- * {@code PictureInPictureRendererRegistry.Context#bufferSource()} 提供。</p>
+ * {@code SpecialGuiElementRegistry.Context#bufferSource()} 提供。</p>
  *
  * <p>因此物品渲染状态的提交方式按 vanilla 26.1.2 同版本的
  * {@code OversizedItemRenderer#renderToTexture} 照抄：
@@ -87,10 +87,17 @@ public class GunPreviewRenderer extends PictureInPictureRenderer<GunPreviewRende
         poseStack.mulPose(Axis.YP.rotationDegrees(state.yaw()));
         // 与 vanilla 26.1.2 的 OversizedItemRenderer#renderToTexture 同一套提交路径：
         // FeatureRenderDispatcher 的 SubmitNodeStorage 就是本帧 GUI 阶段的 SubmitNodeCollector。
-        state.item().submit(poseStack,
-                mc.gameRenderer.getFeatureRenderDispatcher().getSubmitNodeStorage(),
-                15728880, OverlayTexture.NO_OVERLAY, 0);
-        mc.gameRenderer.getFeatureRenderDispatcher().renderAllFeatures();
+        // Screen-owned draw: the high-poly model is used regardless of GunLodRenderDistance (upstream 1.2.0
+        // ScreenItemVboContext semantics), and world guns rendered while the screen is open keep their LOD.
+        com.tacz.guns.util.RenderDistance.beginScreenItemDraw();
+        try {
+            state.item().submit(poseStack,
+                    mc.gameRenderer.getFeatureRenderDispatcher().getSubmitNodeStorage(),
+                    15728880, OverlayTexture.NO_OVERLAY, 0);
+            mc.gameRenderer.getFeatureRenderDispatcher().renderAllFeatures();
+        } finally {
+            com.tacz.guns.util.RenderDistance.endScreenItemDraw();
+        }
     }
 
     /**

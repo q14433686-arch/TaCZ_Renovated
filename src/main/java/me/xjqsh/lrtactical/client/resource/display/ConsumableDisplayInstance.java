@@ -25,10 +25,18 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * 消耗品的客户端展示数据。结构与 {@link MeleeDisplayInstance} 平行。
+ * 一种消耗品的<b>客户端展示数据</b>。
  *
- * <p>官方 0.4.3 还有 {@code third_person_animation}（player_animator 层）。
- * 那一套本轮只调查、不接入，JSON 里出现该字段时直接忽略。
+ * <p>结构与 {@link MeleeDisplayInstance} / {@link ThrowableDisplayInstance} 完全平行，
+ * 仅动画上下文类型不同（消耗品需要 using/usingTick 驱动「喝药 / 打针」的分段动画）。
+ * 两处移植要点（{@code ItemTransforms} 不可反序列化、legacy 版本判断漏 else）
+ * 的详细说明见 {@link MeleeDisplayInstance} 的类注释，此处不重复。
+ *
+ * <h2>官方 0.4.3 的 {@code third_person_animation} 未实现</h2>
+ * 那是 player_animator 的第三人称层，需要额外的内容包契约、且可能与本仓
+ * 第一人称动画兼容层抢同一条手臂链。JSON 里出现该字段时<b>被静默忽略</b>
+ * （Gson 对未声明的字段不报错），不会导致 display 加载失败 ——
+ * 这是刻意的降级，不是「已支持」。
  */
 public class ConsumableDisplayInstance implements ICustomSoundSupplier {
     private Identifier id;
@@ -69,6 +77,7 @@ public class ConsumableDisplayInstance implements ICustomSoundSupplier {
         return transforms;
     }
 
+    /** 官方 0.4.3 的 {@code display_offset}，语义见 {@link MeleeDisplayInstance#getDisplayOffset()}。 */
     public Vector3f getDisplayOffset() {
         return displayOffset;
     }
@@ -92,6 +101,7 @@ public class ConsumableDisplayInstance implements ICustomSoundSupplier {
         BedrockModelPOJO modelPOJO = ClientAssetsManager.INSTANCE.getBedrockModelPOJO(pojo.modelLocation);
         Preconditions.checkArgument(modelPOJO != null, "no corresponding model found for " + pojo.modelLocation);
 
+        // 见 MeleeDisplayInstance 类注释：上游此处漏了 else
         if (BedrockVersion.isLegacyVersion(modelPOJO)) {
             display.model = new CustomBedrockModel(modelPOJO, BedrockVersion.LEGACY);
         } else {
@@ -119,6 +129,11 @@ public class ConsumableDisplayInstance implements ICustomSoundSupplier {
         return display;
     }
 
+    /**
+     * 反序列化 POJO。
+     *
+     * <p>{@code transforms} 刻意用 {@link JsonObject} 而非 {@code ItemTransforms} —— 见类注释。
+     */
     public record ConsumableDisplay(
             @SerializedName("model")
             Identifier modelLocation,

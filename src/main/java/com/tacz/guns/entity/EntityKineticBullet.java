@@ -140,6 +140,7 @@ public class EntityKineticBullet extends Projectile implements IEntityWithComple
     // 以下几个是只对客户端有用的曳光弹数据
     private float cameraXRot;
     private float cameraYRot;
+    private org.joml.Quaternionf firstPersonCameraRotation;
     private Vector3f firstPersonRenderOffset;
     // 发射的枪械 ID
     private Identifier gunId = DefaultAssets.EMPTY_GUN_ID;
@@ -393,6 +394,7 @@ public class EntityKineticBullet extends Projectile implements IEntityWithComple
     }
 
     protected void onHitEntity(TacHitResult result, Vec3 startVec, Vec3 endVec) {
+        if (EntityUtil.isBulletDamageIgnored(result.getEntity())) return;
         if (result.getEntity() instanceof ITargetEntity targetEntity) {
             DamageSource source = this.damageSources().thrown(this, this.getOwner());
             targetEntity.onProjectileHit(this, result, source, this.getDamage(result.getLocation()));
@@ -424,7 +426,7 @@ public class EntityKineticBullet extends Projectile implements IEntityWithComple
         sources = Pair.of(preEvent.getDamageSource(NON_ARMOR_PIERCING), preEvent.getDamageSource(ARMOR_PIERCING));
         headshot = preEvent.isHeadShot();
         headShotMultiplier = preEvent.getHeadshotMultiplier();
-        if (entity == null) {
+        if (entity == null || EntityUtil.isBulletDamageIgnored(entity)) {
             return;
         }
         // 点燃
@@ -666,12 +668,21 @@ public class EntityKineticBullet extends Projectile implements IEntityWithComple
         return this.random;
     }
 
+    public org.joml.Quaternionf getFirstPersonCameraRotation() {
+        return firstPersonCameraRotation;
+    }
+
+    public void setFirstPersonCameraRotation(org.joml.Quaternionfc rotation) {
+        this.firstPersonCameraRotation = new org.joml.Quaternionf(rotation);
+    }
+
     public float getCameraYRot() {
         return cameraYRot;
     }
 
     public void setCameraYRot(float cameraYRot) {
         this.cameraYRot = cameraYRot;
+        this.firstPersonCameraRotation = null;
     }
 
     public float getCameraXRot() {
@@ -680,6 +691,7 @@ public class EntityKineticBullet extends Projectile implements IEntityWithComple
 
     public void setCameraXRot(float cameraXRot) {
         this.cameraXRot = cameraXRot;
+        this.firstPersonCameraRotation = null;
     }
 
     public Vector3f getFirstPersonRenderOffset() {
@@ -734,7 +746,7 @@ public class EntityKineticBullet extends Projectile implements IEntityWithComple
 
     @Override
     public boolean ownedBy(@Nullable Entity entity) {
-        if (entity == null) {
+        if (entity == null || EntityUtil.isBulletDamageIgnored(entity)) {
             return false;
         }
         return super.ownedBy(entity);

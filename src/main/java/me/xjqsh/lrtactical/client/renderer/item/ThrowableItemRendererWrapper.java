@@ -200,6 +200,7 @@ public class ThrowableItemRendererWrapper
             transforms.getTransform(ctx).apply(BlockTransformParser.isLeftHand(ctx), poseStack.last());
         }
 
+        // display_offset 的施加时机见 MeleeItemRenderer#renderByItem 的注释
         DisplayTransform.applyOffset(poseStack, display.getDisplayOffset());
 
         poseStack.translate(0.5, 1.5f, 0.5);

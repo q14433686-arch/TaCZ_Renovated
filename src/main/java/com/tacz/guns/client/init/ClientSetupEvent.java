@@ -12,6 +12,7 @@ import com.tacz.guns.client.input.AimKey;
 import com.tacz.guns.client.input.ConfigKey;
 import com.tacz.guns.client.input.CrawlKey;
 import com.tacz.guns.client.input.FireSelectKey;
+import com.tacz.guns.client.input.GunInputHandler;
 import com.tacz.guns.client.input.InspectKey;
 import com.tacz.guns.client.input.InteractKey;
 import com.tacz.guns.client.input.MeleeKey;
@@ -19,7 +20,9 @@ import com.tacz.guns.client.input.RefitKey;
 import com.tacz.guns.client.input.ReloadKey;
 import com.tacz.guns.client.input.ShootKey;
 import com.tacz.guns.client.input.TaCZKeyCategory;
+import com.tacz.guns.client.input.ViewTuningKey;
 import com.tacz.guns.client.input.ZoomKey;
+import com.tacz.guns.client.gui.ViewTuningScreen;
 import com.tacz.guns.client.renderer.item.AmmoBoxStatueProperty;
 import com.tacz.guns.client.renderer.item.AmmoItemRenderer;
 import com.tacz.guns.client.renderer.item.AttachmentItemRenderer;
@@ -27,6 +30,7 @@ import com.tacz.guns.client.renderer.item.BuiltinItemRendererRegistry;
 import com.tacz.guns.client.renderer.item.GunItemRendererWrapper;
 import com.tacz.guns.client.renderer.item.GunSmithTableItemRenderer;
 import com.tacz.guns.client.renderer.item.TaczDynamicItemModel;
+import cn.sh1rocu.tacz.compat.meshloader.TaczMeshyIntegration;
 import com.tacz.guns.client.resource.ClientAssetsManager;
 import com.tacz.guns.client.tooltip.ClientAmmoBoxTooltip;
 import com.tacz.guns.client.tooltip.ClientAttachmentItemTooltip;
@@ -54,16 +58,15 @@ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterItemModelsEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.event.RegisterSelectItemModelPropertyEvent;
 import net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 /**
- * IModBusEvent handlers. 26.1 EventBusSubscriber has no Bus enum; MDK 26.1.2 still
- * delivers IModBusEvent to {@code @EventBusSubscriber(modid, Dist.CLIENT)}.
- * Evidence: official MDK ExampleModClient {@code FMLClientSetupEvent};
- * NeoForge 26.1.2.97 sources: RegisterKeyMappingsEvent / AddClientReloadListenersEvent
- * implement IModBusEvent.
+ * Client-side IModBusEvent handlers. Revalidated against NeoForge 26.2.0.64 sources:
+ * RegisterKeyMappingsEvent, RegisterGuiLayersEvent, the item-model events and
+ * AddClientReloadListenersEvent remain mod-bus events.
  */
 @EventBusSubscriber(modid = GunMod.MOD_ID, value = Dist.CLIENT)
 public class ClientSetupEvent {
@@ -72,6 +75,7 @@ public class ClientSetupEvent {
         event.registerCategory(TaCZKeyCategory.TACZ);
         event.register(InspectKey.INSPECT_KEY);
         event.register(ReloadKey.RELOAD_KEY);
+        event.register(GunInputHandler.UNLOAD_KEY);
         event.register(ShootKey.SHOOT_KEY);
         event.register(InteractKey.INTERACT_KEY);
         event.register(FireSelectKey.FIRE_SELECT_KEY);
@@ -81,6 +85,7 @@ public class ClientSetupEvent {
         event.register(ZoomKey.ZOOM_KEY);
         event.register(MeleeKey.MELEE_KEY);
         event.register(ConfigKey.OPEN_CONFIG_KEY);
+        event.register(ViewTuningKey.KEY);
     }
 
     @SubscribeEvent
@@ -125,11 +130,9 @@ public class ClientSetupEvent {
     public static void onClientResourceReload(AddClientReloadListenersEvent event) {
         PlayerAnimatorCompat.init();
         PlayerAnimatorCompat.registerReloadListener(event::addListener);
+        // 内置 TacZ Mesh Loader：资源重载即失效 geo 解析缓存。
+        TaczMeshyIntegration.registerReloadListener(event::addListener);
         ClientAssetsManager.INSTANCE.reloadAndRegister(event);
-        // TacZ Mesh Loader：geo 解析缓存失效监听器（Fabric 版挂在 ResourceManagerHelper 上，
-        // 本线等价挂到原生客户端 reload 监听器列表）。
-        event.addListener(cn.sh1rocu.tacz.compat.meshloader.TaczMeshyIntegration.reloadListenerId(),
-                cn.sh1rocu.tacz.compat.meshloader.TaczMeshyIntegration.reloadListener());
     }
 
     @SubscribeEvent
@@ -138,6 +141,7 @@ public class ClientSetupEvent {
     }
 
     public static void onClientSetup() {
+        ViewTuningScreen.registerPauseButton();
         ThirdPersonManager.registerDefault();
         FirstPersonAnimationCompat.init();
         ShoulderSurfingCompat.init();

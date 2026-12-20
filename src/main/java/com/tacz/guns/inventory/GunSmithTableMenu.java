@@ -1,15 +1,11 @@
 package com.tacz.guns.inventory;
 
-import com.tacz.guns.api.DefaultAssets;
 import com.tacz.guns.api.TimelessAPI;
-import com.tacz.guns.config.sync.SyncConfig;
 import com.tacz.guns.crafting.GunSmithTableIngredient;
 import com.tacz.guns.crafting.GunSmithTableRecipe;
 import com.tacz.guns.network.NetworkHandler;
 import com.tacz.guns.network.message.ServerMessageCraft;
 import com.tacz.guns.resource.CommonAssetsManager;
-import com.tacz.guns.resource.filter.RecipeFilter;
-import com.tacz.guns.resource.index.CommonBlockIndex;
 import com.tacz.guns.resource.pojo.data.recipe.TableRecipe;
 import it.unimi.dsi.fastutil.ints.Int2IntArrayMap;
 import net.minecraft.resources.Identifier;
@@ -23,6 +19,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
+import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -32,12 +33,11 @@ public class GunSmithTableMenu extends AbstractContainerMenu {
             (windowId, inv, buf) -> new GunSmithTableMenu(windowId, inv, buf.readIdentifier()));
 
     private final Identifier blockId;
-    private final RecipeFilter filter;
+    @Nullable private Identifier requestedRecipe;
 
     public GunSmithTableMenu(int id, Inventory inventory, @Nullable Identifier resourceLocation) {
         super(TYPE, id);
         this.blockId = resourceLocation;
-        this.filter = TimelessAPI.getCommonBlockIndex(getBlockId()).map(CommonBlockIndex::getFilter).orElse(null);
     }
 
     @Nullable
@@ -84,11 +84,11 @@ public class GunSmithTableMenu extends AbstractContainerMenu {
      */
     @Nullable
     private GunSmithTableRecipe getRecipe(Identifier recipeId) {
-        if (!DefaultAssets.DEFAULT_BLOCK_ID.equals(getBlockId()) || SyncConfig.ENABLE_TABLE_FILTER.get()) {
-            if (filter != null && !filter.contains(recipeId)) {
-                return null;
-            }
-        }
+        // Re-resolve the table, not just the recipe: /reload can change a filter while a menu is open.
+        if (blockId == null || recipeId == null) return null;
+        var table = TimelessAPI.getCommonBlockIndex(blockId).orElse(null);
+        if (table == null) return null;
+        if (!table.allowsRecipe(blockId, recipeId)) return null;
 
         TableRecipe pojo = CommonAssetsManager.get().getTableRecipe(recipeId);
         if (TableRecipe.validationError(pojo) != null) {
@@ -100,16 +100,22 @@ public class GunSmithTableMenu extends AbstractContainerMenu {
         // 少了这一步 getTab() 恒为 null，下面的页签校验必然失败。
         gunSmithTableRecipe.init();
 
-        boolean flag = TimelessAPI.getCommonBlockIndex(getBlockId()).map(blockIndex -> {
-            return blockIndex.getData().getTabs().stream().noneMatch(tab -> tab.id().equals(gunSmithTableRecipe.getTab()));
-        }).orElse(true);
-        if (DefaultAssets.DEFAULT_BLOCK_ID.equals(getBlockId()) && !SyncConfig.ENABLE_TABLE_FILTER.get()) {
-            flag = false;
-        }
-        if (flag) {
-            return null;
-        }
-        return gunSmithTableRecipe;
+        var tabs = table.recipeTabs(blockId);
+        return tabs.stream().anyMatch(tab -> tab.id().equals(gunSmithTableRecipe.getTab())) ? gunSmithTableRecipe : null;
+    }
+
+    /** A viewer transfer is navigation only. A probe cannot queue a selection or send a craft packet. */
+    public boolean selectFromViewer(Identifier id, boolean commitSelection) {
+        if (getRecipe(id) == null) return false;
+        if (commitSelection) requestedRecipe = id;
+        return true;
+    }
+
+    @Nullable
+    public Identifier consumeRecipeSelection() {
+        var id = requestedRecipe;
+        requestedRecipe = null;
+        return id;
     }
 
     public void doCraft(Identifier recipeId, Player player) {
@@ -126,7 +132,7 @@ public class GunSmithTableMenu extends AbstractContainerMenu {
         if (level instanceof ServerLevel serverLevel) {
             recipe.resolveIngredients(serverLevel.registryAccess());
         }
-        net.neoforged.neoforge.items.IItemHandler handler = new net.neoforged.neoforge.items.wrapper.InvWrapper(player.getInventory());
+        ResourceHandler<ItemResource> handler = VanillaContainerWrapper.of(player.getInventory());
         if (true) {
             // 是创造模式，就不扣材料
             if (!player.isCreative()) {
@@ -141,8 +147,8 @@ public class GunSmithTableMenu extends AbstractContainerMenu {
                     if (resolved == null) {
                         return;
                     }
-                    for (int slotIndex = 0; slotIndex < handler.getSlots(); slotIndex++) {
-                        ItemStack stack = handler.getStackInSlot(slotIndex);
+                    for (int slotIndex = 0; slotIndex < handler.size(); slotIndex++) {
+                        ItemStack stack = ItemUtil.getStack(handler, slotIndex);
                         int stackCount = stack.getCount();
                         if (!stack.isEmpty() && resolved.test(stack)) {
                             count = count + stackCount;
@@ -164,9 +170,20 @@ public class GunSmithTableMenu extends AbstractContainerMenu {
                     }
                 }
 
-                // 开始扣材料
-                for (int slotIndex : recordCount.keySet()) {
-                    handler.extractItem(slotIndex, recordCount.get(slotIndex), false);
+                // 开始扣材料。统一在一个 transfer transaction 中提交，任一 slot
+                // 无法完整扣除时回滚，避免只扣掉一部分材料。
+                try (Transaction transaction = Transaction.openRoot()) {
+                    for (int slotIndex : recordCount.keySet()) {
+                        ItemResource resource = handler.getResource(slotIndex);
+                        int requested = recordCount.get(slotIndex);
+                        int extracted = resource.isEmpty()
+                                ? 0
+                                : handler.extract(slotIndex, resource, requested, transaction);
+                        if (extracted != requested) {
+                            return;
+                        }
+                    }
+                    transaction.commit();
                 }
             }
 

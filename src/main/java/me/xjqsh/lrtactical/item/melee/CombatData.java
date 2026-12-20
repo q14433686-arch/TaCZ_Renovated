@@ -49,8 +49,8 @@ public class CombatData {
     @Nullable
     public MeleeAttackInfo getAttackInfo(MeleeAction action, int index) {
         List<MeleeAttackInfo> list = attackInfo.get(action);
-        if (list != null && index >= 0 && index < list.size()) {
-            return list.get(index);
+        if (list != null && !list.isEmpty()) {
+            return list.get(Math.floorMod(index, list.size()));
         }
         return null;
     }

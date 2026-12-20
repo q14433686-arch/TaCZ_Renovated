@@ -10,15 +10,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
- * 子弹命中钟块时敲响它。
- *
- * <p>{@code AmmoHitBlockEvent} 是本 mod 自有事件，由
- * {@code EntityKineticBullet#onHitBlock} 发布到 {@code NeoForge#EVENT_BUS}
- * （仅服务端；本线确认：{@code EntityKineticBullet.java} L490-491
- * {@code NeoForge.EVENT_BUS.post(ammoHitBlockEvent)}），与客户端无关。
- * {@code BellBlock#attemptToRing(Level, BlockPos, Direction)} 按本线
- * Mojang 官方 mappings（ModDevGradle 自动接线）命名；本文件在 CI 编译门
- * 已通过为该签名存在的直接证据。</p>
+ * 子弹命中方块时敲响钟（发布点：{@code EntityKineticBullet#onHitBlock}，
+ * 游戏总线 {@code NeoForge.EVENT_BUS.post}）。
  */
 @EventBusSubscriber(modid = GunMod.MOD_ID)
 public class BellRing {

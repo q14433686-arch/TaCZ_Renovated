@@ -7,7 +7,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /**
- * LRTactical 网络层（NeoForge 26.1.2，WP-LR2）。
+ * LRTactical 网络层（NeoForge 26.2，前滚自 WP-LR2）。
  *
  * <h2>与 refab（Fabric 三段式）的对应</h2>
  * Fabric 的 registerPayloads / registerC2SPackets / registerS2CPackets 三段
@@ -34,6 +34,14 @@ public final class LrNetworkHandler {
                 ServerMessageSyncLrPack.CODEC, ServerMessageSyncLrPack::handle);
         registrar.playToClient(ServerMessageCustomCooldown.TYPE,
                 ServerMessageCustomCooldown.CODEC, ServerMessageCustomCooldown::handle);
+        registrar.playToClient(ServerMessageScreenShake.TYPE,
+                ServerMessageScreenShake.CODEC, ServerMessageScreenShake::handle);
+        registrar.playToClient(ServerMessageCustomSound.TYPE,
+                ServerMessageCustomSound.CODEC, ServerMessageCustomSound::handle);
+        registrar.playToClient(ServerMessageMeleeAnimation.TYPE,
+                ServerMessageMeleeAnimation.CODEC, ServerMessageMeleeAnimation::handle);
+        registrar.playToClient(ServerMessageShieldFeedback.TYPE,
+                ServerMessageShieldFeedback.CODEC, ServerMessageShieldFeedback::handle);
         registrar.playToServer(ClientMessagePrepareMeleeAttack.TYPE,
                 ClientMessagePrepareMeleeAttack.CODEC, ClientMessagePrepareMeleeAttack::handle);
     }
@@ -52,5 +60,24 @@ public final class LrNetworkHandler {
     public static void syncCooldown(ServerPlayer player, Identifier id, int duration) {
         com.tacz.guns.network.NetworkHandler.sendToClientPlayer(
                 new ServerMessageCustomCooldown(id, Math.max(0, duration)), player);
+    }
+
+    /** Sends an explosion shake only to players who can actually perceive the blast. */
+    public static void sendScreenShake(net.minecraft.server.level.ServerLevel level,
+                                       net.minecraft.world.phys.Vec3 origin,
+                                       double radius,
+                                       double durationTicks,
+                                       double amplitude) {
+        if (radius <= 0.0 || durationTicks <= 0.0 || amplitude <= 0.0) {
+            return;
+        }
+        double radiusSqr = radius * radius;
+        ServerMessageScreenShake message = new ServerMessageScreenShake(
+                durationTicks, radius, amplitude, origin);
+        for (ServerPlayer player : level.players()) {
+            if (player.distanceToSqr(origin) <= radiusSqr) {
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, message);
+            }
+        }
     }
 }

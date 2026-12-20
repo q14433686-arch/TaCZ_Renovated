@@ -63,4 +63,9 @@ public final class TaczMeshyIntegration {
     public static Identifier reloadListenerId() {
         return RELOAD_LISTENER_ID;
     }
+
+    /** 1.21.11 NeoForge: ClientSetupEvent 通过 AddClientReloadListenersEvent 登记。 */
+    public static void registerReloadListener(java.util.function.BiConsumer<Identifier, PreparableReloadListener> register) {
+        register.accept(reloadListenerId(), reloadListener());
+    }
 }

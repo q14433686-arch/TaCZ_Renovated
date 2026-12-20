@@ -75,7 +75,7 @@ public class ClientBlockItemTooltip implements ClientTooltipComponent {
                 // 纯查表，不能走 I18n.get：tooltipKey 允许是枪包内联的显示串（含 % 就被
                 // String.format 当格式说明符解析 → "Format error: ..."），而下面立刻按行
                 // Component.literal(...)，本来就不需要任何格式化。（同一形的问题 26.2 在
-                // ec51f556 只修了 text_show 那一处，这两处是姊妹 1.21.11 线一并补的。）
+                // ec51f556 只修了 text_show 那一处，这两处是 1.21.11 侧一并补的。）
                 String text = Language.getInstance().getOrDefault(tooltipKey);
                 String[] split = text.split("\n");
                 Arrays.stream(split).forEach(s -> components.add(Component.literal(s).withStyle(style -> style.withColor(0xAAAAAA))));

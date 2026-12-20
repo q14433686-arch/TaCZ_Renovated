@@ -11,22 +11,21 @@ import me.xjqsh.lrtactical.client.resource.display.ThrowableDisplayInstance;
 import me.xjqsh.lrtactical.client.resource.manager.ConsumableDisplayManager;
 import me.xjqsh.lrtactical.client.resource.manager.MeleeDisplayManager;
 import me.xjqsh.lrtactical.client.resource.manager.ThrowableDisplayManager;
+import org.joml.Vector3f;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
-import java.util.function.Consumer;
 
 /**
  * LRTactical 的<b>客户端</b>资源管理器：所有 display 数据缓存在此。
  *
  * <p>结构对齐 TACZ 的 {@code ClientAssetsManager}，但只管 LRTactical 自己的
- * {@code display/melee} 与 {@code display/throwable} 两类。
+ * {@code display/melee}、{@code display/throwable} 与 {@code display/consumable} 三类。
  * 模型（{@code geo_models}）、动画（{@code animations}）、Lua 脚本（{@code scripts}）
  * <b>刻意不重复加载</b> —— 直接复用 TACZ 的管理器，理由见下。
  *
@@ -112,6 +111,8 @@ public enum LrClientAssetsManager {
     private MeleeDisplayManager meleeDisplay;
     @Nullable
     private ConsumableDisplayManager consumableDisplay;
+    @Nullable
+    private me.xjqsh.lrtactical.client.resource.manager.ShieldDisplayManager shieldDisplay;
 
     /**
      * 建立并注册两个 display listener。
@@ -135,10 +136,12 @@ public enum LrClientAssetsManager {
             throwableDisplay = new ThrowableDisplayManager(GSON);
             meleeDisplay = new MeleeDisplayManager(GSON);
             consumableDisplay = new ConsumableDisplayManager(GSON);
+            shieldDisplay = new me.xjqsh.lrtactical.client.resource.manager.ShieldDisplayManager(GSON);
         }
         register.accept(me.xjqsh.lrtactical.EquipmentMod.id("throwable_display"), throwableDisplay);
         register.accept(me.xjqsh.lrtactical.EquipmentMod.id("melee_display"), meleeDisplay);
         register.accept(me.xjqsh.lrtactical.EquipmentMod.id("consumable_display"), consumableDisplay);
+        register.accept(me.xjqsh.lrtactical.EquipmentMod.id("shield_display"), shieldDisplay);
     }
 
     @Nullable
@@ -168,23 +171,9 @@ public enum LrClientAssetsManager {
         return exact != null ? exact : findUniqueConsumableDisplayByPath(id);
     }
 
-    /** 消耗品 display 的 path-only 唯一匹配回退，规则同投掷物。 */
     @Nullable
-    private ConsumableDisplayInstance findUniqueConsumableDisplayByPath(Identifier id) {
-        if (consumableDisplay == null) {
-            return null;
-        }
-        ConsumableDisplayInstance match = null;
-        for (var entry : consumableDisplay.getAllData().entrySet()) {
-            if (!entry.getKey().getPath().equals(id.getPath())) {
-                continue;
-            }
-            if (match != null) {
-                return null;
-            }
-            match = entry.getValue();
-        }
-        return match;
+    public me.xjqsh.lrtactical.client.resource.display.ShieldDisplayInstance getShieldDisplay(Identifier id) {
+        return shieldDisplay == null ? null : shieldDisplay.getData(id);
     }
 
     /**
@@ -200,6 +189,25 @@ public enum LrClientAssetsManager {
         }
         ThrowableDisplayInstance match = null;
         for (var entry : throwableDisplay.getAllData().entrySet()) {
+            if (!entry.getKey().getPath().equals(id.getPath())) {
+                continue;
+            }
+            if (match != null) {
+                return null;
+            }
+            match = entry.getValue();
+        }
+        return match;
+    }
+
+    /** 消耗品 display 的 path-only 唯一匹配回退，规则同投掷物。 */
+    @Nullable
+    private ConsumableDisplayInstance findUniqueConsumableDisplayByPath(Identifier id) {
+        if (consumableDisplay == null) {
+            return null;
+        }
+        ConsumableDisplayInstance match = null;
+        for (var entry : consumableDisplay.getAllData().entrySet()) {
             if (!entry.getKey().getPath().equals(id.getPath())) {
                 continue;
             }

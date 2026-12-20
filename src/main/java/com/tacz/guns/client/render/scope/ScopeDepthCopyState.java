@@ -68,69 +68,6 @@ public final class ScopeDepthCopyState {
     /** Depth after the body draw; differs from APERTURE_TARGET where visible scope geometry survived. */
     private static final DepthTextureTarget POST_BODY_TARGET = new DepthTextureTarget();
 
-    private static int backupSourceFbo;
-    /** FBO bound while the ocular aperture drew; retained for diagnostics only. */
-    private static int ocularSourceFbo;
-    /**
-     * Identity of the depth attachment the ocular wrote near depth into (recorded at BACKUP).
-     *
-     * <p><b>为什么用「深度附件身份」而不是 FBO id 做比对</b>：Iris 会把 LEVEL 渲染在其自建的
-     * gbuffer FBO 上执行，并且同一 program 会因为 {@code before/afterTranslucent} 切换
-     * 绑定<b>另一块 GlFramebuffer 对象</b>（在我们的 order(-3) 与 order(-2) 两个批次之间实测
-     * 发生：fbo 90→94 / 89→93 / 91→95）。但这些 FBO 的深度附件是<b>同一块</b>
-     * {@code currentDepthTexture}（Iris {@code RenderTargets#createGbufferFramebuffer} 对每个
-     * gbuffer FBO 一律 {@code addDepthAttachment(currentDepthTexture)}，而 currentDepthTexture
-     * 就是主渲染目标的深度纹理）。所以「ocular 写入的深度」在换绑后的 FBO 上同样可读，
-     * 只看 FBO id 相等会把合法路径整体误杀（4:31/4:33 实测：Iris 下 mask 每次都被拒、
-     * reticle 无裁剪外露）。反之，真正的「写错目标」（独立深度的轮廓线/GUI 离屏 FBO 等）
-     * 由附件身份准确拦下。</p>
-     */
-    private static @javax.annotation.Nullable DepthIdentity ocularDepthIdentity;
-    /** Identity of the depth attachment the vanilla world backup was blitted from. */
-    private static @javax.annotation.Nullable DepthIdentity worldDepthIdentity;
-    /** Identity of the depth attachment the aperture copy was taken from (recorded at step 3). */
-    private static @javax.annotation.Nullable DepthIdentity apertureDepthIdentity;
-    private static boolean backupValid;
-    private static boolean maskValid;
-    /**
-     * 帧计数（{@link #onClientFrameStart()} 递增）与最近一次成功掩码周期的帧戳。
-     * 初值 MIN_VALUE：任何「本帧/上一帧」查询在第一个周期完成前都为假（fail-closed）。
-     */
-    private static int frameCounter;
-    private static int maskCycleFrame = Integer.MIN_VALUE;
-    /** Whether a usable world-depth source exists for the mask (Iris depthtex2 or the vanilla copy). */
-    private static boolean maskWorldValid;
-    private static boolean useIrisPreHandDepth;
-    private static boolean loggedIrisPreHandDepth;
-    private static boolean loggedApertureActive;
-    private static boolean loggedSelectiveRestoreActive;
-    private static boolean loggedMaskActiveIris;
-    private static boolean loggedMaskActiveVanilla;
-    private static boolean loggedMaskActiveFinal;
-
-    private static final List<OverriddenUnit> OVERRIDDEN_UNITS = new ArrayList<>(3);
-    private static boolean loggedActive;
-    /**
-     * Reasons already logged. A strict "last reason only" dedup floods the log when a degraded
-     * cycle alternates between two reasons (e.g. Iris' twin framebuffers), so dedup per reason
-     * with a bounded vocabulary instead.
-     */
-    private static final java.util.Set<String> LOGGED_FAILURES = new java.util.HashSet<>();
-
-    /**
-     * Whether the current frame completed a full mask cycle (world backup + aperture copy),
-     * i.e. the depth textures {@code prepareMaskDraw} binds are this frame's live data.
-     *
-     * <p>Scope text uses this as its "mask available" gate (26.1.2's {@code e1c550ee} added the
-     * same accessor for the same reason, and 26.2's {@code ScopeTextSubmitter} checked its own
-     * target sync the same way): when this returns false the deferred text submission falls back
-     * to vanilla {@code submitText} instead of sampling a stale aperture copy, which would clip
-     * glyphs at last frame's lens position.</p>
-     */
-    public static boolean isMaskCycleValid() {
-        return maskValid;
-    }
-
     /**
      * Read-only snapshot of the exact pre-ocular world-depth copy, intended for the depth-based
      * PIP composite phase.
@@ -159,12 +96,26 @@ public final class ScopeDepthCopyState {
     }
 
     /**
+     * Whether the current frame completed a full mask cycle (world backup + aperture copy),
+     * i.e. the depth textures {@link #prepareMaskDraw} binds are this frame's live data.
+     *
+     * <p>Scope text uses this as its "mask available" gate (26.1.2's {@code e1c550ee} added the
+     * same accessor for the same reason, and 26.2's {@code ScopeTextSubmitter} checked its own
+     * target sync the same way): when this returns false the deferred text submission falls back
+     * to vanilla {@code submitText} instead of sampling a stale aperture copy, which would clip
+     * glyphs at last frame's lens position.</p>
+     */
+    public static boolean isMaskCycleValid() {
+        return maskValid;
+    }
+
+    /**
      * 帧首推进帧计数（{@code GameRenderer.render} HEAD）。只递增 {@code frameCounter}
      * ——<b>不</b>清 {@code maskValid}：终局叠加/reticle 的掩码绘制发生在 Iris 终局钩子
      * （本帧手部阶段之前），那里读的正是上一帧的 {@code maskValid} 真值，清了会把光影下
      * 的 reticle 掩码整个打回 mode 0。时效边界改由帧戳表达：BACKUP→APERTURE_COPY 成功时
      * 盖上 {@code maskCycleFrame = frameCounter}；消费者经
-     * {@link #hasMaskCycleThisFrame()} 查询「周期是否落在当前帧」。
+     * {@link #hasMaskCycleThisFrame()} 查询「周期是否落在当前帧」。</p>
      */
     public static void onClientFrameStart() {
         RenderSystem.assertOnRenderThread();
@@ -172,16 +123,30 @@ public final class ScopeDepthCopyState {
     }
 
     /**
+     * 26.2 的 {@code ScopePipRenderer#frameNumber()} 等价物：当前客户端帧号。
+     *
+     * <p>1.2.0 的表面光源/枪口锚点用它做"这份锚点还新不新鲜"的判定（{@code frame - a.frame <= 2}），
+     * 因此这里暴露的就是 {@link #onClientFrameStart()} 递增的那个计数，不再单独维护第二个计数器
+     * ——两个计数器一旦不同步，"新鲜度"判据会静默失效。</p>
+     */
+    public static int frameNumber() {
+        return frameCounter;
+    }
+
+    /**
      * 本帧手部阶段是否已完成整帧掩码周期（{@code maskValid} 且周期落在当前帧）。
      *
      * <p>供「与目镜序列同帧」的消费者使用：poly_mesh 手部批次的孔外剔除（目镜序列先
-     * 于枪身绘制）、Iris 终局钩子处的 PIP 合成。没有当帧周期的帧（腰射，或当帧周期被
-     * 身份守卫否决）闸门为假：前者不拿陈旧镜孔裁枪身（实机 2026-09-01 的静态透视面病例），
-     * 后者不拿遗留拷贝贴镜内画面（同日的一帧「截图」贴屏病例）—— 都 fail-closed。</p>
+     * 于枪身绘制）、Iris 终局钩子处的 PIP 合成（Iris 26.1 把手部搬进了
+     * LevelRenderer#renderLevel 内部，finalizeLevelRendering 跑在同一遍的手部阶段之后，
+     * 拷贝是本帧的）。没有当帧周期的帧（腰射，或当帧周期被身份守卫否决）闸门为假：
+     * 前者不拿陈旧镜孔裁枪身（实机 2026-09-01 的静态透视面病例），后者不拿遗留拷贝
+     * 贴镜内画面（同日的一帧「截图」贴屏病例）—— 都 fail-closed。</p>
      */
     public static boolean hasMaskCycleThisFrame() {
         return maskValid && maskCycleFrame == frameCounter;
     }
+
 
     /**
      * 非 RenderType 绘制路径（poly_mesh GPU 手部批次）的 MASK_OUTSIDE 准备。
@@ -198,7 +163,60 @@ public final class ScopeDepthCopyState {
         RenderSystem.assertOnRenderThread();
         begin(Operation.MASK_OUTSIDE);
         beforeDraw();
+
     }
+
+    private static int backupSourceFbo;
+    /** FBO bound while the ocular aperture drew; retained for diagnostics only. */
+    private static int ocularSourceFbo;
+    /**
+     * Identity of the depth attachment the ocular wrote near depth into (recorded at BACKUP).
+     *
+     * <p><b>为什么用「深度附件身份」而不是 FBO id 做比对</b>：Iris 会把 LEVEL 渲染在其自建的
+     * gbuffer FBO 上执行，并且同一 program 会因为 {@code before/afterTranslucent} 切换
+     * 绑定<b>另一块 GlFramebuffer 对象</b>（在我们的 order(-3) 与 order(-2) 两个批次之间实测
+     * 发生：fbo 90→94 / 89→93 / 91→95）。但这些 FBO 的深度附件是<b>同一块</b>
+     * {@code currentDepthTexture}（Iris {@code RenderTargets#createGbufferFramebuffer} 对每个
+     * gbuffer FBO 一律 {@code addDepthAttachment(currentDepthTexture)}，而 currentDepthTexture
+     * 就是主渲染目标的深度纹理）。所以「ocular 写入的深度」在换绑后的 FBO 上同样可读，
+     * 只看 FBO id 相等会把合法路径整体误杀（4:31/4:33 实测：Iris 下 mask 每次都被拒、
+     * reticle 无裁剪外露）。反之，真正的「写错目标」（独立深度的轮廓线/GUI 离屏 FBO 等）
+     * 由附件身份准确拦下。</p>
+     */
+    private static @javax.annotation.Nullable DepthIdentity ocularDepthIdentity;
+    /** Identity of the depth attachment the vanilla world backup was blitted from. */
+    private static @javax.annotation.Nullable DepthIdentity worldDepthIdentity;
+    /** Identity of the depth attachment the aperture copy was taken from (recorded at step 3). */
+    private static @javax.annotation.Nullable DepthIdentity apertureDepthIdentity;
+    private static boolean backupValid;
+    private static boolean maskValid;
+    /** A split body must not recopy its own depth into the ocular footprint. Failed copies
+     * also consume the attempt: later housing is never a valid replacement for the aperture. */
+    private static boolean apertureCopyAttempted;
+    /**
+     * 帧计数（{@link #onClientFrameStart()} 递增）与最近一次成功掩码周期的帧戳。
+     * 初值 MIN_VALUE：任何「本帧/上一帧」查询在第一个周期完成前都为假（fail-closed）。
+     */
+    private static int frameCounter;
+    private static int maskCycleFrame = Integer.MIN_VALUE;
+    /** Whether a usable world-depth source exists for the mask (Iris depthtex2 or the vanilla copy). */
+    private static boolean maskWorldValid;
+    private static boolean useIrisPreHandDepth;
+    private static boolean loggedIrisPreHandDepth;
+    private static boolean loggedApertureActive;
+    private static boolean loggedSelectiveRestoreActive;
+    private static boolean loggedMaskActiveIris;
+    private static boolean loggedMaskActiveVanilla;
+    private static boolean loggedMaskActiveFinal;
+
+    private static final List<OverriddenUnit> OVERRIDDEN_UNITS = new ArrayList<>(3);
+    private static boolean loggedActive;
+    /**
+     * Reasons already logged. A strict "last reason only" dedup floods the log when a degraded
+     * cycle alternates between two reasons (e.g. Iris' twin framebuffers), so dedup per reason
+     * with a bounded vocabulary instead.
+     */
+    private static final java.util.Set<String> LOGGED_FAILURES = new java.util.HashSet<>();
 
     private ScopeDepthCopyState() {
     }
@@ -206,6 +224,26 @@ public final class ScopeDepthCopyState {
     public static void begin(Operation operation) {
         RenderSystem.assertOnRenderThread();
         CURRENT.set(operation);
+    }
+
+    /**
+     * Step 3 on the ocular writer's own draw: {@code GlCommandEncoder#drawFromBuffers} RETURN.
+     *
+     * <p>26.1.2 {@code 590d3e59} semantics: freeze the aperture immediately after the native
+     * writer, before any (possibly differently lit, possibly split) housing material batch can
+     * touch the depth attachment. This is what lets the active optic's body draw as an ordinary
+     * {@link Operation#MASK_OUTSIDE} material (see {@code ScopeRenderTypes#clipHousing}) instead
+     * of carrying the {@link Operation#APERTURE_COPY} boundary itself. One attempt per BACKUP
+     * (including a failed one): the APERTURE_COPY boundary then stays a no-op fallback.</p>
+     */
+    public static void afterDraw() {
+        if (CURRENT.get() != Operation.BACKUP || apertureCopyAttempted) {
+            return;
+        }
+        RenderSystem.assertOnRenderThread();
+        apertureCopyAttempted = true;
+        maskValid = copyApertureDepth() && maskWorldValid;
+        if (maskValid) maskCycleFrame = frameCounter;
     }
 
     /** @return whether GlCommandEncoder should execute the pending draw. */
@@ -216,6 +254,7 @@ public final class ScopeDepthCopyState {
             case BACKUP -> {
                 disableScopeBranches(program);
                 maskValid = false;
+                apertureCopyAttempted = false;
                 maskWorldValid = false;
                 // Recorded on BOTH the Iris and vanilla paths: this is the surface the ocular draw
                 // is about to write near depth into, and step 3 must copy exactly this surface.
@@ -239,7 +278,7 @@ public final class ScopeDepthCopyState {
                     // so a bare-rim frame (or any frame where the reticle was not queued) must still
                     // force the private copy or the composite has no world depth to mask against.
                     if (ScopeFinalOverlayState.hasPendingReticles()
-                            || ScopePipRenderState.needsIrisWorldDepthCopy()) {
+                            || ScopeLensFrame.expected != null || ScopePipRenderState.needsIrisWorldDepthCopy()) {
                         boolean copied = copyCurrentDepth(WORLD_TARGET, "final-overlay world depth");
                         worldDepthIdentity = copied ? captureDepthIdentity() : null;
                         if (!copied) {
@@ -257,12 +296,14 @@ public final class ScopeDepthCopyState {
                 yield true;
             }
             case APERTURE_COPY -> {
-                // Step 3 runs at the body draw boundary: nothing but the ocular draw at order -3 has
-                // written depth since the world backup, so this copy isolates the ocular footprint.
+                // Fallback boundary only: afterDraw() normally froze the aperture at the ocular
+                // writer's RETURN already. Nothing but the ocular draw at order -3 has written depth
+                // since the world backup, so a copy here still isolates the ocular footprint.
                 disableScopeBranches(program);
-                maskValid = copyApertureDepth() && maskWorldValid;
-                if (maskValid) {
-                    maskCycleFrame = frameCounter;
+                if (!apertureCopyAttempted) {
+                    apertureCopyAttempted = true;
+                    maskValid = copyApertureDepth() && maskWorldValid;
+                    if (maskValid) maskCycleFrame = frameCounter;
                 }
                 yield true;
             }
@@ -464,17 +505,18 @@ public final class ScopeDepthCopyState {
 
     /**
      * Steps 6-8: bind the world-depth backup and the ocular aperture copy, then enable the mask
-     * branch. When anything is missing the draw falls back to the previous unmasked behavior
-     * (mode stays 0), which never produces stale or garbage masking.
+     * branch. Interior geometry may include authored blackout panels: missing uniforms,
+     * stale copies or a mismatched FBO MUST veto that draw. Outside-mask viewmodel FX
+     * retain their ordinary unmasked fallback. Small no-aperture reticles use Operation.NONE.
      */
     private static boolean prepareMaskDraw(int program, int maskMode) {
         if (program <= 0) {
-            return true;
+            return maskMode != 1;
         }
         int maskLocation = GL20.glGetUniformLocation(program, MASK_MODE_UNIFORM);
         if (maskLocation < 0) {
-            // The active program has no mask branch (not a reticle shader); draw it untouched.
-            return true;
+            // An interior draw without a mask branch is unsafe; ordinary outside FX may continue.
+            return maskMode != 1;
         }
         int finalOverlayLocation = GL20.glGetUniformLocation(program, FINAL_OVERLAY_UNIFORM);
         boolean finalOverlay = finalOverlayLocation >= 0;
@@ -486,7 +528,7 @@ public final class ScopeDepthCopyState {
             if (finalOverlay) {
                 GL20.glUniform1i(finalOverlayLocation, 0);
             }
-            return true;
+            return maskMode != 1;
         }
 
         // Final-overlay geometry samples only the two immutable private depth copies. It does not
@@ -504,7 +546,7 @@ public final class ScopeDepthCopyState {
                 GL20.glUniform1i(maskLocation, 0);
                 logFailure("scope mask target does not match the aperture copy surface (depth "
                         + currentDepth + " vs copied " + apertureDepthIdentity + ")");
-                return true;
+                return maskMode != 1;
             }
         }
 
@@ -515,7 +557,7 @@ public final class ScopeDepthCopyState {
         if (apertureLocation < 0) {
             GL20.glUniform1i(maskLocation, 0);
             logFailure("reticle shader has no ocular aperture sampler");
-            return true;
+            return maskMode != 1;
         }
         boolean irisWorld = !finalOverlay && useIrisPreHandDepth && irisWorldLocation >= 0;
         // The vanilla branch and final overlay may only bind a world-depth sampler when this cycle
@@ -523,7 +565,7 @@ public final class ScopeDepthCopyState {
         if (!irisWorld && (worldLocation < 0 || WORLD_TARGET.texture() == 0)) {
             GL20.glUniform1i(maskLocation, 0);
             logFailure("reticle shader has no usable world-depth source for the ocular mask");
-            return true;
+            return maskMode != 1;
         }
 
         // The ocular copy occupies the highest unit; the vanilla world backup sits one below it.

@@ -1,7 +1,9 @@
 package com.tacz.guns.client.gameplay;
 
+import com.tacz.guns.util.time.ClientGunTime;
 import com.tacz.guns.api.LogicalSide;
 import com.tacz.guns.api.TimelessAPI;
+import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
 import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.entity.ReloadState;
 import com.tacz.guns.api.event.common.GunReloadEvent;
@@ -81,7 +83,7 @@ public class LocalPlayerReload {
         if (data.clientStateLock) {
             return;
         }
-        if (System.currentTimeMillis() - data.clientShootTimestamp < 100) {
+        if (ClientGunTime.nowMillis() - data.clientShootTimestamp < 100) {
             return;
         }
         // 弹药简单检查
@@ -89,17 +91,20 @@ public class LocalPlayerReload {
         if (IGunOperator.fromLivingEntity(player).needCheckAmmo() && !canReload) {
             return;
         }
-        // 锁上状态锁
-        data.lockState(this::isReloadLockActive);
-        data.chargeProgress = 0f;
-        // 触发换弹事件
+        // A cancelled local event must not leave the client locked or cancel its charge/aim.
         GunReloadEvent gunReloadEvent = new GunReloadEvent(player, player.getMainHandItem(), LogicalSide.CLIENT);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(gunReloadEvent);
         if (gunReloadEvent.isCanceled()) {
             return;
         }
+        data.lockState(this::isReloadLockActive);
+        data.chargeProgress = 0f;
+        data.clientReloadStarting = true;
         // 发包通知服务器
         ClientPacketDistributor.sendToServer(ClientMessagePlayerReloadGun.INSTANCE);
+        if (gunData.isForceAimExitOnReload()) {
+            IClientPlayerGunOperator.fromLocalPlayer(player).aim(false);
+        }
         // 执行客户端 reload 相关内容
         this.triggerClientReloadAnimation(gunItem, display, gunData, mainHandItem);
     }

@@ -157,7 +157,8 @@ public class Animations {
             }
             // 将声音数据转移到 ObjectAnimation 中
             SoundEffectKeyframes soundEffectKeyframes = bedrockAnimation.getSoundEffects();
-            if (soundEffectKeyframes != null) {
+            // A declared but empty/invalid sound map has no end keyframe.
+            if (soundEffectKeyframes != null && !soundEffectKeyframes.getKeyframes().isEmpty()) {
                 ObjectAnimationSoundChannel soundChannel = new ObjectAnimationSoundChannel();
                 soundChannel.content = new AnimationSoundChannelContent();
                 int keyframeNum = soundEffectKeyframes.getKeyframes().size();

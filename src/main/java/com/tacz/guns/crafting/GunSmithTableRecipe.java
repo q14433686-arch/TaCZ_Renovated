@@ -3,10 +3,9 @@ package com.tacz.guns.crafting;
 import com.tacz.guns.crafting.result.GunSmithTableResult;
 import com.tacz.guns.init.ModRecipe;
 import com.tacz.guns.resource.pojo.data.recipe.TableRecipe;
-
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.Identifier;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.Recipe;
@@ -36,25 +35,17 @@ public class GunSmithTableRecipe implements Recipe<SingleRecipeInput> {
         this.inputs = snapshot;
     }
 
+    public GunSmithTableRecipe(Identifier id, TableRecipe tableRecipe) {
+        this(id, tableRecipe.getResult(), tableRecipe.getMaterials());
+    }
+
     @Override
     public boolean matches(SingleRecipeInput input, Level level) {
         return false;
     }
 
-    /**
-     * Prevents the vanilla recipe book from syncing this recipe to the client:
-     * it has no displayable ingredients and only serves the gun smith table.
-     * Without this, the client recipe book logs
-     * "Recipe ... can't be placed due to empty ingredients" for it.
-     * (NeoForge 1.21.11 docs, Custom Recipes: "When true, will prevent the
-     * recipe from being synced within the recipe book or awarded on use/unlock.")
-     */
     @Override
-    public boolean isSpecial() {
-        return true;
-    }
-
-    @Override
+    // 1.21.11: Recipe#assemble 是 (T, HolderLookup.Provider)；26.1 去掉了 Provider 参数。
     public ItemStack assemble(SingleRecipeInput input, HolderLookup.Provider registries) {
         return ItemStack.EMPTY;
     }
@@ -62,6 +53,18 @@ public class GunSmithTableRecipe implements Recipe<SingleRecipeInput> {
     @Override
     public boolean showNotification() {
         return false;
+    }
+
+    /**
+     * Gun-smith recipes are consumed exclusively by {@link com.tacz.guns.inventory.GunSmithTableMenu},
+     * not by a vanilla 3×3 crafting grid. Mark them special so RecipeManager does not try to build
+     * recipe-book placement/display data from the custom counted-material list. In 1.21.11 that
+     * attempt reports every such recipe as "can't be placed due to empty ingredients", even though
+     * the gun-smith table resolves {@link #inputs} itself and crafts normally.
+     */
+    @Override
+    public boolean isSpecial() {
+        return true;
     }
 
     @Override
@@ -91,31 +94,6 @@ public class GunSmithTableRecipe implements Recipe<SingleRecipeInput> {
         return ModRecipe.GUN_SMITH_TABLE_CATEGORY.get();
     }
 
-    public List<GunSmithTableIngredient> getInputs() {
-        return inputs;
-    }
-
-    public GunSmithTableResult getResult() {
-        return result;
-    }
-
-    public Identifier getTab() {
-        return result.getGroup();
-    }
-
-    public Identifier getId() {
-        return this.id;
-    }
-
-    public GunSmithTableRecipe(Identifier id, TableRecipe tableRecipe) {
-        this(id, tableRecipe.getResult(), tableRecipe.getMaterials());
-    }
-
-    public void init() {
-        result.init();
-    }
-
-    /** Resolve delayed tag ingredients after the level registry has finished loading. */
     public void resolveIngredients(RegistryAccess registryAccess) {
         for (GunSmithTableIngredient input : inputs) {
             input.resolve(registryAccess);
@@ -124,5 +102,25 @@ public class GunSmithTableRecipe implements Recipe<SingleRecipeInput> {
 
     public ItemStack getOutput() {
         return result.getResult();
+    }
+
+    public List<GunSmithTableIngredient> getInputs() {
+        return inputs;
+    }
+
+    public GunSmithTableResult getResult() {
+        return result;
+    }
+
+    public void init() {
+        result.init();
+    }
+
+    public Identifier getTab() {
+        return result.getGroup();
+    }
+
+    public Identifier getId() {
+        return this.id;
     }
 }

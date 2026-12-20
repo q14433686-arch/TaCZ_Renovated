@@ -125,6 +125,12 @@ public class GunProperties {
     @ValueModifiableAtRuntime(Integer.class)
     public static final GunProperty<Integer> PIERCE = GunProperty.of("pierce", Integer.class);
 
+    /**
+     * 后坐推力（开火时对射手自身的反冲位移）。仅存在于配件缓存中，不可由脚本在运行时改值，
+     * 故不加 {@code @ValueModifiableAtRuntime}（与 26.3 一致）。
+     */
+    public static final GunProperty<GunRecoilPushData> RECOIL_PUSH = GunProperty.of("recoil_push", GunRecoilPushData.class);
+
     public static final GunProperty<ParameterizedCachePair<Float, Float>> RECOIL = GunProperty.of("recoil", new TypeToken<>() {
     });
     public static final GunProperty<Integer> ROUNDS_PER_MINUTE = GunProperty.of("rpm", Integer.class);

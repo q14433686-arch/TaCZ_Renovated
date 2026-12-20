@@ -308,8 +308,6 @@ public final class PolyMeshGpuRenderer {
     /** 本帧是否已经消费（画 + 清）过<b>主画面那一遍</b>的世界表。镜内那一遍画完即清、但不记此帧号（主遍会重新提取）。 */
     private static int worldConsumedFrame = Integer.MIN_VALUE;
     private static int bakesThisFrame = 0;
-    /** 「本帧烘焙额度耗尽」只记一次（同 26.1.2/26.2 线）。 */
-    private static boolean loggedBakeBudget = false;
     /**
      * 世界钩子连续失败计数：达到阈值只关<b>世界</b>路径，手部那条不受牵连
      * （世界 pass 的环境比手部复杂，且镜内/always-on-top 这类次级 pass 可能正卡在
@@ -369,8 +367,8 @@ public final class PolyMeshGpuRenderer {
      *   <li><b>不在</b> Screen 提取窗口 —— {@link ScreenRenderTracker} 框住 {@code Screen}
      *       的 extract 阶段，背包人偶 / 枪匠桌预览这类 GUI 内嵌 3D 的 submit 全在里面；
      *       它们的 pose 带 GUI 投影，落进世界表就是「枪画进世界」事故。
-     *       刻意<b>不用</b> {@code RenderDistance.isGuiRender()} 那种 100ms 时间戳窗口
-     *       （开着菜单时世界提取也会命中 ⇒ 一开背包全场景 mesh 枪跌回 collector）；</li>
+     *       （历史上 {@code RenderDistance.isGuiRender()} 是 100ms 时间戳窗口，开着菜单时世界提取也会命中；
+     *       现已按上游 1.2.0 改为精确作用域，但这里仍只认 {@link ScreenRenderTracker}）；</li>
      *   <li><b>允许</b>镜内那一遍（PIP 二次渲染）—— 1.21.11 的 {@code LevelRenderer#renderLevel}
      *       每次调用都自带提取（没有 26.x 的先 extract 后 render 分离），镜内那遍会<b>重新</b>
      *       提交一次世界；若在这里拒收，镜内那遍只能回 collector + 顶点预算，远处的世界 mesh
@@ -551,18 +549,12 @@ public final class PolyMeshGpuRenderer {
      * 摆在明暗边界上），没有额度闸门就会每帧「逐出-重烘」打摆 —— 烘焙风暴比 collector
      * 还慢。额度用完后本帧余下的枪回退 collector，下一帧额度重置，缓存逐帧收敛到稳态。</p>
      */
+    /** Binary/source compatibility for integrations using the old cache-coupled entry point. */
+    @Deprecated
+    public static boolean tryReserveBake(int cachedLevels) { return tryReserveBake(); }
+
     public static boolean tryReserveBake() {
-        // 额度与 LRU 容量解耦（同步自 26.1.2/26.2 线，下游审查 A6 采纳）：容量是显存语义、
-        // 额度是每帧 CPU/上传成本语义，一个旋钮当两个用会让「省显存调容量到 1」的用户
-        // 额度仍被顶到 4、想调大额度的用户白花显存撑 LRU。
         if (bakesThisFrame >= MeshyConfig.GPU_BAKE_BUDGET_PER_FRAME.get()) {
-            if (!loggedBakeBudget) {
-                loggedBakeBudget = true;
-                LOGGER.info("[TacZMeshLoader] World bake budget ({} per frame) exhausted; overflow guns use the "
-                        + "collector path this frame and converge over the next frames. Raise "
-                        + "MeshGpuBakeBudgetPerFrame if this scene is typical for you. (logged once)",
-                        MeshyConfig.GPU_BAKE_BUDGET_PER_FRAME.get());
-            }
             return false;
         }
         bakesThisFrame++;
@@ -975,18 +967,14 @@ public final class PolyMeshGpuRenderer {
                 RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
         indices.getBuffer(maxIndexCount);
 
-        // 光影包读法线矩阵的时刻见下方 draw 前的注释 —— 这里先取一次栈句柄。
+        // Keep each bone pose on the live MV stack through its draw; Iris also needs a fresh pass.
         Matrix4fStack mvStack = RenderSystem.getModelViewStack();
         CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
-        // 【per-bone pass · Iris setup 生命周期】保留纹理分组顺序，但不得让多根骨骼共用同一个
-        // Iris pass：Iris 1.21.11 分支（11f566b）MixinGlCommandEncoder 的 trySetup RETURN 注入
-        // 仅在 `program instanceof IrisProgram && !is.iris$isSetUp()` 时执行 setup——读 RenderSystem
-        // MV 栈顶上传 iris_ModelViewMatInverse / iris_NormalMat（ExtendedShader#iris$setupState，
-        // getModelViewMatrix().invert(...)；1.21.11 的 getter 没有 26.2 的 Copy 变体），并经
-        // onSetAlbedoTex 发 albedo/PBR 贴图通知；isSetup 直到 finishRenderPass（iris$clearState）
-        // 才复位。共用 pass 时只有第一根骨骼 setup：后续骨骼的旋转与这两个 uniform 失配
-        // （检视时明暗/高光错乱），换 Sampler0 也不再触发 PBR 通知。vanilla 无此守卫，保持
-        // 单 pass（每骨骼 DynamicTransforms 切片不变）。VBO/变换/纹理解析仍在开 pass 前完成。
+        // Preserve texture grouping, but do NOT share an Iris pass between bones. Iris 1.21.11
+        // MixinGlCommandEncoder runs ExtendedShader setup only while !iris$isSetUp(), and clears
+        // it on finishRenderPass. Otherwise every bone after the first inherits stale normal /
+        // inverse-MV uniforms, and changing Sampler0 also misses the albedo/PBR notification.
+        // Vanilla still uses one pass. VBOs, transform slices and textures remain precomputed.
         List<DrawEntry> orderedDraws = byTexture.values().stream().flatMap(List::stream).toList();
         for (List<DrawEntry> batch : MeshRenderPassBatches.partition(orderedDraws, irisFlush)) {
             // 这里不在任何 render pass 内（原版每个批次自己 createRenderPass + close），
@@ -1034,9 +1022,9 @@ public final class PolyMeshGpuRenderer {
                         var apertureView = ScopePipRenderState.apertureDepthViewFor(apertureDepth);
                         if (worldView != null && apertureView != null) {
                             pass.bindTexture(ScopeDepthCopyState.MASK_WORLD_SAMPLER_UNIFORM, worldView,
-                                    RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+                                    nearestSampler);
                             pass.bindTexture(ScopeDepthCopyState.APERTURE_SAMPLER_UNIFORM, apertureView,
-                                    RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+                                    nearestSampler);
                         } else {
                             // 视图取不到（理论不可达：maskValid 蕴含 handles 可用）→ 保底换回普通管线。
                             pass.setPipeline(lit ? LIT_PIPELINE : EMISSIVE_PIPELINE);
@@ -1047,39 +1035,36 @@ public final class PolyMeshGpuRenderer {
                 try {
                     GpuTextureView boundTextureView = null;
                     for (DrawEntry entry : batch) {
-                        // pass 体内只做「取已解析好的视图 + bind」，不再碰 TextureManager（见上方不变量注释）。
                         GpuTextureView textureView = viewsByTexture.get(entry.texture());
                         if (textureView == null) {
+                            // All texture resolution happened before opening any pass.
                             continue;
                         }
                         if (textureView != boundTextureView) {
                             pass.bindTexture("Sampler0", textureView, linearSampler);
                             boundTextureView = textureView;
                         }
-                        // 【法线病灶 · per-bone pass 修复（refab 26.1.2 线 9412e08 同形移植）】
-                        // 压栈必要但不充分：Iris 在 setup 时读栈顶求逆转置（iris_NormalMat）与逆 MV
-                        // （iris_ModelViewMatInverse），栈顶必须 = flushMV × pose_bone（位置走
-                        // DynamicTransforms 快照，不受此病影响）；但上面的 per-pass 守卫使 setup
-                        // 每 pass 只执行一次，故每根骨骼独立 pass（MeshRenderPassBatches.partition），
-                        // pass 关闭时 iris$clearState 复位，下一根才按自己的矩阵/材质重新 setup。
-                        // 无光影 vanilla 管线不读这两个 uniform，单 pass 安全。
+
+                        // Position uses its own DynamicTransforms slice. Iris derives NormalMat and
+                        // ModelViewMatInverse from the live MV stack on the FIRST draw in this pass.
+                        // A per-draw push alone is insufficient: iris$isSetUp() suppresses subsequent
+                        // uploads until finishRenderPass clears it. The singleton Iris batch above
+                        // provides that boundary (and refreshes onSetAlbedoTex/PBR for this texture).
                         mvStack.pushMatrix();
                         try {
                             mvStack.mul(entry.model());
                             pass.setUniform("DynamicTransforms", transformByEntry.get(entry));
                             pass.setVertexBuffer(0, entry.bone().vertexBuffer);
                             pass.setIndexBuffer(indices.getBuffer(entry.bone().indexCount), indices.type());
-                            // 1.21.11 drawIndexed(baseVertex, firstIndex, count, instanceCount)：
-                            // 顺序索引缓冲 0..count-1，故 baseVertex=0、firstIndex=0、单实例。
+                            // 1.21.11: baseVertex, firstIndex, indexCount, instanceCount.
                             pass.drawIndexed(0, 0, entry.bone().indexCount, 1);
                         } finally {
                             mvStack.popMatrix();
                         }
                     }
                 } finally {
-                    // 与 ScopeRenderTypes 的 setup/clear 配对同构：归还被 bindDepthTexture 占用的
-                    // 纹理单元并清 CURRENT（GL-uniform 路线 = beginExternalMaskOutsideDraw 那条）；
-                    // 无光影的自研 fsh 路线为 no-op。
+                    // 与 ScopeRenderTypes 的 setup/clear 配对同构：归还被 bindDepthTexture
+                    // 占用的纹理单元并清 CURRENT（GL-uniform 路线）；fsh 路线为 no-op。
                     if (meshMaskRouteActive) {
                         ScopeDepthCopyState.end();
                     }

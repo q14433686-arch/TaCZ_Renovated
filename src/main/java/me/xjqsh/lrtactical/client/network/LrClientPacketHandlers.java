@@ -41,4 +41,41 @@ public final class LrClientPacketHandlers {
             cooldowns.addCooldown(message.id(), message.duration());
         }
     }
+
+    public static void onScreenShake(me.xjqsh.lrtactical.network.ServerMessageScreenShake message) {
+        me.xjqsh.lrtactical.client.camera.ScreenShakeState.start(
+                message.durationTicks(), message.radius(), message.amplitude(), message.origin());
+    }
+
+    public static void onCustomSound(me.xjqsh.lrtactical.network.ServerMessageCustomSound message) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null) return;
+        me.xjqsh.lrtactical.client.audio.ICustomSoundSupplier supplier = switch (message.kind()) {
+            case MELEE -> me.xjqsh.lrtactical.client.resource.LrClientAssetsManager.INSTANCE.getMeleeDisplay(message.displayId());
+            case THROWABLE -> me.xjqsh.lrtactical.client.resource.LrClientAssetsManager.INSTANCE.getThrowableDisplay(message.displayId());
+        };
+        if (supplier == null) return;
+        var sound = supplier.getSound(message.key());
+        if (sound == null) return;
+        player.level().playLocalSound(message.pos().x, message.pos().y, message.pos().z,
+                net.minecraft.sounds.SoundEvent.createVariableRangeEvent(sound),
+                net.minecraft.sounds.SoundSource.PLAYERS, message.volume(), message.pitch(), false);
+    }
+
+    public static void onMeleeAnimation(me.xjqsh.lrtactical.network.ServerMessageMeleeAnimation message) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null || player.level() == null) return;
+        if (player.level().getEntity(message.entityId()) instanceof net.minecraft.client.player.AbstractClientPlayer attacker && attacker != player) {
+            me.xjqsh.lrtactical.client.animation.LrThirdPersonAnimation.onAttack(attacker, message.action(), message.combo());
+        }
+    }
+
+    public static void onShieldFeedback(me.xjqsh.lrtactical.network.ServerMessageShieldFeedback message) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null) return;
+        var stack = player.getMainHandItem();
+        if (!(stack.getItem() instanceof me.xjqsh.lrtactical.item.FlashShieldItem)) return;
+        me.xjqsh.lrtactical.client.renderer.item.FlashShieldItemRenderer.INSTANCE.get()
+                .triggerAnimation(stack, message.kind().getTrigger());
+    }
 }

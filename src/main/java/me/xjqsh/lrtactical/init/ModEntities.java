@@ -12,7 +12,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * 实体类型注册（NeoForge 26.1.2）。
+ * 实体类型注册（NeoForge 26.2）。
  *
  * <h2>WP-LR2 改写说明</h2>
  * DeferredRegister + supplier 包裹实体类静态 {@code TYPE} 字段——

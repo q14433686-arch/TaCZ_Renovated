@@ -15,6 +15,7 @@ import com.tacz.guns.init.ModBlocks;
 import com.tacz.guns.init.ModCreativeTabs;
 import com.tacz.guns.init.ModEntities;
 import com.tacz.guns.init.ModItems;
+import com.tacz.guns.init.ModLoot;
 import com.tacz.guns.init.ModParticles;
 import com.tacz.guns.init.ModRecipe;
 import com.tacz.guns.init.ModSounds;
@@ -55,10 +56,12 @@ public class GunMod {
         ModSounds.SOUNDS.register(modEventBus);
         ModParticles.PARTICLE_TYPES.register(modEventBus);
         ModAttributes.ATTRIBUTES.register(modEventBus);
+        ModLoot.GLOBAL_LOOT_MODIFIERS.register(modEventBus);
 
         modEventBus.addListener(ModItems::onCommonSetup);
         modEventBus.addListener(NetworkHandler::register);
         modEventBus.addListener(NetworkHandler::registerConfigurationTasks);
+        modEventBus.addListener(CommonRegistry::registerCriteria);
         modEventBus.addListener(CommonRegistry::onSetupEvent);
         modEventBus.addListener(CommonRegistry::onLoadComplete);
         modEventBus.addListener(CommonRegistry::registerAttributes);
@@ -66,9 +69,9 @@ public class GunMod {
 
         registerDefaultExtraGunPack();
         AttachmentPropertyManager.registerModifier();
-        // WP-LR2：LRTactical 内置层唯一 common 接线点（docs/WP_LR2_BRIEF.md）。
+        // LRTactical is an internal layer of the tacz mod container, not a second mod.
         me.xjqsh.lrtactical.EquipmentMod.register(modEventBus);
-        LOGGER.info("TaCZ NeoForge 1.21.11 port work package ⑥ loading. modId={}", MOD_ID);
+        LOGGER.info("TaCZ NeoForge 26.2 port R2 loading. modId={}", MOD_ID);
     }
 
     private static void registerDefaultExtraGunPack() {
