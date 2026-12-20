@@ -58,6 +58,27 @@
 
 此前的 `ScopeMaskTextureHandle.syncToMaskTarget()` 注释声称必须先画掩码；实际可以在 submit 先绑定 view，之后 prepare 取该 view，再由阶段边界写其像素。正常流程候选将 resize 移到快照之前，但**不证明其他调用方不会更早/更晚取快照**。首次无 target 时，本线在 `prepareFrame` RETURN 惰性分配；固定 MC 的 `GameRenderer.renderItemInHand` 和固定 Iris 的两个 `HandRenderer` 路径都在打开手部 pass 之前调用 `prepareFrame`。这只证明上述调用内层顺序，不证明第三方外层不存在活动 pass：若在 pass 内清色，frontend 会拒绝，候选捕获错误并禁用新 mask，而非保证首次开镜成功。帧内 resize 延迟可能有一帧尺寸不匹配，需实机观察。
 
+## 姊妹裁剪粒子分流的后续核对（2026-12-03）
+
+姊妹固定快照 `1e7d2fa5` 的 `SnowstormMaterials` 将裁剪 alpha/blend 的手部和
+世界渲染分别交给两条 scope pipeline，非 emissive add 也按 hand/world 构造不同
+pipeline；姊妹按提交用途及 Iris 版本决定 `HAND` / `HAND_TRANSLUCENT`。本线
+仍用一条共享的裁剪管线：alpha/blend 使用 `ScopeBodyRenderTypes.flashTranslucent`，
+add 的 key 为 `hand || clipped`。在本线 assignment 成功、Iris 目标形状通过插件
+检查、两个 mixin 实际生效的前提下，`IrisWorldPhaseMixin` 在固定 Iris 1.12
+[`WorldRenderPass.overridePipeline`](https://github.com/IrisShaders/Iris/blob/40ce065d3791c50ba14cafcab99ffa84a14da720/common/src/main/java/net/irisshaders/iris/pipeline/WorldRenderPass.java)
+按当前 pass 将受本线拥有的 HAND 键改为对应 phase；`IrisWorldPrewarmMixin` 在
+[`IrisPipelines.forEachMapping`](https://github.com/IrisShaders/Iris/blob/40ce065d3791c50ba14cafcab99ffa84a14da720/common/src/main/java/net/irisshaders/iris/pipeline/IrisPipelines.java)
+也访问对应另一种键。两线策略不同，不能仅因意图相同就判为等价。
+
+新增 3 项隔离组合测试，将生产材质工厂、assignment 门面和阶段选择器与假 pipeline /
+Iris API 一起运行：核对 alpha/blend/add 的共享及虚拟 phase 选择，并确认非 HAND 与
+emissive 不被 HAND 选择器认领。把阶段选择器在临时副本中改为原样返回后，2 项测试按
+预期失败。这些测试没有加载真实 Iris，也没有运行上述 Mixin；兼容预检关闭、assignment
+失败、晚于 Iris 枚举的创建、未知键、OIT 和 emissive 等情况仍可能不同或失败。
+仍须在真实 NeoForge + Iris 1.11/1.12 中覆盖手部和世界粒子、发光、透明及重载矩阵；
+目前不宣称姊妹修复已等价移植或崩溃已经修复。
+
 ## 候选的限制与未移植内容
 
 1. **WorldShader 桥**：固定 Iris 1.12 的 `ExtendedShader` 不再使用旧 `ShaderCreator.link` / `iris$setupState` 入口。新 `IrisWorldShaderMixin` 在同一构造器中分别拦截 `WorldShaderTransformer.patchMatrices(Map, boolean)` 和 `ProgramSamplers.finish()`：在可解析、无保留名碰撞、没有残留宏/条件指令且有唯一顶层 `main` 的 fragment 插入裁剪分支，并在 finish 前成对登记两个 per-draw sampler；一个是 mask，另一个区分反向裁剪。默认 `HAND_ONLY` 只处理 `hand` / `hand_*` 和 `entities_eyes_trans`，`ALL` / `OFF` 仍是诊断选项，改档需重建光影管线。跨 shader stage 的保留名冲突、换行续写或无法解析的源码会原样返回并限次告警，**该程序此时不获得裁剪**。

@@ -22,6 +22,7 @@ import com.mojang.blaze3d.vertex.MeshData;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.client.render.scope.ScopeMaskRenderer;
 import com.tacz.guns.compat.iris.IrisCompat;
+import com.tacz.guns.util.RenderDistance;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -296,6 +297,7 @@ public final class PolyMeshGpuRenderer {
      * <ul>
      *   <li>配置打开且本会话未因异常关闭；</li>
      *   <li>光影包未启用（或实验开关强开）；</li>
+     *   <li>不在 GUI 提取或绘制作用域内；</li>
      *   <li><b>现在就在手部 pass 里</b>——用 {@code ScopeMaskRenderer.isInHandPass()}，
      *       而不是 {@code transformType.firstPerson()}。后者对「用第一人称上下文
      *       画 GUI」这类路径也会为 true，正是关 PR WORLD_DRAWS 泄漏的入口。</li>
@@ -305,7 +307,7 @@ public final class PolyMeshGpuRenderer {
         if (!isGpuPathUsable()) {
             return false;
         }
-        return ScopeMaskRenderer.isInHandPass();
+        return !RenderDistance.isGuiRender() && ScopeMaskRenderer.isInHandPass();
     }
 
     /**
@@ -315,12 +317,11 @@ public final class PolyMeshGpuRenderer {
      * <ul>
      *   <li>配置 {@code MeshGpuWorld} 打开、GPU 路径本会话可用；</li>
      *   <li><b>不在</b>手部 pass（手部有自己的表；这里进来的只能是世界提取阶段）；</li>
-     *   <li><b>不在</b> Screen 提取窗口 —— {@link ScreenRenderTracker} 精确框住
-     *       {@code Screen} 的 extract 阶段，背包人偶/枪匠桌预览这类 GUI 内嵌 3D
-     *       的 submit 全落在这个窗口里；它们的 pose 是 GUI 投影，落进世界表就是
-     *       关 PR 的「枪画进世界」事故。这里保留 Screen 的精确提取窗口；
-     *       延迟 PIP 预览另由物品语境的 {@code RenderDistance.isGuiRender()}
-     *       显式作用域拦截，不再依赖会影响世界提取的 100ms 时间窗；</li>
+     *   <li><b>不在</b> GUI 提取或绘制作用域。{@link ScreenRenderTracker} 覆盖
+     *       final Screen 提取入口，{@link RenderDistance#isGuiRender()} 还覆盖常规
+     *       GUI/HUD 提取及后续 GuiRenderer 里延迟的物品/PIP 绘制；不能假定实体预览
+     *       的 submit 与 Screen 提取同一时间发生。这些不能以「screen 非空」代替，
+     *       以免打开界面时错误屏蔽世界绘制；</li>
      *   <li><b>允许</b>镜内那一遍（PIP 二次渲染）—— 这条闸门在 2026-09-02 被
      *       <b>实机日志推翻后删除</b>。原以为「世界提交只发生在 extract 阶段、
      *       镜内那遍只是重画同一批节点」，但用户实机 latest.log 打出了本类自己的
@@ -350,7 +351,7 @@ public final class PolyMeshGpuRenderer {
         if (ScopeMaskRenderer.isInHandPass()) {
             return false;
         }
-        if (ScreenRenderTracker.isExtractingScreen()) {
+        if (RenderDistance.isGuiRender()) {
             return false;
         }
         // 【2026-09-02 实机推翻后删除的闸门】这里曾按 isInsideScopeLevelRender() 拒收，

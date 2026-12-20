@@ -6,32 +6,15 @@ package cn.sh1rocu.tacz.compat.meshloader.render;
  * <h2>为什么不能用 {@code minecraft.screen != null}</h2>
  *
  * <p>菜单开着不代表此刻正在提取 GUI；世界提取也会在菜单打开时运行。
- * 用 Fabric 的 {@code ScreenEvents}（本仓用 {@code ScreenExtractMixin}）精确框住 Screen 提取窗口。
- * {@code RenderDistance.isGuiRender()} 现在把本窗口与延迟 PIP 物品绘制的
- * 显式作用域合并，不再使用会泄漏到世界阶段的 100ms 时间窗。</p>
+ * 本仓在 {@code ScreenExtractMixin} 中包围 final 的 screen 提取入口，
+ * 而不是包围可能仅由子类局部调用的基类实现。该入口包含背景、虚方法调用和
+ * 延迟元素提取；NeoForge 外层的 ScreenEvent Pre/Post 不在这个 Screen 级窗口内。
+ * 常规 {@code Gui.extractRenderState} 的外层作用域还覆盖这些事件和 HUD；
+ * {@code RenderDistance.isGuiRender()} 同时识别这两种提取及稍后的 GUI 绘制，
+ * 不使用会泄漏到世界阶段的 100ms 时间窗。</p>
  *
- * <h2>本仓的表皮差异（NeoForge 版）</h2>
- *
- * <p>姊妹分支用 Fabric 的 {@code ScreenEvents.beforeExtract/afterExtract}
- * （26.2 的 Fabric API 已把 Screen 事件窗口从 render 改成 extract，与上游 TML
- * 1.21.1 的 render 窗口语义一一对应）。NeoForge 没有等价事件，本仓改用 mixin
- * 注入 vanilla 的 {@code Screen#extractRenderState}（{@code ScreenExtractMixin}），
- * 窗口语义与她那份逐点对应 —— GUI 内嵌 3D（背包人偶、枪匠桌预览）的 submit
- * 恰好发生在这个窗口里。</p>
- *
- * <p>挂点存在性证据取自本仓自身：{@code GunRefitScreen extends Screen}
- * （直接继承，中间无 AbstractContainerScreen）里覆写了
- * {@code extractRenderState(GuiGraphicsExtractor, int, int, float)} 并调用
- * {@code super.extractRenderState(...)} —— 该方法在 {@code Screen} 上必然存在且可注入。</p>
- *
- * <h2>为什么用深度计数而不是布尔</h2>
- *
- * <p>子类覆写 {@code extractRenderState} 且内部调 {@code super.extractRenderState(...)}
- * 时，super 那一次的 RETURN 会先触发 —— 布尔会被它清零，外层剩下的提取阶段就漏了。
- * 深度计数天然处理这种嵌套。</p>
- *
- * <p>RETURN 在异常路径不触发会让计数泄漏，后果是世界 GPU 长期不开闸（退回
- * collector，安全侧），Screen 提取抛异常本身已是崩溃级事件，不为它再加机制。</p>
+ * <p>作用域采用深度计数并用 finally 收尾，以支持真正的嵌套调用和异常。
+ * GUI 的 PIP/物品绘制可能晚于提取，不能仅靠本追踪器判断。</p>
  *
  * <p>它挡住的事故是关 PR #33 的复刻版：Screen 内嵌 3D 预览的 submit 若落进世界表，
  * 要么被世界投影画到错误位置，要么因世界 pass 已消费而整层消失。</p>
@@ -51,12 +34,12 @@ public final class ScreenRenderTracker {
         return extractDepth > 0;
     }
 
-    /** 由 {@code ScreenExtractMixin} 在 {@code Screen#extractRenderState} 的 HEAD 调用。 */
+    /** 由 {@code ScreenExtractMixin} 在 final Screen 提取入口之前调用。 */
     public static void beginExtract() {
         extractDepth++;
     }
 
-    /** 由 {@code ScreenExtractMixin} 在 {@code Screen#extractRenderState} 的 RETURN 调用。 */
+    /** 由 {@code ScreenExtractMixin} 的 finally 调用，异常时也必须配对。 */
     public static void endExtract() {
         if (extractDepth > 0) {
             extractDepth--;

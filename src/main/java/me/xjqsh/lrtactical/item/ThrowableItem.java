@@ -353,6 +353,13 @@ public class ThrowableItem extends Item implements IThrowable, com.tacz.guns.api
     /**
      * 阻止玩家手臂挥动 —— 拔销/投掷动作由 Lua 动画状态机负责。
      */
+    /** NeoForge's swing hook calls the legacy LR policy on both logical sides. */
+    @Override
+    public boolean onEntitySwing(ItemStack stack, net.minecraft.world.entity.LivingEntity entity,
+                                 net.minecraft.world.InteractionHand hand) {
+        return tacz$onEntitySwing(stack, entity);
+    }
+
     @Override
     public boolean tacz$onEntitySwing(ItemStack stack, LivingEntity entity) {
         return true;

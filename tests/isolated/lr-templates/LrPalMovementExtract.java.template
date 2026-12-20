@@ -1,0 +1,79 @@
+package me.xjqsh.lrtactical.compat.pal;
+
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Target;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.WeakHashMap;
+
+/** Extracted production layer methods; PAL controllers and asset lookup are substitutes. */
+final class LrPalMovementExtract {
+    @Target({ElementType.TYPE_USE, ElementType.PARAMETER}) @interface Nullable {}
+    record Identifier(String value) {}
+    enum Layer {
+        UPPER("upper"), LOWER("lower");
+        final Identifier id;
+        Layer(String name) { id = new Identifier(name); }
+    }
+    static final class Animation {}
+    static final class AbstractClientPlayer {
+        final Map<Identifier, Object> layers = new HashMap<>();
+    }
+    static final class PlayerAnimationAccess {
+        static Object getPlayerAnimationLayer(AbstractClientPlayer player, Identifier id) {
+            return player.layers.get(id);
+        }
+    }
+    static final class PalAssetManager {
+        static final PalAssetManager INSTANCE = new PalAssetManager();
+        final Map<Identifier, Map<String, Animation>> files = new HashMap<>();
+        Optional<Animation> get(Identifier id, String name) {
+            return Optional.ofNullable(files.getOrDefault(id, Map.of()).get(name));
+        }
+        void put(Identifier id, String name, Animation value) {
+            files.computeIfAbsent(id, unused -> new HashMap<>()).put(name, value);
+        }
+    }
+    enum EasingType { EASE_IN_OUT_SINE }
+    record AbstractFadeModifier(int length) {
+        static AbstractFadeModifier standardFadeIn(int ticks, EasingType easing) {
+            return new AbstractFadeModifier(ticks);
+        }
+    }
+    record Request(int fadeTicks, Animation next) {}
+    static final class PlayerAnimationController {
+        boolean active;
+        Animation current;
+        final List<Request> requests = new ArrayList<>();
+        boolean isActive() { return active; }
+        Animation getCurrentAnimationInstance() { return current; }
+        void replaceAnimationWithFade(AbstractFadeModifier fade, Animation next) {
+            // The real PAL controller queues a triggered animation; its reported
+            // current animation may still be the old one until a render step.
+            requests.add(new Request(fade.length(), next));
+        }
+    }
+    private static final Map<AbstractClientPlayer, Set<Layer>> STOPPING =
+            Collections.synchronizedMap(new WeakHashMap<>());
+    static void reset() { STOPPING.clear(); PalAssetManager.INSTANCE.files.clear(); }
+    static PlayerAnimationController attach(AbstractClientPlayer player, Layer layer, Animation current) {
+        var controller = new PlayerAnimationController();
+        controller.active = true;
+        controller.current = current;
+        player.layers.put(layer.id, controller);
+        return controller;
+    }
+    static void request(AbstractClientPlayer player, Layer layer, Identifier file, String name, int fade) {
+        play(player, layer, file, name, fade);
+    }
+    /* PRODUCTION_PLAY */
+    /* PRODUCTION_STOP */
+    /* PRODUCTION_CLEAR */
+    /* PRODUCTION_CONTROLLER */
+}

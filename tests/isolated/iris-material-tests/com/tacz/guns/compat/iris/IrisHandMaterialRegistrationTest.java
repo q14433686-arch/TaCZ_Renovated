@@ -5,6 +5,7 @@ import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.tacz.guns.client.model.bedrock.IlluminatedMaterials;
+import com.tacz.guns.client.particle.bedrock.particle.data.ParticleDescription;
 import com.tacz.guns.client.particle.bedrock.particle.world.SnowstormMaterials;
 import com.tacz.guns.client.render.scope.ScopeBodyRenderTypes;
 import com.tacz.guns.client.render.scope.ScopePipelinePrewarm;
@@ -16,6 +17,8 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.fml.ModList;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -24,6 +27,66 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Production registration methods with fake Minecraft builders and a fake Iris API; no GPU or mixin. */
 class IrisHandMaterialRegistrationTest {
+    private enum FakePhase { OPAQUE, TRANSLUCENT, SHADOW }
+    private enum FakeKey { HAND_CUTOUT, HAND_TRANSLUCENT, HAND_CUTOUT_DIFFUSE, HAND_WATER_DIFFUSE }
+
+    @Test void clippedAddSharesAnOwnedPipelineAndSelectsTheActualPhase() throws Exception {
+        resetFixtureState();
+        ModList.irisLoaded = true;
+        ScopePipelinePrewarm.prepareIrisHandAssignments();
+        var desc = new ParticleDescription(ParticleDescription.Material.PARTICLES_ADD);
+        var hand = SnowstormMaterials.type(desc, true, true);
+        var world = SnowstormMaterials.type(desc, true, false);
+        assertSame(hand, world, "this implementation deliberately shares the clipped material");
+        var pipeline = hand.pipeline();
+        assertEquals("tacz:pipeline/snowstorm_add_clipped", pipeline.getLocation().toString());
+        assertEquals(IrisProgram.HAND, IrisApi.INSTANCE.assignments.get(pipeline));
+        assertTrue(IrisCompat.ownsHandAssignment(pipeline));
+        assertSame(FakeKey.HAND_CUTOUT, IrisWorldPhase.select(true, FakePhase.OPAQUE, FakeKey.HAND_CUTOUT));
+        assertSame(FakeKey.HAND_TRANSLUCENT,
+                IrisWorldPhase.select(IrisCompat.ownsHandAssignment(world.pipeline()), FakePhase.TRANSLUCENT,
+                        FakeKey.HAND_CUTOUT));
+        List<Object> visited = new ArrayList<>();
+        IrisWorldPhase.<RenderPipeline>withAlternates((p, k) -> visited.add(k), IrisCompat::ownsHandAssignment)
+                .accept(pipeline, FakeKey.HAND_CUTOUT);
+        assertEquals(List.of(FakeKey.HAND_CUTOUT, FakeKey.HAND_TRANSLUCENT), visited);
+    }
+
+    @Test void clippedAlphaAndBlendAlsoShareTheScopeMaterialAndPhaseSelection() throws Exception {
+        resetFixtureState();
+        ModList.irisLoaded = true;
+        ScopePipelinePrewarm.prepareIrisHandAssignments();
+        for (var material : List.of(ParticleDescription.Material.PARTICLES_ALPHA,
+                ParticleDescription.Material.PARTICLES_BLEND)) {
+            var desc = new ParticleDescription(material);
+            var hand = SnowstormMaterials.type(desc, true, true);
+            var world = SnowstormMaterials.type(desc, true, false);
+            assertSame(hand, world, material.toString());
+            var pipeline = hand.pipeline();
+            assertEquals("tacz:pipeline/scope_flash_translucent_clipped", pipeline.getLocation().toString());
+            assertEquals(IrisProgram.HAND, IrisApi.INSTANCE.assignments.get(pipeline));
+            assertSame(FakeKey.HAND_WATER_DIFFUSE,
+                    IrisWorldPhase.select(IrisCompat.ownsHandAssignment(world.pipeline()), FakePhase.TRANSLUCENT,
+                            FakeKey.HAND_CUTOUT_DIFFUSE));
+        }
+    }
+
+    @Test void ordinaryWorldAndEmissiveAssignmentsAreNotClaimedByTheHandPhaseHook() throws Exception {
+        resetFixtureState();
+        ModList.irisLoaded = true;
+        var ordinary = SnowstormMaterials.type(new ParticleDescription(ParticleDescription.Material.PARTICLES_ADD),
+                false, false).pipeline();
+        var emissive = SnowstormMaterials.type(new ParticleDescription(ParticleDescription.Material.PARTICLES_EMISSIVE),
+                true, false).pipeline();
+        assertEquals(IrisProgram.ENTITIES, IrisApi.INSTANCE.assignments.get(ordinary));
+        assertEquals(IrisProgram.EMISSIVE_ENTITIES, IrisApi.INSTANCE.assignments.get(emissive));
+        assertFalse(IrisCompat.ownsHandAssignment(ordinary));
+        assertFalse(IrisCompat.ownsHandAssignment(emissive));
+        assertSame(FakeKey.HAND_CUTOUT,
+                IrisWorldPhase.select(IrisCompat.ownsHandAssignment(emissive), FakePhase.TRANSLUCENT,
+                        FakeKey.HAND_CUTOUT));
+    }
+
     @Test void finalOcularRingPassesExistingDepthWithoutWritingIt() {
         ScopeBodyRenderTypes.finalOcularRing(Identifier.parse("tacz:scope-test"));
         var ring = RenderPipeline.CREATED.get("tacz:pipeline/scope_ring_final");
@@ -209,6 +272,8 @@ class IrisHandMaterialRegistrationTest {
         clearMap(IrisCompat.class, "ASSIGNED_PIPELINES");
         clearMap(IlluminatedMaterials.class, "PIPELINES");
         clearMap(SnowstormMaterials.class, "PIPELINES");
+        clearMap(SnowstormMaterials.class, "TYPES");
+        clearMap(SnowstormMaterials.class, "OIT");
         set(ScopeBodyRenderTypes.class, null, "irisAssignmentAttempted", false);
         set(ScopeTextRenderTypes.class, null, "irisAssignmentAttempted", false);
         set(ScopePipelinePrewarm.class, null, "loggedIrisAssignmentWarmupFailure", false);

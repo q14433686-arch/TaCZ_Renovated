@@ -58,9 +58,10 @@ First-person Model、Punchy! 等）逐项状态见 [COMPATIBILITY.md](COMPATIBIL
 ### 2.1 内置 LRTactical
 
 [LesRaisins-Studios/LesRaisins-Tactical-Equipements](https://github.com/LesRaisins-Studios/LesRaisins-Tactical-Equipements)
-（LR）的游戏功能（投掷物 / 近战 / 起爆器 / 消耗品四类物品与对应客户端反馈）
-**内置**于本 Mod：只带代码（109 个源文件），原作 ARR 美术**不打包**，也不是官方
-LR 内容包。范围与边界（含明确排除的 `flash_shield`）见
+（LR）的投掷物、近战、起爆器、消耗品等代码内置于本 Mod。当前候选还接入了
+`flash_shield` 与原作资源；相关功能尚未完成正式构建和游戏验证，**不是官方 LR 内容包**。
+原作美术保留 All Rights Reserved；程序作者 xjqsh 的非正式意见不代表所有美术作者正式授权，
+请勿单独提取或转发资源。非商业、署名和撤回条件见 [资源 NOTICE](LICENSES/LRTactical-Assets.NOTICE.md)，状态见
 [COMPATIBILITY.md](COMPATIBILITY.md) §内置 LRTactical。
 
 ### 2.2 内置 TacZ Mesh Loader [TML] —— 高模 mesh 枪模
@@ -119,6 +120,17 @@ Cloth Config；未装时该入口给下载提示；两处改的是同一份配�
 从 TACZ「渲染」页开启。它可能改善热像缺面，但也可能让遮挡物后的热源透出；关闭可
 回到原有路径（原有 OpenGL 偏移仍在）。真实游戏和 GPU 尚未验收，详见[风险与测试](docs/records/THERMAL_EXPERIMENT_OPT_IN_20261203.md)。
 
+### 2.4 持枪视图与准星（候选）
+
+持枪时可在暂停菜单打开本地视图/准星编辑器。准星码现输出 `TACZ-HUD3:`，仍可导入
+HUD1/HUD2；也可粘贴 CS2/CS:GO 分享码、CS2 准星指令或无畏契约准星码，并在设计器中
+导出近似的外部代码。外部尺寸按当前窗口换算，可能丢失其他游戏特有设置；自定义 PNG
+不包含在分享码中。描边、内线和外线的透明度分别设置。
+
+个人配置保存在 `config/tacz/view-profiles/`；旧版可能不认识 HUD3，回退前请备份。
+尚未用本线游戏客户端验证该候选功能；无个人档案时从旧 TOML 初始化的描边透明度边界见
+[记录](docs/records/SISTER_263_UPDATE_1E7D2FA_20261203.md#配置与回退注意)。
+
 ## 3. 安装
 
 1. 下载 jar（CurseForge，或自行从源码构建，§6）放入 `mods/`。
@@ -139,7 +151,7 @@ Cloth Config；未装时该入口给下载提示；两处改的是同一份配�
   游戏内 `F3+T` 可强制即时重载。
 - **mesh 枪包**：`"model_type": "mesh"` + `geo.json` 的 `poly_mesh`，见
   [MESH_LOADER.md](docs/MESH_LOADER.md) §3。
-- **不受支持**：依赖 Arcana 的枪包；LR 原作 `flash_shield`。
+- **不受支持**：依赖 Arcana 的枪包。LR `flash_shield` 已接入候选源码，尚未实测。
 
 ## 5. 可选 Mod
 
@@ -197,9 +209,11 @@ Mod 的 id 是 `tacz`，当前版本为 `1.2.0+neoforge.26.3.R1`。
   禁止演绎）—— 随 jar 分发，因此本 Mod jar 整体按非商业再分发处理（与原版 TaCZ
   同一约束）。默认包元数据也标注该许可；本候选四份改动 Lua 的许可范围和分发授权
   尚须人工核验。
-- **内置 LRTactical**：仅代码，GPL-3.0
-  （[LesRaisins-Studios/LesRaisins-Tactical-Equipements](https://github.com/LesRaisins-Studios/LesRaisins-Tactical-Equipements)）；
-  原作美术不打包（ARR）。
+- **内置 LRTactical**：代码 GPL-3.0；导入的原作美术仍为 **All Rights Reserved**，
+  不因随模组打包而转为 GPL。[原作](https://github.com/LesRaisins-Studios/LesRaisins-Tactical-Equipements)
+  署名 LesRaisins Studio、程序 xjqsh、美术 LeComte 及其他作者；仅随本非官方移植附带，
+  请勿单独提取或转发。非正式非商业意见、异议处理与撤回流程见
+  [资源 NOTICE](LICENSES/LRTactical-Assets.NOTICE.md)。
 - **TML（TacZ Mesh Loader）**：移植自
   [VellEagle/TacZMeshLoader](https://github.com/VellEagle/TacZMeshLoader)
   `1.21.1_fabric` v0.1.7（GPL-3.0），经姊妹线中转；源文件头保留移植声明

@@ -38,6 +38,7 @@ public final class PlayerAnimatorCompat {
         GunMod.LOGGER.info("[TACZ PAL] init: installed={} (modid={})", installed, PAL);
         if (installed) {
             PalAnimationManager.init();
+            me.xjqsh.lrtactical.client.animation.LrThirdPersonAnimation.init();
         }
     }
 

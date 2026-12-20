@@ -38,14 +38,10 @@ import org.jetbrains.annotations.NotNull;
  * （同为 {@code SingleQuadParticle} 子类），以及原版 {@code PlayerCloudParticle}。
  *
  * <h2>贴图从哪来</h2>
- * 本移植<b>不打包原作美术资源</b>，但粒子必须有贴图才能渲染。
- * 解法是提供一份 {@code assets/lrtactical/particles/smoke_cloud.json}，
- * 内容指向<b>原版已有的烟雾贴图</b>。这样：
- * <ul>
- *   <li>不引入任何受限素材；</li>
- *   <li>烟雾功能（视野遮蔽）完全可用；</li>
- *   <li>内容包若想换成自己的贴图，覆盖同名 json 即可。</li>
- * </ul>
+ * 当前 {@code assets/lrtactical/particles/smoke_cloud.json} 指向单独记录的原作烟雾贴图；
+ * 原作美术保留 ARR 及资源 NOTICE 所述条件。撤回资源时，脚本恢复先前指向原版
+ * {@code minecraft:generic_*} 贴图的定义。资源文件核对不等于游戏内烟幕渲染已验证；
+ * 内容包仍可覆盖同名定义。
  */
 public class SmokeCloudParticle extends SingleQuadParticle {
     private final SpriteSet spriteSet;

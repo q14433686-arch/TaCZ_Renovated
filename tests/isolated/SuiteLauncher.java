@@ -16,7 +16,7 @@ import java.util.TreeSet;
 /** Deliberately separate passing contracts from the expected, unresolved failures. */
 public final class SuiteLauncher {
     // A reviewed manifest count prevents a silently removed @Test from producing a green run.
-    private static final long EXPECTED_CORE_TESTS = 131;
+    private static final long EXPECTED_CORE_TESTS = 145;
     private static final List<String> CORE = List.of(
             "com.tacz.guns.client.gameplay.ClientActionTasksTest",
             "com.tacz.guns.client.gameplay.ShotEnvelopeTest",
@@ -37,6 +37,7 @@ public final class SuiteLauncher {
             "com.tacz.guns.util.AmmoConservationContractTest",
             "com.tacz.guns.util.AttachmentContractTest",
             "com.tacz.guns.util.RenderDistanceContractTest",
+            "com.tacz.guns.mixin.client.GuiScopeHookContractTest",
             "com.tacz.guns.item.ReloadContractTest",
             "com.tacz.guns.item.LuaReloadContractTest",
             "com.tacz.guns.item.LuaReloadSafetyTest",
@@ -46,11 +47,40 @@ public final class SuiteLauncher {
     private static final List<String> LR = List.of(
             "me.xjqsh.lrtactical.LrIntegrationContractTest",
             "me.xjqsh.lrtactical.LrSyncContractTest",
+            "me.xjqsh.lrtactical.LrEffectsPacketContractTest",
             "me.xjqsh.lrtactical.LrCapabilityLifecycleTest",
             "me.xjqsh.lrtactical.SyncedDataHolderIdentityTest",
-            "com.tacz.guns.client.network.ClientPacketConnectionContractTest"
+            "me.xjqsh.lrtactical.item.melee.CombatDataComboTest",
+            "com.tacz.guns.client.network.ClientPacketConnectionContractTest",
+            "com.tacz.guns.compat.playeranimator.pal.PalAnimationFactoryContractTest",
+            "me.xjqsh.lrtactical.compat.pal.LrPalMovementContractTest"
     );
-    private static final long EXPECTED_LR_TESTS = 38;
+    private static final long EXPECTED_LR_TESTS = 58;
+    private static final List<String> LR_COMBAT = List.of(
+            "me.xjqsh.lrtactical.capability.CombatPropertiesContractTest",
+            "me.xjqsh.lrtactical.client.input.MeleeInputContractTest",
+            "me.xjqsh.lrtactical.effect.EffectCureProtectionContractTest",
+            "me.xjqsh.lrtactical.entity.ThrowableMotionContractTest",
+            "me.xjqsh.lrtactical.event.LrCombatEventsContractTest",
+            "me.xjqsh.lrtactical.mixin.common.LrShieldBlockContractTest",
+            "me.xjqsh.lrtactical.item.LrShieldEffectsContractTest");
+    private static final long EXPECTED_LR_COMBAT_TESTS = 76;
+    private static final List<String> HUD = List.of(
+            "com.tacz.guns.client.tuning.TuningShareMigrationContractTest",
+            "com.tacz.guns.client.tuning.TuningProfileMigrationContractTest",
+            "com.tacz.guns.client.tuning.ForeignCrosshairsBridgeContractTest",
+            "com.tacz.guns.client.tuning.foreign.Cs2CodesTest",
+            "com.tacz.guns.client.tuning.foreign.ForeignCodesTest",
+            "com.tacz.guns.client.renderer.crosshair.GunCrosshairRenderContractTest",
+            "com.tacz.guns.client.gui.ViewTuningScreenContractTest",
+            "com.tacz.guns.client.gui.HudAssignmentsContractTest"
+    );
+    private static final long EXPECTED_HUD_TESTS = 43;
+    private static final List<String> JSON = List.of(
+            "com.tacz.guns.client.tuning.TuningProfileStoreJsonContractTest",
+            "me.xjqsh.lrtactical.item.melee.CombatDataJsonContractTest"
+    );
+    private static final long EXPECTED_JSON_TESTS = 6;
     private static final String SYNCED_DATA_CLASS = "com.tacz.guns.entity.sync.core.DataHolderPersistenceContractTest";
     private static final long EXPECTED_SYNCED_DATA_TESTS = 38;
     private static final String LOOT_CLASS = "com.tacz.guns.loot.GunPackLootContractTest";
@@ -83,7 +113,7 @@ public final class SuiteLauncher {
     private static final String IRIS_WORLD_CLASS = "com.tacz.guns.compat.iris.IrisWorldScopeBindingTest";
     private static final long EXPECTED_IRIS_WORLD_TESTS = 10;
     private static final String IRIS_MATERIAL_CLASS = "com.tacz.guns.compat.iris.IrisHandMaterialRegistrationTest";
-    private static final long EXPECTED_IRIS_MATERIAL_TESTS = 7;
+    private static final long EXPECTED_IRIS_MATERIAL_TESTS = 10;
     private static final String SCOPE_CLASS = "com.tacz.guns.client.render.scope.ScopeMaskLifecycleContractTest";
     private static final long EXPECTED_SCOPE_TESTS = 16;
     private static final String THERMAL_CLASS = "com.tacz.guns.client.render.scope.ScopeThermalMaterialContractTest";
@@ -133,8 +163,8 @@ public final class SuiteLauncher {
                 || args[0].equals("ysm") || args[0].equals("api") || args[0].equals("iris-lazy")
                 || args[0].equals("iris-world") || args[0].equals("iris-material") || args[0].equals("scope")
                 || args[0].equals("thermal") || args[0].equals("molang") || args[0].equals("light") || args[0].equals("mesh") || args[0].equals("sync")
-                || args[0].equals("controllable") || args[0].equals("rei") || args[0].equals("lr") || args[0].equals("synced-data") || args[0].equals("registry") || args[0].equals("handshake") || args[0].equals("loot") || args[0].equals("converter"))) {
-            System.err.println("Usage: SuiteLauncher core|known|ysm|api|iris-lazy|iris-world|iris-material|scope|thermal|molang|light|mesh|sync|controllable|rei|lr|synced-data|registry|handshake|loot|converter");
+                || args[0].equals("controllable") || args[0].equals("rei") || args[0].equals("lr") || args[0].equals("lr-combat") || args[0].equals("hud") || args[0].equals("json") || args[0].equals("synced-data") || args[0].equals("registry") || args[0].equals("handshake") || args[0].equals("loot") || args[0].equals("converter"))) {
+            System.err.println("Usage: SuiteLauncher core|known|ysm|api|iris-lazy|iris-world|iris-material|scope|thermal|molang|light|mesh|sync|controllable|rei|lr|lr-combat|hud|json|synced-data|registry|handshake|loot|converter");
             System.exit(2);
         }
         boolean known = args[0].equals("known");
@@ -144,6 +174,9 @@ public final class SuiteLauncher {
         boolean handshake = args[0].equals("handshake");
         boolean loot = args[0].equals("loot");
         boolean lr = args[0].equals("lr");
+        boolean lrCombat = args[0].equals("lr-combat");
+        boolean hud = args[0].equals("hud");
+        boolean json = args[0].equals("json");
         boolean rei = args[0].equals("rei");
         boolean controllable = args[0].equals("controllable");
         boolean ysm = args[0].equals("ysm");
@@ -157,7 +190,7 @@ public final class SuiteLauncher {
         boolean light = args[0].equals("light");
         boolean mesh = args[0].equals("mesh");
         boolean sync = args[0].equals("sync");
-        var classes = known ? List.of(ISSUE_CLASS) : converter ? List.of(CONVERTER_CLASS) : syncedData ? List.of(SYNCED_DATA_CLASS) : registry ? List.of(REGISTRY_CLASS) : handshake ? List.of(HANDSHAKE_CLASS) : loot ? List.of(LOOT_CLASS) : lr ? LR : rei ? List.of(REI_CLASS) : controllable ? List.of(CONTROLLABLE_CLASS) : ysm ? List.of(YSM_CLASS)
+        var classes = known ? List.of(ISSUE_CLASS) : converter ? List.of(CONVERTER_CLASS) : syncedData ? List.of(SYNCED_DATA_CLASS) : registry ? List.of(REGISTRY_CLASS) : handshake ? List.of(HANDSHAKE_CLASS) : loot ? List.of(LOOT_CLASS) : lr ? LR : lrCombat ? LR_COMBAT : hud ? HUD : json ? JSON : rei ? List.of(REI_CLASS) : controllable ? List.of(CONTROLLABLE_CLASS) : ysm ? List.of(YSM_CLASS)
                 : api ? API : irisLazy ? List.of(IRIS_LAZY_CLASS) : irisWorld ? List.of(IRIS_WORLD_CLASS)
                 : irisMaterial ? List.of(IRIS_MATERIAL_CLASS) : scope ? List.of(SCOPE_CLASS)
                 : thermal ? List.of(THERMAL_CLASS) : molang ? MOLANG : light ? LIGHT : mesh ? MESH : sync ? SYNC : CORE;
@@ -182,7 +215,7 @@ public final class SuiteLauncher {
         if (!known) {
             summary.printTo(new PrintWriter(System.out, true));
             summary.printFailuresTo(new PrintWriter(System.err, true));
-            long expected = converter ? EXPECTED_CONVERTER_TESTS : syncedData ? EXPECTED_SYNCED_DATA_TESTS : registry ? EXPECTED_REGISTRY_TESTS : handshake ? EXPECTED_HANDSHAKE_TESTS : loot ? EXPECTED_LOOT_TESTS : lr ? EXPECTED_LR_TESTS : rei ? EXPECTED_REI_TESTS : controllable ? EXPECTED_CONTROLLABLE_TESTS : ysm ? EXPECTED_YSM_TESTS : api ? EXPECTED_API_TESTS
+            long expected = converter ? EXPECTED_CONVERTER_TESTS : syncedData ? EXPECTED_SYNCED_DATA_TESTS : registry ? EXPECTED_REGISTRY_TESTS : handshake ? EXPECTED_HANDSHAKE_TESTS : loot ? EXPECTED_LOOT_TESTS : lr ? EXPECTED_LR_TESTS : lrCombat ? EXPECTED_LR_COMBAT_TESTS : hud ? EXPECTED_HUD_TESTS : json ? EXPECTED_JSON_TESTS : rei ? EXPECTED_REI_TESTS : controllable ? EXPECTED_CONTROLLABLE_TESTS : ysm ? EXPECTED_YSM_TESTS : api ? EXPECTED_API_TESTS
                     : irisLazy ? EXPECTED_IRIS_LAZY_TESTS : irisWorld ? EXPECTED_IRIS_WORLD_TESTS
                     : irisMaterial ? EXPECTED_IRIS_MATERIAL_TESTS : scope ? EXPECTED_SCOPE_TESTS
                     : thermal ? EXPECTED_THERMAL_TESTS : molang ? EXPECTED_MOLANG_TESTS : light ? EXPECTED_LIGHT_TESTS

@@ -2,12 +2,16 @@
 """Mutation tests for the release jar content auditor, using only synthetic jars."""
 import contextlib
 import copy
+import csv
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
+import sys
 import tempfile
 import unittest
+from unittest import mock
 import warnings
 import zipfile
 
@@ -55,6 +59,40 @@ neo_version_range=[26.3.0.51-beta,)
         self.resource(auditor.LOOT_MODIFIER_RESOURCE, b'{"type":"tacz:gun_pack_injection"}')
         self.resource(auditor.GUNPACK + "README.txt", b"gunpack")
         self.resource(auditor.GUNPACK + "a/file.json", b"{}")
+        self.lr_ship = "assets/lrtactical/textures/example.png"
+        self.lr_override = "assets/lrtactical/models/item/example.json"
+        self.lr_merge = "assets/lrtactical/sounds.json"
+        ship, override, placeholder = b"art", b"original model", b"placeholder"
+        merge = json.dumps({"imported": "original sound", "own": "local sound"}).encode()
+        self.write("src/lrtactical_assets/resources/" + self.lr_ship, ship)
+        self.write("src/lrtactical_placeholders/resources/" + self.lr_override, placeholder)
+        self.entries[self.lr_ship] = ship
+        self.resource(self.lr_override, override)
+        self.resource(self.lr_merge, merge)
+        # Project-owned LR resource, not part of the revocable upstream ledger.
+        self.lr_local = "assets/lrtactical/textures/local.png"
+        self.resource(self.lr_local, b"local texture")
+        self.write("src/lrtactical_placeholders/restore.json", json.dumps({
+            "schema": 1,
+            "backup_sha256": {self.lr_override: hashlib.sha256(placeholder).hexdigest()},
+            "merged_keys": {self.lr_merge: {"imported": "original sound"}},
+        }))
+        rows = []
+        for path, status, content, note in (
+                (self.lr_ship, "ship", ship, ""),
+                (self.lr_override, "override-main", override, ""),
+                (self.lr_merge, "merge-main", merge, "keys=imported")):
+            rows.append({"path": path, "status": status, "source": "src/main/resources/" + path,
+                         "source_blob": "synthetic", "sha256": hashlib.sha256(content).hexdigest(),
+                         "adaptation": "verbatim", "upstream_committers": "", "note": note})
+        ledger = io.StringIO(newline="")
+        writer = csv.DictWriter(ledger, fieldnames=list(rows[0]), delimiter="\t", lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+        self.write("LRTACTICAL_ASSETS.tsv", ledger.getvalue())
+        self.write("LICENSES/LRTactical-Assets.NOTICE.md", b"synthetic ARR notice")
+        self.entries["META-INF/licenses/LRTACTICAL_ASSETS.tsv"] = ledger.getvalue().encode()
+        self.entries["META-INF/licenses/LRTactical-Assets.NOTICE.md"] = b"synthetic ARR notice"
         self.resource("tacz.mixins.json", json.dumps({
             "package": "example.mixin", "mixins": ["Example"], "plugin": "example.Plugin"
         }).encode())
@@ -126,10 +164,81 @@ side="CLIENT"
         entries["META-INF/jarjar/metadata.json"] = json.dumps(self.metadata if metadata is None else metadata).encode()
         self.jar.write_bytes(make_zip(entries))
         with contextlib.redirect_stdout(io.StringIO()):
-            auditor.audit(self.jar, self.root)
+            return auditor.audit(self.jar, self.root)
 
     def test_valid_fixture(self):
-        self.run_audit()
+        digest = self.run_audit()
+        self.assertEqual(hashlib.sha256(self.jar.read_bytes()).hexdigest(), digest)
+
+    def test_cli_announces_digest_only_after_a_successful_audit(self):
+        digest = self.run_audit()
+        with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}), \
+                mock.patch.object(sys, "argv", ["verify_release_jar.py", str(self.jar)]), \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            with mock.patch.object(auditor, "audit", return_value=digest):
+                self.assertEqual(0, auditor.main())
+            self.assertIn(f"::notice title=Audited jar SHA-256::{digest}", out.getvalue())
+            out.seek(0)
+            out.truncate()
+            with mock.patch.object(auditor, "audit", side_effect=auditor.AuditError("bad jar")), \
+                    contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(1, auditor.main())
+            self.assertNotIn("::notice", out.getvalue())
+
+    def test_lr_assets_notices_and_merged_values_are_packaged_exactly(self):
+        for path in (self.lr_ship, self.lr_override, self.lr_merge,
+                     "META-INF/licenses/LRTactical-Assets.NOTICE.md", "META-INF/licenses/LRTACTICAL_ASSETS.tsv"):
+            for mode in ("missing", "changed"):
+                with self.subTest(path=path, mode=mode):
+                    entries = self.entries.copy()
+                    if mode == "missing":
+                        del entries[path]
+                    else:
+                        entries[path] = b"modified"
+                    with self.assertRaises(auditor.AuditError):
+                        self.run_audit(entries)
+
+    def test_lr_unrecorded_or_drifted_source_is_rejected(self):
+        self.write("src/lrtactical_assets/resources/assets/lrtactical/textures/unrecorded.png", b"extra")
+        with self.assertRaisesRegex(auditor.AuditError, "unrecorded isolated"):
+            self.run_audit()
+        (self.root / "src/lrtactical_assets/resources/assets/lrtactical/textures/unrecorded.png").unlink()
+        self.write("src/lrtactical_assets/resources/" + self.lr_ship, b"changed")
+        with self.assertRaisesRegex(auditor.AuditError, "missing or changed ship"):
+            self.run_audit()
+
+    def test_lr_jar_rejects_unrecorded_namespace_entries_and_changed_local_resources(self):
+        for path in ("assets/lrtactical/sounds/unrecorded.ogg", "data/lrtactical/unknown.json"):
+            with self.subTest(path=path):
+                entries = self.entries.copy()
+                entries[path] = b"unrecorded jar content"
+                with self.assertRaisesRegex(auditor.AuditError, "unexpected LR namespace"):
+                    self.run_audit(entries)
+        entries = self.entries.copy()
+        entries[self.lr_local] = b"unexpected replacement"
+        with self.assertRaisesRegex(auditor.AuditError, "LR namespace bytes differ"):
+            self.run_audit(entries)
+
+    def test_withdrawn_lr_set_passes_only_if_no_asset_or_merged_key_leaks(self):
+        # This is an isolated synthetic checkout, never the working tree.
+        auditor.Assets(self.root).remove()
+        entries = self.entries.copy()
+        del entries[self.lr_ship]
+        entries[self.lr_override] = (self.resources / self.lr_override).read_bytes()
+        entries[self.lr_merge] = (self.resources / self.lr_merge).read_bytes()
+        self.run_audit(entries)
+        leaked = entries.copy()
+        leaked[self.lr_ship] = b"art"
+        with self.assertRaisesRegex(auditor.AuditError, "withdrawn LR assets"):
+            self.run_audit(leaked)
+        leaked = entries.copy()
+        leaked["assets/lrtactical/sounds/unrecorded.ogg"] = b"unrecorded"
+        with self.assertRaisesRegex(auditor.AuditError, "unexpected LR namespace"):
+            self.run_audit(leaked)
+        self.write("src/main/resources/" + self.lr_merge, json.dumps({"imported": "original sound"}))
+        entries[self.lr_merge] = (self.resources / self.lr_merge).read_bytes()
+        with self.assertRaisesRegex(auditor.AuditError, "withdrawn keys remain"):
+            self.run_audit(entries)
 
     def test_missing_or_mismatched_loot_modifier_fails(self):
         for path in (auditor.LOOT_MODIFIER_RESOURCE, *auditor.LOOT_MODIFIER_CLASSES):

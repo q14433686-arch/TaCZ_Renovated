@@ -147,10 +147,9 @@ public class TaczPolyMeshGunModel extends BedrockGunModel {
         boolean preview = collector instanceof com.tacz.guns.client.renderer.block.RackPreviewCollector;
         boolean gpu = !preview && PolyMeshGpuRenderer.shouldSubmitGpu() && ensureBaked(texture, light);
         // 世界语境（第三人称/掉落物/展示框/展示台）的 GPU 路径。两级闸门：
-        // ① isWorldGpuContext —— 按 transformType 排除 GUI 系语境。热栏图标
-        //    以 GUI 语境在 HUD 提取（没有 Screen！ScreenRenderTracker 拦不住），
-        //    带着 GUI 投影的 pose 落进世界表就是关 PR #33 的「枪画进世界」；
-        // ② shouldSubmitGpuWorld —— Screen 提取窗口/镜内/阴影/手部（提交侧防泄漏）。
+        // ① isWorldGpuContext —— 按 transformType 排除 GUI 系语境，即使调用方
+        //    不在受控 GUI 作用域内也不能让 GUI 投影的 pose 落进世界表；
+        // ② shouldSubmitGpuWorld —— GUI 提取/绘制作用域、阴影和手部（提交侧防泄漏）。
         Map<String, PolyMeshGpuRenderer.BakedBone> worldBaked = null;
         if (!gpu && !preview && isWorldGpuContext(transformType) && PolyMeshGpuRenderer.shouldSubmitGpuWorld()) {
             worldBaked = ensureWorldBaked(light);
@@ -267,13 +266,11 @@ public class TaczPolyMeshGunModel extends BedrockGunModel {
      * 这个 transformType 是不是「世界 GPU 表」可以收的语境。
      *
      * <ul>
-     *   <li>{@code GUI} 一律不收 —— 热栏/背包图标在 HUD 提取阶段跑，
-     *       <b>没有 Screen</b>，{@code ScreenRenderTracker} 拦不住它，
-     *       只能按语境挡；GUI 的 pose 是正交投影，进世界表必画错；</li>
-     *   <li>{@code FIXED}/{@code HEAD} 是双面语境（世界展示框/雕像 vs 枪匠桌
-     *       GUI 预览）：Screen 内的预览已被 {@code ScreenRenderTracker} 拦，
-     *       这里再按 {@code RenderDistance.isGuiRender()} 拦住 Screen 提取之后
-     *       才提交的 PIP 预览；显式绘制作用域不会泄漏到后续世界提交；</li>
+     *   <li>{@code GUI} 一律不收 —— 热栏/背包图标即使在受控的 GUI 入口之外
+     *       绘制也不能走世界表；GUI 的 pose 是正交投影，进世界表必画错；</li>
+     *   <li>{@code FIXED}/{@code HEAD} 是双面语境（世界展示框/雕像 vs GUI 预览）：
+     *       用 {@code RenderDistance.isGuiRender()} 检查 GUI 提取和稍后的绘制作用域；
+     *       后续 GPU gate 对其他上下文也检查同一作用域；</li>
      *   <li>第一人称语境永远轮不到这里 —— 手部 pass 里
      *       {@code shouldSubmitGpuWorld} 的 isInHandPass 闸门直接拒收。</li>
      * </ul>
@@ -292,7 +289,7 @@ public class TaczPolyMeshGunModel extends BedrockGunModel {
         if (transformType == ItemDisplayContext.GUI
                 || transformType == ItemDisplayContext.FIXED
                 || transformType == ItemDisplayContext.HEAD) {
-            // FIXED/HEAD 是双面语境：既出现在枪匠桌 GUI 预览（100ms 时间戳内），
+            // FIXED/HEAD 是双面语境：既出现在枪匠桌 GUI 预览（显式作用域内），
             // 也出现在世界里的展示台雕像/物品展示框/背枪。只有世界侧允许按
             // 相机距离豁免——展示台上的高模枪正是走 FIXED 被 GUI 预算拦掉的。
             if (transformType != ItemDisplayContext.GUI

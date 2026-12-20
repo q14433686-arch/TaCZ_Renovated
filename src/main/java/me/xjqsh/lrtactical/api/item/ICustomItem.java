@@ -14,11 +14,7 @@ import java.util.Optional;
  * <h2>26.2 移植说明</h2>
  * <ul>
  *   <li>{@code ResourceLocation} → {@link Identifier}；</li>
- *   <li>上游的 {@code shouldBlockAttack/Use/PickBlock} 三个方法依赖 NeoForge 的
- *       {@code InputEvent.InteractionKeyMappingTriggered}，Fabric 无对应事件，
- *       <b>暂不移植</b>（它们只影响「持该物品时屏蔽左右键默认行为」的手感，
- *       不影响核心功能）。待客户端输入层移植时再一并处理，
- *       <b>不</b>先留空方法占位 —— 空实现会让调用方误以为功能已生效。</li>
+ *   <li>输入屏蔽使用 NeoForge 的 InteractionKeyMappingTriggered 事件。</li>
  *   <li>{@code getAttackCoolDown(stack, MeleeAction)} 属近战子系统，随该模块一并移植。</li>
  * </ul>
  */
@@ -72,5 +68,14 @@ public interface ICustomItem {
 
     default boolean blockOffhandRendering(ItemStack stack) {
         return true;
+    }
+
+    /** Block vanilla attack/use while this item handles the input itself. */
+    default boolean shouldBlockAttack() {
+        return false;
+    }
+
+    default boolean shouldBlockUse() {
+        return false;
     }
 }

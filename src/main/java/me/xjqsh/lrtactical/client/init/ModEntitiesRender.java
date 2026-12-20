@@ -85,6 +85,7 @@ public final class ModEntitiesRender {
         register(ModItems.MELEE.get());
         register(ModItems.THROWABLE.get());
         register(ModItems.CONSUMABLE.get());
+        register(ModItems.FLASH_SHIELD.get());
     }
 
     private static void register(Item item) {

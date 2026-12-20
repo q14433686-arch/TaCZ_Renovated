@@ -137,6 +137,14 @@ class WorkflowLogPolicyTests(unittest.TestCase):
                     self.assertIn("startsWith(github.ref_name, 'arena/')", section)
                     self.assertIn("!contains(github.event.head_commit.message, '[no-ci-log]')", section)
 
+    def test_isolated_ci_explicitly_selects_the_hash_verified_mirror(self):
+        source = (ROOT / ".github/workflows/build.yml").read_text(encoding="utf-8")
+        section = source.split("      - name: Isolated JUnit contracts and known-issue probes\n", 1)[1].split("\n      - name:", 1)[0]
+        commands = [line.strip() for line in section.splitlines()
+                    if line.strip().startswith("bash scripts/run_logged.sh")]
+        self.assertEqual(1, len(commands))
+        self.assertIn("python3 scripts/run_isolated_tests.py --fetch-junit-github --with-static", commands[0])
+
     def test_compile_log_is_retained_when_report_commit_is_suppressed(self):
         source = (ROOT / ".github/workflows/compile-check.yml").read_text()
         self.assertIn("id: compile_java", source)
@@ -158,6 +166,86 @@ class JUnitSummaryTests(unittest.TestCase):
             self.assertIn("FAILED example.bad", result.stdout)
             self.assertIn("boom", result.stdout)
             self.assertIn("TOTAL tests=2, failures=1, errors=0, skipped=0", result.stdout)
+
+    def test_github_annotation_reports_totals_and_escapes_suite_names(self):
+        with tempfile.TemporaryDirectory() as directory:
+            report = Path(directory) / "TEST-example.xml"
+            report.write_text('''<testsuite name="example%0A::error::bad" tests="2" failures="0" errors="0" skipped="1"/>''')
+            env = {**os.environ, "GITHUB_ACTIONS": "true"}
+            result = subprocess.run(["python3", str(SUMMARY), directory], env=env,
+                                    text=True, capture_output=True, check=True)
+            notice = next(line for line in result.stdout.splitlines() if line.startswith("::notice title=Gradle JUnit results "))
+            self.assertIn("TOTAL tests=2, failures=0, errors=0, skipped=1", notice)
+            self.assertIn("%0Aexample%250A::error::bad: tests=2, skipped=1", notice)
+            self.assertEqual(1, len([line for line in result.stdout.splitlines() if line.startswith("::notice")]))
+
+    def test_non_github_output_has_no_workflow_command(self):
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / "TEST-example.xml").write_text('<testsuite name="example" tests="1"/>')
+            env = {**os.environ, "GITHUB_ACTIONS": "false"}
+            result = subprocess.run(["python3", str(SUMMARY), directory], env=env,
+                                    text=True, capture_output=True, check=True)
+            self.assertNotIn("::notice", result.stdout)
+            self.assertNotIn("::error", result.stdout)
+
+    def test_github_failure_includes_escaped_case_and_nested_cause(self):
+        with tempfile.TemporaryDirectory() as directory:
+            report = Path(directory) / "TEST-example.xml"
+            report.write_text('''<testsuite name="example" tests="1" failures="1">
+                <testcase classname="example.Fixture" name="bad&#10;::warning::injected">
+                    <failure message="bad">AssertionError: failed 50%&#10;at line&#10;at line&#10;at line&#10;at line&#10;Caused by: specific missing class</failure>
+                </testcase></testsuite>''')
+            env = {**os.environ, "GITHUB_ACTIONS": "true"}
+            result = subprocess.run(["python3", str(SUMMARY), directory], env=env,
+                                    text=True, capture_output=True, check=True)
+            errors = [line for line in result.stdout.splitlines()
+                      if line.startswith("::error title=Gradle JUnit failure::")]
+            self.assertEqual(1, len(errors))
+            self.assertIn("example.Fixture.bad%0A::warning::injected", errors[0])
+            self.assertIn("failed 50%25", errors[0])
+            self.assertIn("Caused by: specific missing class", errors[0])
+            self.assertFalse(any(line.startswith("::warning::injected") for line in result.stdout.splitlines()))
+
+    def test_github_failure_annotations_are_bounded_and_capped(self):
+        with tempfile.TemporaryDirectory() as directory:
+            report = Path(directory) / "TEST-many.xml"
+            case = '<testcase classname="Fixture" name="bad"><failure>' + '界%0A' * 5000 + '</failure></testcase>'
+            report.write_text('<testsuite name="many" tests="35" failures="35">' + case * 35 + '</testsuite>')
+            env = {**os.environ, "GITHUB_ACTIONS": "true"}
+            result = subprocess.run(["python3", str(SUMMARY), directory], env=env,
+                                    text=True, capture_output=True, check=True)
+            errors = [line for line in result.stdout.splitlines()
+                      if line.startswith("::error title=Gradle JUnit failure::")]
+            self.assertEqual(20, len(errors))
+            self.assertTrue(all(len(line.encode("utf-8")) < 3100 for line in errors))
+            self.assertTrue(all("[truncated]" in line for line in errors))
+            self.assertIn("15 additional JUnit failures omitted", result.stdout)
+
+    def test_github_annotation_is_bounded(self):
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / "TEST-long.xml").write_text('<testsuite name="' + 'x' * 13000 + '" tests="1"/>')
+            env = {**os.environ, "GITHUB_ACTIONS": "true"}
+            result = subprocess.run(["python3", str(SUMMARY), directory], env=env,
+                                    text=True, capture_output=True, check=True)
+            notice = next(line for line in result.stdout.splitlines() if line.startswith("::notice"))
+            self.assertLess(len(notice), 13000)
+            self.assertIn("[oversized suite name omitted; see full log]", notice)
+
+    def test_github_annotations_split_before_the_platform_limit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for index in range(150):
+                (root / f"TEST-{index:03}.xml").write_text(
+                    f'<testsuite name="example.Suite{index:03}'+ 'x' * 35 + '" tests="1"/>')
+            env = {**os.environ, "GITHUB_ACTIONS": "true"}
+            result = subprocess.run(["python3", str(SUMMARY), directory], env=env,
+                                    text=True, capture_output=True, check=True)
+            notices = [line for line in result.stdout.splitlines() if line.startswith("::notice")]
+            self.assertGreater(len(notices), 1)
+            self.assertLessEqual(len(notices), 8)
+            self.assertTrue(all(len(line.encode("utf-8")) < 3100 for line in notices))
+            self.assertIn("example.Suite000", notices[0])
+            self.assertIn("example.Suite149", notices[-1])
 
     def test_missing_reports_is_reported(self):
         with tempfile.TemporaryDirectory() as directory:

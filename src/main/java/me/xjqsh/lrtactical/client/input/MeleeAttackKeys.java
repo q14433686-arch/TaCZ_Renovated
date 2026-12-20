@@ -8,6 +8,7 @@ import me.xjqsh.lrtactical.init.ModCapabilities;
 import me.xjqsh.lrtactical.network.ClientMessagePrepareMeleeAttack;
 import com.tacz.guns.network.NetworkHandler;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -15,62 +16,136 @@ import net.minecraft.world.item.ItemStack;
 import static com.tacz.guns.util.InputExtraCheck.isInGame;
 
 /**
- * 近战攻击的客户端按键入口。
- *
- * <h2>为什么需要它（第 3 步的两个限制都由此解决）</h2>
- * 第 3 步只挂了 {@code AttackEntityCallback}，它<b>只在左键点到实体时</b>触发，
- * 于是留下两个缺口：
- * <ul>
- *   <li><b>挥空不触发</b> → 锥形/OBB 的 AOE 必须先命中一个目标才能带出周围的；</li>
- *   <li><b>右键完全没接</b> → 右键在原版是「使用物品」语义，不走攻击回调。</li>
- * </ul>
- * 直接监听鼠标按键即可绕开这两点：<b>挥空也会发包</b>，服务端照常索敌，
- * 因此 AOE 不再依赖「先命中一个」。
- *
- * <h2>为什么不新建 KeyMapping</h2>
- * 上游为左右键各注册了一个 {@code KeyMapping}（绑定到鼠标左/右键）。
- * 本移植<b>直接复用原版的攻击键/使用键</b>，理由：
- * <ol>
- *   <li>新建绑定到同一物理按键的 KeyMapping 会与原版<b>冲突</b>，
- *       在按键设置界面显示成红色，且玩家改键后行为会分裂；</li>
- *   <li>本仓库 {@code TaCZKeyCategory} 记录过一个相关的坑 ——
- *       26.2 的按键分类标题从 {@code Identifier} 推导，
- *       写错命名空间会导致界面显示原始键名。新增分类等于多踩一次；</li>
- *   <li>近战攻击本来就该跟随玩家自定义的攻击键，而不是硬编码鼠标左键。</li>
- * </ol>
- * <p>当前直接按<b>物理鼠标左右键</b>判定（与上游一致，上游那两个 KeyMapping
- * 也是硬绑到鼠标左右键的）。若日后要支持自定义键位，
- * 应改为比对 {@code Minecraft#options} 的 {@code keyAttack}/{@code keyUse}，
- * 而不是新建 KeyMapping。
- *
- * <h2>与 {@code AttackEntityCallback} 的关系</h2>
- * 两条路<b>会同时触发</b>（点到实体时）。为避免同一次点击结算两遍，
- * 第 3 步的 {@code MeleeAttackHandler} 已改为<b>只拦截、不结算</b>，
- * 真正的结算统一走本类 → C2S 包 → {@code CombatProperties#preAttack}。
- * 服务端 {@code preAttack} 自带冷却校验，即便两条路都发了包也只会生效一次。
+ * 近战的客户端输入与预测。复用原版攻击/使用键的当前绑定，支持鼠标和键盘；
+ * TaCZ 交互键优先。同一击只从原始按键边沿发送一次，真实索敌与伤害在服务端。
+ * 按住攻击键可在冷却后连续轻击；早按只保留一击并在换槽/换玩家时取消。
  */
 public final class MeleeAttackKeys {
+    /**
+     * 客户端早按缓冲：冷却只剩这么多 tick 时按下的键，等冷却结束立即出手，而不是吞掉。
+     * 连点时节奏因此稳定，不会因为某一下点早了几十毫秒就整拍丢失。必须小于服务端的
+     * {@link me.xjqsh.lrtactical.capability.CombatProperties#SERVER_INPUT_BUFFER_TICKS}，
+     * 留出网络延迟的余量。
+     */
+    public static final int CLIENT_INPUT_BUFFER_TICKS = 3;
+
+    // Bind auto-repeat to the exact key, player, slot and weapon at the press.
+    // A rebind, reconnect or slot change must not attack with a newly held item.
+    private record HeldAttack(InputConstants.Key key, ItemStack stack, int slot, LocalPlayer player) { }
+    private record QueuedAttack(MeleeAction action, InputConstants.Key key, ItemStack stack, int slot, LocalPlayer player) { }
+    private static HeldAttack heldAttack;
+    private static QueuedAttack queued;
+
     private MeleeAttackKeys() {
     }
 
-    /** 鼠标按下时触发（左键=轻击，右键=重击）。 */
+    /** Release is observed in Pre even if another listener cancels the mouse event. */
+    public static void onMouseButtonPre(InputEvent.MouseButton.Pre event) {
+        if (event.getAction() == InputConstants.RELEASE) {
+            release(InputConstants.Type.MOUSE.getOrCreate(event.getButton()));
+        }
+    }
+
+    /** Only accepted mouse presses reach Post; an earlier cancellation must not start auto-repeat. */
     public static void onMousePress(InputEvent.MouseButton.Post event) {
-        if (event.getAction() != InputConstants.PRESS) {
+        dispatch(InputConstants.Type.MOUSE.getOrCreate(event.getButton()), event.getAction());
+    }
+
+    /** Keyboard events are delivered at TAIL and cannot be cancelled. */
+    public static void onKeyboard(InputEvent.Key event) {
+        dispatch(InputConstants.Type.KEYBOARD.getOrCreate(event.getKey()), event.getAction());
+    }
+
+    private static void release(InputConstants.Key key) {
+        if (heldAttack != null && key.equals(heldAttack.key())) {
+            heldAttack = null;
+        }
+    }
+
+    private static boolean matches(KeyMapping mapping, InputConstants.Key key) {
+        return !mapping.isUnbound() && mapping.matches(key);
+    }
+
+    private static void dispatch(InputConstants.Key key, int action) {
+        if (action == InputConstants.RELEASE) {
+            release(key);
             return;
         }
-        // 必须用本仓库既有的 isInGame()，不能自己写 mc.screen != null ——
-        // 26.2 的 GUI 重组已把 Minecraft#screen 移到 Hud#screen()（字节码确认
-        // Minecraft 上已无 screen 字段），该工具类的注释里正记录了这次变更。
-        // 它还一并检查了「加载覆盖层 / 鼠标是否被捕获 / 窗口是否激活」，
-        // 比只判断一个 screen 更严谨（否则 alt-tab 出去点击也会挥刀）。
-        if (!isInGame()) {
+        if (action != InputConstants.PRESS || !isInGame()) {
             return;
         }
-        int button = event.getButton();
-        if (button == InputConstants.MOUSE_BUTTON_LEFT) {
+        Minecraft mc = Minecraft.getInstance();
+        var interact = com.tacz.guns.client.input.InteractKey.INTERACT_KEY;
+        if (matches(interact, key) || interact.isDown()
+                || com.tacz.guns.client.input.InteractKey.isDispatchingUse()) {
+            heldAttack = null;
+            queued = null;
+            return;
+        }
+        if (matches(mc.options.keyAttack, key)) {
+            LocalPlayer player = mc.player;
+            if (player != null && player.getMainHandItem().getItem() instanceof IMeleeWeapon) {
+                heldAttack = new HeldAttack(key, player.getMainHandItem().copy(),
+                        player.getInventory().getSelectedSlot(), player);
+            }
             tryAttack(MeleeAction.LEFT);
-        } else if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
+        } else if (matches(mc.options.keyUse, key)) {
             tryAttack(MeleeAction.RIGHT);
+        }
+    }
+
+    /**
+     * 每个客户端 tick 末尾（玩家 tick 已经把冷却减过）：
+     * <ol>
+     *   <li>执行早按缓冲里的那一击；</li>
+     *   <li>按住攻击键时，冷却一到就继续轻击。</li>
+     * </ol>
+     */
+    public static void onClientTick(Minecraft mc) {
+        LocalPlayer player = mc.player;
+        if (player == null || !isInGame() || !(player.getMainHandItem().getItem() instanceof IMeleeWeapon)) {
+            queued = null;
+            heldAttack = null;
+            return;
+        }
+        // Interaction takes priority over attack, including the buffered/held path.
+        // Discard the queued action rather than unexpectedly attacking after interaction ends.
+        if (com.tacz.guns.client.input.InteractKey.INTERACT_KEY.isDown()
+                || com.tacz.guns.client.input.InteractKey.isDispatchingUse()) {
+            queued = null;
+            heldAttack = null;
+            return;
+        }
+        if (heldAttack != null && (heldAttack.player() != player
+                || heldAttack.slot() != player.getInventory().getSelectedSlot()
+                || !(heldAttack.stack().getItem() instanceof IMeleeWeapon heldWeapon)
+                || !heldWeapon.isSame(heldAttack.stack(), player.getMainHandItem())
+                || !matches(mc.options.keyAttack, heldAttack.key())
+                || com.tacz.guns.client.input.InteractKey.sharesBinding(mc.options.keyAttack))) {
+            heldAttack = null;
+        }
+        var combat = ModCapabilities.combatProperties(player);
+        boolean firedQueued = false;
+        if (queued != null) {
+            int coolDown = combat.getCoolDownTick();
+            KeyMapping mapping = queued.action() == MeleeAction.LEFT ? mc.options.keyAttack : mc.options.keyUse;
+            if (queued.player() != player || queued.slot() != player.getInventory().getSelectedSlot()
+                    || !(queued.stack().getItem() instanceof IMeleeWeapon weapon)
+                    || !weapon.isSame(queued.stack(), player.getMainHandItem())
+                    || !matches(mapping, queued.key())
+                    || com.tacz.guns.client.input.InteractKey.sharesBinding(mapping)
+                    || coolDown > CLIENT_INPUT_BUFFER_TICKS) {
+                queued = null;
+            } else if (coolDown <= 0) {
+                MeleeAction action = queued.action();
+                queued = null;
+                firedQueued = true;
+                tryAttack(action);
+            }
+        }
+        // A held press only repeats at cooldown boundaries, never once again in the same tick as a queued action.
+        if (!firedQueued && heldAttack != null && queued == null && combat.getCoolDownTick() <= 0) {
+            tryAttack(MeleeAction.LEFT);
         }
     }
 
@@ -87,16 +162,31 @@ public final class MeleeAttackKeys {
         if (player == null || player.isSpectator() || mc.gameMode == null) {
             return;
         }
+        // LrClickBlocker explicitly lets the interaction key (and a shared use
+        // binding) through. The raw mouse listener must make the same decision,
+        // otherwise one interaction also sends a server-authoritative attack.
+        if (com.tacz.guns.client.input.InteractKey.INTERACT_KEY.isDown()
+                || com.tacz.guns.client.input.InteractKey.isDispatchingUse()
+                || com.tacz.guns.client.input.InteractKey.sharesBinding(
+                        action == MeleeAction.LEFT ? mc.options.keyAttack : mc.options.keyUse)) {
+            queued = null;
+            return;
+        }
         ItemStack stack = player.getMainHandItem();
         if (!(stack.getItem() instanceof IMeleeWeapon weapon)) {
             return;
         }
-        if (!weapon.canAttack(stack, action)) {
+        if (!weapon.canAttack(player, stack, action)) {
             return;
         }
 
         var combat = ModCapabilities.combatProperties(player);
         if (combat.getCoolDownTick() > 0) {
+            if (combat.getCoolDownTick() <= CLIENT_INPUT_BUFFER_TICKS) {
+                KeyMapping mapping = action == MeleeAction.LEFT ? mc.options.keyAttack : mc.options.keyUse;
+                queued = new QueuedAttack(action, mapping.getKey(), stack.copy(),
+                        player.getInventory().getSelectedSlot(), player);
+            }
             return;
         }
 
@@ -114,7 +204,12 @@ public final class MeleeAttackKeys {
         // 本移植此前只做了冷却/位移/发包/vanilla swing，漏掉了这一句；所以 draw、inspect
         // 这类由其它输入触发的动画正常，唯独左右键攻击没有内容包动作。
         triggerAttackAnimation(stack, action);
-        // 通知服务端做权威结算
+        // 第三人称（PAL）攻击动画。preAttack 已经自增过计数，减 1 得到与服务端广播一致的 combo
+        me.xjqsh.lrtactical.client.animation.LrThirdPersonAnimation.onAttack(
+                player, action, combat.getActionCount(action) - 1);
+        // 通知服务端做权威结算。先确保服务端知道当前选中格（上游同）：
+        // 刚切到这把武器的同一 tick 出手时，否则服务端会按旧物品判定并拒绝。
+        mc.gameMode.ensureHasSentCarriedItem();
         NetworkHandler.sendToServer(new ClientMessagePrepareMeleeAttack(action, origin, direction));
         // 挥手动画（纯表现）
         // 26.3: swing(hand) 单参重载已删，签名变为 swing(hand, SwingAnimation, boolean)。

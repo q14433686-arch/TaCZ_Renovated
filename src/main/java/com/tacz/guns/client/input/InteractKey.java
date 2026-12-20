@@ -31,10 +31,14 @@ public class InteractKey {
         return isPress && isInGame() && doInteractLogic(true);
     }
 
+    public static boolean sharesBinding(KeyMapping mapping) {
+        // NeoForge：KeyMapping 实现 IKeyMappingExtension，getKey() 即当前绑定键。
+        return !mapping.isUnbound() && !INTERACT_KEY.isUnbound()
+                && INTERACT_KEY.getKey().equals(mapping.getKey());
+    }
+
     public static boolean sharesUseBinding(KeyMapping use) {
-        // NeoForge：KeyMapping 实现 IKeyMappingExtension，getKey() 即当前绑定键
-        // （姊妹线用的是 Fabric 的 KeyMappingHelper.getBoundKeyOf）。
-        return !use.isUnbound() && INTERACT_KEY.getKey().equals(use.getKey());
+        return sharesBinding(use);
     }
 
     // Only for the synchronous, allowlisted startUseItem call below. A pad (or a mouse rebind)
@@ -50,10 +54,31 @@ public class InteractKey {
     static boolean doInteractLogic(boolean controller) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (player == null || player.isSpectator() || !IGun.mainHandHoldGun(player)) return false;
+        if (player == null || player.isSpectator()) return false;
+        if (!IGun.mainHandHoldGun(player)) {
+            // LRTactical：持近战武器时右键是重击，开门 / 交易改走交互键（上游 LrInteractKey）
+            return me.xjqsh.lrtactical.client.input.LrInteractKey.mainHandHoldsMelee(player)
+                    && doMeleeInteractLogic(mc, !controller && sharesUseBinding(mc.options.keyUse));
+        }
         boolean vanillaUse = !controller && sharesUseBinding(mc.options.keyUse);
         if (mc.hitResult instanceof BlockHitResult blockHitResult && blockHitResult.getType() == HitResult.Type.BLOCK) {
             interactBlock(blockHitResult, player, mc, vanillaUse);
+            return true;
+        }
+        if (mc.hitResult instanceof EntityHitResult entityHitResult) {
+            if (!vanillaUse && InteractKeyConfigRead.canInteractEntity(entityHitResult.getEntity())) use(mc);
+            return true;
+        }
+        return false;
+    }
+
+    /** 上游 LrInteractKey：只做「白名单内的方块 / 实体 → 代发一次使用」，没有枪械专属的展示柜与弹药箱逻辑。 */
+    private static boolean doMeleeInteractLogic(Minecraft mc, boolean vanillaUse) {
+        if (mc.hitResult instanceof BlockHitResult blockHitResult && blockHitResult.getType() == HitResult.Type.BLOCK) {
+            if (!vanillaUse && mc.player != null
+                    && InteractKeyConfigRead.canInteractBlock(mc.player.level().getBlockState(blockHitResult.getBlockPos()))) {
+                use(mc);
+            }
             return true;
         }
         if (mc.hitResult instanceof EntityHitResult entityHitResult) {

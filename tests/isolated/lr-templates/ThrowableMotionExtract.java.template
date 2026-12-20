@@ -1,0 +1,89 @@
+package me.xjqsh.lrtactical.entity;
+
+import java.lang.annotation.*;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.function.Predicate;
+
+/** Extracted production bounce, tick and base death methods; all platform classes are substitutes. */
+final class ThrowableMotionExtract extends ThrowableMotionParent {
+    @Target({ElementType.TYPE_USE, ElementType.PARAMETER}) @interface Nullable {}
+    static final class Vec3 {
+        static final Vec3 ZERO = new Vec3(0, 0, 0);
+        final double x, y, z;
+        Vec3(double x, double y, double z) { this.x=x; this.y=y; this.z=z; }
+        double x() { return x; } double y() { return y; } double z() { return z; }
+        Vec3 add(Vec3 o) { return new Vec3(x+o.x,y+o.y,z+o.z); }
+        Vec3 subtract(Vec3 o) { return new Vec3(x-o.x,y-o.y,z-o.z); }
+        Vec3 scale(double f) { return new Vec3(x*f,y*f,z*f); }
+        Vec3 lerp(Vec3 o,double f) { return add(o.subtract(this).scale(f)); }
+    }
+    static final class Direction {
+        static final Direction UP = new Direction();
+        static Direction getApproximateNearest(double x,double y,double z) { return UP; }
+        Direction getOpposite() { return this; }
+    }
+    static class Entity {}
+    static class HitResult {
+        enum Type { BLOCK, ENTITY, MISS }
+        final Type type; final Vec3 pos;
+        HitResult(Type type,Vec3 pos) { this.type=type; this.pos=pos; }
+        Type getType() { return type; } Vec3 getLocation() { return pos; }
+    }
+    static final class BlockHitResult extends HitResult {
+        BlockHitResult(Vec3 pos) { super(Type.BLOCK,pos); }
+        Direction getDirection() { return Direction.UP; }
+    }
+    static final class EntityHitResult extends HitResult {
+        final Entity entity;
+        EntityHitResult(Entity entity,Vec3 pos) { super(Type.ENTITY,pos); this.entity=entity; }
+        Entity getEntity() { return entity; }
+    }
+    static final class ParticleTypes { static final Object BUBBLE = new Object(); }
+    static final class Level {
+        boolean client;
+        boolean isClientSide() { return client; }
+        void addParticle(Object particle,double x,double y,double z,double dx,double dy,double dz) {}
+    }
+    record BounceResult(Vec3 location,Vec3 deltaMovement) {}
+    final Level world = new Level();
+    final Deque<HitResult> hits = new ArrayDeque<>();
+    Vec3 pos = Vec3.ZERO, motion = new Vec3(1,0,0);
+    boolean removed, dieOnImpact, removeOnImpact, terminalEffectStarted;
+    int life=-1, traces, impactCalls, deaths, sounds, insideCalls, tails, setPositions;
+    HitResult getHitResult(Vec3 start,Vec3 end,Vec3 offset,Predicate<Entity> filter,Level level) {
+        traces++;
+        return hits.isEmpty() ? new HitResult(HitResult.Type.MISS,end) : hits.removeFirst();
+    }
+    boolean canHitEntity(Entity entity) { return true; }
+    Entity getOwner() { return null; } Entity getVehicle() { return null; }
+    Vec3 position() { return pos; } Vec3 getDeltaMovement() { return motion; }
+    void setDeltaMovement(Vec3 v) { motion=v; }
+    void setDeltaMovement(double x,double y,double z) { motion=new Vec3(x,y,z); }
+    double getThrowableGravity() { return 0.03; }
+    boolean isNoGravity() { return false; } boolean isInWater() { return false; }
+    void updateRotation() {} void applyEffectsFromBlocks() { insideCalls++; }
+    void setPos(double x,double y,double z) { setPositions++; pos=new Vec3(x,y,z); }
+    Level level() { return world; } boolean isRemoved() { return removed; }
+    void discard() { deaths++; removed=true; }
+    void playThrowableSound(String key,float volume,float pitch) { sounds++; }
+    void renderTailParticle() { tails++; }
+    Vec3 bounce(Direction direction,Vec3 value) { return value.scale(-0.5); }
+    void onHit(HitResult hit) {
+        impactCalls++;
+        if (dieOnImpact) onDeath(hit);
+        else if (removeOnImpact) removed=true;
+    }
+    /* PRODUCTION_BOUNCE */
+    /* PRODUCTION_TICK */
+    /* PRODUCTION_BEGIN */
+    /* PRODUCTION_DEATH */
+}
+class ThrowableMotionParent {
+    int tickCount;
+    boolean removedDuringSuperTick;
+    public void tick() {
+        tickCount++;
+        if (removedDuringSuperTick) ((ThrowableMotionExtract) this).removed=true;
+    }
+}

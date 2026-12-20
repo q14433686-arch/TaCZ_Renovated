@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Fail-closed checks for the isolated-suite source extractor and dependency verifier."""
 
+from datetime import datetime, timezone
 import hashlib
 import json
 import sys
 import tempfile
 import unittest
+import urllib.error
 from pathlib import Path
 from unittest import mock
 
@@ -36,6 +38,27 @@ class IsolatedRunnerTests(unittest.TestCase):
         self.assertIn("if (true) { return 1; }", method)
         self.assertNotIn("other()", method)
         self.assertTrue(method.endswith("}"))
+
+    def test_extractor_accepts_final_instance_methods(self):
+        path = self.fixture('''class Example {
+    protected final boolean target() { return true; }
+}
+''')
+        self.assertIn("return true;", suite.extract_method(path, "target"))
+
+    def test_extractor_accepts_multiline_parameter_lists(self):
+        path = self.fixture('''class Example {
+    private static void target(int x,
+                               @Nullable String value) {
+        if (value != null) { System.out.println(value); }
+    }
+    private static void other() {}
+}
+''')
+        method = suite.extract_method(path, "target", "void")
+        self.assertIn("@Nullable String value", method)
+        self.assertIn("System.out.println(value);", method)
+        self.assertNotIn("other()", method)
 
     def test_duplicate_or_missing_method_is_rejected(self):
         path = self.fixture('''class Example {
@@ -111,6 +134,128 @@ class IsolatedRunnerTests(unittest.TestCase):
             self.assertEqual(content, jars[0].read_bytes())
             urlopen.assert_called_once_with("https://repo.maven.apache.org/maven2/org/example/fixture/1/fixture.jar", timeout=30)
 
+    @staticmethod
+    def http_error(code, headers=None):
+        return urllib.error.HTTPError("https://example.invalid/fixture.jar", code, "fixture error", headers, None)
+
+    def test_rate_limit_retries_the_same_pinned_maven_url(self):
+        content = b"synthetic verified content after rate limiting"
+        digest = hashlib.sha512(content).hexdigest()
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = content
+        with tempfile.TemporaryDirectory() as directory, \
+                mock.patch.object(suite, "ARTIFACTS", {"fixture.jar": ("org/example/fixture/1", digest)}), \
+                mock.patch.object(suite.urllib.request, "urlopen", side_effect=[
+                    self.http_error(429), self.http_error(429), response]) as urlopen, \
+                mock.patch("time.sleep") as sleep, mock.patch("builtins.print"):
+            jars = suite.junit_jars(Path(directory), fetch=True)
+            self.assertEqual(content, jars[0].read_bytes())
+            self.assertEqual(3, urlopen.call_count)
+            self.assertTrue(all(call.args == ("https://repo.maven.apache.org/maven2/org/example/fixture/1/fixture.jar",)
+                                for call in urlopen.call_args_list))
+            self.assertEqual([mock.call(5), mock.call(15)], sleep.call_args_list)
+
+    def test_transient_gateway_errors_are_retried(self):
+        content = b"synthetic jar"
+        digest = hashlib.sha512(content).hexdigest()
+        for code in (502, 503, 504):
+            with self.subTest(code=code), tempfile.TemporaryDirectory() as directory, \
+                    mock.patch.object(suite, "ARTIFACTS", {"fixture.jar": ("org/example/fixture/1", digest)}), \
+                    mock.patch("time.sleep") as sleep, mock.patch("builtins.print"):
+                response = mock.MagicMock()
+                response.__enter__.return_value.read.return_value = content
+                with mock.patch.object(suite.urllib.request, "urlopen", side_effect=[self.http_error(code), response]) as urlopen:
+                    self.assertEqual(content, suite.junit_jars(Path(directory), fetch=True)[0].read_bytes())
+                    self.assertEqual(2, urlopen.call_count)
+                    sleep.assert_called_once_with(5)
+
+    def test_bounded_retry_after_is_respected(self):
+        content = b"synthetic jar"
+        digest = hashlib.sha512(content).hexdigest()
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = content
+        with tempfile.TemporaryDirectory() as directory, \
+                mock.patch.object(suite, "ARTIFACTS", {"fixture.jar": ("org/example/fixture/1", digest)}), \
+                mock.patch.object(suite.urllib.request, "urlopen", side_effect=[
+                    self.http_error(429, {"Retry-After": "40"}), response]), \
+                mock.patch("time.sleep") as sleep, mock.patch("builtins.print"):
+            self.assertEqual(content, suite.junit_jars(Path(directory), fetch=True)[0].read_bytes())
+            sleep.assert_called_once_with(40)
+
+    def test_http_date_retry_after_is_respected(self):
+        content = b"synthetic jar"
+        digest = hashlib.sha512(content).hexdigest()
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = content
+        # This fixed clock is injected; the test never sleeps or contacts a server.
+        now = datetime(2026, 12, 3, 12, 0, 0, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as directory, \
+                mock.patch.object(suite, "ARTIFACTS", {"fixture.jar": ("org/example/fixture/1", digest)}), \
+                mock.patch.object(suite.urllib.request, "urlopen", side_effect=[
+                    self.http_error(503, {"Retry-After": "Thu, 03 Dec 2026 12:00:40 GMT"}), response]), \
+                mock.patch("time.sleep") as sleep, mock.patch("builtins.print"), \
+                mock.patch.object(suite, "utc_now", return_value=now):
+            self.assertEqual(content, suite.junit_jars(Path(directory), fetch=True)[0].read_bytes())
+            sleep.assert_called_once_with(40)
+
+    def test_invalid_retry_after_fails_closed(self):
+        with tempfile.TemporaryDirectory() as directory, \
+                mock.patch.object(suite, "ARTIFACTS", {"fixture.jar": ("org/example/fixture/1", "0" * 128)}), \
+                mock.patch.object(suite.urllib.request, "urlopen", side_effect=self.http_error(429, {"Retry-After": "invalid"})) as urlopen, \
+                mock.patch("time.sleep") as sleep, mock.patch("builtins.print"):
+            with self.assertRaisesRegex(suite.TestSetupError, "Retry-After"):
+                suite.junit_jars(Path(directory), fetch=True)
+            urlopen.assert_called_once()
+            sleep.assert_not_called()
+            self.assertEqual([], list(Path(directory).iterdir()))
+
+    def test_excessive_retry_after_fails_without_retry_or_partial_file(self):
+        with tempfile.TemporaryDirectory() as directory, \
+                mock.patch.object(suite, "ARTIFACTS", {"fixture.jar": ("org/example/fixture/1", "0" * 128)}), \
+                mock.patch.object(suite.urllib.request, "urlopen", side_effect=self.http_error(429, {"Retry-After": "3600"})) as urlopen, \
+                mock.patch("time.sleep") as sleep, mock.patch("builtins.print"):
+            with self.assertRaisesRegex(suite.TestSetupError, "Retry-After"):
+                suite.junit_jars(Path(directory), fetch=True)
+            urlopen.assert_called_once()
+            sleep.assert_not_called()
+            self.assertEqual([], list(Path(directory).iterdir()))
+
+    def test_exhausted_retries_and_permanent_errors_leave_no_file(self):
+        for code, attempts in ((429, 4), (404, 1)):
+            with self.subTest(code=code), tempfile.TemporaryDirectory() as directory, \
+                    mock.patch.object(suite, "ARTIFACTS", {"fixture.jar": ("org/example/fixture/1", "0" * 128)}), \
+                    mock.patch.object(suite.urllib.request, "urlopen", side_effect=[self.http_error(code) for _ in range(attempts)]) as urlopen, \
+                    mock.patch("time.sleep") as sleep, mock.patch("builtins.print"):
+                with self.assertRaisesRegex(suite.TestSetupError, "Could not fetch"):
+                    suite.junit_jars(Path(directory), fetch=True)
+                self.assertEqual(attempts, urlopen.call_count)
+                self.assertEqual(attempts - 1, sleep.call_count)
+                self.assertEqual([], list(Path(directory).iterdir()))
+
+    def test_bad_digest_after_a_retry_is_never_saved_or_retried(self):
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = b"not the pinned artifact"
+        with tempfile.TemporaryDirectory() as directory, \
+                mock.patch.object(suite, "ARTIFACTS", {"fixture.jar": ("org/example/fixture/1", "0" * 128)}), \
+                mock.patch.object(suite.urllib.request, "urlopen", side_effect=[self.http_error(429), response]) as urlopen, \
+                mock.patch("time.sleep") as sleep, mock.patch("builtins.print"):
+            with self.assertRaisesRegex(suite.TestSetupError, "failed its SHA-512"):
+                suite.junit_jars(Path(directory), fetch=True)
+            self.assertEqual(2, urlopen.call_count)
+            sleep.assert_called_once_with(5)
+            self.assertEqual([], list(Path(directory).iterdir()))
+
+    def test_network_error_is_not_retried_or_saved(self):
+        with tempfile.TemporaryDirectory() as directory, \
+                mock.patch.object(suite, "ARTIFACTS", {"fixture.jar": ("org/example/fixture/1", "0" * 128)}), \
+                mock.patch.object(suite.urllib.request, "urlopen", side_effect=OSError("fixture timeout")) as urlopen, \
+                mock.patch("time.sleep") as sleep, mock.patch("builtins.print"):
+            with self.assertRaisesRegex(suite.TestSetupError, "Could not fetch"):
+                suite.junit_jars(Path(directory), fetch=True)
+            urlopen.assert_called_once()
+            sleep.assert_not_called()
+            self.assertEqual([], list(Path(directory).iterdir()))
+
     def test_github_mirror_is_explicit_pinned_and_hash_checked(self):
         content = b"synthetic mirror bytes"
         digest = hashlib.sha512(content).hexdigest()
@@ -126,6 +271,23 @@ class IsolatedRunnerTests(unittest.TestCase):
             self.assertTrue(request.full_url.startswith("https://api.github.com/repos/thimiraprashan/"))
             self.assertTrue(request.full_url.endswith("?ref=5cbef1a9f91e6593c2a1d3a5ff9bfa2a871ba8e6"))
             self.assertEqual("application/vnd.github.raw", request.get_header("Accept"))
+
+    def test_mirror_retry_keeps_the_same_explicitly_selected_request(self):
+        content = b"synthetic verified mirror content"
+        digest = hashlib.sha512(content).hexdigest()
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = content
+        with tempfile.TemporaryDirectory() as directory, \
+                mock.patch.object(suite, "ARTIFACTS", {"fixture.jar": ("org/example/fixture/1", digest)}), \
+                mock.patch.object(suite.urllib.request, "urlopen", side_effect=[self.http_error(503), response]) as urlopen, \
+                mock.patch("time.sleep") as sleep, mock.patch("builtins.print"):
+            self.assertEqual(content, suite.junit_jars(Path(directory), fetch=True, github_mirror=True)[0].read_bytes())
+            self.assertEqual(2, urlopen.call_count)
+            first = urlopen.call_args_list[0].args[0]
+            self.assertIs(first, urlopen.call_args_list[1].args[0])
+            self.assertTrue(first.full_url.startswith("https://api.github.com/repos/thimiraprashan/"))
+            self.assertTrue(first.full_url.endswith("?ref=5cbef1a9f91e6593c2a1d3a5ff9bfa2a871ba8e6"))
+            sleep.assert_called_once_with(5)
 
     def test_bad_download_hash_is_not_saved(self):
         response = mock.MagicMock()
@@ -169,7 +331,8 @@ class IsolatedRunnerTests(unittest.TestCase):
     def test_current_sources_can_be_extracted(self):
         with tempfile.TemporaryDirectory() as directory, mock.patch("builtins.print"):
             files = suite.generate_extracts(Path(directory) / "generated")
-            self.assertEqual(5, len(files))
+            self.assertEqual(6, len(files))
+            self.assertIn("shouldSubmitGpuWorld", files[5].read_text(encoding="utf-8"))
             self.assertIn("MagazineCapacity.available", files[0].read_text(encoding="utf-8"))
             self.assertIn("processRemoteGunOperator", files[4].read_text(encoding="utf-8"))
             self.assertIn("defaultReloadFinishing", files[1].read_text(encoding="utf-8"))

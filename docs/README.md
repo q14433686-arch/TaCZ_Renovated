@@ -24,6 +24,9 @@
 | [`DEVELOPMENT.md`](DEVELOPMENT.md) | JDK/Gradle、构建、运行、源码权威和验证纪律 |
 | [`PORTING_STATUS.md`](PORTING_STATUS.md) | 当前候选真实状态与剩余闸门 |
 | [`handoff/BACKPORT_120_FROM_263_20261203.md`](handoff/BACKPORT_120_FROM_263_20261203.md) | 1.21.11 / 26.1.2 / 26.2 NeoForge 移植建议、跨加载器边界及三线验收矩阵 |
+| [`lineage/porting-120/README.md`](lineage/porting-120/README.md) | 五线全树盘点、API 取证、CI、jar 审计、许可及验收共用手册 |
+| [`1.21.11 移植教程`](lineage/porting-120/PORT_1_21_11.md) / [`26.1.2 移植教程`](lineage/porting-120/PORT_26_1_2.md) / [`26.2 移植教程`](lineage/porting-120/PORT_26_2.md) | 已有 NeoForge 目标线分别对照 26.3 与对应 Fabric 姊妹线；26.2 从已有候选增量审计 |
+| [`26.4 新线教程`](lineage/porting-120/PORT_26_4.md) / [`26.4.1 新线教程`](lineage/porting-120/PORT_26_4_1.md) | 尚无 NeoForge 长期分支时的经授权启动方案；分别记录目标 API 与版本差异 |
 | [`RELEASE_CHECKLIST.md`](RELEASE_CHECKLIST.md) | 26.2 R2 历史发布清单（归档），不是当前 26.3 验收表 |
 | [`../CHANGELOG.md`](../CHANGELOG.md) | 对外版本变更；26.3 1.2.0 R1 为当前未发布候选 |
 | [`../AGENTS.md`](../AGENTS.md) / [`../CHARTER.md`](../CHARTER.md) | AI/人类协作规则与洁净室红线 |
@@ -68,6 +71,8 @@
 - `RECIPE_VIEWER_SYNC_262_20260908.md` —— JEI / REI 默认弹药工作台配方与 Ammo Query
   的 native recipe-sync 时序、REI null-entry 根因、修复与待验收矩阵；
 - `SISTER_SYNC_120_263_20261203.md` —— 1.2.0 同步范围、API 证据与未完成验证；
+- [`SISTER_263_UPDATE_1E7D2FA_20261203.md`](records/SISTER_263_UPDATE_1E7D2FA_20261203.md) —— 姊妹 44 个提交的路径清单与选择性阶段记录；
+- [`SISTER_263_LR_CANDIDATE_FOLLOWUP_20261203.md`](records/SISTER_263_LR_CANDIDATE_FOLLOWUP_20261203.md) —— 后续 LR 资源、事件语义、隔离测试与未验证边界；
 - [`THERMAL_EXPERIMENT_OPT_IN_20261203.md`](records/THERMAL_EXPERIMENT_OPT_IN_20261203.md) —— 默认关闭的热像光影补偿、配置、遮挡反例与待验边界；
 - `SISTER_SYNC_263_20261027.md` —— 26.3 NeoForge R1-hotfix3 候选的工作台、雕像、标靶档案/皮肤
   移植、上游证据、版本决策和未完成的实机验收；

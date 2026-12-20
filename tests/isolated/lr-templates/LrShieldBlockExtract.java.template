@@ -1,0 +1,152 @@
+package me.xjqsh.lrtactical.mixin.common;
+
+import java.util.Stack;
+import java.util.function.Consumer;
+
+/**
+ * The injected method is copied verbatim from production. These platform classes and
+ * FlashShieldItem are deliberately synthetic; this does not load or apply a Mixin.
+ */
+class ItemStack {
+    final String name;
+    ItemStack(String name) { this.name = name; }
+}
+class LivingEntity {
+    ItemStack mainHand = new ItemStack("original");
+    ItemStack laterHand;
+    int handReads;
+    Float proposed;
+    ItemStack getMainHandItem() { return ++handReads > 1 && laterHand != null ? laterHand : mainHand; }
+}
+class ServerLevel {}
+class DamageTypeTags { static final Object IS_PROJECTILE = new Object(); }
+class DamageSource {
+    boolean projectile;
+    Object directEntity;
+    DamageSource(boolean projectile, Object directEntity) {
+        this.projectile = projectile;
+        this.directEntity = directEntity;
+    }
+    boolean is(Object tag) { return projectile && tag == DamageTypeTags.IS_PROJECTILE; }
+    Object getDirectEntity() { return directEntity; }
+}
+class DamageContainer {
+    final DamageSource source;
+    float damage;
+    float blocked;
+    int shieldDamage = -1;
+    int applications;
+    DamageContainer(DamageSource source, float damage) { this.source = source; this.damage = damage; }
+    float getNewDamage() { return damage; }
+    void setNewDamage(float value) {
+        if (value < 0 || Float.isNaN(value)) throw new IllegalArgumentException("negative/NaN damage");
+        damage = value;
+    }
+    void setBlockedDamage(LivingShieldBlockEvent event) {
+        if (event.getBlocked()) {
+            applications++;
+            blocked = event.getBlockedDamage();
+            shieldDamage = event.shieldDamage();
+            damage = Math.max(damage - blocked, 0);
+        }
+    }
+}
+class LivingShieldBlockEvent {
+    final LivingEntity entity;
+    final DamageContainer container;
+    final boolean originalBlocked;
+    final float originalDamage;
+    float blockedDamage;
+    boolean blocked;
+    int shieldDamage = -1;
+    LivingShieldBlockEvent(LivingEntity entity, DamageContainer container, float damage, boolean originalBlocked) {
+        this.entity = entity;
+        this.container = container;
+        this.originalDamage = damage;
+        this.blockedDamage = damage;
+        this.originalBlocked = originalBlocked;
+        this.blocked = originalBlocked;
+    }
+    boolean getBlocked() { return blocked; }
+    void setBlocked(boolean blocked) { this.blocked = blocked; }
+    boolean getOriginalBlock() { return originalBlocked; }
+    float getBlockedDamage() { return Math.min(blockedDamage, container.getNewDamage()); }
+    void setBlockedDamage(float value) { blockedDamage = Math.max(0, Math.min(value, container.getNewDamage())); }
+    int shieldDamage() { return blocked ? shieldDamage : 0; }
+    void setShieldDamage(int value) { shieldDamage = value; }
+}
+class NeoForge {
+    static final EventBus EVENT_BUS = new EventBus();
+    static final class EventBus {
+        Consumer<LivingShieldBlockEvent> listener = event -> {};
+        int posts;
+        LivingShieldBlockEvent last;
+        LivingShieldBlockEvent post(LivingShieldBlockEvent event) {
+            posts++;
+            last = event;
+            listener.accept(event);
+            return event;
+        }
+        void reset() { listener = event -> {}; posts = 0; last = null; }
+    }
+}
+// The old CommonHooks route is included so the new contract can fail against the old source.
+class CommonHooks {
+    static LivingShieldBlockEvent onDamageBlock(LivingEntity entity, DamageContainer container,
+                                                float damage, boolean originalBlocked) {
+        return NeoForge.EVENT_BUS.post(new LivingShieldBlockEvent(entity, container, damage, originalBlocked));
+    }
+}
+class FlashShieldItem {
+    static ItemStack proposedStack;
+    static ItemStack appliedStack;
+    static float appliedBlocked;
+    static float appliedDamage;
+    static int appliedDurability;
+    static int calls;
+    static Float tryBlock(LivingEntity entity, DamageSource source, float damage) {
+        return tryBlock(entity, entity.getMainHandItem(), source, damage);
+    }
+    static Float tryBlock(LivingEntity entity, ItemStack stack, DamageSource source, float damage) {
+        proposedStack = stack;
+        return entity.proposed;
+    }
+    static void onBlocked(LivingEntity entity, DamageSource source, float blocked, float damage, int durability) {
+        onBlocked(entity, entity.getMainHandItem(), source, blocked, damage, durability);
+    }
+    static void onBlocked(LivingEntity entity, ItemStack stack, DamageSource source,
+                          float blocked, float damage, int durability) {
+        calls++;
+        appliedStack = stack;
+        appliedBlocked = blocked;
+        appliedDamage = damage;
+        appliedDurability = durability;
+    }
+    static void reset() { calls = 0; proposedStack = null; appliedStack = null; }
+}
+class CallbackInfoReturnable<T> {
+    boolean cancelled;
+    T result;
+    void setReturnValue(T value) { cancelled = true; result = value; }
+}
+
+final class LrShieldBlockExtract extends LivingEntity {
+    final Stack<DamageContainer> damageContainers = new Stack<>();
+    int blockUsingItemCalls;
+    boolean lastFullyBlocked;
+    float lastDamage;
+    LivingEntity lastAttacker;
+    void blockUsingItem(ServerLevel level, LivingEntity attacker, DamageSource source,
+                        float damage, boolean fullyBlocked) {
+        blockUsingItemCalls++;
+        lastAttacker = attacker;
+        lastDamage = damage;
+        lastFullyBlocked = fullyBlocked;
+    }
+    CallbackInfoReturnable<Float> apply(ServerLevel level, DamageSource source, float damage) {
+        var callback = new CallbackInfoReturnable<Float>();
+        lrtactical$flashShieldBlock(level, source, damage, callback);
+        return callback;
+    }
+    /* PRODUCTION_SHIELD_BLOCK */
+}

@@ -3,6 +3,20 @@
 目标版本：Minecraft **26.3** + NeoForge **26.3.0.51-beta**（beta 钉选；2026-10-05 自 .7 重钉，上游 FML 破坏性变更）。
 当前源码版本：**1.2.0+neoforge.26.3.R1**（未发布候选）。
 
+**2026-12-03 姊妹新快照候选**：对照 `31ebae52..1e7d2fa5` 后，在选择性阶段基础上
+继续接入 LR 的盾牌、近战、效果、输入、声音、粒子、网络及独立原作资源。当前仍是
+**未完成的源码候选**：全量差异、API 与游戏验收均未完成。资源保留 ARR 及非正式
+非商业意见的限制，见 [NOTICE](../LICENSES/LRTactical-Assets.NOTICE.md)。
+[后续记录](records/SISTER_263_LR_CANDIDATE_FOLLOWUP_20261203.md)列出隔离测试、
+盾牌事件边界和仍未生效的爆炸倍率；[选择性阶段记录](records/SISTER_263_UPDATE_1E7D2FA_20261203.md)
+仅反映当时结果。本地 Gradle 下载失败；`a95baec` 的 build、compile-check、consistency
+三项 CI 均通过，正式 JUnit **192/192**，独立隔离任务和 CI 内实际 jar 审计通过。
+此前 `95324db` 与 `d0afcc0` 的完整 Gradle 任务虽通过，独立隔离任务却因 Maven HTTP 429
+导致 build workflow 失败；现由 workflow 显式选用固定提交的第三方 GitHub 镜像并逐 jar
+校验摘要。本地安装态及撤回副本各 660 项隔离测试通过、另 5 项既有 XFAIL；CI 构件未独立
+下载。真实 Mixin 命中、客户端、GPU、PAL、枪包、专服及双客户端均未验证，不得把测试绿色
+等同于全量移植或许可验收。
+
 **热像实验后续**：姊妹深度补偿现有默认关闭的手动选项；开启可能改善缺面，也可能
 显示遮挡物后的热源。现有合成反例仍在，真实游戏/GPU 未验，不视为热像已修复；
 关闭时旧 GL 偏移路径仍保留。配置及证据见[实验记录](records/THERMAL_EXPERIMENT_OPT_IN_20261203.md)。
@@ -11,8 +25,8 @@
 转换条件，恢复可选 Controllable 源码桥；同步数据现改为实体 attachment，接入显式
 存档键及有限旧数据导入；为此前没有调用点的枪包战利品注入接入 NeoForge modifier。
 旧档迁移并非完整跨加载器转换，未知键可能丢失；详见
-[后续记录](records/SISTER_263_AUDIT_FOLLOWUP_20261203.md)。本地隔离默认 490 项通过，
-显式启用自编 Gson 的 converter 替身后 498 项通过，另有 5 个既有 XFAIL。
+[后续记录](records/SISTER_263_AUDIT_FOLLOWUP_20261203.md)。此前该快照的本地隔离默认 490 项通过，
+显式启用自编 Gson 的 converter 替身后 498 项通过，另有 5 个既有 XFAIL；当前数量见后续记录。
 `57817a2` 的 CI build/compile/consistency 成功，正式 JUnit 154/154、jar 内容核对通过；
 客户端旧连接防护仍以替身测试为主，真实战利品、存档/事件、多人和 GPU 仍需核验。
 
@@ -166,12 +180,13 @@ Gradle 或游戏集成；详见[测试说明](../tests/isolated/README.md)。该
 
 - throwable / melee / detonator / consumable；
 - explode / sticky / smoke / stun / effect-cloud；
-- LR index/data/recipe/filter/Lua、`lr1` payload、登录/重载同步；
+- LR index/data/recipe/filter/Lua、`lr2` payload、登录/重载同步（与旧 `lr1` 不兼容）；
 - tooltip、使用进度 HUD、分类冷却、耳鸣与动态物品/实体渲染；
 - 26.2 `SimpleParticleType`、即时药效、item model、GuiGraphicsExtractor/SoundEngine mixin
   与 `Player#canCriticalAttack` AT 适配。
 
-明确不含：flash_shield 与原作 ARR 美术。当前状态是 **source/API 已核，26.2 未实测**。
+后续候选加入 `flash_shield` 和原作 ARR 资源；源码、实际 jar、26.3 客户端与专服尚待验证。
+资源条件见 [NOTICE](../LICENSES/LRTactical-Assets.NOTICE.md)，不能推定已获得所有作者正式授权。
 
 ### 可选 Mod
 

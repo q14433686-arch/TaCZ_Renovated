@@ -56,8 +56,12 @@ public final class MeleeAttackHandler {
         if (!(stack.getItem() instanceof IMeleeWeapon weapon)) {
             return InteractionResult.PASS;
         }
-        // 拿的是近战武器但没配左键动作：交还原版，表现为普通物品打人
-        if (!weapon.canAttack(stack, me.xjqsh.lrtactical.api.melee.MeleeAction.LEFT)) {
+        // A disabled passive shield must never fall back to vanilla item damage.
+        if (stack.getItem() instanceof me.xjqsh.lrtactical.item.FlashShieldItem) {
+            return InteractionResult.FAIL;
+        }
+        // 没配左键动作时沿用既有行为，交还原版。
+        if (!weapon.canAttack(player, stack, me.xjqsh.lrtactical.api.melee.MeleeAction.LEFT)) {
             return InteractionResult.PASS;
         }
         // 结算由 MeleeAttackKeys -> C2S -> CombatProperties 完成，这里只负责挡住原版

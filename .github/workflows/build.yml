@@ -73,7 +73,9 @@ jobs:
           BUILD_COMMIT: ${{ github.sha }}
         run: |
           echo '::warning::Known ammo-provider reentrancy issues are expected failures, not passes. A green isolated suite is not a release or integration gate.'
-          bash scripts/run_logged.sh build-reports/isolated-contracts.log python3 scripts/run_isolated_tests.py --fetch-junit --with-static
+          # Maven Central intermittently rate-limits Actions runners. Explicitly opt
+          # into the commit-pinned third-party mirror; the runner verifies every SHA-512.
+          bash scripts/run_logged.sh build-reports/isolated-contracts.log python3 scripts/run_isolated_tests.py --fetch-junit-github --with-static
       # An audited commit can opt out of report commits without skipping CI.
       - name: Publish isolated diagnostics
         if: always() && github.event_name == 'push' && startsWith(github.ref_name, 'arena/') && !contains(github.event.head_commit.message, '[no-ci-log]') && (steps.isolated.outcome == 'success' || steps.isolated.outcome == 'failure')

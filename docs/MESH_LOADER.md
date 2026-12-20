@@ -185,21 +185,28 @@ poly 部分：`TaczPolyMeshGunModel#submit` 里
 > 这与第 1 步当年「丢 MV_draw 层」是同一个病，只是丢法不同：当年是没乘，
 > 这次是在栈已经空了的地方乘。
 
-### 本仓唯一需要自己设计的表皮：Screen 提取窗口追踪
+### NeoForge：GUI 提取和延迟绘制的作用域
 
-她用 Fabric 的 `ScreenEvents.beforeExtract/afterExtract` 精确框住 Screen 提取窗口。
-**不能用**「有菜单开着」或时间戳窗口判定 —— 那会「玩家一开背包，地上/别人手里的
-全部 mesh 枪瞬间跌回 collector」，上游 TML 记载过同款事故（本仓 `RenderDistance.
-isGuiRender()` 正是那种时间戳窗口，第 2 步因此不拿它当闸门）。
+不能用「有菜单开着」或时间戳窗口判定 GUI：世界仍会在菜单打开时绘制，
+那样会让全场景 mesh 枪错误退回 collector。姊妹使用 Fabric 的 screen 事件；
+本线候选包围三个入口，并不声称跨加载器事件范围逐点相同：
 
-NeoForge 没有等价事件，本仓改为 mixin 注入 vanilla 的 `Screen#extractRenderState`
-（`ScreenExtractMixin`）。两处关键取舍：
+- `GuiExtractMixin` 包围 `Gui#extractRenderState(DeltaTracker, boolean, boolean)`，
+  常规路径内的 HUD、overlay 和 NeoForge ScreenEvent Pre/Post 都在作用域中，
+  包括 Pre 取消 Screen 的情况。它在 `GameRenderer.extract` 中跟在世界提取之后。
+- `ScreenExtractMixin` 另行包围 final 的
+  `Screen#extractRenderStateWithTooltipAndSubtitles`，以覆盖单独调用该入口的情况；
+  入口虚调用子类 `extractRenderState`，也包括背景与延迟元素提取。旧的基类
+  HEAD/RETURN 注入只覆盖子类调用 `super` 的那一段，无法覆盖其前后或不调 super。
+- `GuiRendererMixin` 包围稍后的 `GuiRenderer#render`；GUI 的 PIP 和物品 atlas
+  在该阶段准备/提交，不能假定仍在提取窗口中。`RenderDistance.isGuiRender()`
+  合并这些作用域，手部和世界 GPU gate 都拒收其中的提交；正常世界绘制和瞄具世界
+  PIP 不因「有界面」被一概关掉。各 wrapper 使用深度计数和 `finally` 恢复嵌套/异常。
 
-- **挂点存在性自证**：`GunRefitScreen extends Screen`（直接继承）覆写了
-  `extractRenderState(GuiGraphicsExtractor, int, int, float)` 并调 `super.…`
-  ⇒ 该方法在 `Screen` 上必然存在且可注入，不是猜的；
-- **深度计数而不是布尔**：子类覆写里调 `super.extractRenderState(...)` 时，
-  super 那次的 RETURN 会先触发，布尔会被它清零、外层剩下的提取阶段就漏了。
+正常路径的目标签名 class 文件核查和替身测试不证明运行时 Mixin 命中，也不能替代
+客户端、实际 PIP、Iris 与 GPU 验收。第三方绕开这些入口、或在 GUI 回调内嵌套世界
+渲染的情况仍需核验；后者可能回退到 collector，且世界 GPU 表与现有
+`insideLevelRender` 布尔标志并非嵌套隔离，不能声称此修改解决了它们的重入问题。
 
 ### 光照、额度与失效
 
@@ -437,8 +444,8 @@ CI 闭环：push 触发 → Actions 跑 `./gradlew compileJava` →
    天然跟随动画）；
 3. 展示台雕像 / 物品展示框：位置与投影正确；
 4. **开背包 / 枪匠桌**：GUI 预览照常（collector），**同屏世界里的 mesh 枪不消失也
-   不掉帧** —— 这条专门验证 `ScreenExtractMixin` 的窗口是否框对（开背包若全场景
-   跌回 collector，说明窗口开太大，等同上游那起事故）；
+   不掉帧** —— 这条验证 GUI 提取、Screen 入口和延迟绘制的作用域是否框对（开背包若
+   全场景跌回 collector，说明窗口开太大，等同上游那起事故）；
 5. 明暗差异场景（洞口 / 火把旁）放多把枪：各枪光照正确，日志烘焙次数收敛
    （不逐帧重烘）；
 6. 光影：世界 mesh 枪照明与立方体一致（gbuffers_entities 接管）—— **风险最高**，

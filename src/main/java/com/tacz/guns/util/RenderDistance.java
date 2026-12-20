@@ -6,7 +6,7 @@ import com.tacz.guns.config.client.RenderConfig;
 import org.joml.Matrix4f;
 
 public final class RenderDistance {
-    private static int screenItemDrawDepth;
+    private static int guiPhaseDepth;
 
     private RenderDistance() {
     }
@@ -14,7 +14,7 @@ public final class RenderDistance {
     /**
      * 是否处在「该画高精度模型」的距离内。
      *
-     * <p>1.2.0 口径：GUI（Screen 提取窗口或显式的延迟预览作用域）内一律高精度；
+     * <p>1.2.0 口径：GUI 提取或显式的延迟绘制作用域内一律高精度；
      * {@code GunLodRenderDistance <= 0} 按配置注释「0 means always display」= 恒用 LOD。</p>
      */
     public static boolean inRenderHighPolyModelDistance(PoseStack poseStack) {
@@ -30,19 +30,28 @@ public final class RenderDistance {
         return viewDistance < (float) distance * distance;
     }
 
-    /** Render-thread-only scope for deferred screen item draws (including PIP). */
-    public static void beginScreenItemDraw() {
-        ++screenItemDrawDepth;
+    /** Render-thread-only scope for GUI extraction, deferred drawing and explicit previews. */
+    public static void beginGuiPhase() {
+        ++guiPhaseDepth;
     }
 
-    public static void endScreenItemDraw() {
-        if (screenItemDrawDepth > 0) {
-            --screenItemDrawDepth;
+    public static void endGuiPhase() {
+        if (guiPhaseDepth > 0) {
+            --guiPhaseDepth;
         }
     }
 
-    /** True only inside screen extraction or an explicitly scoped deferred preview draw. */
+    /** Retain the original entry points for callers that explicitly scope a preview. */
+    public static void beginScreenItemDraw() {
+        beginGuiPhase();
+    }
+
+    public static void endScreenItemDraw() {
+        endGuiPhase();
+    }
+
+    /** True inside GUI extraction/drawing or a separately invoked Screen entry point. */
     public static boolean isGuiRender() {
-        return screenItemDrawDepth > 0 || ScreenRenderTracker.isExtractingScreen();
+        return guiPhaseDepth > 0 || ScreenRenderTracker.isExtractingScreen();
     }
 }
