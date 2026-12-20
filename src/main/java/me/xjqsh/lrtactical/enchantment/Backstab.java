@@ -10,6 +10,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
 
 /**
  * 「背刺」附魔（上游 {@code ModEnchantment.BACKSTAB} + {@code CriticalHitEventHandler}）。
@@ -31,21 +33,50 @@ public final class Backstab {
 
     /** 上游判定角（度）。 */
     private static final double MAX_ANGLE = 45.0;
+    // Identity, not a boolean: nested vanilla/foreign events must not inherit the
+    // custom LR melee exception. Each dispatch restores the previous thread state.
+    private static final ThreadLocal<CriticalHitEvent> LR_MELEE_EVENT = new ThreadLocal<>();
 
     private Backstab() {
     }
 
     /**
-     * Preserve original LR event behavior for vanilla and custom melee attacks.
-     * NeoForge also posts vanilla attack events when the strength is not full;
-     * the sister Fabric {@code canCriticalAttack} wrapper is short-circuited then.
+     * The sister's vanilla-attack hook is short-circuited unless charge is above
+     * 0.9, while LR's custom melee path applies backstab independently of charge.
+     * NeoForge delays its own {@code onAttack()} reset until after this event;
+     * earlier listeners can still alter the charge. Other mods' unmarked custom
+     * events are indistinguishable from vanilla and are also subject to the gate.
      */
-    public static void onCriticalHit(net.neoforged.neoforge.event.entity.player.CriticalHitEvent event) {
+    public static void onCriticalHit(CriticalHitEvent event) {
         Player player = event.getEntity();
         int level = level(player, player.getMainHandItem());
-        if (level > 0 && isBehind(player, event.getTarget())) {
+        if (level <= 0 || (LR_MELEE_EVENT.get() != event && !(player.getAttackStrengthScale(0.5F) > 0.9F))) {
+            return;
+        }
+        if (isBehind(player, event.getTarget())) {
             event.setCriticalHit(true);
             event.setDamageMultiplier(event.getVanillaMultiplier() + level * 0.25F);
+        }
+    }
+
+    /**
+     * The pinned CommonHooks.fireCriticalHit only constructs this event and
+     * synchronously posts it. Construct it here so only this identity is exempt
+     * from the charge gate, even during nested dispatch. This deliberately does
+     * not call the helper: recheck its implementation whenever NeoForge changes.
+     */
+    public static CriticalHitEvent fireMeleeCritical(Player player, Entity target, boolean vanillaCritical) {
+        var event = new CriticalHitEvent(player, target, vanillaCritical ? 1.5F : 1.0F, vanillaCritical);
+        var previous = LR_MELEE_EVENT.get();
+        LR_MELEE_EVENT.set(event);
+        try {
+            return NeoForge.EVENT_BUS.post(event);
+        } finally {
+            if (previous == null) {
+                LR_MELEE_EVENT.remove();
+            } else {
+                LR_MELEE_EVENT.set(previous);
+            }
         }
     }
 

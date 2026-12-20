@@ -322,13 +322,12 @@ public interface IMeleeWeapon extends ICustomItem {
         // 26.3 vanilla declares Player#canCriticalAttack(Entity) private. This call
         // depends on our existing access transformer, not on a public vanilla API.
         // The vanilla predicate checks fall distance, ground/climb/water/mobility,
-        // passenger/sprint state and a living target. A real transformed build is
-        // still needed to verify the access against the pinned NeoForge artifact.
+        // passenger/sprint state and a living target. The AT-enabled compile has
+        // passed in CI; runtime access still needs validation in an actual game.
         boolean critical = attacker.canCriticalAttack(target);
-        // NeoForge's event is also the original LR integration point. Unlike the Fabric
-        // workaround, this honors other mods' critical-hit changes for custom melee too.
-        var criticalEvent = net.neoforged.neoforge.common.CommonHooks.fireCriticalHit(
-                attacker, target, critical, critical ? 1.5F : 1.0F);
+        // Post the same NeoForge event for other mods, while identifying this exact
+        // custom-melee event so backstab does not require vanilla attack charge.
+        var criticalEvent = me.xjqsh.lrtactical.enchantment.Backstab.fireMeleeCritical(attacker, target, critical);
         critical = criticalEvent.isCriticalHit();
         if (critical) {
             damage *= criticalEvent.getDamageMultiplier();

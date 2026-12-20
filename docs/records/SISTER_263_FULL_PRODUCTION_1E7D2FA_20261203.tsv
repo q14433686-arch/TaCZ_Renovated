@@ -650,7 +650,7 @@ java	different	src/main/java/me/xjqsh/lrtactical/api/animation/ConsumableAnimati
 java	target-only	src/main/java/me/xjqsh/lrtactical/api/extension/IMoveDistTracker.java	-	56a6d99ef70e270c040d6e961cfd2e70b1dd3ad4
 java	different	src/main/java/me/xjqsh/lrtactical/api/item/ICustomItem.java	a2eea36fd40909bfc6a5e7199de91bfa23ec0912	a3290029cd7a4a131da525de9debd110be2b8cf4
 java	target-only	src/main/java/me/xjqsh/lrtactical/api/item/ILrItemExtension.java	-	7cee62b00ade43ef768ec0a27f11057ec92601ef
-java	different	src/main/java/me/xjqsh/lrtactical/api/item/IMeleeWeapon.java	197aa27ace7ac637dd5ec824f112e4532da45862	4bc07aa0ae1e630a1a17ca1b9817cb1a9c0392ae
+java	different	src/main/java/me/xjqsh/lrtactical/api/item/IMeleeWeapon.java	197aa27ace7ac637dd5ec824f112e4532da45862	45d18370f4c1d6beb9752d033961bb5cd5cf6956
 java	different	src/main/java/me/xjqsh/lrtactical/capability/CombatProperties.java	0e07e5b8bef5a5274af38bcf603f32a788ad7ce2	7101595f7bdefae945124bc5d2eb59f68e7bbd55
 java	target-only	src/main/java/me/xjqsh/lrtactical/client/LrClientEvents.java	-	f1a88973d0fa793f0eed4947d6c94bea3c9fc21e
 java	different	src/main/java/me/xjqsh/lrtactical/client/animation/LrThirdPersonAnimation.java	a120817205ff33446befcd82bf393bb488f15522	7e5d0568501ecd84a3a0c475f3ff887775070510
@@ -689,7 +689,7 @@ java	different	src/main/java/me/xjqsh/lrtactical/client/tooltip/AbstractClientIt
 java	different	src/main/java/me/xjqsh/lrtactical/compat/pal/LrPalAnimations.java	756d9730e2ddfcd8cef190a5bd63ad65898a191b	7368405bd8852333a1ded42243693218f9a4fcb1
 java	different	src/main/java/me/xjqsh/lrtactical/effect/BurnedEffect.java	9aa163ea62e8a524b792e67276ac8ea316fa342b	9f2ed4da0fb93f118c3db5bce2feec8479623fdc
 java	target-only	src/main/java/me/xjqsh/lrtactical/effect/EffectCureProtection.java	-	17a552f9e8f3f650b724e3e920a48edca23263c9
-java	different	src/main/java/me/xjqsh/lrtactical/enchantment/Backstab.java	509acb8aae5c179162bdfcf4bfe61c4ba35f3af0	46fe91f33a35cd8d3621d8f747430f2cdcf87b53
+java	different	src/main/java/me/xjqsh/lrtactical/enchantment/Backstab.java	509acb8aae5c179162bdfcf4bfe61c4ba35f3af0	687a9c82ea2b66c265d0d86b99c008ed1bf2074d
 java	different	src/main/java/me/xjqsh/lrtactical/entity/EffectCloudGrenadeEntity.java	fa4e3688e8802bcd23be707615f446a4f617b319	830bdfcc4f7890ddd40412cc41142f1e947e5e13
 java	different	src/main/java/me/xjqsh/lrtactical/entity/GrenadeEntity.java	804b9c8832335d07d4fce6e5f43b559557be6c36	6face823f85d595a6a8801a7ca1c41b339ab3ba5
 java	different	src/main/java/me/xjqsh/lrtactical/entity/SmokeGrenadeEntity.java	4dc550886a14a3c31f226fcdc34e98c80fb5e5a0	a0ced6b156d8c757be3c21420a1d31429a3a9b45

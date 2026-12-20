@@ -7,8 +7,10 @@ public class Player extends net.minecraft.world.entity.LivingEntity {
  public final Inventory inventory=new Inventory();
  public Level level;
  public boolean spectator,alive=true,grounded=true,sprinting;
+ public float attackCharge=1F,lastAttackStrengthPartial=Float.NaN;
  public Vec3 eyes=new Vec3(1,2,3),look=new Vec3(0,0,1),movement=Vec3.ZERO;
  public Player(boolean client){level=new Level(client);}
+ public float getAttackStrengthScale(float partial){lastAttackStrengthPartial=partial;return attackCharge;}
  public ItemStack getMainHandItem(){return hand;}
  public Inventory getInventory(){return inventory;}
  public boolean isSpectator(){return spectator;} public boolean isAlive(){return alive;}

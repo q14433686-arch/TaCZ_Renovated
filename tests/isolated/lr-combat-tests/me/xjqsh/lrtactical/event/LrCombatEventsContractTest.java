@@ -1,6 +1,8 @@
 package me.xjqsh.lrtactical.event;
 
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import me.xjqsh.lrtactical.api.item.ICustomItem;
 import me.xjqsh.lrtactical.effect.BurnedEffect;
 import me.xjqsh.lrtactical.enchantment.Backstab;
@@ -16,14 +18,18 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /** Production listeners, effect and backstab against synthetic events, entities and registries. */
 class LrCombatEventsContractTest {
+    @AfterEach void resetEventBus() { NeoForge.EVENT_BUS.reset(); }
+
     private static final class Custom implements ICustomItem {
         public Identifier getId(ItemStack stack) { return new Identifier(stack.id); }
         public void setId(ItemStack stack, Identifier id) { throw new UnsupportedOperationException(); }
@@ -115,14 +121,125 @@ class LrCombatEventsContractTest {
         assertFalse(front.isCriticalHit());
         target.forward = new Vec3(0, 0, 1);
         attacker.hand.enchantmentLevel = 0;
+        attacker.lastAttackStrengthPartial = Float.NaN;
         var zero = new CriticalHitEvent(attacker, target, 1F, false);
         LrCombatEvents.onCriticalHit(zero);
         assertFalse(zero.isCriticalHit());
+        assertTrue(Float.isNaN(attacker.lastAttackStrengthPartial), "unenchanted events need no charge query");
         attacker.hand.enchantmentLevel = 2;
         attacker.enchantmentAvailable = false;
         var missing = new CriticalHitEvent(attacker, target, 1F, false);
         LrCombatEvents.onCriticalHit(missing);
         assertFalse(missing.isCriticalHit());
+    }
+
+    @Test void vanillaBackstabRequiresTheSisterFullChargeBoundary() {
+        var attacker = attacker();
+        var target = target();
+        for (float charge : new float[]{0F, 0.5F, 0.9F, Float.NaN}) {
+            attacker.attackCharge = charge;
+            var weak = new CriticalHitEvent(attacker, target, 1F, false);
+            LrCombatEvents.onCriticalHit(weak);
+            assertFalse(weak.isCriticalHit(), "charge=" + charge);
+            assertEquals(1F, weak.getDamageMultiplier());
+            assertEquals(0.5F, attacker.lastAttackStrengthPartial);
+        }
+        attacker.attackCharge = Math.nextUp(0.9F);
+        var full = new CriticalHitEvent(attacker, target, 1F, false);
+        LrCombatEvents.onCriticalHit(full);
+        assertTrue(full.isCriticalHit());
+        assertEquals(1.5F, full.getDamageMultiplier());
+        attacker.attackCharge = 0F;
+        var alreadyCritical = new CriticalHitEvent(attacker, target, 1.5F, true);
+        LrCombatEvents.onCriticalHit(alreadyCritical);
+        assertTrue(alreadyCritical.isCriticalHit(), "do not undo another producer's critical status");
+        assertEquals(1.5F, alreadyCritical.getDamageMultiplier());
+    }
+
+    @Test void lrCustomMeleeBackstabDoesNotRequireVanillaCharge() {
+        var attacker = attacker();
+        var target = target();
+        attacker.attackCharge = 0F;
+        NeoForge.EVENT_BUS.listener = raw -> {
+            var event = (CriticalHitEvent) raw;
+            LrCombatEvents.onCriticalHit(event);
+            assertTrue(event.isCriticalHit());
+            assertEquals(1.5F, event.getDamageMultiplier());
+            event.setDamageMultiplier(1.75F); // a later listener retains control
+        };
+        var result = Backstab.fireMeleeCritical(attacker, target, false);
+        assertTrue(result.isCriticalHit());
+        assertEquals(1.75F, result.getDamageMultiplier());
+        assertEquals(1, NeoForge.EVENT_BUS.posts);
+    }
+
+    @Test void nestedVanillaEventCannotBorrowTheCustomMeleeExemption() {
+        var attacker = attacker();
+        var target = target();
+        attacker.attackCharge = 0F;
+        NeoForge.EVENT_BUS.listener = raw -> {
+            var nestedVanilla = new CriticalHitEvent(attacker, target, 1F, false);
+            LrCombatEvents.onCriticalHit(nestedVanilla);
+            assertFalse(nestedVanilla.isCriticalHit());
+            LrCombatEvents.onCriticalHit((CriticalHitEvent) raw);
+        };
+        assertTrue(Backstab.fireMeleeCritical(attacker, target, false).isCriticalHit());
+    }
+
+    @Test void nestedCustomMeleeRestoresTheOuterEventIdentity() {
+        var attacker = attacker();
+        var target = target();
+        attacker.attackCharge = 0F;
+        var depth = new AtomicInteger();
+        NeoForge.EVENT_BUS.listener = raw -> {
+            if (depth.getAndIncrement() == 0) {
+                assertTrue(Backstab.fireMeleeCritical(attacker, target, false).isCriticalHit());
+            }
+            LrCombatEvents.onCriticalHit((CriticalHitEvent) raw);
+        };
+        assertTrue(Backstab.fireMeleeCritical(attacker, target, false).isCriticalHit());
+        assertEquals(2, NeoForge.EVENT_BUS.posts);
+    }
+
+    @Test void failedCustomDispatchClearsTheEventIdentity() {
+        var attacker = attacker();
+        var target = target();
+        attacker.attackCharge = 0F;
+        var captured = new AtomicReference<CriticalHitEvent>();
+        var expected = new IllegalStateException("listener failed");
+        NeoForge.EVENT_BUS.listener = raw -> {
+            captured.set((CriticalHitEvent) raw);
+            throw expected;
+        };
+        assertSame(expected, assertThrows(IllegalStateException.class,
+                () -> Backstab.fireMeleeCritical(attacker, target, false)));
+        LrCombatEvents.onCriticalHit(captured.get());
+        assertFalse(captured.get().isCriticalHit());
+    }
+
+    @Test void customEventIdentityIsConfinedToTheDispatchThread() {
+        var attacker = attacker();
+        var target = target();
+        attacker.attackCharge = 0F;
+        var otherThreadCritical = new AtomicReference<Boolean>();
+        NeoForge.EVENT_BUS.listener = raw -> {
+            var event = (CriticalHitEvent) raw;
+            var worker = new Thread(() -> {
+                LrCombatEvents.onCriticalHit(event);
+                otherThreadCritical.set(event.isCriticalHit());
+            });
+            worker.start();
+            try {
+                worker.join(5_000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new AssertionError(e);
+            }
+            assertFalse(worker.isAlive());
+            assertEquals(Boolean.FALSE, otherThreadCritical.get());
+            LrCombatEvents.onCriticalHit(event);
+        };
+        assertTrue(Backstab.fireMeleeCritical(attacker, target, false).isCriticalHit());
     }
 
     @Test void backstabConeAndDegenerateDirectionAreBounded() {

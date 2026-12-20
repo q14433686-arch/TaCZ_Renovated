@@ -477,6 +477,7 @@ def main() -> int:
         run([sys.executable, "scripts/verify_lr_assets.py", "--strict"])
         run([sys.executable, "scripts/test_lr_workbench_resources.py"])
         run([sys.executable, "scripts/test_lr_shield_display.py"])
+        run([sys.executable, "scripts/test_lr_backstab_wiring.py"])
         run([sys.executable, "scripts/test_lr_resource_withdrawal.py"])
         run([sys.executable, "scripts/verify_lr_lua_context_api.py", "--strict"])
         run([sys.executable, "scripts/test_lr_lua_context_api.py"])

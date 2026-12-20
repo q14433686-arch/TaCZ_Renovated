@@ -64,7 +64,7 @@ public final class SuiteLauncher {
             "me.xjqsh.lrtactical.event.LrCombatEventsContractTest",
             "me.xjqsh.lrtactical.mixin.common.LrShieldBlockContractTest",
             "me.xjqsh.lrtactical.item.LrShieldEffectsContractTest");
-    private static final long EXPECTED_LR_COMBAT_TESTS = 70;
+    private static final long EXPECTED_LR_COMBAT_TESTS = 76;
     private static final List<String> HUD = List.of(
             "com.tacz.guns.client.tuning.TuningShareMigrationContractTest",
             "com.tacz.guns.client.tuning.TuningProfileMigrationContractTest",
