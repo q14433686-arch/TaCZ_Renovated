@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 import hashlib
 import json
 import math
@@ -14,6 +16,8 @@ import shlex
 import subprocess
 import sys
 import tempfile
+import time
+import urllib.error
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -121,6 +125,58 @@ def version(command: list[str], pattern: str, description: str) -> None:
     print(f"{description}: {output.splitlines()[0]}", flush=True)
 
 
+# Retry only explicit, transient HTTP responses; do not switch download sources.
+DOWNLOAD_RETRY_DELAYS = (5, 15, 30)
+MAX_RETRY_AFTER = 60
+
+
+def utc_now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def retry_delay(headers, default: int, url: str) -> int:
+    raw = headers.get("Retry-After") if headers is not None else None
+    if raw is None:
+        return default
+    value = raw.strip()
+    try:
+        if not value or len(value) > 128:
+            raise ValueError("empty or excessive header")
+        if re.fullmatch(r"[0-9]+", value, flags=re.ASCII):
+            seconds = int(value)
+        else:
+            when = parsedate_to_datetime(value)
+            if when is None or when.tzinfo is None:
+                raise ValueError("date must have a timezone")
+            seconds = max(0, math.ceil((when - utc_now()).total_seconds()))
+    except (OverflowError, TypeError, ValueError) as exc:
+        raise TestSetupError(f"Could not fetch {url}: invalid Retry-After header; retry later.") from exc
+    if seconds > MAX_RETRY_AFTER:
+        raise TestSetupError(f"Could not fetch {url}: Retry-After exceeds {MAX_RETRY_AFTER}s; retry later.")
+    return max(default, seconds)
+
+
+def download_dependency(request, url: str) -> bytes:
+    for attempt in range(len(DOWNLOAD_RETRY_DELAYS) + 1):
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                return response.read(4 * 1024 * 1024 + 1)
+        except urllib.error.HTTPError as exc:
+            try:
+                if exc.code not in (429, 502, 503, 504) or attempt == len(DOWNLOAD_RETRY_DELAYS):
+                    raise TestSetupError(f"Could not fetch {url}: {exc}") from exc
+                delay = retry_delay(exc.headers, DOWNLOAD_RETRY_DELAYS[attempt], url)
+                code = exc.code
+            finally:
+                exc.close()
+            print(f"HTTP {code} fetching dependency; retrying the same URL in {delay}s "
+                  f"({attempt + 1}/{len(DOWNLOAD_RETRY_DELAYS)})", flush=True)
+            time.sleep(delay)
+        except OSError as exc:
+            raise TestSetupError(f"Could not fetch {url}: {exc}") from exc
+    raise AssertionError("unreachable retry loop")
+
+
 def junit_jars(directory: Path, fetch: bool, github_mirror: bool = False) -> list[Path]:
     directory.mkdir(parents=True, exist_ok=True)
     jars = []
@@ -139,11 +195,7 @@ def junit_jars(directory: Path, fetch: bool, github_mirror: bool = False) -> lis
                 url = f"https://repo.maven.apache.org/maven2/{maven_path}/{name}"
                 request = url
                 print(f"Fetching {name} from Maven Central", flush=True)
-            try:
-                with urllib.request.urlopen(request, timeout=30) as response:
-                    data = response.read(4 * 1024 * 1024 + 1)
-            except OSError as exc:
-                raise TestSetupError(f"Could not fetch {url}: {exc}") from exc
+            data = download_dependency(request, url)
             if len(data) > 4 * 1024 * 1024 or hashlib.sha512(data).hexdigest() != expected:
                 raise TestSetupError(f"Downloaded {name} failed its SHA-512 check; no file was saved.")
             # Do not leave partial jars when a download is interrupted.
