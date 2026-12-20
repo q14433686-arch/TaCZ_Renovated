@@ -24,6 +24,9 @@
 | [`DEVELOPMENT.md`](DEVELOPMENT.md) | JDK/Gradle、构建、运行、源码权威和验证纪律 |
 | [`PORTING_STATUS.md`](PORTING_STATUS.md) | 当前候选真实状态与剩余闸门 |
 | [`handoff/BACKPORT_120_FROM_263_20261203.md`](handoff/BACKPORT_120_FROM_263_20261203.md) | 1.21.11 / 26.1.2 / 26.2 NeoForge 移植建议、跨加载器边界及三线验收矩阵 |
+| [`lineage/porting-120/README.md`](lineage/porting-120/README.md) | 五线全树盘点、API 取证、CI、jar 审计、许可及验收共用手册 |
+| [`1.21.11 移植教程`](lineage/porting-120/PORT_1_21_11.md) / [`26.1.2 移植教程`](lineage/porting-120/PORT_26_1_2.md) / [`26.2 移植教程`](lineage/porting-120/PORT_26_2.md) | 已有 NeoForge 目标线分别对照 26.3 与对应 Fabric 姊妹线；26.2 从已有候选增量审计 |
+| [`26.4 新线教程`](lineage/porting-120/PORT_26_4.md) / [`26.4.1 新线教程`](lineage/porting-120/PORT_26_4_1.md) | 尚无 NeoForge 长期分支时的经授权启动方案；分别记录目标 API 与版本差异 |
 | [`RELEASE_CHECKLIST.md`](RELEASE_CHECKLIST.md) | 26.2 R2 历史发布清单（归档），不是当前 26.3 验收表 |
 | [`../CHANGELOG.md`](../CHANGELOG.md) | 对外版本变更；26.3 1.2.0 R1 为当前未发布候选 |
 | [`../AGENTS.md`](../AGENTS.md) / [`../CHARTER.md`](../CHARTER.md) | AI/人类协作规则与洁净室红线 |
