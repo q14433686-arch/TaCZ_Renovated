@@ -125,8 +125,11 @@ public final class ScriptAmmoReloadTest {
         check(f.api.loadMagazineFromReserve(1) == 1 && f.gun.magazine == 2,
                 "clamped-empty magazine can be funded from reserve");
         f.gun.magazine = -1;
-        check(f.api.removeAmmoFromMagazine(1) == -1 && f.gun.magazine == 0,
-                "sister removal zeroes an insufficient magazine and returns its stored count");
+        // Deliberate deviation from the sister shape (proven by the m870/kar98 bolt
+        // conservation case in CI): returning the negative count would let bolt scripts
+        // that test ~= 0 chamber a round that does not exist.
+        check(f.api.removeAmmoFromMagazine(1) == 0 && f.gun.magazine == -1,
+                "corrupt negative stored rounds cannot become a successful Lua chamber feed");
         f.gun.magazine = 3;
         check(f.api.removeAmmoFromMagazine(-1) == 0 && f.api.removeAmmoFromMagazine(0) == 0
                 && f.gun.magazine == 3, "nonpositive removal does not mutate the magazine");

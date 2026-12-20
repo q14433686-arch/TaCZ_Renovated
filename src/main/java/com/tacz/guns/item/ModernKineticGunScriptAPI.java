@@ -768,17 +768,19 @@ public class ModernKineticGunScriptAPI {
      * @return 成功移除的数量
      */
     public int removeAmmoFromMagazine(int amount) {
-        if (amount < 0) {
+        if (amount <= 0) {
             return 0;
         }
         int currentAmmoCount = abstractGunItem.getCurrentAmmoCount(itemStack);
-        if (currentAmmoCount < amount) {
-            abstractGunItem.setCurrentAmmoCount(itemStack, 0);
-            return currentAmmoCount;
-        } else {
-            abstractGunItem.setCurrentAmmoCount(itemStack, currentAmmoCount - amount);
-            return amount;
+        // 保留本线守卫，不随姊妹线改形状：损坏的负库存必须返回 0 且不变更。
+        // 姊妹线形状会清零并返回负数，而默认包多支栓动脚本以「返回值 ~= 0」判上膛，
+        // 那样一枚损坏的负库存会被凭空上膛（离线守恒测试在 CI 中证实了这一点）。
+        if (currentAmmoCount <= 0) {
+            return 0;
         }
+        int removed = Math.min(currentAmmoCount, amount);
+        abstractGunItem.setCurrentAmmoCount(itemStack, currentAmmoCount - removed);
+        return removed;
     }
 
     /**
