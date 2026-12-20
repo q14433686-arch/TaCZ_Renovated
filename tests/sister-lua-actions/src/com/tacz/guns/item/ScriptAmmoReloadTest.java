@@ -88,6 +88,7 @@ public final class ScriptAmmoReloadTest {
             AmmoSourceRegistry.available = AmmoSourceRegistry.debited = AmmoSourceRegistry.calls = 0;
             AmmoSourceRegistry.limit = Integer.MAX_VALUE;
             AmmoSourceRegistry.advertised = true;
+            AmmoSourceRegistry.consumeHook = null;
         }
     }
 
@@ -116,10 +117,16 @@ public final class ScriptAmmoReloadTest {
         check(f.api.putAmmoInMagazine(Integer.MAX_VALUE) == Integer.MAX_VALUE - 3 && f.gun.magazine == 4,
                 "insertion cannot overflow signed arithmetic");
         f.gun.magazine = -1;
-        check(f.api.putAmmoInMagazine(1) == 1 && f.api.loadMagazineFromReserve(1) == 0 && f.gun.magazine == -1,
-                "invalid negative stored rounds are not silently repaired or funded");
-        check(f.api.removeAmmoFromMagazine(1) == 0 && f.gun.magazine == -1,
-                "negative stored rounds cannot become a successful Lua chamber feed");
+        // 26.3/sister saturation semantics replace the earlier 26.2 refusal: a corrupt
+        // negative count is clamped to empty, so insertion funds from empty instead of
+        // preserving the corrupt value or silently discarding the offered round.
+        check(f.api.putAmmoInMagazine(1) == 0 && f.gun.magazine == 1,
+                "negative stored rounds clamp to empty before insertion");
+        check(f.api.loadMagazineFromReserve(1) == 1 && f.gun.magazine == 2,
+                "clamped-empty magazine can be funded from reserve");
+        f.gun.magazine = -1;
+        check(f.api.removeAmmoFromMagazine(1) == -1 && f.gun.magazine == 0,
+                "sister removal zeroes an insufficient magazine and returns its stored count");
         f.gun.magazine = 3;
         check(f.api.removeAmmoFromMagazine(-1) == 0 && f.api.removeAmmoFromMagazine(0) == 0
                 && f.gun.magazine == 3, "nonpositive removal does not mutate the magazine");
@@ -145,6 +152,22 @@ public final class ScriptAmmoReloadTest {
         f.index.data.reload.infinite = true;
         check(f.api.hasAmmoToConsume() && f.api.loadMagazineFromReserve(2) == 2
                 && AmmoSourceRegistry.calls == calls, "infinite reload bypasses source debit");
+    }
+
+    /** 26.3 移植：自定义弹药源在扣款回调里把脚本 API 重绑到另一把枪时，已付弹药必须留在原枪上，
+     * 返回值必须为 0（脚本循环停下），既不能记到新枪、也不能凭空消失。 */
+    private static void rebindRetainsPaidRounds() {
+        Fixture f = new Fixture();
+        f.index.data.max = 10;
+        f.gun.magazine = 0;
+        AmmoSourceRegistry.available = 10;
+        AmmoSourceRegistry.limit = Integer.MAX_VALUE;
+        AmmoSourceRegistry.consumeHook = () -> f.api.setItemStack(new ItemStack(f.gun));
+        int retained = f.api.loadMagazineFromReserve(3);
+        check(retained == 0, "rebind during debit stops the script loop instead of crediting another gun");
+        check(AmmoSourceRegistry.debited == 3, "the provider debit still happened exactly once");
+        check(f.gun.magazine == 3, "paid rounds are retained on the original gun stack, not discarded");
+        AmmoSourceRegistry.consumeHook = null;
     }
 
     private static LuaValue toLua(JsonElement element) {
@@ -459,6 +482,7 @@ public final class ScriptAmmoReloadTest {
     public static void main(String[] args) throws Exception {
         inventoryCooling();
         transferBoundaries();
+        rebindRetainsPaidRounds();
         staleEmptyReloadDoesNotDiscardChamber();
         defaultAndScriptedBolt();
         luaUnloadArgumentBridge();

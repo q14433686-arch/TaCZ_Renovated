@@ -1,6 +1,7 @@
 package com.tacz.guns.network.message;
 
 import com.tacz.guns.GunMod;
+import com.tacz.guns.advancement.GunRefitTrigger;
 import com.tacz.guns.api.item.IAttachment;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.ammo.AmmoSourceRegistry;
@@ -121,6 +122,7 @@ public class ClientMessageRefitGun implements CustomPacketPayload {
                     gun.dropAllAmmo(player, gunItem);
                 }
                 AttachmentPropertyManager.postChangeEvent(player, gunItem);
+                GunRefitTrigger.INSTANCE.trigger(player, before, gunItem);
                 player.inventoryMenu.broadcastChanges();
                 NetworkHandler.sendToClientPlayer(ServerMessageRefreshRefitScreen.INSTANCE, player);
                 GunMod.LOGGER.debug("WP③ C2S refit gunSlot={} attachmentSlot={} type={}",

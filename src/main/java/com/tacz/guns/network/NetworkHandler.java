@@ -67,6 +67,10 @@ public class NetworkHandler {
         registrar.optional().playToServer(ClientMessageSelectRefitOption.TYPE, ClientMessageSelectRefitOption.STREAM_CODEC, ClientMessageSelectRefitOption::handle);
         registrar.playToServer(ClientMessagePlayerMelee.TYPE, ClientMessagePlayerMelee.STREAM_CODEC, ClientMessagePlayerMelee::handle);
 
+        // Post-fire / finish-reload observation channel (1.2.0): optional, so peers without it
+        // (1.1.8-era clients) keep connecting on VERSION. Senders must probe hasChannel first
+        // (see ServerMessageGunActionPost#notifyClients) and never send it unconditionally.
+        registrar.optional().playToClient(ServerMessageGunActionPost.TYPE, ServerMessageGunActionPost.CODEC, ServerMessageGunActionPost::handle);
         registrar.playToClient(ServerMessageGunDraw.TYPE, ServerMessageGunDraw.STREAM_CODEC, ServerMessageGunDraw::handle);
         registrar.playToClient(ServerMessageGunFire.TYPE, ServerMessageGunFire.STREAM_CODEC, ServerMessageGunFire::handle);
         registrar.playToClient(ServerMessageGunFireSelect.TYPE, ServerMessageGunFireSelect.STREAM_CODEC, ServerMessageGunFireSelect::handle);

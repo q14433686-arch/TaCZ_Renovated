@@ -41,8 +41,11 @@ public final class GunAmmoUnloadHelper {
             return 0;
         }
         var reload = index.getGunData().getReloadData();
-        // An unloaded physical item must never be minted for a nonphysical feed.
-        if (reload.isInfinite() || reload.getType() == FeedType.FUEL || reload.getType() == FeedType.INVENTORY) {
+        // Direct inventory feeding has no magazine to settle. Infinite/fuel feeds are not
+        // refused below: like the sister line, their rounds are discarded (no physical item
+        // is minted and no reserve is credited), which also matches dropAllAmmo's legacy
+        // zeroing rule for attachment changes.
+        if (reload.getType() == FeedType.INVENTORY) {
             return 0;
         }
         Set<ItemStack> active = ACTIVE.get();
@@ -60,8 +63,10 @@ public final class GunAmmoUnloadHelper {
             }
             Settlement settlement = new Settlement(item, gun, current, magazine, chambered);
 
-            // Creative/other exempt operators did not require physical ammunition.
-            if (!IGunOperator.fromLivingEntity(shooter).needCheckAmmo()) {
+            // Creative/other exempt operators did not require physical ammunition; infinite
+            // and fuel feeds likewise settle by discarding instead of minting physical ammo.
+            if (!IGunOperator.fromLivingEntity(shooter).needCheckAmmo()
+                    || reload.isInfinite() || reload.getType() == FeedType.FUEL) {
                 settlement.accept(offered);
                 return settlement.total;
             }

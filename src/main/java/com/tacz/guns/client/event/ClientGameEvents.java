@@ -6,7 +6,7 @@ import com.tacz.guns.api.client.event.RenderItemInHandBobEvent;
 import com.tacz.guns.api.client.event.SwapItemWithOffHand;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.tacz.guns.api.event.common.EntityKillByGunEvent;
-import com.tacz.guns.api.event.common.GunFireEvent;
+import com.tacz.guns.api.event.common.GunFirePostEvent;
 import com.tacz.guns.client.animation.screen.RefitTransform;
 import com.tacz.guns.client.input.AimKey;
 import com.tacz.guns.client.input.ConfigKey;
@@ -169,10 +169,15 @@ public final class ClientGameEvents {
         FirstPersonRenderGunEvent.cancelItemInHandViewBobbing(event);
     }
 
+    /**
+     * 1.2.0：相机后坐与第一人称开火时间戳改挂击发后事件（姊妹线在 TaCZFabricClient 里
+     * 把原先的击发前监听换成了 GunFirePostEvent）。击发后事件只在真正击发后发布，
+     * 不再需要判 isCanceled；被取消的击发不再预热后坐动画。
+     */
     @SubscribeEvent
-    public static void onGunFire(GunFireEvent event) {
-        CameraSetupEvent.initialCameraRecoil(event);
-        FirstPersonRenderGunEvent.onGunFire(event);
+    public static void onGunFirePost(GunFirePostEvent event) {
+        CameraSetupEvent.initialCameraRecoilPost(event);
+        FirstPersonRenderGunEvent.onGunFirePost(event);
     }
 
     @SubscribeEvent

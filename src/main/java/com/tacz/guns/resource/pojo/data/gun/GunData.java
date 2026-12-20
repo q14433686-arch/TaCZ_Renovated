@@ -50,6 +50,11 @@ public class GunData {
     @SerializedName("rpm")
     private int roundsPerMinute = 300;
 
+    /** 后坐推力；未声明时为 null（无推力）。 */
+    @SerializedName("recoil_push")
+    @Nullable
+    private GunRecoilPushData recoilPushData;
+
     @SerializedName("bullet")
     private BulletData bulletData = new BulletData();
 
@@ -206,6 +211,11 @@ public class GunData {
             return 300;
         }
         return rpm;
+    }
+
+    @Nullable
+    public GunRecoilPushData getRecoilPushData() {
+        return recoilPushData;
     }
 
     public BulletData getBulletData() {

@@ -1,13 +1,18 @@
 package com.tacz.guns.init;
 
 import com.tacz.guns.GunMod;
+import com.tacz.guns.advancement.GunRefitTrigger;
+import com.tacz.guns.advancement.TargetHitTrigger;
 import com.tacz.guns.entity.sync.ModSyncedEntityData;
 import com.tacz.guns.resource.GunPackLoader;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
  * Mod-bus listeners are registered from {@link com.tacz.guns.GunMod} via {@code addListener}.
@@ -17,6 +22,18 @@ public final class CommonRegistry {
     private static boolean LOAD_COMPLETE = false;
 
     private CommonRegistry() {
+    }
+
+    /**
+     * 成就触发器注册。NeoForge 在 RegisterEvent 窗口解冻注册表、窗口后重新冻结，
+     * 因此必须用共享的 {@code INSTANCE} 在此登记，命中/改装的调用方与成就注册表
+     * 才能看到同一个触发器实例（默认包的 craft_first_attachment/target_hit 成就靠它）。
+     */
+    public static void registerCriteria(RegisterEvent event) {
+        event.register(Registries.TRIGGER_TYPE, registry -> {
+            registry.register(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "target_hit"), TargetHitTrigger.INSTANCE);
+            registry.register(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "gun_refit"), GunRefitTrigger.INSTANCE);
+        });
     }
 
     public static void onSetupEvent(FMLCommonSetupEvent event) {

@@ -1,7 +1,10 @@
 package com.tacz.guns.network.message;
 
+import com.tacz.guns.api.event.common.GunFinishReloadEvent;
+import com.tacz.guns.api.event.common.GunFirePostEvent;
 import com.tacz.guns.client.gameplay.LocalPlayerDataHolder;
 import com.tacz.guns.client.network.ClientPacketHandlers;
+import com.tacz.guns.network.message.event.ServerMessageGunActionPost;
 import com.tacz.guns.client.resource.ClientIndexManager;
 import com.tacz.guns.client.sound.SoundPlayManager;
 import com.tacz.guns.resource.network.CommonNetworkCache;
@@ -13,6 +16,9 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.Connection;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.common.NeoForge;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.common.extensions.ICommonPacketListener;
@@ -199,6 +205,19 @@ public final class ClientPayloadSessionTest {
         check(compatibleSocket.isConnected() && ClientIndexManager.reloads == 6
                         && CommonNetworkCache.INSTANCE.cache.equals(compatibleData),
                 "a fresh connection still accepts the legacy string representation");
+
+        // 1.2.0 post-action dispatch: FIRE posts GunFirePostEvent, FINISH_RELOAD posts
+        // GunFinishReloadEvent, and an unknown entity posts nothing.
+        mc.level.entities.put(42, new LivingEntity());
+        NeoForge.EVENT_BUS.posted.clear();
+        ItemStack gunStack = new ItemStack(new Object());
+        ClientPacketHandlers.onGunActionPost(new ServerMessageGunActionPost(ServerMessageGunActionPost.Kind.FIRE, 42, gunStack));
+        ClientPacketHandlers.onGunActionPost(new ServerMessageGunActionPost(ServerMessageGunActionPost.Kind.FINISH_RELOAD, 42, gunStack));
+        ClientPacketHandlers.onGunActionPost(new ServerMessageGunActionPost(ServerMessageGunActionPost.Kind.FIRE, 99, gunStack));
+        check(NeoForge.EVENT_BUS.posted.size() == 2
+                        && NeoForge.EVENT_BUS.posted.get(0) instanceof GunFirePostEvent
+                        && NeoForge.EVENT_BUS.posted.get(1) instanceof GunFinishReloadEvent,
+                "post-action payload dispatches fire/finish events only for known shooters");
         System.out.println("Production payload, sync receiver, schema rejection and reconfiguration-session tests passed against stubs");
     }
 }

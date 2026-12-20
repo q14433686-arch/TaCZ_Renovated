@@ -4,9 +4,11 @@ import com.tacz.guns.api.LogicalSide;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.entity.ReloadState;
+import com.tacz.guns.api.event.common.GunFinishReloadEvent;
 import com.tacz.guns.api.event.common.GunReloadEvent;
 import com.tacz.guns.api.item.gun.AbstractGunItem;
 import com.tacz.guns.network.NetworkHandler;
+import com.tacz.guns.network.message.event.ServerMessageGunActionPost;
 import com.tacz.guns.network.message.event.ServerMessageGunReload;
 import com.tacz.guns.resource.index.CommonGunIndex;
 import com.tacz.guns.resource.pojo.data.gun.Bolt;
@@ -115,17 +117,27 @@ public class LivingEntityReload {
         if (data.reloadTimestamp == -1) {
             return result;
         }
+        ItemStack held = data.currentGunItem == null ? null : data.currentGunItem.get();
+        boolean finished = false;
         // 调用枪械逻辑
-        if (data.currentGunItem != null) {
-            ItemStack currentGunItem = data.currentGunItem.get();
-            if (currentGunItem != null && currentGunItem.getItem() instanceof AbstractGunItem abstractGunItem) {
-                result = abstractGunItem.tickReload(data, currentGunItem, shooter);
-            }
+        if (held != null && held.getItem() instanceof AbstractGunItem abstractGunItem) {
+            result = abstractGunItem.tickReload(data, held, shooter);
+            // 只在 reloading → not-reloading 的沿上通知完成；打断换弹走 interrupt 路径，
+            // 其状态不会经过这里的 tickReload 返回，所以不会被误报为成功完成。
+            // 26.3 还要求 drawGeneration 未变、gunScriptFailed 为假、枪仍在主手且 gunId 未变；
+            // 本线没有统一逻辑时钟/绑定代次（见台账 OPEN 项），以主手同一栈对象与非空为准。
+            finished = data.reloadStateType.isReloading() && !result.getStateType().isReloading()
+                    && data.reloadTimestamp != -1
+                    && held == shooter.getMainHandItem() && !held.isEmpty();
         }
         // 将 tick 的结果保存到 data holder
         data.reloadStateType = result.getStateType();
         if (!result.getStateType().isReloading()) {
             data.reloadTimestamp = -1;
+        }
+        if (finished) {
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new GunFinishReloadEvent(shooter, held, LogicalSide.SERVER));
+            ServerMessageGunActionPost.notifyClients(ServerMessageGunActionPost.Kind.FINISH_RELOAD, shooter, held);
         }
         return result;
     }

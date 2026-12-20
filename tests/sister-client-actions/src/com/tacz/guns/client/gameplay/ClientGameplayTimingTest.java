@@ -33,6 +33,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.event.ClientPauseChangeEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.common.NeoForge;
 
 import java.util.List;
 
@@ -152,10 +153,13 @@ public final class ClientGameplayTimingTest {
 
     private static void shotAndWireClock() throws Exception {
         Case c = new Case();
+        NeoForge.EVENT_BUS.gunFirePostCount = 0;
         check(c.shoot.shoot() == ShootResult.SUCCESS && !c.data.isShootRecorded, "semi shot scheduled");
-        check(c.shots().isEmpty() && SoundPlayManager.fires == 0, "worker must not send or play before client wake");
+        check(c.shots().isEmpty() && SoundPlayManager.fires == 0 && NeoForge.EVENT_BUS.gunFirePostCount == 0,
+                "worker must not send or play before client wake, and no post event fires early");
         c.wake();
         check(c.shots().size() == 1 && SoundPlayManager.fires == 1 && c.data.isShootRecorded, "semi shot executed once");
+        check(NeoForge.EVENT_BUS.gunFirePostCount == 1, "exactly one GunFirePostEvent follows the executed local shot");
         check(SoundPlayManager.soundThread == Thread.currentThread(), "effects run on client thread");
         long wire = c.shots().getFirst().timestamp();
         check(wire >= 4_900 && wire < 10_000, "wire timestamp remains wall-clock based, not pause clock");

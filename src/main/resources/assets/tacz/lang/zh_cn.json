@@ -281,6 +281,7 @@
   "tooltip.tacz.attachment.lie_inaccuracy.decrease": "- 趴伏射击精度",
   "tooltip.tacz.attachment.knockback.decrease": "- 击退强度",
   "tooltip.tacz.attachment.knockback.increase": "+ 击退强度",
+  "tooltip.tacz.attachment.recoil_push": "+ 后坐力推进",
   "tooltip.tacz.attachment.laser": "激光指示器",
   "tooltip.tacz.attachment.muzzle": "枪口组件",
   "tooltip.tacz.attachment.none": "无",
