@@ -137,6 +137,14 @@ class WorkflowLogPolicyTests(unittest.TestCase):
                     self.assertIn("startsWith(github.ref_name, 'arena/')", section)
                     self.assertIn("!contains(github.event.head_commit.message, '[no-ci-log]')", section)
 
+    def test_isolated_ci_explicitly_selects_the_hash_verified_mirror(self):
+        source = (ROOT / ".github/workflows/build.yml").read_text(encoding="utf-8")
+        section = source.split("      - name: Isolated JUnit contracts and known-issue probes\n", 1)[1].split("\n      - name:", 1)[0]
+        commands = [line.strip() for line in section.splitlines()
+                    if line.strip().startswith("bash scripts/run_logged.sh")]
+        self.assertEqual(1, len(commands))
+        self.assertIn("python3 scripts/run_isolated_tests.py --fetch-junit-github --with-static", commands[0])
+
     def test_compile_log_is_retained_when_report_commit_is_suppressed(self):
         source = (ROOT / ".github/workflows/compile-check.yml").read_text()
         self.assertIn("id: compile_java", source)
