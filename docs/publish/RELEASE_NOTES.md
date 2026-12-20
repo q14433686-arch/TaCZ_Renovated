@@ -3,13 +3,18 @@
 > **非官方社区移植**：本项目不是 TaCZ 官方发布，未获 TaCZ Dev Team 审核或背书。
 > GPL-3.0 源码开放；问题请报本仓库 Issues，不要打扰原作者。
 
-### 本次发布：TaCZ: Renovated 1.2.0 R1（26.2 / NeoForge）
+### 本次发布：TaCZ: Renovated 1.2.0 R1-hotfix（26.2 / NeoForge）
 
 本版把 NeoForge 26.2 线从 1.1.8 系列升到 **1.2.0**，全量移植姊妹 Fabric 26.2
-的 1.2.0 游戏语义，并合入 2026-12-21 的运行时绑定与重入边界修复。
+的 1.2.0 游戏语义，并合入 2026-12-21 的运行时绑定与重入边界修复。**R1-hotfix
+取代同日较早、已撤回的 R1**：修复普通散弹可用性查询未关闭 NeoForge 根事务的问题。
 
 #### 主要更新
 
+- **热修（必升）**：`AmmoSourceRegistry.hasAmmo` 对普通散弹的提取探测改用
+  try-with-resources 事务：已有外层事务时嵌套子事务，否则开根事务；不提交，正常或
+  异常退出都会关闭并回滚暂存扣减。修复 R1 中可能暂扣一发散弹、遗留根事务并阻止
+  后续事务的缺陷，同时保留外层事务自己的修改。
 - **1.2.0 枪包与同步**：按 Minecraft 版本分层的资源覆盖层、确定性优先级、跨包过滤；
   附件标签分层合并；旧配方迁移与损坏语言资源恢复；可选 gzip 分片同步与 v2 扩展
   schema 协商。
@@ -26,22 +31,27 @@
 
 #### 验证范围（如实分级）
 
-- ✅ Temurin JDK 25 clean build 与全部 Gradle `check` / JavaExec / JUnit 门禁通过；
-  GitHub Actions 远程候选构建与真实 jar 内容审计通过。
-- ✅ 生产 jar（SHA-256 `9494bab1c9cd8ac718bef6bba1ae0ca1e5e2a6a99e36defb5ce03b847dc0cc18`）
+- ✅ Temurin JDK 25 clean build（96 个任务）与全部 Gradle `check` / JavaExec /
+  JUnit 门禁通过，真实 jar 内容审计通过。
+- ✅ 真实 NeoForge `Transaction` / `SnapshotJournal` 探针覆盖可提取、只读、抛异常、
+  嵌套外层事务和连续查询后扣弹；全部通过。
+- ✅ 生产 jar（SHA-256 `c2601bbf6e9f24fc9db3b4f5092491b37c5cf832f4d2357b174e06c261a172e9`）
   在 Windows 11、AMD RX 7800 XT、OpenGL 3.3、NeoForge 26.2.0.64、无其它可选 Mod 环境：
   独立专服完成启动与正常停服（枪包 70 枪 / 25 弹药 / 126 附件 / 4 方块 / 215 配方）；
-  单人 AKM 换弹 `028→031`、开火两次 `031→029`，Lua 脚本枪 M870 换弹 `000→004`；
-  独立专服联机 `MPDev` 进服成功，AKM 换弹 `000→030`、开火两次 `030→028`。
+  生存模式 M870 配 64 发散装 `12g`，HUD `000/0064 → 006/0058`（真实散装弹探测与
+  换弹结算）；独立专服联机 `MPDev` 进服成功，AKM 换弹 `000→030`、开火两次
+  `030→028`。
 - ⚠️ 本轮未重跑：Iris / Vulkan / 光影、可选 Mod 全矩阵、完整 L0–L4 专服流程、
   LR 内容包专项与旧存档迁移矩阵。`COMPATIBILITY.md` 中未实测项保持未实测。
 
-源码、逐项修复和截图记录见仓库 `docs/records/RUNTIME_BINDING_BACKPORT_262_20261221.md`。
+源码、逐项修复和截图记录见仓库
+`docs/records/RUNTIME_BINDING_BACKPORT_262_20261221.md` 与
+`docs/records/AMMO_QUERY_TRANSACTION_HOTFIX_262_20261221.md`。
 
 ### 安装
 
 1. 安装 Minecraft 26.2、NeoForge `26.2.0.64` 与 Java 25；
-2. 把 `tacz-1.2.0+neoforge.26.2.R1.jar` 放入 `mods/`，无必装前置；
+2. 把 `tacz-1.2.0+neoforge.26.2.R1-hotfix.jar` 放入 `mods/`，无必装前置；
 3. 首次启动会把默认枪包释放到游戏目录 `tacz/`；第三方枪包也放在该目录，联机需双端
    安装同一枪包；
 4. 可选 Mod、图形后端与配置说明见仓库 `README.md` / `COMPATIBILITY.md`。

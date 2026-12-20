@@ -3,7 +3,23 @@
 版本号格式：`<mod>+neoforge.<mc>.<标签>`。`+` 后是 SemVer build metadata，不参与
 `>=1.1.8` 排序；禁止改用 `-neoforge...` pre-release。
 
-## 1.2.0+neoforge.26.2.R1 — 2026-12-21
+## 1.2.0+neoforge.26.2.R1-hotfix — 2026-12-21
+
+**修复 1.2.0 R1 的散弹可用性查询事务泄漏。** `AmmoSourceRegistry.hasAmmo` 在检查
+可提取的普通散弹时直接调用了 `Transaction.openRoot()` 却没有关闭；在 NeoForge
+事务式库存中会遗留根事务、暂存一发扣减并阻止后续事务。现改为 try-with-resources
+打开未提交的探测事务，提前返回或正常结束都会关闭并回滚暂存扣减；生产消费路径仍
+在单个根事务内提交。
+
+验证：新增加载目标依赖真实 NeoForge `Transaction` / `SnapshotJournal` 的探针，
+覆盖可提取、只读、异常回滚、嵌套外层事务、连续查询后扣弹；JDK 25 clean build
+（96 个任务）、全部 `check` 门禁、真实 jar 内容审计、独立专服启停、生存 M870
+散装弹探测/换弹与专服联机 AKM 换弹/开火实机复测通过。生产 jar SHA-256 见本仓库 Release 与
+[事务热修记录](docs/records/AMMO_QUERY_TRANSACTION_HOTFIX_262_20261221.md)。
+
+同日较早发布的 `1.2.0+neoforge.26.2.R1` 已标记为撤回，由本热修取代。
+
+## 1.2.0+neoforge.26.2.R1 — 2026-12-21（已撤回，由 R1-hotfix 取代）
 
 **全量移植姊妹 Fabric 26.2 线的 1.2.0 行为**（供体区间 `1b4af9f`→`67c05f32`，成品
 `1.2.0+fabric.26.2.R1`），并包含 2026-12-21 合入的持枪绑定、脚本重入与服务端循环

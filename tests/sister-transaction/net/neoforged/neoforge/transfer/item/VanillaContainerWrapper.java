@@ -1,0 +1,1 @@
+package net.neoforged.neoforge.transfer.item; import net.neoforged.neoforge.transfer.*; import net.minecraft.world.entity.player.Inventory; public class VanillaContainerWrapper { public static ResourceHandler<ItemResource> of(Inventory i){return EmptyResourceHandler.instance();} }

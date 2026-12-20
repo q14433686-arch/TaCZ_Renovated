@@ -1234,3 +1234,24 @@ idea {
         downloadJavadoc = true
     }
 }
+
+// Compile the actual ammo registry against Minecraft/handler doubles but run the
+// NeoForge Transaction + SnapshotJournal classes from this target's real dependency.
+def sisterTransactionClasses = layout.buildDirectory.dir("classes/sisterTransactionTest")
+tasks.register("compileSisterTransactionTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/api/item/ammo/AmmoSource.java",
+            "src/main/java/com/tacz/guns/api/item/ammo/AmmoSourceProvider.java",
+            "src/main/java/com/tacz/guns/api/item/ammo/AmmoSourceRegistry.java")
+    source fileTree(dir: "tests/sister-transaction", include: "**/*.java")
+    classpath = sourceSets.main.compileClasspath
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = sisterTransactionClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register("sisterTransactionTest", JavaExec) {
+    dependsOn "compileSisterTransactionTest"
+    classpath = files(sisterTransactionClasses) + sourceSets.main.compileClasspath
+    mainClass = "probe.TransactionProbe"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.named("check") { dependsOn "sisterTransactionTest" }

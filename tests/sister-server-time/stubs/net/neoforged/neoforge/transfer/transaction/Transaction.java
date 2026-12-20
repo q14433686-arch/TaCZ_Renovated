@@ -18,6 +18,11 @@ public class Transaction implements TransactionContext, AutoCloseable {
         return new Transaction();
     }
 
+    // Minimal signatures for the server-action doubles. Real nesting and rollback are
+    // separately exercised by sisterTransactionTest with the actual NeoForge dependency.
+    public static TransactionContext getCurrentOpenedTransaction() { return null; }
+    public static Transaction open(TransactionContext parent) { return new Transaction(); }
+
     @Override
     public void stage(Runnable change) {
         if (closed) {

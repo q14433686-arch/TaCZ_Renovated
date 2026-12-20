@@ -18,6 +18,11 @@ public class Transaction implements TransactionContext, AutoCloseable {
         return new Transaction();
     }
 
+    // Only signatures for this isolated fixture; actual nesting and rollback are
+    // exercised separately by sisterTransactionTest against the NeoForge dependency.
+    public static TransactionContext getCurrentOpenedTransaction() { return null; }
+    public static Transaction open(TransactionContext parent) { return new Transaction(); }
+
     @Override
     public void stage(Runnable change) {
         if (closed) {

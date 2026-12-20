@@ -173,6 +173,7 @@ public final class AmmoSourceRegistry {
         return hasAmmo(itemHandler, null, gunItem);
     }
 
+    @SuppressWarnings("deprecation") // We have no transaction parameter; NeoForge explicitly permits this bridge.
     public static boolean hasAmmo(ResourceHandler<ItemResource> itemHandler, @Nullable Player owner, ItemStack gunItem) {
         for (int i = 0; i < itemHandler.size(); i++) {
             ItemStack ammoStack = ItemUtil.getStack(itemHandler, i);
@@ -180,8 +181,13 @@ public final class AmmoSourceRegistry {
                 continue;
             }
             if (ammoStack.getItem() instanceof IAmmo ammo && ammo.isAmmoOfGun(gunItem, ammoStack)) {
-                // 散弹真正的可用性看「抽得出来」：资源层可以声明这一格是只读的。
-                int extractable = itemHandler.extract(i, itemHandler.getResource(i), 1, Transaction.openRoot());
+                // A simulation must always be aborted, even on success or an exception.
+                // Nest under an existing transaction because a provider may query reentrantly;
+                // otherwise open a root. Never commit this read-only probe.
+                int extractable;
+                try (Transaction probe = Transaction.open(Transaction.getCurrentOpenedTransaction())) {
+                    extractable = itemHandler.extract(i, itemHandler.getResource(i), 1, probe);
+                }
                 if (extractable > 0) {
                     return true;
                 }

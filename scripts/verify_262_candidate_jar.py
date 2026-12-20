@@ -11,7 +11,7 @@ import tomllib
 import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
-EXPECTED_VERSION = "1.2.0+neoforge.26.2.R1"
+EXPECTED_VERSION = "1.2.0+neoforge.26.2.R1-hotfix"
 GUNPACK = "assets/tacz/custom/tacz_default_gun/"
 LR_PREFIXES = ("assets/lrtactical/", "data/lrtactical/")
 LICENSES = (

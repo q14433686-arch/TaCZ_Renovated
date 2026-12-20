@@ -33,7 +33,7 @@ class CandidateArchiveTests(unittest.TestCase):
         self.entries = {}
         self.jars = {"jars": []}
         self.write("gradle.properties", """mod_id=tacz
-mod_version=1.2.0+neoforge.26.2.R1
+mod_version=1.2.0+neoforge.26.2.R1-hotfix
 mod_license=GPL-3.0-only
 minecraft_version=26.2
 minecraft_version_range=[26.2]
@@ -56,7 +56,7 @@ neo_version=26.2.0.64
         self.entries["META-INF/neoforge.mods.toml"] = b'''license="GPL-3.0-only"
 [[mods]]
 modId="tacz"
-version="1.2.0+neoforge.26.2.R1"
+version="1.2.0+neoforge.26.2.R1-hotfix"
 [[dependencies.tacz]]
 modId="minecraft"
 type="required"
@@ -99,7 +99,7 @@ config="tacz.mixins.json"
         self.assertEqual(hashlib.sha256(self.jar.read_bytes()).hexdigest(), result)
 
     def test_wrong_version_or_dependency_rejected(self):
-        for old, new in ((b"1.2.0+neoforge.26.2.R1", b"1.2.0+neoforge.26.3.R1"),
+        for old, new in ((b"1.2.0+neoforge.26.2.R1-hotfix", b"1.2.0+neoforge.26.3.R1"),
                          (b"[26.2]", b"[26.3]"), (b"[26.2.0.64,)", b"[26.2.0.1,)")):
             with self.subTest(old=old):
                 entries = self.entries.copy()
