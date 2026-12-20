@@ -4,3 +4,7 @@ build-reports/
 
 # Gradle build output
 build/
+
+# Local tool caches / run logs (not source)
+.gradle/
+logs/

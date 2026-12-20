@@ -408,6 +408,10 @@ public final class ScopeBodyRenderTypes {
      * 这里复用 {@link #create} 的 {@code bindMask=false} 分支 —— 该管线没有声明
      * 掩码采样器，多绑一个反而会抛 {@code Missing sampler}。</p>
      */
+    public static RenderType finalOcularRing(Identifier texture) {
+        return ringFinal(texture);
+    }
+
     public static RenderType ringFinal(Identifier texture) {
         return RING_FINAL_CACHE.computeIfAbsent(texture,
                 tex -> create("tacz_scope_ring_final", RING_FINAL_PIPELINE, tex, false));
