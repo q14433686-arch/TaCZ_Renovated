@@ -36,7 +36,16 @@
     "client.SkyRendererMixin",
     "client.SoundManagerPreparationsMixin",
     "client.StairBlockAccessor",
-    "client.TranslucentFeatureRenderPhaseMixin"
+    "client.TranslucentFeatureRenderPhaseMixin",
+    "client.CreativeModeInventoryScreenMixin",
+    "client.DetonationLightMixin",
+    "client.GameRendererProjectionAccessor",
+    "client.LevelRendererReceiverLightMixin",
+    "client.ThermalBodyNodesMixin",
+    "client.ThermalEntityMixin",
+    "client.ThermalRenderSetupAccessor",
+    "client.ThermalRenderTypeAccessor",
+    "client.ThermalTextureBindingAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

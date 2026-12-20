@@ -85,16 +85,9 @@ public class TextShowRender implements IFunctionalSubmitter {
             // 因此这里改为把文字排进 LevelRenderer#render 之后的最终覆盖层
             // （与遮光环同一条路），用一条【不交给 Iris】的管线副本重画 ——
             // 字形、alpha 裁剪、目镜裁剪全部回到我们自己的着色器手里。
-            if (clip
-                    && com.tacz.guns.compat.iris.IrisCompat.isUsingRenderPack()
-                    && com.tacz.guns.client.render.scope.ScopeFinalRingOverlay.overlayAvailable()) {
-                com.tacz.guns.client.render.scope.ScopeFinalRingOverlay.queueText(
-                        taskPose, -xOffset, -font.lineHeight / 2f, sequence, shadow, packedLight, color);
-                return;
-            }
             if (clip && com.tacz.guns.client.render.scope.ScopeTextSubmitter.submit(
                     collector, taskPose, -xOffset, -font.lineHeight / 2f, sequence,
-                    shadow, packedLight, color, false)) {
+                    shadow, packedLight, color)) {
                 return;
             }
             collector.submitText(taskPose, -xOffset, -font.lineHeight / 2f, sequence, shadow,

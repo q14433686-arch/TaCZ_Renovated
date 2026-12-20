@@ -3,7 +3,6 @@ package com.tacz.guns.mixin.client;
 import cn.sh1rocu.tacz.compat.meshloader.render.PolyMeshGpuRenderer;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.client.render.scope.ScopeMaskRenderer;
-import com.tacz.guns.client.render.scope.ScopeFinalRingOverlay;
 import com.tacz.guns.client.render.scope.ScopePipRenderer;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.feature.FeatureFrameContext;
@@ -146,11 +145,6 @@ public abstract class FeatureRenderDispatcherMixin {
     private void tacz$scopeMaskAtPhaseBoundary(SubmitNodeStorage storage, CallbackInfo ci) {
         // 【Step 2】画真正的目镜掩码。
         ScopeMaskRenderer.renderAtPhaseBoundary();
-        // 【遮光环最终覆盖】就在此刻快照手持那一遍的投影/模型视图 —— 再晚一点
-        // （手部几何画完之后）这两个矩阵就被还原成世界的了，延后重画会飘。
-        if (ScopeMaskRenderer.isInHandPass()) {
-            ScopeFinalRingOverlay.captureHandTransform();
-        }
         // 【镜内画中画】紧跟掩码之后合成。三者的先后关系是硬约束：
         //
         //   掩码           -> 知道镜内是哪些像素
@@ -160,6 +154,9 @@ public abstract class FeatureRenderDispatcherMixin {
         //
         // 往前挪掩码还没就绪，往后挪（比如手持渲染之后）准星会被 PIP 盖掉。
         ScopePipRenderer.compositeAtPhaseBoundary();
+        // 【光影后置目镜框 · 坑 B】手持投影/模型视图必须在这里（阶段边界，
+        // 与掩码同点）抓 —— submit 阶段 RenderSystem 里挂的还是世界那套矩阵。
+        com.tacz.guns.client.render.scope.ScopeFinalOverlayState.capturePhaseBoundaryTransform();
     }
 
     /**
