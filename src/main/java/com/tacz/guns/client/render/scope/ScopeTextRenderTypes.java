@@ -1,16 +1,18 @@
 package com.tacz.guns.client.render.scope;
 
 import com.mojang.blaze3d.pipeline.BindGroupLayout;
+import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.blaze3d.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.tacz.guns.GunMod;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
-import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 
 import java.util.HashMap;
 import java.util.Map;
+import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 
 /**
  * 会被目镜掩码裁剪的<b>文字</b> RenderType（镜内文字一案）。
@@ -64,12 +66,6 @@ import java.util.Map;
  * 掩码不可用时调用方（{@code BedrockAttachmentModel}）回退到现状 ——
  * vanilla submitText + 开镜门禁。文字特性坏掉最多回到「开镜才显示、
  * 边缘可能溢出」的已验证状态，不会画错。
- *
- * <p><b>移植说明</b>（相对姊妹分支 {@code arena/01a04e96} 的 {@code 9d03659}）：
- * 去掉 Fabric 的 {@code @Environment}；并<b>补上管线注册</b>
- * （{@link #registerPipeline}）—— 姊妹侧全树不注册自定义管线（Fabric 侧另有机制），
- * 而本仓所有自定义管线一律经 {@code RegisterRenderPipelinesEvent} 注册
- * （见 {@code ScopeBodyRenderTypes#registerPipelines}），此处不可例外。</p>
  */
 public final class ScopeTextRenderTypes {
 
@@ -97,38 +93,17 @@ public final class ScopeTextRenderTypes {
                     .withBindGroupLayout(MASK_SAMPLER_LAYOUT)
                     .build();
 
-    /**
-     * 【最终覆盖版】文字管线：配方与 {@link #CLIPPED_TEXT_PIPELINE} 相同，只有两点不同 ——
-     * 换上 {@code core/scope_text_final}（去掉 apply_fog，避免二次加雾），
-     * 并且<b>刻意不 assign 给 Iris</b>。
-     *
-     * <h2>为什么必须有一条「不交给 Iris」的副本</h2>
-     * 交给 Iris 的管线在光影下由光影包的 HAND 程序接管着色，而文字用的是
-     * <b>TEXT 顶点格式</b>（{@code POSITION_TEX_LIGHTMAP_COLOR}，没有 Normal）——
-     * 光影包的手部着色器按实体格式取法线与 lightmap，语义对不上，字形就被画成
-     * <b>黑块</b>。注入分支 {@code tacz_ScopeMaskMode} 只做 discard、不接管着色，
-     * 补登记 mode 能救裁切，救不了黑块。
-     *
-     * <p>所以光影下的文字走 {@link com.tacz.guns.client.render.scope.ScopeFinalRingOverlay}
-     * 那条最终覆盖路（{@code LevelRenderer#render} 之后、用冻结的手持变换重画），
-     * 用本管线画 —— 字形 / alpha 裁剪 / 目镜裁剪全部回到我们自己的着色器手里。
-     * 与 {@code ScopeBodyRenderTypes#ringFinal} 是同一条先例：那条管线同样刻意
-     * 不注册给 Iris，否则会被塞回光影管线。</p>
-     */
     private static final RenderPipeline FINAL_TEXT_PIPELINE =
             RenderPipeline.builder(RenderPipelines.WORLD_TEXT_SNIPPET)
                     .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "pipeline/scope_text_final"))
                     .withVertexShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_text"))
-                    .withFragmentShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_text_final"))
-                    .withShaderDefine("SCOPE_MASK")
+                    .withFragmentShader(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "core/scope_text"))
+                    .withShaderDefine("SCOPE_MASK").withShaderDefine("SCOPE_FINAL")
+                    .withDepthStencilState(new com.mojang.blaze3d.pipeline.DepthStencilState(com.mojang.blaze3d.platform.CompareOp.ALWAYS_PASS, false))
                     .withBindGroupLayout(MASK_SAMPLER_LAYOUT)
+                    // Final glyphs retain vanilla text alpha blending, even after the hand pass.
+                    .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
                     .build();
-
-    /** 本仓所有自定义管线都在这里登记；见类注释的移植说明。 */
-    public static void registerPipeline(RegisterRenderPipelinesEvent event) {
-        event.registerPipeline(CLIPPED_TEXT_PIPELINE);
-        event.registerPipeline(FINAL_TEXT_PIPELINE);
-    }
 
     private static boolean irisAssignmentAttempted = false;
 
@@ -136,13 +111,14 @@ public final class ScopeTextRenderTypes {
      * 与 {@code ScopeBodyRenderTypes#ensureIrisCompatibility} 同一约定：
      * 让 Iris 把这条管线归到第一人称手部程序，避免光影下被判为未知管线。
      *
-     * <p><b>这不是双保险，而是必选项</b>：光影包激活时掩码<b>没有</b>整体停用
-     * （那是 Iris 桥落地之前的旧政策，早已废弃）。桥落地后，光影下这条管线由
-     * 光影包的 HAND 程序接管，裁剪靠 {@code IrisShaderCreatorMixin} 注入的
-     * {@code tacz_ScopeMaskMode} 分支执行 —— 而分支的开关值来自
-     * {@code IrisScopeMaskState#resolveMode} 按管线 location 查表。
-     * 不 assign，管线就进不了 HAND 程序，那张表也就永远查不到它，
-     * 于是光影下文字与准星一样完全不裁。
+     * <p>【光影下的裁剪由谁执行】assignPipeline 之后 Iris 用 pack 的 HAND
+     * 着色器整条替换本管线 —— 我们的 scope_text.fsh 在光影下<b>不会运行</b>，
+     * SCOPE_MASK 分支形同虚设。真正生效的是 IrisShaderCreatorMixin 注入的
+     * {@code tacz_ScopeMaskMode} 分支，而它按管线 location 查 mode：
+     * {@code IrisScopeMaskState.resolveModeUncached} 里必须有
+     * {@code pipeline/scope_text_clipped → 2}（与准星同侧，镜外 discard）的
+     * 映射。2026-08-30 用户实测（MK5HD + 光影）抓到的「镜内文字不裁切」
+     * 正是该映射缺失：mode 恒 0，注入分支永不 discard。</p>
      */
     private static void ensureIrisCompatibility() {
         if (irisAssignmentAttempted) {
@@ -161,6 +137,13 @@ public final class ScopeTextRenderTypes {
      * @param pageId 该图集页的壳 Identifier（由 {@code ScopeTextSubmitter}
      *               的 view 登记流程生成并每帧刷新指向）
      */
+    private static final Map<Identifier, RenderType> FINAL_PAGE_CACHE = new HashMap<>();
+    public static RenderType finalText(Identifier pageId) {
+        return FINAL_PAGE_CACHE.computeIfAbsent(pageId, id -> RenderType.create("tacz_scope_text_final",
+                RenderSetup.builder(FINAL_TEXT_PIPELINE).withTexture("Sampler0", id)
+                        .withTexture(MASK_SAMPLER, ScopeMaskTextureHandle.ID)
+                        .useLightmap().createRenderSetup()));
+    }
     public static RenderType clippedText(Identifier pageId) {
         ensureIrisCompatibility();
         return PAGE_CACHE.computeIfAbsent(pageId,
@@ -175,25 +158,13 @@ public final class ScopeTextRenderTypes {
                                 .createRenderSetup()));
     }
 
-    /** 最终覆盖用的 RenderType 缓存（键同样是字体图集页的壳 Identifier）。 */
-    private static final Map<Identifier, RenderType> FINAL_PAGE_CACHE = new HashMap<>();
-
-    /**
-     * 拿到最终覆盖版的裁剪文字 RenderType（不交给 Iris，见 {@link #FINAL_TEXT_PIPELINE}）。
-     *
-     * <p>与 {@link #clippedText} 唯一的区别就是管线；RenderSetup 三件套
-     * （页纹理 / 掩码采样器 / lightmap）完全一致，因此换管线不会改字形、也不会改裁剪。</p>
-     */
-    public static RenderType finalText(Identifier pageId) {
-        return FINAL_PAGE_CACHE.computeIfAbsent(pageId,
-                id -> RenderType.create("tacz_scope_text_final",
-                        RenderSetup.builder(FINAL_TEXT_PIPELINE)
-                                .withTexture("Sampler0", id)
-                                .withTexture(MASK_SAMPLER, ScopeMaskTextureHandle.ID)
-                                .useLightmap()
-                                .createRenderSetup()));
-    }
-
     private ScopeTextRenderTypes() {
     }
+
+    /** NeoForge port: register both clipped text pipelines on the mod bus. */
+    public static void registerPipeline(RegisterRenderPipelinesEvent event) {
+        event.registerPipeline(CLIPPED_TEXT_PIPELINE);
+        event.registerPipeline(FINAL_TEXT_PIPELINE);
+    }
+
 }

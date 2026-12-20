@@ -103,10 +103,8 @@ public final class IrisCompat {
 
     /** 当前是否真的有一套生效中的光影包（Iris 在跑光影、或 Sulkan 存在时保守视为启用）。 */
     public static boolean hasActiveIrisPack() {
-        if (isUsingRenderPack()) {
-            return true;
-        }
-        return ModList.get().isLoaded("sulkan");
+        // Unlike the generic pack fallback, never opt Sulkan into an Iris-specific material.
+        return ModList.get().isLoaded(CompatRegistry.IRIS) && isUsingRenderPack();
     }
 
     /** 自定义实体顶点材质（粒子 / 自发光件）：按用途归到 HAND / EMISSIVE_ENTITIES / ENTITIES。 */

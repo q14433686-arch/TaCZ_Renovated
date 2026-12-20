@@ -8,7 +8,8 @@ import com.tacz.guns.api.client.event.RenderItemInHandBobEvent;
 import com.tacz.guns.api.client.event.RenderLevelBobEvent;
 import com.tacz.guns.client.render.scope.ScopeMaskRenderer;
 import com.tacz.guns.client.render.scope.ScopePipRenderer;
-import com.tacz.guns.client.render.scope.ScopeFinalRingOverlay;
+import com.tacz.guns.client.render.scope.ScopeFinalOverlayState;
+import com.tacz.guns.client.render.scope.ScopePipResourceProbe;
 import com.tacz.guns.client.render.scope.ScopePipTrace;
 import com.tacz.guns.client.renderer.other.GunHurtBobTweak;
 import com.tacz.guns.compat.shader.ShaderCompat;
@@ -105,6 +106,17 @@ public abstract class GameRendererMixin {
         }
     }
 
+    // Keep the death roll and direction rotations vanilla. Only scale the hurt-tilt rotation.
+    @org.spongepowered.asm.mixin.injection.ModifyArg(method = "bobHurt", at = @At(value = "INVOKE", target = "Lcom/mojang/math/Axis;rotationDegrees(F)Lorg/joml/Quaternionf;", ordinal = 2), index = 0)
+    private float tacz$heldGunHurtTilt(float angle) {
+        if (minecraft.options.getCameraType().isFirstPerson()
+                && minecraft.getCameraEntity() instanceof LocalPlayer player && !player.isDeadOrDying()
+                && player.getMainHandItem().getItem() instanceof com.tacz.guns.api.item.gun.AbstractGunItem) {
+            return GunHurtBobTweak.heldGunTilt(angle, player.getHurtDir(), com.tacz.guns.config.client.RenderConfig.GUN_HURT_BOB_MULTIPLIER.get());
+        }
+        return angle;
+    }
+
     @Inject(method = "bobView", at = @At("HEAD"), cancellable = true)
     private void tacz$bobView(CameraRenderState cameraState, PoseStack poseStack, CallbackInfo ci) {
         if (this.tacz$isItemInHandBobPass()) {
@@ -154,7 +166,7 @@ public abstract class GameRendererMixin {
         // 物理目镜框整片盖掉 —— 孔径里那一圈变成放大的世界，对着光就是
         // 「遮光环半透明」。这里把排队中的目镜框重画到合成之上。
         // 无排队时立即返回，开销就是一次判空。
-        ScopeFinalRingOverlay.flush();
+        ScopeFinalOverlayState.renderAfterLevelComposite();
     }
 
     /**
@@ -219,13 +231,17 @@ public abstract class GameRendererMixin {
      */
     @Inject(method = "extract", at = @At("HEAD"))
     private void tacz$beginScopeFrame(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo ci) {
-        ScopePipRenderer.beginFrame();
         ScopeMaskRenderer.beginFrame();
+        ScopePipRenderer.beginFrame();
+        // 光影后置目镜框队列：帧首清空，残留快照绝不许画到下一帧。
+        ScopeFinalOverlayState.beginFrame();
         // poly_mesh GPU 绘制表：与掩码同点归零，一帧内单调累积、手部 pass 消费。
         PolyMeshGpuRenderer.beginFrame();
         // 瞄具那套 Iris 管线在这里预热：extract 在世界渲染之前，不在任何 render pass 内，
         // 也不在镜内那一遍里 —— 是做「编译整份 shaderpack」这种重活的唯一安全位置。
         ScopePipRenderer.prewarmShaderPipelineIfNeeded();
+        // 【诊断】GPU 纹理字节数脉冲探针（默认关）。
+        ScopePipResourceProbe.beginFrame();
         ScopePipTrace.beginFrame();
     }
 }

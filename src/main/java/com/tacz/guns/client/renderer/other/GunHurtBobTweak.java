@@ -34,6 +34,11 @@ public class GunHurtBobTweak {
         return true;
     }
 
+    /** Ordinary damage only. Gun-hit-specific bob keeps its existing event path above. */
+    public static float heldGunTilt(float angle, float hurtDirection, double multiplier) {
+        return angle * (float) multiplier * (1f - .5f * Math.abs(Mth.sin(hurtDirection * Mth.DEG_TO_RAD)));
+    }
+
     public static void markTimestamp(float tweakMultiplier) {
         hurtByGunTimeStamp = ClientGunTime.nowMillis();
         lastTweakMultiplier = tweakMultiplier;
