@@ -235,6 +235,9 @@ public class MeleeItemRenderer extends AnimateGeoItemRenderer<CustomBedrockModel
             transforms.getTransform(ctx).apply(BlockTransformParser.isLeftHand(ctx), poseStack.last());
         }
 
+        // 官方 0.4.3 的 display_offset：位置在 transforms 之【后】、翻转之【前】。
+        // 顺序不能换 —— 内容包填的是「模型自身坐标系里的偏移」，
+        // 放到 ZP180 翻转之后会让 Y/Z 反向。
         DisplayTransform.applyOffset(poseStack, display.getDisplayOffset());
 
         // 从渲染原点移动到模型原点，并翻转基岩版模型

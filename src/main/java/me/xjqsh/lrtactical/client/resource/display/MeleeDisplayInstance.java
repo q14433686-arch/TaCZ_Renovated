@@ -71,6 +71,8 @@ public class MeleeDisplayInstance implements ICustomSoundSupplier {
     private ItemTransforms transforms = ItemTransforms.NO_TRANSFORMS;
     private Vector3f displayOffset = new Vector3f();
     private Map<String, Identifier> sounds;
+    @Nullable
+    private me.xjqsh.lrtactical.client.animation.ThirdPersonAnimationConfig thirdPersonAnimation;
 
     private MeleeDisplayInstance() {
     }
@@ -100,8 +102,20 @@ public class MeleeDisplayInstance implements ICustomSoundSupplier {
         return transforms;
     }
 
+    /**
+     * 官方 0.4.3 的 {@code display_offset}：在 {@code transforms} 之后追加的一次平移。
+     *
+     * <p>内容包用它把模型原点从刀柄挪到手心，无需改模型。没配时是零向量，
+     * {@code DisplayTransform#applyOffset} 会直接跳过。
+     */
     public Vector3f getDisplayOffset() {
         return displayOffset;
+    }
+
+    /** 第三人称动画配置（需要安装 Player Animation Library），没写时为 {@code null}。 */
+    @Nullable
+    public me.xjqsh.lrtactical.client.animation.ThirdPersonAnimationConfig getThirdPersonAnimation() {
+        return thirdPersonAnimation;
     }
 
     @Override
@@ -147,6 +161,7 @@ public class MeleeDisplayInstance implements ICustomSoundSupplier {
         display.transforms = BlockTransformParser.parse(pojo.transforms);
         display.displayOffset = Objects.requireNonNullElseGet(pojo.displayOffset, Vector3f::new);
         display.sounds = Objects.requireNonNullElseGet(pojo.sounds, Maps::newHashMap);
+        display.thirdPersonAnimation = pojo.thirdPersonAnimation;
 
         return display;
     }
@@ -172,7 +187,9 @@ public class MeleeDisplayInstance implements ICustomSoundSupplier {
             @SerializedName("display_offset")
             Vector3f displayOffset,
             @SerializedName("sounds")
-            Map<String, Identifier> sounds
+            Map<String, Identifier> sounds,
+            @SerializedName("third_person_animation")
+            me.xjqsh.lrtactical.client.animation.ThirdPersonAnimationConfig thirdPersonAnimation
     ) {
     }
 }

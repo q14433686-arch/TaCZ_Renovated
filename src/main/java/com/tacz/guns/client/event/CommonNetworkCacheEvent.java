@@ -1,29 +1,55 @@
 package com.tacz.guns.client.event;
 
-import com.tacz.guns.client.gameplay.LocalPlayerDataHolder;
+import com.tacz.guns.client.compat.RecipeViewerReloadBridge;
 import com.tacz.guns.client.resource.ClientIndexManager;
+import com.tacz.guns.network.message.ServerMessageSyncGunPackPart;
 import com.tacz.guns.resource.CommonAssetsManager;
 import com.tacz.guns.resource.network.CommonNetworkCache;
-import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 
-/** Clears client-side synchronized pack state whenever the client leaves a world. */
-public final class CommonNetworkCacheEvent {
-    private CommonNetworkCacheEvent() {
+public class CommonNetworkCacheEvent {
+    /** Retire teardown tasks discarded by a previous voluntary disconnect, before any pack
+     * snapshot. Initial tags may already have arrived in CONFIGURATION, so immediately
+     * bind the new PLAY listener's registry owners after retiring the old cache. */
+    public static void onConnectionInit(ClientPacketListener handler, Minecraft client) {
+        onLocalLogout(handler.getConnection());
+        com.tacz.guns.util.ItemNbtUtils.updateRegistries(handler.registryAccess(), true);
     }
 
-    public static void onClientPlayerLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
-        // An integrated server shares the static CommonAssetsManager instance with the
-        // client, so do not clear that server-owned instance while it is still shutting
-        // down. The client network cache must nevertheless be cleared on memory
-        // connections; otherwise the next world in the same JVM can reuse the previous
-        // world's gun state and recipe/index data.
-        if (event.getConnection() != null && !event.getConnection().isMemoryConnection()) {
-            CommonAssetsManager.clearInstance();
+    /** Transport close (possibly off-thread). Never clear the snapshot of a newer server. */
+    public static void onDisconnect(ClientPacketListener handler, Minecraft client) {
+        // Packet application, viewer state and the chunk receiver are game-thread owned.
+        client.execute(() -> {
+            var current = client.getConnection();
+            if (current == null || current == handler) onLocalLogout(handler.getConnection());
+        });
+    }
+
+    /** Also called synchronously from both native client-level teardown paths. A voluntary
+     * disconnect may discard queued client tasks; it must still retire the departing remote
+     * server's indexes. A memory connection shares CommonAssetsManager with its server. */
+    public static void onLocalLogout(net.minecraft.network.Connection connection) {
+        if (connection == null) return;
+        com.tacz.guns.util.ItemNbtUtils.clearRegistries(true);
+        com.tacz.guns.client.network.ClientPacketHandlers.clearPendingSync();
+        RecipeViewerReloadBridge.clear();
+        if (connection.isMemoryConnection()) {
+            return;
         }
+        CommonAssetsManager.clearInstance();
         CommonNetworkCache.INSTANCE.clear();
         ClientIndexManager.clear();
-        // Reset the static base timestamp so a stale value from a previous world does
-        // not corrupt the first shoot packet sent after joining the next world.
-        LocalPlayerDataHolder.clientBaseTimestamp = -1L;
+    }
+
+    public static void clearClientCaches() {
+        com.tacz.guns.util.ItemNbtUtils.clearRegistries(true);
+        com.tacz.guns.client.network.ClientPacketHandlers.clearPendingSync();
+    }
+
+    public static void onClientPlayerLoggingOut(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
+        var mc = Minecraft.getInstance();
+        var listener = mc.getConnection();
+        onLocalLogout(listener == null ? null : listener.getConnection());
     }
 }

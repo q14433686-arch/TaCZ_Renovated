@@ -19,7 +19,7 @@ import java.util.function.BiFunction;
 @Pseudo
 @Mixin(targets = "tschipp.carryon.common.carry.PickupHandler", remap = false)
 public abstract class CarryOnPickupHandlerMixin {
-    // Carry On 2.9.2 checks reach and general eligibility before this call. Test reach
+    // Carry On 2.10.0 (26.1.2) checks reach and general eligibility before this call. Test reach
     // against the part the player actually clicked; thereafter operate on the root so
     // its block entity, permissions, saved state and removal all use the same position.
     @ModifyVariable(method = "tryPickUpBlock", at = @At(value = "INVOKE",

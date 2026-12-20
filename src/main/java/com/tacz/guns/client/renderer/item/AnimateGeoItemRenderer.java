@@ -1,5 +1,6 @@
 package com.tacz.guns.client.renderer.item;
 
+import com.tacz.guns.util.time.ClientGunTime;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import com.github.mcmodderanchor.simplebedrockmodel.v1.client.animation.IFPAnimationInstance;
 import com.github.mcmodderanchor.simplebedrockmodel.v1.client.renderer.IFPGeoItemRenderer;
@@ -13,6 +14,7 @@ import com.tacz.guns.api.client.event.BeforeRenderHandEvent;
 import com.tacz.guns.api.item.IAnimationItem;
 import com.tacz.guns.client.animation.statemachine.GunAnimationConstant;
 import com.tacz.guns.client.animation.statemachine.ItemAnimationStateContext;
+import com.tacz.guns.client.event.ClientGunTimeLifecycle;
 import com.tacz.guns.client.model.BedrockAnimatedModel;
 import com.tacz.guns.client.model.bedrock.BedrockPart;
 import com.tacz.guns.client.sound.SoundPlayManager;
@@ -56,11 +58,11 @@ public abstract class AnimateGeoItemRenderer<M extends BedrockAnimatedModel, CTX
         // 第一人称<b>不</b>在这里处理。
         //
         // 该方法由 ItemModel(tacz:dynamic_item) 的 SpecialModelRenderer 调用，此时 vanilla 的
-        // ItemInHandRenderer#renderArmWithItem 已经施加了 applyItemArmTransform（±0.56/-0.52/-0.72）、
+        // ItemInHandRenderer#submitArmWithItem 已经施加了 applyItemArmTransform（±0.56/-0.52/-0.72）、
         // 挥动动画和装备抬手动画，PoseStack 不再是上游 1.21.1 所预期的干净矩阵 ——
         // 会导致枪相对摄像机位置/缩放错误，且移动时与 TACZ 动画叠加产生抖动。
         //
-        // 正确入口是 ItemInHandRendererMixin#tacz$submitArmWithAnimatedItem，它在 renderHandsWithItems
+        // 正确入口是 ItemInHandRendererMixin#tacz$submitArmWithAnimatedItem，它在 submitHandsWithItems
         // 外部包裹调用，语义与 SimpleBedrockModel 的 RenderHandEvent 注入点一致。详见该 mixin 注释。
         //
         // 这里仍需处理 firstPerson 分支的兜底：正常情况下走不到（mixin 已 cancel），
@@ -98,11 +100,15 @@ public abstract class AnimateGeoItemRenderer<M extends BedrockAnimatedModel, CTX
     }
 
     public boolean needReInit(ItemStack stack) {
+        Minecraft client = Minecraft.getInstance();
+        if (!ClientGunTime.shouldTick() || client.isPaused() || ClientGunTimeLifecycle.isWorldEnding(client)) {
+            return false;
+        }
         var stateMachine = getStateMachine(stack);
         if (stateMachine == null) {
             return false;
         }
-        return !stateMachine.isInitialized() && stateMachine.getExitingTime() < System.currentTimeMillis();
+        return !stateMachine.isInitialized() && stateMachine.getExitingTime() < ClientGunTime.nowMillis();
     }
 
     /**
@@ -166,9 +172,9 @@ public abstract class AnimateGeoItemRenderer<M extends BedrockAnimatedModel, CTX
         if (stateMachine.isInitialized()) {
             stateMachine.trigger(GunAnimationConstant.INPUT_PUT_AWAY);
 
-            // keep() 的唯一现行调用点在 LocalPlayerDraw#doPutAway（2026-09-02 起，与姊妹
-            // 1.21.11 线 b8041ab9 同源）。这行保持注释：**不要打开** —— 两处都开会重复
-            // 调用 keep（守卫只让它不致错，但触发时机会被后来者误判）。
+            // keep() 的唯一现行调用点在 LocalPlayerDraw#doPutAway（2026-09-02 起，论证与实测清单见
+            // 本线 docs/records/REFAB_SYNC_PUTAWAY_KEEP_R6_20260902.md）。这行保持注释：**不要打开** ——
+            // 两处都开会重复调用 keep（守卫只让它不致错，但触发时机会被后来者误判）。
 //            KeepingItemRenderer.getRenderer().keep(stack, putAwayTime);
             stateMachine.exit();
             // 需要设置的比动画稍长些，避免意外的重初始化（可能是丢精度了）
@@ -438,5 +444,35 @@ public abstract class AnimateGeoItemRenderer<M extends BedrockAnimatedModel, CTX
     @Override
     public boolean blockOffhandRender() {
         return true;
+    }
+
+    /** 【RecoilDebug 探针 · 手持相机动画】记录动画四元数叠到手部基座之前的状态。 */
+    protected static void debugRecoilItemCam(Quaternionf q, float mult, PoseStack poseStack) {
+        try {
+            double angleDeg = Math.toDegrees(2 * Math.acos(Math.min(1, Math.abs(q.w()))));
+            if (angleDeg < 0.05) {
+                return;
+            }
+            Matrix4f b = poseStack.last().pose();
+            LocalPlayer player = Minecraft.getInstance().player;
+            float facingY = player == null ? Float.NaN : Mth.wrapDegrees(player.getYRot());
+            float facingX = player == null ? Float.NaN : player.getXRot();
+            com.tacz.guns.GunMod.LOGGER.info(
+                    "[TACZ RecoilDebug] itemCam ms={} q=({},{},{},{}) mult={} ang={} base3x3=[{},{},{}; {},{},{}; {},{},{}] baseT=({},{},{}) facing=({},{}) shader={} irisHand={}",
+                    ClientGunTime.nowMillis(),
+                    f(q.x()), f(q.y()), f(q.z()), f(q.w()), f(mult), f(angleDeg),
+                    f(b.m00()), f(b.m01()), f(b.m02()),
+                    f(b.m10()), f(b.m11()), f(b.m12()),
+                    f(b.m20()), f(b.m21()), f(b.m22()),
+                    f(b.m30()), f(b.m31()), f(b.m32()),
+                    f(facingX), f(facingY),
+                    com.tacz.guns.compat.iris.IrisCompat.isUsingRenderPack(),
+                    com.tacz.guns.compat.iris.IrisCompat.isHandRendererActive());
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static String f(double v) {
+        return String.format(java.util.Locale.ROOT, "%+.5f", v);
     }
 }

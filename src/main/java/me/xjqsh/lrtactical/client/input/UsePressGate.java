@@ -15,14 +15,12 @@ import net.minecraft.world.item.ItemStack;
  * 但物品不会被消耗；而且只要不松手，姿势与进度就一直<b>卡在最末尾</b>。
  *
  * <h2>根因是原版行为，不是我们哪一行写错了</h2>
- * {@code Minecraft#handleKeybinds}（本地 jar 字节码逐条核对）：
+ * 26.2 {@code Minecraft#handleKeybinds}（本地 jar 字节码逐条核对，偏移 657-687）：
  * <pre>
- * while (options.keyUse.isDown()) {    // 右键按住期间每 tick 都进
- *     ...
- *     if (rightClickDelay == 0)
- *         if (!player.isUsingItem())
- *             startUseItem();           // ← 只要「没在使用中」就重新开始
- * }
+ * 663  options.keyUse.isDown()          // while：右键按住期间每 tick 都进
+ * 670  rightClickDelay == 0
+ * 680  !player.isUsingItem()
+ * 687      startUseItem()               // ← 只要「没在使用中」就重新开始
  * </pre>
  * 也就是说：<b>使用一结束，下一个 tick 的原版输入循环就会立刻再开一次</b>。
  * 对原版食物（吃完一个接着吃下一个）这是特性；对 LR 物品是 bug ——
@@ -31,7 +29,7 @@ import net.minecraft.world.item.ItemStack;
  *   <li>消耗品：客户端起用了，服务端因冷却拒绝 → 两端分叉 → 客户端这条读条
  *       走完也不会消耗任何东西（{@code finishUsingItem} 的效果段有
  *       {@code !level.isClientSide()} 门禁），看起来就是「读了个空条」；</li>
- *   <li>投掷物：{@code ThrowableItem#getUseDuration} 返回 72000（一小时），
+ *   <li>投掷物：{@code ThrowableItem#getUseDuration} 与上游一致返回 72000（一小时），
  *       所以这轮凭空重来的使用<b>永远不会自己结束</b> →
  *       {@code isUsingItem()} 恒为 true → Lua 状态机停在 {@code using_hold}（姿势定格）、
  *       HUD 分母是 {@code prepare_time} 而分子一直涨（进度条钉在末尾），
@@ -39,17 +37,20 @@ import net.minecraft.world.item.ItemStack;
  * </ul>
  *
  * <h2>为什么拦在输入层，而不是拦在 {@code Item#use}</h2>
- * {@code MultiPlayerGameMode#useItem} 把 {@code ServerboundUseItemPacket} 放在
- * {@code startPrediction} 的回调里构造，<b>先于</b> {@code ItemStack#use} 调用 ——
- * 所以只在 {@code use} 里返回 FAIL 拦不住包：服务端照样会被问一次，而服务端没有
- * 「这次按压已经用过了」的概念，于是服务端 {@code startUsingItem}、客户端没有 →
- * 换一个方向的分叉。拦在 {@code startUseItem} 之前则两头都干净：
- * 本地不进入使用状态，包也压根不发。
+ * {@code MultiPlayerGameMode#useItem}（字节码核对）把
+ * {@code ServerboundUseItemPacket} 放在 {@code startPrediction} 的回调里构造，
+ * <b>先于</b> {@code ItemStack#use} 调用 —— 所以只在 {@code use} 里返回 FAIL
+ * 拦不住包：服务端照样会被问一次，而服务端没有「这次按压已经用过了」的概念，
+ * 于是服务端 {@code startUsingItem}、客户端没有 → 换一个方向的分叉。
+ * 拦在 {@code startUseItem} 之前则两头都干净：本地不进入使用状态，包也压根不发。
  *
  * <h2>时序为什么可靠（不是碰运气）</h2>
- * {@code Minecraft#tick} 里<b>输入处理先于实体/世界 tick</b>，而「使用结束」发生在
- * 实体 tick 里（服务端停用时靠同步的 {@code DATA_LIVING_ENTITY_FLAGS} 落地）。
- * 本类挂在 NeoForge 的 {@code ClientTickEvent.Post}（{@code Minecraft#tick} 末尾）时，
+ * 26.2 {@code Minecraft#tick} 的调用顺序（字节码偏移）：
+ * {@code handleKeybinds()} = 181 → {@code ClientLevel#tickEntities()} = 244
+ * → {@code ClientLevel#tick(...)} = 379。即<b>输入处理先于实体/世界 tick</b>，
+ * 而「使用结束」发生在实体 tick 里（服务端停用时靠同步的
+ * {@code DATA_LIVING_ENTITY_FLAGS} 落地）。所以本类挂在
+ * {@code NeoForge ClientTickEvent.Post}（{@code Minecraft#tick} 末尾）时，
  * 一定能在<b>同一次</b> tick 里看到下降沿，而下一次 {@code handleKeybinds}
  * 已经是下一个 tick —— 拦得住，不存在「慢一帧」的窗口。
  *
@@ -85,7 +86,7 @@ public final class UsePressGate {
     }
 
     /**
-     * 每客户端 tick 末尾调用（{@code ClientTickEvent.Post}）。
+     * 每客户端 tick 末尾调用（{@code NeoForge ClientTickEvent.Post}）。
      *
      * <p>挂在末尾而不是开头，是为了在「使用结束」发生的那一次 tick 内就看到下降沿 ——
      * 见类注释的时序论证。</p>
@@ -114,9 +115,9 @@ public final class UsePressGate {
             //   ② 刚用完的是 LR 物品（原版「按住连吃」与其它模组一概不管）；
             //   ③ 手里【还是同一件物品】—— 若玩家在使用中途切了快捷栏，
             //      结束的原因是换物品而不是「用完了」，此时不该拦住新物品的使用。
-            //      比较用 getItem() == 而不是 ItemStack#is(...)：不同 MC 版本 is 的
-            //      重载集合不一致（1.21.x 只有 Predicate 版），直接比 Item 引用
-            //      最省事也最不容易踩版本差异。
+            //      比较用 getItem() == 而不是 ItemStack#is(...)：26.2 的 is 只接受
+            //      Predicate（jar 内核对：is(Ljava/util/function/Predicate;)Z，
+            //      没有 is(Item) 重载），直接比 Item 引用最省事也最不容易踩版本差异。
             Item usedItem = lastUsedStack.getItem();
             consumedThisPress = keyDown
                     && usedItem instanceof ICustomItem
@@ -141,6 +142,11 @@ public final class UsePressGate {
         Minecraft mc = Minecraft.getInstance();
         // 右键没按着却调到这里（例如 TACZ InteractKey 主动触发），不拦。
         return mc.options != null && mc.options.keyUse.isDown();
+    }
+
+    /** 切换使用模式的「再按一次取消」已经用掉本次按压：在松手前挡住 startUseItem。 */
+    public static void consumeCurrentPress() {
+        consumedThisPress = true;
     }
 
     private static void reset() {

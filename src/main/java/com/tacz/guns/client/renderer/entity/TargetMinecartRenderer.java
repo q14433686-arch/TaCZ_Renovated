@@ -49,6 +49,9 @@ public class TargetMinecartRenderer extends AbstractMinecartRenderer<TargetMinec
     private static final String HEAD_NAME = "head";
     private static final String HEAD_2_NAME = "head2";
 
+    /** 缓存本帧的头像档案：extractRenderState 阶段取，submit 阶段用。 */
+    private static final String PROFILE_KEY = "tacz$profile";
+
     public TargetMinecartRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, ModelLayers.TNT_MINECART);
         this.shadowRadius = 0.25F;
@@ -59,9 +62,9 @@ public class TargetMinecartRenderer extends AbstractMinecartRenderer<TargetMinec
         return new TargetMinecartRenderState();
     }
 
-    /** The texture is resolved while extracting state, not during geometry submission. */
+    /** 扩展 vanilla 状态，额外携带皮肤所需的头像档案（{@link ResolvableProfile}，不是 GameProfile）。 */
     public static class TargetMinecartRenderState extends MinecartRenderState {
-        public Identifier skinTexture;
+        public ResolvableProfile ownerProfile;
     }
 
     @Override
@@ -69,8 +72,7 @@ public class TargetMinecartRenderer extends AbstractMinecartRenderer<TargetMinec
         // 让父类填好位置、朝向、受击摇晃、沿轨道姿态等全部 vanilla 状态。
         super.extractRenderState(entity, state, partialTicks);
         if (state instanceof TargetMinecartRenderState targetState) {
-            ResolvableProfile owner = entity.getOwnerProfile();
-            targetState.skinTexture = owner == null ? null : TargetOwnerSkins.texture(owner);
+            targetState.ownerProfile = entity.getOwnerProfile();
         }
     }
 
@@ -88,6 +90,8 @@ public class TargetMinecartRenderer extends AbstractMinecartRenderer<TargetMinec
      */
     @Override
     protected void submitMinecartContents(MinecartRenderState state,
+                                          // 1.21.11 这里是裸 BlockState；26.1 才包装成 BlockModelRenderState。
+                                          // 本实现完全不使用该参数（车厢内容物换成了自定义 Bedrock 模型）。
                                           BlockState blockState,
                                           PoseStack stack,
                                           SubmitNodeCollector collector,
@@ -111,9 +115,10 @@ public class TargetMinecartRenderer extends AbstractMinecartRenderer<TargetMinec
             RenderType renderType = RenderTypes.entityTranslucent(InternalAssetLoader.TARGET_MINECART_TEXTURE_LOCATION);
             model.submit(stack, ItemDisplayContext.NONE, collector, renderType, packedLight, OverlayTexture.NO_OVERLAY);
 
-            Identifier skin = state instanceof TargetMinecartRenderState t ? t.skinTexture : null;
-            if (skin != null) {
+            ResolvableProfile ownerProfile = state instanceof TargetMinecartRenderState t ? t.ownerProfile : null;
+            if (ownerProfile != null) {
                 stack.translate(0, 1, -4.5 / 16d);
+                Identifier skin = TargetOwnerSkins.texture(ownerProfile);
                 RenderType skullRenderType = RenderTypes.entityTranslucent(skin);
 
                 headModel.visible = true;

@@ -77,7 +77,10 @@ public record HasCustomDisplayProperty() implements ConditionalItemModelProperty
         // 三类物品各查各的通道；都查不到就返回 false → 走原版占位模型
         return LrTacticalAPI.getMeleeDisplay(stack).isPresent()
                 || LrTacticalAPI.getThrowableDisplay(stack).isPresent()
-                || LrTacticalAPI.getConsumableDisplay(stack).isPresent();
+                || LrTacticalAPI.getConsumableDisplay(stack).isPresent()
+                || (stack.getItem() instanceof me.xjqsh.lrtactical.item.FlashShieldItem
+                    && me.xjqsh.lrtactical.client.resource.LrClientAssetsManager.INSTANCE
+                        .getShieldDisplay(me.xjqsh.lrtactical.item.FlashShieldItem.ID) != null);
     }
 
     @Override

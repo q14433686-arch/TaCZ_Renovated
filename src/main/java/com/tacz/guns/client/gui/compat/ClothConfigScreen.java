@@ -1,6 +1,5 @@
 package com.tacz.guns.client.gui.compat;
 
-import com.tacz.guns.init.CompatRegistry;
 import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -10,29 +9,27 @@ import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import org.apache.commons.lang3.StringUtils;
+import com.tacz.guns.init.CompatRegistry;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
-import org.apache.commons.lang3.StringUtils;
 
 public class ClothConfigScreen extends Screen {
     public static final String CLOTH_CONFIG_URL = "https://www.curseforge.com/minecraft/mc-mods/cloth-config";
     private final Screen lastScreen;
     private MultiLineLabel message = MultiLineLabel.EMPTY;
 
-    protected ClothConfigScreen(Screen lastScreen) {
-        super(Component.literal("Cloth Config API"));
-        this.lastScreen = lastScreen;
-    }
-
-    /**
-     * Mods-menu fallback when Cloth Config is absent (MUKSC/TACZ-1.21.1 idiom).
-     * Shows a download hint instead of the config screen.
-     */
+    /** Shows a download hint when Cloth Config is absent. */
     public static void registerNoClothConfigPage(ModContainer container) {
         if (!ModList.get().isLoaded(CompatRegistry.CLOTH_CONFIG)) {
             container.registerExtensionPoint(IConfigScreenFactory.class, (modContainer, screen) -> new ClothConfigScreen(screen));
         }
+    }
+
+    protected ClothConfigScreen(Screen lastScreen) {
+        super(Component.literal("Cloth Config API"));
+        this.lastScreen = lastScreen;
     }
 
     @Override
@@ -52,9 +49,7 @@ public class ClothConfigScreen extends Screen {
 
     @Override
     public void render(GuiGraphics gui, int pMouseX, int pMouseY, float pPartialTick) {
-        // 26.1.2: vanilla Screen#extractRenderState already extracts the (blurred)
-        // background exactly once per frame — never call extractBackground manually
-        // here (r13 crash: "Can only blur once per frame").
+        this.renderBackground(gui, pMouseX, pMouseY, pPartialTick);
         int centerX = this.width / 2;
         int centerY = this.height / 4 - 20;
         int lineY = centerY;

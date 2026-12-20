@@ -36,8 +36,24 @@ import java.util.function.Supplier;
 import static net.minecraft.world.item.ItemDisplayContext.GUI;
 
 /**
- * 消耗品的 Bedrock 模型 + 动画渲染。结构与 {@link MeleeItemRenderer} 平行；
- * 26.2 管线差异见该类注释。上下文多了 using / usingTick，与官方 0.4.3 一致。
+ * 消耗品（药品 / 食物 / 针剂）的 Bedrock 模型 + 动画渲染。
+ *
+ * <p>结构与 {@link MeleeItemRenderer} <b>逐段平行</b>；渲染管线的全部要点
+ * （{@code SubmitNodeCollector} 取代 {@code MultiBufferSource}、{@code submit} 取代
+ * 已成 no-op 的 {@code render}、{@code RenderTypes} 的包名与复数、
+ * {@code ItemTransform#apply} 的签名/语义变化、以及
+ * {@code submitCustomGeometry} 回调必须使用参数 {@code pose} 的快照要求）
+ * 都在那个类的注释里有完整论证，此处不重复。
+ *
+ * <p>与近战的唯一实质差别是动画上下文：消耗品要把
+ * {@code using / usingTick} 喂给状态机，内容包脚本据此播放「拔盖 → 注射 → 收针」
+ * 分段动画。这与官方 0.4.3 的 {@code ConsumableItemRenderer} 一致。
+ *
+ * <h2>无内容包时的行为</h2>
+ * 与近战完全相同：第一人称直接 return 交回 vanilla，其余视角画
+ * {@code MissingTextureAtlasSprite}。<b>本移植不打包任何美术资源</b>，
+ * 所以默认走的就是这条路径 —— 物品 JSON 里的
+ * {@code lrtactical:has_custom_display} 条件为假，压根不会进到这里。
  */
 public class ConsumableItemRenderer
         extends AnimateGeoItemRenderer<CustomBedrockModel, ConsumableAnimationStateContext> {
@@ -55,32 +71,36 @@ public class ConsumableItemRenderer
 
     @Override
     public void updateContext(ConsumableAnimationStateContext context, ItemStack stack, Player player, float partialTick) {
+        context.setPartialTicks(partialTick);
         context.setCurrentItem(stack);
         context.setUsing(player.isUsingItem());
         context.setUsingTick(player.getTicksUsingItem());
-        context.setPartialTicks(partialTick);
     }
 
     @Override
     @Nullable
     public Identifier getTextureLocation(ItemStack stack) {
-        return LrTacticalAPI.getConsumableDisplay(stack).map(ConsumableDisplayInstance::getTexture).orElse(null);
+        return LrTacticalAPI.getConsumableDisplay(stack)
+                .map(ConsumableDisplayInstance::getTexture).orElse(null);
     }
 
     @Override
     @Nullable
     public LuaAnimationStateMachine<ConsumableAnimationStateContext> getStateMachine(ItemStack stack) {
-        return LrTacticalAPI.getConsumableDisplay(stack).map(ConsumableDisplayInstance::getStateMachine).orElse(null);
+        return LrTacticalAPI.getConsumableDisplay(stack)
+                .map(ConsumableDisplayInstance::getStateMachine).orElse(null);
     }
 
     @Override
     @Nullable
     public CustomBedrockModel getModel(ItemStack stack) {
-        return LrTacticalAPI.getConsumableDisplay(stack).map(ConsumableDisplayInstance::getModel).orElse(null);
+        return LrTacticalAPI.getConsumableDisplay(stack)
+                .map(ConsumableDisplayInstance::getModel).orElse(null);
     }
 
     @Override
     public long getPutAwayTime(ItemStack stack) {
+        // 数据层的 putAwayTime 单位是 tick，基类要求毫秒 —— 故 ×50
         return LrTacticalAPI.getConsumableIndex(stack)
                 .map(ConsumableIndex::getData)
                 .map(data -> data.getPutAwayTime() * 50L)
@@ -92,6 +112,7 @@ public class ConsumableItemRenderer
                                   SubmitNodeCollector collector, int light, float partialTick) {
         CustomBedrockModel model = getModel(stack);
         if (model == null) {
+            // 没有内容包提供的模型：交回 vanilla，不要画一个空壳
             return;
         }
         poseStack.pushPose();
@@ -102,6 +123,9 @@ public class ConsumableItemRenderer
             stateMachine.update();
         }
 
+        // 逆转原版施加在手上的视角延滞，改为写入模型动画数据（与 MeleeItemRenderer 同款）。
+        // 【不要】给这里的 xBob/yBob 再乘任何瞄准/倍率系数：官方就是未缩放的 *0.1，
+        // 姊妹仓与本仓都各自试过按 ADS 缩放并被实测打回。
         float xRotOffset = Mth.lerp(partialTick, player.xBobO, player.xBob);
         float yRotOffset = Mth.lerp(partialTick, player.yBobO, player.yBob);
         float xRot = player.getViewXRot(partialTick) - xRotOffset;
@@ -110,6 +134,7 @@ public class ConsumableItemRenderer
         poseStack.mulPose(Axis.YP.rotationDegrees(yRot * -0.1F));
         BedrockPart rootNode = model.getRootNode();
         if (rootNode != null) {
+            // tanh 饱和限幅：防止快速转身时模型飞出画面
             xRot = (float) Math.tanh(xRot / 25) * 25;
             yRot = (float) Math.tanh(yRot / 25) * 25;
             rootNode.offsetX += yRot * 0.1F / 16F / 3F;
@@ -118,11 +143,18 @@ public class ConsumableItemRenderer
             rootNode.additionalQuaternion.mul(Axis.YP.rotationDegrees(yRot * 0.05F));
         }
 
+        // 从渲染原点 (0, 24, 0) 移动到模型原点 (0, 0, 0)
         poseStack.translate(0, 1.5f, 0);
+        // 基岩版模型是上下颠倒的，需要翻转过来
         poseStack.mulPose(Axis.ZP.rotationDegrees(180f));
         doExtraTransforms(poseStack, model, stack);
 
+        // 只有第一人称才显示 1p_effect 组（与近战一致）
+        model.setEffectVisible(true);
         model.submit(poseStack, ctx, collector, getRenderType(stack), light, OverlayTexture.NO_OVERLAY);
+        model.setEffectVisible(false);
+
+        // 渲染结束后清除动画变换，避免影响其他视角/其他实体手里的同一份模型
         model.cleanAnimationTransform();
         poseStack.popPose();
     }
@@ -130,6 +162,7 @@ public class ConsumableItemRenderer
     @Override
     public void applyItemInHandCameraAnimation(BeforeRenderHandEvent event, ItemStack stack, float multiplier) {
         super.applyItemInHandCameraAnimation(event, stack, multiplier);
+        // 摄像机动画数据到这里已消费完毕，清掉以免累积
         CustomBedrockModel model = this.getModel(stack);
         if (model != null) {
             model.cleanCameraAnimationTransform();
@@ -155,6 +188,7 @@ public class ConsumableItemRenderer
             return;
         }
 
+        // GUI 用平面 slot 贴图，而不是把 3D 模型塞进 16×16 的槽位
         if (ctx == GUI && display.getSlotTexture() != null) {
             submitSlotTexture(poseStack, collector, light, overlay, display.getSlotTexture());
             return;
@@ -169,6 +203,7 @@ public class ConsumableItemRenderer
         poseStack.pushPose();
         ItemTransforms transforms = display.getTransforms();
         if (transforms != null && transforms != ItemTransforms.NO_TRANSFORMS) {
+            // 差异说明见 MeleeItemRenderer#renderByItem 的注释
             poseStack.translate(0.5F, 0.5F, 0.5F);
             transforms.getTransform(ctx).apply(BlockTransformParser.isLeftHand(ctx), poseStack.last());
         }
@@ -183,6 +218,7 @@ public class ConsumableItemRenderer
         poseStack.popPose();
     }
 
+    /** 见 {@link MeleeItemRenderer} 类注释：回调必须用参数 {@code pose} 而非外层 poseStack。 */
     private static void submitSlotTexture(PoseStack poseStack, SubmitNodeCollector collector,
                                           int light, int overlay, Identifier texture) {
         poseStack.pushPose();

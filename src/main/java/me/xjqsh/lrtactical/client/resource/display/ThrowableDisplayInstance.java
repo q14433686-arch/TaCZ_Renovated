@@ -80,10 +80,18 @@ public class ThrowableDisplayInstance implements ICustomSoundSupplier {
         return transforms;
     }
 
+    /** 官方 0.4.3 的 {@code display_offset}，语义见 {@link MeleeDisplayInstance#getDisplayOffset()}。 */
     public Vector3f getDisplayOffset() {
         return displayOffset;
     }
 
+    /**
+     * 官方 0.4.3 的 {@code entity_transform}：<b>飞行中</b>的手雷姿态。
+     *
+     * <p>只被 {@code ThrowableEntityRenderer} 读取，与手持渲染无关。
+     * 内容包没写时是 {@link DisplayTransform#DEFAULT_ENTITY}（横躺 Z90），
+     * 因此该 getter 永不返回 {@code null}。
+     */
     public DisplayTransform.EntityTransform getEntityTransform() {
         return entityTransform;
     }

@@ -1,2 +1,12 @@
 package com.tacz.guns.resource.network;
-public enum DataType { GUN_DATA, ATTACHMENT_DATA, AMMO_INDEX, GUN_INDEX, ATTACHMENT_INDEX, RECIPES, RECIPE_FILTER, ATTACHMENT_TAGS, ALLOW_ATTACHMENT_TAGS, BLOCK_DATA, BLOCK_INDEX }
+
+/** Type-only double; the extended members must stay after BLOCK_INDEX like production. */
+public enum DataType {
+    GUN_DATA, ATTACHMENT_DATA, AMMO_INDEX, GUN_INDEX, ATTACHMENT_INDEX, RECIPES, RECIPE_FILTER,
+    ATTACHMENT_TAGS, ALLOW_ATTACHMENT_TAGS, BLOCK_DATA, BLOCK_INDEX,
+    ATTACHMENT_VARIANT_DATA, ATTACHMENT_VARIANT_INDEX, SLOT_ADAPTER_DATA, SLOT_ADAPTER_INDEX;
+
+    public boolean needsExtendedSchema() {
+        return ordinal() > BLOCK_INDEX.ordinal();
+    }
+}

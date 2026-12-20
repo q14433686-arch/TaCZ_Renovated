@@ -8,6 +8,7 @@ import me.xjqsh.lrtactical.init.ModEffects;
 import me.xjqsh.lrtactical.init.ModEntities;
 import me.xjqsh.lrtactical.init.ModItems;
 import me.xjqsh.lrtactical.init.ModParticleTypes;
+import me.xjqsh.lrtactical.init.ModSounds;
 import me.xjqsh.lrtactical.network.LrNetworkHandler;
 import me.xjqsh.lrtactical.resource.CommonAssetsManager;
 import net.minecraft.resources.Identifier;
@@ -22,15 +23,15 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * LRTactical（LesRaisins Tactical Equipements）内置层 —— NeoForge 26.1.2（WP-LR2）。
+ * LRTactical（LesRaisins Tactical Equipements）内置层 —— NeoForge 26.2。
  *
  * <h2>移植来源与授权</h2>
  * <ul>
  *   <li>原作：{@code LesRaisins-Studios/LesRaisins-Tactical-Equipements}
  *       —— Programmer {@code xjqsh}，Artist {@code LeComte}，代码 GPL-3.0；</li>
- *   <li>语义权威：refab（TaCZ_Refabricated_Unofficial）{@code 26.1.2} 分支的
- *       {@code me.xjqsh.lrtactical} 移植（Fabric）；本包按 WP-LR2 工单改写为
- *       NeoForge 习语。</li>
+ *   <li>NeoForge 稳定基线：TaCZ: Renovated 26.1.2 R1 的 WP-LR2 实现；</li>
+ *   <li>26.2 游戏语义：refab（TaCZ_Refabricated_Unofficial）{@code 26.2(main)}；
+ *       Fabric API 表面不进入本实现。</li>
  * </ul>
  *
  * <h2>【重要】本移植不包含原作美术资源</h2>
@@ -57,6 +58,7 @@ public final class EquipmentMod {
         ModEntities.ENTITY_TYPES.register(modEventBus);
         ModParticleTypes.PARTICLE_TYPES.register(modEventBus);
         ModEffects.EFFECTS.register(modEventBus);
+        ModSounds.SOUND_EVENTS.register(modEventBus);
         ModCreativeTabs.TABS.register(modEventBus);
 
         // --- 网络载荷（RegisterPayloadHandlersEvent，mod 总线） ---
@@ -94,7 +96,7 @@ public final class EquipmentMod {
         NeoForge.EVENT_BUS.addListener((OnDatapackSyncEvent event) ->
                 event.getRelevantPlayers().forEach(LrNetworkHandler::syncToPlayer));
 
-        LOGGER.info("LRTactical built-in layer (WP-LR2, NeoForge 1.21.11) registered");
+        LOGGER.info("LRTactical built-in layer (NeoForge 26.2 R2 candidate) registered");
     }
 
     public static Identifier id(String path) {

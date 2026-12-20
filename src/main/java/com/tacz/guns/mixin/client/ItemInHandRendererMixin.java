@@ -1,6 +1,5 @@
 package com.tacz.guns.mixin.client;
 
-import cn.sh1rocu.tacz.compat.meshloader.render.PolyMeshGpuRenderer;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -9,6 +8,7 @@ import com.tacz.guns.api.client.other.KeepingItemRenderer;
 import com.tacz.guns.client.renderer.item.AnimateGeoItemRenderer;
 import com.tacz.guns.compat.firstperson.FirstPersonAnimationCompat;
 import com.tacz.guns.compat.shader.ShaderCompat;
+import com.tacz.guns.compat.ysm.YsmCompat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
@@ -50,29 +50,28 @@ public class ItemInHandRendererMixin implements KeepingItemRenderer {
     }
 
     /**
-     * poly_mesh GPU 路径的绘制点：<b>本方法自己的收尾 flush 之后</b>。
+     * poly_mesh GPU 路径的绘制点：<b>本方法自己的收尾 flush 之后</b>（{@code require=0}）。
      *
-     * <p>1.21.11 的手部几何不是延迟到世界渲染末尾统一 flush 的 —— {@code renderHandsWithItems}
-     * 末尾就是 {@code featureRenderDispatcher.renderAllFeatures()} + {@code bufferSource.endBatch()}
-     * （Iris 也恰恰是 hook 这两个调用来接管手部绘制）。已用 CI 上 1.21.11 的真实字节码核实：
-     * 该方法共 143 行、<b>只有 1 个 return</b>，那两个 flush 调用就是倒数第二条与最后一条指令，
-     * 故本注入点必然命中且必然在 flush 之后。在这里画 GPU 骨骼的意义：</p>
-     * <ul>
-     *   <li>ModelView / Projection / 输出目标覆写都是「刚被原版手部批次用过」的那一份，
-     *       不需要在任何调用点之外偷拍矩阵；</li>
-     *   <li>光影下 Iris 正是从本方法内部（{@code iris$renderHandsWithCustomRenderer} →
-     *       {@code HandRenderer#endRender}）做那次 flush 的，所以同一个 RETURN 注入点天然落在
-     *       Iris 的手部渲染阶段内 —— gbuffer 已绑定、{@code gbuffers_hand} 生效，常驻 VBO
-     *       因此能收光影照明（第 2 步 v2）；</li>
-     *   <li>不 patch {@code RenderType#draw} 这种全局热点，也不 mixin Iris 内部类。</li>
-     * </ul>
+     * <p><b>26.1.2 字节码实测（本地 merged jar，2026-09-01）</b>：与 1.21.11 同构 ——
+     * {@code renderHandsWithItems(float, PoseStack, SubmitNodeCollector, LocalPlayer, int)}
+     * 尾部就是 {@code mc.gameRenderer.getFeatureRenderDispatcher().renderAllFeatures()}
+     * （@281）+ {@code mc.renderBuffers().bufferSource().endBatch()}（@294），
+     * 两调用之后才返回。所以本注入点必然在 flush 之后：无光影时 ModelView/Projection/
+     * 输出目标覆写都还是「刚被手部批次用过」的那一份；光影时 Iris 26.1 的
+     * {@code MixinItemInHandRenderer}（源码核实，Iris 26.1 分支）用
+     * {@code @WrapWithCondition}/{@code @WrapOperation} 把这两个调用换成
+     * {@code HandRenderer#endRender()}（内部 = renderAllFeatures + endBatch），而它从
+     * {@code iris$renderHandsWithCustomRenderer} → <b>同一个</b> {@code renderHandsWithItems}
+     * 进来，所以本钩子天然落在 Iris 的手部阶段内、gbuffer 还绑着。
+     * 消费逻辑见 {@code PolyMeshGpuRenderer#renderAtHandFlush}。</p>
      *
-     * <p>{@code require = 0}：映射漂移到最坏是本钩子不注入 —— GPU submit 侧的存活证明
-     * （{@code PolyMeshGpuRenderer#handFlushAlive}）随即失败，下一帧自动回 collector。</p>
+     * <p>{@code require = 0}：映射漂移到最坏是这个钩子不注入，提交侧的存活证明
+     * （{@code lastHandFlushFrame} 帧号比对）随即失败，mesh 枪自动回 collector ——
+     * 不是丢几何、也不是崩。</p>
      */
     @Inject(method = "renderHandsWithItems", at = @At(value = "RETURN"), require = 0)
     private void tacz$drawMeshGpuAfterHandFeatureFlush(CallbackInfo ci) {
-        PolyMeshGpuRenderer.renderAtHandFlush();
+        cn.sh1rocu.tacz.compat.meshloader.render.PolyMeshGpuRenderer.renderAtHandFlush();
     }
 
     /**
@@ -149,6 +148,15 @@ public class ItemInHandRendererMixin implements KeepingItemRenderer {
         }
 
         if (!ShaderCompat.shouldRenderInCurrentHandPhase(renderStack)) {
+            return;
+        }
+
+        // 【YSM 适配】外部渲染器（Yes Steve Model）声明「这一帧的枪我自己画」时不重复提交。
+        // YSM 在玩家模型定位点（tac_pistol / tac_rifle）上用 ItemRenderer#renderStatic 画枪；
+        // 若它的第一人称手臂接管没有取消掉 vanilla 的 renderArmWithItem，就会与本视模叠成两把枪。
+        // 该标志默认 false，只有 YSM 主动调用 YsmCompat.setExternalGunRender(true) 时才生效，
+        // 且每个客户端 tick 结束都会被复位 —— 没有调用方时行为与改动前完全一致。
+        if (YsmCompat.isExternalGunRenderActive()) {
             return;
         }
 

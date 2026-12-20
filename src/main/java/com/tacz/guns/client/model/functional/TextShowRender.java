@@ -5,7 +5,6 @@ import com.mojang.math.Axis;
 import com.tacz.guns.client.model.IFunctionalSubmitter;
 import com.tacz.guns.client.model.bedrock.BedrockModel;
 import com.tacz.guns.client.model.papi.PapiManager;
-import com.tacz.guns.client.render.scope.ScopeTextSubmitter;
 import com.tacz.guns.client.resource.pojo.display.gun.TextShow;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -18,9 +17,10 @@ public class TextShowRender implements IFunctionalSubmitter {
     private final TextShow textShow;
     private final ItemStack gunStack;
     /**
-     * 是否把文字裁进目镜掩码。挂在瞄具 ocular 子树上的文字（弹药计数等）传 true：flush 时走
-     * {@link ScopeTextSubmitter} 的孔径深度掩码管线，溢出圆孔的像素被丢弃；枪身文字保持 false ——
-     * vanilla 管线按场景内容正常处理。
+     * 是否把文字裁进目镜掩码（26.2 {@code 9d036594} 的 clipToScopeMask 旗，语义相同）。
+     * 挂在瞄具 ocular 子树上的文字（弹药计数等）传 true：flush 时走
+     * {@link com.tacz.guns.client.render.scope.ScopeTextSubmitter} 的孔径深度掩码管线，
+     * 溢出圆孔的像素被丢弃；枪身文字保持 false —— vanilla 管线按场景内容正常处理。
      */
     private final boolean clipToScopeMask;
 
@@ -42,7 +42,7 @@ public class TextShowRender implements IFunctionalSubmitter {
         if (!context.displayContext().firstPerson()) {
             return;
         }
-        String text = PapiManager.getTextShow(textShow.getTextKey(), gunStack);
+        String text = PapiManager.getTextShow(textShow.getTextKey(), gunStack, textShow.getRangefinder());
         if (StringUtils.isBlank(text)) {
             return;
         }
@@ -71,8 +71,9 @@ public class TextShowRender implements IFunctionalSubmitter {
         taskPose.last().normal().set(frozenPose.last().normal());
         if (clipToScopeMask) {
             context.add(collector -> {
-                if (!ScopeTextSubmitter.submit(collector, taskPose, -xOffset, -font.lineHeight / 2f,
-                        sequence, shadow, packedLight, color)) {
+                if (!com.tacz.guns.client.render.scope.ScopeTextSubmitter.submit(collector,
+                        taskPose, -xOffset, -font.lineHeight / 2f, sequence, shadow,
+                        packedLight, color)) {
                     collector.submitText(taskPose, -xOffset, -font.lineHeight / 2f, sequence, shadow,
                             Font.DisplayMode.NORMAL, packedLight, color, 0, 0);
                 }

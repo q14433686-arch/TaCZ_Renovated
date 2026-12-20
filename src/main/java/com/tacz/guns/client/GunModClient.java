@@ -18,6 +18,12 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 public class GunModClient {
     public GunModClient(ModContainer container) {
         ScopeRenderTypes.init();
+        // Iris 反射桥的版本感知初始化（isRenderShadow 的 1.7.0 分界；必须在任何
+        // PolyRenderPolicy / mesh GPU 查询阴影遍之前完成，与 ShaderCompat 注册同相位）。
+        com.tacz.guns.compat.iris.IrisCompat.initCompat();
+        // 内置 TacZ Mesh Loader：mesh 枪模构造器 + 状态追踪基建（GUI 提取窗口 / 光影翻转检测）。
+        // 必须在客户端资源加载前注册（各 GunModelType 构造器只在 setup 期生效）。
+        cn.sh1rocu.tacz.compat.meshloader.TaczMeshyIntegration.onClientSetup();
         // TACZ classic Cloth Config screen (MUKSC idiom): cloth present -> cloth UI,
         // absent -> download-hint screen. Registration mirrors MUKSC's CompatRegistry.
         if (net.neoforged.fml.ModList.get().isLoaded(com.tacz.guns.init.CompatRegistry.CLOTH_CONFIG)) {
@@ -25,18 +31,13 @@ public class GunModClient {
         } else {
             com.tacz.guns.client.gui.compat.ClothConfigScreen.registerNoClothConfigPage(container);
         }
-        GunMod.LOGGER.info("TaCZ NeoForge 1.21.11 port work package ⑤ client loading. modId={}", GunMod.MOD_ID);
+        GunMod.LOGGER.info("TaCZ NeoForge 26.1.2 port work package ⑤ client loading. modId={}", GunMod.MOD_ID);
     }
 
     @SubscribeEvent
     static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             com.tacz.guns.client.init.ClientSetupEvent.onClientSetup();
-            // 内置 TacZ Mesh Loader：注册 model_type=mesh 枪模构造器与状态追踪基建。
-            // 必须在任何枪 display 资源加载（ClientAssetsManager 的 reload listener 触发）之前
-            // 把 model_type=mesh 构造器注册进 GunModelTypeManager，否则 checkTextureAndModel
-            // 会落到默认 BedrockGunModel 构造器，mesh 枪退回纯立方体。
-            cn.sh1rocu.tacz.compat.meshloader.TaczMeshyIntegration.onClientSetup();
             com.tacz.guns.client.init.ClientSetupEvent.registerItemRenderers();
             // WP-LR2：LR 物品渲染器登记——必须在 enqueueWork 内（r29：构造期字段未填充会静默跳过）。
             me.xjqsh.lrtactical.client.init.ModEntitiesRender.registerItemRenderers();

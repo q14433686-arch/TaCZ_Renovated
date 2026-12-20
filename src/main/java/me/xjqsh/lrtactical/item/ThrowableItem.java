@@ -52,7 +52,7 @@ import java.util.Optional;
  *       否则注册期报错 —— 沿用本仓库 {@code ModItems#itemProps} 的做法，
  *       故构造器改为接收 {@code Properties} 而非自己 new。</li>
  *   <li>上游 tooltip 走 {@code getTooltipImage}；现已按 26.2 的
- *       {@code ClientTooltipComponent#renderText(GuiGraphics,...)} 接回，
+ *       {@code ClientTooltipComponent#extractText(GuiGraphicsExtractor,...)} 接回，
  *       不再尝试旧 {@code GuiGraphics/MultiBufferSource} 即时绘制。</li>
  * </ol>
  *
@@ -115,44 +115,9 @@ public class ThrowableItem extends Item implements IThrowable, com.tacz.guns.api
     }
 
     /**
-     * 右键开始「拔销」。
-     *
-     * <h2>【2026-08-27】两端都查冷却 —— 修「读了个空条」</h2>
-     * 旧写法<b>只在服务端做冷却判定</b>，客户端一律乐观放行。
-     * 于是服务端冷却中、客户端却 {@code startUsingItem} 的分叉<b>每次都会发生</b>：
-     * 客户端走完这轮读条也不会消耗任何东西
-     * （{@code finishUsingItem} 的效果段有 {@code !level.isClientSide()} 门禁），
-     * 表现为「读了个空条」。
-     *
-     * <p>现在<b>两端都查各自那张表</b>（{@code ModCapabilities#coolDowns} 已按端返回
-     * {@code SERVER_COOL_DOWNS} / {@code CLIENT_COOL_DOWNS}）。客户端表能当门禁的
-     * 三条依据（均已核对）：
-     * <ol>
-     *   <li><b>客户端表确实在走</b>：{@code ModCapabilities#init} 把
-     *       {@code coolDowns(player).tick()} 挂在 NeoForge 的
-     *       {@code PlayerTickEvent.Pre}，而该事件<b>客户端与服务端玩家都会触发</b>，
-     *       配合按端分表，两侧各自每游戏刻恰好 tick 一次。</li>
-     *   <li><b>偏差方向安全</b>：客户端 {@code startTime} 取自收到
-     *       {@code ServerMessageCustomCooldown} 那一刻的本地 {@code tickCount}，
-     *       必然<b>不早于</b>服务端起点 ⇒ 只会「多拒一会儿」，不会「少拒」。
-     *       多拒一次 = 玩家再按一下；少拒一次 = 卡死。</li>
-     *   <li><b>窗口会被显式收口</b>：服务端冷却到期时 {@code onCooldownEnded}
-     *       再发一条 {@code duration=0}，客户端立刻 {@code removeCooldown}，
-     *       多拒窗口≈一个单向延迟。</li>
-     * </ol>
-     *
-     * <p>服务端仍是唯一权威：真正投不投出仍由 {@link #releaseUsing} 的服务端判定决定。
-     *
-     * <h2>历史（守住审计线索）</h2>
-     * 本方法曾是「投出一颗后就再也投不出、必须等它炸掉」的根因。
-     * 客户端 {@code MultiPlayerGameMode#useItem} 会<b>本地预测</b>执行一次
-     * {@code ItemStack#use}（字节码确认走 {@code startPrediction}），
-     * 服务端 {@code ServerPlayerGameMode#useItem} 再真正执行一次，
-     * 两端<b>各自独立</b>地决定要不要 {@code startUsingItem}。
-     * 全因客户端 {@code LivingEntity#startUsingItem} 开头那句
-     * {@code if (isUsingItem()) return;}（字节码 offset 14-20 确认）会<b>吞掉之后所有的右键</b>。
-     * 现在的「两端都查」把已知的分叉来源堵掉了；剩下无法枚举的原因由
-     * {@link me.xjqsh.lrtactical.client.input.StuckUseRecovery} 兜底。
+     * 右键开始「拔销」。客户端与服务端都查询各自的分类冷却表，避免客户端在服务端
+     * 已拒绝使用时乐观进入一个无法释放的幽灵使用状态。服务端仍在
+     * {@link #releaseUsing} 中决定是否真正投出；客户端冷却由同步包维护并逐 tick 推进。
      */
     @Override
     public @NotNull InteractionResult use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand hand) {
@@ -160,8 +125,6 @@ public class ThrowableItem extends Item implements IThrowable, com.tacz.guns.api
             return InteractionResult.FAIL;
         }
         ItemStack stack = player.getItemInHand(hand);
-        // 两端都查各自那张表（服务端 SERVER_COOL_DOWNS / 客户端 CLIENT_COOL_DOWNS，
-        // 由 ModCapabilities#coolDowns 按端选）。判定依据与偏差方向见方法注释。
         CustomItemCoolDowns coolDowns = ModCapabilities.coolDowns(player);
         boolean onCooldown = getThrowableIndex(stack)
                 .map(index -> index.getData().getCooldownCategory())
@@ -197,7 +160,9 @@ public class ThrowableItem extends Item implements IThrowable, com.tacz.guns.api
         // 只有 C4 这类 life_time = -1 的遥控物才跳过超时引爆。
         if (index.getData().isCookable()) {
             int cooked = ticksUsingItem - index.getData().getPrepareTime();
-            throwable.setLife(Math.max(throwable.getLife() - cooked, 0));
+            if (cooked > 0) {
+                throwable.setLife(Math.max(throwable.getLife() - cooked, 0));
+            }
         }
         level.addFreshEntity(throwable);
 
@@ -279,11 +244,14 @@ public class ThrowableItem extends Item implements IThrowable, com.tacz.guns.api
             if (!data.isCookable()) {
                 return;
             }
-            // 官方 0.4.3：预燃满 prepare + 完整 lifeTime 才在手上炸。
-            // 26.2 必须先 stopUsingItem 再 onThrow（见方法注释），不能照抄官方的 throw-then-stop。
+            // 官方 0.4.3：手上引爆的门槛是 prepareTime + 完整 lifeTime，没有 10% 余量。
+            // life_time <= 0 = 「没有引信」（C4/遥控起爆写的是 -1），不参与本判定。
+            int maxCookTime = data.getEntityData().getLifeTime();
+            if (maxCookTime <= 0) {
+                return;
+            }
             int ticksUsingItem = entity.getTicksUsingItem();
-            if (ticksUsingItem >= data.getPrepareTime() + data.getEntityData().getLifeTime()
-                    && !level.isClientSide()) {
+            if (ticksUsingItem >= data.getPrepareTime() + maxCookTime && !level.isClientSide()) {
                 // 顺序至关重要：必须先 stopUsingItem 再 onThrow，理由见方法注释。
                 // 反过来（或改用 releaseUsingItem）会导致无限递归 + 无限生成手雷。
                 //

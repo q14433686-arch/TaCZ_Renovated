@@ -109,7 +109,8 @@ public class EffectCloudThrowableData extends ThrowableData {
          * 必须用 {@code SpellParticleOption.create(type, color, alpha)} 构造实例。
          * 取白色不透明，与原版药水云的默认观感一致。
          */
-        private final transient ParticleOptions particles =
+        @SerializedName("particles")
+        private ParticleOptions particles =
                 SpellParticleOption.create(ParticleTypes.EFFECT, 0xFFFFFF, 1.0F);
 
         @SerializedName("ignite")
@@ -145,6 +146,7 @@ public class EffectCloudThrowableData extends ThrowableData {
             return duration;
         }
 
+        @org.jetbrains.annotations.Nullable
         public ParticleOptions getParticles() {
             return particles;
         }

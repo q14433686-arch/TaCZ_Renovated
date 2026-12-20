@@ -83,6 +83,11 @@ public class TargetBlock extends BaseEntityBlock {
         return Math.max(1, Mth.ceil(15 * percent));
     }
 
+    @Override
+    protected BlockState rotate(BlockState state, net.minecraft.world.level.block.Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
@@ -126,14 +131,19 @@ public class TargetBlock extends BaseEntityBlock {
     public void onProjectileHit(Level world, BlockState state, BlockHitResult hit, Projectile projectile) {
         if (hit.getDirection().getOpposite().equals(state.getValue(FACING))) {
             if (state.getValue(HALF).equals(DoubleBlockHalf.LOWER)) {
-                world.getBlockEntity(hit.getBlockPos(), ModBlocks.TARGET_BE.get()).ifPresent(e -> e.hit(world, state, hit, false));
+                if (world.getBlockEntity(hit.getBlockPos()) instanceof TargetBlockEntity e) {
+                    e.hit(world, state, hit, false);
+                }
             } else if (state.getValue(HALF).equals(DoubleBlockHalf.UPPER)) {
-                world.getBlockEntity(hit.getBlockPos().below(), ModBlocks.TARGET_BE.get()).ifPresent(e -> e.hit(world, state, hit, true));
+                if (world.getBlockEntity(hit.getBlockPos().below()) instanceof TargetBlockEntity e) {
+                    e.hit(world, state, hit, true);
+                }
             }
 
             if (!world.isClientSide() && projectile.getOwner() instanceof Player player && state.getValue(STAND)) {
                 if (projectile instanceof EntityKineticBullet bullet) {
                     String formattedDamage = String.format("%.1f", bullet.getDamage(hit.getLocation()));
+                    if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) com.tacz.guns.advancement.TargetHitTrigger.INSTANCE.trigger(serverPlayer, hit.getLocation().distanceTo(player.position()));
                     String formattedDistance = String.format("%.2f", hit.getLocation().distanceTo(player.position()));
                     player.displayClientMessage(Component.translatable("message.tacz.target_minecart.hit", formattedDamage, formattedDistance), true);
                 }
@@ -189,9 +199,11 @@ public class TargetBlock extends BaseEntityBlock {
             if (stack.getCustomName() != null) {
                 BlockEntity blockentity = world.getBlockEntity(pos);
                 if (blockentity instanceof TargetBlockEntity e) {
-                    e.setCustomName(stack.getHoverName());
-                    // A name-only GameProfile with a null UUID throws in authlib 7.
+                    // 不能再写 new GameProfile(null, 名字)：本线 authlib 7 的 GameProfile 对 null UUID 直接抛 NPE，
+                    // 放置改过名的标靶会在这里中断（见 TargetOwnerProfiles 的类注释）。
                     e.setOwner(TargetOwnerProfiles.fromName(stack.getHoverName().getString()));
+                    e.setCustomName(stack.getHoverName());
+                    e.refresh();
                 }
             }
         }

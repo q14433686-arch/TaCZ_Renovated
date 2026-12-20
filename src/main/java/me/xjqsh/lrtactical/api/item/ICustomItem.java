@@ -73,4 +73,14 @@ public interface ICustomItem {
     default boolean blockOffhandRendering(ItemStack stack) {
         return true;
     }
+
+    /** 主手持有时是否屏蔽原版攻击键（左键挖掘 / 攻击实体 / 挥手）。 */
+    default boolean shouldBlockAttack() {
+        return false;
+    }
+
+    /** 主手持有时是否屏蔽原版使用键与选取方块。 */
+    default boolean shouldBlockUse() {
+        return false;
+    }
 }

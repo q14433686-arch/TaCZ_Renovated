@@ -32,6 +32,8 @@ public class GunSmithTableResult {
     @Nullable
     private final Identifier groupOverride;
     private boolean initialized;
+    @Nullable
+    private com.google.gson.JsonObject sourceJson;
 
     public GunSmithTableResult(ItemStack result, @Nullable Identifier group) {
         this.result = result == null ? ItemStack.EMPTY : result;
@@ -84,6 +86,32 @@ public class GunSmithTableResult {
         } finally {
             this.initialized = true;
         }
+    }
+
+    public void setSourceJson(com.google.gson.JsonObject spec) {
+        this.sourceJson = spec == null ? null : spec.deepCopy();
+    }
+
+    public Identifier fallbackRecipeId() {
+        if (sourceJson != null && sourceJson.has("id")) {
+            return Identifier.parse(sourceJson.get("id").getAsString());
+        }
+        if (customResult != null && customResult.isJsonObject()) {
+            var obj = customResult.getAsJsonObject();
+            if (obj.has("id")) return Identifier.parse(obj.get("id").getAsString());
+        }
+        return Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "empty");
+    }
+
+    public JsonElement encodeSpec() {
+        if (sourceJson != null) return sourceJson.deepCopy();
+        if (customResult != null) return customResult.deepCopy();
+        com.google.gson.JsonObject obj = new com.google.gson.JsonObject();
+        obj.addProperty("type", CUSTOM);
+        var encoded = ItemStack.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, result);
+        if (encoded.result().isPresent()) obj.add("item", encoded.result().get());
+        if (group != null) obj.addProperty("group", group.toString());
+        return obj;
     }
 
     public ItemStack getResult() {

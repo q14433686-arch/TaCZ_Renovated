@@ -1,5 +1,6 @@
 package com.tacz.guns.api.client.animation;
 
+import com.tacz.guns.util.time.GunTime;
 import com.tacz.guns.util.math.MathUtil;
 import net.minecraft.client.Minecraft;
 
@@ -59,9 +60,20 @@ public class ObjectAnimationRunner {
      * 用于动画过渡，储存的是过渡起点动画需要恢复到原位的channel
      */
     protected ArrayList<ObjectAnimationChannel> recoverChannels;
+    private final List<AnimationParticleEvent> pendingParticles = new ArrayList<>();
+    private boolean firstParticleUpdate = true;
+    public List<AnimationParticleEvent> consumeParticleEvents(){var result=List.copyOf(pendingParticles);pendingParticles.clear();return result;}
+    private void collectParticles(long elapsed){
+        var channel=animation.getParticleChannel();
+        if(channel!=null && running && !isTransitioning){
+            channel.collect(progressNs/1e9,elapsed/1e9,animation.getMaxEndTimeS(),animation.playType==ObjectAnimation.PlayType.LOOP,firstParticleUpdate,pendingParticles);
+            firstParticleUpdate=false;
+        }
+    }
     private boolean running = false;
     private boolean pausing = false;
     private long lastUpdateNs;
+    private long lastUpdateEpoch = GunTime.epoch();
     /**
      * 当前动画播放进度
      */
@@ -90,7 +102,8 @@ public class ObjectAnimationRunner {
     public void run() {
         if (!running) {
             running = true;
-            lastUpdateNs = System.nanoTime();
+            lastUpdateEpoch = GunTime.epoch();
+            lastUpdateNs = GunTime.nowNanos();
         }
         pausing = false;
     }
@@ -111,6 +124,7 @@ public class ObjectAnimationRunner {
     }
 
     public void reset() {
+        pendingParticles.clear();firstParticleUpdate=true;
         progressNs = 0;
     }
 
@@ -119,6 +133,7 @@ public class ObjectAnimationRunner {
     }
 
     public void setProgressNs(long progressNs) {
+        pendingParticles.clear();firstParticleUpdate=progressNs==0;
         this.progressNs = progressNs;
     }
 
@@ -179,7 +194,8 @@ public class ObjectAnimationRunner {
                 float[] from = valueFrom.get(i);
                 float[] to = toChannel.getResult(this.transitionTo.progressNs / 1e9f);
                 float[] result;
-                float progress = easeOutCubic((float) transitionProgressNs / transitionTimeNs);
+                float fraction = transitionTimeNs <= 0 ? 1f : Math.min(1f, Math.max(0f, (float) transitionProgressNs / transitionTimeNs));
+                float progress = easeOutCubic(fraction);
                 if (fromChannel.type.equals(ObjectAnimationChannel.ChannelType.TRANSLATION)) {
                     result = new float[3];
                     lerp(from, to, progress, result);
@@ -224,6 +240,9 @@ public class ObjectAnimationRunner {
         this.transitionTimeNs = transitionTimeNS;
         this.transitionProgressNs = 0;
         this.isTransitioning = true;
+        // Transition time starts now, not at the last render of the previous animation.
+        this.lastUpdateEpoch = GunTime.epoch();
+        this.lastUpdateNs = GunTime.nowNanos();
     }
 
     public long getTransitionTimeNs() {
@@ -269,34 +288,45 @@ public class ObjectAnimationRunner {
             }
             case LOOP -> {
                 if (progressNs / 1e9 > animation.getMaxEndTimeS()) {
-                    if (animation.getMaxEndTimeS() == 0) {
-                        progressNs = 0;
-                    } else {
-                        progressNs = progressNs % (long) (animation.getMaxEndTimeS() * 1e9);
-                    }
+                    long durationNs = (long) (animation.getMaxEndTimeS() * 1e9);
+                    progressNs = durationNs <= 0 ? 0 : progressNs % durationNs;
                 }
             }
         }
     }
 
+    private long elapsedSinceLastUpdate() {
+        long epoch = GunTime.epoch();
+        long now = GunTime.nowNanos();
+        long elapsed = epoch == lastUpdateEpoch ? Math.max(0, now - lastUpdateNs) : 0;
+        lastUpdateNs = now;
+        lastUpdateEpoch = epoch;
+        return elapsed;
+    }
+
     public void update(boolean blend) {
         long fromTimeNs = progressNs;
-        long currentNs = System.nanoTime();
-        long alphaProgress = currentNs - lastUpdateNs;
-        updateProgress(alphaProgress);
-        lastUpdateNs = currentNs;
+        long alphaProgress = elapsedSinceLastUpdate();
+        boolean ticking = GunTime.shouldTick();
+        if (ticking) {
+            collectParticles(alphaProgress);
+            updateProgress(alphaProgress);
+        }
         if (isTransitioning) {
-            transitionProgressNs += alphaProgress;
-            if (transitionProgressNs >= transitionTimeNs) {
+            if (ticking) {
+                transitionProgressNs += alphaProgress;
+            }
+            if (ticking && transitionProgressNs >= transitionTimeNs) {
                 stopTransition();
             } else {
-                float transitionProgress = (float) transitionProgressNs / transitionTimeNs;
+                float transitionProgress = transitionTimeNs <= 0 ? 1f : (float) transitionProgressNs / transitionTimeNs;
                 updateTransition(easeOutCubic(transitionProgress), blend);
             }
         } else {
+            // A paused render still needs the last pose; it must not advance or play audio.
             animation.update(blend, progressNs);
             ObjectAnimationSoundChannel soundChannel = animation.getSoundChannel();
-            if (soundChannel != null && Minecraft.getInstance().player != null) {
+            if (ticking && soundChannel != null && Minecraft.getInstance().player != null) {
                 soundChannel.playSound(fromTimeNs / 1e9, progressNs / 1e9, Minecraft.getInstance().player, 16, 1, 1);
             }
         }
@@ -304,9 +334,18 @@ public class ObjectAnimationRunner {
 
     public void updateSoundOnly() {
         long fromTimeNs = progressNs;
-        long currentNs = System.nanoTime();
-        updateProgress(currentNs - lastUpdateNs);
-        lastUpdateNs = currentNs;
+        long elapsed = elapsedSinceLastUpdate();
+        if (!GunTime.shouldTick()) {
+            return;
+        }
+        collectParticles(elapsed);
+        updateProgress(elapsed);
+        if (isTransitioning) {
+            transitionProgressNs += elapsed;
+            if (transitionProgressNs >= transitionTimeNs) {
+                stopTransition();
+            }
+        }
         ObjectAnimationSoundChannel soundChannel = animation.getSoundChannel();
         if (soundChannel != null && Minecraft.getInstance().player != null) {
             soundChannel.playSound(fromTimeNs / 1e9, progressNs / 1e9, Minecraft.getInstance().player, 16, 1, 1);

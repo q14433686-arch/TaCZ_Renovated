@@ -66,12 +66,12 @@ import java.util.function.Function;
  * <p>这样做的好处是<b>不改 PAL、不加 mixin</b>，只用它公开的字段与继承点，
  * PAL 将来修好这个 NPE 也不会与本类冲突（届时 {@code seen} 恒为 true，本类退化为透明包装）。</p>
  */
-final class SafeAdjustmentModifier extends AdjustmentModifier {
+public final class SafeAdjustmentModifier extends AdjustmentModifier {
 
     /** {@code tick}/{@code setupAnim} 是否已至少跑过一次 —— 即父类的 {@code data} 是否非 null。 */
     private boolean dataReady = false;
 
-    SafeAdjustmentModifier(Function<String, Optional<PartModifier>> source) {
+    public SafeAdjustmentModifier(Function<String, Optional<PartModifier>> source) {
         super(source);
     }
 
@@ -87,10 +87,10 @@ final class SafeAdjustmentModifier extends AdjustmentModifier {
         this.dataReady = true;
     }
 
+    // PAL 1.1.9（1.21.11 线）的 get3DTransform 返回 PlayerAnimBone，
+    // PAL 1.2.5（26.1.2 线）返回 void。语义不变，这里跟随 1.1.9 把结果透传出去。
     @Override
     public PlayerAnimBone get3DTransform(@NotNull PlayerAnimBone bone) {
-        // 1.21.11 的 PAL 1.1.9：get3DTransform 返回调整后的 PlayerAnimBone
-        //（1.2.5 为 void，26.1.2 线用的就是那个签名）。
         if (!dataReady) {
             // 父类此时 data == null，直接调用必 NPE。
             // 借它自己的 enabled 短路走「不做调整、只透传」的分支。

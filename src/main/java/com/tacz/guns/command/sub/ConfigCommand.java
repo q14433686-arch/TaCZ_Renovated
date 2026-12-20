@@ -34,7 +34,7 @@ public class ConfigCommand {
             case serverShootNetworkCheck -> SyncConfig.SERVER_SHOOT_NETWORK_V.set(state);
             case serverShootCooldownCheck -> SyncConfig.SERVER_SHOOT_COOLDOWN_V.set(state);
         }
-        context.getSource().sendSystemMessage(Component.translatable(key.lang + "." + (state ? "enabled" : "disabled")));
+        context.getSource().sendSuccess(() -> Component.translatable(key.lang + "." + (state ? "enabled" : "disabled")), false);
 
         return Command.SINGLE_SUCCESS;
     }

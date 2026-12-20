@@ -105,9 +105,9 @@ public final class LrDynamicItemModel implements ItemModel {
     }
 
     /** 必须在客户端物品 JSON 解码<b>之前</b>调用。 */
-    // WP-LR2：ItemModels.ID_MAPPER 在 NeoForge 26.1.2 为 private（WP07 坑 B-5）。
-    // 注册改经 RegisterItemModelsEvent（见 ModEntitiesRender#onRegisterItemModels），
-    // 原 registerType() 移除。
+    public static void registerType() {
+        // registered via RegisterItemModelsEvent
+    }
 
     @Override
     public void update(ItemStackRenderState state,

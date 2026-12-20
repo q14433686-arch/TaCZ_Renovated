@@ -34,16 +34,16 @@ public class ReloadCommand {
 //        if (context.getSource().getEntity() instanceof ServerPlayer serverPlayer) {
 //
 //            if (OtherConfig.DEFAULT_PACK_DEBUG.get()) {
-//                serverPlayer.sendSystemMessage(Component.translatable("commands.tacz.reload.overwrite_off"));
-//                serverPlayer.sendSystemMessage(Component.translatable("commands.tacz.reload.overwrite_command.off"));
+//                serverPlayer.displayClientMessage(Component.translatable("commands.tacz.reload.overwrite_off"), false);
+//                serverPlayer.displayClientMessage(Component.translatable("commands.tacz.reload.overwrite_command.off"), false);
 //            } else {
-//                serverPlayer.sendSystemMessage(Component.translatable("commands.tacz.reload.overwrite_on"));
-//                serverPlayer.sendSystemMessage(Component.translatable("commands.tacz.reload.overwrite_command.on"));
-//                serverPlayer.sendSystemMessage(Component.translatable("commands.tacz.reload.backup"));
+//                serverPlayer.displayClientMessage(Component.translatable("commands.tacz.reload.overwrite_on"), false);
+//                serverPlayer.displayClientMessage(Component.translatable("commands.tacz.reload.overwrite_command.on"), false);
+//                serverPlayer.displayClientMessage(Component.translatable("commands.tacz.reload.backup"), false);
 //            }
 //        }
 //        GunMod.LOGGER.info("Model loading time: {} ms", time);
-        context.getSource().sendSystemMessage(Component.translatable("commands.tacz.reload.success", time));
+        context.getSource().sendSuccess(() -> Component.translatable("commands.tacz.reload.success", time), false);
         return Command.SINGLE_SUCCESS;
     }
 

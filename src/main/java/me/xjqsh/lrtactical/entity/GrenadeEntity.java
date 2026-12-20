@@ -112,6 +112,9 @@ public class GrenadeEntity extends ThrowableItemEntity {
                     this.getOwner(), this,
                     (float) this.damage, this.radius,
                     this.destroyBlocks, pos);
+            // 屏幕震动：与上游 CustomExplosion#explode 相同，发给爆点 半径×2 范围内的玩家
+            me.xjqsh.lrtactical.network.LrNetworkHandler.sendScreenShake(
+                    serverLevel, pos, this.radius * 2.0, this.screenShakeTime, this.screenShakeAmplitude);
 
             // 26.2: ParticleTypes.FLASH 不再是 SimpleParticleType，而是
             // ParticleType<ColorParticleOption>（字节码泛型签名确认），

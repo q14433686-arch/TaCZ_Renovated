@@ -13,23 +13,46 @@
   ],
   "client": [
     "client.AbstractButtonMixin",
+    "client.CachedPerspectiveProjectionMixin",
     "client.CameraMixin",
+    "client.CreativeModeInventoryScreenMixin",
+    "client.CreativeModeTabsAccessor",
+    "client.DetonationLightMixin",
+    "client.EntityHitboxDebugRendererMixin",
     "client.FeatureRenderDispatcherMixin",
     "client.GameRendererMixin",
+    "client.GameRendererProjectionAccessor",
     "client.GlCommandEncoderScopeDepthCopyMixin",
     "client.ItemInHandLayerMixin",
     "client.ItemInHandRendererMixin",
     "client.LanguageMixin",
+    "client.LevelRendererAccessor",
     "client.LevelRendererAllChangedScopePassMixin",
+    "client.LevelRendererReceiverLightMixin",
     "client.LocalPlayerMixin",
     "client.MinecraftUseRestartMixin",
     "client.MouseHandlerMixin",
     "client.PlayerModelMixin",
+    "client.PreviewRenderSetupAccessor",
+    "client.PreviewRenderTypeAccessor",
+    "client.PreviewTextureBindingAccessor",
+    "client.RenderPipelineVertexFormatAccessor",
+    "client.RenderSetupTextureAccessor",
+    "client.RenderTypeStateAccessor",
+    "client.ScopeProjectionUploadMixin",
     "client.ScreenAccessor",
+    "client.SingleQuadParticleAccessor",
     "client.SoundManagerPreparationsMixin",
-    "client.StairBlockAccessor"
+    "client.StairBlockAccessor",
+    "client.TextureBindingAccessor",
+    "client.ThermalBodyNodesMixin",
+    "client.ThermalEntityMixin",
+    "client.ThermalRenderSetupAccessor",
+    "client.ThermalRenderTypeAccessor",
+    "client.ThermalTextureBindingAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
   }
 }
+

@@ -1,8 +1,10 @@
 package me.xjqsh.lrtactical.client.audio;
 
+import me.xjqsh.lrtactical.EquipmentMod;
 import me.xjqsh.lrtactical.init.ModEffects;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.sounds.SoundEngine;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 
@@ -48,10 +50,18 @@ public final class DeafenState {
     private static boolean playFailureWarned;
 
     /**
-     * 取当前应施加的音量系数。
-     *
-     * @return 1.0 表示不衰减
+     * 上游 {@code SoundHandler} 的豁免表：造成耳鸣的那一声爆炸本身不被压低
+     * （效果与爆炸声几乎同一 tick 到达，不豁免的话闪光弹会变成「无声的闪」）。
      */
+    private static final java.util.Set<net.minecraft.resources.Identifier> EXEMPT = java.util.Set.of(
+            net.minecraft.resources.Identifier.withDefaultNamespace("entity.generic.explode"),
+            net.minecraft.resources.Identifier.fromNamespaceAndPath(
+                    me.xjqsh.lrtactical.EquipmentMod.MOD_ID, "entity.grenade.flash.explode"));
+
+    public static boolean isExempt(net.minecraft.resources.Identifier soundId) {
+        return EXEMPT.contains(soundId);
+    }
+
     public static float getVolumeFactor(SoundSource source) {
         // 界面音效（按钮点击等）不该被战场效果影响，否则玩家会以为游戏卡了
         if (source == SoundSource.MASTER || source == SoundSource.MUSIC || source == SoundSource.UI) {
@@ -86,24 +96,24 @@ public final class DeafenState {
         }
         if (ringing == null || !mc.getSoundManager().isActive(ringing)) {
             ringing = new StunRingingSound();
-            // 1.21.11 的 SoundManager#play(SoundInstance) 有返回值，而它的失败路径里有
-            // 几条【几乎不留痕】的分支：音量算出 0 时只在 DEBUG 级别打一行；找不到音效
-            // 定义时那条 WARN 带 Marker，某些日志配置下也看不到。耳鸣声听不见时默认日志
-            // 里可能什么都没有 —— 前几轮就是因此排查了很久。所以这里把结果接住，
-            // 非 STARTED 就 WARN 一次（只一次，避免每 tick 刷屏），并把已知的坑写进消息里。
-            var result = mc.getSoundManager().play(ringing);
-            if (result != net.minecraft.client.sounds.SoundEngine.PlayResult.STARTED
-                    && !playFailureWarned) {
+            // 1.21.11 的 SoundManager#play 有返回值（yarn 1.21.11+build.4：
+            // SoundSystem.PlayResult；官方映射为 SoundEngine.PlayResult，
+            // 枚举 STARTED / STARTED_SILENTLY / NOT_STARTED）。失败路径里
+            // 有几条几乎不留痕的分支：音量算出 0 时只在 DEBUG 打一行；
+            // 找不到音效定义时那条 WARN 带 Marker，某些日志配置下也看不到。
+            // 所以这里把结果接住，非 STARTED 就 WARN 一次（只一次，避免每 tick 刷屏）。
+            SoundEngine.PlayResult result = mc.getSoundManager().play(ringing);
+            if (result != SoundEngine.PlayResult.STARTED && !playFailureWarned) {
                 playFailureWarned = true;
-                me.xjqsh.lrtactical.EquipmentMod.LOGGER.warn(
+                EquipmentMod.LOGGER.warn(
                         "[LRTactical] Stun ringing sound did not start: result={} id={}. "
                                 + "排查顺序：① assets/lrtactical/sounds.json 顶层是否混入了"
-                                + "非对象值（例如 _comment 字符串 —— 26.2 按 "
+                                + "非对象值（例如 _comment 字符串 —— SoundManager 按 "
                                 + "Map<String,SoundEventRegistration> 整体反序列化，"
                                 + "一个坏键会让整个文件作废）；② sounds/stun_ringing.ogg 是否存在；"
                                 + "③ '{}' 音量滑条是否为 0。可跑 scripts/verify_lr_assets.py 自查。",
                         result, StunRingingSound.RINGING_ID,
-                        net.minecraft.sounds.SoundSource.PLAYERS.getName());
+                        SoundSource.PLAYERS.getName());
             }
         }
     }

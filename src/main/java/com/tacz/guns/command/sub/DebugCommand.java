@@ -26,9 +26,9 @@ public class DebugCommand {
         DEBUG = BoolArgumentType.getBool(context, ENABLE);
         if (context.getSource().getEntity() instanceof ServerPlayer serverPlayer) {
             if (DEBUG) {
-                serverPlayer.sendSystemMessage(Component.literal("TacZ Debug Mode is Turn On"));
+                serverPlayer.displayClientMessage(Component.literal("TacZ Debug Mode is Turn On"), false);
             } else {
-                serverPlayer.sendSystemMessage(Component.literal("TacZ Debug Mode is Turn Off"));
+                serverPlayer.displayClientMessage(Component.literal("TacZ Debug Mode is Turn Off"), false);
             }
         }
         return Command.SINGLE_SUCCESS;
