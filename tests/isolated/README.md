@@ -41,8 +41,8 @@ PyPI 元数据的 SHA-256 与 npm 元数据的 integrity，但不是对这些元
 完整 JDK 发行包。正常环境建议使用完整 JDK。
 
 默认退出码 0 表示“通过项成功、且下列预期失败均被准确重现”，**不表示这些问题已修复**。
-默认的 21 个通过集合分别要求发现 `SuiteLauncher` 中登记的 131、58、70、43、38、16、10、10、2、10、9、52、5、10、7、16、13、11、34、24、54 项
-（共 **623 项**）；显式提供 Gson 后再运行 8 项 converter 与 6 项 JSON/磁盘契约（合计 **637 项**）。
+默认的 21 个通过集合分别要求发现 `SuiteLauncher` 中登记的 145、58、70、43、38、16、10、10、2、10、9、52、5、10、10、16、13、11、34、24、54 项
+（共 **640 项**）；显式提供 Gson 后再运行 8 项 converter 与 6 项 JSON/磁盘契约（合计 **654 项**）。
 各集合均不能跳过或中止；mesh 与其他同步集合共用一次替身编译。converter 的 Minecraft、
 NeoForge codec、升级器、overlay 解析器和服务器均是替身，不等于执行了真实转换链。
 官方 Gson 2.13.2 jar 的 SHA-256 必须为
@@ -52,9 +52,10 @@ classes 目录只为显式试验保留，不检验内容，结果不能称为官
 的预期断言失败；跳过、其他异常或意外通过都返回 1，要求重新审查并将修复后的测试移入
 通过集合。`--fail-on-known-issues` 在已知问题存在时返回 2。`--with-static` 额外执行三个
 严格 block/recipe 检查、20 个变异/基线测试、32 个同步接线检查、6 个互动键标签
-合成契约、5 个姊妹路径清单自检、4 个热像 UI/shader、3 个展示柜材质和 3 个 HUD 语言检查；
-LR 资源严格检查、工作台 6 项、盾牌材质 3 项、临时副本撤回 6 项、
-Lua API 静态变异 7 项、资源移植 16 项及合成 jar 审计 18 项；另有严格版本一致性检查。
+合成契约、7 个姊妹路径清单自检、4 个热像 UI/shader、3 个展示柜材质、3 个 HUD 语言
+和 4 个 GUI 作用域静态接线检查；LR 资源严格检查、工作台 6 项、盾牌材质 3 项、
+临时副本撤回 6 项、Lua API 静态变异 7 项、资源移植 18 项及合成 jar 审计 19 项；
+另有严格版本一致性检查。
 完整撤回原作资源后，盾牌材质检查中的原作 display 引用项会明确跳过。
 17 个测试运行器自检每次执行。
 标签契约不运行 Minecraft；`src/test` 下的真实 `TagLoader` 和 NeoForge 配置定义测试属于 Gradle 套件，不在隔离套件内。
@@ -64,9 +65,9 @@ Lua API 静态变异 7 项、资源移植 16 项及合成 jar 审计 18 项；�
 ## 本次执行结果（2026-12-03 的源码候选快照）
 
 本次以 Java 25 运行时、独立 compiler 类、校验后的 JUnit 依赖及自编 Gson classes
-执行 `--with-static --converter-gson-classpath`：**637 个 JUnit 通过、0 跳过，另有 5 项既有 XFAIL**。
+执行 `--with-static --converter-gson-classpath`：**654 个 JUnit 通过、0 跳过，另有 5 项既有 XFAIL**。
 完整撤回资源的临时副本也执行相同集合，另有 1 项依赖原作盾牌 display 的静态测试跳过。
-其中默认集合 623 项，可选 converter 8 项和 JSON/磁盘 6 项；使用的是从固定 Gson 2.13.2
+其中默认集合 640 项，可选 converter 8 项和 JSON/磁盘 6 项；使用的是从固定 Gson 2.13.2
 源码编译、带临时注解及版本常量的 classes，**不是已校验的官方 jar**。HUD 和 LR 的多数集合使用
 简化 Gson 树替身；可选 JSON/磁盘集合才使用显式提供的 Gson。详情、源码对照与未验清单见
 [LR 后续记录](../../docs/records/SISTER_263_LR_CANDIDATE_FOLLOWUP_20261203.md)；
@@ -88,13 +89,14 @@ Lua API 静态变异 7 项、资源移植 16 项及合成 jar 审计 18 项；�
 真实依赖下 JUnit 154/154，实际 jar 内容核对通过；LR/客户端连接的 38 项集合仍使用替身。
 | 检查 | 结果和边界 |
 |---|---|
-| 通过集合 | **637 个 JUnit 测试通过，0 跳过**：主集合 131、LR/PAL 与客户端连接 58、LR 战斗/输入/效果/投掷物 70、HUD 43、实体数据 38、同步键注册表 16、握手 10、战利品 10、REI 2、Controllable 10、YSM 9、生产 API/旧 Iris 52、惰性 Iris 5、WorldShader 10、HAND 材质 7、scope target 16、热像材质 13、Molang 11、光照 34、mesh 24、其他同步 54、可选 converter 8 和 JSON/磁盘 6；未传 Gson 时为 623。注册表/握手、最后两个同步/mesh 集合各自共用编译、分 JVM 执行；边界见下。 |
+| 通过集合 | **654 个 JUnit 测试通过，0 跳过**：主集合 145、LR/PAL 与客户端连接 58、LR 战斗/输入/效果/投掷物 70、HUD 43、实体数据 38、同步键注册表 16、握手 10、战利品 10、REI 2、Controllable 10、YSM 9、生产 API/旧 Iris 52、惰性 Iris 5、WorldShader 10、HAND 材质 10、scope target 16、热像材质 13、Molang 11、光照 34、mesh 24、其他同步 54、可选 converter 8 和 JSON/磁盘 6；未传 Gson 时为 640。注册表/握手、最后两个同步/mesh 集合各自共用编译、分 JVM 执行；边界见下。 |
 | 物理弹药 / 事务 | 21 个新方法，包括嵌套事务、箱子回写失败、非玩家 capability、部分弹源、掉落拒绝、弹匣 129 发、燃料/创造/虚拟弹及 250 组固定种子的卸弹守恒场景。背包/物品/世界均是替身；新增的 ephemeral server provider 在隔离集里也是占位实现，并未启动服务器。 |
 | 配件 | 现有 8 个方法加 7 个新方法；包括 staging、副手与盔甲槽、toss 取消/实体拒绝、插入异常回滚及事务提交回调抛异常。事件和物品仍是替身，回调异常测试只是记录“提交后可能抛错”，不是重试安全保证。 |
 | 配件内联脚本 | 8 项直接编译生产 `AttachmentScriptManager`，使用仓库 LuaJ 3.0.1 和 logger 替身，覆盖标准库初始化、受限全局、错误回退及独立 globals；LuaJ 的字符串元表仍是 VM 级共享，不能视为完全安全沙箱。 |
 | 换弹、重生与 Lua | `ReloadContractTest` 24 项（含 1 项真实 Taurus 动画 Lua 与替身父状态机）、另有 25 项真实换弹 Lua 契约；从当前源码提取 21 个 script API 方法、`defaultReloadFinishing` 和动画 `hasAmmoToConsume`，并编译完整的 `PlayerRespawnEvent`。玩家、弹源、相机、组件和时钟均为替身。M870、M1897、Taurus、M4A1 的部分正常路径读取当前 JSON 的脚本名、容量、枪机与参数。 |
 | 光照 / 展示柜 | 30 项使用生产 `WorldFlashFrame`、`SurfaceLights`、`RackSurfaceLight`、`SpillField` 和 `DisplayRackRenderer`；覆盖 96 条对象射线、96 条 rack 射线、16 个 rack、遮挡、嵌套/PIP/shadow **模拟**、清理/代次及延迟快照。另外 4 项编译生产 `DisplayRackHighlight`，以替身交错提取、延后提交与变更柜体状态，检查每次回调捕获独立快照。世界、模型、事件、投影和 GPU 是替身；`NativeMuzzleEffects` 仅提取三个方法体。 |
 | Poly mesh | 24 项编译生产法线解析、CPU snapshot/提交门面、光照策略、geo parse cache 和实际重载监听器，从生产源码提取 GPU 缓存及纹理预触碰方法体；覆盖缓存清理、屏障和失败重试，以及诊断开关、畸形法线、光照、VBO 延迟释放和 CPU 镜片裁切 gate。资源、JSON、矩阵、collector、执行器和 GPU 均是替身；不能证明真实视觉或 GPU 生命周期。 |
+| GUI 提取/绘制作用域 | 主集合中的 14 项编译完整生产 wrapper 并手动调用其 handler，提取生产手部/世界 GPU gate，模拟 HUD、NeoForge 事件、子类调用/不调用 super、嵌套、异常、延迟 PIP 和世界 PIP。旧 GPU gate 在 3 个反例失败，无作用域的外层 GUI wrapper 在另 3 个反例失败；Screen、事件顺序、渲染器、MixinExtras 和 GPU 状态均为替身，未实际执行字节码注入或渲染。4 项静态检查核对挂点与接线；新增正式 class 文件形状测试需另在 CI 核验。 |
 | Controllable | 10 项编译实际 facade、内部实现、枪械震动参数和射击模式；检查缺模组隔离、绑定注册、重绑定/断开/界面状态、配置和震动分支。控制器 API、事件仲裁、玩家及按键处理均为替身，不代表发行 jar ABI 或真实游戏兼容通过。 |
 | LR、PAL 与客户端连接 | 58 项编译 LR 生产类及提取的事件/处理方法：检查 reload 顺序、Lua 查询、来源连接和玩家身份，实体数据/时间戳/库存包处理，`CombatData` 连段，4 类反馈消息及 PAL 工厂/移动层。新增 PAL 移动 7 项覆盖缺片段停止、停止排队后恢复、资源重载、层和玩家隔离；前两项先红后绿。PAL、Gson、碰撞、连接、世界、菜单和包均是替身，不验证真实 PAL、Netty 或游戏。 |
 | LR 战斗、输入、效果、盾牌与投掷物 | 70 项：15 项编译生产 `CombatProperties` 并检查服务端视线、连段、缓冲、切换/死亡和重入；15 项编译生产输入类并用 SDL 值替身检查按键、重绑定及交互冲突；6 项编译效果保护和 mixin 处理方法，模拟移除事件与嵌套/异常；8 项提取投掷物基类方法，检查碰撞终止、引信与幂等；8 项编译战斗事件监听、易燃效果和背刺逻辑；18 项分别提取闪光盾 mixin 的格挡事件回调与 `onBlocked` 副作用方法，模拟拒绝、限额、替换物品及破损，另编译完整盾牌 mixin 源码。盾牌事件的 4 个反例先失败后通过。玩家、注册表、物品、耐久、世界、Mixin 注入、事件总线和网络均为替身；不编译完整盾牌物品类及投掷物子类，也不验证真实伤害或多人。 |
@@ -115,8 +117,8 @@ Lua API 静态变异 7 项、资源移植 16 项及合成 jar 审计 18 项；�
 | 同步 / CPU 渲染算式 / 其他 | 5 个 gzip 分块/乱序/尺寸检查；已有时间、调度、版本谓词、准镜 hull、距离作用域、光晕与第一人称投影算式测试；`DisplayBake` 原类的现有 2 项及 1 项新增并发测试。向量是替身，没有真实 `FriendlyByteBuf`、协议协商、GPU 或 mixin。 |
 | YSM / 生产 API | 实际 `YsmCompat` 对独立 MC/NeoForge 替身测 9 项；再将该门面与真正的 `IGun`、`IGunOperator`、`IClientPlayerGunOperator`、`ReloadState`、`FireMode` 一起编译并测 5 项（下层游戏/索引类型仍为替身），包括 `NoOp.unloadAmmo()` 和真实方法描述符。未加载 YSM 发布 jar，不能证明跨模组 ABI 或运行效果。 |
 | 光影阶段 / GL | `ShaderCompat` / `IrisCompat` 分 JVM 使用旧 `INSTANCE` 和惰性 `instance` 替身，测同帧阶段、透明性、创建/销毁重建和失败回退；12 项 `IrisThermalDepthBias` 替身测试覆盖未启用 pack、Vulkan、未知后端、无当前上下文、嵌套/异常/线程隔离及 OpenGL 状态恢复。GL 不是真正的 native/GPU 调用，capabilities 存在也不能证明 native context 正确。未加载 Iris 发布 jar，不验证 PIP 或真实 phase attachment。 |
-| Iris WorldShader / phase | 生产 GLSL scanner 对跨 stage 冲突、宏/续行和不明确 `main` 保守回退；生产 binding 对 10 项假纹理/假 Iris 测试检查 per-draw、失效/外部 view、marker 和登记失败。API 集合额外测 phase 枚举、时间退避与 ASM 合成 class 形状；Java 25 class 头的回归在旧 ASM 9.7.1 下先红、换为 9.9.1 后通过，仍不是实际 Iris class。三生产 mixin、plugin 和桥另用临时模拟加载器及合成目标做正负检查，不能证明目标发行 ABI 或 GPU。 |
-| Iris HAND 材质登记 | 7 项一起编译生产协调器、反射门面与四组材质登记，替身覆盖 12 个 HAND 管线的失败重试、其他组续跑、外部已有 assignment、对象身份和成功去重。两项先红后绿验证 extract 注册请求不直接触发 `touch()` 编译、异常后恢复及下个有效 tick 处理；编译器、Iris 和 GPU 仍为替身，不证明真实线程安全或首帧已预热。 |
+| Iris WorldShader / phase | 生产 GLSL scanner 对跨 stage 冲突、宏/续行和不明确 `main` 保守回退；生产 binding 对 10 项假纹理/假 Iris 测试检查 per-draw、失效/外部 view、marker 和登记失败。HAND 材质集合新增 3 项组合检查：裁剪 alpha/blend/add 共享材料与生产阶段选择器的关系，以及非 HAND/emissive 不被选择器认领；临时禁用阶段选择后 2 项失败。API 集合另测 phase 枚举、时间退避与 ASM 合成 class 形状；Java 25 class 头的回归在旧 ASM 9.7.1 下先红、换为 9.9.1 后通过，仍不是实际 Iris class。三生产 mixin、plugin 和桥另用临时模拟加载器及合成目标做正负检查，不能证明目标发行 ABI 或 GPU。 |
+| Iris HAND 材质登记 | 10 项中的原有 7 项一起编译生产协调器、反射门面与四组材质登记，替身覆盖 12 个 HAND 管线的失败重试、其他组续跑、外部已有 assignment、对象身份和成功去重。两项先红后绿验证 extract 注册请求不直接触发 `touch()` 编译、异常后恢复及下个有效 tick 处理；编译器、Iris 和 GPU 仍为替身，不证明真实线程安全或首帧已预热。 |
 | Scope target 生命周期 | 16 项直接编译生产 `ScopeMaskTarget` / `ScopeMaskTextureHandle`，用替身纹理、view、窗口和更接近 MC 行为的注册表检查首次清零、帧中延迟 resize、下一帧替换、登记释放后恢复、前/后登记异常、缺失 view 回退、分配/清屏失败及旧资源销毁失败。三个回归先红后绿；活动 pass 内首次清屏会失败并禁用 mask。一个测试**刻意记录**构造中途失败可能留有未关闭的纹理，并非资源安全通过。帧起始钩子和上一帧标记复位由静态规则检查；未运行完整 `ScopeMaskRenderer`、真实 TextureManager、GPU 或异步命令，也未证明嵌套 extract / 跨帧借用安全。 |
 | 粒子 Molang | 67 个实际 Molang 源文件、粒子上下文和环境以真实 ASM、上游 MAE 接口源码及实体替身测 11 项。未加载 MAE 发布 jar，也未测试粒子渲染。 |
 | 已知问题 | **5 个预期断言失败**单独输出，见下表；不计入上述通过项。严格已知问题模式按预期返回退出码 2；另有 scope 构造中途潜在资源泄漏等未实机验证风险。 |

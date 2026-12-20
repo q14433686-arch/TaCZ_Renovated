@@ -24,6 +24,8 @@
     "client.ThermalRenderSetupAccessor",
     "client.ThermalTextureBindingAccessor",
     "client.GameRendererMixin",
+    "client.GuiExtractMixin",
+    "client.GuiRendererMixin",
     "client.LevelExtractorScopePassMixin",
     "client.GameRendererProjectionAccessor",
     "client.LevelRendererAccessor",

@@ -66,6 +66,9 @@ PRODUCTION = [
     "src/main/java/com/tacz/guns/event/PlayerRespawnEvent.java",
     "src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/ScreenRenderTracker.java",
     "src/main/java/com/tacz/guns/util/RenderDistance.java",
+    "src/main/java/com/tacz/guns/mixin/client/ScreenExtractMixin.java",
+    "src/main/java/com/tacz/guns/mixin/client/GuiExtractMixin.java",
+    "src/main/java/com/tacz/guns/mixin/client/GuiRendererMixin.java",
 ]
 EXISTING_TESTS = [
     "src/test/java/com/tacz/guns/client/gameplay/ClientActionTasksTest.java",
@@ -414,7 +417,24 @@ class AnimationAmmoContextFixture {
  }
 ''' + extract_method(animation_source, "hasAmmoToConsume") + "\n}\n", encoding="utf-8")
     print("Extracted the animation ammo decision with fixture camera/operator inputs.", flush=True)
-    return [api, item, globals_fixture, bundled_fixture, animation]
+    gpu_source = ROOT / "src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java"
+    gpu_scope = generated / "cn/sh1rocu/tacz/compat/meshloader/render/GpuScopeFixture.java"
+    gpu_scope.parent.mkdir(parents=True, exist_ok=True)
+    gpu_scope.write_text('''package cn.sh1rocu.tacz.compat.meshloader.render;
+import cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig;
+import com.tacz.guns.client.render.scope.ScopeMaskRenderer;
+import com.tacz.guns.compat.iris.IrisCompat;
+import com.tacz.guns.util.RenderDistance;
+// Only the two decisions below are production methods; all GPU/environment state is synthetic.
+public class GpuScopeFixture {
+ public static boolean usable = true, gpuWorldDisabledThisSession, loggedScopeWorldSubmitInsideScopePass;
+ private static boolean isGpuPathUsable() { return usable; }
+ public static class Logger { public void info(String ignored) {} }
+ private static final Logger LOGGER = new Logger();
+''' + "\n".join(extract_method(gpu_source, name) for name in ("shouldSubmitGpu", "shouldSubmitGpuWorld"))
+            + "\n}\n", encoding="utf-8")
+    print("Extracted GUI/hand/world GPU gate decisions; renderer and GPU state are fixtures.", flush=True)
+    return [api, item, globals_fixture, bundled_fixture, animation, gpu_scope]
 
 
 def main() -> int:
@@ -453,6 +473,7 @@ def main() -> int:
         run([sys.executable, "scripts/test_thermal_compensation_ui.py"])
         run([sys.executable, "scripts/test_display_case_translucency.py"])
         run([sys.executable, "scripts/test_hud_translations.py"])
+        run([sys.executable, "scripts/test_gui_scope_wiring.py"])
         run([sys.executable, "scripts/verify_lr_assets.py", "--strict"])
         run([sys.executable, "scripts/test_lr_workbench_resources.py"])
         run([sys.executable, "scripts/test_lr_shield_display.py"])
@@ -957,6 +978,7 @@ def main() -> int:
             "src/main/java/com/tacz/guns/client/model/bedrock/IlluminatedMaterials.java",
             "src/main/java/com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java",
             "src/main/java/com/tacz/guns/compat/iris/IrisCompat.java",
+            "src/main/java/com/tacz/guns/compat/iris/IrisWorldPhase.java",
             "src/main/java/com/tacz/guns/compat/iris/IrisHandAssignmentWarmup.java",
         )]
         material_sources += [ISOLATED / name for name in (

@@ -190,7 +190,8 @@ class IsolatedRunnerTests(unittest.TestCase):
     def test_current_sources_can_be_extracted(self):
         with tempfile.TemporaryDirectory() as directory, mock.patch("builtins.print"):
             files = suite.generate_extracts(Path(directory) / "generated")
-            self.assertEqual(5, len(files))
+            self.assertEqual(6, len(files))
+            self.assertIn("shouldSubmitGpuWorld", files[5].read_text(encoding="utf-8"))
             self.assertIn("MagazineCapacity.available", files[0].read_text(encoding="utf-8"))
             self.assertIn("processRemoteGunOperator", files[4].read_text(encoding="utf-8"))
             self.assertIn("defaultReloadFinishing", files[1].read_text(encoding="utf-8"))

@@ -16,7 +16,7 @@ import java.util.TreeSet;
 /** Deliberately separate passing contracts from the expected, unresolved failures. */
 public final class SuiteLauncher {
     // A reviewed manifest count prevents a silently removed @Test from producing a green run.
-    private static final long EXPECTED_CORE_TESTS = 131;
+    private static final long EXPECTED_CORE_TESTS = 145;
     private static final List<String> CORE = List.of(
             "com.tacz.guns.client.gameplay.ClientActionTasksTest",
             "com.tacz.guns.client.gameplay.ShotEnvelopeTest",
@@ -37,6 +37,7 @@ public final class SuiteLauncher {
             "com.tacz.guns.util.AmmoConservationContractTest",
             "com.tacz.guns.util.AttachmentContractTest",
             "com.tacz.guns.util.RenderDistanceContractTest",
+            "com.tacz.guns.mixin.client.GuiScopeHookContractTest",
             "com.tacz.guns.item.ReloadContractTest",
             "com.tacz.guns.item.LuaReloadContractTest",
             "com.tacz.guns.item.LuaReloadSafetyTest",
@@ -112,7 +113,7 @@ public final class SuiteLauncher {
     private static final String IRIS_WORLD_CLASS = "com.tacz.guns.compat.iris.IrisWorldScopeBindingTest";
     private static final long EXPECTED_IRIS_WORLD_TESTS = 10;
     private static final String IRIS_MATERIAL_CLASS = "com.tacz.guns.compat.iris.IrisHandMaterialRegistrationTest";
-    private static final long EXPECTED_IRIS_MATERIAL_TESTS = 7;
+    private static final long EXPECTED_IRIS_MATERIAL_TESTS = 10;
     private static final String SCOPE_CLASS = "com.tacz.guns.client.render.scope.ScopeMaskLifecycleContractTest";
     private static final long EXPECTED_SCOPE_TESTS = 16;
     private static final String THERMAL_CLASS = "com.tacz.guns.client.render.scope.ScopeThermalMaterialContractTest";

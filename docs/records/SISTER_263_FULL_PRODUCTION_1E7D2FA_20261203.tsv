@@ -40,10 +40,10 @@ java	different	src/main/java/cn/sh1rocu/tacz/compat/meshloader/core/PolyMeshMode
 java	different	src/main/java/cn/sh1rocu/tacz/compat/meshloader/core/PolyMeshSnapshot.java	ea3523a9455f5789352db87988e82a68aebbbf28	36fba6f10e8ed48d3d4faf107466793e216e0325
 java	target-only	src/main/java/cn/sh1rocu/tacz/compat/meshloader/model/PolyMeshLightKey.java	-	918976b56a6a6d75d04366e9a46f010e128f93da
 java	target-only	src/main/java/cn/sh1rocu/tacz/compat/meshloader/model/PolyMeshSubmission.java	-	cb6a3ee82373a186570099d7b16b44602b99f609
-java	different	src/main/java/cn/sh1rocu/tacz/compat/meshloader/model/TaczPolyMeshGunModel.java	20b04a487c5d248caa3e827d73c95d71b78f6295	e6722a6c47733cac1f4079d036652581e134578e
-java	different	src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java	92c945034f95b71ee8a7cf62de5821473fec63d5	1d7596edbbe435453bc8b69e6a91cb19e2485086
+java	different	src/main/java/cn/sh1rocu/tacz/compat/meshloader/model/TaczPolyMeshGunModel.java	20b04a487c5d248caa3e827d73c95d71b78f6295	c38a38858ef593dfbf887720567eade6edbb2717
+java	different	src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshGpuRenderer.java	92c945034f95b71ee8a7cf62de5821473fec63d5	4e41c78c35897fc216dc41daf16fe7eaea8cbec0
 java	target-only	src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/PolyMeshTextureState.java	-	a8029d6a01ca1c047adf4bf117789b6eac84d8be
-java	different	src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/ScreenRenderTracker.java	c2fc0847f2697c031541798059b974bd8ee17fdf	d0d2f8a7ff661bb0db08d58236bf05770e817f30
+java	different	src/main/java/cn/sh1rocu/tacz/compat/meshloader/render/ScreenRenderTracker.java	c2fc0847f2697c031541798059b974bd8ee17fdf	ae64d81ba8253fc41a62872b6e6bb3a6006a8591
 java	sister-only	src/main/java/cn/sh1rocu/tacz/compat/modmenu/ModMenuApiImpl.java	a13989d4819d89c3547821f4171ab63fcbe74157	-
 java	sister-only	src/main/java/cn/sh1rocu/tacz/compat/rei/GunSmithTableTransferHandler.java	39be7a1daacdbc891fb5400b988c6dfc6d745d2b	-
 java	sister-only	src/main/java/cn/sh1rocu/tacz/compat/rei/REIClientPlugin.java	627f7754a487a00557ee2216ba55b1994cb7a4a4	-
@@ -497,6 +497,8 @@ java	different	src/main/java/com/tacz/guns/mixin/client/CameraMixin.java	72cf72e
 java	different	src/main/java/com/tacz/guns/mixin/client/FeatureRenderDispatcherMixin.java	97c4a954b046ab4933e29cd9da70fed15bc4357b	3d5c4a29abdc273c024d37f085c375cad8c9f94c
 java	different	src/main/java/com/tacz/guns/mixin/client/FirstPersonHandsAndItemsRendererMixin.java	73af87a8f9179d2de432234b49ec44a606f6be83	6c4fa4b30f0df89ef2ecafad9a98b3637d6689cb
 java	different	src/main/java/com/tacz/guns/mixin/client/GameRendererMixin.java	7d157c8d12e889449245ca02db965c42606b2d32	8151a8ee11c6983debdbab697e21eac6900c4a2e
+java	target-only	src/main/java/com/tacz/guns/mixin/client/GuiExtractMixin.java	-	13336cabc3dfc5b2d4f9ef2ddd6c84af21bbbc23
+java	target-only	src/main/java/com/tacz/guns/mixin/client/GuiRendererMixin.java	-	3fd468b5fe6f4b4c798b4df4ea678d1444c59973
 java	different	src/main/java/com/tacz/guns/mixin/client/ItemInHandLayerMixin.java	b6f1056664c57fdf6bb179a3422e415853dbb603	1ffc57adb2942d2c2da86d78cc7c3156ac0f8556
 java	different	src/main/java/com/tacz/guns/mixin/client/LevelExtractorScopePassMixin.java	a28e2efecb3edef44de49ae32497fa0e9cd5097c	b140f0a101fa8e93d8b28f30dbdf2a5b2153d169
 java	different	src/main/java/com/tacz/guns/mixin/client/LevelRendererAccessor.java	dcffb83719e29a49f8787c434e2fb100abab1fbb	c2d2ed6d04cd41196d30bedb380fe2b5d85a0a5e
@@ -505,7 +507,7 @@ java	target-only	src/main/java/com/tacz/guns/mixin/client/MinecraftUseRestartMix
 java	different	src/main/java/com/tacz/guns/mixin/client/MouseHandlerMixin.java	5a5ba01d6db2ab0d4b4dbfa1b392ba78fdd499f2	1877915b1c14bb14ca9c39c168b7ca8bcaeb739a
 java	different	src/main/java/com/tacz/guns/mixin/client/PreparedFrameAccessor.java	5d48abee5b3e5de014fb5ae46902d3ab8a3927ad	361ba6d966d550a17f5c8b2463c72082ae68fffc
 java	target-only	src/main/java/com/tacz/guns/mixin/client/ScreenAccessor.java	-	e4a331192eb5e3cbf9c5d97a02769cd45b90e21c
-java	target-only	src/main/java/com/tacz/guns/mixin/client/ScreenExtractMixin.java	-	d19b2a8e04c424315b44ba6d9e1808d5a6058ba8
+java	target-only	src/main/java/com/tacz/guns/mixin/client/ScreenExtractMixin.java	-	1bb0411edc35865b216bbd9dad6420aa259f88ab
 java	different	src/main/java/com/tacz/guns/mixin/client/SimpleFeatureRenderPhaseMixin.java	06ab141ae7c0738eeb2c3b7ebfa0b097d6ddac7b	e101e3c7054e54f06734fdf4802dd7fccd1b4ccb
 java	different	src/main/java/com/tacz/guns/mixin/client/SkyRendererMixin.java	fa66a782ed65ac231edae72c6b3f66d0c366aca1	976bd3d98895b56026ab58296882cb9979f523af
 java	different	src/main/java/com/tacz/guns/mixin/client/TranslucentFeatureRenderPhaseMixin.java	58c4ea3d89ac560a0ed0013bdeb2ea062c52b842	db1c811ffeafcb15bc39d7478492336a619261a5
@@ -639,7 +641,7 @@ java	different	src/main/java/com/tacz/guns/util/GunAmmoUnloadHelper.java	d8e220f
 java	target-only	src/main/java/com/tacz/guns/util/GunAttachmentChange.java	-	33128b1842cdf35804e97673c8f6abcd6162fc00
 java	different	src/main/java/com/tacz/guns/util/IlluminatedLights.java	90d0963573bdce52284b759f478d2d727137dc3e	a92ea2370a19b860a745735737bf88374b8e8ce5
 java	different	src/main/java/com/tacz/guns/util/InputExtraCheck.java	f95a62e1b103cc06e9b78e3c96eaf0dfbb7b044c	b4d05e365f03cd0c1955dc775488cfc6b874b095
-java	different	src/main/java/com/tacz/guns/util/RenderDistance.java	64d7488ed94115ca633d411852429e20614cf247	744235d6c45794af7020f2456ccaff29006965bc
+java	different	src/main/java/com/tacz/guns/util/RenderDistance.java	64d7488ed94115ca633d411852429e20614cf247	a3fa0c3aab2a5e56137b8492890ebe4e45728b51
 java	different	src/main/java/com/tacz/guns/util/RenderHelper.java	597cf112335b8019d77aa8c3165cc71a9af76df5	91e61d4044b5f2cac5d5f02e2147cd893c17a3ef
 java	different	src/main/java/me/xjqsh/lrtactical/EquipmentMod.java	149e8ecb166141abd2ef9d7d16d759fbf579b724	ce5eb9a31272cc8635e1af739de5203958f58f0e
 java	different	src/main/java/me/xjqsh/lrtactical/api/LrTacticalAPI.java	b39d75076d914afb6b20962409b2e1ae9488a657	6ec933add11343f096e67ee88fc3882429f55c38
@@ -791,6 +793,6 @@ resource	sister-only	src/main/resources/tacz.fabric.mixins.json	936d3916fa01ec9e
 resource	different	src/main/resources/tacz.iris.mixins.json	90d808c01d2a57a9d35a167d9351488fe7a4aa59	2fe6d3980cbc442afc62dda21082440c0f07f0da
 resource	target-only	src/main/resources/tacz.jei.mixins.json	-	ed1562674e80f0e20757cafab4d279c911244e4e
 resource	different	src/main/resources/tacz.mesh.mixins.json	9492f1c549dba57392cca50705bfb95ceec683f0	e51691dd997617a65a0823e6e7c2307c0bed896c
-resource	different	src/main/resources/tacz.mixins.json	87448a56bb3ee9961d83afce9e4a2611e7069986	e8338ee99b0c9f62e3be9b4787f61028dd339212
+resource	different	src/main/resources/tacz.mixins.json	87448a56bb3ee9961d83afce9e4a2611e7069986	6d0e3477e514606417ea126a1740265665e3c2b6
 resource	target-only	src/main/resources/tacz.punchy.mixins.json	-	9c6e8abef6209819d028892788a7188edff08f33
 resource	different	src/main/resources/tacz.voxy.mixins.json	17486b9be6c76742519b9dd2adb7949fa5893de4	5a3d1dee2f1f385196a862d26d19931fe8d6a926
