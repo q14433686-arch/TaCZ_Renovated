@@ -84,11 +84,13 @@ public class LivingEntityReload {
             // 初始化战术换弹的 tick 的状态
             data.reloadStateType = ReloadState.StateType.TACTICAL_RELOAD_FEEDING;
         }
-        data.reloadTimestamp = System.currentTimeMillis();
+        data.reloadTimestamp = com.tacz.guns.util.time.GunTime.nowMillis();
         // 调用枪械逻辑
         if (!gunItem.startReload(data, currentGunItem, shooter)) {
             data.reloadStateType = ReloadState.StateType.NOT_RELOADING;
             data.reloadTimestamp = -1;
+        } else if (gunIndex.getGunData().isForceAimExitOnReload()) {
+            data.isAiming = false;
         }
     }
 

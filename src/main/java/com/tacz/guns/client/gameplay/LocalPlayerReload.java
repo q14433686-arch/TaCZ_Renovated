@@ -2,6 +2,7 @@ package com.tacz.guns.client.gameplay;
 
 import com.tacz.guns.api.LogicalSide;
 import com.tacz.guns.api.TimelessAPI;
+import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
 import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.entity.ReloadState;
 import com.tacz.guns.api.event.common.GunReloadEvent;
@@ -100,6 +101,7 @@ public class LocalPlayerReload {
         }
         // 发包通知服务器
         ClientPacketDistributor.sendToServer(ClientMessagePlayerReloadGun.INSTANCE);
+        if (gunData.isForceAimExitOnReload()) IClientPlayerGunOperator.fromLocalPlayer(player).aim(false);
         // 执行客户端 reload 相关内容
         this.triggerClientReloadAnimation(gunItem, display, gunData, mainHandItem);
     }
