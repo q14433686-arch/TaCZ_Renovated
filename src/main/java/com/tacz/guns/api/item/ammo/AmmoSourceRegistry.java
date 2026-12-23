@@ -67,6 +67,18 @@ public final class AmmoSourceRegistry {
         return EmptyItemHandler.INSTANCE;
     }
 
+    /**
+     * The default entity inventory for quick-unload settlement: the player's inventory on this
+     * line (non-player entities have no item handler here). {@code null} means no inventory.
+     */
+    @Nullable
+    public static IItemHandler defaultItemHandler(LivingEntity shooter) {
+        if (shooter instanceof Player player) {
+            return new InvWrapper(player.getInventory());
+        }
+        return null;
+    }
+
     public static AmmoSource getAmmoSource(LivingEntity shooter, ItemStack gunItem) {
         AmmoSource source = findAmmoSource(shooter, gunItem);
         return source != null ? source : ENTITY_INVENTORY;

@@ -167,6 +167,26 @@ public class ModernKineticGunItem extends AbstractGunItem implements GunItemData
                 .ifPresent(func -> func.call(CoerceJavaToLua.coerce(api)));
     }
 
+    @Override
+    public void unloadAmmo(ShooterDataHolder dataHolder, ItemStack gunItem, LivingEntity shooter) {
+        if (shooter.level().isClientSide() || useInventoryAmmo(gunItem)) {
+            return;
+        }
+        ModernKineticGunScriptAPI api = new ModernKineticGunScriptAPI();
+        api.setItemStack(gunItem);
+        api.setShooter(shooter);
+        api.setDataHolder(dataHolder);
+
+        CommonGunIndex gunIndex = api.getGunIndex();
+        if (gunIndex == null || !gunIndex.canUnloadAmmo()) {
+            return;
+        }
+        resolveScriptFunction(gunIndex, "unload_ammo")
+                .ifPresentOrElse(
+                        func -> func.call(CoerceJavaToLua.coerce(api)),
+                        () -> super.unloadAmmo(dataHolder, gunItem, shooter));
+    }
+
 
     @Override
     public void melee(ShooterDataHolder dataHolder, LivingEntity user, ItemStack gunItem) {

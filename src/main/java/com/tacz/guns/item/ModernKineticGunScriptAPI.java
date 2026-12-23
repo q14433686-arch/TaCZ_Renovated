@@ -654,6 +654,12 @@ public class ModernKineticGunScriptAPI {
         return abstractGunItem.getCurrentAmmoCount(itemStack);
     }
 
+    /** Lua: barrel 0/1, magazine amount >= 0 or -1 for all. Returns rounds actually unloaded. */
+    public int unloadAmmo(int barrel, int amount) {
+        if ((barrel != 0 && barrel != 1) || amount < -1) return 0;
+        return abstractGunItem.unloadAmmo(itemStack, shooter, barrel == 1, amount);
+    }
+
     /**
      * 获取枪膛内是否有子弹。
      *
