@@ -499,11 +499,33 @@ tasks.register("gunPackSyncTest", JavaExec) {
         languageVersion = JavaLanguageVersion.of(21)
     }
 }
+// Regression for the attachment inline-Lua sandbox (pure luaj). Compiles only the test against
+// the compiled main output (AttachmentScriptManager references GunMod); valid scripts only so the
+// GunMod error path is never hit and no FML loader is required.
+def attachmentScriptManagerTestClasses = layout.buildDirectory.dir("classes/attachmentScriptManagerTest")
+tasks.register("compileAttachmentScriptManagerTest", JavaCompile) {
+    dependsOn "classes"
+    source files("tests/gunpack-attachment/AttachmentScriptManagerTest.java")
+    classpath = sourceSets.main.compileClasspath + sourceSets.main.output
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = attachmentScriptManagerTestClasses
+    javaCompiler = javaToolchains.compilerFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+tasks.register("attachmentScriptManagerTest", JavaExec) {
+    dependsOn "compileAttachmentScriptManagerTest"
+    classpath = files(attachmentScriptManagerTestClasses) + sourceSets.main.compileClasspath + sourceSets.main.output
+    mainClass = "com.tacz.guns.resource.modifier.AttachmentScriptManagerTest"
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
 tasks.named("check") {
     dependsOn "meshRenderPassTest", "targetProfileTest", "targetBlockEntitiesTest",
             "workbenchRecipeValidationTest", "carryOnPickupTest", "carryOnTransformTest",
             "gunPackVersionsTest", "gunPackOverlayResolverTest", "gunPackOverlayOpenTest",
-            "recipeFilterMergeTest", "gunPackSyncTest"
+            "recipeFilterMergeTest", "gunPackSyncTest", "attachmentScriptManagerTest"
 }
 
 // IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.

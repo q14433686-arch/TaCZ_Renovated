@@ -16,17 +16,13 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import org.apache.commons.lang3.StringUtils;
-import org.luaj.vm2.script.LuaScriptEngineFactory;
 
-import javax.script.ScriptEngine;
-import javax.script.ScriptException;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
 public class AttachmentPropertyManager {
-    private static final ScriptEngine LUAJ_ENGINE = new LuaScriptEngineFactory().getScriptEngine();
     private static final Map<String, IAttachmentModifier<?, ?>> MODIFIERS = Maps.newLinkedHashMap();
 
     public static void registerModifier() {
@@ -112,17 +108,7 @@ public class AttachmentPropertyManager {
     }
 
     public static double functionEval(double value, double defaultValue, String script) {
-        script = script.toLowerCase(Locale.ENGLISH);
-        LUAJ_ENGINE.put("x", value);
-        LUAJ_ENGINE.put("r", defaultValue);
-        try {
-            LUAJ_ENGINE.eval(script);
-        } catch (ScriptException e) {
-            GunMod.LOGGER.error(e.getMessage(), e);
-        }
-        if (LUAJ_ENGINE.get("y") instanceof Number number) {
-            return number.doubleValue();
-        }
-        return value;
+        AttachmentScriptManager.CompiledScript function = AttachmentScriptManager.compile(script);
+        return function == null ? value : function.eval(value, defaultValue);
     }
 }
