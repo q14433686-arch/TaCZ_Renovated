@@ -1,5 +1,6 @@
 package com.tacz.guns.client.gameplay;
 
+import com.tacz.guns.util.time.GunTime;
 import com.tacz.guns.api.LogicalSide;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
@@ -82,7 +83,7 @@ public class LocalPlayerReload {
         if (data.clientStateLock) {
             return;
         }
-        if (System.currentTimeMillis() - data.clientShootTimestamp < 100) {
+        if (GunTime.nowMillis() - data.clientShootTimestamp < 100) {
             return;
         }
         // 弹药简单检查

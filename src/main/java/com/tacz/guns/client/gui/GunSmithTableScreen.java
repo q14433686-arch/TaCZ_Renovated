@@ -1,5 +1,6 @@
 package com.tacz.guns.client.gui;
 
+import com.tacz.guns.util.time.GunTime;
 import com.tacz.guns.mixin.client.ScreenAccessor;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
@@ -683,7 +684,7 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
                 ItemStack[] items = ingredient == null
                         ? new ItemStack[0]
                         : ingredient.display().resolveForStacks(SlotDisplayContext.fromLevel(Minecraft.getInstance().level)).toArray(ItemStack[]::new);
-                int itemIndex = ((int) (System.currentTimeMillis() / 1_000)) % Math.max(1, items.length);
+                int itemIndex = ((int) (GunTime.nowMillis() / 1_000)) % Math.max(1, items.length);
                 ItemStack item = items.length > 0 ? items[itemIndex] : ItemStack.EMPTY;
 
                 gui.renderFakeItem(item, offsetX, offsetY);
@@ -742,7 +743,7 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
                 if (items.length == 0) {
                     return;
                 }
-                ItemStack item = items[((int) (System.currentTimeMillis() / 1_000)) % items.length];
+                ItemStack item = items[((int) (GunTime.nowMillis() / 1_000)) % items.length];
                 if (!item.isEmpty()) {
                     gui.setTooltipForNextFrame(font, getIngredientTooltip(item), java.util.Optional.empty(), mouseX, mouseY);
                 }
@@ -811,7 +812,7 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
         int width = 128;
         int height = 99;
 
-        float yaw = (System.currentTimeMillis() % (long) rotationPeriodMs) * (360f / rotationPeriodMs);
+        float yaw = (GunTime.nowMillis() % (long) rotationPeriodMs) * (360f / rotationPeriodMs);
 
         ItemStackRenderState renderState = new ItemStackRenderState();
         resolver.updateForTopItem(renderState, result, ItemDisplayContext.FIXED, mc.level, mc.player, 0);

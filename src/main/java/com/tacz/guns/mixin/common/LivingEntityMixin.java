@@ -1,5 +1,6 @@
 package com.tacz.guns.mixin.common;
 
+import com.tacz.guns.util.time.GunTime;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.entity.IGunOperator;
@@ -145,7 +146,7 @@ public abstract class LivingEntityMixin extends Entity implements IGunOperator, 
     @Unique
     @Override
     public ShootResult shoot(Supplier<Float> pitch, Supplier<Float> yaw) {
-        return this.shoot(pitch, yaw, System.currentTimeMillis() - tacz$data.baseTimestamp);
+        return this.shoot(pitch, yaw, GunTime.nowMillis() - tacz$data.baseTimestamp);
     }
 
     @Unique

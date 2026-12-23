@@ -1,5 +1,6 @@
 package com.tacz.guns.item;
 
+import com.tacz.guns.util.time.GunTime;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.api.LogicalSide;
 import com.tacz.guns.api.DefaultAssets;
@@ -339,7 +340,7 @@ public class ModernKineticGunScriptAPI {
         if (dataHolder.reloadTimestamp == -1) {
             return 0;
         }
-        return System.currentTimeMillis() - dataHolder.reloadTimestamp;
+        return GunTime.nowMillis() - dataHolder.reloadTimestamp;
     }
 
     /**
@@ -351,7 +352,7 @@ public class ModernKineticGunScriptAPI {
         if (!dataHolder.isBolting) {
             return 0;
         }
-        return System.currentTimeMillis() - dataHolder.boltTimestamp;
+        return GunTime.nowMillis() - dataHolder.boltTimestamp;
     }
 
     /**
@@ -731,7 +732,7 @@ public class ModernKineticGunScriptAPI {
      * @return 当前系统时间
      */
     public long getCurrentTimestamp() {
-        return System.currentTimeMillis();
+        return GunTime.nowMillis();
     }
 
     /**
@@ -867,7 +868,7 @@ public class ModernKineticGunScriptAPI {
     public float calcHeatReduction(long heatTimestamp) {
         GunHeatData heatData = gunIndex.getGunData().getHeatData();
         if (heatData != null) {
-            return ((float) (System.currentTimeMillis() - heatTimestamp) / 10000f)
+            return ((float) (GunTime.nowMillis() - heatTimestamp) / 10000f)
                     * heatData.getCoolingMultiplier();
         }
         return 0f;

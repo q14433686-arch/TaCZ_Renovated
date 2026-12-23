@@ -1,5 +1,6 @@
 package com.tacz.guns.client.animation.statemachine;
 
+import com.tacz.guns.util.time.GunTime;
 import com.tacz.guns.api.entity.IMoveDistTracker;
 import com.tacz.guns.api.DefaultAssets;
 import com.tacz.guns.api.TimelessAPI;
@@ -131,7 +132,7 @@ public class GunAnimationStateContext extends ItemAnimationStateContext {
      * @return 当前系统时间
      */
     public long getCurrentTimestamp() {
-        return System.currentTimeMillis();
+        return GunTime.nowMillis();
     }
 
     /**

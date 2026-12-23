@@ -1,5 +1,6 @@
 package com.tacz.guns.network.message;
 
+import com.tacz.guns.util.time.GunTime;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.entity.shooter.ShooterDataHolder;
@@ -30,7 +31,7 @@ public class ClientMessageSyncBaseTimestamp implements CustomPacketPayload {
     private static final Marker MARKER = MarkerManager.getMarker("SYNC_BASE_TIMESTAMP");
 
     public static void handle(ClientMessageSyncBaseTimestamp message, IPayloadContext context) {
-        long timestamp = System.currentTimeMillis();
+        long timestamp = GunTime.nowMillis();
         context.enqueueWork(() -> {
             ServerPlayer entity = (ServerPlayer) context.player();
             ShooterDataHolder dataHolder = IGunOperator.fromLivingEntity(entity).getDataHolder();
