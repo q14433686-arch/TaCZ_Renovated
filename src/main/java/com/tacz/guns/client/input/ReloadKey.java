@@ -38,6 +38,13 @@ public class ReloadKey {
         else onReloadControllerPress(true);
     }
 
+    public static void onMousePress(InputEvent.MouseButton.Post event) {
+        if (event.getAction() != GLFW.GLFW_PRESS || !isInGame()) return;
+        var key = new net.minecraft.client.input.MouseButtonEvent(0, 0,
+                new net.minecraft.client.input.MouseButtonInfo(event.getButton(), event.getModifiers()));
+        press(UNLOAD_KEY.matchesMouse(key), RELOAD_KEY.matchesMouse(key), event.getModifiers());
+    }
+
     public static boolean onReloadControllerPress(boolean isPress) {
         if (isInGame() && isPress) {
             LocalPlayer player = Minecraft.getInstance().player;

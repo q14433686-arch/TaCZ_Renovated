@@ -114,6 +114,7 @@ public final class ClientGameEvents {
         InteractKey.onInteractMousePress(event);
         MeleeKey.onMeleeMousePress(event);
         ZoomKey.onZoomMousePress(event);
+        ReloadKey.onMousePress(event);
     }
 
     @SubscribeEvent
