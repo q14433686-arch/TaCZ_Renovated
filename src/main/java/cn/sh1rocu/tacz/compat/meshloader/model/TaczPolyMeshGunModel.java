@@ -255,8 +255,8 @@ public class TaczPolyMeshGunModel extends BedrockGunModel {
      *       视角下手里那把枪」被两个语境各登记一次；</li>
      *   <li>{@code FIXED} / {@code HEAD} 是双面语境（世界展示框/雕像 vs 枪匠桌 GUI 预览）：
      *       Screen 内的预览已被 {@code ScreenRenderTracker} 拦，这里再按
-     *       {@code com.tacz.guns.util.RenderDistance.isGuiRender()}（枪匠桌的 100ms
-     *       标记）补一道 ——
+      *       {@code com.tacz.guns.util.RenderDistance.isGuiRender()}（上游 1.2.0 的精确
+      *       屏幕绘制作用域，含 PIP 预览）补一道 ——
      *       代价只是「枪匠桌开着的瞬间世界雕像回退 collector」，比反向泄漏便宜得多。</li>
      * </ul>
      */
