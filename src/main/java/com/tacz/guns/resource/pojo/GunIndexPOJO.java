@@ -28,6 +28,13 @@ public class GunIndexPOJO {
     @SerializedName("sort")
     private int sort;
 
+    @SerializedName("has_unload_ammo_script")
+    private boolean hasUnloadAmmoScript;
+
+    public boolean hasUnloadAmmoScript() {
+        return hasUnloadAmmoScript;
+    }
+
     public String getName() {
         return name;
     }

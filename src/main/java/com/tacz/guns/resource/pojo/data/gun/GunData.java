@@ -117,6 +117,13 @@ public class GunData {
     @SerializedName("script")
     private Identifier script = null;
 
+    @SerializedName("allow_ammo_unload")
+    private boolean allowAmmoUnload;
+
+    public boolean isAllowAmmoUnload() {
+        return allowAmmoUnload;
+    }
+
     @SerializedName("script_param")
     private Map<String, Object> scriptParam = null;
 

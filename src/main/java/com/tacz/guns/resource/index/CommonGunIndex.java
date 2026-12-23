@@ -110,8 +110,12 @@ public class CommonGunIndex {
                 GunMod.LOGGER.warn(MARKER, "script '{}' not found", scriptId);
             }
         }
-        // unload_ammo capability is computed from the loaded script, never the pack's self-report.
-        index.hasUnloadAmmoScript = index.script != null && index.script.get("unload_ammo").isfunction();
+        // Server-side the unload_ammo capability is computed from the loaded script, never the
+        // pack's self-report. The client has no script (logic scripts are never synced), so it
+        // consumes the server-computed has_unload_ammo_script field synced by GunIndexManager.
+        index.hasUnloadAmmoScript = commonAssetsManager != null
+                ? index.script != null && index.script.get("unload_ammo").isfunction()
+                : index.pojo.hasUnloadAmmoScript();
         // 加载脚本参数
         Map<String, Object> params = data.getScriptParam();
         if (params != null) {
@@ -144,6 +148,12 @@ public class CommonGunIndex {
 
     public boolean hasUnloadAmmoScript() {
         return hasUnloadAmmoScript;
+    }
+
+    public boolean canUnloadAmmo() {
+        var reload = gunData.getReloadData();
+        return !reload.isInfinite() && reload.getType() != FeedType.FUEL && reload.getType() != FeedType.INVENTORY
+                && (gunData.getScript() == null || gunData.isAllowAmmoUnload() || hasUnloadAmmoScript);
     }
 
     public LuaTable getScriptParam() {
