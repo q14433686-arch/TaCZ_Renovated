@@ -83,6 +83,24 @@ public class LocalPlayerDataHolder {
      * 计算上锁响应时间，不允许超过最大响应时间，避免死锁
      */
     public long lockTimestamp = -1;
+    // Bridge the interval between local reload acceptance and the server's synced state.
+    public boolean clientReloadStarting;
+    public boolean autoReloadSuppressed;
+    public final ShotEnvelope hudShotEnvelope = new ShotEnvelope();
+    final ClientActionTasks shots = new ClientActionTasks();
+    final ClientActionTasks draws = new ClientActionTasks();
+    public boolean hasPendingShoot() { return shots.pending(); }
+    public void cancelPendingActions() {
+        hudShotEnvelope.clear();
+        cachedAmmoGun = null;
+        shots.cancelAll();
+        draws.cancelAll();
+        drawFuture = null;
+        isShootRecorded = true;
+    }
+    private static final Predicate<IGunOperator> TIMED_LOCK = operator -> false;
+    public void lockState() { lockState(TIMED_LOCK); }
+    public boolean isTimedStateLocked() { return clientStateLock && lockedCondition == TIMED_LOCK; }
     private net.minecraft.world.item.ItemStack cachedAmmoGun;
     private long cachedAmmoAt = -1;
     private int cachedAmmo;
@@ -105,7 +123,7 @@ public class LocalPlayerDataHolder {
      */
     public void lockState(@Nullable Predicate<IGunOperator> lockedCondition) {
         clientStateLock = true;
-        lockTimestamp = System.currentTimeMillis();
+        lockTimestamp = GunTime.nowMillis();
         this.lockedCondition = lockedCondition;
     }
 
@@ -118,11 +136,12 @@ public class LocalPlayerDataHolder {
         // 如果还没完成上锁，则不能释放状态锁
         // 上锁允许的最大响应时间，毫秒
         long maxLockTime = 250;
-        long lockTime = System.currentTimeMillis() - lockTimestamp;
+        long lockTime = GunTime.nowMillis() - lockTimestamp;
         if (lockTime < maxLockTime && lockedCondition != null && !lockedCondition.test(gunOperator)) {
             return;
         }
         lockedCondition = null;
+        clientReloadStarting = false;
         if (reloadState.getStateType().isReloading()) {
             return;
         }
@@ -147,6 +166,9 @@ public class LocalPlayerDataHolder {
      * 重生后各种参数的重置
      */
     public void reset() {
+        cancelPendingActions();
+        autoReloadSuppressed = false;
+        lockedCondition = null;
         // 重置客户端的 shoot 时间戳
         isShootRecorded = true;
         clientShootTimestamp = -1;
@@ -158,6 +180,7 @@ public class LocalPlayerDataHolder {
         oldAimingProgress = 0;
         // 重置拉栓状态
         isBolting = false;
+        clientReloadStarting = false;
         // 打开状态锁
         clientStateLock = false;
     }
