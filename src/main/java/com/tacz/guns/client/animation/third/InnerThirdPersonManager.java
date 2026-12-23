@@ -14,8 +14,10 @@ import net.minecraft.world.item.ItemStack;
 
 public class InnerThirdPersonManager {
     public static void setRotationAnglesHead(LivingEntity entityIn, ModelPart rightArm, ModelPart leftArm, ModelPart body, ModelPart head, float limbSwingAmount) {
-        // 游戏暂停时不进行动画计算，否则会 StackOverflow
-        if (Minecraft.getInstance().isPaused()) {
+        // 上游 1.2.0 删除了「暂停即 return」：暂停菜单后面的第三人称玩家应保持持枪姿态。
+        // 旧注释里的 StackOverflow 来自 PlayerAnimator 在模型阶段播放；本线 PAL 仍在模型阶段更新，
+        // 所以暂停时只跳过 PAL 这一支，纯数学的原版持枪姿态照常计算（无 PAL 时与上游表现一致）。
+        if (Minecraft.getInstance().isPaused() && PlayerAnimatorCompat.isInstalled()) {
             return;
         }
         if (entityIn instanceof IGunOperator operator) {
