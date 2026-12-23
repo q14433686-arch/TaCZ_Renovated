@@ -3,6 +3,7 @@ package com.tacz.guns.client.gameplay;
 import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.entity.ReloadState;
 import com.tacz.guns.util.TaczThreads;
+import com.tacz.guns.util.time.GunTime;
 import net.minecraft.client.player.LocalPlayer;
 
 import javax.annotation.Nullable;
@@ -82,6 +83,18 @@ public class LocalPlayerDataHolder {
      * 计算上锁响应时间，不允许超过最大响应时间，避免死锁
      */
     public long lockTimestamp = -1;
+    private net.minecraft.world.item.ItemStack cachedAmmoGun;
+    private long cachedAmmoAt = -1;
+    private int cachedAmmo;
+
+    int getCachedAmmoCount(net.minecraft.world.item.ItemStack stack, com.tacz.guns.api.item.IGun gun) {
+        if (stack != cachedAmmoGun || !GunTime.isWithin(cachedAmmoAt, 50)) {
+            cachedAmmo = ClientAmmoCount.get(player, stack, gun);
+            cachedAmmoGun = stack;
+            cachedAmmoAt = GunTime.nowMillis();
+        }
+        return cachedAmmo;
+    }
 
     public LocalPlayerDataHolder(LocalPlayer player) {
         this.player = player;
