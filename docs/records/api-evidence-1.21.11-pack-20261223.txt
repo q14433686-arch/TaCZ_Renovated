@@ -1,0 +1,136 @@
+﻿===== net.minecraft.server.packs.PathPackResources =====
+Compiled from "PathPackResources.java"
+public class net.minecraft.server.packs.PathPackResources extends net.minecraft.server.packs.AbstractPackResources {
+  private static final org.slf4j.Logger LOGGER;
+  private static final com.google.common.base.Joiner PATH_JOINER;
+  private final java.nio.file.Path root;
+  public net.minecraft.server.packs.PathPackResources(net.minecraft.server.packs.PackLocationInfo, java.nio.file.Path);
+  public net.minecraft.server.packs.resources.IoSupplier<java.io.InputStream> getRootResource(java.lang.String...);
+  public static boolean validatePath(java.nio.file.Path);
+  public net.minecraft.server.packs.resources.IoSupplier<java.io.InputStream> getResource(net.minecraft.server.packs.PackType, net.minecraft.resources.Identifier);
+  public static net.minecraft.server.packs.resources.IoSupplier<java.io.InputStream> getResource(net.minecraft.resources.Identifier, java.nio.file.Path);
+  private static net.minecraft.server.packs.resources.IoSupplier<java.io.InputStream> returnFileIfExists(java.nio.file.Path);
+  public void listResources(net.minecraft.server.packs.PackType, java.lang.String, java.lang.String, net.minecraft.server.packs.PackResources$ResourceOutput);
+  public static void listPath(java.lang.String, java.nio.file.Path, java.util.List<java.lang.String>, net.minecraft.server.packs.PackResources$ResourceOutput);
+  private static boolean isRegularFile(java.nio.file.Path, java.nio.file.attribute.BasicFileAttributes);
+  public java.util.Set<java.lang.String> getNamespaces(net.minecraft.server.packs.PackType);
+  public void close();
+  private static void lambda$listPath$4(java.nio.file.Path, java.lang.String, net.minecraft.server.packs.PackResources$ResourceOutput, java.nio.file.Path);
+  private static void lambda$listResources$3(java.lang.String, com.mojang.serialization.DataResult$Error);
+  private void lambda$listResources$2(net.minecraft.server.packs.PackType, java.lang.String, net.minecraft.server.packs.PackResources$ResourceOutput, java.util.List);
+  private static net.minecraft.server.packs.resources.IoSupplier lambda$getResource$1(net.minecraft.resources.Identifier, com.mojang.serialization.DataResult$Error);
+  private static net.minecraft.server.packs.resources.IoSupplier lambda$getResource$0(java.nio.file.Path, java.util.List);
+  static {};
+}
+===== net.minecraft.server.packs.PathPackResources$PathResourcesSupplier =====
+Compiled from "PathPackResources.java"
+public class net.minecraft.server.packs.PathPackResources$PathResourcesSupplier implements net.minecraft.server.packs.repository.Pack$ResourcesSupplier {
+  private final java.nio.file.Path content;
+  public net.minecraft.server.packs.PathPackResources$PathResourcesSupplier(java.nio.file.Path);
+  public net.minecraft.server.packs.PackResources openPrimary(net.minecraft.server.packs.PackLocationInfo);
+  public net.minecraft.server.packs.PackResources openFull(net.minecraft.server.packs.PackLocationInfo, net.minecraft.server.packs.repository.Pack$Metadata);
+}
+===== net.minecraft.server.packs.FilePackResources =====
+Compiled from "FilePackResources.java"
+public class net.minecraft.server.packs.FilePackResources extends net.minecraft.server.packs.AbstractPackResources {
+  static final org.slf4j.Logger LOGGER;
+  private final net.minecraft.server.packs.FilePackResources$SharedZipFileAccess zipFileAccess;
+  private final java.lang.String prefix;
+  public net.minecraft.server.packs.FilePackResources(net.minecraft.server.packs.PackLocationInfo, net.minecraft.server.packs.FilePackResources$SharedZipFileAccess, java.lang.String);
+  private static java.lang.String getPathFromLocation(net.minecraft.server.packs.PackType, net.minecraft.resources.Identifier);
+  public net.minecraft.server.packs.resources.IoSupplier<java.io.InputStream> getRootResource(java.lang.String...);
+  public net.minecraft.server.packs.resources.IoSupplier<java.io.InputStream> getResource(net.minecraft.server.packs.PackType, net.minecraft.resources.Identifier);
+  private java.lang.String addPrefix(java.lang.String);
+  private net.minecraft.server.packs.resources.IoSupplier<java.io.InputStream> getResource(java.lang.String);
+  public java.util.Set<java.lang.String> getNamespaces(net.minecraft.server.packs.PackType);
+  public static java.lang.String extractNamespace(java.lang.String, java.lang.String);
+  public void close();
+  public void listResources(net.minecraft.server.packs.PackType, java.lang.String, java.lang.String, net.minecraft.server.packs.PackResources$ResourceOutput);
+  static {};
+}
+===== net.minecraft.server.packs.FilePackResources$FileResourcesSupplier =====
+Compiled from "FilePackResources.java"
+public class net.minecraft.server.packs.FilePackResources$FileResourcesSupplier implements net.minecraft.server.packs.repository.Pack$ResourcesSupplier {
+  private final java.io.File content;
+  public net.minecraft.server.packs.FilePackResources$FileResourcesSupplier(java.nio.file.Path);
+  public net.minecraft.server.packs.FilePackResources$FileResourcesSupplier(java.io.File);
+  public net.minecraft.server.packs.PackResources openPrimary(net.minecraft.server.packs.PackLocationInfo);
+  public net.minecraft.server.packs.PackResources openFull(net.minecraft.server.packs.PackLocationInfo, net.minecraft.server.packs.repository.Pack$Metadata);
+}
+===== net.minecraft.server.packs.repository.Pack =====
+Compiled from "Pack.java"
+public class net.minecraft.server.packs.repository.Pack {
+  private static final org.slf4j.Logger LOGGER;
+  private final net.minecraft.server.packs.PackLocationInfo location;
+  private final net.minecraft.server.packs.repository.Pack$ResourcesSupplier resources;
+  private final net.minecraft.server.packs.repository.Pack$Metadata metadata;
+  private final net.minecraft.server.packs.PackSelectionConfig selectionConfig;
+  private final boolean hidden;
+  private final java.util.List<net.minecraft.server.packs.repository.Pack> children;
+  private static final net.minecraft.server.packs.repository.PackSource CHILD_SOURCE;
+  public static net.minecraft.server.packs.repository.Pack readMetaAndCreate(net.minecraft.server.packs.PackLocationInfo, net.minecraft.server.packs.repository.Pack$ResourcesSupplier, net.minecraft.server.packs.PackType, net.minecraft.server.packs.PackSelectionConfig);
+  public net.minecraft.server.packs.repository.Pack(net.minecraft.server.packs.PackLocationInfo, net.minecraft.server.packs.repository.Pack$ResourcesSupplier, net.minecraft.server.packs.repository.Pack$Metadata, net.minecraft.server.packs.PackSelectionConfig);
+  private net.minecraft.server.packs.repository.Pack(net.minecraft.server.packs.PackLocationInfo, net.minecraft.server.packs.repository.Pack$ResourcesSupplier, net.minecraft.server.packs.repository.Pack$Metadata, net.minecraft.server.packs.PackSelectionConfig, java.util.List<net.minecraft.server.packs.repository.Pack>);
+  public static net.minecraft.server.packs.repository.Pack$Metadata readPackMetadata(net.minecraft.server.packs.PackLocationInfo, net.minecraft.server.packs.repository.Pack$ResourcesSupplier, net.minecraft.server.packs.metadata.pack.PackFormat, net.minecraft.server.packs.PackType);
+  public net.minecraft.server.packs.PackLocationInfo location();
+  public net.minecraft.network.chat.Component getTitle();
+  public net.minecraft.network.chat.Component getDescription();
+  public net.minecraft.network.chat.Component getChatLink(boolean);
+  public net.minecraft.server.packs.repository.PackCompatibility getCompatibility();
+  public net.minecraft.world.flag.FeatureFlagSet getRequestedFeatures();
+  public net.minecraft.server.packs.PackResources open();
+  public java.lang.String getId();
+  public net.minecraft.server.packs.PackSelectionConfig selectionConfig();
+  public boolean isRequired();
+  public boolean isFixedPosition();
+  public net.minecraft.server.packs.repository.Pack$Position getDefaultPosition();
+  public net.minecraft.server.packs.repository.PackSource getPackSource();
+  public boolean isHidden();
+  public java.util.List<net.minecraft.server.packs.repository.Pack> getChildren();
+  public java.util.stream.Stream<net.minecraft.server.packs.repository.Pack> streamSelfAndChildren();
+  public net.minecraft.server.packs.repository.Pack withChildren(java.util.List<net.minecraft.server.packs.repository.Pack>);
+  public net.minecraft.server.packs.repository.Pack hidden();
+  public boolean equals(java.lang.Object);
+  public int hashCode();
+  private static net.minecraft.network.chat.Component lambda$static$0(net.minecraft.network.chat.Component);
+  static {};
+}
+===== net.minecraft.server.packs.repository.Pack$ResourcesSupplier =====
+Compiled from "Pack.java"
+public interface net.minecraft.server.packs.repository.Pack$ResourcesSupplier {
+  public abstract net.minecraft.server.packs.PackResources openPrimary(net.minecraft.server.packs.PackLocationInfo);
+  public abstract net.minecraft.server.packs.PackResources openFull(net.minecraft.server.packs.PackLocationInfo, net.minecraft.server.packs.repository.Pack$Metadata);
+}
+===== net.minecraft.server.packs.repository.Pack$Position =====
+Compiled from "Pack.java"
+public final class net.minecraft.server.packs.repository.Pack$Position extends java.lang.Enum<net.minecraft.server.packs.repository.Pack$Position> {
+  public static final net.minecraft.server.packs.repository.Pack$Position TOP;
+  public static final net.minecraft.server.packs.repository.Pack$Position BOTTOM;
+  private static final net.minecraft.server.packs.repository.Pack$Position[] $VALUES;
+  public static net.minecraft.server.packs.repository.Pack$Position[] values();
+  public static net.minecraft.server.packs.repository.Pack$Position valueOf(java.lang.String);
+  private net.minecraft.server.packs.repository.Pack$Position();
+  public <T> int insert(java.util.List<T>, T, java.util.function.Function<T, net.minecraft.server.packs.PackSelectionConfig>, boolean);
+  public net.minecraft.server.packs.repository.Pack$Position opposite();
+  private static net.minecraft.server.packs.repository.Pack$Position[] $values();
+  static {};
+}
+===== net.minecraft.server.packs.repository.Pack$Metadata =====
+Compiled from "Pack.java"
+public final class net.minecraft.server.packs.repository.Pack$Metadata extends java.lang.Record {
+  private final net.minecraft.network.chat.Component description;
+  private final net.minecraft.server.packs.repository.PackCompatibility compatibility;
+  private final net.minecraft.world.flag.FeatureFlagSet requestedFeatures;
+  private final java.util.List<java.lang.String> overlays;
+  private final boolean isHidden;
+  public net.minecraft.server.packs.repository.Pack$Metadata(net.minecraft.network.chat.Component, net.minecraft.server.packs.repository.PackCompatibility, net.minecraft.world.flag.FeatureFlagSet, java.util.List<java.lang.String>);
+  public net.minecraft.server.packs.repository.Pack$Metadata(net.minecraft.network.chat.Component, net.minecraft.server.packs.repository.PackCompatibility, net.minecraft.world.flag.FeatureFlagSet, java.util.List<java.lang.String>, boolean);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.minecraft.network.chat.Component description();
+  public net.minecraft.server.packs.repository.PackCompatibility compatibility();
+  public net.minecraft.world.flag.FeatureFlagSet requestedFeatures();
+  public java.util.List<java.lang.String> overlays();
+  public boolean isHidden();
+}
