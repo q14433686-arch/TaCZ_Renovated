@@ -10,7 +10,41 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.wrapper.InvWrapper;
 import net.neoforged.neoforge.items.wrapper.EmptyItemHandler;
 
+import javax.annotation.Nullable;
+import java.util.List;
+import java.util.Objects;
+import java.util.OptionalInt;
+import java.util.concurrent.CopyOnWriteArrayList;
+
 public final class AmmoSourceRegistry {
+    /**
+     * 1.2.0 custom ammo source providers. The sister line uses a Fabric array-backed event
+     * ({@code AmmoSourceRegistry.EVENT} + {@code EventFactory.createArrayBacked}); this line has
+     * no equivalent event, so an explicit registry carries the same contract: providers are
+     * consulted in registration order and the first non-null source wins. No provider is
+     * registered by this mod, so the default behaviour is unchanged.
+     */
+    private static final List<AmmoSourceProvider> PROVIDERS = new CopyOnWriteArrayList<>();
+
+    public static void register(AmmoSourceProvider provider) {
+        PROVIDERS.add(Objects.requireNonNull(provider, "provider"));
+    }
+
+    public static void unregister(AmmoSourceProvider provider) {
+        PROVIDERS.remove(provider);
+    }
+
+    @Nullable
+    public static AmmoSource findAmmoSource(LivingEntity shooter, ItemStack gunItem) {
+        for (AmmoSourceProvider provider : PROVIDERS) {
+            AmmoSource source = provider.findAmmoSource(shooter, gunItem);
+            if (source != null) {
+                return source;
+            }
+        }
+        return null;
+    }
+
     private static final AmmoSource ENTITY_INVENTORY = new AmmoSource() {
         @Override
         public boolean hasAmmo(LivingEntity shooter, ItemStack gunItem) {
@@ -34,7 +68,16 @@ public final class AmmoSourceRegistry {
     }
 
     public static AmmoSource getAmmoSource(LivingEntity shooter, ItemStack gunItem) {
-        return ENTITY_INVENTORY;
+        AmmoSource source = findAmmoSource(shooter, gunItem);
+        return source != null ? source : ENTITY_INVENTORY;
+    }
+
+    /** Empty only for the standard inventory; a custom source accepting zero is not a fallback. */
+    public static OptionalInt returnToCustomSource(LivingEntity shooter, ItemStack gun, int offered) {
+        var source = findAmmoSource(shooter, gun);
+        if (source == null) return OptionalInt.empty();
+        int accepted = offered <= 0 ? 0 : Math.max(0, Math.min(offered, source.returnAmmo(shooter, gun, offered)));
+        return OptionalInt.of(accepted);
     }
 
     public static boolean hasAmmo(LivingEntity shooter, ItemStack gunItem) {
