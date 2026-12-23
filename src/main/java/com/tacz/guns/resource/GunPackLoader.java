@@ -172,7 +172,7 @@ public enum GunPackLoader implements RepositorySource {
                     if (needsConversion(requiredMc, minecraft)) {
                         warnings.add(path.getFileName().toString());
                     }
-                    gunPacks.add(new GunPack(path, meta.getName()));
+                    gunPacks.add(new GunPack(path, meta.getName(), GunPackOverlayResolver.resolve(meta, minecraft)));
                     GunMod.LOGGER.info(MARKER, "- {}, Main namespace: {}", path.getFileName(), meta.getName());
                 } catch (IOException | JsonParseException | InvalidVersionSpecificationException | IllegalArgumentException e) {
                     GunMod.LOGGER.warn(MARKER, "Skipping gun pack {}: {}", path, e.toString());
@@ -191,15 +191,26 @@ public enum GunPackLoader implements RepositorySource {
         List<PackResources> extensionPacks = new ArrayList<>();
 
         for (GunPack gunPack : gunPacks) {
-            PackResources packResources;
-            if (Files.isDirectory(gunPack.path)) {
-                packResources = new PathPackResources.PathResourcesSupplier(gunPack.path)
-                        .openPrimary(new PackLocationInfo(gunPack.name, Component.literal(gunPack.name), PackSource.BUILT_IN, Optional.empty()));
-            } else {
-                packResources = new FilePackResources.FileResourcesSupplier(gunPack.path)
-                        .openPrimary(new PackLocationInfo(gunPack.name, Component.literal(gunPack.name), PackSource.BUILT_IN, Optional.empty()));
+            try {
+                if (gunPack.overlays().isEmpty()) {
+                    // No overlays: unchanged single-open path (proven supplier idiom).
+                    PackResources packResources;
+                    if (Files.isDirectory(gunPack.path)) {
+                        packResources = new PathPackResources.PathResourcesSupplier(gunPack.path)
+                                .openPrimary(new PackLocationInfo(gunPack.name, Component.literal(gunPack.name), PackSource.BUILT_IN, Optional.empty()));
+                    } else {
+                        packResources = new FilePackResources.FileResourcesSupplier(gunPack.path)
+                                .openPrimary(new PackLocationInfo(gunPack.name, Component.literal(gunPack.name), PackSource.BUILT_IN, Optional.empty()));
+                    }
+                    extensionPacks.add(packResources);
+                } else {
+                    // Overlay layers (sister ordering: selected reversed, base last); base owns the ZIP close.
+                    extensionPacks.addAll(GunPackOverlayResolver.open(gunPack.path, gunPack.name(), gunPack.overlays()));
+                }
+            } catch (IOException | RuntimeException e) {
+                // A pack that fails to open (missing overlay, bad ZIP, traversal) is skipped, not fatal.
+                GunMod.LOGGER.warn(MARKER, "Skipping gun pack {}: failed to open resources", gunPack.path(), e);
             }
-            extensionPacks.add(packResources);
         }
 
         PackFormat format = SharedConstants.getCurrentVersion().packVersion(packType);
@@ -274,6 +285,6 @@ public enum GunPackLoader implements RepositorySource {
         return GunPackVersions.modVersionMatches(modId, version);
     }
 
-    public record GunPack(Path path, String name) {
+    public record GunPack(Path path, String name, List<String> overlays) {
     }
 }

@@ -433,10 +433,34 @@ tasks.register("gunPackOverlayResolverTest", JavaExec) {
         languageVersion = JavaLanguageVersion.of(21)
     }
 }
+// Functional regression for GunPackOverlayResolver.open(): temp directory + ZIP overlay packs,
+// layer ordering + resource serving. Vanilla PathPackResources from the compile classpath.
+def gunPackOverlayOpenTestClasses = layout.buildDirectory.dir("classes/gunpackOverlayOpenTest")
+tasks.register("compileGunPackOverlayOpenTest", JavaCompile) {
+    source files(
+            "src/main/java/com/tacz/guns/resource/GunPackOverlayResolver.java",
+            "src/main/java/com/tacz/guns/resource/PackMeta.java",
+            "src/main/java/com/tacz/guns/resource/GunPackVersions.java",
+            "tests/gunpack-overlay/GunPackOverlayResolverOpenTest.java")
+    classpath = sourceSets.main.compileClasspath
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = gunPackOverlayOpenTestClasses
+    javaCompiler = javaToolchains.compilerFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+tasks.register("gunPackOverlayOpenTest", JavaExec) {
+    dependsOn "compileGunPackOverlayOpenTest"
+    classpath = files(gunPackOverlayOpenTestClasses) + sourceSets.main.compileClasspath
+    mainClass = "com.tacz.guns.resource.GunPackOverlayResolverOpenTest"
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
 tasks.named("check") {
     dependsOn "meshRenderPassTest", "targetProfileTest", "targetBlockEntitiesTest",
             "workbenchRecipeValidationTest", "carryOnPickupTest", "carryOnTransformTest",
-            "gunPackVersionsTest", "gunPackOverlayResolverTest"
+            "gunPackVersionsTest", "gunPackOverlayResolverTest", "gunPackOverlayOpenTest"
 }
 
 // IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.
