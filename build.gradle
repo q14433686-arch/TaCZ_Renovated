@@ -387,9 +387,32 @@ tasks.register("carryOnTransformTest", JavaExec) {
         languageVersion = JavaLanguageVersion.of(21)
     }
 }
+// Pure-logic regression for the 1.2.0 gun-pack version predicates (sister-aligned validation
+// semantics, Maven matching). No Minecraft/FML runtime needed: matches() never touches ModList.
+def gunPackVersionsTestClasses = layout.buildDirectory.dir("classes/gunpackVersionsTest")
+tasks.register("compileGunPackVersionsTest", JavaCompile) {
+    source files(
+            "src/main/java/com/tacz/guns/resource/GunPackVersions.java",
+            "tests/gunpack-versions/GunPackVersionsTest.java")
+    classpath = sourceSets.main.compileClasspath
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = gunPackVersionsTestClasses
+    javaCompiler = javaToolchains.compilerFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+tasks.register("gunPackVersionsTest", JavaExec) {
+    dependsOn "compileGunPackVersionsTest"
+    classpath = files(gunPackVersionsTestClasses) + sourceSets.main.compileClasspath
+    mainClass = "com.tacz.guns.resource.GunPackVersionsTest"
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
 tasks.named("check") {
     dependsOn "meshRenderPassTest", "targetProfileTest", "targetBlockEntitiesTest",
-            "workbenchRecipeValidationTest", "carryOnPickupTest", "carryOnTransformTest"
+            "workbenchRecipeValidationTest", "carryOnPickupTest", "carryOnTransformTest",
+            "gunPackVersionsTest"
 }
 
 // IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.
