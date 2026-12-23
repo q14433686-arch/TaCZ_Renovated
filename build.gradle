@@ -479,11 +479,31 @@ tasks.register("recipeFilterMergeTest", JavaExec) {
         languageVersion = JavaLanguageVersion.of(21)
     }
 }
+// Dependency-free regression for the chunked gun-pack sync protocol (pure JDK gzip/chunking).
+def gunPackSyncTestClasses = layout.buildDirectory.dir("classes/gunpackSyncTest")
+tasks.register("compileGunPackSyncTest", JavaCompile) {
+    source files(
+            "src/main/java/com/tacz/guns/resource/network/GunPackSync.java",
+            "tests/gunpack-sync/GunPackSyncTest.java")
+    classpath = files()
+    destinationDirectory = gunPackSyncTestClasses
+    javaCompiler = javaToolchains.compilerFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+tasks.register("gunPackSyncTest", JavaExec) {
+    dependsOn "compileGunPackSyncTest"
+    classpath = files(gunPackSyncTestClasses)
+    mainClass = "com.tacz.guns.resource.network.GunPackSyncTest"
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
 tasks.named("check") {
     dependsOn "meshRenderPassTest", "targetProfileTest", "targetBlockEntitiesTest",
             "workbenchRecipeValidationTest", "carryOnPickupTest", "carryOnTransformTest",
             "gunPackVersionsTest", "gunPackOverlayResolverTest", "gunPackOverlayOpenTest",
-            "recipeFilterMergeTest"
+            "recipeFilterMergeTest", "gunPackSyncTest"
 }
 
 // IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.
