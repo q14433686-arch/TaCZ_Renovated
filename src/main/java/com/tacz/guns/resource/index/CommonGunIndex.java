@@ -25,6 +25,7 @@ public class CommonGunIndex {
     private int sort;
     private LuaTable script;
     private LuaTable scriptParam;
+    private boolean hasUnloadAmmoScript;
 
     private CommonGunIndex() {
     }
@@ -109,6 +110,8 @@ public class CommonGunIndex {
                 GunMod.LOGGER.warn(MARKER, "script '{}' not found", scriptId);
             }
         }
+        // unload_ammo capability is computed from the loaded script, never the pack's self-report.
+        index.hasUnloadAmmoScript = index.script != null && index.script.get("unload_ammo").isfunction();
         // 加载脚本参数
         Map<String, Object> params = data.getScriptParam();
         if (params != null) {
@@ -137,6 +140,10 @@ public class CommonGunIndex {
 
     public LuaTable getScript() {
         return script;
+    }
+
+    public boolean hasUnloadAmmoScript() {
+        return hasUnloadAmmoScript;
     }
 
     public LuaTable getScriptParam() {
