@@ -521,11 +521,54 @@ tasks.register("attachmentScriptManagerTest", JavaExec) {
         languageVersion = JavaLanguageVersion.of(21)
     }
 }
+// Regression for the convert loot-schema walkers (pure Gson). Same package as the package-private
+// walkers; no Minecraft/FML.
+def lootSchemaConvertTestClasses = layout.buildDirectory.dir("classes/lootSchemaConvertTest")
+tasks.register("compileLootSchemaConvertTest", JavaCompile) {
+    dependsOn "classes"
+    source files("tests/gunpack-convert/LootSchemaConvertTest.java")
+    classpath = sourceSets.main.compileClasspath + sourceSets.main.output
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = lootSchemaConvertTestClasses
+    javaCompiler = javaToolchains.compilerFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+tasks.register("lootSchemaConvertTest", JavaExec) {
+    dependsOn "compileLootSchemaConvertTest"
+    classpath = files(lootSchemaConvertTestClasses) + sourceSets.main.compileClasspath + sourceSets.main.output
+    mainClass = "com.tacz.guns.resource.convert.LootSchemaConvertTest"
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+// Regression for GunPackInput (pure file/ZIP + this line's traversal guard; GunPackOverlayResolver
+// uses slf4j only, so no Minecraft/FML loader is required).
+def gunPackInputTestClasses = layout.buildDirectory.dir("classes/gunPackInputTest")
+tasks.register("compileGunPackInputTest", JavaCompile) {
+    dependsOn "classes"
+    source files("tests/gunpack-convert/GunPackInputTest.java")
+    classpath = sourceSets.main.compileClasspath + sourceSets.main.output
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = gunPackInputTestClasses
+    javaCompiler = javaToolchains.compilerFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+tasks.register("gunPackInputTest", JavaExec) {
+    dependsOn "compileGunPackInputTest"
+    classpath = files(gunPackInputTestClasses) + sourceSets.main.compileClasspath + sourceSets.main.output
+    mainClass = "com.tacz.guns.resource.convert.GunPackInputTest"
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
 tasks.named("check") {
     dependsOn "meshRenderPassTest", "targetProfileTest", "targetBlockEntitiesTest",
             "workbenchRecipeValidationTest", "carryOnPickupTest", "carryOnTransformTest",
             "gunPackVersionsTest", "gunPackOverlayResolverTest", "gunPackOverlayOpenTest",
-            "recipeFilterMergeTest", "gunPackSyncTest", "attachmentScriptManagerTest"
+            "recipeFilterMergeTest", "gunPackSyncTest", "attachmentScriptManagerTest",
+            "lootSchemaConvertTest", "gunPackInputTest"
 }
 
 // IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.
