@@ -25,7 +25,7 @@ public class LocalPlayerDataHolder {
      */
     public static final ScheduledExecutorService SCHEDULED_EXECUTOR_SERVICE =
             Executors.newScheduledThreadPool(2, TaczThreads.daemonFactory("tacz-gun-scheduler"));
-    public static long clientBaseTimestamp = -1L;
+    public long clientBaseTimestamp = -1L;
     /**
      * 上一个 tick 的瞄准进度，用于插值，范围 0 ~ 1
      */

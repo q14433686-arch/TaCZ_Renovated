@@ -6,6 +6,7 @@ import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.tacz.guns.api.event.common.EntityKillByGunEvent;
 import com.tacz.guns.api.event.common.GunDrawEvent;
 import com.tacz.guns.api.item.IGun;
+import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
 import com.tacz.guns.api.event.common.GunFireEvent;
 import com.tacz.guns.api.event.common.GunFireSelectEvent;
 import com.tacz.guns.api.event.common.GunMeleeEvent;
@@ -16,6 +17,7 @@ import com.tacz.guns.client.gui.GunRefitScreen;
 import com.tacz.guns.client.gui.GunSmithTableScreen;
 import com.tacz.guns.client.resource.ClientIndexManager;
 import com.tacz.guns.client.sound.SoundPlayManager;
+import com.tacz.guns.util.time.GunTime;
 import com.tacz.guns.network.message.ClientMessageSyncBaseTimestamp;
 import com.tacz.guns.network.message.ServerMessageCraft;
 import com.tacz.guns.network.message.ServerMessageLevelUp;
@@ -220,7 +222,10 @@ public final class ClientPacketHandlers {
     }
 
     public static void onSyncBaseTimestamp(ServerMessageSyncBaseTimestamp message) {
-        LocalPlayerDataHolder.clientBaseTimestamp = System.currentTimeMillis();
+        var player = Minecraft.getInstance().player;
+        if (player != null) {
+            IClientPlayerGunOperator.fromLocalPlayer(player).getDataHolder().clientBaseTimestamp = GunTime.nowMillis();
+        }
         // Notify the server to update its baseTimestamp too, preventing unbounded
         // timestamp drift between client and server that makes every shoot fail the
         // network timestamp check (alpha out of [-300, 300+2*tick]).
