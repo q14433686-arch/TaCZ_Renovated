@@ -536,4 +536,7 @@
   "message.tacz.converter.universal.export_hint": "请先查看检查报告，确认后运行 %s 转换并导出。",
   "message.tacz.converter.universal.install_hint": "请根据提示，用 tacz-converted/ 下生成的新内容包替换原包，并重启游戏。",
   "message.tacz.pack_compatibility.command.hover": "点击填入聊天输入框。"
+  ,"message.tacz.unload.cannot": "当前不能卸载"
+  ,"message.tacz.unload.unsupported": "该武器不支持快速卸载弹药"
+  ,"message.tacz.unload.no_ammo": "没有可卸载的弹药"
 }

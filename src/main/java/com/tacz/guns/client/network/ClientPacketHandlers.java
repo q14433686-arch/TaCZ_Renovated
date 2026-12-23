@@ -135,6 +135,13 @@ public final class ClientPacketHandlers {
         SoundPlayManager.playMessageSound(message);
     }
 
+    public static void onGunUnload(com.tacz.guns.network.message.ServerMessageGunUnload message) {
+        var player = Minecraft.getInstance().player;
+        if (player != null) {
+            SoundPlayManager.playUnloadSound(player, message.gunId, message.gunDisplayId);
+        }
+    }
+
     public static void onCraft(ServerMessageCraft message) {
         if (Minecraft.getInstance().screen instanceof GunSmithTableScreen screen) {
             screen.updateIngredientCount();

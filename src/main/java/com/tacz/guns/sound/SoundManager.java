@@ -58,6 +58,10 @@ public class SoundManager {
      */
     public static String INSPECT_SOUND = "inspect";
     /**
+     * 快速退弹声音
+     */
+    public static final String UNLOAD_SOUND = "unload";
+    /**
      * 切枪切入声音
      */
     public static String DRAW_SOUND = "draw";
