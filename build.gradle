@@ -457,10 +457,33 @@ tasks.register("gunPackOverlayOpenTest", JavaExec) {
         languageVersion = JavaLanguageVersion.of(21)
     }
 }
+// Regression for the RecipeFilter wire guards (empty whitelist / malformed list) + additive merge.
+// Compiles only the test against the compiled main output (RecipeFilter references GunMod, a project
+// class not on the dependency classpath); avoids GunMod.LOGGER/FML at runtime.
+def recipeFilterMergeTestClasses = layout.buildDirectory.dir("classes/recipeFilterMergeTest")
+tasks.register("compileRecipeFilterMergeTest", JavaCompile) {
+    dependsOn "classes"
+    source files("tests/gunpack-recipefilter/RecipeFilterMergeTest.java")
+    classpath = sourceSets.main.compileClasspath + sourceSets.main.output
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = recipeFilterMergeTestClasses
+    javaCompiler = javaToolchains.compilerFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+tasks.register("recipeFilterMergeTest", JavaExec) {
+    dependsOn "compileRecipeFilterMergeTest"
+    classpath = files(recipeFilterMergeTestClasses) + sourceSets.main.compileClasspath + sourceSets.main.output
+    mainClass = "com.tacz.guns.resource.filter.RecipeFilterMergeTest"
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
 tasks.named("check") {
     dependsOn "meshRenderPassTest", "targetProfileTest", "targetBlockEntitiesTest",
             "workbenchRecipeValidationTest", "carryOnPickupTest", "carryOnTransformTest",
-            "gunPackVersionsTest", "gunPackOverlayResolverTest", "gunPackOverlayOpenTest"
+            "gunPackVersionsTest", "gunPackOverlayResolverTest", "gunPackOverlayOpenTest",
+            "recipeFilterMergeTest"
 }
 
 // IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.

@@ -74,6 +74,12 @@ public class RecipeFilter {
         }
 
         private void loadFilters(JsonArray array, @NotNull List<IFilter<Identifier>> list) {
+            // A missing or empty whitelist means unrestricted (before the blacklist). The wire
+            // serializer writes [] even if the author omitted the key. An empty LiteralFilter
+            // here would make whitelist.isEmpty() false and reject every recipe on remote clients.
+            if (array.isEmpty()) {
+                return;
+            }
             LiteralFilter.Builder<Identifier> builder = new LiteralFilter.Builder<>();
             for (JsonElement element : array) {
                 if (element.isJsonPrimitive()) {
@@ -115,7 +121,9 @@ public class RecipeFilter {
                     list.add(regexFilter.getPattern().pattern());
                 }
             }
-            return list;
+            // A *nonempty*, wholly malformed list matched nothing before serialization. Do not
+            // turn it into an unrestricted whitelist when transferred or merged across packs.
+            return !filter.isEmpty() && list.isEmpty() ? List.of("^(?!)$") : list;
         }
     }
 }
