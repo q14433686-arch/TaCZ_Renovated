@@ -1,5 +1,6 @@
 package com.tacz.guns.resource.manager;
 
+import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.tacz.guns.api.modifier.JsonProperty;
@@ -17,22 +18,29 @@ public class AttachmentDataManager extends CommonDataManager<AttachmentData> {
 
     @Override
     protected AttachmentData parseJson(JsonElement element) {
-        AttachmentData data = getGson().fromJson(element, getDataClass());
-        if (data != null) {
-            // 序列化注册的配件属性修改
-            AttachmentPropertyManager.getModifiers().forEach((key, value) -> {
-                String json = getGson().toJson(element);
-                if (!element.isJsonObject()) {
-                    return;
-                }
-                JsonObject jsonObject = element.getAsJsonObject();
-                if (value.hasJsonField(jsonObject)) {
-                    JsonProperty<?> property = value.readJson(json);
-                    property.initComponents();
-                    data.addModifier(key, property);
-                }
-            });
-        }
+        return parseData(element, getGson());
+    }
+
+    public static AttachmentData parseData(JsonElement element, Gson gson) {
+        AttachmentData data = gson.fromJson(element, AttachmentData.class);
+        initModifiers(data, element, gson);
         return data;
+    }
+
+    public static void initModifiers(AttachmentData data, JsonElement element, Gson gson) {
+        if (data == null || !element.isJsonObject()) {
+            return;
+        }
+        JsonObject fields = element.getAsJsonObject();
+        String json = gson.toJson(element);
+        // hasJsonField covers the primary id and the legacy optional field — equivalent to the
+        // sister line's fields.has(key) || getOptionalFieldList().anyMatch(fields::has).
+        AttachmentPropertyManager.getModifiers().forEach((key, modifier) -> {
+            if (modifier.hasJsonField(fields)) {
+                JsonProperty<?> property = modifier.readJson(json);
+                property.initComponents();
+                data.addModifier(key, property);
+            }
+        });
     }
 }

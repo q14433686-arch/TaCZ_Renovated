@@ -21,6 +21,7 @@ import com.tacz.guns.resource.index.CommonGunIndex;
 import com.tacz.guns.resource.manager.AttachmentDataManager;
 import com.tacz.guns.resource.manager.AttachmentsTagManager;
 import com.tacz.guns.resource.manager.CommonDataManager;
+import com.tacz.guns.resource.manager.GunDataManager;
 import com.tacz.guns.resource.manager.GunIndexManager;
 import com.tacz.guns.resource.manager.INetworkCacheReloadListener;
 import com.tacz.guns.resource.manager.LootInjectionManager;
@@ -132,7 +133,7 @@ public class CommonAssetsManager implements ICommonResourceProvider {
             event.addListener(key, listener);
         };
 
-        gunData = registerNetwork(new CommonDataManager<>(DataType.GUN_DATA, GunData.class, GSON, "data/guns", "GunDataLoader"), register);
+        gunData = registerNetwork(new GunDataManager(), register);
         attachmentData = registerNetwork(new AttachmentDataManager(), register);
         // 2026-08-21 LAN 实测回归修复：这两个管理器实现了 INetworkCacheReloadListener，
         // 但此前只 register.accept、未入 listeners —— ATTACHMENT_TAGS 与 RECIPE_FILTER
