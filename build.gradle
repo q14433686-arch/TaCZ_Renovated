@@ -409,10 +409,34 @@ tasks.register("gunPackVersionsTest", JavaExec) {
         languageVersion = JavaLanguageVersion.of(21)
     }
 }
+// Pure-logic regression for overlay resolution + ZIP entry-path validation (sister-aligned
+// semantics, Maven predicates). PackMeta built via Gson; no Minecraft/FML runtime.
+def gunPackOverlayResolverTestClasses = layout.buildDirectory.dir("classes/gunpackOverlayResolverTest")
+tasks.register("compileGunPackOverlayResolverTest", JavaCompile) {
+    source files(
+            "src/main/java/com/tacz/guns/resource/GunPackOverlayResolver.java",
+            "src/main/java/com/tacz/guns/resource/PackMeta.java",
+            "src/main/java/com/tacz/guns/resource/GunPackVersions.java",
+            "tests/gunpack-overlay/GunPackOverlayResolverTest.java")
+    classpath = sourceSets.main.compileClasspath
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory = gunPackOverlayResolverTestClasses
+    javaCompiler = javaToolchains.compilerFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+tasks.register("gunPackOverlayResolverTest", JavaExec) {
+    dependsOn "compileGunPackOverlayResolverTest"
+    classpath = files(gunPackOverlayResolverTestClasses) + sourceSets.main.compileClasspath
+    mainClass = "com.tacz.guns.resource.GunPackOverlayResolverTest"
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
 tasks.named("check") {
     dependsOn "meshRenderPassTest", "targetProfileTest", "targetBlockEntitiesTest",
             "workbenchRecipeValidationTest", "carryOnPickupTest", "carryOnTransformTest",
-            "gunPackVersionsTest"
+            "gunPackVersionsTest", "gunPackOverlayResolverTest"
 }
 
 // IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.
