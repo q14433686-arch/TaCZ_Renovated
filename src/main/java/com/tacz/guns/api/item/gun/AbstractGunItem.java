@@ -39,7 +39,7 @@ public abstract class AbstractGunItem extends Item implements IGun, IAnimationIt
     }
 
     private static Comparator<Map.Entry<Identifier, CommonGunIndex>> idNameSort() {
-        return Comparator.comparingInt(m -> m.getValue().getSort());
+        return com.tacz.guns.util.ContentPackOrder.byPackThenSort(CommonGunIndex::getSort);
     }
 
     /**
