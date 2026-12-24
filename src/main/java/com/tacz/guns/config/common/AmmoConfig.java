@@ -6,6 +6,8 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 import java.util.List;
 
 public class AmmoConfig {
+    public static final List<String> DEFAULT_DESTROY_BLOCKS = List.of("#c:glass_blocks", "#c:glass_panes");
+
     public static final List<String> DEFAULT_BULLET_DAMAGE_IGNORE_LIST = List.of(
             "minecraft:painting", "minecraft:item_frame", "minecraft:glow_item_frame");
 
@@ -15,6 +17,8 @@ public class AmmoConfig {
     public static ModConfigSpec.IntValue EXPLOSIVE_AMMO_VISIBLE_DISTANCE;
     public static ModConfigSpec.ConfigValue<List<String>> PASS_THROUGH_BLOCKS;
     public static ModConfigSpec.BooleanValue DESTROY_GLASS;
+    public static ModConfigSpec.ConfigValue<List<String>> DESTROY_BLOCKS;
+    public static ModConfigSpec.DoubleValue DESTROY_BLOCK_HARDNESS_THRESHOLD;
     public static ModConfigSpec.BooleanValue IGNORE_TEAM_FRIENDLY_FIRE;
     public static ModConfigSpec.BooleanValue ENABLE_BULLET_DAMAGE_IGNORE_LIST;
     public static ModConfigSpec.ConfigValue<List<String>> BULLET_DAMAGE_IGNORE_LIST;
@@ -40,8 +44,14 @@ public class AmmoConfig {
         builder.comment("Those blocks that the ammo can pass through");
         PASS_THROUGH_BLOCKS = builder.define("PassThroughBlocks", Lists.newArrayList());
 
-        builder.comment("Whether a ammo can break the glass");
+        builder.comment("Allow bullets to destroy blocks listed in DestroyBlocks without drops. The name is retained for compatibility; the list is not limited to glass.");
         DESTROY_GLASS = builder.define("DestroyGlass", true);
+
+        builder.comment("Blocks that bullets can destroy when DestroyGlass is enabled, subject to DestroyBlockHardnessThreshold. Accepts block IDs and tags prefixed with #, e.g. minecraft:glass or #c:glass_blocks.");
+        DESTROY_BLOCKS = builder.define("DestroyBlocks", Lists.newArrayList(DEFAULT_DESTROY_BLOCKS), AmmoConfig::isStringList);
+
+        builder.comment("Maximum block hardness for direct bullet destruction. Blocks above this threshold or with negative hardness (unbreakable) are never destroyed, even if listed in DestroyBlocks. Default: 1.0; vanilla glass has hardness 0.3.");
+        DESTROY_BLOCK_HARDNESS_THRESHOLD = builder.defineInRange("DestroyBlockHardnessThreshold", 1.0, 0.0, Double.MAX_VALUE);
 
         builder.comment("Bullets pass through members of the shooter's scoreboard team when friendly fire is disabled, without consuming pierce count");
         IGNORE_TEAM_FRIENDLY_FIRE = builder.define("IgnoreTeamFriendlyFire", false);
@@ -63,5 +73,9 @@ public class AmmoConfig {
         GLOBAL_BULLET_SPEED_MODIFIER = builder.defineInRange("GlobalBulletSpeedModifier", 2.0, 0.01, 20);
 
         builder.pop();
+    }
+
+    static boolean isStringList(Object value) {
+        return value instanceof List<?> list && list.stream().allMatch(String.class::isInstance);
     }
 }

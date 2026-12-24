@@ -1,6 +1,7 @@
 package com.tacz.guns.event;
 
 import com.tacz.guns.GunMod;
+import com.tacz.guns.config.util.AmmoBlockConfigRead;
 import com.tacz.guns.config.util.HeadShotAABBConfigRead;
 import com.tacz.guns.config.util.InteractKeyConfigRead;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -30,6 +31,7 @@ import net.neoforged.fml.event.config.ModConfigEvent;
 @EventBusSubscriber(modid = GunMod.MOD_ID)
 public class LoadingConfigEvent {
     private static final String CONFIG_NAME = "tacz-server.toml";
+    private static final String COMMON_CONFIG_NAME = "tacz-common.toml";
 
     /**
      * 客户端和服务端启动时（配置首次加载），会触发此事件
@@ -52,6 +54,8 @@ public class LoadingConfigEvent {
         if (CONFIG_NAME.equals(fileName)) {
             HeadShotAABBConfigRead.init();
             InteractKeyConfigRead.init();
+        } else if (COMMON_CONFIG_NAME.equals(fileName)) {
+            AmmoBlockConfigRead.init();
         }
     }
 }
