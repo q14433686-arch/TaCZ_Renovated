@@ -1,6 +1,7 @@
 package com.tacz.guns.client.init;
 
 import com.tacz.guns.GunMod;
+import com.tacz.guns.client.renderer.block.DisplayRackRenderer;
 import com.tacz.guns.client.renderer.block.GunSmithTableRenderer;
 import com.tacz.guns.client.renderer.block.StatueRenderer;
 import com.tacz.guns.client.renderer.block.TargetRenderer;
@@ -23,5 +24,8 @@ public class ModEntitiesRender {
         event.registerBlockEntityRenderer(ModBlocks.GUN_SMITH_TABLE_BE.get(), GunSmithTableRenderer::new);
         event.registerBlockEntityRenderer(ModBlocks.TARGET_BE.get(), TargetRenderer::new);
         event.registerBlockEntityRenderer(ModBlocks.STATUE_BE.get(), StatueRenderer::new);
+        // 挂板/展示柜共享 DisplayRackRenderer（姊妹 TaCZFabricClient L113-114 同款：同一工厂注册两类型）。
+        event.registerBlockEntityRenderer(ModBlocks.GUN_PEGBOARD_BE.get(), DisplayRackRenderer::new);
+        event.registerBlockEntityRenderer(ModBlocks.GUN_DISPLAY_CASE_BE.get(), DisplayRackRenderer::new);
     }
 }
