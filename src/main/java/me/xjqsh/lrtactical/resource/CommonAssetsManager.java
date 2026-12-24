@@ -62,6 +62,9 @@ public final class CommonAssetsManager {
             .registerTypeAdapter(
                     me.xjqsh.lrtactical.item.consumable.ConsumableData.RemoveEffectSelector.class,
                     new me.xjqsh.lrtactical.item.consumable.ConsumableData.RemoveEffectSelector.Deserializer())
+            // 粒子字段（tail_particles / cloud.particles）按 /particle 语法解析（上游同样注册该适配器）。
+            .registerTypeAdapter(net.minecraft.core.particles.ParticleOptions.class,
+                    new me.xjqsh.lrtactical.resource.serializer.ParticleOptionsDeserializer())
             .create();
 
     private static final CommonAssetsManager INSTANCE = new CommonAssetsManager();
