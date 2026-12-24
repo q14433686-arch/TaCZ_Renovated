@@ -293,6 +293,8 @@
   "config.tacz.common.ammo.global_speed_modifier": "Global Bullet Speed Modifier",
   "config.tacz.common.ammo.global_speed_modifier.desc": "The init speed of all bullet will be multiplied by this value",
   "config.tacz.common.other": "Other",
+  "config.tacz.common.other.hide_gun_pack_compatibility_warning": "Hide Gun Pack Compatibility Warnings",
+  "config.tacz.common.other.hide_gun_pack_compatibility_warning.desc": "Hide version mismatch notices on join. This does not make a pack compatible.",
   "config.tacz.common.other.default_pack_debug": "Default Pack Debug",
   "config.tacz.common.other.default_pack_debug.desc": "When enabled, the reload command will not overwrite the default model file under config",
   "config.tacz.common.other.target_sound_distance": "Target Sound Distance",

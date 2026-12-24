@@ -116,6 +116,8 @@
   "config.tacz.common.gun.default_gun_other_sound_distance": "其他枪声范围",
   "config.tacz.common.gun.default_gun_other_sound_distance.desc": "默认其他枪声（如换弹）传播的范围（格）",
   "config.tacz.common.other": "其他",
+  "config.tacz.common.other.hide_gun_pack_compatibility_warning": "不再提示旧版本枪包",
+  "config.tacz.common.other.hide_gun_pack_compatibility_warning.desc": "隐藏进入世界时的版本不匹配提示；不会让枪包自动兼容。",
   "config.tacz.common.other.default_pack_debug": "默认模型包调试模式",
   "config.tacz.common.other.default_pack_debug.desc": "启用后，重载命令（reload）将不会覆盖配置文件夹下的默认模型文件",
   "config.tacz.common.other.target_sound_distance": "标靶声音范围",
