@@ -1,7 +1,9 @@
 package com.tacz.guns.client.init;
 
 import com.tacz.guns.GunMod;
+import com.tacz.guns.client.gui.AmmoStorageScreen;
 import com.tacz.guns.client.gui.GunSmithTableScreen;
+import com.tacz.guns.inventory.AmmoStorageMenu;
 import com.tacz.guns.inventory.GunSmithTableMenu;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -13,5 +15,6 @@ public class ModContainerScreen {
     @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(GunSmithTableMenu.TYPE, GunSmithTableScreen::new);
+        event.register(AmmoStorageMenu.TYPE, AmmoStorageScreen::new);
     }
 }

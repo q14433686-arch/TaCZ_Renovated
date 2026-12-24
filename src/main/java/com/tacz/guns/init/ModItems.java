@@ -4,6 +4,7 @@ import com.tacz.guns.GunMod;
 import com.tacz.guns.api.item.gun.GunItemManager;
 import com.tacz.guns.item.AmmoBoxItem;
 import com.tacz.guns.item.AmmoItem;
+import com.tacz.guns.item.AmmoStorageBlockItem;
 import com.tacz.guns.item.AttachmentItem;
 import com.tacz.guns.item.DefaultTableItem;
 import com.tacz.guns.item.GunSmithTableItem;
@@ -51,6 +52,13 @@ public class ModItems {
             ITEMS.registerItem("glow_gun_pegboard", props -> new GunPegboardItem(ModBlocks.GLOW_GUN_PEGBOARD.get(), props));
     public static final DeferredItem<BlockItem> GUN_DISPLAY_CASE =
             ITEMS.registerSimpleBlockItem("gun_display_case", ModBlocks.GUN_DISPLAY_CASE);
+    // 弹药库物品（自定义 BlockItem：gold/diamond 名称着色 + Entries tooltip）。BlockItem 默认 stacksTo(1)。
+    public static final DeferredItem<AmmoStorageBlockItem> AMMO_STORAGE =
+            ITEMS.registerItem("ammo_storage", props -> new AmmoStorageBlockItem(ModBlocks.AMMO_STORAGE.get(), props));
+    public static final DeferredItem<AmmoStorageBlockItem> AMMO_STORAGE_GOLD =
+            ITEMS.registerItem("ammo_storage_gold", props -> new AmmoStorageBlockItem(ModBlocks.AMMO_STORAGE_GOLD.get(), props));
+    public static final DeferredItem<AmmoStorageBlockItem> AMMO_STORAGE_DIAMOND =
+            ITEMS.registerItem("ammo_storage_diamond", props -> new AmmoStorageBlockItem(ModBlocks.AMMO_STORAGE_DIAMOND.get(), props));
     public static final DeferredItem<AmmoBoxItem> AMMO_BOX =
             ITEMS.registerItem("ammo_box", AmmoBoxItem::new);
     public static final DeferredItem<TargetMinecartItem> TARGET_MINECART =

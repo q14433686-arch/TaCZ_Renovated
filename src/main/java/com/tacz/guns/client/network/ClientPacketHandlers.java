@@ -28,6 +28,8 @@ import com.tacz.guns.network.message.ServerMessageSwapItem;
 import com.tacz.guns.network.message.ServerMessageSyncBaseTimestamp;
 import com.tacz.guns.network.message.ServerMessageSyncGunPack;
 import com.tacz.guns.network.message.ServerMessageUpdateEntityData;
+import com.tacz.guns.network.message.ServerMessageAmmoStorageContents;
+import com.tacz.guns.inventory.AmmoStorageMenu;
 import com.tacz.guns.resource.modifier.AttachmentPropertyManager;
 import com.tacz.guns.network.message.event.ServerMessageGunDraw;
 import com.tacz.guns.network.message.event.ServerMessageGunFire;
@@ -163,6 +165,17 @@ public final class ClientPacketHandlers {
     public static void onCraft(ServerMessageCraft message) {
         if (Minecraft.getInstance().screen instanceof GunSmithTableScreen screen) {
             screen.updateIngredientCount();
+        }
+    }
+
+    // 弹药库内容同步（S2C）。姊妹线经 ClientPlayNetworking.Context + @Environment(CLIENT)；
+    // NeoForge 经 ClientPacketBridge 反射调用本方法，使 Minecraft 不进入公共代码常量池。
+    // record 字段 private，经访问器 containerId()/capacityStacks()/usedStacks()/entries() 读取。
+    public static void onAmmoStorageContents(ServerMessageAmmoStorageContents message) {
+        var player = Minecraft.getInstance().player;
+        if (player != null && player.containerMenu instanceof AmmoStorageMenu menu
+                && menu.containerId == message.containerId()) {
+            menu.setContents(message.capacityStacks(), message.usedStacks(), message.entries());
         }
     }
 

@@ -1,6 +1,7 @@
 package com.tacz.guns.init;
 
 import com.tacz.guns.GunMod;
+import com.tacz.guns.crafting.AmmoStorageUpgradeRecipe;
 import com.tacz.guns.crafting.GunSmithTableRecipe;
 import com.tacz.guns.crafting.GunSmithTableSerializer;
 import com.tacz.guns.crafting.PartialNbtIngredient;
@@ -29,6 +30,11 @@ public class ModRecipe {
 
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<GunSmithTableRecipe>> GUN_SMITH_TABLE_RECIPE_SERIALIZER =
             RECIPE_SERIALIZERS.register("gun_smith_table_crafting", GunSmithTableSerializer::create);
+
+    // 弹药库升级配方 serializer（iron→gold、gold→diamond）。姊妹线用 ModRecipe.AMMO_STORAGE_UPGRADE 常量；
+    // NeoForge 用 DeferredHolder，配方 getSerializer() 经 .get() 解析。
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<AmmoStorageUpgradeRecipe>> AMMO_STORAGE_UPGRADE =
+            RECIPE_SERIALIZERS.register("ammo_storage_upgrade", AmmoStorageUpgradeRecipe::serializer);
 
     public static final DeferredHolder<RecipeType<?>, RecipeType<GunSmithTableRecipe>> GUN_SMITH_TABLE_CRAFTING =
             RECIPE_TYPES.register("gun_smith_table_crafting", () -> new RecipeType<>() {
