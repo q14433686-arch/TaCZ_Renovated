@@ -6,12 +6,18 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 import java.util.List;
 
 public class AmmoConfig {
+    public static final List<String> DEFAULT_BULLET_DAMAGE_IGNORE_LIST = List.of(
+            "minecraft:painting", "minecraft:item_frame", "minecraft:glow_item_frame");
+
     public static ModConfigSpec.BooleanValue EXPLOSIVE_AMMO_DESTROYS_BLOCK;
     public static ModConfigSpec.BooleanValue EXPLOSIVE_AMMO_FIRE;
     public static ModConfigSpec.BooleanValue EXPLOSIVE_AMMO_KNOCK_BACK;
     public static ModConfigSpec.IntValue EXPLOSIVE_AMMO_VISIBLE_DISTANCE;
     public static ModConfigSpec.ConfigValue<List<String>> PASS_THROUGH_BLOCKS;
     public static ModConfigSpec.BooleanValue DESTROY_GLASS;
+    public static ModConfigSpec.BooleanValue IGNORE_TEAM_FRIENDLY_FIRE;
+    public static ModConfigSpec.BooleanValue ENABLE_BULLET_DAMAGE_IGNORE_LIST;
+    public static ModConfigSpec.ConfigValue<List<String>> BULLET_DAMAGE_IGNORE_LIST;
     public static ModConfigSpec.BooleanValue IGNITE_BLOCK;
     public static ModConfigSpec.BooleanValue IGNITE_ENTITY;
     public static ModConfigSpec.DoubleValue GLOBAL_BULLET_SPEED_MODIFIER;
@@ -36,6 +42,15 @@ public class AmmoConfig {
 
         builder.comment("Whether a ammo can break the glass");
         DESTROY_GLASS = builder.define("DestroyGlass", true);
+
+        builder.comment("Bullets pass through members of the shooter's scoreboard team when friendly fire is disabled, without consuming pierce count");
+        IGNORE_TEAM_FRIENDLY_FIRE = builder.define("IgnoreTeamFriendlyFire", false);
+
+        builder.comment("Enable the entity bullet damage ignore list. Listed entities are ignored by bullet hit detection and take no damage or knockback from ammo explosions.");
+        ENABLE_BULLET_DAMAGE_IGNORE_LIST = builder.define("EnableBulletDamageIgnoreList", false);
+
+        builder.comment("Entity type IDs protected from bullets and ammo explosions when EnableBulletDamageIgnoreList is enabled.");
+        BULLET_DAMAGE_IGNORE_LIST = builder.define("BulletDamageIgnoreList", Lists.newArrayList(DEFAULT_BULLET_DAMAGE_IGNORE_LIST));
 
         builder.comment("Whether a ammo can ignite the block");
         IGNITE_BLOCK = builder.define("IgniteBlock", true);
