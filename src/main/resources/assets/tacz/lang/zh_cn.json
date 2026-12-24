@@ -236,6 +236,7 @@
   "tooltip.tacz.ammo_box.usage.deposit": "- 存入弹药：在物品栏内拿起弹药盒右击子弹",
   "tooltip.tacz.ammo_box.usage.remove": "- 取出弹药：在物品栏内拿起弹药盒右击空白槽位",
   "tooltip.tacz.attachment.ads.decrease": "- 开镜时间",
+  "tooltip.tacz.attachment.recoil_push": "+ 后坐力推进",
   "tooltip.tacz.attachment.ads.increase": "+ 开镜时间",
   "tooltip.tacz.attachment.aim_inaccuracy.decrease": "- 瞄准精度",
   "tooltip.tacz.attachment.aim_inaccuracy.increase": "+ 瞄准精度",

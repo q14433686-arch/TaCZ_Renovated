@@ -38,6 +38,7 @@ public class AttachmentPropertyManager {
         MODIFIERS.put(KnockbackModifier.ID, new KnockbackModifier());
         MODIFIERS.put(PierceModifier.ID, new PierceModifier());
         MODIFIERS.put(RecoilModifier.ID, new RecoilModifier());
+        MODIFIERS.put(RecoilPushModifier.ID, new RecoilPushModifier());
         MODIFIERS.put(RpmModifier.ID, new RpmModifier());
         MODIFIERS.put(SilenceModifier.ID, new SilenceModifier());
         MODIFIERS.put(WeightModifier.ID, new WeightModifier());

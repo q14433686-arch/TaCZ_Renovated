@@ -136,6 +136,7 @@
   "tooltip.tacz.gun.movement_speed": "Movement speed: %s",
   "tooltip.tacz.gun.tips": "<<< Press %s in-game for Attachments >>>",
   "tooltip.tacz.attachment.scope": "Scope",
+  "tooltip.tacz.attachment.recoil_push": "+ Recoil Propulsion",
   "tooltip.tacz.attachment.muzzle": "Muzzle",
   "tooltip.tacz.attachment.stock": "Stock",
   "tooltip.tacz.attachment.grip": "Grip",

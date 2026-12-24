@@ -132,8 +132,15 @@ public class GunData {
     @SerializedName("allow_ammo_unload")
     private boolean allowAmmoUnload;
 
+    @SerializedName("recoil_push")
+    private GunRecoilPushData recoilPushData;
+
     public boolean isAllowAmmoUnload() {
         return allowAmmoUnload;
+    }
+
+    public @Nullable GunRecoilPushData getRecoilPushData() {
+        return recoilPushData;
     }
 
     @SerializedName("script_param")
