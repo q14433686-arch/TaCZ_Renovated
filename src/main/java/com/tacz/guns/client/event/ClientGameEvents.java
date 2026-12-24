@@ -67,6 +67,7 @@ public final class ClientGameEvents {
         ShootKey.autoShoot(mc, true);
         SoundPlayManager.onClientTick(mc);
         DisplayCaseLockHint.tick(mc);
+        com.tacz.guns.client.compat.RecipeViewerReloadBridge.tick(mc);
     }
 
     @SubscribeEvent

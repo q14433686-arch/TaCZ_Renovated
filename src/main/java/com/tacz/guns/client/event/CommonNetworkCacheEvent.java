@@ -24,5 +24,7 @@ public final class CommonNetworkCacheEvent {
         ClientIndexManager.clear();
         // Discard any partial chunked gun-pack snapshot from the departing connection.
         ClientPacketHandlers.clearPendingGunPackSync();
+        // 1.2.0 批4：丢弃配方查看器待刷新标记。
+        com.tacz.guns.client.compat.RecipeViewerReloadBridge.clear();
     }
 }

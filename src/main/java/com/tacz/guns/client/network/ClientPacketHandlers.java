@@ -261,8 +261,10 @@ public final class ClientPacketHandlers {
                 WorkbenchRecipeCounts.inTaczNamespace(CommonNetworkCache.INSTANCE.tableRecipe.keySet()), CommonNetworkCache.INSTANCE.getAllBlocks().size());
         ClientIndexManager.reload();
 
-        // NOTE: RecipeViewerReloadBridge.requestReload() belongs to the batch-4 REI/JEI viewer
-        // cluster (client/compat absent here); wired when that cluster lands.
+        // 1.2.0 批4：远程连接上枪包是同步来的，通知配方查看器（JEI/REI）在下一个 tick 刷新；集成服不需要。
+        if (!sourceConnection.isMemoryConnection()) {
+            com.tacz.guns.client.compat.RecipeViewerReloadBridge.requestReload();
+        }
 
         refreshCreativeTabContents();
     }
