@@ -315,9 +315,9 @@ public interface GunItemDataAccessor extends IGun {
         }
         CommonGunIndex index = TimelessAPI.getCommonGunIndex(iGun.getGunId(gun)).orElse(null);
         if (index != null) {
-            var builtin = index.getGunData().getBuiltInAttachments();
-            if (builtin.containsKey(type)) {
-                return AttachmentItemBuilder.create().setId(builtin.get(type)).build();
+            var option = index.getGunData().getBuiltInAttachments().get(type);
+            if (option != null && option.getDisplayAttachment() != null) {
+                return AttachmentItemBuilder.create().setId(option.getDisplayAttachment()).build();
             }
         }
         return ItemStack.EMPTY;
@@ -346,9 +346,9 @@ public interface GunItemDataAccessor extends IGun {
         }
         CommonGunIndex index = TimelessAPI.getCommonGunIndex(iGun.getGunId(gun)).orElse(null);
         if (index != null) {
-            var builtin = index.getGunData().getBuiltInAttachments();
-            if (builtin.containsKey(type)) {
-                return builtin.get(type);
+            var option = index.getGunData().getBuiltInAttachments().get(type);
+            if (option != null && option.getDisplayAttachment() != null) {
+                return option.getDisplayAttachment();
             }
         }
         return DefaultAssets.EMPTY_ATTACHMENT_ID;

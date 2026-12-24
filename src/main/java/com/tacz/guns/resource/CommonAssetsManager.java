@@ -100,6 +100,7 @@ public class CommonAssetsManager implements ICommonResourceProvider {
             .registerTypeAdapter(CommonAttachmentIndex.class, new CommonAttachmentIndexSerializer())
             .registerTypeAdapter(CommonBlockIndex.class, new CommonBlockIndexSerializer())
             .registerTypeAdapter(TabConfig.class, new TabConfig.Deserializer())
+            .registerTypeAdapter(com.tacz.guns.resource.pojo.data.gun.BuiltInAttachment.class, new com.tacz.guns.resource.serialize.BuiltInAttachmentSerializer())
             .create();
 
     private ServerMessageSyncGunPackPart.Snapshot networkSnapshot;
