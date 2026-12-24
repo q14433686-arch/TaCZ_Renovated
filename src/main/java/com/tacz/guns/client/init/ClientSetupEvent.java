@@ -2,6 +2,7 @@ package com.tacz.guns.client.init;
 
 import com.tacz.guns.GunMod;
 import com.tacz.guns.api.client.other.ThirdPersonManager;
+import com.tacz.guns.client.gui.overlay.DisplayCaseLockHint;
 import com.tacz.guns.client.gui.overlay.GunHudOverlay;
 import com.tacz.guns.client.gui.overlay.HeatBarOverlay;
 import com.tacz.guns.client.gui.overlay.InteractKeyTextOverlay;
@@ -102,6 +103,8 @@ public class ClientSetupEvent {
                 KillAmountOverlay.render(graphics, delta.getRealtimeDeltaTicks()));
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, id("interact_key_text"), (graphics, delta) ->
                 InteractKeyTextOverlay.render(graphics, delta.getRealtimeDeltaTicks()));
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, id("display_case_lock_hint"), (graphics, delta) ->
+                DisplayCaseLockHint.render(graphics, delta));
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, id("crosshair_hit"), (graphics, delta) ->
                 com.tacz.guns.client.event.RenderCrosshairEvent.onRenderOverlay(
                         graphics, net.minecraft.client.Minecraft.getInstance().getWindow()));
