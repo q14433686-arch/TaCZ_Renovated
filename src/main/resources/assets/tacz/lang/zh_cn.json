@@ -535,7 +535,12 @@
   "message.tacz.converter.universal.deferred_items": "%s：保留了 %s 个当前环境未安装的物品 ID，相关配方需安装对应模组后才能生效。",
   "message.tacz.converter.universal.export_hint": "请先查看检查报告，确认后运行 %s 转换并导出。",
   "message.tacz.converter.universal.install_hint": "请根据提示，用 tacz-converted/ 下生成的新内容包替换原包，并重启游戏。",
-  "message.tacz.pack_compatibility.command.hover": "点击填入聊天输入框。"
+  "message.tacz.pack_compatibility.command.hover": "点击填入聊天输入框。",
+  "message.tacz.pack_compatibility.notice": "以下枪包未声明支持当前 Minecraft 版本：%s",
+  "message.tacz.pack_compatibility.guide": "[转换指引]",
+  "message.tacz.pack_compatibility.dismiss": "[点我不再提示]",
+  "message.tacz.pack_compatibility.help": "转换指引：\n本地内容包请在允许作弊的单人世界中处理；服务器内容包请联系服务器管理员。\n1. 使用 %s 检查内容包。\n2. 使用 %s 导出转换结果。\n3. 转换完成后，根据提示将 tacz-converted/ 下生成的新内容包替换原包，并重启游戏。",
+  "message.tacz.pack_compatibility.hidden": "已在本客户端隐藏警告，可在 TaCZ 其他设置中重新开启。"
   ,"message.tacz.unload.cannot": "当前不能卸载"
   ,"message.tacz.unload.unsupported": "该武器不支持快速卸载弹药"
   ,"message.tacz.unload.no_ammo": "没有可卸载的弹药"
