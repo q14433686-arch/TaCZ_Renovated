@@ -41,7 +41,7 @@ import java.lang.reflect.Method;
  * </ul>
  *
  * <p><b>移植说明</b>：随姊妹分支 {@code TaCZ_Refabricated_Unofficial} 的镜内 PIP 一族
- * 同步而来；唯一改动是 {@code FabricLoader#isModLoaded} → {@code ModList#isLoaded}。
+ * 同步而来；唯一改动是 {@code ModList#isLoaded}（NeoForge）。
  * 反射目标（{@code net.caffeinemc.mods.sodium.*}）与加载器无关，两边一致。
  */
 public final class SodiumCompat {

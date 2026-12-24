@@ -34,8 +34,8 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 public final class UniversalPackConverter {
-    public static final String TARGET = "26.3";
-    public static final String OVERLAY = "compat_26_3";
+    public static final String TARGET = "26.4";
+    public static final String OVERLAY = "compat_26_4";
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     private static final int MAX_JSON_BYTES = 16 * 1024 * 1024;
     // Known loader resources must be parseable; other data categories were previously
@@ -171,12 +171,12 @@ public final class UniversalPackConverter {
                 }
             }
             if (hasTargetOverlay) {
-                plan.skip("gunpack.meta.json", "$.overlays", "EXISTING_OVERLAY", "Pack already has a Minecraft 26.3 compatibility overlay; skipped conversion");
+                plan.skip("gunpack.meta.json", "$.overlays", "EXISTING_OVERLAY", "Pack already has a Minecraft 26.4 compatibility overlay; skipped conversion");
                 return existing;
             }
         }
         if (input.files.keySet().stream().anyMatch(name -> name.startsWith(OVERLAY + "/"))) {
-            plan.skip("gunpack.meta.json", "$.overlays", "EXISTING_OVERLAY", "Minecraft 26.3 compatibility overlay directory already exists; skipped conversion");
+            plan.skip("gunpack.meta.json", "$.overlays", "EXISTING_OVERLAY", "Minecraft 26.4 compatibility overlay directory already exists; skipped conversion");
             return existing;
         }
         if (!Identifier.isValidNamespace(meta.get("namespace").getAsString())) {
@@ -199,7 +199,7 @@ public final class UniversalPackConverter {
             }
             String installed = installedVersions.get(dependency.getKey());
             if (installed == null || !GunPackVersions.matches(dependency.getValue().getAsString(), Version.parse(installed))) {
-                plan.error("gunpack.meta.json", "$.dependencies." + dependency.getKey(), "DEPENDENCY", "Dependency is unavailable or incompatible on 26.3");
+                plan.error("gunpack.meta.json", "$.dependencies." + dependency.getKey(), "DEPENDENCY", "Dependency is unavailable or incompatible on 26.4");
             }
         }
         // Preserve every previously advertised target (including an existing compat_1_21_1),
@@ -217,7 +217,7 @@ public final class UniversalPackConverter {
         JsonArray entries = overlays.has("entries") ? overlays.getAsJsonArray("entries") : new JsonArray();
         JsonObject entry = new JsonObject();
         entry.addProperty("directory", OVERLAY);
-        entry.addProperty("minecraft", "[26.3]");
+        entry.addProperty("minecraft", "[" + TARGET + "]");
         entries.add(entry);
         overlays.add("entries", entries);
         meta.add("overlays", overlays);
@@ -366,7 +366,7 @@ public final class UniversalPackConverter {
             } else if (Set.of("gun", "ammo", "attachment").contains(resultType)) {
                 normalizeLegacyCount(result, "$.result.count", plan);
                 if (result.has("components"))
-                    throw fail("$.result.components", "SOURCE_COMPONENTS", "Source recipe already contains 26.3 component data");
+                    throw fail("$.result.components", "SOURCE_COMPONENTS", "Source recipe already contains 26.4 component data");
                 if (result.has("nbt")) {
                     String itemId = switch (resultType) {
                         case "gun" -> "tacz:modern_kinetic_gun";
@@ -469,7 +469,7 @@ public final class UniversalPackConverter {
                     result.addProperty("nbt", nbt.toString());
                     out = result;
                 }
-                default -> throw fail(path, "INGREDIENT_ADAPTER", "No verified 26.3 ingredient equivalent: " + type);
+                default -> throw fail(path, "INGREDIENT_ADAPTER", "No verified 26.4 ingredient equivalent: " + type);
             }
         }
         ConversionValidation.validateIngredient(items.ops(), out, plan, path);
@@ -697,7 +697,7 @@ public final class UniversalPackConverter {
 
     private static void skipRecipe(Map<String, byte[]> generated, PackConversionPlan plan, String name, String path, String code, String reason) {
         plan.skipRecipe(name, path, code, reason);
-        // The 26.3 loader also exposes legacy recipes/. Shadow the remapped ID: don't reactivate an
+        // The 26.4 loader also exposes legacy recipes/. Shadow the remapped ID: don't reactivate an
         // unsupported base recipe (or make the world's dynamic recipe registry fail to load).
         putGenerated(generated, targetPath(name), "{\"neoforge:conditions\":[{\"type\":\"neoforge:never\"}]}".getBytes(StandardCharsets.UTF_8));
     }

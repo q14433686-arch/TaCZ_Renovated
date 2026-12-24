@@ -21,7 +21,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.PushReaction;
@@ -47,7 +47,7 @@ public class ModBlocks {
             "target", TargetBlock::new, ModBlocks::wood);
     public static final DeferredBlock<Block> STATUE = BLOCKS.registerBlock(
             "statue", StatueBlock::new,
-            p -> p.sound(SoundType.STONE).strength(2.0F, 3.0F).noOcclusion().pushReaction(PushReaction.POPPED));
+            p -> p.sound(BlockSoundSets.STONE).strength(2.0F, 3.0F).noOcclusion().pushReaction(PushReaction.POPPED));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GunSmithTableBlockEntity>> GUN_SMITH_TABLE_BE =
             TILE_ENTITIES.register("gun_smith_table", () -> new BlockEntityType<>(
@@ -72,11 +72,11 @@ public class ModBlocks {
                     AMMO_STORAGE.get(), AMMO_STORAGE_GOLD.get(), AMMO_STORAGE_DIAMOND.get()));
 
     public static final DeferredBlock<Block> GUN_DISPLAY_CASE = BLOCKS.registerBlock(
-            "gun_display_case", p -> new GunDisplayCaseBlock(displayProps("gun_display_case", SoundType.GLASS).strength(0.5f, 1200f)));
+            "gun_display_case", p -> new GunDisplayCaseBlock(displayProps("gun_display_case").sound(BlockSoundSets.GLASS).strength(0.5f, 1200f)));
     public static final DeferredBlock<Block> GUN_PEGBOARD = BLOCKS.registerBlock(
-            "gun_pegboard", p -> new GunPegboardBlock(false, displayProps("gun_pegboard", SoundType.METAL)));
+            "gun_pegboard", p -> new GunPegboardBlock(false, displayProps("gun_pegboard").sound(BlockSoundSets.METAL)));
     public static final DeferredBlock<Block> GLOW_GUN_PEGBOARD = BLOCKS.registerBlock(
-            "glow_gun_pegboard", p -> new GunPegboardBlock(true, displayProps("glow_gun_pegboard", SoundType.METAL)));
+            "glow_gun_pegboard", p -> new GunPegboardBlock(true, displayProps("glow_gun_pegboard").sound(BlockSoundSets.METAL)));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GunDisplayCaseBlockEntity>> GUN_DISPLAY_CASE_BE =
             TILE_ENTITIES.register("gun_display_case", () -> new BlockEntityType<>(GunDisplayCaseBlockEntity::new, GUN_DISPLAY_CASE.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GunPegboardBlockEntity>> GUN_PEGBOARD_BE =
@@ -85,12 +85,12 @@ public class ModBlocks {
     public static final TagKey<Block> BULLET_IGNORE_BLOCKS =
             TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "bullet_ignore"));
 
-    private static BlockBehaviour.Properties displayProps(String name, SoundType sound) {
-        return BlockBehaviour.Properties.of().setId(blockKey(name)).sound(sound).strength(5f, 6f).noOcclusion().pushReaction(PushReaction.POPPED);
+    private static BlockBehaviour.Properties displayProps(String name) {
+        return BlockBehaviour.Properties.of().setId(blockKey(name)).strength(5f, 6f).noOcclusion().pushReaction(PushReaction.POPPED);
     }
 
     private static BlockBehaviour.Properties storageProps(String name) {
-        return BlockBehaviour.Properties.of().setId(blockKey(name)).sound(SoundType.METAL).strength(2f).pushReaction(PushReaction.POPPED);
+        return BlockBehaviour.Properties.of().setId(blockKey(name)).sound(BlockSoundSets.METAL).strength(2f).pushReaction(PushReaction.POPPED);
     }
 
     private static ResourceKey<Block> blockKey(String name) {
@@ -98,6 +98,6 @@ public class ModBlocks {
     }
 
     private static BlockBehaviour.Properties wood(BlockBehaviour.Properties properties) {
-        return properties.sound(SoundType.WOOD).strength(2.0F, 3.0F).noOcclusion().pushReaction(PushReaction.POPPED);
+        return properties.sound(BlockSoundSets.WOOD).strength(2.0F, 3.0F).noOcclusion().pushReaction(PushReaction.POPPED);
     }
 }

@@ -38,7 +38,7 @@ import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -575,8 +575,10 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
     }
 
     @Override
-    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        super.extractRenderState(graphics);
         if (!emptyByHandFilterMessage.isEmpty()) {
             int y = emptyByHandFilterMessageY;
             for (var line : emptyByHandFilterMessage) {
@@ -656,7 +658,7 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
     }
 
     private List<Component> getIngredientTooltip(ItemStack item) {
-        List<Component> tooltip = new ArrayList<>(getTooltipFromContainerItem(item));
+        List<Component> tooltip = new ArrayList<>(net.minecraft.client.gui.screens.Screen.getTooltipFromItem(minecraft, item));
         for (net.minecraft.world.item.CreativeModeTab tab : net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB) {
             if (tab.contains(item)) {
                 tooltip.add(Math.min(1, tooltip.size()), tab.getDisplayName().copy().withStyle(net.minecraft.ChatFormatting.BLUE));
@@ -873,7 +875,7 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
     }
 
     @Override
-    protected void extractLabels(@NotNull GuiGraphicsExtractor gui, int mouseX, int mouseY) {
+    protected void extractLabels(@NotNull GuiGraphicsExtractor gui) {
     }
 
     /**
@@ -893,8 +895,8 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
      * 这里与之对齐。
      */
     @Override
-    public void extractBackground(@NotNull GuiGraphicsExtractor gui, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(gui, mouseX, mouseY, partialTick);
+    public void extractBackground(@NotNull GuiGraphicsExtractor gui) {
+        super.extractBackground(gui);
         // 【贴图尺寸必须是 256×256】
         //
         // 26.2 的 blit 多了末尾两个「贴图总尺寸」参数，而 1.21.1 的
@@ -908,14 +910,14 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
         // 那些「说不上来但就是不对」的细节差异。
         //
         // 三个工作台共用本 Screen，所以这一处修好，三个界面一起恢复。
-        gui.blit(RenderPipelines.GUI_TEXTURED, SIDE, leftPos, topPos, 0, 0, 134, 187, 256, 256);
+        gui.blit(GuiPipeline.TEXTURED, SIDE, leftPos, topPos, 0, 0, 134, 187, 256, 256);
         if (!emptyByHandFilterMessage.isEmpty()) {
             int x = leftPos + 136;
             gui.fill(x, topPos, x + 208, topPos + imageHeight + 1, 0xff484848);
             gui.fill(x + 2, topPos + 2, x + 206, topPos + imageHeight - 1, 0xffc6c6c6);
             return;
         }
-        gui.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos + 136, topPos + 27, 0, 0, 208, 160, 256, 256);
+        gui.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos + 136, topPos + 27, 0, 0, 208, 160, 256, 256);
     }
 
     @Override

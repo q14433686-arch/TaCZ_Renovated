@@ -54,10 +54,8 @@ public class ClothConfigScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor gui, int pMouseX, int pMouseY, float pPartialTick) {
-        // 26.1.2: vanilla Screen#extractRenderState already extracts the (blurred)
-        // background exactly once per frame — never call extractBackground manually
-        // here (r13 crash: "Can only blur once per frame").
+    public void extractRenderState(GuiGraphicsExtractor gui) {
+        this.extractBackground(gui);
         int centerX = this.width / 2;
         int centerY = this.height / 4 - 20;
         int lineY = centerY;
@@ -65,7 +63,7 @@ public class ClothConfigScreen extends Screen {
             gui.centeredText(this.font, line, centerX, lineY, 0xFFFFFFFF);
             lineY += 9;
         }
-        super.extractRenderState(gui, pMouseX, pMouseY, pPartialTick);
+        super.extractRenderState(gui);
     }
 
     private void openUrl(String url) {

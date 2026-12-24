@@ -3,14 +3,14 @@ package com.tacz.guns.client.render.scope;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.tacz.guns.client.render.OitMaterials;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.compat.iris.IrisCompat;
 import com.tacz.guns.config.client.RenderConfig;
 import com.tacz.guns.mixin.client.ThermalRenderSetupAccessor;
 import com.tacz.guns.mixin.client.ThermalRenderTypeAccessor;
 import com.tacz.guns.mixin.client.ThermalTextureBindingAccessor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
@@ -24,7 +24,7 @@ import java.util.Map;
  * Replay the same model/pose/UVs with texture cutout coverage and ordinary depth testing. */
 final class ScopeThermalMaterial {
     // Keep the existing pipeline unchanged when the experiment is off or no pack is detected.
-    private static final RenderPipeline COVERAGE = RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
+    private static final RenderPipeline COVERAGE = RenderPipeline.builder(OitMaterials.ENTITY)
             .withLocation(Identifier.parse("tacz:pipeline/thermal_coverage"))
             .withVertexShader(Identifier.parse("tacz:core/scope_body"))
             .withFragmentShader(Identifier.parse("tacz:core/thermal_coverage"))
@@ -50,7 +50,7 @@ final class ScopeThermalMaterial {
         static final RenderPipeline SHIFTED_NEGATIVE = coverage("tacz:pipeline/thermal_coverage_shifted_negative", true, false);
 
         private static RenderPipeline coverage(String location, boolean faceShift, boolean zeroToOne) {
-            var builder = RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
+            var builder = RenderPipeline.builder(OitMaterials.ENTITY)
                     .withLocation(Identifier.parse(location))
                     .withVertexShader(Identifier.parse("tacz:core/thermal_coverage"))
                     .withFragmentShader(Identifier.parse("tacz:core/thermal_coverage"))
@@ -115,7 +115,7 @@ final class ScopeThermalMaterial {
                     case PACK_SHIFTED_ZERO_TO_ONE -> "tacz_thermal_coverage_shifted_zero";
                     case PACK_SHIFTED_NEGATIVE_ONE_TO_ONE -> "tacz_thermal_coverage_shifted_negative";
                 },
-                RenderSetup.builder(switch (key.variant()) {
+                RenderSetup.nonOitBuilder(switch (key.variant()) {
                     case NATIVE -> COVERAGE;
                     case PACK -> Experimental.BIASED;
                     case PACK_SHIFTED_ZERO_TO_ONE -> Experimental.SHIFTED_ZERO;

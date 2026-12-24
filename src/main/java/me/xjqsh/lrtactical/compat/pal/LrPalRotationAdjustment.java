@@ -40,9 +40,9 @@ final class LrPalRotationAdjustment implements Function<String, Optional<Adjustm
         float bodyYaw = Mth.rotLerp(partialTick, avatar.yBodyRotO, avatar.yBodyRot);
         float headYaw = Mth.rotLerp(partialTick, avatar.yHeadRotO, avatar.yHeadRot);
         float pitchDegrees = Mth.wrapDegrees(Mth.lerp(partialTick, avatar.xRotO, avatar.getXRot()));
-        float yaw = Mth.clamp(Mth.wrapDegrees(headYaw - bodyYaw), -85.0F, 85.0F) * Mth.DEG_TO_RAD;
+        float yaw = Math.clamp(Mth.wrapDegrees(headYaw - bodyYaw), -85.0F, 85.0F) * Mth.DEG_TO_RAD;
         float pitch = pitchDegrees * Mth.DEG_TO_RAD;
-        float armPitch = Mth.clamp(pitchDegrees, -ARM_PITCH_LIMIT, ARM_PITCH_LIMIT) * Mth.DEG_TO_RAD;
+        float armPitch = Math.clamp(pitchDegrees, -ARM_PITCH_LIMIT, ARM_PITCH_LIMIT) * Mth.DEG_TO_RAD;
 
         return switch (partName) {
             case "body" -> {

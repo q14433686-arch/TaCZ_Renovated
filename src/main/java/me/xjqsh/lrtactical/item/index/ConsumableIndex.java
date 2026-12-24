@@ -79,7 +79,7 @@ public class ConsumableIndex implements ICustomItemIndex {
     }
 
     public void setSort(int sort) {
-        this.sort = net.minecraft.util.Mth.clamp(sort, 0, 65536);
+        this.sort = Math.clamp(sort, 0, 65536);
     }
 
     @Override public String getDescriptionId() { return name; }

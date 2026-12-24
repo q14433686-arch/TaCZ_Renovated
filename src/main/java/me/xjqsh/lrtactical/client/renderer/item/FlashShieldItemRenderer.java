@@ -61,6 +61,7 @@ public class FlashShieldItemRenderer
     public RenderType getRenderType(ItemStack stack) {
         return RenderTypes.itemTranslucent(getTextureLocation(stack));
     }
+
     private static final SlotModel SLOT_MODEL = new SlotModel();
 
     /** 全局单例，由 {@code FlashShieldItem#getCustomRenderer} 取出。 */
@@ -132,8 +133,7 @@ public class FlashShieldItemRenderer
         float xRot = player.getViewXRot(partialTick) - xRotOffset;
         float yRot = player.getViewYRot(partialTick) - yRotOffset;
         poseStack.rotate(Axis.XP.rotationDegrees(xRot * -0.1F));
-        poseStack.rotate(Axis.YP.rotationDegrees(yRot * -0.1F));
-        BedrockPart rootNode = model.getRootNode();
+        poseStack.rotate(Axis.YP.rotationDegrees(yRot * -0.1F));        BedrockPart rootNode = model.getRootNode();
         if (rootNode != null) {
             xRot = (float) Math.tanh(xRot / 25) * 25;
             yRot = (float) Math.tanh(yRot / 25) * 25;

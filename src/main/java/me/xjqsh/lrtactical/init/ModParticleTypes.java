@@ -21,7 +21,7 @@ public final class ModParticleTypes {
     public static final DeferredRegister<ParticleType<?>> PARTICLE_TYPES =
             DeferredRegister.create(Registries.PARTICLE_TYPE, EquipmentMod.MOD_ID);
 
-    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SMOKE_CLOUD =
+    public static final DeferredHolder<ParticleType<?>, ParticleType<SimpleParticleType>> SMOKE_CLOUD =
             PARTICLE_TYPES.register("smoke_cloud", () -> new SimpleParticleType(true) {
             });
 

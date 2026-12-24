@@ -3,6 +3,7 @@ package com.tacz.guns.client;
 import com.tacz.guns.GunMod;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -15,7 +16,14 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 @Mod(value = GunMod.MOD_ID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = GunMod.MOD_ID, value = Dist.CLIENT)
 public class GunModClient {
-    public GunModClient(ModContainer container) {
+    public GunModClient(IEventBus modBus, ModContainer container) {
+        // NeoForge 26.4 客户端注册（取代已移除的 RegisterRenderers / RegisterMenuScreensEvent 等）。
+        // 必须在客户端入口构造期完成，且只在此类引用客户端专属 API。
+        com.tacz.guns.client.init.ModEntitiesRender.register(modBus);
+        com.tacz.guns.client.init.ModContainerScreen.register(modBus);
+        com.tacz.guns.client.init.ParticleFactories.register(modBus);
+        com.tacz.guns.client.init.ClientItemModelTypes.register(modBus);
+        me.xjqsh.lrtactical.client.init.ModEntitiesRender.register(modBus);
         // TACZ classic Cloth Config screen (MUKSC idiom): cloth present -> cloth UI,
         // absent -> download-hint screen. Registration mirrors MUKSC's CompatRegistry.
         if (net.neoforged.fml.ModList.get().isLoaded(com.tacz.guns.init.CompatRegistry.CLOTH_CONFIG)) {
@@ -23,7 +31,7 @@ public class GunModClient {
         } else {
             com.tacz.guns.client.gui.compat.ClothConfigScreen.registerNoClothConfigPage(container);
         }
-        GunMod.LOGGER.info("TaCZ NeoForge 26.3 port R1 client loading. modId={}", GunMod.MOD_ID);
+        GunMod.LOGGER.info("TaCZ NeoForge 26.4 port client loading. modId={}", GunMod.MOD_ID);
     }
 
     @SubscribeEvent

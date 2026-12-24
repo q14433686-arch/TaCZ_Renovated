@@ -35,7 +35,7 @@ import java.lang.reflect.Method;
  * <p>全程反射，Physics Mod 不在时静默无操作；任何一步失败都只是这一类方块不跟随。
  *
  * <p><b>移植说明</b>：随姊妹分支的镜内 PIP 一族同步而来；唯一改动是
- * {@code FabricLoader#isModLoaded} → {@code ModList#isLoaded}。
+ * {@code ModList#isLoaded}（NeoForge）。
  * Physics Mod 在 NeoForge 上的混入类名一致（{@code net.diebuddies.minecraft.*}）。
  */
 public final class PhysicsModCompat {

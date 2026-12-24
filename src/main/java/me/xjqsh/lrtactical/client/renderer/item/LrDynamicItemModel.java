@@ -11,7 +11,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.ItemModelResolver;
-import net.minecraft.client.renderer.item.ItemModels;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.item.ModelRenderProperties;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
@@ -103,10 +102,8 @@ public final class LrDynamicItemModel implements ItemModel {
         this.transformation = new Matrix4f(transformation);
     }
 
-    /** 必须在客户端物品 JSON 解码<b>之前</b>调用。 */
-    // ItemModels.ID_MAPPER 在 26.2 仍非公共注册面；通过 NeoForge 事件注册（B-5）。
-    // 注册改经 RegisterItemModelsEvent（见 ModEntitiesRender#onRegisterItemModels），
-    // 原 registerType() 移除。
+    // 注册由 com.tacz.guns.client.init.ClientItemModelTypes 完成（RegisterEvent 解冻窗口，早于 JSON 解码）。
+    // ItemModels.ID_MAPPER 在 26.2+ 仍非公共注册面，故不走反射。
 
     @Override
     public void update(ItemStackRenderState state,

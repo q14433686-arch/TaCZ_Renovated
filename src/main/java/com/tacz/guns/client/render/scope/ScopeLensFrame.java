@@ -37,7 +37,7 @@ final class ScopeLensFrame {
                 && ScopeMaskRenderer.lensThisFrame == expected ? expected : null;
     }
 
-    // core/screenquad doesn't transform vertices. Its otherwise unused ModelViewMat supplies
+    // core/screentriangle doesn't transform vertices. Its otherwise unused ModelViewMat supplies
     // four vec4 columns in the existing DynamicTransforms layout, not a second projection.
     static Matrix4f uniforms(ScopeLensConfig lens, boolean heatReady) {
         float[] b = ScopeMaskRenderer.maskBoundsNdc();

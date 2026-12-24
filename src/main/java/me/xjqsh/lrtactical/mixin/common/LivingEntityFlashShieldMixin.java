@@ -2,82 +2,49 @@ package me.xjqsh.lrtactical.mixin.common;
 
 import me.xjqsh.lrtactical.item.FlashShieldItem;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.common.damagesource.DamageContainer;
-import net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent;
+import net.minecraft.tags.DamageTypeTags;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.util.Stack;
+import java.util.Optional;
 
 /**
- * 26.3's vanilla block path requires an actively used BLOCKS_ATTACKS item. The LR shield is
- * passive, so intercept that path only when it applies. Post NeoForge's shield event and
- * update its current DamageContainer before the armor/absorption pipeline. The passive
- * proposal is not presented as an active vanilla shield; listeners may reject or alter it.
- * The interaction with another actively used shield still needs integration testing.
+ * 闪光盾的被动格挡。
+ *
+ * <p>上游 1.21.1 改的是 {@code isDamageSourceBlocked} / {@code isBlocking}，再由
+ * {@code LivingShieldBlockEvent} 按剩余耐久截断格挡量。26.3 这两个方法都没了：格挡统一走
+ * {@code LivingEntity#applyItemBlocking}，且只认「正在使用、带 {@code BLOCKS_ATTACKS} 组件」的物品，
+ * 而闪光盾是<b>持有即格挡</b>、不需要按住右键，且（同上游）挡的是所有正面伤害而不只是子弹。所以在入口处接管，规则见
+ * {@link FlashShieldItem#tryBlock}；不适用时原样交还原版逻辑。
  */
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityFlashShieldMixin {
-    // Added by NeoForge, not a vanilla mapped field. A stack supports nested damage calls.
-    @Shadow(remap = false)
-    protected Stack<DamageContainer> damageContainers;
-
     @Shadow
     protected abstract void blockUsingItem(ServerLevel level, LivingEntity attacker, DamageSource source,
                                            float damage, boolean fullyBlocked);
 
+    // 26.4 将 applyItemBlocking 的返回类型从 float 改为 Optional<Float>。
+    // Mixin 泛型会擦除，仅把 CallbackInfoReturnable 写成 Float 会通过编译，
+    // 但取消注入时仍会把 Float 返回给目标方法，导致运行时 ClassCastException。
     @Inject(method = "applyItemBlocking", at = @At("HEAD"), cancellable = true)
     private void lrtactical$flashShieldBlock(ServerLevel level, DamageSource source, float damage,
-                                             CallbackInfoReturnable<Float> cir) {
-        LivingEntity self = (LivingEntity) (Object) this;
-        ItemStack shield = self.getMainHandItem();
-        Float proposed = FlashShieldItem.tryBlock(self, shield, source, damage);
-        if (proposed == null) {
-            return;
+                                             CallbackInfoReturnable<Optional<Float>> cir) {
+        Float blocked = FlashShieldItem.tryBlock((LivingEntity) (Object) this, source, damage);
+        if (blocked != null) {
+            // 与原版 applyItemBlocking 末尾相同：近战格挡后交给 blockUsingItem（未完全挡下时弹开持盾者）。
+            // Player 的覆写还会按 BLOCKS_ATTACKS 组件破盾，闪光盾没有该组件，那一支自然跳过，
+            // 破防由 FlashShieldItem#tryBlock 自己处理。
+            if (blocked > 0F && !source.is(DamageTypeTags.IS_PROJECTILE)
+                    && source.getDirectEntity() instanceof LivingEntity attacker) {
+                this.blockUsingItem(level, attacker, source, damage, blocked >= damage);
+            }
+            // Optional presence 表示这次由闪光盾格挡，值是实际挡下的伤害。
+            cir.setReturnValue(Optional.of(blocked));
         }
-        DamageContainer container = damageContainers.empty()
-                ? new DamageContainer(source, damage) : damageContainers.peek();
-        // The passive LR item did not pass vanilla's active BLOCKS_ATTACKS check.
-        // Set a custom proposal before posting, without claiming vanilla raised it.
-        var event = new LivingShieldBlockEvent(self, container, proposed, false);
-        event.setBlocked(true);
-        NeoForge.EVENT_BUS.post(event);
-        if (!event.getBlocked()) {
-            cir.setReturnValue(0F);
-            return;
-        }
-        float blocked = event.getBlockedDamage();
-        if (!Float.isFinite(blocked)) {
-            cir.setReturnValue(0F);
-            return;
-        }
-        // The container may have been increased by a listener after the method
-        // received its damage argument. Vanilla subtracts our return value from
-        // that argument, so its upper bound is needed in addition to NeoForge's
-        // container bound; otherwise the later setNewDamage can reject a negative.
-        if (blocked > damage) {
-            event.setBlockedDamage(damage);
-            blocked = event.getBlockedDamage();
-        }
-        if (event.shieldDamage() < 0) {
-            event.setShieldDamage((int) blocked);
-        }
-        container.setBlockedDamage(event);
-        // Event listeners can replace the held item. Charge the stack that made
-        // the proposal, not whichever shield happens to be in the slot afterwards.
-        FlashShieldItem.onBlocked(self, shield, source, blocked, damage, event.shieldDamage());
-        if (blocked > 0F && !source.is(DamageTypeTags.IS_PROJECTILE)
-                && source.getDirectEntity() instanceof LivingEntity attacker) {
-            blockUsingItem(level, attacker, source, damage, blocked >= damage);
-        }
-        cir.setReturnValue(blocked);
     }
 }

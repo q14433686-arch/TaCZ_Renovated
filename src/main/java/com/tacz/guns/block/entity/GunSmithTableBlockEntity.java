@@ -68,7 +68,7 @@ public class GunSmithTableBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+    public CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.Provider provider) {
         return saveWithoutMetadata(provider);
     }
 }

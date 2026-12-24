@@ -1,7 +1,20 @@
 # 移植状态
 
-目标版本：Minecraft **26.3** + NeoForge **26.3.0.51-beta**（beta 钉选；2026-10-05 自 .7 重钉，上游 FML 破坏性变更）。
-当前源码版本：**1.2.0+neoforge.26.3.R1**（未发布候选）。
+目标版本：Minecraft **26.4** + NeoForge **26.4.0.34-beta**（beta 钉选）。
+当前源码版本：**1.2.0+neoforge.26.4.R1**（未发布候选；**未编译、未实机**）。
+上一条线（26.3 候选 `1.2.0+neoforge.26.3.R1`）的记录保留在下文，仅供历史参考。
+
+**2026-12-22 26.4 移植候选**：完整计划、已完成项、MISSING 13 个文件的逐项结论及未验证清单见
+[`investigations/WP264_0_PORT_PLAN_20261222.md`](investigations/WP264_0_PORT_PLAN_20261222.md)；
+API 证据见 [`records/NEOFORGE_264_API_EVIDENCE_20261222.md`](records/NEOFORGE_264_API_EVIDENCE_20261222.md)。
+要点：
+- 客户端注册全部改为 26.4 方式（`DeferredClientRegister` / `RegisterEvent`），旧事件已移除。
+- Fabric 残留与 `renderpearl` 渲染管线包路径已迁移；三处合并残留（`ScopeBodyRenderTypes`、
+  `ScopeThermalMaterial`、`ScopeTextRenderTypes`）已修复。
+- 静态检查（括号平衡、重复成员）通过，**不等于编译 PASS**。本地无 JDK，Gradle 无法运行。
+- CI 工作流未改（沙箱无 workflows 权限）。`consistency.yml` 的 26.3 守卫会静默跳过，需维护者处理。
+- 专服 L0–L3、GPU、多人联机、闪光盾箭矢格挡、屏幕关闭按键回放均**未验证**。
+
 
 **2026-12-03 测试物品清理**：当前源码移除了 9 个内置 LR 测试物品的定义、配方和
 创造栏后备项，保留正式内容，未改变第三方数据包加载逻辑；自带同一 ID 的外部包仍可能

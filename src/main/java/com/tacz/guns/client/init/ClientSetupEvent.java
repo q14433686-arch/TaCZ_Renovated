@@ -57,6 +57,7 @@ import com.tacz.guns.inventory.tooltip.BlockItemTooltip;
 import com.tacz.guns.inventory.tooltip.GunTooltip;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import me.xjqsh.lrtactical.client.init.ModEntitiesRender;
@@ -64,11 +65,9 @@ import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-import net.neoforged.neoforge.client.event.RegisterItemModelsEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
-import net.neoforged.neoforge.client.event.RegisterSelectItemModelPropertyEvent;
 import net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
@@ -133,16 +132,6 @@ public class ClientSetupEvent {
     public static void onRegisterBlockTintSources(RegisterColorHandlersEvent.BlockTintSources event) {
         // 1.2.0：挂板按方块实体颜色染色
         GunPegboardColors.register(event);
-    }
-
-    @SubscribeEvent
-    public static void onRegisterItemModels(RegisterItemModelsEvent event) {
-        event.register(TaczDynamicItemModel.TYPE_ID, TaczDynamicItemModel.Unbaked.MAP_CODEC);
-    }
-
-    @SubscribeEvent
-    public static void onRegisterSelectProperties(RegisterSelectItemModelPropertyEvent event) {
-        event.register(AmmoBoxStatueProperty.ID, AmmoBoxStatueProperty.TYPE);
     }
 
     @SubscribeEvent

@@ -70,7 +70,7 @@ public final class ScreenShake {
             stop();
             return;
         }
-        float distanceFactor = (float) Mth.clamp(1 - player.position().distanceTo(shakePos) / shakeRadius, 0, 1);
+        float distanceFactor = (float) Math.clamp(1 - player.position().distanceTo(shakePos) / shakeRadius, 0, 1);
         boolean onVehicle = player.getVehicle() != null;
         double f = shakeTime * Math.sin(0.5 * Math.PI * shakeTime) * shakeAmplitude * distanceFactor
                 * (onVehicle ? 0.1 : 1);

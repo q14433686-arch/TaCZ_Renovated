@@ -47,7 +47,7 @@ final class GunSpread {
 
     static float withHeat(float spread, GunHeatData heat, float amount) {
         if (!(heat.getHeatMax() > 0)) return spread;
-        float fraction = Mth.clamp(amount / heat.getHeatMax(), 0f, 1f);
+        float fraction = Math.clamp(amount / heat.getHeatMax(), 0f, 1f);
         return spread * Mth.lerp(fraction, heat.getMinInaccuracy(), heat.getMaxInaccuracy());
     }
 

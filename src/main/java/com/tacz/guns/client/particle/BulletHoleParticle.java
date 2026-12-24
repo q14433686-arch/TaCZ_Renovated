@@ -267,9 +267,9 @@ public class BulletHoleParticle extends SingleQuadParticle {
                 lastLevel = new java.lang.ref.WeakReference<>(level);
                 soundsThisTick.clear();
             }
-            var sound = state.getSoundType();
-            if (soundsThisTick.add(sound.getStepSound())) level.playLocalSound(at.x, at.y, at.z, sound.getStepSound(), SoundSource.BLOCKS,
-                    sound.getVolume() * 0.6F, sound.getPitch() * (0.9F + level.getRandom().nextFloat() * 0.2F), false);
+            var sound = state.getSounds(level).stepSound().map(net.minecraft.core.Holder::value).orElse(null);
+            if (sound != null && soundsThisTick.add(sound)) level.playLocalSound(at.x, at.y, at.z, sound, SoundSource.BLOCKS,
+                    0.6F, 0.9F + level.getRandom().nextFloat() * 0.2F, false);
         }
 
         @Override

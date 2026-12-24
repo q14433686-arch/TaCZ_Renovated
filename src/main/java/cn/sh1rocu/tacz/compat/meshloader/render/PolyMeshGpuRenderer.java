@@ -1,5 +1,6 @@
 package cn.sh1rocu.tacz.compat.meshloader.render;
 
+import net.minecraft.client.renderer.RenderPassLayouts;
 import cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig;
 import javax.annotation.Nullable;
 import cn.sh1rocu.tacz.compat.meshloader.core.PolyMesh;
@@ -7,7 +8,7 @@ import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.commands.RenderPass;
@@ -25,7 +26,7 @@ import com.tacz.guns.compat.iris.IrisCompat;
 import com.tacz.guns.util.RenderDistance;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.StagedVertexBuffer;
 import net.minecraft.client.renderer.rendertype.PreparedRenderType;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -1002,7 +1003,7 @@ public final class PolyMeshGpuRenderer {
             }
 
             try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-                    () -> "tacz_mesh_gpu_rendertype",
+                    () -> "tacz_mesh_gpu_rendertype", RenderPassLayouts.COLOR_DEPTH,
                     colorView,
                     Optional.empty(),
                     depthView,
@@ -1129,7 +1130,7 @@ public final class PolyMeshGpuRenderer {
             return;
         }
         try (RenderPass pass = encoder.createRenderPass(
-                () -> "tacz_mesh_gpu",
+                () -> "tacz_mesh_gpu", RenderPassLayouts.COLOR_DEPTH,
                 colorView,
                 Optional.empty(),
                 depthView,
@@ -1159,7 +1160,7 @@ public final class PolyMeshGpuRenderer {
         // 26.3: setPipeline 收 CompiledRenderPipeline；三元表达式先选出 RenderPipeline 再编译，
         // 免得两个分支各自被推导成不同类型。
         pass.setPipeline(RenderSystem.getCompiledPipeline(
-                clipAgainstOcular ? LIT_CLIPPED_PIPELINE : (lit ? LIT_PIPELINE : EMISSIVE_PIPELINE)));
+                clipAgainstOcular ? LIT_CLIPPED_PIPELINE : (lit ? LIT_PIPELINE : EMISSIVE_PIPELINE), pass.activeSubpass()));
         RenderSystem.bindDefaultUniforms(pass);
         if (lit) {
             pass.setUniform("Sampler2", lightmapView,
@@ -1213,7 +1214,7 @@ public final class PolyMeshGpuRenderer {
 
     private static GpuTextureView resolveTextureView(Identifier texture) {
         try {
-            return Minecraft.getInstance().getTextureManager().getTexture(texture).getTextureView();
+            return Minecraft.getInstance().getTextureManager().getTexture(texture).textureView();
         } catch (Exception e) {
             // Shared with submit-time preloading: log one failure per texture, not every frame.
             if (PolyMeshTextureState.markFailure(texture)) {

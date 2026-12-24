@@ -7,26 +7,36 @@ import com.tacz.guns.client.renderer.block.StatueRenderer;
 import com.tacz.guns.client.renderer.block.TargetRenderer;
 import com.tacz.guns.client.renderer.entity.EntityBulletRenderer;
 import com.tacz.guns.client.renderer.entity.TargetMinecartRenderer;
-import com.tacz.guns.entity.EntityKineticBullet;
-import com.tacz.guns.entity.TargetMinecart;
 import com.tacz.guns.init.ModBlocks;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import com.tacz.guns.init.ModEntities;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.registries.DeferredClientRegister;
 
-@EventBusSubscriber(modid = GunMod.MOD_ID, value = Dist.CLIENT)
-public class ModEntitiesRender {
-    @SubscribeEvent
-    public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(EntityKineticBullet.TYPE, EntityBulletRenderer::new);
-        event.registerEntityRenderer(TargetMinecart.TYPE, TargetMinecartRenderer::new);
-        event.registerBlockEntityRenderer(ModBlocks.GUN_SMITH_TABLE_BE.get(), GunSmithTableRenderer::new);
-        event.registerBlockEntityRenderer(ModBlocks.TARGET_BE.get(), TargetRenderer::new);
-        event.registerBlockEntityRenderer(ModBlocks.STATUE_BE.get(), StatueRenderer::new);
+/**
+ * 客户端实体 / 方块实体渲染器登记。
+ *
+ * <p>NeoForge 26.4 移除了 {@code EntityRenderersEvent.RegisterRenderers}，改用
+ * {@link DeferredClientRegister}（注册表项须是通用注册表的 {@code DeferredHolder}）。
+ * 仅由 {@code GunModClient}（客户端入口）调用，不得在通用代码中引用。
+ */
+public final class ModEntitiesRender {
+    private ModEntitiesRender() {
+    }
+
+    public static void register(IEventBus modBus) {
+        var entityRenderers = new DeferredClientRegister.EntityRenderers(GunMod.MOD_ID);
+        entityRenderers.registerRenderer(ModEntities.BULLET, EntityBulletRenderer::new);
+        entityRenderers.registerRenderer(ModEntities.TARGET_MINECART, TargetMinecartRenderer::new);
+        entityRenderers.register(modBus);
+
+        var blockEntityRenderers = new DeferredClientRegister.BlockEntityRenderers(GunMod.MOD_ID);
+        blockEntityRenderers.registerRenderer(ModBlocks.GUN_SMITH_TABLE_BE, GunSmithTableRenderer::new);
+        blockEntityRenderers.registerRenderer(ModBlocks.TARGET_BE, TargetRenderer::new);
+        blockEntityRenderers.registerRenderer(ModBlocks.STATUE_BE, StatueRenderer::new);
         // 1.2.0：展示柜与挂板共用渲染器（染色见 ClientSetupEvent#onRegisterBlockTintSources，
-        // 选中格描边见 ClientGameEvents#onExtractBlockOutline）。
-        event.registerBlockEntityRenderer(ModBlocks.GUN_DISPLAY_CASE_BE.get(), DisplayRackRenderer::new);
-        event.registerBlockEntityRenderer(ModBlocks.GUN_PEGBOARD_BE.get(), DisplayRackRenderer::new);
+        // 选中格描边见 DisplayRackHighlight）。
+        blockEntityRenderers.registerRenderer(ModBlocks.GUN_DISPLAY_CASE_BE, DisplayRackRenderer::new);
+        blockEntityRenderers.registerRenderer(ModBlocks.GUN_PEGBOARD_BE, DisplayRackRenderer::new);
+        blockEntityRenderers.register(modBus);
     }
 }

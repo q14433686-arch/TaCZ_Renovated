@@ -4,15 +4,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-import com.tacz.guns.block.GunDisplayCaseBlock;
-import com.tacz.guns.block.GunDisplayCaseSlotHelper;
-import com.tacz.guns.block.GunPegboardSlotHelper;
-import com.tacz.guns.block.entity.DisplayRackBlockEntity;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.tacz.guns.compat.iris.IrisCompat;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.level.BlockOutlineRenderState;
@@ -43,7 +37,11 @@ import java.util.List;
 public final class DisplayRackHighlight {
     private record Cell(AABB box, int color) {}
 
-    private static final RenderPipeline RACK_OUTLINE_PIPELINE = RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
+    // 26.4 管线定义（与姊妹线一致）：单一管线，既供 RegisterRenderPipelinesEvent 登记，也供 RenderType 使用。
+    private static final RenderPipeline RACK_OUTLINE_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+            .withCull(false).withVertexShader("core/rendertype_lines").withFragmentShader("core/rendertype_lines")
+            .withVertexBinding(0, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH)
+            .withPrimitiveTopology(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.LINES)
             .withLocation(Identifier.parse("tacz:pipeline/rack_cell_outline"))
             .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
             .withColorTargetState(ColorTargetState.DEFAULT).build();
@@ -53,7 +51,7 @@ public final class DisplayRackHighlight {
 
         private static RenderType create() {
             IrisCompat.assignRackOutlinePipeline(RACK_OUTLINE_PIPELINE);
-            return RenderType.create("tacz_rack_cell_outline", RenderSetup.builder(RACK_OUTLINE_PIPELINE).createRenderSetup());
+            return RenderType.create("tacz_rack_cell_outline", RenderSetup.nonOitBuilder(RACK_OUTLINE_PIPELINE).createRenderSetup());
         }
     }
 

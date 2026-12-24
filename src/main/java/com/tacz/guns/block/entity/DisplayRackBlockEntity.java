@@ -4,7 +4,7 @@ import com.mojang.serialization.Codec;
 import com.tacz.guns.config.util.GunPegboardItemConfigRead;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.Clearable;
@@ -113,6 +113,6 @@ public abstract class DisplayRackBlockEntity extends BlockEntity implements Clea
         data.store("Rotations", Codec.BYTE_BUFFER, ByteBuffer.wrap(rotations.clone()));
     }
 
-    @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) { return saveCustomOnly(registries); }
+    @Override public CompoundTag getUpdateTag(HolderGetter.Provider registries) { return saveCustomOnly(registries); }
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
 }

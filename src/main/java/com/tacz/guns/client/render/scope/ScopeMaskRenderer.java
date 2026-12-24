@@ -1,10 +1,10 @@
 package com.tacz.guns.client.render.scope;
 
+import net.minecraft.client.renderer.RenderPassLayouts;
 import com.tacz.guns.client.resource.pojo.display.attachment.ScopeLensConfig;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
-import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.commands.RenderPass;
@@ -28,7 +28,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -131,9 +131,9 @@ public final class ScopeMaskRenderer {
             // 不混合、不写深度：掩码就是「盖到=白，没盖到=清空色」的二值图，
             // 直接覆写即可。Optional.empty() 表示【不启用 blend】
             // （对照 ColorTargetState 的两个构造：单参版是「带 blend」，
-            //  三参版第一个是 Optional<BlendFunction>，empty = 关闭混合）。
+            //  两参版第一个是 Optional<BlendFunction>，empty = 关闭混合）。
             .withColorTargetState(new ColorTargetState(
-                    Optional.empty(), GpuFormat.RGBA8_UNORM, ColorTargetState.WRITE_ALL))
+                    Optional.empty(), ColorTargetState.WRITE_ALL))
             // 掩码 target 是 useDepth=false 建的 —— 它【没有深度附件】。
             //
             // 这里必须传 Optional.empty() 而不是一个 DepthStencilState 实例。
@@ -295,7 +295,7 @@ public final class ScopeMaskRenderer {
 
     /** 掩码管线预热（同 {@code ScopeBodyRenderTypes#prewarmCompiledPipelines}）。 */
     public static void prewarmCompiledPipelines() {
-        ScopePipelinePrewarm.touch(MASK_PIPELINE);
+        ScopePipelinePrewarm.touch(MASK_PIPELINE, RenderPassLayouts.COLOR_ONLY.subpass(0));
     }
 
     public static void setInHandPass(boolean value) {
@@ -470,13 +470,13 @@ public final class ScopeMaskRenderer {
 
                 CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
                 try (RenderPass pass = encoder.createRenderPass(
-                        () -> "tacz_scope_mask",
+                        () -> "tacz_scope_mask", RenderPassLayouts.COLOR_ONLY,
                         target.getColorTextureView(),
                         // 每帧从全黑重来。掩码是「当帧目镜盖到哪」，没有历史含义。
                         Optional.of(new Vector4f(0.0f, 0.0f, 0.0f, 1.0f)))) {
                     // 26.3: RenderPass#setPipeline 收 CompiledRenderPipeline，
                     // RenderPipeline 需先过 RenderSystem 的编译缓存。
-                    pass.setPipeline(RenderSystem.getCompiledPipeline(MASK_PIPELINE));
+                    pass.setPipeline(RenderSystem.getCompiledPipeline(MASK_PIPELINE, pass.activeSubpass()));
                     // 这两句缺一不可，是照 PreparedRenderType#drawFromBuffer 抄的：
                     //   bindDefaultUniforms 提供 Projection / Fog 等全局 uniform；
                     //   DynamicTransforms 提供 ModelViewMat 与 ColorModulator。
@@ -583,15 +583,12 @@ public final class ScopeMaskRenderer {
         return pooledVertexBuffer;
     }
 
-    /**
-     * 释放本类持有的 GPU 资源。
-     *
-     * <p><b>目前没有调用方</b> —— 与 {@link ScopeMaskTarget}/{@link ScopePipTarget} 一样，
-     * 本模块还没接到任何生命周期回调。这不构成泄漏：这里只有<b>一块</b>缓冲，
-     * 复用且容量只增不减（目镜几何大小基本恒定），不会随时间增长。
-     * 留着这个方法是为了将来真接上退出/重载回调时有地方可调。
-     */
+    /** A replacement target must not inherit old aperture bounds or a previous-frame mask. */
     public static void close() {
+        lensLastFrame = lensThisFrame = null;
+        maskDrawnThisFrame = maskDrawnLastFrame = false;
+        viewmodelClipMaskThisFrame = viewmodelClipMaskLastFrame = false;
+        compositedThisFrame = maskBoundsValid = false;
         if (pooledVertexBuffer != null) {
             pooledVertexBuffer.close();
             pooledVertexBuffer = null;
@@ -611,7 +608,7 @@ public final class ScopeMaskRenderer {
         if (player == null) {
             return 0.0f;
         }
-        return Mth.clamp(IClientPlayerGunOperator.fromLocalPlayer(player)
+        return Math.clamp(IClientPlayerGunOperator.fromLocalPlayer(player)
                 .getClientAimingProgress(Minecraft.getInstance().getDeltaTracker()
                         .getGameTimeDeltaPartialTick(false)), 0.0f, 1.0f);
     }
@@ -640,7 +637,7 @@ public final class ScopeMaskRenderer {
     private static void clearOnly(TextureTarget target) {
         CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
         try (RenderPass pass = encoder.createRenderPass(
-                () -> "tacz_scope_mask_clear",
+                () -> "tacz_scope_mask_clear", RenderPassLayouts.COLOR_ONLY,
                 target.getColorTextureView(),
                 Optional.of(new Vector4f(0.0f, 0.0f, 0.0f, 1.0f)))) {
             pass.pushDebugGroup(() -> "tacz_scope_mask_empty");

@@ -5,14 +5,16 @@
   <a href="https://github.com/q14433686-arch/TaCZ_Renovated"><img src="https://img.shields.io/badge/GitHub-q14433686-arch%2FTaCZ--Renovated-24292e?logo=github&logoColor=white" alt="GitHub" height="20"></a>
 </p>
 
-# [UNOFFICIAL] TaCZ: Renovated — Minecraft 26.3 / NeoForge
+# [UNOFFICIAL] TaCZ: Renovated — Minecraft 26.4 / NeoForge
 
 > **English**: This project is an **unofficial community port/derivative** of the TaCZ: Reborn series. It is **not** the official TaCZ, and it is **not** produced, endorsed, or supported by the original TaCZ team (Xqyao / Shuairon / Yumeko). It is provided **as-is** with no warranty of any kind; use at your own risk.
 >
 > **中文**：本项目是 TaCZ: Reborn 系列的**非官方社区移植/衍生作品**，**不是官方 TaCZ**，与 TaCZ 原团队（Xqyao / Shuairon / Yumeko）**无关**，也**未获得**其认可或支持。本项目**按“原样”提供**，不提供任何明示或暗示的担保，使用风险自负。
 
-本仓库是把 `26.2` 线 R3-hotfix2 基线社区移植到 **Minecraft 26.3（NeoForge）** 的工作线。
-当前源码版本 `1.2.0+neoforge.26.3.R1`（**未发布候选**；按 Fabric 姊妹线
+本仓库是把 `26.2` 线 R3-hotfix2 基线社区移植到 **Minecraft 26.4（NeoForge）** 的工作线。
+当前源码版本 `1.2.0+neoforge.26.4.R1`（**未发布候选，未编译、未实机**；26.4 移植计划与状态见
+[`docs/investigations/WP264_0_PORT_PLAN_20261222.md`](docs/investigations/WP264_0_PORT_PLAN_20261222.md)。
+上一版本 26.3 候选仍为 `1.2.0+neoforge.26.3.R1`；按 Fabric 姊妹线
 1.2.0 快照同步源码和默认枪包，并保留 NeoForge 加载器适配；功能等价尚未证明。
 [`1cdf554` GitHub CI](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47155627278)
 的历史构建和正式 JUnit 116/116 通过，不包含 2026-12-03 本轮后续候选修改；
@@ -30,7 +32,8 @@
 
 | MC / Loader | 线 | 当前状态 |
 |---|---|---|
-| **26.3 / NeoForge（本仓库，`26.3` 分支）** | [`26.3`](https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.3) | **1.2.0 R1 未发布候选**（`1.2.0+neoforge.26.3.R1`；历史候选 CI 已构建，当前提交须单独核验、待实机验收 —— 见 [CHANGELOG](CHANGELOG.md)）；NeoForge 26.3 目前仅 **beta 通道**（钉选 `26.3.0.51-beta`，2026-10-05 因上游 FML 破坏性变更重钉，见 CHANGELOG） |
+| **26.4 / NeoForge（本仓库，当前工作分支）** | 当前 Arena 分支 | **1.2.0 R1 未发布候选**（`1.2.0+neoforge.26.4.R1`；未编译，CI 与游戏内验收均未完成，见 [PORTING_STATUS](docs/PORTING_STATUS.md)） |
+| **26.3 / NeoForge（`26.3` 分支）** | [`26.3`](https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.3) | **1.2.0 R1 未发布候选**（`1.2.0+neoforge.26.3.R1`；历史候选 CI 已构建，当前提交须单独核验、待实机验收 —— 见 [CHANGELOG](CHANGELOG.md)）；NeoForge 26.3 目前仅 **beta 通道**（钉选 `26.3.0.51-beta`，2026-10-05 因上游 FML 破坏性变更重钉，见 CHANGELOG） |
 | 26.2 / NeoForge | [`26.2`](https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.2) | `R3-hotfix4` 等历史版本已发布；当前 `1.2.0+neoforge.26.2.R1` 是**未发布候选**，验证状态以该线为准 |
 | 26.1.2 / NeoForge | [`26.1.2`](https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.1.2) | `R1` / `R1-hotfix` 已发布 |
 | 1.21.11 / NeoForge | [`1.21.11`](https://github.com/q14433686-arch/TaCZ_Renovated/tree/1.21.11) | `R1` / `R1-hotfix` 已发布 |
@@ -38,9 +41,10 @@
 
 ## 1. 支持环境
 
-- Minecraft **26.3**
-- NeoForge **`26.3.0.51-beta`**（**beta 通道**钉选构建，见 `gradle.properties`；
-  26.3 尚无 stable，稳定后重钉）
+- 当前源码版本：`1.2.0+neoforge.26.4.R1`（未发布候选）
+- Minecraft **26.4**
+- NeoForge **`26.4.0.34-beta`**（**beta 通道**钉选构建，见 `gradle.properties`；
+  26.4 尚无 stable，稳定后重钉）
 - Java **25**
 - **无硬依赖**（LesRaisins-Tactical 功能已内置到本 Mod，不可分离）
 
@@ -137,7 +141,7 @@ HUD1/HUD2；也可粘贴 CS2/CS:GO 分享码、CS2 准星指令或无畏契约�
 2. 本 Mod **没有必装前置** —— 单独把 TaCZ 放进 `mods/` 即可运行（Cloth Config 等
    均为可选集成，见 §2 / [COMPATIBILITY.md](COMPATIBILITY.md)）。
 3. 首次启动会自动把默认枪包解压到 `.minecraft/tacz/`。
-4. 环境要求见 §1（MC 26.3 + NeoForge `26.3.0.51-beta` + Java 25）。
+4. 环境要求见 §1（MC 26.4 + NeoForge `26.4.0.34-beta` + Java 25）。
 
 ## 4. 第三方枪包
 

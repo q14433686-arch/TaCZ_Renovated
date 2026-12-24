@@ -1,13 +1,12 @@
 package com.tacz.guns.client.tuning;
 
 import com.tacz.guns.config.client.ViewTuningConfig.Axis;
-import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 
 /** The positioning matrix is in the Z-flipped Bedrock basis, before any meshes or muzzle locators branch off. */
 public final class ViewmodelPosition {
     public static void apply(Matrix4f positioning, float aiming, float refitting) {
-        float hip = (1f - Mth.clamp(aiming, 0f, 1f)) * (1f - Mth.clamp(refitting, 0f, 1f));
+        float hip = (1f - Math.clamp(aiming, 0f, 1f)) * (1f - Math.clamp(refitting, 0f, 1f));
         if (hip == 0) return;
         TuningValues values = TuningValues.visible();
         float x = offset(values, Axis.X), y = offset(values, Axis.Y), z = offset(values, Axis.Z);

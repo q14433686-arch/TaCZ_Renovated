@@ -45,7 +45,7 @@ import java.util.function.Supplier;
  * <p>全程反射；任何一步失败都<b>整体放弃</b>并退回「镜内不画 LOD」，不会半途留下坏状态。
  *
  * <p><b>移植说明</b>：随姊妹分支 {@code TaCZ_Refabricated_Unofficial} 的镜内 PIP 一族
- * 同步而来；唯一改动是 {@code FabricLoader#isModLoaded} → {@code ModList#isLoaded}。
+ * 同步而来；唯一改动是 {@code ModList#isLoaded}（NeoForge）。
  * 反射目标（{@code me.cortex.voxy.*}）与加载器无关。
  */
 public final class VoxyScopePipelineCompat {

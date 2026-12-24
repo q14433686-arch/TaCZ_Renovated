@@ -19,7 +19,7 @@ import java.lang.reflect.Method;
  * 而是直接对 {@code levelRenderer} 调 {@code voxy$getRenderSystem()}。
  *
  * <p><b>移植说明</b>：随姊妹分支的镜内 PIP 一族同步而来；唯一改动是
- * {@code FabricLoader#isModLoaded} → {@code ModList#isLoaded}。
+ * {@code ModList#isLoaded}（NeoForge）。
  */
 public final class VoxyCompat {
 

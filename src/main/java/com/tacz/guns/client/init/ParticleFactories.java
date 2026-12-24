@@ -3,15 +3,17 @@ package com.tacz.guns.client.init;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.client.particle.BulletHoleParticle;
 import com.tacz.guns.init.ModParticles;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.registries.DeferredClientRegister;
 
-@EventBusSubscriber(modid = GunMod.MOD_ID, value = Dist.CLIENT)
-public class ParticleFactories {
-    @SubscribeEvent
-    public static void registerParticles(RegisterParticleProvidersEvent event) {
-        event.registerSpecial(ModParticles.BULLET_HOLE.get(), new BulletHoleParticle.Provider());
+/** 粒子工厂登记（NeoForge 26.4：DeferredClientRegister.ParticleProviders）。仅由 {@code GunModClient} 调用。 */
+public final class ParticleFactories {
+    private ParticleFactories() {
+    }
+
+    public static void register(IEventBus modBus) {
+        var particles = new DeferredClientRegister.ParticleProviders(GunMod.MOD_ID);
+        particles.registerProvider(ModParticles.BULLET_HOLE, BulletHoleParticle.Provider::new);
+        particles.register(modBus);
     }
 }

@@ -10,7 +10,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.ItemModelResolver;
-import net.minecraft.client.renderer.item.ItemModels;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.item.ModelRenderProperties;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
@@ -125,10 +124,8 @@ public final class TaczDynamicItemModel implements ItemModel {
         this.transformation = new Matrix4f(transformation);
     }
 
-    /** Must run during client initialization, before client item JSON files are decoded. */
-    public static void registerType() {
-        // Registered via RegisterItemModelsEvent (ItemModels.ID_MAPPER is private in 26.1.2).
-    }
+    // Registered by com.tacz.guns.client.init.ClientItemModelTypes via RegisterEvent,
+    // before client item JSON files are decoded (ItemModels.ID_MAPPER is not public).
 
     @Override
     public void update(ItemStackRenderState state,

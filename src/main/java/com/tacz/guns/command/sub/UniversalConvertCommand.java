@@ -1,6 +1,7 @@
 package com.tacz.guns.command.sub;
 
 import com.mojang.brigadier.Command;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -14,6 +15,7 @@ import net.neoforged.fml.loading.FMLPaths;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -43,8 +45,8 @@ public final class UniversalConvertCommand {
                         .executes(context -> convert(context, false, true))
                         .then(Commands.literal("check").executes(context -> convert(context, false, true)))
                         .then(Commands.literal("export").executes(context -> convert(context, true, true))))
-                .then(Commands.argument("pack", StringArgumentType.string())
-                        .suggests((context, builder) -> {
+                .then(Commands.argument("pack", StringArgument.string())
+                        .suggests(SuggestionProviders.serverOnly((server, context, builder) -> {
                             Path root = FMLPaths.GAMEDIR.get().resolve("tacz");
                             if (Files.isDirectory(root)) {
                                 try (var paths = Files.list(root)) {
@@ -56,7 +58,7 @@ public final class UniversalConvertCommand {
                                 }
                             }
                             return builder.buildFuture();
-                        })
+                        }))
                         .executes(context -> convert(context, false, false))
                         .then(Commands.literal("check").executes(context -> convert(context, false, false)))
                         .then(Commands.literal("export").executes(context -> convert(context, true, false))));
@@ -64,7 +66,7 @@ public final class UniversalConvertCommand {
 
     private static int convert(CommandContext<CommandSourceStack> context, boolean export, boolean all) {
         CommandSourceStack source = context.getSource();
-        String name = all ? "all" : StringArgumentType.getString(context, "pack");
+        String name = all ? "all" : StringArgument.getString(context, "pack");
         List<Path> inputs;
         try {
             Path root = FMLPaths.GAMEDIR.get().resolve("tacz");

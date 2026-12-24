@@ -130,16 +130,24 @@ public class ForgeSlider extends AbstractSliderButton {
         this.updateMessage();
     }
 
+    /**
+     * 与原版 Mth.clamp 逐字相同的公式（min(max(v,min),max)）：26.4 已移除该方法，
+     * 而 Math.clamp 在 min>max 时抛异常，本滑条允许反向范围，故不能改用 Math.clamp。
+     */
+    private static double clampAllowReversed(double value, double min, double max) {
+        return Math.min(Math.max(value, min), max);
+    }
+
     private double snapToNearest(double value) {
         if (stepSize <= 0D) {
-            return Mth.clamp(value, 0D, 1D);
+            return clampAllowReversed(value, 0D, 1D);
         }
-        value = Mth.lerp(Mth.clamp(value, 0D, 1D), this.minValue, this.maxValue);
+        value = Mth.lerp(clampAllowReversed(value, 0D, 1D), this.minValue, this.maxValue);
         value = (stepSize * Math.round(value / stepSize));
         if (this.minValue > this.maxValue) {
-            value = Mth.clamp(value, this.maxValue, this.minValue);
+            value = clampAllowReversed(value, this.maxValue, this.minValue);
         } else {
-            value = Mth.clamp(value, this.minValue, this.maxValue);
+            value = clampAllowReversed(value, this.minValue, this.maxValue);
         }
         return Mth.map(value, this.minValue, this.maxValue, 0D, 1D);
     }

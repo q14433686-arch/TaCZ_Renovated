@@ -6,7 +6,6 @@ import com.tacz.guns.resource.pojo.AttachmentVariantIndexPOJO;
 import com.tacz.guns.resource.pojo.data.attachment.VariantData;
 import com.tacz.guns.util.AllowAttachmentTagMatcher;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 
 import java.util.List;
 import java.util.Objects;
@@ -32,7 +31,7 @@ public class CommonAttachmentVariantIndex {
     private static void checkIndex(AttachmentVariantIndexPOJO pojo, CommonAttachmentVariantIndex index) {
         Preconditions.checkArgument(pojo != null, "index object file is empty");
         Preconditions.checkArgument(pojo.getDisplay() != null, "attachment variant display must be nonnull.");
-        index.sort = Mth.clamp(pojo.getSort(), 0, 65536);
+        index.sort = Math.clamp(pojo.getSort(), 0, 65536);
         Preconditions.checkArgument(pojo.getTargets().stream().noneMatch(Objects::isNull) && pojo.getTargetTags().stream().noneMatch(Objects::isNull), "Invalid variant target(s)");
         index.targets = List.copyOf(pojo.getTargets());
         index.targetTags = List.copyOf(pojo.getTargetTags());

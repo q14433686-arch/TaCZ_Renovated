@@ -7,7 +7,7 @@ import com.mojang.renderpearl.util.TextureViewAndSampler;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.client.render.scope.ScopeMaskRenderer;
 import com.tacz.guns.client.render.scope.ScopeMaskTarget;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureHandle;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
@@ -46,7 +46,7 @@ public final class IrisWorldShaderScopeMask {
             if (!Map.class.isAssignableFrom(resources.getType())) throw new NoSuchFieldException("drawResources is not a Map");
             Object parent = field(shader, "parent").get(shader);
             Object pixel = parent.getClass().getMethod("getWhitePixel").invoke(parent);
-            if (!(pixel instanceof AbstractTexture white) || !sentinel(white.getTextureView())) {
+            if (!(pixel instanceof TextureHandle white) || !sentinel(white.textureView())) {
                 throw new IllegalStateException("Iris white pixel is not a live 1x1 sampled texture");
             }
             ClassLoader loader = shader.getClass().getClassLoader();
@@ -96,13 +96,13 @@ public final class IrisWorldShaderScopeMask {
     public static final class Binding {
         private final Object shader;
         private final Field resources;
-        private final AbstractTexture white;
+        private final TextureHandle white;
         private final Class<?> programClass;
         private final Constructor<?> constructor;
         private final Object nearest;
         private final Method has, get, add;
 
-        private Binding(Object shader, Field resources, AbstractTexture white, Class<?> programClass,
+        private Binding(Object shader, Field resources, TextureHandle white, Class<?> programClass,
                         Constructor<?> constructor, Object nearest, Method has, Method get, Method add) {
             this.shader = shader;
             this.resources = resources;
@@ -160,7 +160,7 @@ public final class IrisWorldShaderScopeMask {
         private GpuTextureView view(boolean reticle) {
             GpuTextureView mask = boundMask(reticle);
             if (mask != null) return mask;
-            GpuTextureView pixel = white.getTextureView();
+            GpuTextureView pixel = white.textureView();
             if (!sentinel(pixel)) throw new IllegalStateException("Iris WorldShader scope sentinel was closed or changed size");
             return pixel;
         }

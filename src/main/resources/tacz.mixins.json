@@ -29,7 +29,6 @@
     "client.LevelExtractorScopePassMixin",
     "client.GameRendererProjectionAccessor",
     "client.LevelRendererAccessor",
-    "client.SkyRendererMixin",
     "client.ItemInHandLayerMixin",
     "client.FirstPersonHandsAndItemsMixin",
     "client.FirstPersonHandsAndItemsRendererMixin",
@@ -47,7 +46,8 @@
     "client.StairBlockAccessor",
     "client.MinecraftUseRestartMixin",
     "client.ScreenAccessor",
-    "client.ScreenExtractMixin"
+    "client.ScreenExtractMixin",
+    "client.ScopeTextureManagerMixin"
   ],
   "_comment": "26.3: vanilla split ItemInHandRenderer into the state class FirstPersonHandsAndItems (holds mainHandItem, drives tick) and the renderer FirstPersonHandsAndItemsRenderer (submitHandsWithItems/submitArmWithItem), so the old ItemInHandRendererMixin is split accordingly: FirstPersonHandsAndItemsMixin carries KeepingItemRenderer, FirstPersonHandsAndItemsRendererMixin owns the submitArmWithItem call site for TACZ viewmodels so generic first-person hand transforms yield without affecting ordinary items. PlayerModelMixin applies TACZ/PAL third-person poses from AvatarRenderState.",
   "injectors": {

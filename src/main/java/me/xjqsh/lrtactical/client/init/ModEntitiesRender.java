@@ -7,8 +7,6 @@ import me.xjqsh.lrtactical.client.overlay.BlindnessOverlay;
 import me.xjqsh.lrtactical.client.overlay.UsingProgressOverlay;
 import me.xjqsh.lrtactical.client.particle.SmokeCloudParticle;
 import me.xjqsh.lrtactical.client.renderer.entity.ThrowableEntityRenderer;
-import me.xjqsh.lrtactical.client.renderer.item.HasCustomDisplayProperty;
-import me.xjqsh.lrtactical.client.renderer.item.LrDynamicItemModel;
 import me.xjqsh.lrtactical.client.resource.LrClientAssetsManager;
 import me.xjqsh.lrtactical.entity.EffectCloudGrenadeEntity;
 import me.xjqsh.lrtactical.entity.GrenadeEntity;
@@ -16,16 +14,17 @@ import me.xjqsh.lrtactical.entity.SmokeGrenadeEntity;
 import me.xjqsh.lrtactical.entity.StickyGrenadeEntity;
 import me.xjqsh.lrtactical.entity.StunGrenadeEntity;
 import me.xjqsh.lrtactical.entity.sp.SpEffectCloudEntity;
+import me.xjqsh.lrtactical.init.ModEntities;
 import me.xjqsh.lrtactical.init.ModItems;
 import me.xjqsh.lrtactical.init.ModParticleTypes;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.world.item.Item;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
+import net.neoforged.neoforge.client.registries.DeferredClientRegister;
+import me.xjqsh.lrtactical.client.particle.SmokeCloudParticle;
+import me.xjqsh.lrtactical.init.ModParticleTypes;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-import net.neoforged.neoforge.client.event.RegisterItemModelsEvent;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 
 /**
  * LR 客户端注册面（WP-LR2：refab 的显式调用链 → NeoForge 事件形态）。
@@ -39,29 +38,24 @@ public final class ModEntitiesRender {
     private ModEntitiesRender() {
     }
 
-    /** 实体渲染器：EntityRendererRegistry（Fabric）→ EntityRenderersEvent.RegisterRenderers。 */
-    public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(GrenadeEntity.TYPE, ThrowableEntityRenderer::new);
-        event.registerEntityRenderer(StickyGrenadeEntity.TYPE, ThrowableEntityRenderer::new);
-        event.registerEntityRenderer(SmokeGrenadeEntity.TYPE, ThrowableEntityRenderer::new);
-        event.registerEntityRenderer(EffectCloudGrenadeEntity.TYPE, ThrowableEntityRenderer::new);
-        event.registerEntityRenderer(StunGrenadeEntity.TYPE, ThrowableEntityRenderer::new);
-        event.registerEntityRenderer(SpEffectCloudEntity.TYPE, NoopRenderer::new);
-    }
+    /**
+     * 客户端实体渲染器与粒子工厂（NeoForge 26.4）。物品模型类型由 {@code ClientItemModelTypes} 统一注册。
+     * 由 {@code GunModClient} 在构造期调用；取代已移除的 RegisterRenderers / RegisterParticleProvidersEvent。
+     */
+    public static void register(IEventBus modBus) {
+        var entityRenderers = new DeferredClientRegister.EntityRenderers(EquipmentMod.MOD_ID);
+        entityRenderers.registerRenderer(ModEntities.GRENADE, ThrowableEntityRenderer::new);
+        entityRenderers.registerRenderer(ModEntities.STICKY_GRENADE, ThrowableEntityRenderer::new);
+        entityRenderers.registerRenderer(ModEntities.SMOKE_GRENADE, ThrowableEntityRenderer::new);
+        entityRenderers.registerRenderer(ModEntities.EFFECT_CLOUD_GRENADE, ThrowableEntityRenderer::new);
+        entityRenderers.registerRenderer(ModEntities.STUN_GRENADE, ThrowableEntityRenderer::new);
+        // 效果云本体不绘制模型，但必须注册渲染器（否则进入视野即 NPE）。
+        entityRenderers.registerRenderer(ModEntities.SP_EFFECT_CLOUD, NoopRenderer::new);
+        entityRenderers.register(modBus);
 
-    /** 粒子提供器：SpriteSet 构造式 Provider 与 registerSpriteSet 形参吻合。 */
-    public static void onRegisterParticles(RegisterParticleProvidersEvent event) {
-        event.registerSpriteSet(ModParticleTypes.SMOKE_CLOUD.get(), SmokeCloudParticle.Provider::new);
-    }
-
-    /** 物品模型类型：ID_MAPPER 私有（B-5）→ RegisterItemModelsEvent。 */
-    public static void onRegisterItemModels(RegisterItemModelsEvent event) {
-        event.register(LrDynamicItemModel.TYPE_ID, LrDynamicItemModel.Unbaked.MAP_CODEC);
-    }
-
-    /** 条件属性：同为 B-5 事件化。 */
-    public static void onRegisterConditionalProperties(RegisterConditionalItemModelPropertyEvent event) {
-        event.register(HasCustomDisplayProperty.ID, HasCustomDisplayProperty.MAP_CODEC);
+        var particles = new DeferredClientRegister.ParticleProviders(EquipmentMod.MOD_ID);
+        particles.registerSpriteRegistration(ModParticleTypes.SMOKE_CLOUD, () -> SmokeCloudParticle.Provider::new);
+        particles.register(modBus);
     }
 
     /** Called by the central client setup after the TaCZ asset listeners are registered. */

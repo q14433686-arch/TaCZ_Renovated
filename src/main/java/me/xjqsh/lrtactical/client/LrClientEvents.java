@@ -12,12 +12,8 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-import net.neoforged.neoforge.client.event.RegisterItemModelsEvent;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 
 /**
@@ -39,11 +35,6 @@ public final class LrClientEvents {
     // ---------- 注册类（IModBusEvent） ----------
 
     @SubscribeEvent
-    public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        ModEntitiesRender.onRegisterRenderers(event);
-    }
-
-    @SubscribeEvent
     public static void onRegisterClientExtensions(
             net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
         event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
@@ -56,21 +47,6 @@ public final class LrClientEvents {
                         : net.minecraft.client.model.HumanoidModel.ArmPose.EMPTY;
             }
         }, me.xjqsh.lrtactical.init.ModItems.FLASH_SHIELD.get());
-    }
-
-    @SubscribeEvent
-    public static void onRegisterParticles(RegisterParticleProvidersEvent event) {
-        ModEntitiesRender.onRegisterParticles(event);
-    }
-
-    @SubscribeEvent
-    public static void onRegisterItemModels(RegisterItemModelsEvent event) {
-        ModEntitiesRender.onRegisterItemModels(event);
-    }
-
-    @SubscribeEvent
-    public static void onRegisterConditionalProperties(RegisterConditionalItemModelPropertyEvent event) {
-        ModEntitiesRender.onRegisterConditionalProperties(event);
     }
 
     @SubscribeEvent

@@ -1,6 +1,9 @@
 package com.tacz.guns.client.render.scope;
 
+import net.minecraft.client.renderer.RenderPassLayouts;
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.tacz.guns.mixin.client.ThermalRenderSetupAccessor;
+import com.tacz.guns.mixin.client.ThermalRenderTypeAccessor;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.GpuFormat;
@@ -77,7 +80,9 @@ public final class ScopeThermalCapture {
         // Exotic model materials may explicitly draw through terrain. Only replay ordinary
         // depth-tested bodies; never turn a see-through material into a heat source.
         if (node instanceof ModelFeatureRenderer.Submit model) {
-            DepthStencilState depth = model.renderType().pipeline().getDepthStencilState();
+            var setup = ((ThermalRenderTypeAccessor) (Object) model.renderType()).tacz$thermalSetup();
+            var provider = ((ThermalRenderSetupAccessor) (Object) setup).tacz$pipelineProvider();
+            DepthStencilState depth = provider.apply(null).getDepthStencilState();
             if (depth == null || depth.equals(new DepthStencilState(com.mojang.renderpearl.api.pipeline.CompareOp.ALWAYS_PASS, false))
                     || depth.equals(new DepthStencilState(com.mojang.renderpearl.api.pipeline.CompareOp.ALWAYS_PASS, true))) return;
             node = ScopeThermalMaterial.coverage(model);
@@ -104,7 +109,7 @@ public final class ScopeThermalCapture {
             if (storage.order(0).solid.isEmpty()) {
                 // No eligible body in the frustum: the sensor still shows a cold scene.
                 // Don't copy a full depth image or prepare another feature frame for that.
-                try (var ignored = encoder.createRenderPass(() -> "tacz_scope_heat_empty",
+                try (var ignored = encoder.createRenderPass(() -> "tacz_scope_heat_empty", RenderPassLayouts.COLOR_ONLY,
                         mask.getColorTextureView(), Optional.of(new Vector4f(0f)))) { }
                 ready = true;
                 return;
@@ -116,7 +121,7 @@ public final class ScopeThermalCapture {
                 mv.mul(camera.viewRotationMatrix);
                 var dispatcher = Minecraft.getInstance().gameRenderer.featureRenderDispatcher();
                 try (var frame = dispatcher.prepareFrame(storage);
-                     var pass = encoder.createRenderPass(() -> "tacz_scope_heat", mask.getColorTextureView(),
+                     var pass = encoder.createRenderPass(() -> "tacz_scope_heat", RenderPassLayouts.COLOR_DEPTH, mask.getColorTextureView(),
                              Optional.of(new Vector4f(0f)), mask.getDepthTextureView(), OptionalDouble.empty())) {
                     frame.executeSolid(pass);
                 }

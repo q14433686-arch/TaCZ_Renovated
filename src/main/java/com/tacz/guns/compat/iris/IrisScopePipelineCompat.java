@@ -33,7 +33,7 @@ import java.util.Map;
  * <p><b>移植说明</b>：随姊妹分支 {@code TaCZ_Refabricated_Unofficial} 的镜内 PIP 一族
  * 同步而来，两处改动：
  * <ol>
- *   <li>{@code FabricLoader#isModLoaded} → {@code ModList#isLoaded}；</li>
+ *   <li>{@code ModList#isLoaded}（NeoForge）；</li>
  *   <li><b>未</b>同步姊妹分支那套「空闲释放瞄具管线」的实验入口
  *       （{@code releaseScopePipelineIfPresent}）—— 它是「光影下开镜帧率衰减」
  *       那次未结案调查的探针，不是修复，本仓不引入。</li>

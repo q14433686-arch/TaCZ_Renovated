@@ -1,7 +1,6 @@
 package com.tacz.guns.resource.pojo.data.gun;
 
 import com.google.gson.annotations.SerializedName;
-import net.minecraft.util.Mth;
 
 public class GunRecoilPushData {
     private static final double MAX_RECOIL_PUSH_STRENGTH = 4.0D;
@@ -86,6 +85,6 @@ public class GunRecoilPushData {
     }
 
     private double clampStrength(double strength) {
-        return Double.isFinite(strength) ? Mth.clamp(strength, 0.0D, MAX_RECOIL_PUSH_STRENGTH) : 0.0D;
+        return Double.isFinite(strength) ? Math.clamp(strength, 0.0D, MAX_RECOIL_PUSH_STRENGTH) : 0.0D;
     }
 }

@@ -3,6 +3,30 @@
 版本号格式：`<mod-semver>+neoforge.<mc>.<标签>`。`+` 后是 SemVer build metadata，
 不参与排序；不要把它改成 `-neoforge...` pre-release。
 
+## 1.2.0+neoforge.26.4.R1 — 2026-12-22（未发布 · 26.4 移植候选 · 未编译、未实机）
+
+- 目标改为 Minecraft **26.4**，NeoForge **26.4.0.34-beta**（beta 通道）；`mod_version` 为
+  `1.2.0+neoforge.26.4.R1`。26.4.1（NeoForge 26.4.1.5-beta）未纳入，另立候选。
+- 客户端注册迁移到 NeoForge 26.4 方式：实体/方块实体渲染器、菜单界面、粒子工厂使用
+  `DeferredClientRegister`；物品模型类型、选择属性、条件属性在 `RegisterEvent` 窗口内注册，
+  早于客户端物品 JSON 解码。原 `RegisterRenderers`、`RegisterMenuScreensEvent`、
+  `RegisterParticleProvidersEvent`、`RegisterItemModelsEvent` 及两个属性事件已移除，不再引用。
+- Fabric 残留清理：`Environment`/`EnvType`、`FabricLoader` 全部替换为 NeoForge 等价物；
+  `/tacz convert universal` 与 `/tacz config` 的参数类型改为 26.4 写法（枚举改为字面量子命令）。
+- 渲染 API 跟进 26.4：`RenderPipeline` 包路径、`RenderPipelines` 包路径、`ENTITY_SNIPPET` →
+  `OitMaterials.ENTITY`、单管线 `RenderSetup.nonOitBuilder`、`TextureHandle`、`Math.clamp`。
+- 闪光盾格挡 mixin 改用 `Optional<Float>` 返回签名（sister 26.4 证据，待运行时验证）。
+- 同步自姊妹 26.4：`ScopeTextureManagerMixin` 迁入 `com.tacz.guns.mixin.client`；
+  `SkyRendererMixin` 移除；`tacz_default_gun` 资源与语言文件合并。
+- `ClientRendererRegistration` 为姊妹线的 Fabric 包装，本仓库不带入。
+- 依赖 pin：`jei_neoforge_version` 改为 `31.8.0.48`（sister 26.4 线）。其余 REI、Architectury、
+  Cloth、PAL、Shoulder Surfing 暂保留 26.3 pin，**NeoForge 26.4 构件是否可解析未验证**。
+- **未验证**：本地无 JDK，Gradle 无法运行，本条目无编译 PASS；CI、专服 L0–L3、GPU、
+  多人联机、闪光盾箭矢格挡、选择/条件物品模型时序、屏幕关闭按键回放等均未验证。
+  详见 [26.4 移植计划](docs/investigations/WP264_0_PORT_PLAN_20261222.md) §6。
+- CI 工作流未修改（沙箱 token 无 workflows 权限）：`consistency.yml` 的 26.3 守卫会静默跳过，
+  `release.yml` 仅接受 26.2 标签，需维护者在网页端调整。
+
 ## 1.2.0+neoforge.26.3.R1 — 2026-12-03（未发布 · 姊妹线 1.2.0 同步）
 
 - 移除 9 个内置 LRTactical 测试物品的索引、工作台配方、创造栏后备项及中英名称；

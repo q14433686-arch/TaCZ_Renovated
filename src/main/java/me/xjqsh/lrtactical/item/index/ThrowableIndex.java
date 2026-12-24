@@ -78,7 +78,7 @@ public class ThrowableIndex<T extends ThrowableData, E extends ThrowableItemEnti
     }
 
     public void setSort(int sort) {
-        this.sort = net.minecraft.util.Mth.clamp(sort, 0, 65536);
+        this.sort = Math.clamp(sort, 0, 65536);
     }
 
     @Override

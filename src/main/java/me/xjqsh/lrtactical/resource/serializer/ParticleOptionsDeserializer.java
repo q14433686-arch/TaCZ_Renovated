@@ -4,9 +4,8 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
-import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import net.minecraft.commands.arguments.ParticleArgument;
+import com.tacz.guns.client.particle.PackParticleParser;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -26,7 +25,9 @@ public class ParticleOptionsDeserializer implements JsonDeserializer<ParticleOpt
         if (ele.isJsonPrimitive() && ele.getAsJsonPrimitive().isString()) {
             String particle = ele.getAsString();
             try {
-                return ParticleArgument.readParticle(new StringReader(particle),
+                // 26.4：ParticleArgument.readParticle 签名变了；用本仓 PackParticleParser
+                // （26.4 平台适配模块提供的等价实现，客户端/服务端一致）
+                return PackParticleParser.parse(particle,
                         RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
             } catch (CommandSyntaxException e) {
                 throw new JsonParseException("Can't parse particle type: " + particle, e);

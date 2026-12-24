@@ -2,7 +2,6 @@ package com.tacz.guns.client.resource.pojo.display.gun;
 
 import com.google.gson.annotations.SerializedName;
 import com.tacz.guns.util.math.Easing;
-import net.minecraft.util.Mth;
 
 /** 开镜进度中的一个运动窗口和缓动曲线。 */
 public class AdsCurve {
@@ -19,7 +18,7 @@ public class AdsCurve {
     public float evaluate(float progress) {
         float t = (progress - start) / (end - start);
         if (clamp) {
-            t = Mth.clamp(t, 0, 1);
+            t = Math.clamp(t, 0, 1);
         }
         return switch (ease) {
             case LINEAR -> t;
@@ -44,10 +43,10 @@ public class AdsCurve {
             case EASE_OUT_SINE -> (float) Math.sin(t * Math.PI / 2);
             case EASE_IN_OUT_SINE -> (float) ((1 - Math.cos(t * Math.PI)) / 2);
             // 圆弧曲线在单位区间外没有实数定义，始终限制其输入。
-            case EASE_IN_CIRC -> 1 - (float) Math.sqrt(1 - Math.pow(Mth.clamp(t, 0, 1), 2));
-            case EASE_OUT_CIRC -> (float) Math.sqrt(1 - Math.pow(Mth.clamp(t, 0, 1) - 1, 2));
+            case EASE_IN_CIRC -> 1 - (float) Math.sqrt(1 - Math.pow(Math.clamp(t, 0, 1), 2));
+            case EASE_OUT_CIRC -> (float) Math.sqrt(1 - Math.pow(Math.clamp(t, 0, 1) - 1, 2));
             case EASE_IN_OUT_CIRC -> {
-                float u = Mth.clamp(t, 0, 1);
+                float u = Math.clamp(t, 0, 1);
                 yield u < 0.5f ? (1 - (float) Math.sqrt(1 - Math.pow(2 * u, 2))) / 2
                         : ((float) Math.sqrt(1 - Math.pow(-2 * u + 2, 2)) + 1) / 2;
             }

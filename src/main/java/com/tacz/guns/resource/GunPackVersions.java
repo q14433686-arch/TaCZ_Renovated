@@ -121,7 +121,7 @@ public final class GunPackVersions {
         }
     }
 
-    /** fabric-loader {@code net.fabricmc.loader.api.Version} 的等价物。 */
+    /** 与 SharedConstants / 依赖谓词同源的版本号比较接口（NeoForge 侧自带实现）。 */
     public interface Version extends Comparable<Version> {
         String getFriendlyString();
 

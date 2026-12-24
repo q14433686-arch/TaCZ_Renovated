@@ -48,7 +48,7 @@ public final class PackConversionRules {
             throw new IllegalArgumentException("Conversion rules require schema_version: 1");
         }
         if (json.has("source_minecraft") && !json.get("source_minecraft").getAsString().equals("1.20.1")) throw new IllegalArgumentException("Rules must target source_minecraft 1.20.1");
-        if (json.has("target_minecraft") && !json.get("target_minecraft").getAsString().equals("26.3")) throw new IllegalArgumentException("Rules must target target_minecraft 26.3");
+        if (json.has("target_minecraft") && !json.get("target_minecraft").getAsString().equals(UniversalPackConverter.TARGET)) throw new IllegalArgumentException("Rules must target target_minecraft " + UniversalPackConverter.TARGET);
         Map<String, Rule> rules = new TreeMap<>();
         if (base != null) rules.putAll(base.itemTags);
         JsonObject entries = json.getAsJsonObject("item_tags");

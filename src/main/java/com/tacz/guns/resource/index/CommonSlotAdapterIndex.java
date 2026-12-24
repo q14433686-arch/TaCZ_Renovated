@@ -7,7 +7,6 @@ import com.tacz.guns.resource.pojo.SlotAdapterIndexPOJO;
 import com.tacz.guns.resource.pojo.data.attachment.SlotAdapterData;
 import com.tacz.guns.util.AllowAttachmentTagMatcher;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 
 import java.util.List;
 import java.util.Objects;
@@ -34,7 +33,7 @@ public class CommonSlotAdapterIndex {
         Preconditions.checkArgument(pojo != null, "index object file is empty");
         Preconditions.checkArgument(pojo.getDisplay() != null, "slot adapter display must be nonnull.");
         Preconditions.checkArgument(pojo.getSlot() != null && pojo.getSlot() != AttachmentType.NONE, "slot adapter slot must be a valid attachment type.");
-        index.sort = Mth.clamp(pojo.getSort(), 0, 65536);
+        index.sort = Math.clamp(pojo.getSort(), 0, 65536);
         index.slot = pojo.getSlot();
         Preconditions.checkArgument(pojo.getAllowedAttachments().stream().noneMatch(Objects::isNull), "Invalid adapter target(s)");
         index.allowedAttachments = List.copyOf(pojo.getAllowedAttachments());

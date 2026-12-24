@@ -8,7 +8,7 @@ import com.tacz.guns.client.resource.pojo.PackInfo;
 import com.tacz.guns.config.client.RenderConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -16,7 +16,6 @@ import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 
@@ -40,8 +39,8 @@ public class CreativePackFilters {
     private final Map<CreativeModeTab, String> selections = new IdentityHashMap<>();
     private final List<PackFilterButton> buttons = new ArrayList<>();
     private final List<FilterOption> options = new ArrayList<>();
-    private Button previousButton;
-    private Button nextButton;
+    private ScrollButton previousButton;
+    private ScrollButton nextButton;
     private CreativeModeTab currentTab;
     private Collection<ItemStack> sourceItems;
     private long packInfoVersion = -1;
@@ -64,12 +63,8 @@ public class CreativePackFilters {
             buttons.add(button);
             add.accept(button);
         }
-        previousButton = Button.builder(Component.literal("▲"), button -> scrollPacks(-1))
-                .bounds(left - 24, top - 3, 20, 12)
-                .tooltip(Tooltip.create(Component.translatable("gui.tacz.creative_pack_filter.previous"))).build();
-        nextButton = Button.builder(Component.literal("▼"), button -> scrollPacks(1))
-                .bounds(left - 24, top + 127, 20, 12)
-                .tooltip(Tooltip.create(Component.translatable("gui.tacz.creative_pack_filter.next"))).build();
+        previousButton = new ScrollButton(left - 24, top - 3, -1);
+        nextButton = new ScrollButton(left - 24, top + 127, 1);
         add.accept(previousButton);
         add.accept(nextButton);
         updateTab(tab, true);
@@ -132,11 +127,11 @@ public class CreativePackFilters {
         if (selected != null) {
             // Returning to a tab/resize: the selected pack must stay within the visible window.
             for (int i = 1; i < options.size(); i++) if (selected.equals(options.get(i).namespace())) {
-                packScroll = Mth.clamp(packScroll, Math.max(0, i - VISIBLE_PACKS), i - 1);
+                packScroll = Math.clamp(packScroll, Math.max(0, i - VISIBLE_PACKS), i - 1);
                 break;
             }
         }
-        packScroll = Mth.clamp(packScroll, 0, maxScroll());
+        packScroll = Math.clamp(packScroll, 0, maxScroll());
         updateButtons();
         applyFilter();
     }
@@ -149,8 +144,8 @@ public class CreativePackFilters {
         currentTab = null;
         sourceItems = null;
         buttons.forEach(button -> button.setOption(null));
-        previousButton.visible = nextButton.visible = false;
-        previousButton.active = nextButton.active = false;
+        previousButton.update(false, false);
+        nextButton.update(false, false);
     }
 
     /**
@@ -223,7 +218,7 @@ public class CreativePackFilters {
     }
 
     private void scrollPacks(int delta) {
-        packScroll = Mth.clamp(packScroll + delta, 0, maxScroll());
+        packScroll = Math.clamp(packScroll + delta, 0, maxScroll());
         updateButtons();
     }
 
@@ -233,9 +228,9 @@ public class CreativePackFilters {
             int optionIndex = packScroll + i;
             buttons.get(i).setOption(optionIndex < options.size() ? options.get(optionIndex) : null);
         }
-        previousButton.visible = nextButton.visible = maxScroll() > 0;
-        previousButton.active = packScroll > 0;
-        nextButton.active = packScroll < maxScroll();
+        int max = maxScroll();
+        previousButton.update(max > 0, packScroll > 0);
+        nextButton.update(max > 0, packScroll < max);
     }
 
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
@@ -253,6 +248,20 @@ public class CreativePackFilters {
 
     private record FilterOption(@Nullable String namespace, Component name, ItemStack icon,
                                 @Nullable Identifier logo, List<ItemStack> items) {
+    }
+
+    private class ScrollButton extends FlatColorButton {
+        private ScrollButton(int x, int y, int direction) {
+            super(x, y, 20, 12, Component.literal(direction < 0 ? "▲" : "▼"),
+                    button -> scrollPacks(direction));
+            setTooltip(Tooltip.create(Component.translatable(direction < 0
+                    ? "gui.tacz.creative_pack_filter.previous" : "gui.tacz.creative_pack_filter.next")));
+        }
+
+        private void update(boolean shown, boolean enabled) {
+            visible = shown;
+            active = shown && enabled;
+        }
     }
 
     private class PackFilterButton extends Button {
@@ -276,17 +285,17 @@ public class CreativePackFilters {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractContents(GuiGraphicsExtractor graphics) {
             if (option == null) {
                 return;
             }
             boolean selected = Objects.equals(option.namespace(), selections.get(currentTab));
             Identifier background = selected ? SELECTED_TAB_SPRITE : TAB_SPRITE;
             int backgroundWidth = selected ? 31 : 28;
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, background, getX(), getY(), backgroundWidth, TAB_HEIGHT);
+            graphics.blitSprite(GuiPipeline.TEXTURED, background, getX(), getY(), backgroundWidth, TAB_HEIGHT);
             if (option.logo() != null) {
                 // UVs cover the full image, independently of its pixel dimensions.
-                graphics.blit(RenderPipelines.GUI_TEXTURED, option.logo(), getX() + 8, getY() + 5, 0, 0, 16, 16, 16, 16);
+                graphics.blit(GuiPipeline.TEXTURED, option.logo(), getX() + 8, getY() + 5, 0, 0, 16, 16, 16, 16);
             } else {
                 graphics.item(option.icon(), getX() + 8, getY() + 5);
             }

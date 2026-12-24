@@ -1,7 +1,7 @@
 package com.tacz.guns.command.sub;
 
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.BoolArgumentType;
+import net.minecraft.commands.arguments.BooleanArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -17,13 +17,13 @@ public class OverwriteCommand {
 
     public static LiteralArgumentBuilder<CommandSourceStack> get() {
         LiteralArgumentBuilder<CommandSourceStack> reload = Commands.literal(OVERWRITE_NAME);
-        RequiredArgumentBuilder<CommandSourceStack, Boolean> enable = Commands.argument(ENABLE, BoolArgumentType.bool());
+        RequiredArgumentBuilder<CommandSourceStack, Boolean> enable = Commands.argument(ENABLE, BooleanArgument.INSTANCE.toBrigadier());
         reload.then(enable.executes(OverwriteCommand::setOverwrite));
         return reload;
     }
 
     private static int setOverwrite(CommandContext<CommandSourceStack> context) {
-        boolean enable = BoolArgumentType.getBool(context, ENABLE);
+        boolean enable = context.getArgument(ENABLE, Boolean.class);
         PreLoadConfig.override.set(!enable);
         // 这条命令绕过了 Cloth 面板的 savingRunnable，而 DefaultPackDebug 是 tacz-pre.toml
         // 里的键：不显式落盘的话，命令行改完重启就回默认（姊妹 1.21.11 线 2026-09-01 的
