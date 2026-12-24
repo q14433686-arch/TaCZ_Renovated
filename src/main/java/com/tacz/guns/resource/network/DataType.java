@@ -16,7 +16,12 @@ public enum DataType {
     ATTACHMENT_TAGS,
     ALLOW_ATTACHMENT_TAGS,
     BLOCK_DATA,
-    BLOCK_INDEX;
+    BLOCK_INDEX,
+    // Append only: the 1.21.11 legacy codec writes enum ordinals. Ordinals after BLOCK_INDEX
+    // are never shifted, so existing wire data stays decodable; needsExtendedSchema() then
+    // classifies these new types as 1.2 extended-schema.
+    ATTACHMENT_VARIANT_DATA, ATTACHMENT_VARIANT_INDEX,
+    SLOT_ADAPTER_DATA, SLOT_ADAPTER_INDEX;
 
     public static final Codec<DataType> CODEC = Codec.STRING.xmap(DataType::valueOf, DataType::name);
 
