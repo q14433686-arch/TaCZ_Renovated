@@ -3,6 +3,26 @@
 版本号格式：`1.1.8+neoforge.<mc>.<标签>`。`+` 之后是 SemVer build metadata，
 因此枪包的 `tacz >= 1.1.8` 依赖检查照常通过（**禁止**改用 `-`，那是 pre-release，会静默不满足 `>=1.1.8`）。
 
+## 1.2.0+neoforge.1.21.11.R1（未发布，2026-12-25）
+
+对齐姊妹 Fabric 1.21.11 `1.2.0+fabric.1.21.11.R2` 的内容/玩法基线（移植账本见
+[`docs/records/PORT_120_TO_12111_20261223.md`](docs/records/PORT_120_TO_12111_20261223.md)）。
+
+- **builtin·OEM 内置配件**：枪械可定义虚拟 OEM 配件（`defaults`/`builtin_attachments`），改装界面的配件列表直接出现「内置」选项
+  （带 `（内置）`/`§9内置原厂配件` 提示），无需背包里有实体配件即可安装/卸载；新增 C2S `c2s_refit_oem`，服务端校验槽位、锁、类型、
+  同名/同型冲突后落 NBT，旧件回背包或掉落。
+- **附件变体与槽位适配器**：`attachment_variants`（replace / overlay 两种模式，自带 zoom / viewsFov / views / mount_offset）与
+  `slot_adapters`（按槽位替换可装附件集合、附带 mount_offset）两套数据从数据→索引→网络缓存→API 全部接线；改装界面新增变体与适配器
+  选择按钮（不可用置灰并提示先卸下配件）；第一人称定位/开镜 FOV/倍率/模型/配件渲染均按变体与适配器生效；新增 C2S
+  `c2s_select_refit_option`（服务端校验后写 NBT 并回包刷新）。
+- **挂板染色 tint**：挂板/发光挂板染色后按方块实体颜色着色（`RegisterColorHandlersEvent.Block`）。
+- **展示架槽位高亮**：准星指向挂板/展示柜时高亮对应槽位格（有物品红 / 空位黄），潜行高亮全部已占用格（`ExtractBlockOutlineRenderStateEvent`）。
+- **配方查看器刷新桥**：远程连接收到枪包同步后，下一个 tick 做一次客户端资源重载，让 JEI / REI 重建枪匠台与查询配方（集成服不触发）。
+- 其它 1.2.0 内容基线（此前多轮已落地）：弹药库方块与 AmmoStorage、工作台双格/配方同步、展示柜与锁定提示、枪械配件数据扩展、
+  粒子/弹孔/抛壳等；1.1.8 核心时期的 R3 / R3-hotfix1~4 修复全部保留。
+- **边界**：光探针（枪口/爆炸面光源 + 展示架反光 `SurfaceLights`/`WorldFlashFrame`/`RackSurfaceLight`）未搬——依赖 target 尚未
+  移植的 bedrock 粒子栈（`NativeMuzzleEffects`/Snowstorm 材质），记 OPEN/defer。
+
 ## 1.1.8+neoforge.1.21.11.R3-hotfix4（未发布，2026-10-27）
 
 跟进姊妹 Fabric 1.21.11 [PR #120](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/pull/120)，
