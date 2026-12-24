@@ -13,6 +13,7 @@ import com.tacz.guns.crafting.result.GunSmithTableResult;
 import com.tacz.guns.init.ModRecipe;
 import com.tacz.guns.network.NetworkHandler;
 import com.tacz.guns.network.message.ServerMessageSyncGunPack;
+import com.tacz.guns.network.message.ServerMessageSyncGunPackPart;
 import com.tacz.guns.resource.filter.RecipeFilter;
 import com.tacz.guns.resource.index.CommonAmmoIndex;
 import com.tacz.guns.resource.index.CommonAttachmentIndex;
@@ -101,6 +102,7 @@ public class CommonAssetsManager implements ICommonResourceProvider {
             .registerTypeAdapter(TabConfig.class, new TabConfig.Deserializer())
             .create();
 
+    private ServerMessageSyncGunPackPart.Snapshot networkSnapshot;
     private final List<INetworkCacheReloadListener> listeners = new ArrayList<>();
     private CommonDataManager<GunData> gunData;
     private CommonDataManager<AttachmentData> attachmentData;
@@ -158,7 +160,11 @@ public class CommonAssetsManager implements ICommonResourceProvider {
         tableRecipe = registerNetwork(new TableRecipeManager(), register);
 
         register.accept((sharedState, backgroundExecutor, barrier, gameExecutor) ->
-                barrier.wait(null).thenRunAsync(AllowAttachmentTagMatcher::resetCache, gameExecutor));
+                barrier.wait(null).thenRunAsync(() -> {
+                    AllowAttachmentTagMatcher.resetCache();
+                    // 1.2.0：reload 结束即预压缩分片，OnDatapackSync 时直接逐玩家发送。
+                    networkSnapshot = ServerMessageSyncGunPackPart.prepare(getNetworkCache());
+                }, gameExecutor));
     }
 
     private <T extends INetworkCacheReloadListener> T registerNetwork(T listener, java.util.function.Consumer<PreparableReloadListener> register) {
@@ -359,8 +365,17 @@ public class CommonAssetsManager implements ICommonResourceProvider {
         //
         // REI already reacts to the vanilla recipe-update packet which follows this event. Do not
         // race that reload with REI's internal reloadPlugins hook from the gun-pack packet handler.
-        ServerMessageSyncGunPack message = new ServerMessageSyncGunPack(getInstance().getNetworkCache());
-        event.getRelevantPlayers().forEach(player -> NetworkHandler.sendToClientPlayer(message, player));
+        // 1.2.0：优先发预压缩的分片快照（含扩展 schema 协商）；不支持分片通道的旧客户端
+        // 由 Snapshot#send 回落到 legacy 整包。
+        CommonAssetsManager manager = getInstance();
+        ServerMessageSyncGunPackPart.Snapshot snapshot = manager.networkSnapshot;
+        if (snapshot == null) {
+            // Use the same schema/size negotiation even if a sync races initial snapshot setup.
+            snapshot = ServerMessageSyncGunPackPart.prepare(manager.getNetworkCache());
+            manager.networkSnapshot = snapshot;
+        }
+        ServerMessageSyncGunPackPart.Snapshot ready = snapshot;
+        event.getRelevantPlayers().forEach(ready::send);
         event.sendRecipes(ModRecipe.GUN_SMITH_TABLE_CRAFTING.get());
     }
 
