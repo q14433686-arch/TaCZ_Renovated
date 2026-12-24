@@ -295,4 +295,13 @@
   "tooltip.tacz.attachment.laser.color": "Cor do laser: %s",
   "config.tacz.client.render.laser_fadeout": "Laser Fadeout Effect",
   "config.tacz.client.render.laser_fadeout.desc": "Whether or not apply fadeout effect on the laser beam. Close this may improve laser performance under some shaders."
+  ,"gui.tacz.display_case.locked_hint": "It's locked. [%s] to unlock."
+  ,"gui.tacz.display_case.unlocked_hint": "It's unlocked. [%s] to lock."
+  ,"block.tacz.gun_pegboard": "Pegboard"
+  ,"tooltip.tacz.gun_pegboard.dye": "Use dyes to change the color, or a cauldron to remove it."
+  ,"tooltip.tacz.gun_pegboard.link_color": "Undyed pegboards automatically inherit color when placed next to dyed pegboards."
+  ,"block.tacz.glow_gun_pegboard": "Glow Pegboard"
+  ,"block.tacz.gun_display_case": "Gun Display Case"
+  ,"item.tacz.gun_display_case": "Gun Display Case"
+  ,"tooltip.tacz.gun_display_case": "Can be used to display your private collection, and is very secure."
 }

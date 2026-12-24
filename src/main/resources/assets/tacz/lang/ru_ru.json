@@ -295,4 +295,13 @@
   "tooltip.tacz.attachment.laser.color": "Цвет лазера: %s",
   "config.tacz.client.render.laser_fadeout": "Эффект рассеивания лазера",
   "config.tacz.client.render.laser_fadeout.desc": "Применять ли эффект рассеивания к лазерному лучу. Выключите данный параметр, если испытываете проблемы с производительностью при включенных шейдерах"
+  ,"gui.tacz.display_case.locked_hint": "Она заблокирована. Нажмите [%s], чтобы разблокировать."
+  ,"gui.tacz.display_case.unlocked_hint": "Она разблокирована. Нажмите [%s], чтобы заблокировать."
+  ,"block.tacz.gun_pegboard": "Пегборд"
+  ,"tooltip.tacz.gun_pegboard.dye": "Используйте красители, чтобы изменить цвет или котел, чтобы убрать его."
+  ,"tooltip.tacz.gun_pegboard.link_color": "Неокрашенные пегборды автоматически перекрашиваются в цвет рядом поставленных покрашенных пегбордов."
+  ,"block.tacz.glow_gun_pegboard": "Светящийся пегборд"
+  ,"block.tacz.gun_display_case": "Оружейная витрина"
+  ,"item.tacz.gun_display_case": "Оружейная витрина"
+  ,"tooltip.tacz.gun_display_case": "Может быть использована для показа вашей личной коллекции, и очень безопасна."
 }

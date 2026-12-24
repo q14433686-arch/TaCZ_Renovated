@@ -154,4 +154,13 @@
   "config.tacz.common.other.target_sound_distance.desc": "Hedef vurulduğu zaman geri dönen sesin maksimum uzaklığı, vagon tipi dahil",
   "death.attack.tacz.bullet": "%1$s, %2$s tarafından vurularak öldürüldü",
   "death.attack.tacz.bullet.item": "%1$s, %2$s tarafından %3$s ile vurularak öldürüldü"
+  ,"gui.tacz.display_case.locked_hint": "It's locked. [%s] to unlock."
+  ,"gui.tacz.display_case.unlocked_hint": "It's unlocked. [%s] to lock."
+  ,"block.tacz.gun_pegboard": "Pegboard"
+  ,"tooltip.tacz.gun_pegboard.dye": "Use dyes to change the color, or a cauldron to remove it."
+  ,"tooltip.tacz.gun_pegboard.link_color": "Undyed pegboards automatically inherit color when placed next to dyed pegboards."
+  ,"block.tacz.glow_gun_pegboard": "Glow Pegboard"
+  ,"block.tacz.gun_display_case": "Gun Display Case"
+  ,"item.tacz.gun_display_case": "Gun Display Case"
+  ,"tooltip.tacz.gun_display_case": "Can be used to display your private collection, and is very secure."
 }

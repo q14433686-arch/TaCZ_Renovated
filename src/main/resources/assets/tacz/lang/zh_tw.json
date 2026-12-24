@@ -445,4 +445,13 @@
   "tacz.configuration.HoldToAim.tooltip": "长按瞄准",
   "tacz.configuration.HoldToCrawl.tooltip": "长按爬行",
   "tacz.configuration.AutoReload.tooltip": "自动换弹"
+  ,"gui.tacz.display_case.locked_hint": "已上鎖。按 [%s] 以解鎖。"
+  ,"gui.tacz.display_case.unlocked_hint": "已解鎖。按 [%s] 以上鎖。"
+  ,"block.tacz.gun_pegboard": "穿孔板"
+  ,"tooltip.tacz.gun_pegboard.dye": "可染色，可用鍋釜洗掉染上的顏色。"
+  ,"tooltip.tacz.gun_pegboard.link_color": "無染色的穿孔板會自動延用相鄰穿孔板的顏色。"
+  ,"block.tacz.glow_gun_pegboard": "發光穿孔板"
+  ,"block.tacz.gun_display_case": "槍械展示櫃"
+  ,"item.tacz.gun_display_case": "槍械展示櫃"
+  ,"tooltip.tacz.gun_display_case": "用以收納你的個人收藏，非常安全。"
 }

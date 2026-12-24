@@ -295,4 +295,13 @@
   "tooltip.tacz.attachment.laser.color": "Màu Laser: %s",
   "config.tacz.client.render.laser_fadeout": "Hiệu ứng làm mờ Laser",
   "config.tacz.client.render.laser_fadeout.desc": "Áp dụng hiệu ứng mờ đi cho tia laser hay không. Tắt lựa chọn này có thể tăng hiệu suất laser với một số shader."
+  ,"gui.tacz.display_case.locked_hint": "It's locked. [%s] to unlock."
+  ,"gui.tacz.display_case.unlocked_hint": "It's unlocked. [%s] to lock."
+  ,"block.tacz.gun_pegboard": "Pegboard"
+  ,"tooltip.tacz.gun_pegboard.dye": "Use dyes to change the color, or a cauldron to remove it."
+  ,"tooltip.tacz.gun_pegboard.link_color": "Undyed pegboards automatically inherit color when placed next to dyed pegboards."
+  ,"block.tacz.glow_gun_pegboard": "Glow Pegboard"
+  ,"block.tacz.gun_display_case": "Gun Display Case"
+  ,"item.tacz.gun_display_case": "Gun Display Case"
+  ,"tooltip.tacz.gun_display_case": "Can be used to display your private collection, and is very secure."
 }

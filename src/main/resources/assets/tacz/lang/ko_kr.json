@@ -295,4 +295,13 @@
   "tooltip.tacz.attachment.laser.color": "레이저 색: %s",
   "config.tacz.client.render.laser_fadeout": "레이저 페이드 아웃 효과",
   "config.tacz.client.render.laser_fadeout.desc": "레이저에 페이드아웃(서서히 사라지기) 효과를 적용할지 여부입니다. 비활성화 시 일부 셰이더에서 레이저의 성능이 향상될 수 있습니다."
+  ,"gui.tacz.display_case.locked_hint": "잠겨 있습니다. [%s]를 입력하여 잠금을 해제하세요."
+  ,"gui.tacz.display_case.unlocked_hint": "잠겨 있지 않습니다. [%s]를 입력하여 잠금 하세요."
+  ,"block.tacz.gun_pegboard": "타공판"
+  ,"tooltip.tacz.gun_pegboard.dye": "염료를 사용해 염색하거나, 가마솥을 이용해 색을 제거할 수 있습니다."
+  ,"tooltip.tacz.gun_pegboard.link_color": "염색되지 않은 타공판은 염색된 타공판 옆에 배치되면 자동으로 색상을 물려받습니다."
+  ,"block.tacz.glow_gun_pegboard": "발광 타공판"
+  ,"block.tacz.gun_display_case": "총기 진열장"
+  ,"item.tacz.gun_display_case": "총기 진열장"
+  ,"tooltip.tacz.gun_display_case": "개인 소장품을 전시하는 데 사용될 수 있으며, 매우 안전합니다."
 }

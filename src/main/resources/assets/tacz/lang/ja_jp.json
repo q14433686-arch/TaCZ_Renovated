@@ -295,4 +295,13 @@
   "tooltip.tacz.attachment.laser.color": "レーザーの色: %s",
   "config.tacz.client.render.laser_fadeout": "レーザーのフェードアウト効果",
   "config.tacz.client.render.laser_fadeout.desc": "レーザービームにフェードアウト効果を適用するかどうか。これをオフにすると、シェーダーを使用した環境でパフォーマンスが向上する可能性があります。"
+  ,"gui.tacz.display_case.locked_hint": "ロックされています。 [%s]でアンロックしてください。"
+  ,"gui.tacz.display_case.unlocked_hint": "ロックされていません。 [%s]でロックできます。"
+  ,"block.tacz.gun_pegboard": "パンチングボード"
+  ,"tooltip.tacz.gun_pegboard.dye": "染料を使って色をつけることができ、また大釜で色を除去することができます。"
+  ,"tooltip.tacz.gun_pegboard.link_color": "染められていないパンチングボードは置かれた際、隣のパンチングボードの色を受け継ぎます。"
+  ,"block.tacz.glow_gun_pegboard": "輝くパンチングボード"
+  ,"block.tacz.gun_display_case": "銃のディスプレイケース"
+  ,"item.tacz.gun_display_case": "銃のディスプレイケース"
+  ,"tooltip.tacz.gun_display_case": "個人的なコレクションを表示するために使用でき、非常に安全です。"
 }
