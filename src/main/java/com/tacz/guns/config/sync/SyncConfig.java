@@ -31,9 +31,13 @@ public class SyncConfig {
     public static ModConfigSpec.BooleanValue ENABLE_CRAWL;
     // 腾空时仅用移动/站立腰射不准度（忽略瞄准/趴下/潜行）
     public static ModConfigSpec.BooleanValue USE_HIP_FIRE_INACCURACY_WHILE_AIRBORNE;
+    // 挂板可放置物品白/黑名单（在 TACZ 枪/配件/弹药/弹药盒之外额外允许/禁止的物品 id）
+    public static ModConfigSpec.ConfigValue<List<String>> GUN_PEGBOARD_WHITELIST_ITEMS;
+    public static ModConfigSpec.ConfigValue<List<String>> GUN_PEGBOARD_BLACKLIST_ITEMS;
 
     public static void init(ModConfigSpec.Builder builder) {
         interactKey(builder);
+        gunPegboard(builder);
         baseMultiplier(builder);
         misc(builder);
     }
@@ -52,6 +56,18 @@ public class SyncConfig {
 
         builder.comment("These blacklist entities can be interacted with when the interact key is pressed");
         INTERACT_KEY_BLACKLIST_ENTITIES = builder.define("InteractKeyBlacklistEntities", Lists.newArrayList());
+
+        builder.pop();
+    }
+
+    public static void gunPegboard(ModConfigSpec.Builder builder) {
+        builder.push("gun_pegboard");
+
+        builder.comment("Extra item ids allowed on the gun pegboard, in addition to TACZ guns, attachments, ammo, and ammo boxes");
+        GUN_PEGBOARD_WHITELIST_ITEMS = builder.define("GunPegboardWhitelistItems", Lists.newArrayList());
+
+        builder.comment("Item ids denied on the gun pegboard. This list takes priority over the default allowed TACZ item types and whitelist");
+        GUN_PEGBOARD_BLACKLIST_ITEMS = builder.define("GunPegboardBlacklistItems", Lists.newArrayList());
 
         builder.pop();
     }

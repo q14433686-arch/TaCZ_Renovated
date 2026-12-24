@@ -2,6 +2,7 @@ package com.tacz.guns.event;
 
 import com.tacz.guns.GunMod;
 import com.tacz.guns.config.util.AmmoBlockConfigRead;
+import com.tacz.guns.config.util.GunPegboardItemConfigRead;
 import com.tacz.guns.config.util.HeadShotAABBConfigRead;
 import com.tacz.guns.config.util.InteractKeyConfigRead;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -54,6 +55,7 @@ public class LoadingConfigEvent {
         if (CONFIG_NAME.equals(fileName)) {
             HeadShotAABBConfigRead.init();
             InteractKeyConfigRead.init();
+            GunPegboardItemConfigRead.init();
         } else if (COMMON_CONFIG_NAME.equals(fileName)) {
             AmmoBlockConfigRead.init();
         }
