@@ -33,6 +33,8 @@ public abstract class LocalPlayerMixin implements IClientPlayerGunOperator {
     @Unique
     @Override
     public ShootResult shoot() {
+        if (tac$data.isTimedStateLocked()) return ShootResult.COOL_DOWN;
+        tac$data.autoReloadSuppressed = false;
         tac$reload.cancelReload();
         return tac$shoot.shoot();
     }
@@ -52,6 +54,8 @@ public abstract class LocalPlayerMixin implements IClientPlayerGunOperator {
     @Unique
     @Override
     public void reload() {
+        if (tac$data.isTimedStateLocked()) return;
+        tac$data.autoReloadSuppressed = false;
         tac$reload.reload();
     }
 
@@ -150,6 +154,8 @@ public abstract class LocalPlayerMixin implements IClientPlayerGunOperator {
 
     @Override
     public boolean chargeShoot(boolean isCharge) {
+        if (tac$data.isTimedStateLocked()) return false;
+        if (isCharge) tac$data.autoReloadSuppressed = false;
         return tac$shoot.chargeShoot(isCharge);
     }
 
