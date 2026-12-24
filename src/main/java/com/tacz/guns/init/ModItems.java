@@ -49,6 +49,8 @@ public class ModItems {
             ITEMS.registerItem("gun_pegboard", props -> new GunPegboardItem(ModBlocks.GUN_PEGBOARD.get(), props));
     public static final DeferredItem<GunPegboardItem> GLOW_GUN_PEGBOARD =
             ITEMS.registerItem("glow_gun_pegboard", props -> new GunPegboardItem(ModBlocks.GLOW_GUN_PEGBOARD.get(), props));
+    public static final DeferredItem<BlockItem> GUN_DISPLAY_CASE =
+            ITEMS.registerSimpleBlockItem("gun_display_case", ModBlocks.GUN_DISPLAY_CASE);
     public static final DeferredItem<AmmoBoxItem> AMMO_BOX =
             ITEMS.registerItem("ammo_box", AmmoBoxItem::new);
     public static final DeferredItem<TargetMinecartItem> TARGET_MINECART =
