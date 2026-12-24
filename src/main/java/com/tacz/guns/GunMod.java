@@ -55,6 +55,7 @@ public class GunMod {
         ModSounds.SOUNDS.register(modEventBus);
         ModParticles.PARTICLE_TYPES.register(modEventBus);
         ModAttributes.ATTRIBUTES.register(modEventBus);
+        com.tacz.guns.init.ModCriteria.TRIGGER_TYPES.register(modEventBus);
 
         modEventBus.addListener(ModItems::onCommonSetup);
         modEventBus.addListener(NetworkHandler::register);

@@ -3,8 +3,6 @@ package com.tacz.guns.client.compat;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.resource.network.CommonNetworkCache;
 import net.minecraft.client.Minecraft;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.fml.ModList;
 
 /**
@@ -17,7 +15,6 @@ import net.neoforged.fml.ModList;
  * 的分支实现：检测到 JEI/REI 任一存在时，在枪包同步后的下一个 client tick 执行一次
  * {@code client.reloadResourcePacks()}，由各查看器自己的资源重载监听器重建数据。集成服（内存连接）不请求。
  */
-@OnlyIn(Dist.CLIENT)
 public final class RecipeViewerReloadBridge {
     private static boolean reloadRequested;
     private static boolean reloadInProgress;

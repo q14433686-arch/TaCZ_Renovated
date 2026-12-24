@@ -67,6 +67,7 @@ public class ClientMessageRefitGun implements CustomPacketPayload {
             // supplied enum when deciding which attachment slot to replace.
             AttachmentType realType = attachment.getType(attachmentItem);
             ItemStack oldAttachment = gun.getAttachment(gunItem, realType);
+            ItemStack refitBefore = gunItem.copy();
             gun.installAttachment(gunItem, attachmentItem);
             AttachmentPropertyManager.postChangeEvent(player, gunItem);
             // 1.2.0 builtin·OEM：被替换下来的如果是虚拟 OEM 配件（枪包 builtin 选项，不是真实物品），直接丢弃，不塞回背包。
@@ -74,6 +75,7 @@ public class ClientMessageRefitGun implements CustomPacketPayload {
             if (realType == AttachmentType.EXTENDED_MAG) {
                 gun.dropAllAmmo(player, gunItem);
             }
+            com.tacz.guns.advancement.GunRefitTrigger.INSTANCE.trigger(player, refitBefore, gunItem);
             player.inventoryMenu.broadcastChanges();
             NetworkHandler.sendToClientPlayer(ServerMessageRefreshRefitScreen.INSTANCE, player);
             GunMod.LOGGER.debug("WP③ C2S refit gunSlot={} attachmentSlot={} type={}",

@@ -60,10 +60,12 @@ public record ClientMessageSelectRefitOption(int gunSlot, AttachmentType slot, K
             return;
         }
         var stack = player.getMainHandItem();
+        var before = stack.copy();
         if (!apply(stack)) {
             return;
         }
         AttachmentPropertyManager.postChangeEvent(player, player.getMainHandItem());
+        com.tacz.guns.advancement.GunRefitTrigger.INSTANCE.trigger(player, before, stack);
         player.inventoryMenu.broadcastChanges();
         NetworkHandler.sendToClientPlayer(ServerMessageRefreshRefitScreen.INSTANCE, player);
     }

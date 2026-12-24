@@ -81,6 +81,7 @@ public class ClientMessageInstallVirtualAttachment implements CustomPacketPayloa
             }
 
             VirtualOemAttachment.mark(part);
+            ItemStack refitBefore = gun.copy();
             iGun.installAttachment(gun, part);
             if (!ItemStack.isSameItemSameComponents(part, iGun.getAttachment(gun, attachmentType))) {
                 return;
@@ -92,6 +93,7 @@ public class ClientMessageInstallVirtualAttachment implements CustomPacketPayloa
                 iGun.dropAllAmmo(player, gun);
             }
             AttachmentPropertyManager.postChangeEvent(player, gun);
+            com.tacz.guns.advancement.GunRefitTrigger.INSTANCE.trigger(player, refitBefore, gun);
             player.inventoryMenu.broadcastChanges();
             NetworkHandler.sendToClientPlayer(ServerMessageRefreshRefitScreen.INSTANCE, player);
         });

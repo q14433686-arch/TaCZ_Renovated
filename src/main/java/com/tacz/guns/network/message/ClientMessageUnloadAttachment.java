@@ -62,6 +62,7 @@ public class ClientMessageUnloadAttachment implements CustomPacketPayload {
             }
             // Remove first, then give the item back. This avoids duplication if the component
             // write fails; a full inventory falls back to dropping the attachment.
+            ItemStack refitBefore = gunItem.copy();
             gun.unloadAttachment(gunItem, message.attachmentType);
             if (!gun.getAttachment(gunItem, message.attachmentType).isEmpty()) {
                 return;
@@ -73,6 +74,7 @@ public class ClientMessageUnloadAttachment implements CustomPacketPayload {
             if (message.attachmentType == AttachmentType.EXTENDED_MAG) {
                 gun.dropAllAmmo(player, gunItem);
             }
+            com.tacz.guns.advancement.GunRefitTrigger.INSTANCE.trigger(player, refitBefore, gunItem);
             player.inventoryMenu.broadcastChanges();
             NetworkHandler.sendToClientPlayer(ServerMessageRefreshRefitScreen.INSTANCE, player);
             GunMod.LOGGER.debug("WP③ C2S unload attachment gunSlot={} type={}",
