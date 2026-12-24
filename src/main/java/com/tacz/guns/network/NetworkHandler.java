@@ -30,6 +30,9 @@ public class NetworkHandler {
     @SubscribeEvent
     public static void register(final RegisterPayloadHandlersEvent event) {
         final PayloadRegistrar registrar = event.registrar(VERSION);
+        // 1.2.0 新增载荷：独立版本 + optional —— 对端（1.1.8 客户端/服务端）没有这些通道时连接仍可建立，
+        // 发送前用 ICommonPacketListener#hasChannel 探测（等价姊妹线 Fabric 的 canSend 协商）。
+        final PayloadRegistrar v120 = registrar.versioned("1.2.0").optional();
         registrar.playToServer(ClientMessagePlayerShoot.TYPE, ClientMessagePlayerShoot.STREAM_CODEC, ClientMessagePlayerShoot::handle);
         registrar.playToServer(ClientMessagePlayerReloadGun.TYPE, ClientMessagePlayerReloadGun.STREAM_CODEC, ClientMessagePlayerReloadGun::handle);
         registrar.playToServer(ClientMessagePlayerCancelReload.TYPE, ClientMessagePlayerCancelReload.STREAM_CODEC, ClientMessagePlayerCancelReload::handle);
@@ -54,6 +57,10 @@ public class NetworkHandler {
         registrar.playToServer(ClientMessagePlayerMelee.TYPE, ClientMessagePlayerMelee.STREAM_CODEC, ClientMessagePlayerMelee::handle);
         registrar.playToServer(ClientMessagePlayerUnloadGun.TYPE, ClientMessagePlayerUnloadGun.STREAM_CODEC, ClientMessagePlayerUnloadGun::handle);
         registrar.playToClient(ServerMessageGunUnload.TYPE, ServerMessageGunUnload.STREAM_CODEC, ServerMessageGunUnload::handle);
+
+        // ---- 1.2.0 新增的 S2C：枪包分片同步 ----
+        v120.playToClient(ServerMessageSyncGunPackPart.TYPE, ServerMessageSyncGunPackPart.CODEC, ServerMessageSyncGunPackPart::handle);
+        v120.playToClient(ServerMessageSyncGunPackPart.Extended.TYPE, ServerMessageSyncGunPackPart.Extended.CODEC, ServerMessageSyncGunPackPart::handleExtended);
 
         registrar.playToClient(ServerMessageGunDraw.TYPE, ServerMessageGunDraw.STREAM_CODEC, ServerMessageGunDraw::handle);
         registrar.playToClient(ServerMessageGunFire.TYPE, ServerMessageGunFire.STREAM_CODEC, ServerMessageGunFire::handle);

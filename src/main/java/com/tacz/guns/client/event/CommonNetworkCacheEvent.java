@@ -1,6 +1,7 @@
 package com.tacz.guns.client.event;
 
 import com.tacz.guns.client.resource.ClientIndexManager;
+import com.tacz.guns.client.network.ClientPacketHandlers;
 import com.tacz.guns.resource.CommonAssetsManager;
 import com.tacz.guns.resource.network.CommonNetworkCache;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
@@ -21,5 +22,7 @@ public final class CommonNetworkCacheEvent {
         }
         CommonNetworkCache.INSTANCE.clear();
         ClientIndexManager.clear();
+        // Discard any partial chunked gun-pack snapshot from the departing connection.
+        ClientPacketHandlers.clearPendingGunPackSync();
     }
 }

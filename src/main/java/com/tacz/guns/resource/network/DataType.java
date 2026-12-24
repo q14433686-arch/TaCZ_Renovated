@@ -19,4 +19,9 @@ public enum DataType {
     BLOCK_INDEX;
 
     public static final Codec<DataType> CODEC = Codec.STRING.xmap(DataType::valueOf, DataType::name);
+
+    /** Types whose wire form needs the 1.2 extended chunk schema (index ordinals / object-form OEMs). */
+    public boolean needsExtendedSchema() {
+        return ordinal() > BLOCK_INDEX.ordinal();
+    }
 }

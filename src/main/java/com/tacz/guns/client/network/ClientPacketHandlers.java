@@ -1,5 +1,6 @@
 package com.tacz.guns.client.network;
 
+import com.tacz.guns.GunMod;
 import com.tacz.guns.api.LogicalSide;
 import com.tacz.guns.api.client.event.SwapItemWithOffHand;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
@@ -37,6 +38,15 @@ import com.tacz.guns.network.message.event.ServerMessageGunMelee;
 import com.tacz.guns.network.message.event.ServerMessageGunReload;
 import com.tacz.guns.network.message.event.ServerMessageGunShoot;
 import com.tacz.guns.resource.network.CommonNetworkCache;
+import com.tacz.guns.resource.network.GunPackSync;
+import com.tacz.guns.resource.network.DataType;
+import com.tacz.guns.resource.CommonAssetsManager;
+import com.tacz.guns.network.message.ServerMessageSyncGunPackPart;
+import io.netty.buffer.Unpooled;
+import net.minecraft.network.Connection;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -47,10 +57,15 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.common.NeoForge;
 
 import java.util.List;
+import java.util.Map;
+import java.io.IOException;
 
 public final class ClientPacketHandlers {
     private ClientPacketHandlers() {
     }
+
+    /** Single in-flight gun pack snapshot; cleared on disconnect so partial data is discarded. */
+    private static final GunPackSync.Receiver GUN_PACK_RECEIVER = new GunPackSync.Receiver();
 
     private static LivingEntity living(int id) {
         Level level = Minecraft.getInstance().level;
@@ -184,18 +199,58 @@ public final class ClientPacketHandlers {
         message.getEntries().forEach(entry -> syncedData.set(entity, entry.getKey(), entry.getValue()));
     }
 
-    public static void onSyncGunPack(ServerMessageSyncGunPack message) {
-        CommonNetworkCache.INSTANCE.fromNetwork(message.getCache());
+    /** Discard partial data on disconnect; packet processing always runs on the client thread. */
+    public static void clearPendingGunPackSync() {
+        GUN_PACK_RECEIVER.clear();
+    }
+
+    private static boolean isCurrent(Connection connection) {
+        var handler = Minecraft.getInstance().getConnection();
+        return handler != null && handler.getConnection() == connection && connection.isConnected();
+    }
+
+    /** Legacy NeoForge channel: the connection is captured when the packet is received. */
+    public static void onSyncGunPack(ServerMessageSyncGunPack message, Connection connection) {
+        installGunPackCache(message.getCache(), connection);
+    }
+
+    /** Assemble and install the new chunk protocol only for the current connection. */
+    public static void onSyncGunPackPart(ServerMessageSyncGunPackPart message, Connection connection) {
+        if (!isCurrent(connection)) return;
+        try {
+            byte[] data = GUN_PACK_RECEIVER.accept(message.part());
+            if (data == null) return;
+            var buffer = new FriendlyByteBuf(Unpooled.wrappedBuffer(data));
+            try {
+                installGunPackCache(ServerMessageSyncGunPack.readCache(buffer, GunPackSync.MAX_SYNC_SIZE), connection);
+            } finally {
+                buffer.release();
+            }
+        } catch (IOException | RuntimeException exception) {
+            GUN_PACK_RECEIVER.clear();
+            GunMod.LOGGER.error("Failed to synchronize gun pack data", exception);
+            connection.disconnect(Component.literal("Failed to synchronize gun pack data"));
+        }
+    }
+
+    /** Install the network cache and rebuild the client indexes in order. */
+    private static void installGunPackCache(Map<DataType, Map<Identifier, String>> cache, Connection sourceConnection) {
+        if (!isCurrent(sourceConnection)) return;
+        if (!sourceConnection.isMemoryConnection()) {
+            CommonAssetsManager.clearInstance();
+        }
+        // Ordering is intentional: viewers must observe the newly installed cache and rebuilt index.
+        CommonNetworkCache.INSTANCE.fromNetwork(cache);
         ClientIndexManager.reload();
 
-        // OnDatapackSyncEvent sends this cache before the vanilla recipe update and the
-        // requested NeoForge recipe-content payload. Those native packets trigger REI's
-        // reload and JEI's startup/restart respectively, after the indexes above are ready.
-        // Do not invoke REI's internal reload hook here: it races the normal REI reload.
+        // NOTE: RecipeViewerReloadBridge.requestReload() belongs to the batch-4 REI/JEI viewer
+        // cluster (client/compat absent here); wired when that cluster lands.
 
-        // Creative tab contents are built before the integrated server sends the gun-pack cache.
-        // Rebuild them now so the tab receives initialized gun/ammo/attachment/workbench stacks
-        // instead of the bare registry items that have no data-pack id or dynamic model.
+        refreshCreativeTabContents();
+    }
+
+    /** Rebuild creative tabs and search indexes after TaCZ installs its own pack data. */
+    private static void refreshCreativeTabContents() {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level != null && minecraft.getConnection() != null && minecraft.player != null) {
             // LocalPlayer does not expose the server permission level in 26.1.2.
