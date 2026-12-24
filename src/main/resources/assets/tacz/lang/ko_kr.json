@@ -323,5 +323,8 @@
   "tooltip.tacz.ammo_storage.description.extra": "탄약 상자의 내용물을 신속하게 보충하거나 보관하기 위해",
   "gui.tacz.interact_key.text.ammo_storage_pickup": "현재 무기의 탄약 한 묶음을 획득합니다",
   "gui.tacz.refit.builtin_suffix": " (내장형)",
-  "tooltip.tacz.attachment.builtin": "§9내장형 부착물"
+  "tooltip.tacz.attachment.builtin": "§9내장형 부착물",
+  "gui.tacz.refit.variant_default": "기본값",
+  "gui.tacz.refit.adapter_none": "어댑터 없음",
+  "gui.tacz.refit.adapter_requires_unload": "이 어댑터를 교체하기 전에 현재 부착물을 분리하십시오."
 }

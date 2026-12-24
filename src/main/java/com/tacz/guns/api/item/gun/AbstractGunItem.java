@@ -265,9 +265,7 @@ public abstract class AbstractGunItem extends Item implements IGun, IAnimationIt
         IAttachment iAttachment = IAttachment.getIAttachmentOrNull(attachmentItem);
         IGun iGun = IGun.getIGunOrNull(gun);
         if (iGun != null && iAttachment != null) {
-            Identifier gunId = iGun.getGunId(gun);
-            Identifier attachmentId = iAttachment.getAttachmentId(attachmentItem);
-            return AllowAttachmentTagMatcher.match(gunId, attachmentId);
+            return com.tacz.guns.util.SlotAdapterHelper.allowsAttachment(gun, iAttachment.getType(attachmentItem), iAttachment.getAttachmentId(attachmentItem));
         }
         return false;
     }

@@ -323,5 +323,8 @@
   "tooltip.tacz.ammo_storage.description.extra": "для быстрого пополнения или хранения содержимого ящиков с патронами",
   "gui.tacz.interact_key.text.ammo_storage_pickup": "Взять x1 стак патронов для текущего оружия",
   "gui.tacz.refit.builtin_suffix": " (Встроенный)",
-  "tooltip.tacz.attachment.builtin": "§9Встроенный обвес"
+  "tooltip.tacz.attachment.builtin": "§9Встроенный обвес",
+  "gui.tacz.refit.variant_default": "Стандартный",
+  "gui.tacz.refit.adapter_none": "Без адаптера",
+  "gui.tacz.refit.adapter_requires_unload": "Снимите текущий обвес для изменения адаптера."
 }

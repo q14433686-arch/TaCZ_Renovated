@@ -151,17 +151,15 @@ public class CameraSetupEvent {
             }
             CompoundTag scopeTag = iGun.getAttachmentTag(stack, AttachmentType.SCOPE);
             int zoomNumber = AttachmentItemDataAccessor.getZoomNumberFromTag(scopeTag);
-            // 尝试使用配件fov修改，若无则尝试使用枪械本身fov修改，否则维持不变
-            float modifiedFov = TimelessAPI.getClientAttachmentIndex(scopeItemId)
-                    .map(index -> {
-                        float[] viewsFov = index.getViewsFov();
-                        return viewsFov[zoomNumber % viewsFov.length];
-                    })
-                    .orElse(
-                            TimelessAPI.getGunDisplay(stack)
-                                    .map(GunDisplayInstance::getZoomModelFov)
-                                    .orElse((float) event.getFOV())
-                    );
+            // 尝试使用配件（或配件变体）fov 修改，若无则尝试使用枪械本身 fov 修改，否则维持不变
+            Identifier resolved = scopeItemId;
+            float modifiedFov = TimelessAPI.getClientAttachmentVariantIndex(resolved, scopeTag)
+                    .map(index -> index.getViewsFov())
+                    .or(() -> TimelessAPI.getClientAttachmentIndex(resolved).map(index -> index.getViewsFov()))
+                    .map(fovs -> fovs[Math.floorMod(zoomNumber, fovs.length)])
+                    .orElseGet(() -> TimelessAPI.getGunDisplay(stack)
+                            .map(GunDisplayInstance::getZoomModelFov)
+                            .orElse((float) event.getFOV()));
             if (livingEntity instanceof LocalPlayer localPlayer) {
                 IClientPlayerGunOperator gunOperator = IClientPlayerGunOperator.fromLocalPlayer(localPlayer);
                 float aimingProgress = gunOperator.getClientAimingProgress((float) event.getPartialTick());

@@ -17,8 +17,13 @@ import com.tacz.guns.client.sound.SoundPlayManager;
 import com.tacz.guns.network.message.ClientMessageInstallVirtualAttachment;
 import com.tacz.guns.network.message.ClientMessageLaserColor;
 import com.tacz.guns.network.message.ClientMessageRefitGun;
+import com.tacz.guns.network.message.ClientMessageSelectRefitOption;
 import com.tacz.guns.network.message.ClientMessageUnloadAttachment;
+import com.tacz.guns.resource.index.CommonAttachmentVariantIndex;
+import com.tacz.guns.resource.index.CommonSlotAdapterIndex;
 import com.tacz.guns.sound.SoundManager;
+import com.tacz.guns.util.SlotAdapterHelper;
+import com.tacz.guns.util.VariantHelper;
 import com.tacz.guns.util.VirtualOemAttachment;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.minecraft.client.Minecraft;
@@ -33,6 +38,9 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 public class GunRefitScreen extends Screen {
@@ -46,6 +54,7 @@ public class GunRefitScreen extends Screen {
     private static final int INVENTORY_ATTACHMENT_SLOT_COUNT = 8;
     private static boolean HIDE_GUN_PROPERTY_DIAGRAMS = true;
 
+    private static final int VARIANT_BUTTON_WIDTH = 78, VARIANT_BUTTON_HEIGHT = 12, VARIANT_BUTTON_SPACING = 1;
     private int currentPage = 0;
 
     public GunRefitScreen() {
@@ -257,6 +266,95 @@ public class GunRefitScreen extends Screen {
         return connection != null && connection.hasChannel(ClientMessageInstallVirtualAttachment.TYPE);
     }
 
+    /** 1.2.0 变体·插槽簇：服务端是否支持选择变体/槽位适配器（v120 optional 通道探测，等价 Fabric canSend）。 */
+    private static boolean canSendSelectRefitOption() {
+        var connection = Minecraft.getInstance().getConnection();
+        return connection != null && connection.hasChannel(ClientMessageSelectRefitOption.TYPE);
+    }
+
+    /** 1.2.0 变体·插槽簇：当前槽位的配件变体按钮组（默认 + 各变体），对齐姊妹 GunRefitScreen#addVariantButtons。 */
+    private void addVariantButtons(AttachmentType type, ItemStack attachmentItem, Inventory inventory, int x, int y) {
+        if (!(attachmentItem.getItem() instanceof IAttachment attachment)) {
+            return;
+        }
+        Identifier attachmentId = attachment.getAttachmentId(attachmentItem);
+        List<Map.Entry<Identifier, CommonAttachmentVariantIndex>> variants = TimelessAPI.getAllCommonAttachmentVariantIndex().stream()
+                .filter(entry -> entry.getValue().appliesTo(attachmentId))
+                .sorted(Comparator.comparingInt(entry -> entry.getValue().getSort()))
+                .toList();
+        if (variants.isEmpty()) {
+            return;
+        }
+        Identifier current = VariantHelper.getVariant(attachmentItem);
+        Component standardLabel = current == null
+                ? Component.literal("> ").append(Component.translatable("gui.tacz.refit.variant_default"))
+                : Component.translatable("gui.tacz.refit.variant_default");
+        this.addRenderableWidget(new FlatColorButton(x, y, VARIANT_BUTTON_WIDTH, VARIANT_BUTTON_HEIGHT, standardLabel, b ->
+                ClientPacketDistributor.sendToServer(new ClientMessageSelectRefitOption(inventory.getSelectedSlot(), type, ClientMessageSelectRefitOption.Kind.VARIANT, null))));
+        int currentY = y + VARIANT_BUTTON_HEIGHT + VARIANT_BUTTON_SPACING;
+        for (Map.Entry<Identifier, CommonAttachmentVariantIndex> entry : variants) {
+            Identifier variantId = entry.getKey();
+            Component name = Component.translatable(Objects.requireNonNullElse(entry.getValue().getPojo().getName(), entry.getKey().toString()));
+            Component label = variantId.equals(current) ? Component.literal("> ").append(name) : name;
+            this.addRenderableWidget(new FlatColorButton(x, currentY, VARIANT_BUTTON_WIDTH, VARIANT_BUTTON_HEIGHT, label, b ->
+                    ClientPacketDistributor.sendToServer(new ClientMessageSelectRefitOption(inventory.getSelectedSlot(), type, ClientMessageSelectRefitOption.Kind.VARIANT, variantId))));
+            currentY += VARIANT_BUTTON_HEIGHT + VARIANT_BUTTON_SPACING;
+        }
+    }
+
+    /** 1.2.0 变体·插槽簇：当前槽位的槽位适配器按钮组（无 + 可用适配器），对齐姊妹 GunRefitScreen#addSlotAdapterButtons。 */
+    private void addSlotAdapterButtons(AttachmentType type, ItemStack attachmentItem, Inventory inventory, int x, int y) {
+        ItemStack gunItem = inventory.getItem(inventory.getSelectedSlot());
+        List<Map.Entry<Identifier, CommonSlotAdapterIndex>> adapters = SlotAdapterHelper.getAvailableSlotAdapters(gunItem, type);
+        if (adapters.isEmpty()) {
+            return;
+        }
+
+        Identifier attachmentId = null;
+        if (!attachmentItem.isEmpty()) {
+            IAttachment attachment = IAttachment.getIAttachmentOrNull(attachmentItem);
+            if (attachment == null || attachment.getType(attachmentItem) != type) {
+                return;
+            }
+            attachmentId = attachment.getAttachmentId(attachmentItem);
+        }
+
+        Identifier current = SlotAdapterHelper.getSelectedAvailableSlotAdapter(gunItem, type);
+        Identifier currentAttachmentId = attachmentId;
+        int currentY = y;
+
+        boolean noneSelected = current == null;
+        Component noneLabel = noneSelected
+                ? Component.literal("> ").append(Component.translatable("gui.tacz.refit.adapter_none"))
+                : Component.translatable("gui.tacz.refit.adapter_none");
+        FlatColorButton noneButton = new FlatColorButton(x, currentY, VARIANT_BUTTON_WIDTH, VARIANT_BUTTON_HEIGHT, noneLabel, b -> {
+            currentPage = 0;
+            ClientPacketDistributor.sendToServer(new ClientMessageSelectRefitOption(inventory.getSelectedSlot(), type, ClientMessageSelectRefitOption.Kind.ADAPTER, null));
+        });
+        if (currentAttachmentId != null && !SlotAdapterHelper.allowsDirectAttachment(gunItem, currentAttachmentId)) {
+            noneButton.active = false;
+            noneButton.setTooltips(Component.translatable("gui.tacz.refit.adapter_requires_unload"));
+        }
+        this.addRenderableWidget(noneButton);
+        currentY += VARIANT_BUTTON_HEIGHT + VARIANT_BUTTON_SPACING;
+
+        for (Map.Entry<Identifier, CommonSlotAdapterIndex> entry : adapters) {
+            Identifier adapterId = entry.getKey();
+            Component name = Component.translatable(Objects.requireNonNullElse(entry.getValue().getPojo().getName(), entry.getKey().toString()));
+            Component label = adapterId.equals(current) ? Component.literal("> ").append(name) : name;
+            FlatColorButton adapterButton = new FlatColorButton(x, currentY, VARIANT_BUTTON_WIDTH, VARIANT_BUTTON_HEIGHT, label, b -> {
+                currentPage = 0;
+                ClientPacketDistributor.sendToServer(new ClientMessageSelectRefitOption(inventory.getSelectedSlot(), type, ClientMessageSelectRefitOption.Kind.ADAPTER, adapterId));
+            });
+            if (currentAttachmentId != null && !entry.getValue().allowsAttachment(currentAttachmentId)) {
+                adapterButton.active = false;
+                adapterButton.setTooltips(Component.translatable("gui.tacz.refit.adapter_requires_unload"));
+            }
+            this.addRenderableWidget(adapterButton);
+            currentY += VARIANT_BUTTON_HEIGHT + VARIANT_BUTTON_SPACING;
+        }
+    }
+
     private static boolean isBuiltinOem(ItemStack stack) {
         return stack.getItem() instanceof IAttachment part && VirtualOemAttachment.isBuiltinAttachment(part.getAttachmentId(stack));
     }
@@ -312,6 +410,12 @@ public class GunRefitScreen extends Screen {
             });
             if (RefitTransform.getCurrentTransformType() == type) {
                 button.setSelected(true);
+                if (canSendSelectRefitOption()) {
+                    int x = width - 32 - VARIANT_BUTTON_WIDTH;
+                    boolean hasAdapters = !SlotAdapterHelper.getAvailableSlotAdapters(player.getMainHandItem(), type).isEmpty();
+                    addVariantButtons(type, button.getAttachmentItem(), inventory, hasAdapters ? x - VARIANT_BUTTON_WIDTH - 2 : x, 50);
+                    addSlotAdapterButtons(type, button.getAttachmentItem(), inventory, x, 50);
+                }
                 // 添加拆卸配件按钮
                 RefitUnloadButton unloadButton = new RefitUnloadButton(startX + 5, startY + SLOT_SIZE + 2, b -> {
                     ItemStack attachmentItem = button.getAttachmentItem();

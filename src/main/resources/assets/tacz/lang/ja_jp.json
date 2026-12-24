@@ -323,5 +323,8 @@
   "tooltip.tacz.ammo_storage.description.extra": "弾薬箱の内容を素早く補填、または保存するために",
   "gui.tacz.interact_key.text.ammo_storage_pickup": "現在の武器の弾薬を1スタック取る",
   "gui.tacz.refit.builtin_suffix": " (組み込み)",
-  "tooltip.tacz.attachment.builtin": "§9組み込みアタッチメント"
+  "tooltip.tacz.attachment.builtin": "§9組み込みアタッチメント",
+  "gui.tacz.refit.variant_default": "標準",
+  "gui.tacz.refit.adapter_none": "アダプターなし",
+  "gui.tacz.refit.adapter_requires_unload": "このアダプターを変更する前に、現在のアタッチメントを外してください。"
 }

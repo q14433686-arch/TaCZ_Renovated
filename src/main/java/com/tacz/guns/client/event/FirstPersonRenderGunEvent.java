@@ -19,6 +19,9 @@ import com.tacz.guns.client.model.bedrock.BedrockPart;
 import com.tacz.guns.client.model.functional.MuzzleFlashRender;
 import com.tacz.guns.client.renderer.item.GunItemRendererWrapper;
 import com.tacz.guns.client.resource.index.ClientAttachmentIndex;
+import com.tacz.guns.client.resource.index.ClientAttachmentVariantIndex;
+import com.tacz.guns.client.resource.index.ClientSlotAdapterIndex;
+import com.tacz.guns.util.SlotAdapterHelper;
 import com.tacz.guns.entity.EntityKineticBullet;
 import com.tacz.guns.util.math.Easing;
 import com.tacz.guns.util.math.MathUtil;
@@ -146,8 +149,12 @@ public class FirstPersonRenderGunEvent {
         if (scopeId.equals(DefaultAssets.EMPTY_ATTACHMENT_ID)) {
             scopeId = iGun.getBuiltInAttachmentId(stack, AttachmentType.SCOPE);
         }
+        var scopeIndex = DefaultAssets.isEmptyAttachmentId(scopeId) ? Optional.<ClientAttachmentIndex>empty() : TimelessAPI.getClientAttachmentIndex(scopeId);
         CompoundTag scopeTag = iGun.getAttachmentTag(stack, AttachmentType.SCOPE);
         int zoomNumber = AttachmentItemDataAccessor.getZoomNumberFromTag(scopeTag);
+        var scopeVariant = TimelessAPI.getClientAttachmentVariantIndex(scopeId, scopeTag);
+        Vector3f mountOffset = null;
+        int mountInsert = -1;
         int viewIndex = 1;
         if (DefaultAssets.isEmptyAttachmentId(scopeId)) {
             // 未安装瞄具，使用机瞄定位组
@@ -157,17 +164,18 @@ public class FirstPersonRenderGunEvent {
             List<BedrockPart> scopeNodePath = model.getScopePosPath();
             if (scopeNodePath != null) {
                 aimingNodePath = new ArrayList<>(scopeNodePath);
-                Optional<ClientAttachmentIndex> indexOptional = TimelessAPI.getClientAttachmentIndex(scopeId);
-                if (indexOptional.isPresent()) {
-                    BedrockAttachmentModel attachmentModel = indexOptional.get().getAttachmentModel();
-                    int[] views = indexOptional.get().getViews();
-                    viewIndex = views[zoomNumber % views.length] - 1;
+                mountInsert = scopeNodePath.size() - 1;
+                mountOffset = getScopeMountOffset(stack, scopeId, scopeVariant);
+                if (scopeIndex.isPresent()) {
+                    BedrockAttachmentModel attachmentModel = scopeVariant.map(ClientAttachmentVariantIndex::getAttachmentModel).orElseGet(scopeIndex.get()::getAttachmentModel);
+                    int[] views = scopeVariant.map(ClientAttachmentVariantIndex::getViews).orElseGet(scopeIndex.get()::getViews);
+                    viewIndex = views[Math.floorMod(zoomNumber, views.length)] - 1;
                     if (attachmentModel != null) {
                         // 【第 35 轮】把"当前用的是哪一组镜"告诉模型，供组合镜过滤准星。
-                        // views[] 里 1 = 红点分系统、2 = 筒镜分系统
-                        // （scope_hamr_display.json: zoom[3.25, 1.25] / views[2, 1]）。
+                        // views[] 是 scope_view[_N] 定位组序号，不是固定的红点/筒镜角色。
+                        // HAMR 高倍用2，而 AMG10 高倍用1；由模型按光轴配对目镜。
                         // 这里是全流程唯一同时知道 zoomNumber 与 views[] 的地方。
-                        attachmentModel.setActiveViewGroup(views[zoomNumber % views.length]);
+                        attachmentModel.setActiveViewGroup(views[Math.floorMod(zoomNumber, views.length)]);
                         List<BedrockPart> scopeViewPath = attachmentModel.getScopeViewPath(currentViewIndex == -1 ? viewIndex : currentViewIndex);
                         if (scopeViewPath != null) {
                             aimingNodePath.addAll(scopeViewPath);
@@ -176,7 +184,7 @@ public class FirstPersonRenderGunEvent {
                 }
             }
         }
-        Matrix4f aimingViewMatrix = getPositioningNodeInverse(aimingNodePath);
+        Matrix4f aimingViewMatrix = getPositioningNodeInverse(aimingNodePath, mountOffset, mountInsert);
         // 执行两个 scope view 之间的插值
         if (currentViewIndex == -1) {
             currentViewIndex = viewIndex;
@@ -215,10 +223,18 @@ public class FirstPersonRenderGunEvent {
      */
     @Nonnull
     private static Matrix4f getPositioningNodeInverse(List<BedrockPart> nodePath) {
+        return getPositioningNodeInverse(nodePath, null, -1);
+    }
+
+    @Nonnull
+    private static Matrix4f getPositioningNodeInverse(List<BedrockPart> nodePath, Vector3f mountOffset, int mountOffsetInsertIndex) {
         Matrix4f matrix4f = new Matrix4f();
         matrix4f.identity();
         if (nodePath != null) {
             for (int i = nodePath.size() - 1; i >= 0; i--) {
+                if (mountOffset != null && i == mountOffsetInsertIndex) {
+                    matrix4f.translate(-mountOffset.x() / 16.0F, mountOffset.y() / 16.0F, -mountOffset.z() / 16.0F);
+                }
                 BedrockPart part = nodePath.get(i);
                 // 计算反向的旋转
                 matrix4f.rotate(Axis.XN.rotation(part.xRot));
@@ -233,6 +249,31 @@ public class FirstPersonRenderGunEvent {
             }
         }
         return matrix4f;
+    }
+
+    /** 1.2.0 变体·插槽簇：瞄具安装偏移 = 槽位适配器偏移 + 配件变体偏移（各自可选，叠加）。 */
+    private static @javax.annotation.Nullable Vector3f getScopeMountOffset(ItemStack gunItem, Identifier scopeId,
+                                                Optional<ClientAttachmentVariantIndex> scopeVariant) {
+        Vector3f combinedOffset = new Vector3f();
+        boolean hasOffset = false;
+
+        Identifier adapterId = SlotAdapterHelper.getEffectiveSlotAdapter(gunItem, AttachmentType.SCOPE, scopeId);
+        if (adapterId != null) {
+            Vector3f adapterOffset = TimelessAPI.getClientSlotAdapterIndex(adapterId)
+                    .map(ClientSlotAdapterIndex::getMountOffset)
+                    .orElse(null);
+            if (adapterOffset != null) {
+                combinedOffset.add(adapterOffset);
+                hasOffset = true;
+            }
+        }
+
+        Vector3f variantOffset = scopeVariant.map(ClientAttachmentVariantIndex::getMountOffset).orElse(null);
+        if (variantOffset != null) {
+            combinedOffset.add(variantOffset);
+            hasOffset = true;
+        }
+        return hasOffset ? combinedOffset : null;
     }
 
     private static void applyShootSwayAndRotation(BedrockGunModel model, float aimingProgress) {

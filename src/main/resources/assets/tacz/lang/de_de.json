@@ -323,5 +323,8 @@
   "tooltip.tacz.ammo_storage.description.extra": "for quickly refilling or storing ammo box contents",
   "gui.tacz.interact_key.text.ammo_storage_pickup": "Pick up current weapon ammo x1 stack",
   "gui.tacz.refit.builtin_suffix": " (Built-in)",
-  "tooltip.tacz.attachment.builtin": "§9Built-in attachment"
+  "tooltip.tacz.attachment.builtin": "§9Built-in attachment",
+  "gui.tacz.refit.variant_default": "Standard",
+  "gui.tacz.refit.adapter_none": "No Adapter",
+  "gui.tacz.refit.adapter_requires_unload": "Unload the current attachment before changing this Adapter."
 }
