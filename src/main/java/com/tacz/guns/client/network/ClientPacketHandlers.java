@@ -40,6 +40,7 @@ import com.tacz.guns.network.message.event.ServerMessageGunShoot;
 import com.tacz.guns.resource.network.CommonNetworkCache;
 import com.tacz.guns.resource.network.GunPackSync;
 import com.tacz.guns.resource.network.DataType;
+import com.tacz.guns.resource.network.WorkbenchRecipeCounts;
 import com.tacz.guns.resource.CommonAssetsManager;
 import com.tacz.guns.network.message.ServerMessageSyncGunPackPart;
 import io.netty.buffer.Unpooled;
@@ -241,6 +242,10 @@ public final class ClientPacketHandlers {
         }
         // Ordering is intentional: viewers must observe the newly installed cache and rebuilt index.
         CommonNetworkCache.INSTANCE.fromNetwork(cache);
+        var wire = cache.getOrDefault(DataType.RECIPES, Map.of());
+        GunMod.LOGGER.info("[TaCZ Workbench Sync] {} table recipes from server; tacz namespace: received {}, decoded {}; {} workbenches",
+                wire.size(), WorkbenchRecipeCounts.inTaczNamespace(wire.keySet()),
+                WorkbenchRecipeCounts.inTaczNamespace(CommonNetworkCache.INSTANCE.tableRecipe.keySet()), CommonNetworkCache.INSTANCE.getAllBlocks().size());
         ClientIndexManager.reload();
 
         // NOTE: RecipeViewerReloadBridge.requestReload() belongs to the batch-4 REI/JEI viewer
