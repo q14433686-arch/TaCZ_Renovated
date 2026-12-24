@@ -7,6 +7,7 @@ import com.tacz.guns.item.AmmoItem;
 import com.tacz.guns.item.AttachmentItem;
 import com.tacz.guns.item.DefaultTableItem;
 import com.tacz.guns.item.GunSmithTableItem;
+import com.tacz.guns.item.GunPegboardItem;
 import com.tacz.guns.item.ModernKineticGunItem;
 import com.tacz.guns.item.TargetMinecartItem;
 
@@ -44,6 +45,10 @@ public class ModItems {
             ITEMS.registerSimpleBlockItem("target", ModBlocks.TARGET);
     public static final DeferredItem<BlockItem> STATUE =
             ITEMS.registerSimpleBlockItem("statue", ModBlocks.STATUE);
+    public static final DeferredItem<GunPegboardItem> GUN_PEGBOARD =
+            ITEMS.registerItem("gun_pegboard", props -> new GunPegboardItem(ModBlocks.GUN_PEGBOARD.get(), props));
+    public static final DeferredItem<GunPegboardItem> GLOW_GUN_PEGBOARD =
+            ITEMS.registerItem("glow_gun_pegboard", props -> new GunPegboardItem(ModBlocks.GLOW_GUN_PEGBOARD.get(), props));
     public static final DeferredItem<AmmoBoxItem> AMMO_BOX =
             ITEMS.registerItem("ammo_box", AmmoBoxItem::new);
     public static final DeferredItem<TargetMinecartItem> TARGET_MINECART =

@@ -1,11 +1,13 @@
 package com.tacz.guns.init;
 
 import com.tacz.guns.GunMod;
+import com.tacz.guns.block.GunPegboardBlock;
 import com.tacz.guns.block.GunSmithTableBlockA;
 import com.tacz.guns.block.GunSmithTableBlockB;
 import com.tacz.guns.block.GunSmithTableBlockC;
 import com.tacz.guns.block.StatueBlock;
 import com.tacz.guns.block.TargetBlock;
+import com.tacz.guns.block.entity.GunPegboardBlockEntity;
 import com.tacz.guns.block.entity.GunSmithTableBlockEntity;
 import com.tacz.guns.block.entity.StatueBlockEntity;
 import com.tacz.guns.block.entity.TargetBlockEntity;
@@ -42,6 +44,12 @@ public class ModBlocks {
             "statue", StatueBlock::new,
             p -> p.sound(SoundType.STONE).strength(2.0F, 3.0F).noOcclusion().pushReaction(PushReaction.DESTROY));
 
+    // 挂板（墙挂展示架）。glowing 变体发光（lightLevel 在方块构造内设）。props 近似（木质感），行为不依赖精确 props。
+    public static final DeferredBlock<Block> GUN_PEGBOARD = BLOCKS.registerBlock(
+            "gun_pegboard", props -> new GunPegboardBlock(false, props), ModBlocks::wood);
+    public static final DeferredBlock<Block> GLOW_GUN_PEGBOARD = BLOCKS.registerBlock(
+            "glow_gun_pegboard", props -> new GunPegboardBlock(true, props), ModBlocks::wood);
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GunSmithTableBlockEntity>> GUN_SMITH_TABLE_BE =
             TILE_ENTITIES.register("gun_smith_table", () -> new BlockEntityType<>(
                     GunSmithTableBlockEntity::new,
@@ -51,6 +59,9 @@ public class ModBlocks {
             TILE_ENTITIES.register("target", () -> new BlockEntityType<>(TargetBlockEntity::new, TARGET.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StatueBlockEntity>> STATUE_BE =
             TILE_ENTITIES.register("statue", () -> new BlockEntityType<>(StatueBlockEntity::new, STATUE.get()));
+    // GUN_PEGBOARD 与 GLOW_GUN_PEGBOARD 共享同一 BlockEntityType（姊妹 FabricBlockEntityTypeBuilder 同此）。
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GunPegboardBlockEntity>> GUN_PEGBOARD_BE =
+            TILE_ENTITIES.register("gun_pegboard", () -> new BlockEntityType<>(GunPegboardBlockEntity::new, GUN_PEGBOARD.get(), GLOW_GUN_PEGBOARD.get()));
 
     public static final TagKey<Block> BULLET_IGNORE_BLOCKS =
             TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "bullet_ignore"));
