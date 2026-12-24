@@ -321,5 +321,7 @@
   "message.tacz.ammo_storage.no_gun_stock": "탄약 재고 부족",
   "tooltip.tacz.ammo_storage.description": "휴대용 고용량 탄약 보관함",
   "tooltip.tacz.ammo_storage.description.extra": "탄약 상자의 내용물을 신속하게 보충하거나 보관하기 위해",
-  "gui.tacz.interact_key.text.ammo_storage_pickup": "현재 무기의 탄약 한 묶음을 획득합니다"
+  "gui.tacz.interact_key.text.ammo_storage_pickup": "현재 무기의 탄약 한 묶음을 획득합니다",
+  "gui.tacz.refit.builtin_suffix": " (내장형)",
+  "tooltip.tacz.attachment.builtin": "§9내장형 부착물"
 }

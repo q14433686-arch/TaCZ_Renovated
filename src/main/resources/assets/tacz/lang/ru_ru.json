@@ -321,5 +321,7 @@
   "message.tacz.ammo_storage.no_gun_stock": "Запас патронов отсутствует",
   "tooltip.tacz.ammo_storage.description": "Вместительное переносное хранилище для патронов",
   "tooltip.tacz.ammo_storage.description.extra": "для быстрого пополнения или хранения содержимого ящиков с патронами",
-  "gui.tacz.interact_key.text.ammo_storage_pickup": "Взять x1 стак патронов для текущего оружия"
+  "gui.tacz.interact_key.text.ammo_storage_pickup": "Взять x1 стак патронов для текущего оружия",
+  "gui.tacz.refit.builtin_suffix": " (Встроенный)",
+  "tooltip.tacz.attachment.builtin": "§9Встроенный обвес"
 }

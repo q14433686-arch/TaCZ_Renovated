@@ -66,7 +66,7 @@ public class ClientMessageUnloadAttachment implements CustomPacketPayload {
             if (!gun.getAttachment(gunItem, message.attachmentType).isEmpty()) {
                 return;
             }
-            if (!inventory.add(attachmentItem)) {
+            if (!com.tacz.guns.util.VirtualOemAttachment.isMarked(attachmentItem) && !inventory.add(attachmentItem)) {
                 player.drop(attachmentItem, false);
             }
             AttachmentPropertyManager.postChangeEvent(player, gunItem);

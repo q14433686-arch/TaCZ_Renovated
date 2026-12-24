@@ -321,5 +321,7 @@
   "message.tacz.ammo_storage.no_gun_stock": "Missing ammo stock",
   "tooltip.tacz.ammo_storage.description": "A portable high-capacity ammo storage",
   "tooltip.tacz.ammo_storage.description.extra": "for quickly refilling or storing ammo box contents",
-  "gui.tacz.interact_key.text.ammo_storage_pickup": "Pick up current weapon ammo x1 stack"
+  "gui.tacz.interact_key.text.ammo_storage_pickup": "Pick up current weapon ammo x1 stack",
+  "gui.tacz.refit.builtin_suffix": " (Built-in)",
+  "tooltip.tacz.attachment.builtin": "§9Built-in attachment"
 }

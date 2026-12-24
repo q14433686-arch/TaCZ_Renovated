@@ -69,7 +69,8 @@ public class ClientMessageRefitGun implements CustomPacketPayload {
             ItemStack oldAttachment = gun.getAttachment(gunItem, realType);
             gun.installAttachment(gunItem, attachmentItem);
             AttachmentPropertyManager.postChangeEvent(player, gunItem);
-            inventory.setItem(message.attachmentSlotIndex, oldAttachment);
+            // 1.2.0 builtin·OEM：被替换下来的如果是虚拟 OEM 配件（枪包 builtin 选项，不是真实物品），直接丢弃，不塞回背包。
+            inventory.setItem(message.attachmentSlotIndex, com.tacz.guns.util.VirtualOemAttachment.isMarked(oldAttachment) ? ItemStack.EMPTY : oldAttachment);
             if (realType == AttachmentType.EXTENDED_MAG) {
                 gun.dropAllAmmo(player, gunItem);
             }

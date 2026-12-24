@@ -471,5 +471,7 @@
   "message.tacz.ammo_storage.no_gun_stock": "缺少彈藥庫存",
   "tooltip.tacz.ammo_storage.description": "可隨身攜帶的大容量彈藥儲存庫",
   "tooltip.tacz.ammo_storage.description.extra": "能夠快速補充或收起彈藥盒的彈藥",
-  "gui.tacz.interact_key.text.ammo_storage_pickup": "撿起一組當前武器之彈藥"
+  "gui.tacz.interact_key.text.ammo_storage_pickup": "撿起一組當前武器之彈藥",
+  "gui.tacz.refit.builtin_suffix": " （自帶）",
+  "tooltip.tacz.attachment.builtin": "§9自帶配件"
 }

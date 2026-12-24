@@ -157,6 +157,10 @@ public class ClientAttachmentItemTooltip implements ClientTooltipComponent {
     }
 
     private void addText(AttachmentType type) {
+        // 1.2.0 builtin·OEM：枪包声明为内置原厂配件（index.builtin_attachment=true）的配件加标签行，对齐姊妹 tooltip。
+        if (com.tacz.guns.util.VirtualOemAttachment.isBuiltinAttachment(attachmentId)) {
+            components.add(Component.translatable("tooltip.tacz.attachment.builtin"));
+        }
         TimelessAPI.getClientAttachmentIndex(attachmentId).ifPresent(index -> {
             AttachmentData data = index.getData();
 

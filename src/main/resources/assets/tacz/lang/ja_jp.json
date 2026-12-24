@@ -321,5 +321,7 @@
   "message.tacz.ammo_storage.no_gun_stock": "弾薬がありません",
   "tooltip.tacz.ammo_storage.description": "携帯可能な大容量の弾薬ストレージ",
   "tooltip.tacz.ammo_storage.description.extra": "弾薬箱の内容を素早く補填、または保存するために",
-  "gui.tacz.interact_key.text.ammo_storage_pickup": "現在の武器の弾薬を1スタック取る"
+  "gui.tacz.interact_key.text.ammo_storage_pickup": "現在の武器の弾薬を1スタック取る",
+  "gui.tacz.refit.builtin_suffix": " (組み込み)",
+  "tooltip.tacz.attachment.builtin": "§9組み込みアタッチメント"
 }
