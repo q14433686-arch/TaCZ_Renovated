@@ -29,6 +29,8 @@ public class SyncConfig {
     public static ModConfigSpec.ConfigValue<List<List<String>>> CLIENT_GUN_PACK_DOWNLOAD_URLS;
     // 禁用趴下战术动作
     public static ModConfigSpec.BooleanValue ENABLE_CRAWL;
+    // 腾空时仅用移动/站立腰射不准度（忽略瞄准/趴下/潜行）
+    public static ModConfigSpec.BooleanValue USE_HIP_FIRE_INACCURACY_WHILE_AIRBORNE;
 
     public static void init(ModConfigSpec.Builder builder) {
         interactKey(builder);
@@ -87,6 +89,9 @@ public class SyncConfig {
 
         builder.comment("Whether or not players are allowed to use the crawl feature");
         ENABLE_CRAWL = builder.define("EnableCrawl", true);
+
+        builder.comment("Use only move or stand hip-fire inaccuracy while not on the ground, including jumping and falling. Ignore aiming, prone, and sneaking inaccuracy");
+        USE_HIP_FIRE_INACCURACY_WHILE_AIRBORNE = builder.define("UseHipFireInaccuracyWhileAirborne", false);
 
         builder.comment("Enable the recipe limit of default gunsmith table or not");
         ENABLE_TABLE_FILTER = builder.define("EnableDefaultGunSmithTableFilter", true);
