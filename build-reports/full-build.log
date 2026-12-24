@@ -1,16 +1,4 @@
-commit: 57817a21d196ef313fe1d09ac1fd622140887452
-Downloading https://services.gradle.org/distributions/gradle-9.2.1-bin.zip
-............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%.............100%
-
-Welcome to Gradle 9.2.1!
-
-Here are the highlights of this release:
- - Windows ARM support
- - Improved publishing APIs
- - Better guidance for dependency verification failures
-
-For more details see https://docs.gradle.org/9.2.1/release-notes.html
-
+commit: c57f963990c205aff09df6db4d560537e0a4a846
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
 Calculating task graph as no cached configuration is available for tasks: build
@@ -25,117 +13,1061 @@ Creating Minecraft artifacts without recompilation.
 > Task :processTestResources NO-SOURCE
 
 > Task :createMinecraftArtifacts
-Loaded 135 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
+Loaded 136 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.72s
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.42s
 [1m*** Started working on [4mdownloadJson[0m[0m
-Waiting for lock on /home/runner/.gradle/caches/neoformruntime/artifacts/minecraft_26.3_version_manifest.json. [1m[92m✓[0m Completed [4mdownloadJson[0m in 1.01s
-[1m*** Started working on [4mdownloadServer[0m[0m
+  ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
+  ↓ https://piston-meta.mojang.com/v1/packages/939140a66838424aa7b3e2e2457bdfba2577f29c/26.4.json
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.14s
 [1m*** Started working on [4mdownloadClient[0m[0m
-  ↓ https://piston-data.mojang.com/v1/objects/33680f5f2ac32864d6d7cf5e56a705fdb3e05f4c/server.jar
-  ↓ https://piston-data.mojang.com/v1/objects/e877b6a07acd633fb3bb475002175cec036e7b87/client.jar
+[1m*** Started working on [4mdownloadServer[0m[0m
+  ↓ https://piston-data.mojang.com/v1/objects/61082a6d523bb729ae1e775a0c3c74bdee576c27/server.jar
+  ↓ https://piston-data.mojang.com/v1/objects/4c2bf9e253762186ec9d85a4583ace96caa2a82e/client.jar
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.90s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.09s
 
 > Task :processResources
 
 > Task :downloadAssets
-Loaded 135 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
-  ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
-  ↓ https://piston-meta.mojang.com/v1/packages/a49f7d618fe9028d0a983d6dc24c8194b0e5dfb7/26.3.json
-Downloading asset index 34
+Loaded 136 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
+Downloading asset index 36
 Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
-  ↓ https://piston-meta.mojang.com/v1/packages/4ae5e74d691076cb661cb15ddcc3f6a29cc231c1/34.json
-100/5149 downloads
-200/5149 downloads
-300/5149 downloads
-400/5149 downloads
-500/5149 downloads
-600/5149 downloads
-700/5149 downloads
-800/5149 downloads
-900/5149 downloads
-1000/5149 downloads
-1100/5149 downloads
-1200/5149 downloads
-1300/5149 downloads
-1400/5149 downloads
-1500/5149 downloads
-1600/5149 downloads
-1700/5149 downloads
-1800/5149 downloads
-1900/5149 downloads
-2000/5149 downloads
-2100/5149 downloads
-2200/5149 downloads
-2300/5149 downloads
-2400/5149 downloads
-2500/5149 downloads
-2600/5149 downloads
-2700/5149 downloads
-2800/5149 downloads
-2900/5149 downloads
-3000/5149 downloads
-3100/5149 downloads
-3200/5149 downloads
-3300/5149 downloads
-3400/5149 downloads
-3500/5149 downloads
-3600/5149 downloads
-3700/5149 downloads
-3800/5149 downloads
-3900/5149 downloads
-4000/5149 downloads
-4100/5149 downloads
-4200/5149 downloads
-4300/5149 downloads
-4400/5149 downloads
-4500/5149 downloads
-4600/5149 downloads
-4700/5149 downloads
-4800/5149 downloads
-4900/5149 downloads
-5000/5149 downloads
-5100/5149 downloads
-Downloaded 5149 files with a total size of 465 MiB
-
-> Task :prepareNeoForgeTestFiles
+  ↓ https://piston-meta.mojang.com/v1/packages/0ce67b61b37acccf33b9851b92095c2b8343f9a9/36.json
+100/5404 downloads
+200/5404 downloads
+300/5404 downloads
+400/5404 downloads
+500/5404 downloads
+600/5404 downloads
+700/5404 downloads
+800/5404 downloads
+900/5404 downloads
+1000/5404 downloads
+1100/5404 downloads
+1200/5404 downloads
+1300/5404 downloads
+1400/5404 downloads
+1500/5404 downloads
+1600/5404 downloads
+1700/5404 downloads
+1800/5404 downloads
+1900/5404 downloads
+2000/5404 downloads
+2100/5404 downloads
+2200/5404 downloads
+2300/5404 downloads
+2400/5404 downloads
+2500/5404 downloads
+2600/5404 downloads
+2700/5404 downloads
+2800/5404 downloads
+2900/5404 downloads
+3000/5404 downloads
+3100/5404 downloads
+3200/5404 downloads
+3300/5404 downloads
+3400/5404 downloads
+3500/5404 downloads
+3600/5404 downloads
+3700/5404 downloads
+3800/5404 downloads
+3900/5404 downloads
+4000/5404 downloads
+4100/5404 downloads
+4200/5404 downloads
+4300/5404 downloads
+4400/5404 downloads
+4500/5404 downloads
+4600/5404 downloads
+4700/5404 downloads
+4800/5404 downloads
+4900/5404 downloads
+5000/5404 downloads
+5100/5404 downloads
+5200/5404 downloads
+5300/5404 downloads
+5400/5404 downloads
+Downloaded 5404 files with a total size of 462 MiB
 
 > Task :createMinecraftArtifacts
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.97s
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 2.26s
 [1m*** Started working on [4mpreProcessJar[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 4.42s
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 3.14s
 [1m*** Started working on [4mbinaryPatch[0m[0m
   [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 4.80s
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.19s
 [1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
- [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 3.03s
+
+> Task :prepareNeoForgeTestFiles
+
+> Task :createMinecraftArtifacts
+ [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.09s
 [1m*** Started working on [4mapplyDevTransforms[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 3.44s
-Total runtime: 20.89s
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.30s
+Performing periodic cache maintenance on /home/runner/.gradle/caches/neoformruntime
+Cleaning intermediate results cache in /home/runner/.gradle/caches/neoformruntime/intermediate_results
+ Maximum age: 744h
+ Maximum cache size: 10 GiB
+ [0;2;3m16 files found[0m
+ [0;2;3m278 MiB overall size[0m
+ [0;2;3m0 expired keys found[0m
+[0;2;3m Deleted 12 outdated lock files
+Total runtime: 13.26s
 
 
 > Task :compileJava
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/init/ModEntitiesRender.java:24: error: cannot find symbol
+import net.neoforged.neoforge.client.registries.DeferredClientRegister;
+                                               ^
+  symbol:   class DeferredClientRegister
+  location: package net.neoforged.neoforge.client.registries
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/init/ModEntitiesRender.java:27: error: cannot find symbol
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+                                          ^
+  symbol:   class RegisterGuiLayersEvent
+  location: package net.neoforged.neoforge.client.event
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/init/ModEntitiesRender.java:70: error: cannot find symbol
+    public static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
+                                           ^
+  symbol:   class RegisterGuiLayersEvent
+  location: class ModEntitiesRender
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/LrClientEvents.java:16: error: cannot find symbol
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+                                          ^
+  symbol:   class RegisterGuiLayersEvent
+  location: package net.neoforged.neoforge.client.event
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/LrClientEvents.java:53: error: cannot find symbol
+    public static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
+                                           ^
+  symbol:   class RegisterGuiLayersEvent
+  location: class LrClientEvents
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ModEntitiesRender.java:13: error: cannot find symbol
+import net.neoforged.neoforge.client.registries.DeferredClientRegister;
+                                               ^
+  symbol:   class DeferredClientRegister
+  location: package net.neoforged.neoforge.client.registries
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ParticleFactories.java:7: error: cannot find symbol
+import net.neoforged.neoforge.client.registries.DeferredClientRegister;
+                                               ^
+  symbol:   class DeferredClientRegister
+  location: package net.neoforged.neoforge.client.registries
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ClientSetupEvent.java:67: error: cannot find symbol
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+                                          ^
+  symbol:   class RegisterGuiLayersEvent
+  location: package net.neoforged.neoforge.client.event
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ClientSetupEvent.java:72: error: cannot find symbol
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+                                        ^
+  symbol:   class VanillaGuiLayers
+  location: package net.neoforged.neoforge.client.gui
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ClientSetupEvent.java:111: error: cannot find symbol
+    public static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
+                                           ^
+  symbol:   class RegisterGuiLayersEvent
+  location: class ClientSetupEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ModContainerScreen.java:8: error: cannot find symbol
+import net.neoforged.neoforge.client.registries.DeferredClientRegister;
+                                               ^
+  symbol:   class DeferredClientRegister
+  location: package net.neoforged.neoforge.client.registries
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:38: error: cannot find symbol
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+                                          ^
+  symbol:   class RenderGuiLayerEvent
+  location: package net.neoforged.neoforge.client.event
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:40: error: cannot find symbol
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+                                        ^
+  symbol:   class VanillaGuiLayers
+  location: package net.neoforged.neoforge.client.gui
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:96: error: package RenderGuiLayerEvent does not exist
+    public static void onRenderGuiLayer(RenderGuiLayerEvent.Pre event) {
+                                                           ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/DisplayRackHighlight.java:105: error: cannot find symbol
+                                  SubmitNodeCollector collector, PoseStack pose, LevelRenderState levelRenderState) {
+                                  ^
+  symbol:   class SubmitNodeCollector
+  location: class DisplayRackHighlight
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/init/ModEntitiesRender.java:46: error: package DeferredClientRegister does not exist
+        var entityRenderers = new DeferredClientRegister.EntityRenderers(EquipmentMod.MOD_ID);
+                                                        ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/init/ModEntitiesRender.java:56: error: package DeferredClientRegister does not exist
+        var particles = new DeferredClientRegister.ParticleProviders(EquipmentMod.MOD_ID);
+                                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/init/CapabilityRegistry.java:24: warning: [removal] <T>create(Registry<T>,String) in DeferredRegister has been deprecated and marked for removal
+            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, GunMod.MOD_ID);
+                            ^
+  where T is a type-variable:
+    T extends Object declared in method <T>create(Registry<T>,String)
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/item/gun/AbstractGunItem.java:213: error: cannot find symbol
+                    ItemStack ammoItem = AmmoItemBuilder.create().setId(ammoId).setCount(count).build();
+                                         ^
+  symbol:   variable AmmoItemBuilder
+  location: class AbstractGunItem
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/item/gun/AbstractGunItem.java:214: error: cannot find symbol
+                    ItemHandlerHelper.giveItemToPlayer(player, ammoItem);
+                    ^
+  symbol:   variable ItemHandlerHelper
+  location: class AbstractGunItem
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/RenderHelper.java:94: error: cannot find symbol
+            if (hand == HumanoidArm.RIGHT) {
+                ^
+  symbol:   variable hand
+  location: class RenderHelper
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/RenderHelper.java:95: error: cannot find symbol
+                renderer.submitRightHand(matrixStack, baseCollector, combinedLight, skinTexture,
+                                         ^
+  symbol:   variable matrixStack
+  location: class RenderHelper
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/RenderHelper.java:95: error: cannot find symbol
+                renderer.submitRightHand(matrixStack, baseCollector, combinedLight, skinTexture,
+                                                                     ^
+  symbol:   variable combinedLight
+  location: class RenderHelper
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/RenderHelper.java:95: error: cannot find symbol
+                renderer.submitRightHand(matrixStack, baseCollector, combinedLight, skinTexture,
+                                                                                    ^
+  symbol:   variable skinTexture
+  location: class RenderHelper
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/RenderHelper.java:95: error: cannot find symbol
+                renderer.submitRightHand(matrixStack, baseCollector, combinedLight, skinTexture,
+                ^
+  symbol:   variable renderer
+  location: class RenderHelper
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/RenderHelper.java:98: error: cannot find symbol
+                renderer.submitLeftHand(matrixStack, baseCollector, combinedLight, skinTexture,
+                                        ^
+  symbol:   variable matrixStack
+  location: class RenderHelper
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/RenderHelper.java:98: error: cannot find symbol
+                renderer.submitLeftHand(matrixStack, baseCollector, combinedLight, skinTexture,
+                                                                    ^
+  symbol:   variable combinedLight
+  location: class RenderHelper
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/RenderHelper.java:98: error: cannot find symbol
+                renderer.submitLeftHand(matrixStack, baseCollector, combinedLight, skinTexture,
+                                                                                   ^
+  symbol:   variable skinTexture
+  location: class RenderHelper
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/RenderHelper.java:98: error: cannot find symbol
+                renderer.submitLeftHand(matrixStack, baseCollector, combinedLight, skinTexture,
+                ^
+  symbol:   variable renderer
+  location: class RenderHelper
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/network/message/ServerMessageSyncGunPack.java:29: error: no suitable method found for fromCodec(Codec<DataType>)
+            ByteBufCodecs.map(HashMap::new, ByteBufCodecs.fromCodec(DataType.CODEC),
+                                                         ^
+    method ByteBufCodecs.<T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>) is not applicable
+      (cannot infer type-variable(s) T#1,B,V
+        (actual and formal argument lists differ in length))
+    method ByteBufCodecs.<T#2>fromCodec(Codec<T#2>,Supplier<NbtAccounter>) is not applicable
+      (cannot infer type-variable(s) T#2
+        (actual and formal argument lists differ in length))
+  where T#1,B,V,T#2 are type-variables:
+    T#1 extends Object declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+    B extends ByteBuf declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+    V extends Object declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+    T#2 extends Object declared in method <T#2>fromCodec(Codec<T#2>,Supplier<NbtAccounter>)
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ModEntitiesRender.java:27: error: package DeferredClientRegister does not exist
+        var entityRenderers = new DeferredClientRegister.EntityRenderers(GunMod.MOD_ID);
+                                                        ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ModEntitiesRender.java:32: error: package DeferredClientRegister does not exist
+        var blockEntityRenderers = new DeferredClientRegister.BlockEntityRenderers(GunMod.MOD_ID);
+                                                             ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ParticleFactories.java:15: error: package DeferredClientRegister does not exist
+        var particles = new DeferredClientRegister.ParticleProviders(GunMod.MOD_ID);
+                                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ClientSetupEvent.java:120: error: cannot find symbol
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, id("interact_key_text"), (graphics, delta) ->
+                            ^
+  symbol:   variable VanillaGuiLayers
+  location: class ClientSetupEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ClientSetupEvent.java:124: error: cannot find symbol
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, id("crosshair_hit"), (graphics, delta) ->
+                            ^
+  symbol:   variable VanillaGuiLayers
+  location: class ClientSetupEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ModContainerScreen.java:20: error: package DeferredClientRegister does not exist
+        var screens = new DeferredClientRegister.MenuScreen(GunMod.MOD_ID);
+                                                ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:103: error: package VanillaGuiLayers does not exist
+        if (VanillaGuiLayers.CROSSHAIR.equals(event.getName())
+                            ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/DisplayRackHighlight.java:60: error: cannot find symbol
+        event.registerPipeline(RACK_OUTLINE_PIPELINE);
+             ^
+  symbol:   method registerPipeline(RenderPipeline)
+  location: variable event of type RegisterRenderPipelinesEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/DisplayRackHighlight.java:70: error: cannot find symbol
+        if (!(event.getLevel().getBlockEntity(pos) instanceof DisplayRackBlockEntity rack)) {
+                                                              ^
+  symbol:   class DisplayRackBlockEntity
+  location: class DisplayRackHighlight
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/DisplayRackHighlight.java:74: error: cannot find symbol
+        boolean cabinet = state.getBlock() instanceof GunDisplayCaseBlock;
+                                                      ^
+  symbol:   class GunDisplayCaseBlock
+  location: class DisplayRackHighlight
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/DisplayRackHighlight.java:75: error: cannot find symbol
+        if (cabinet && state.getValue(GunDisplayCaseBlock.LOCKED)) {
+                                      ^
+  symbol:   variable GunDisplayCaseBlock
+  location: class DisplayRackHighlight
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/DisplayRackHighlight.java:78: error: cannot find symbol
+        var player = Minecraft.getInstance().player;
+                     ^
+  symbol:   variable Minecraft
+  location: class DisplayRackHighlight
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/DisplayRackHighlight.java:83: error: cannot find symbol
+                ? GunDisplayCaseSlotHelper.getSlot(state, pos, hit.getLocation())
+                  ^
+  symbol:   variable GunDisplayCaseSlotHelper
+  location: class DisplayRackHighlight
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/DisplayRackHighlight.java:84: error: cannot find symbol
+                : GunPegboardSlotHelper.getSlot(state, pos, hit.getLocation());
+                  ^
+  symbol:   variable GunPegboardSlotHelper
+  location: class DisplayRackHighlight
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/DisplayRackHighlight.java:92: error: cannot find symbol
+                    ? GunDisplayCaseSlotHelper.getSlotAabb(state, BlockPos.ZERO, i)
+                      ^
+  symbol:   variable GunDisplayCaseSlotHelper
+  location: class DisplayRackHighlight
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/DisplayRackHighlight.java:93: error: cannot find symbol
+                    : GunPegboardSlotHelper.getSlotAabb(state, BlockPos.ZERO, i);
+                      ^
+  symbol:   variable GunPegboardSlotHelper
+  location: class DisplayRackHighlight
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextRenderTypes.java:170: error: cannot find symbol
+        event.registerPipeline(CLIPPED_TEXT_PIPELINE);
+             ^
+  symbol:   method registerPipeline(RenderPipeline)
+  location: variable event of type RegisterRenderPipelinesEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextRenderTypes.java:171: error: cannot find symbol
+        event.registerPipeline(FINAL_TEXT_PIPELINE);
+             ^
+  symbol:   method registerPipeline(RenderPipeline)
+  location: variable event of type RegisterRenderPipelinesEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeMaskRenderer.java:381: error: cannot find symbol
+        event.registerPipeline(MASK_PIPELINE);
+             ^
+  symbol:   method registerPipeline(RenderPipeline)
+  location: variable event of type RegisterRenderPipelinesEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipRenderer.java:167: error: cannot find symbol
+        var samplers = BindGroupLayout.builder().withUniform(MASK_SAMPLER, UniformType.COMBINED_IMAGE_SAMPLER);
+                                                                           ^
+  symbol:   variable UniformType
+  location: class ScopePipRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipRenderer.java:168: error: cannot find symbol
+        if (lens) samplers.withUniform("HeatSampler", UniformType.COMBINED_IMAGE_SAMPLER);
+                                                      ^
+  symbol:   variable UniformType
+  location: class ScopePipRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipRenderer.java:193: error: cannot find symbol
+            event.registerPipeline(compositePipeline(false));
+                 ^
+  symbol:   method registerPipeline(RenderPipeline)
+  location: variable event of type RegisterRenderPipelinesEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipRenderer.java:194: error: cannot find symbol
+            event.registerPipeline(compositePipeline(true));
+                 ^
+  symbol:   method registerPipeline(RenderPipeline)
+  location: variable event of type RegisterRenderPipelinesEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipRenderer.java:645: error: no suitable method found for isEyeInFluid(ResourceKey<Fluid>)
+                && mc.player.isEyeInFluid(net.minecraft.world.level.material.FluidIds.LAVA);
+                            ^
+    method IEntityExtension.isEyeInFluid(Fluid) is not applicable
+      (argument mismatch; ResourceKey<Fluid> cannot be converted to Fluid)
+    method Entity.isEyeInFluid(TagKey<Fluid>) is not applicable
+      (argument mismatch; ResourceKey<Fluid> cannot be converted to TagKey<Fluid>)
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:418: error: cannot find symbol
+        event.registerPipeline(CLIPPED_PIPELINE);
+             ^
+  symbol:   method registerPipeline(RenderPipeline)
+  location: variable event of type RegisterRenderPipelinesEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:419: error: cannot find symbol
+        event.registerPipeline(FLASH_TRANSLUCENT_CLIPPED_PIPELINE);
+             ^
+  symbol:   method registerPipeline(RenderPipeline)
+  location: variable event of type RegisterRenderPipelinesEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:420: error: cannot find symbol
+        event.registerPipeline(FLASH_SWIRL_CLIPPED_PIPELINE);
+             ^
+  symbol:   method registerPipeline(RenderPipeline)
+  location: variable event of type RegisterRenderPipelinesEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:421: error: cannot find symbol
+        event.registerPipeline(RETICLE_PIPELINE);
+             ^
+  symbol:   method registerPipeline(RenderPipeline)
+  location: variable event of type RegisterRenderPipelinesEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:422: error: cannot find symbol
+        event.registerPipeline(RETICLE_EMISSIVE_PIPELINE);
+             ^
+  symbol:   method registerPipeline(RenderPipeline)
+  location: variable event of type RegisterRenderPipelinesEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:423: error: cannot find symbol
+        event.registerPipeline(EMISSIVE_PIPELINE);
+             ^
+  symbol:   method registerPipeline(RenderPipeline)
+  location: variable event of type RegisterRenderPipelinesEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:424: error: cannot find symbol
+        event.registerPipeline(RING_FINAL_PIPELINE);
+             ^
+  symbol:   method registerPipeline(RenderPipeline)
+  location: variable event of type RegisterRenderPipelinesEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:425: error: cannot find symbol
+        event.registerPipeline(FINAL_RETICLE);
+             ^
+  symbol:   method registerPipeline(RenderPipeline)
+  location: variable event of type RegisterRenderPipelinesEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:426: error: cannot find symbol
+        event.registerPipeline(FINAL_RETICLE_EMISSIVE);
+             ^
+  symbol:   method registerPipeline(RenderPipeline)
+  location: variable event of type RegisterRenderPipelinesEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeMaskTarget.java:124: error: method retarget in class ScopeMaskTextureHandle cannot be applied to given types;
+            ScopeMaskTextureHandle.retarget(color, view);
+                                  ^
+  required: RenderTarget
+  found:    GpuTexture,GpuTextureView
+  reason: actual and formal argument lists differ in length
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/AbstractGunSmithTableBlock.java:84: error: method openMenu in class ServerPlayer cannot be applied to given types;
+            serverPlayer.openMenu(provider, buffer -> buffer.writeIdentifier(tableId));
+                        ^
+  required: MenuProvider
+  found:    MenuProvider,(buffer)->[...]leId)
+  reason: actual and formal argument lists differ in length
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/AmmoStorageBlock.java:110: error: method openMenu in class ServerPlayer cannot be applied to given types;
+            serverPlayer.openMenu(storage, buffer -> buffer.writeBlockPos(pos));
+                        ^
+  required: MenuProvider
+  found:    AmmoStorageBlockEntity,(buffer)->[...](pos)
+  reason: actual and formal argument lists differ in length
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/network/message/ClientMessageRefitGun.java:30: error: no suitable method found for fromCodec(Codec<AttachmentType>)
+        ByteBufCodecs.fromCodec(AttachmentType.CODEC), message -> message.attachmentType,
+                     ^
+    method ByteBufCodecs.<T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>) is not applicable
+      (cannot infer type-variable(s) T#1,B,V
+        (actual and formal argument lists differ in length))
+    method ByteBufCodecs.<T#2>fromCodec(Codec<T#2>,Supplier<NbtAccounter>) is not applicable
+      (cannot infer type-variable(s) T#2
+        (actual and formal argument lists differ in length))
+  where T#1,B,V,T#2 are type-variables:
+    T#1 extends Object declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+    B extends ByteBuf declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+    V extends Object declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+    T#2 extends Object declared in method <T#2>fromCodec(Codec<T#2>,Supplier<NbtAccounter>)
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/network/message/ClientMessageUnloadAttachment.java:27: error: no suitable method found for fromCodec(Codec<AttachmentType>)
+        ByteBufCodecs.fromCodec(AttachmentType.CODEC), message -> message.attachmentType,
+                     ^
+    method ByteBufCodecs.<T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>) is not applicable
+      (cannot infer type-variable(s) T#1,B,V
+        (actual and formal argument lists differ in length))
+    method ByteBufCodecs.<T#2>fromCodec(Codec<T#2>,Supplier<NbtAccounter>) is not applicable
+      (cannot infer type-variable(s) T#2
+        (actual and formal argument lists differ in length))
+  where T#1,B,V,T#2 are type-variables:
+    T#1 extends Object declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+    B extends ByteBuf declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+    V extends Object declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+    T#2 extends Object declared in method <T#2>fromCodec(Codec<T#2>,Supplier<NbtAccounter>)
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
+67 errors
+1 warning
 
-> Task :classes
-> Task :compileTestJava
-> Task :testClasses
-> Task :jar
-> Task :assemble
-> Task :test
-> Task :check
-> Task :build
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle_build-1797096858572.json
+> Task :compileJava FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle_build-1798138924352.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler output below.
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeMaskTarget.java:124: error: method retarget in class ScopeMaskTextureHandle cannot be applied to given types;
+              ScopeMaskTextureHandle.retarget(color, view);
+                                    ^
+    required: RenderTarget
+    found:    GpuTexture,GpuTextureView
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/AbstractGunSmithTableBlock.java:84: error: method openMenu in class ServerPlayer cannot be applied to given types;
+              serverPlayer.openMenu(provider, buffer -> buffer.writeIdentifier(tableId));
+                          ^
+    required: MenuProvider
+    found:    MenuProvider,(buffer)->[...]leId)
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/block/AmmoStorageBlock.java:110: error: method openMenu in class ServerPlayer cannot be applied to given types;
+              serverPlayer.openMenu(storage, buffer -> buffer.writeBlockPos(pos));
+                          ^
+    required: MenuProvider
+    found:    AmmoStorageBlockEntity,(buffer)->[...](pos)
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/network/message/ServerMessageSyncGunPack.java:29: error: no suitable method found for fromCodec(Codec<DataType>)
+              ByteBufCodecs.map(HashMap::new, ByteBufCodecs.fromCodec(DataType.CODEC),
+                                                           ^
+      method ByteBufCodecs.<T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>) is not applicable
+        (cannot infer type-variable(s) T#1,B,V
+          (actual and formal argument lists differ in length))
+      method ByteBufCodecs.<T#2>fromCodec(Codec<T#2>,Supplier<NbtAccounter>) is not applicable
+        (cannot infer type-variable(s) T#2
+          (actual and formal argument lists differ in length))
+    where T#1,B,V,T#2 are type-variables:
+      T#1 extends Object declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+      B extends ByteBuf declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+      V extends Object declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+      T#2 extends Object declared in method <T#2>fromCodec(Codec<T#2>,Supplier<NbtAccounter>)
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipRenderer.java:645: error: no suitable method found for isEyeInFluid(ResourceKey<Fluid>)
+                  && mc.player.isEyeInFluid(net.minecraft.world.level.material.FluidIds.LAVA);
+                              ^
+      method IEntityExtension.isEyeInFluid(Fluid) is not applicable
+        (argument mismatch; ResourceKey<Fluid> cannot be converted to Fluid)
+      method Entity.isEyeInFluid(TagKey<Fluid>) is not applicable
+        (argument mismatch; ResourceKey<Fluid> cannot be converted to TagKey<Fluid>)
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/network/message/ClientMessageRefitGun.java:30: error: no suitable method found for fromCodec(Codec<AttachmentType>)
+          ByteBufCodecs.fromCodec(AttachmentType.CODEC), message -> message.attachmentType,
+                       ^
+      method ByteBufCodecs.<T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>) is not applicable
+        (cannot infer type-variable(s) T#1,B,V
+          (actual and formal argument lists differ in length))
+      method ByteBufCodecs.<T#2>fromCodec(Codec<T#2>,Supplier<NbtAccounter>) is not applicable
+        (cannot infer type-variable(s) T#2
+          (actual and formal argument lists differ in length))
+    where T#1,B,V,T#2 are type-variables:
+      T#1 extends Object declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+      B extends ByteBuf declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+      V extends Object declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+      T#2 extends Object declared in method <T#2>fromCodec(Codec<T#2>,Supplier<NbtAccounter>)
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/network/message/ClientMessageUnloadAttachment.java:27: error: no suitable method found for fromCodec(Codec<AttachmentType>)
+          ByteBufCodecs.fromCodec(AttachmentType.CODEC), message -> message.attachmentType,
+                       ^
+      method ByteBufCodecs.<T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>) is not applicable
+        (cannot infer type-variable(s) T#1,B,V
+          (actual and formal argument lists differ in length))
+      method ByteBufCodecs.<T#2>fromCodec(Codec<T#2>,Supplier<NbtAccounter>) is not applicable
+        (cannot infer type-variable(s) T#2
+          (actual and formal argument lists differ in length))
+    where T#1,B,V,T#2 are type-variables:
+      T#1 extends Object declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+      B extends ByteBuf declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+      V extends Object declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+      T#2 extends Object declared in method <T#2>fromCodec(Codec<T#2>,Supplier<NbtAccounter>)
+  Note: Recompile with -Xlint:deprecation for details.
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/init/ModEntitiesRender.java:24: error: cannot find symbol
+  import net.neoforged.neoforge.client.registries.DeferredClientRegister;
+                                                 ^
+    symbol:   class DeferredClientRegister
+    location: package net.neoforged.neoforge.client.registries
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/init/ModEntitiesRender.java:27: error: cannot find symbol
+  import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+                                            ^
+    symbol:   class RegisterGuiLayersEvent
+    location: package net.neoforged.neoforge.client.event
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/init/ModEntitiesRender.java:70: error: cannot find symbol
+      public static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
+                                             ^
+    symbol:   class RegisterGuiLayersEvent
+    location: class ModEntitiesRender
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/LrClientEvents.java:16: error: cannot find symbol
+  import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+                                            ^
+    symbol:   class RegisterGuiLayersEvent
+    location: package net.neoforged.neoforge.client.event
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/LrClientEvents.java:53: error: cannot find symbol
+      public static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
+                                             ^
+    symbol:   class RegisterGuiLayersEvent
+    location: class LrClientEvents
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ModEntitiesRender.java:13: error: cannot find symbol
+  import net.neoforged.neoforge.client.registries.DeferredClientRegister;
+                                                 ^
+    symbol:   class DeferredClientRegister
+    location: package net.neoforged.neoforge.client.registries
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ParticleFactories.java:7: error: cannot find symbol
+  import
+...[truncated 106009 bytes total]...
+r)->[...](pos)
+  reason: actual and formal argument lists differ in length
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/network/message/ServerMessageSyncGunPack.java:29: error: no suitable method found for fromCodec(Codec<DataType>)
+            ByteBufCodecs.map(HashMap::new, ByteBufCodecs.fromCodec(DataType.CODEC),
+                                                         ^
+    method ByteBufCodecs.<T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>) is not applicable
+      (cannot infer type-variable(s) T#1,B,V
+        (actual and formal argument lists differ in length))
+    method ByteBufCodecs.<T#2>fromCodec(Codec<T#2>,Supplier<NbtAccounter>) is not applicable
+      (cannot infer type-variable(s) T#2
+        (actual and formal argument lists differ in length))
+  where T#1,B,V,T#2 are type-variables:
+    T#1 extends Object declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+    B extends ByteBuf declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+    V extends Object declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+    T#2 extends Object declared in method <T#2>fromCodec(Codec<T#2>,Supplier<NbtAccounter>)
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipRenderer.java:645: error: no suitable method found for isEyeInFluid(ResourceKey<Fluid>)
+                && mc.player.isEyeInFluid(net.minecraft.world.level.material.FluidIds.LAVA);
+                            ^
+    method IEntityExtension.isEyeInFluid(Fluid) is not applicable
+      (argument mismatch; ResourceKey<Fluid> cannot be converted to Fluid)
+    method Entity.isEyeInFluid(TagKey<Fluid>) is not applicable
+      (argument mismatch; ResourceKey<Fluid> cannot be converted to TagKey<Fluid>)
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/network/message/ClientMessageRefitGun.java:30: error: no suitable method found for fromCodec(Codec<AttachmentType>)
+        ByteBufCodecs.fromCodec(AttachmentType.CODEC), message -> message.attachmentType,
+                     ^
+    method ByteBufCodecs.<T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>) is not applicable
+      (cannot infer type-variable(s) T#1,B,V
+        (actual and formal argument lists differ in length))
+    method ByteBufCodecs.<T#2>fromCodec(Codec<T#2>,Supplier<NbtAccounter>) is not applicable
+      (cannot infer type-variable(s) T#2
+        (actual and formal argument lists differ in length))
+  where T#1,B,V,T#2 are type-variables:
+    T#1 extends Object declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+    B extends ByteBuf declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+    V extends Object declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+    T#2 extends Object declared in method <T#2>fromCodec(Codec<T#2>,Supplier<NbtAccounter>)
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/network/message/ClientMessageUnloadAttachment.java:27: error: no suitable method found for fromCodec(Codec<AttachmentType>)
+        ByteBufCodecs.fromCodec(AttachmentType.CODEC), message -> message.attachmentType,
+                     ^
+    method ByteBufCodecs.<T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>) is not applicable
+      (cannot infer type-variable(s) T#1,B,V
+        (actual and formal argument lists differ in length))
+    method ByteBufCodecs.<T#2>fromCodec(Codec<T#2>,Supplier<NbtAccounter>) is not applicable
+      (cannot infer type-variable(s) T#2
+        (actual and formal argument lists differ in length))
+  where T#1,B,V,T#2 are type-variables:
+    T#1 extends Object declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+    B extends ByteBuf declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+    V extends Object declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+    T#2 extends Object declared in method <T#2>fromCodec(Codec<T#2>,Supplier<NbtAccounter>)
+Note: Recompile with -Xlint:deprecation for details.
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/init/ModEntitiesRender.java:24: error: cannot find symbol
+import net.neoforged.neoforge.client.registries.DeferredClientRegister;
+                                               ^
+  symbol:   class DeferredClientRegister
+  location: package net.neoforged.neoforge.client.registries
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/init/ModEntitiesRender.java:27: error: cannot find symbol
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+                                          ^
+  symbol:   class RegisterGuiLayersEvent
+  location: package net.neoforged.neoforge.client.event
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/init/ModEntitiesRender.java:70: error: cannot find symbol
+    public static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
+                                           ^
+  symbol:   class RegisterGuiLayersEvent
+  location: class ModEntitiesRender
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/LrClientEvents.java:16: error: cannot find symbol
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+                                          ^
+  symbol:   class RegisterGuiLayersEvent
+  location: package net.neoforged.neoforge.client.event
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/LrClientEvents.java:53: error: cannot find symbol
+    public static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
+                                           ^
+  symbol:   class RegisterGuiLayersEvent
+  location: class LrClientEvents
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ModEntitiesRender.java:13: error: cannot find symbol
+import net.neoforged.neoforge.client.registries.DeferredClientRegister;
+                                               ^
+  symbol:   class DeferredClientRegister
+  location: package net.neoforged.neoforge.client.registries
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ParticleFactories.java:7: error: cannot find symbol
+import net.neoforged.neoforge.client.registries.DeferredClientRegister;
+                                               ^
+  symbol:   class DeferredClientRegister
+  location: package net.neoforged.neoforge.client.registries
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ClientSetupEvent.java:67: error: cannot find symbol
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+                                          ^
+  symbol:   class RegisterGuiLayersEvent
+  location: package net.neoforged.neoforge.client.event
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ClientSetupEvent.java:72: error: cannot find symbol
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+                                        ^
+  symbol:   class VanillaGuiLayers
+  location: package net.neoforged.neoforge.client.gui
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ClientSetupEvent.java:111: error: cannot find symbol
+    public static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
+                                           ^
+  symbol:   class RegisterGuiLayersEvent
+  location: class ClientSetupEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ModContainerScreen.java:8: error: cannot find symbol
+import net.neoforged.neoforge.client.registries.DeferredClientRegister;
+                                               ^
+  symbol:   class DeferredClientRegister
+  location: package net.neoforged.neoforge.client.registries
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:38: error: cannot find symbol
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+                                          ^
+  symbol:   class RenderGuiLayerEvent
+  location: package net.neoforged.neoforge.client.event
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:40: error: cannot find symbol
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+                                        ^
+  symbol:   class VanillaGuiLayers
+  location: package net.neoforged.neoforge.client.gui
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/DisplayRackHighlight.java:105: error: cannot find symbol
+                                  SubmitNodeCollector collector, PoseStack pose, LevelRenderState levelRenderState) {
+                                  ^
+  symbol:   class SubmitNodeCollector
+  location: class DisplayRackHighlight
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/item/gun/AbstractGunItem.java:213: error: cannot find symbol
+                    ItemStack ammoItem = AmmoItemBuilder.create().setId(ammoId).setCount(count).build();
+                                         ^
+  symbol:   variable AmmoItemBuilder
+  location: class AbstractGunItem
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/api/item/gun/AbstractGunItem.java:214: error: cannot find symbol
+                    ItemHandlerHelper.giveItemToPlayer(player, ammoItem);
+                    ^
+  symbol:   variable ItemHandlerHelper
+  location: class AbstractGunItem
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/RenderHelper.java:94: error: cannot find symbol
+            if (hand == HumanoidArm.RIGHT) {
+                ^
+  symbol:   variable hand
+  location: class RenderHelper
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/RenderHelper.java:95: error: cannot find symbol
+                renderer.submitRightHand(matrixStack, baseCollector, combinedLight, skinTexture,
+                                         ^
+  symbol:   variable matrixStack
+  location: class RenderHelper
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/RenderHelper.java:95: error: cannot find symbol
+                renderer.submitRightHand(matrixStack, baseCollector, combinedLight, skinTexture,
+                                                                     ^
+  symbol:   variable combinedLight
+  location: class RenderHelper
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/RenderHelper.java:95: error: cannot find symbol
+                renderer.submitRightHand(matrixStack, baseCollector, combinedLight, skinTexture,
+                                                                                    ^
+  symbol:   variable skinTexture
+  location: class RenderHelper
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/RenderHelper.java:95: error: cannot find symbol
+                renderer.submitRightHand(matrixStack, baseCollector, combinedLight, skinTexture,
+                ^
+  symbol:   variable renderer
+  location: class RenderHelper
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/RenderHelper.java:98: error: cannot find symbol
+                renderer.submitLeftHand(matrixStack, baseCollector, combinedLight, skinTexture,
+                                        ^
+  symbol:   variable matrixStack
+  location: class RenderHelper
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/RenderHelper.java:98: error: cannot find symbol
+                renderer.submitLeftHand(matrixStack, baseCollector, combinedLight, skinTexture,
+                                                                    ^
+  symbol:   variable combinedLight
+  location: class RenderHelper
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/RenderHelper.java:98: error: cannot find symbol
+                renderer.submitLeftHand(matrixStack, baseCollector, combinedLight, skinTexture,
+                                                                                   ^
+  symbol:   variable skinTexture
+  location: class RenderHelper
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/util/RenderHelper.java:98: error: cannot find symbol
+                renderer.submitLeftHand(matrixStack, baseCollector, combinedLight, skinTexture,
+                ^
+  symbol:   variable renderer
+  location: class RenderHelper
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ClientSetupEvent.java:120: error: cannot find symbol
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, id("interact_key_text"), (graphics, delta) ->
+                            ^
+  symbol:   variable VanillaGuiLayers
+  location: class ClientSetupEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ClientSetupEvent.java:124: error: cannot find symbol
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, id("crosshair_hit"), (graphics, delta) ->
+                            ^
+  symbol:   variable VanillaGuiLayers
+  location: class ClientSetupEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/DisplayRackHighlight.java:70: error: cannot find symbol
+        if (!(event.getLevel().getBlockEntity(pos) instanceof DisplayRackBlockEntity rack)) {
+                                                              ^
+  symbol:   class DisplayRackBlockEntity
+  location: class DisplayRackHighlight
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/DisplayRackHighlight.java:74: error: cannot find symbol
+        boolean cabinet = state.getBlock() instanceof GunDisplayCaseBlock;
+                                                      ^
+  symbol:   class GunDisplayCaseBlock
+  location: class DisplayRackHighlight
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/DisplayRackHighlight.java:75: error: cannot find symbol
+        if (cabinet && state.getValue(GunDisplayCaseBlock.LOCKED)) {
+                                      ^
+  symbol:   variable GunDisplayCaseBlock
+  location: class DisplayRackHighlight
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/DisplayRackHighlight.java:78: error: cannot find symbol
+        var player = Minecraft.getInstance().player;
+                     ^
+  symbol:   variable Minecraft
+  location: class DisplayRackHighlight
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/DisplayRackHighlight.java:83: error: cannot find symbol
+                ? GunDisplayCaseSlotHelper.getSlot(state, pos, hit.getLocation())
+                  ^
+  symbol:   variable GunDisplayCaseSlotHelper
+  location: class DisplayRackHighlight
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/DisplayRackHighlight.java:84: error: cannot find symbol
+                : GunPegboardSlotHelper.getSlot(state, pos, hit.getLocation());
+                  ^
+  symbol:   variable GunPegboardSlotHelper
+  location: class DisplayRackHighlight
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/DisplayRackHighlight.java:92: error: cannot find symbol
+                    ? GunDisplayCaseSlotHelper.getSlotAabb(state, BlockPos.ZERO, i)
+                      ^
+  symbol:   variable GunDisplayCaseSlotHelper
+  location: class DisplayRackHighlight
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/DisplayRackHighlight.java:93: error: cannot find symbol
+                    : GunPegboardSlotHelper.getSlotAabb(state, BlockPos.ZERO, i);
+                      ^
+  symbol:   variable GunPegboardSlotHelper
+  location: class DisplayRackHighlight
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipRenderer.java:167: error: cannot find symbol
+        var samplers = BindGroupLayout.builder().withUniform(MASK_SAMPLER, UniformType.COMBINED_IMAGE_SAMPLER);
+                                                                           ^
+  symbol:   variable UniformType
+  location: class ScopePipRenderer
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipRenderer.java:168: error: cannot find symbol
+        if (lens) samplers.withUniform("HeatSampler", UniformType.COMBINED_IMAGE_SAMPLER);
+                                                      ^
+  symbol:   variable UniformType
+  location: class ScopePipRenderer
+Note: Recompile with -Xlint:unchecked for details.
+Note: Some input files use or override a deprecated API.
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/init/CapabilityRegistry.java:24: warning: [removal] <T>create(Registry<T>,String) in DeferredRegister has been deprecated and marked for removal
+            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, GunMod.MOD_ID);
+                            ^
+  where T is a type-variable:
+    T extends Object declared in method <T>create(Registry<T>,String)
+Note: Some input files use unchecked or unsafe operations.
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/DisplayRackHighlight.java:60: error: cannot find symbol
+        event.registerPipeline(RACK_OUTLINE_PIPELINE);
+             ^
+  symbol:   method registerPipeline(RenderPipeline)
+  location: variable event of type RegisterRenderPipelinesEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextRenderTypes.java:170: error: cannot find symbol
+        event.registerPipeline(CLIPPED_TEXT_PIPELINE);
+             ^
+  symbol:   method registerPipeline(RenderPipeline)
+  location: variable event of type RegisterRenderPipelinesEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextRenderTypes.java:171: error: cannot find symbol
+        event.registerPipeline(FINAL_TEXT_PIPELINE);
+             ^
+  symbol:   method registerPipeline(RenderPipeline)
+  location: variable event of type RegisterRenderPipelinesEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeMaskRenderer.java:381: error: cannot find symbol
+        event.registerPipeline(MASK_PIPELINE);
+             ^
+  symbol:   method registerPipeline(RenderPipeline)
+  location: variable event of type RegisterRenderPipelinesEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipRenderer.java:193: error: cannot find symbol
+            event.registerPipeline(compositePipeline(false));
+                 ^
+  symbol:   method registerPipeline(RenderPipeline)
+  location: variable event of type RegisterRenderPipelinesEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipRenderer.java:194: error: cannot find symbol
+            event.registerPipeline(compositePipeline(true));
+                 ^
+  symbol:   method registerPipeline(RenderPipeline)
+  location: variable event of type RegisterRenderPipelinesEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:418: error: cannot find symbol
+        event.registerPipeline(CLIPPED_PIPELINE);
+             ^
+  symbol:   method registerPipeline(RenderPipeline)
+  location: variable event of type RegisterRenderPipelinesEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:419: error: cannot find symbol
+        event.registerPipeline(FLASH_TRANSLUCENT_CLIPPED_PIPELINE);
+             ^
+  symbol:   method registerPipeline(RenderPipeline)
+  location: variable event of type RegisterRenderPipelinesEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:420: error: cannot find symbol
+        event.registerPipeline(FLASH_SWIRL_CLIPPED_PIPELINE);
+             ^
+  symbol:   method registerPipeline(RenderPipeline)
+  location: variable event of type RegisterRenderPipelinesEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:421: error: cannot find symbol
+        event.registerPipeline(RETICLE_PIPELINE);
+             ^
+  symbol:   method registerPipeline(RenderPipeline)
+  location: variable event of type RegisterRenderPipelinesEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:422: error: cannot find symbol
+        event.registerPipeline(RETICLE_EMISSIVE_PIPELINE);
+             ^
+  symbol:   method registerPipeline(RenderPipeline)
+  location: variable event of type RegisterRenderPipelinesEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:423: error: cannot find symbol
+        event.registerPipeline(EMISSIVE_PIPELINE);
+             ^
+  symbol:   method registerPipeline(RenderPipeline)
+  location: variable event of type RegisterRenderPipelinesEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:424: error: cannot find symbol
+        event.registerPipeline(RING_FINAL_PIPELINE);
+             ^
+  symbol:   method registerPipeline(RenderPipeline)
+  location: variable event of type RegisterRenderPipelinesEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:425: error: cannot find symbol
+        event.registerPipeline(FINAL_RETICLE);
+             ^
+  symbol:   method registerPipeline(RenderPipeline)
+  location: variable event of type RegisterRenderPipelinesEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:426: error: cannot find symbol
+        event.registerPipeline(FINAL_RETICLE_EMISSIVE);
+             ^
+  symbol:   method registerPipeline(RenderPipeline)
+  location: variable event of type RegisterRenderPipelinesEvent
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:96: error: package RenderGuiLayerEvent does not exist
+    public static void onRenderGuiLayer(RenderGuiLayerEvent.Pre event) {
+                                                           ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/init/ModEntitiesRender.java:46: error: package DeferredClientRegister does not exist
+        var entityRenderers = new DeferredClientRegister.EntityRenderers(EquipmentMod.MOD_ID);
+                                                        ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/me/xjqsh/lrtactical/client/init/ModEntitiesRender.java:56: error: package DeferredClientRegister does not exist
+        var particles = new DeferredClientRegister.ParticleProviders(EquipmentMod.MOD_ID);
+                                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ModEntitiesRender.java:27: error: package DeferredClientRegister does not exist
+        var entityRenderers = new DeferredClientRegister.EntityRenderers(GunMod.MOD_ID);
+                                                        ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ModEntitiesRender.java:32: error: package DeferredClientRegister does not exist
+        var blockEntityRenderers = new DeferredClientRegister.BlockEntityRenderers(GunMod.MOD_ID);
+                                                             ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ParticleFactories.java:15: error: package DeferredClientRegister does not exist
+        var particles = new DeferredClientRegister.ParticleProviders(GunMod.MOD_ID);
+                                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/init/ModContainerScreen.java:20: error: package DeferredClientRegister does not exist
+        var screens = new DeferredClientRegister.MenuScreen(GunMod.MOD_ID);
+                                                ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/event/ClientGameEvents.java:103: error: package VanillaGuiLayers does not exist
+        if (VanillaGuiLayers.CROSSHAIR.equals(event.getName())
+                            ^
+67 errors
+1 warning
+	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:89)
+	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:50)
+	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
+	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:52)
+	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:38)
+	at org.gradle.api.internal.tasks.compile.AnnotationProcessorDiscoveringCompiler.execute(AnnotationProcessorDiscoveringCompiler.java:52)
+	at org.gradle.api.internal.tasks.compile.AnnotationProcessorDiscoveringCompiler.execute(AnnotationProcessorDiscoveringCompiler.java:38)
+	at org.gradle.api.internal.tasks.compile.ModuleApplicationNameWritingCompiler.execute(ModuleApplicationNameWritingCompiler.java:46)
+	at org.gradle.api.internal.tasks.compile.ModuleApplicationNameWritingCompiler.execute(ModuleApplicationNameWritingCompiler.java:36)
+	at org.gradle.jvm.toolchain.internal.DefaultToolchainJavaCompiler.execute(DefaultToolchainJavaCompiler.java:57)
+	at org.gradle.api.tasks.compile.JavaCompile.lambda$createToolchainCompiler$3(JavaCompile.java:206)
+	at org.gradle.api.internal.tasks.compile.CleaningJavaCompiler.execute(CleaningJavaCompiler.java:53)
+	at org.gradle.api.internal.tasks.compile.incremental.IncrementalCompilerFactory.lambda$createRebuildAllCompiler$0(IncrementalCompilerFactory.java:55)
+	at org.gradle.api.internal.tasks.compile.incremental.SelectiveCompiler.execute(SelectiveCompiler.java:70)
+	at org.gradle.api.internal.tasks.compile.incremental.SelectiveCompiler.execute(SelectiveCompiler.java:44)
+	at org.gradle.api.internal.tasks.compile.incremental.IncrementalResultStoringCompiler.execute(IncrementalResultStoringCompiler.java:66)
+	at org.gradle.api.internal.tasks.compile.incremental.IncrementalResultStoringCompiler.execute(IncrementalResultStoringCompiler.java:52)
+	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler$1.call(CompileJavaBuildOperationReportingCompiler.java:64)
+	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler$1.call(CompileJavaBuildOperationReportingCompiler.java:48)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler.execute(CompileJavaBuildOperationReportingCompiler.java:48)
+	at org.gradle.api.tasks.compile.JavaCompile.performCompilation(JavaCompile.java:224)
+	at org.gradle.api.tasks.compile.JavaCompile.performIncrementalCompilation(JavaCompile.java:165)
+	at org.gradle.api.tasks.compile.JavaCompile.compile(JavaCompile.java:150)
+	at org.gradle.internal.reflect.JavaMethod.invoke(JavaMethod.java:125)
+	at org.gradle.api.internal.project.taskfactory.IncrementalTaskAction.doExecute(IncrementalTaskAction.java:45)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:51)
+	at org.gradle.api.internal.project.taskfactory.IncrementalTaskAction.execute(IncrementalTaskAction.java:26)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:29)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:252)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:29)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:26)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:47)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeAction(TaskExecution.java:237)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeActions(TaskExecution.java:220)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeWithPreviousOutputFiles(TaskExecution.java:203)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.execute(TaskExecution.java:170)
+	at org.gradle.internal.execution.steps.ExecuteStep.executeInternal(ExecuteStep.java:105)
+	at org.gradle.internal.execution.steps.ExecuteStep.access$000(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:59)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:56)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:56)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.CancelExecutionStep.execute(CancelExecutionStep.java:42)
+	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
+	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:50)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:28)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:68)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:38)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:61)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:26)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:69)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:46)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:39)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:28)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:189)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeAndStoreInCache(BuildCacheStep.java:145)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$executeWithCache$4(BuildCacheStep.java:101)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$executeWithCache$5(BuildCacheStep.java:101)
+	at org.gradle.internal.Try$Success.map(Try.java:170)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithCache(BuildCacheStep.java:85)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$0(BuildCacheStep.java:74)
+	at org.gradle.internal.Either$Left.fold(Either.java:116)
+	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:62)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:73)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:48)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:46)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:35)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:75)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:35)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:49)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:27)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:71)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:39)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:64)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:35)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:62)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:40)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:76)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:45)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.executeWithNonEmptySources(AbstractSkipEmptyWorkStep.java:136)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:66)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:38)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:36)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:23)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:75)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:41)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$execute$0(AssignMutableWorkspaceStep.java:35)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:297)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:31)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:22)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:44)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:31)
+	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:64)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:132)
+	... 61 more
+
 
 Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
 
@@ -143,74 +1075,11 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 2m 3s
-12 actionable tasks: 12 executed
+BUILD FAILED in 53s
+9 actionable tasks: 9 executed
 Configuration cache entry stored.
 
 == Gradle JUnit XML diagnostics ==
-com.tacz.guns.advancement.CriteriaRegistrationTest: tests=2, failures=0, errors=0, skipped=0
-com.tacz.guns.api.client.animation.AnimationLifecycleTest: tests=2, failures=0, errors=0, skipped=0
-com.tacz.guns.api.client.animation.AnimationParticleChannelTest: tests=4, failures=0, errors=0, skipped=0
-com.tacz.guns.block.entity.DisplayRackRotationCodecTest: tests=1, failures=0, errors=0, skipped=0
-com.tacz.guns.client.gameplay.ClientActionTasksTest: tests=1, failures=0, errors=0, skipped=0
-com.tacz.guns.client.gameplay.ShotEnvelopeTest: tests=2, failures=0, errors=0, skipped=0
-com.tacz.guns.client.model.ConstraintMagnitudeTest: tests=2, failures=0, errors=0, skipped=0
-com.tacz.guns.client.model.IlluminatedSubtreeTest: tests=1, failures=0, errors=0, skipped=0
-com.tacz.guns.client.model.OcularBakeTest: tests=1, failures=0, errors=0, skipped=0
-com.tacz.guns.client.particle.LegacyShotLightTest: tests=2, failures=0, errors=0, skipped=0
-com.tacz.guns.client.particle.MuzzleDefinitionTest: tests=3, failures=0, errors=0, skipped=0
-com.tacz.guns.client.particle.ParticleMolangRuntimeTest: tests=3, failures=0, errors=0, skipped=0
-com.tacz.guns.client.particle.bedrock.particle.render.BillboardAxesTest: tests=1, failures=0, errors=0, skipped=0
-com.tacz.guns.client.render.light.SpillFieldTest: tests=2, failures=0, errors=0, skipped=0
-com.tacz.guns.client.render.scope.ScopeHullFilterTest: tests=2, failures=0, errors=0, skipped=0
-com.tacz.guns.client.render.scope.ScopeThermalConfigTest: tests=1, failures=0, errors=0, skipped=0
-com.tacz.guns.client.render.scope.ScopeThermalPipelineTest: tests=2, failures=0, errors=0, skipped=0
-com.tacz.guns.client.renderer.PlayerFeedbackTest: tests=2, failures=0, errors=0, skipped=0
-com.tacz.guns.client.renderer.crosshair.GunSpreadTest: tests=2, failures=0, errors=0, skipped=0
-com.tacz.guns.client.renderer.item.FirstPersonRenderMathTest: tests=2, failures=0, errors=0, skipped=0
-com.tacz.guns.client.resource.AdsPresetTest: tests=2, failures=0, errors=0, skipped=0
-com.tacz.guns.client.resource.DisplayBakeTest: tests=2, failures=0, errors=0, skipped=0
-com.tacz.guns.client.resource.HitSurfaceParticleTest: tests=1, failures=0, errors=0, skipped=0
-com.tacz.guns.client.resource.MuzzleEffectConfigTest: tests=5, failures=0, errors=0, skipped=0
-com.tacz.guns.client.resource.RangefinderTest: tests=4, failures=0, errors=0, skipped=0
-com.tacz.guns.client.resource.ScopeLensConfigTest: tests=3, failures=0, errors=0, skipped=0
-com.tacz.guns.client.resource.SoundDataTest: tests=1, failures=0, errors=0, skipped=0
-com.tacz.guns.config.util.InteractKeyBoatTagTest: tests=3, failures=0, errors=0, skipped=0
-com.tacz.guns.entity.sync.core.DataHolderCapabilityProviderTest: tests=1, failures=0, errors=0, skipped=0
-com.tacz.guns.entity.sync.core.DataHolderPersistenceTest: tests=7, failures=0, errors=0, skipped=0
-com.tacz.guns.entity.sync.core.SyncedEntityDataRegistryTest: tests=1, failures=0, errors=0, skipped=0
-com.tacz.guns.event.EntityTeleportTargetTest: tests=1, failures=0, errors=0, skipped=0
-com.tacz.guns.event.GunSoundAngerTest: tests=1, failures=0, errors=0, skipped=0
-com.tacz.guns.init.BulletResistanceAliasTest: tests=2, failures=0, errors=0, skipped=0
-com.tacz.guns.item.MagazineCapacityTest: tests=2, failures=0, errors=0, skipped=0
-com.tacz.guns.loot.GunPackLootModifierTest: tests=2, failures=0, errors=0, skipped=0
-com.tacz.guns.network.message.GunPackSyncTest: tests=6, failures=0, errors=0, skipped=0
-com.tacz.guns.network.message.handshake.SyncedHandshakeTest: tests=3, failures=0, errors=0, skipped=0
-com.tacz.guns.resource.GunPackInvalidPathTest: tests=8, failures=0, errors=0, skipped=0
-com.tacz.guns.resource.GunPackOverlayTest: tests=7, failures=0, errors=0, skipped=0
-com.tacz.guns.resource.GunPackVersionsTest: tests=3, failures=0, errors=0, skipped=0
-com.tacz.guns.resource.WorkbenchFilterTest: tests=5, failures=0, errors=0, skipped=0
-com.tacz.guns.resource.convert.UniversalPackConverterConditionsTest: tests=8, failures=0, errors=0, skipped=0
-com.tacz.guns.resource.manager.AttachmentScriptManagerTest: tests=8, failures=0, errors=0, skipped=0
-com.tacz.guns.resource.manager.TableRecipeConditionsTest: tests=6, failures=0, errors=0, skipped=0
-com.tacz.guns.resource.manager.TableRecipeReloadIntegrationTest: tests=1, failures=0, errors=0, skipped=0
-com.tacz.guns.util.AmmoBoxReplacementTest: tests=7, failures=0, errors=0, skipped=0
-com.tacz.guns.util.AttachmentDataTest: tests=4, failures=0, errors=0, skipped=0
-com.tacz.guns.util.CycleTaskTest: tests=1, failures=0, errors=0, skipped=0
-com.tacz.guns.util.ExportFingerprintTest: tests=1, failures=0, errors=0, skipped=0
-com.tacz.guns.util.GunAttachmentChangeTest: tests=8, failures=0, errors=0, skipped=0
-com.tacz.guns.util.RenderDistanceTest: tests=1, failures=0, errors=0, skipped=0
-com.tacz.guns.util.time.GunTimeTest: tests=1, failures=0, errors=0, skipped=0
-TOTAL tests=154, failures=0, errors=0, skipped=0
-mod metadata: tacz 1.2.0+neoforge.26.3.R1; Minecraft and NeoForge ranges verified
-mixin configs: 8; compiled mixin entries: 65; AT, atlas, loot modifier, thermal shaders/classes, optional controller bridge and reserved package verified
-default gunpack: 4176 files match checkout byte-for-byte
-license texts/notices: 5 match checkout (legal review still required)
-  Jar-in-Jar: com.maydaymemory:mae {'range': '[1.1.4]', 'artifactVersion': '1.1.4'} -> META-INF/jarjar/mae-1.1.4.jar
-  Jar-in-Jar: :org.apache.commons.math3 {'range': '[fd0c86e5c39e021e2db7d6237bd2e6a3]', 'artifactVersion': 'fd0c86e5c39e021e2db7d6237bd2e6a3'} -> META-INF/jarjar/commons-math3-3.6.1.jar
-  Jar-in-Jar: :org.luaj.vm2 {'range': '[98560063297a53cbc96b80c57c1d18e1]', 'artifactVersion': '98560063297a53cbc96b80c57c1d18e1'} -> META-INF/jarjar/luaj-jse-3.0.1.jar
-Jar-in-Jar metadata, 3 MAE classes and local module manifests/sentinels verified; runtime ABI not tested
-jar SHA-256: b8ab309c28ba540d64c6672dcd6f9e7465b418c4510917280f5af3b41074a42b  tacz-1.2.0+neoforge.26.3.R1.jar
-Archive audit passed; this is not a Minecraft launch, GPU, compatibility or license-compliance test.
+No JUnit XML reports found (the test worker may not have started).
 
-== full-build step outcome: success ==
+== full-build step outcome: failure ==
