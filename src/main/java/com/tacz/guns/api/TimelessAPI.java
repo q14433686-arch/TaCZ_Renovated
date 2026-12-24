@@ -7,14 +7,18 @@ import com.tacz.guns.client.resource.ClientIndexManager;
 import com.tacz.guns.client.resource.GunDisplayInstance;
 import com.tacz.guns.client.resource.index.ClientAmmoIndex;
 import com.tacz.guns.client.resource.index.ClientAttachmentIndex;
+import com.tacz.guns.client.resource.index.ClientAttachmentVariantIndex;
 import com.tacz.guns.client.resource.index.ClientBlockIndex;
 import com.tacz.guns.client.resource.index.ClientGunIndex;
+import com.tacz.guns.client.resource.index.ClientSlotAdapterIndex;
 import com.tacz.guns.crafting.GunSmithTableRecipe;
 import com.tacz.guns.resource.CommonAssetsManager;
 import com.tacz.guns.resource.index.CommonAmmoIndex;
 import com.tacz.guns.resource.index.CommonAttachmentIndex;
+import com.tacz.guns.resource.index.CommonAttachmentVariantIndex;
 import com.tacz.guns.resource.index.CommonBlockIndex;
 import com.tacz.guns.resource.index.CommonGunIndex;
+import com.tacz.guns.resource.index.CommonSlotAdapterIndex;
 import com.tacz.guns.resource.pojo.data.recipe.TableRecipe;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -143,6 +147,59 @@ public final class TimelessAPI {
 
     public static Set<Map.Entry<Identifier, CommonAttachmentIndex>> getAllCommonAttachmentIndex() {
         return CommonAssetsManager.get().getAllAttachments();
+    }
+
+    // ---- 1.2.0 变体·插槽簇：与姊妹 TimelessAPI 同名 getter ----
+    public static Optional<CommonAttachmentVariantIndex> getCommonAttachmentVariantIndex(Identifier id) {
+        return Optional.ofNullable(CommonAssetsManager.get().getAttachmentVariantIndex(id));
+    }
+
+    public static Set<Map.Entry<Identifier, CommonAttachmentVariantIndex>> getAllCommonAttachmentVariantIndex() {
+        return CommonAssetsManager.get().getAllAttachmentVariants();
+    }
+
+    public static Optional<CommonSlotAdapterIndex> getCommonSlotAdapterIndex(Identifier id) {
+        return Optional.ofNullable(CommonAssetsManager.get().getSlotAdapterIndex(id));
+    }
+
+    public static Set<Map.Entry<Identifier, CommonSlotAdapterIndex>> getAllCommonSlotAdapterIndex() {
+        return CommonAssetsManager.get().getAllSlotAdapters();
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    public static Optional<ClientAttachmentVariantIndex> getClientAttachmentVariantIndex(ItemStack attachment) {
+        if (ClientIndexManager.ATTACHMENT_VARIANT_INDEX.isEmpty() || !(attachment.getItem() instanceof com.tacz.guns.api.item.IAttachment part)) {
+            return Optional.empty();
+        }
+        return getClientAttachmentVariantIndex(part.getAttachmentId(attachment), com.tacz.guns.util.ItemNbtUtils.getTag(attachment));
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    public static Optional<ClientAttachmentVariantIndex> getClientAttachmentVariantIndex(Identifier partId, net.minecraft.nbt.CompoundTag tag) {
+        if (tag == null || ClientIndexManager.ATTACHMENT_VARIANT_INDEX.isEmpty()) return Optional.empty();
+        return tag.getString("Variant").map(Identifier::tryParse)
+                .filter(id -> getCommonAttachmentVariantIndex(id).filter(index -> index.appliesTo(partId)).isPresent())
+                .flatMap(TimelessAPI::getClientAttachmentVariantIndex);
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    public static Optional<ClientAttachmentVariantIndex> getClientAttachmentVariantIndex(Identifier variantId) {
+        return Optional.ofNullable(ClientIndexManager.ATTACHMENT_VARIANT_INDEX.get(variantId));
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    public static Optional<ClientSlotAdapterIndex> getClientSlotAdapterIndex(Identifier adapterId) {
+        return Optional.ofNullable(ClientIndexManager.SLOT_ADAPTER_INDEX.get(adapterId));
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    public static Set<Map.Entry<Identifier, ClientAttachmentVariantIndex>> getAllClientAttachmentVariantIndex() {
+        return Map.copyOf(ClientIndexManager.ATTACHMENT_VARIANT_INDEX).entrySet();
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    public static Set<Map.Entry<Identifier, ClientSlotAdapterIndex>> getAllClientSlotAdapterIndex() {
+        return Map.copyOf(ClientIndexManager.SLOT_ADAPTER_INDEX).entrySet();
     }
 
     /**

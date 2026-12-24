@@ -3,9 +3,13 @@ package com.tacz.guns.resource;
 import com.tacz.guns.resource.filter.RecipeFilter;
 import com.tacz.guns.resource.index.CommonAmmoIndex;
 import com.tacz.guns.resource.index.CommonAttachmentIndex;
+import com.tacz.guns.resource.index.CommonAttachmentVariantIndex;
 import com.tacz.guns.resource.index.CommonBlockIndex;
 import com.tacz.guns.resource.index.CommonGunIndex;
+import com.tacz.guns.resource.index.CommonSlotAdapterIndex;
 import com.tacz.guns.resource.pojo.data.attachment.AttachmentData;
+import com.tacz.guns.resource.pojo.data.attachment.SlotAdapterData;
+import com.tacz.guns.resource.pojo.data.attachment.VariantData;
 import com.tacz.guns.resource.pojo.data.block.BlockData;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
 import com.tacz.guns.resource.pojo.data.recipe.TableRecipe;
@@ -43,6 +47,19 @@ public interface ICommonResourceProvider {
     Set<Map.Entry<Identifier, CommonAttachmentIndex>> getAllAttachments();
 
     Set<Map.Entry<Identifier, CommonBlockIndex>> getAllBlocks();
+
+    // 1.2.0 变体·插槽簇：与姊妹 ICommonResourceProvider 同名 default 方法（其它实现可不覆盖）。
+    default @Nullable VariantData getAttachmentVariantData(Identifier id) { return null; }
+
+    default @Nullable CommonAttachmentVariantIndex getAttachmentVariantIndex(Identifier id) { return null; }
+
+    default Set<Map.Entry<Identifier, CommonAttachmentVariantIndex>> getAllAttachmentVariants() { return Set.of(); }
+
+    default @Nullable SlotAdapterData getSlotAdapterData(Identifier id) { return null; }
+
+    default @Nullable CommonSlotAdapterIndex getSlotAdapterIndex(Identifier id) { return null; }
+
+    default Set<Map.Entry<Identifier, CommonSlotAdapterIndex>> getAllSlotAdapters() { return Set.of(); }
 
     Set<String> getAttachmentTags(Identifier registryName);
 

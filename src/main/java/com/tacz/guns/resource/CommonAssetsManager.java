@@ -17,8 +17,10 @@ import com.tacz.guns.network.message.ServerMessageSyncGunPackPart;
 import com.tacz.guns.resource.filter.RecipeFilter;
 import com.tacz.guns.resource.index.CommonAmmoIndex;
 import com.tacz.guns.resource.index.CommonAttachmentIndex;
+import com.tacz.guns.resource.index.CommonAttachmentVariantIndex;
 import com.tacz.guns.resource.index.CommonBlockIndex;
 import com.tacz.guns.resource.index.CommonGunIndex;
+import com.tacz.guns.resource.index.CommonSlotAdapterIndex;
 import com.tacz.guns.resource.manager.AttachmentDataManager;
 import com.tacz.guns.resource.manager.AttachmentsTagManager;
 import com.tacz.guns.resource.manager.CommonDataManager;
@@ -31,7 +33,11 @@ import com.tacz.guns.resource.manager.ScriptManager;
 import com.tacz.guns.resource.manager.TableRecipeManager;
 import com.tacz.guns.resource.network.CommonNetworkCache;
 import com.tacz.guns.resource.network.DataType;
+import com.tacz.guns.resource.pojo.AttachmentVariantIndexPOJO;
+import com.tacz.guns.resource.pojo.SlotAdapterIndexPOJO;
 import com.tacz.guns.resource.pojo.data.attachment.AttachmentData;
+import com.tacz.guns.resource.pojo.data.attachment.SlotAdapterData;
+import com.tacz.guns.resource.pojo.data.attachment.VariantData;
 import com.tacz.guns.resource.pojo.data.block.BlockData;
 import com.tacz.guns.resource.pojo.data.block.TabConfig;
 import com.tacz.guns.resource.pojo.data.gun.ExtraDamage;
@@ -113,6 +119,11 @@ public class CommonAssetsManager implements ICommonResourceProvider {
     private CommonDataManager<CommonAttachmentIndex> attachmentIndex;
     private CommonDataManager<CommonBlockIndex> blockIndex;
     private CommonDataManager<TableRecipe> tableRecipe;
+    // 1.2.0 变体·插槽簇（对齐姊妹 CommonAssetsManager 字段/注册/取值）
+    private CommonDataManager<VariantData> attachmentVariantData;
+    private CommonDataManager<CommonAttachmentVariantIndex> attachmentVariantIndex;
+    private CommonDataManager<SlotAdapterData> slotAdapterData;
+    private CommonDataManager<CommonSlotAdapterIndex> slotAdapterIndex;
     private RecipeFilterManager recipeFilterManager;
     private LootInjectionManager lootInjectionManager;
     private AttachmentsTagManager attachmentsTagManager;
@@ -138,6 +149,8 @@ public class CommonAssetsManager implements ICommonResourceProvider {
 
         gunData = registerNetwork(new GunDataManager(), register);
         attachmentData = registerNetwork(new AttachmentDataManager(), register);
+        attachmentVariantData = registerNetwork(new CommonDataManager<>(DataType.ATTACHMENT_VARIANT_DATA, VariantData.class, GSON, "data/attachment_variants", "AttachmentVariantDataLoader"), register);
+        slotAdapterData = registerNetwork(new CommonDataManager<>(DataType.SLOT_ADAPTER_DATA, SlotAdapterData.class, GSON, "data/slot_adapters", "SlotAdapterDataLoader"), register);
         // 2026-08-21 LAN 实测回归修复：这两个管理器实现了 INetworkCacheReloadListener，
         // 但此前只 register.accept、未入 listeners —— ATTACHMENT_TAGS 与 RECIPE_FILTER
         // 从不进 getNetworkCache() 同步包。客户端缺 RecipeFilter 时，BLOCK_INDEX 的
@@ -157,6 +170,16 @@ public class CommonAssetsManager implements ICommonResourceProvider {
         ammoIndex = registerNetwork(new CommonDataManager<>(DataType.AMMO_INDEX, CommonAmmoIndex.class, GSON, "index/ammo", "AmmoIndexLoader"), register);
         gunIndex = registerNetwork(new GunIndexManager(), register);
         attachmentIndex = registerNetwork(new CommonDataManager<>(DataType.ATTACHMENT_INDEX, CommonAttachmentIndex.class, GSON, "index/attachments", "AttachmentIndexLoader"), register);
+        attachmentVariantIndex = registerNetwork(new CommonDataManager<>(DataType.ATTACHMENT_VARIANT_INDEX, CommonAttachmentVariantIndex.class, GSON, "index/attachment_variants", "AttachmentVariantIndexLoader") {
+            @Override protected CommonAttachmentVariantIndex parseJson(com.google.gson.JsonElement element) {
+                return CommonAttachmentVariantIndex.getInstance(GSON.fromJson(element, AttachmentVariantIndexPOJO.class), CommonAssetsManager.this);
+            }
+        }, register);
+        slotAdapterIndex = registerNetwork(new CommonDataManager<>(DataType.SLOT_ADAPTER_INDEX, CommonSlotAdapterIndex.class, GSON, "index/slot_adapters", "SlotAdapterIndexLoader") {
+            @Override protected CommonSlotAdapterIndex parseJson(com.google.gson.JsonElement element) {
+                return CommonSlotAdapterIndex.getInstance(GSON.fromJson(element, SlotAdapterIndexPOJO.class), CommonAssetsManager.this);
+            }
+        }, register);
         blockIndex = registerNetwork(new CommonDataManager<>(DataType.BLOCK_INDEX, CommonBlockIndex.class, GSON, "index/blocks", "BlockIndexLoader"), register);
         tableRecipe = registerNetwork(new TableRecipeManager(), register);
 
@@ -254,6 +277,37 @@ public class CommonAssetsManager implements ICommonResourceProvider {
     @Override
     public Set<Map.Entry<Identifier, CommonAttachmentIndex>> getAllAttachments() {
         return attachmentIndex == null ? Set.of() : attachmentIndex.getAllData().entrySet();
+    }
+
+    // ---- 1.2.0 变体·插槽簇（同姊妹 CommonAssetsManager 取值语义）----
+    @Override
+    public @Nullable VariantData getAttachmentVariantData(Identifier id) {
+        return attachmentVariantData == null ? null : attachmentVariantData.getData(id);
+    }
+
+    @Override
+    public @Nullable CommonAttachmentVariantIndex getAttachmentVariantIndex(Identifier id) {
+        return attachmentVariantIndex == null ? null : attachmentVariantIndex.getData(id);
+    }
+
+    @Override
+    public Set<Map.Entry<Identifier, CommonAttachmentVariantIndex>> getAllAttachmentVariants() {
+        return attachmentVariantIndex == null ? Set.of() : attachmentVariantIndex.getAllData().entrySet();
+    }
+
+    @Override
+    public @Nullable SlotAdapterData getSlotAdapterData(Identifier id) {
+        return slotAdapterData == null ? null : slotAdapterData.getData(id);
+    }
+
+    @Override
+    public @Nullable CommonSlotAdapterIndex getSlotAdapterIndex(Identifier id) {
+        return slotAdapterIndex == null ? null : slotAdapterIndex.getData(id);
+    }
+
+    @Override
+    public Set<Map.Entry<Identifier, CommonSlotAdapterIndex>> getAllSlotAdapters() {
+        return slotAdapterIndex == null ? Set.of() : slotAdapterIndex.getAllData().entrySet();
     }
 
     @Override

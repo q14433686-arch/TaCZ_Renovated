@@ -12,10 +12,16 @@ import com.tacz.guns.resource.filter.RecipeFilter;
 import com.tacz.guns.resource.pojo.data.recipe.TableRecipe;
 import com.tacz.guns.resource.index.CommonAmmoIndex;
 import com.tacz.guns.resource.index.CommonAttachmentIndex;
+import com.tacz.guns.resource.index.CommonAttachmentVariantIndex;
 import com.tacz.guns.resource.index.CommonBlockIndex;
 import com.tacz.guns.resource.index.CommonGunIndex;
+import com.tacz.guns.resource.index.CommonSlotAdapterIndex;
 import com.tacz.guns.resource.modifier.AttachmentPropertyManager;
+import com.tacz.guns.resource.pojo.AttachmentVariantIndexPOJO;
+import com.tacz.guns.resource.pojo.SlotAdapterIndexPOJO;
 import com.tacz.guns.resource.pojo.data.attachment.AttachmentData;
+import com.tacz.guns.resource.pojo.data.attachment.SlotAdapterData;
+import com.tacz.guns.resource.pojo.data.attachment.VariantData;
 import com.tacz.guns.resource.pojo.data.block.BlockData;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
 import com.tacz.guns.util.AllowAttachmentTagMatcher;
@@ -44,6 +50,11 @@ public enum CommonNetworkCache implements ICommonResourceProvider {
     public Map<Identifier, CommonBlockIndex> blockIndex = new HashMap<>();
     public Map<Identifier, Set<String>> attachmentTags = new HashMap<>();
     public Map<Identifier, Set<String>> allowAttachmentTags = new HashMap<>();
+    // 1.2.0 变体·插槽簇（服务端同步过来的数据 + 索引，对齐姊妹）
+    public Map<Identifier, VariantData> attachmentVariantData = new HashMap<>();
+    public Map<Identifier, CommonAttachmentVariantIndex> attachmentVariantIndex = new HashMap<>();
+    public Map<Identifier, SlotAdapterData> slotAdapterData = new HashMap<>();
+    public Map<Identifier, CommonSlotAdapterIndex> slotAdapterIndex = new HashMap<>();
 
     @Nullable
     @Override
@@ -134,6 +145,36 @@ public enum CommonNetworkCache implements ICommonResourceProvider {
         return allowAttachmentTags.get(registryName);
     }
 
+    @Override
+    public @Nullable VariantData getAttachmentVariantData(Identifier id) {
+        return attachmentVariantData.get(id);
+    }
+
+    @Override
+    public @Nullable CommonAttachmentVariantIndex getAttachmentVariantIndex(Identifier id) {
+        return attachmentVariantIndex.get(id);
+    }
+
+    @Override
+    public Set<Map.Entry<Identifier, CommonAttachmentVariantIndex>> getAllAttachmentVariants() {
+        return attachmentVariantIndex.entrySet();
+    }
+
+    @Override
+    public @Nullable SlotAdapterData getSlotAdapterData(Identifier id) {
+        return slotAdapterData.get(id);
+    }
+
+    @Override
+    public @Nullable CommonSlotAdapterIndex getSlotAdapterIndex(Identifier id) {
+        return slotAdapterIndex.get(id);
+    }
+
+    @Override
+    public Set<Map.Entry<Identifier, CommonSlotAdapterIndex>> getAllSlotAdapters() {
+        return slotAdapterIndex.entrySet();
+    }
+
     public void clear() {
         gunData.clear();
         attachmentData.clear();
@@ -147,6 +188,10 @@ public enum CommonNetworkCache implements ICommonResourceProvider {
 
         attachmentTags.clear();
         allowAttachmentTags.clear();
+        attachmentVariantData.clear();
+        attachmentVariantIndex.clear();
+        slotAdapterData.clear();
+        slotAdapterIndex.clear();
         AllowAttachmentTagMatcher.resetCache();
     }
 
@@ -159,6 +204,8 @@ public enum CommonNetworkCache implements ICommonResourceProvider {
                 case GUN_INDEX:
                 case AMMO_INDEX:
                 case ATTACHMENT_INDEX:
+                case ATTACHMENT_VARIANT_INDEX:
+                case SLOT_ADAPTER_INDEX:
                 case BLOCK_INDEX:
                     delayed.put(entry.getKey(), entry.getValue());
                     break;
@@ -232,6 +279,10 @@ public enum CommonNetworkCache implements ICommonResourceProvider {
                         tableRecipe.put(entry.getKey(), recipe);
                     }
                     case BLOCK_DATA -> blockData.put(entry.getKey(), parse(entry.getValue(), BlockData.class));
+                    case ATTACHMENT_VARIANT_DATA -> attachmentVariantData.put(entry.getKey(), parse(entry.getValue(), VariantData.class));
+                    case ATTACHMENT_VARIANT_INDEX -> attachmentVariantIndex.put(entry.getKey(), CommonAttachmentVariantIndex.getInstance(parse(entry.getValue(), AttachmentVariantIndexPOJO.class), this));
+                    case SLOT_ADAPTER_DATA -> slotAdapterData.put(entry.getKey(), parse(entry.getValue(), SlotAdapterData.class));
+                    case SLOT_ADAPTER_INDEX -> slotAdapterIndex.put(entry.getKey(), CommonSlotAdapterIndex.getInstance(parse(entry.getValue(), SlotAdapterIndexPOJO.class), this));
                 }
             } catch (IllegalArgumentException | JsonParseException exception) {
                 GunMod.LOGGER.warn("Failed to parse data from network for {} with id {}", type, entry.getKey(), exception);

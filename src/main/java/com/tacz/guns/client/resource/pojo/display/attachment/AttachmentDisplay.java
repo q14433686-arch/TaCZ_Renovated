@@ -6,6 +6,7 @@ import com.tacz.guns.client.resource.pojo.display.IDisplay;
 import com.tacz.guns.client.resource.pojo.display.LaserConfig;
 import com.tacz.guns.client.resource.pojo.display.gun.TextShow;
 import net.minecraft.resources.Identifier;
+import org.joml.Vector3f;
 
 import javax.annotation.Nullable;
 import java.util.Map;
@@ -60,6 +61,14 @@ public class AttachmentDisplay implements IDisplay {
     @SerializedName("views_fov")
     @Nullable
     private float[] viewsFov;
+
+    // 1.2.0 变体·插槽簇（对齐姊妹 AttachmentDisplay：mode → variantMode，mount_offset → mountOffset）
+    @SerializedName("mode")
+    private String variantMode = "replace";
+
+    @SerializedName("mount_offset")
+    @Nullable
+    private Vector3f mountOffset;
 
     @SerializedName("sounds")
     private Map<String, Identifier> sounds = Maps.newHashMap();
@@ -123,6 +132,15 @@ public class AttachmentDisplay implements IDisplay {
     @Nullable
     public float[] getViewsFov() {
         return viewsFov;
+    }
+
+    public String getVariantMode() {
+        return variantMode;
+    }
+
+    @Nullable
+    public Vector3f getMountOffset() {
+        return mountOffset != null && mountOffset.isFinite() ? mountOffset : null;
     }
 
     public Map<String, Identifier> getSounds() {
