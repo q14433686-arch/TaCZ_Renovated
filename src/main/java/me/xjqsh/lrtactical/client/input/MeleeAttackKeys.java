@@ -63,7 +63,9 @@ public final class MeleeAttackKeys {
     }
 
     private static boolean matches(KeyMapping mapping, InputConstants.Key key) {
-        return !mapping.isUnbound() && mapping.matches(key);
+        // 26.1.2: KeyMapping 没有 matches(InputConstants.Key) 重载（26.2 才有）；
+        // 用 NeoForge 补丁保留的 getKey() 直接比较绑定的键值，语义与 26.2 的 matches(Key) 一致。
+        return !mapping.isUnbound() && key.equals(mapping.getKey());
     }
 
     private static void dispatch(InputConstants.Key key, int action) {

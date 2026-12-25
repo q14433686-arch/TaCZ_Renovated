@@ -29,7 +29,8 @@ final class LrPalRotationAdjustment implements Function<String, Optional<Adjustm
     @Override
     public Optional<AdjustmentModifier.PartModifier> apply(String partName) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (avatar == minecraft.player && minecraft.gui.screen() != null) {
+        // 26.1.2: 当前界面在 Minecraft#screen 字段（26.2 起才移到 gui.screen()）。
+        if (avatar == minecraft.player && minecraft.screen != null) {
             return Optional.empty();
         }
         if (avatar.getVehicle() != null && "body".equals(partName)) {

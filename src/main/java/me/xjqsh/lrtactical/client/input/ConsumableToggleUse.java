@@ -47,7 +47,10 @@ public final class ConsumableToggleUse {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
-        if (mc.options.keyUse.matches(InputConstants.Type.MOUSE.getOrCreate(event.getButton())) && tryCancel(mc)) {
+        // 26.1.2: KeyMapping 没有 matches(InputConstants.Key) 重载，按本线 tacz GunInputHandler 的写法构造事件对象。
+        if (mc.options.keyUse.matchesMouse(new net.minecraft.client.input.MouseButtonEvent(0.0, 0.0,
+                new net.minecraft.client.input.MouseButtonInfo(event.getButton(), event.getModifiers())))
+                && tryCancel(mc)) {
             event.setCanceled(true);
         }
     }
@@ -58,14 +61,16 @@ public final class ConsumableToggleUse {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
-        if (mc.options.keyUse.matches(InputConstants.Type.KEYSYM.getOrCreate(event.getKey()))) {
+        if (mc.options.keyUse.matches(new net.minecraft.client.input.KeyEvent(
+                event.getKey(), event.getScanCode(), event.getModifiers()))) {
             tryCancel(mc);
         }
     }
 
     private static boolean tryCancel(Minecraft mc) {
         LocalPlayer player = mc.player;
-        if (player == null || player.isSpectator() || mc.gameMode == null || mc.gui.screen() != null) {
+        // 26.1.2: 当前界面在 Minecraft#screen 字段（26.2 起才移到 gui.screen()）。
+        if (player == null || player.isSpectator() || mc.gameMode == null || mc.screen != null) {
             return false;
         }
         if (!shouldKeepUsing(player)) {
