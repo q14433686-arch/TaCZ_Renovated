@@ -1,4 +1,4 @@
-commit: 3abdb71d999f2018fa494fdced44b168efa0d7ed
+commit: eb37a76c720fbb0d5f8ee9e3e6ee8260fb2d6955
 Java runtime: openjdk version "25.0.5.1" 2026-11-17 LTS
 Java compiler: javac 25.0.5.1
 + /usr/bin/python3 scripts/test_isolated_runner.py
@@ -31,7 +31,7 @@ test_verified_download_uses_only_the_fixed_maven_path (__main__.IsolatedRunnerTe
 test_wrong_hash_is_rejected_before_a_jar_can_be_used (__main__.IsolatedRunnerTests.test_wrong_hash_is_rejected_before_a_jar_can_be_used) ... ok
 
 ----------------------------------------------------------------------
-Ran 27 tests in 0.050s
+Ran 27 tests in 0.038s
 
 OK
 + bash scripts/check_release_consistency.sh --strict
@@ -79,7 +79,7 @@ test_unvalidated_recipe_json_is_not_synced_to_old_clients (__main__.BlockGuardMu
 test_wrong_creative_half_guard_is_rejected (__main__.BlockGuardMutationTests.test_wrong_creative_half_guard_is_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 20 tests in 0.989s
+Ran 20 tests in 0.745s
 
 OK
 + /usr/bin/python3 scripts/verify_sister_sync.py
@@ -117,7 +117,7 @@ test_ysm_gun_handoff_is_opt_in_and_before_actual_submit (__main__.SisterSyncWiri
 test_ysm_mark_is_cleared_at_tick_and_logout (__main__.SisterSyncWiring.test_ysm_mark_is_cleared_at_tick_and_logout) ... ok
 
 ----------------------------------------------------------------------
-Ran 32 tests in 0.088s
+Ran 32 tests in 0.069s
 
 OK
 + /usr/bin/python3 scripts/test_interact_key_tags.py
@@ -215,7 +215,7 @@ test_retired_result_detection_covers_nbt_components_and_other_namespaces (__main
 test_retired_samples_are_not_shipped_or_in_creative_fallbacks (__main__.LrWorkbenchResourcesTest.test_retired_samples_are_not_shipped_or_in_creative_fallbacks) ... ok
 
 ----------------------------------------------------------------------
-Ran 10 tests in 0.012s
+Ran 10 tests in 0.009s
 
 OK
 + /usr/bin/python3 scripts/test_lr_shield_display.py
@@ -233,7 +233,7 @@ test_ignoring_the_result_is_rejected (__main__.LrBackstabWiringTests.test_ignori
 test_old_unmarked_dispatch_is_rejected (__main__.LrBackstabWiringTests.test_old_unmarked_dispatch_is_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 3 tests in 0.002s
+Ran 3 tests in 0.001s
 
 OK
 + /usr/bin/python3 scripts/test_lr_resource_withdrawal.py
@@ -245,7 +245,7 @@ test_recorded_files_removed_and_placeholders_restored (__main__.LrWithdrawalTest
 test_workbench_carrier_icons_have_project_owned_fallback_models (__main__.LrWithdrawalTest.test_workbench_carrier_icons_have_project_owned_fallback_models) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 0.623s
+Ran 6 tests in 0.477s
 
 OK
 + /usr/bin/python3 scripts/verify_lr_lua_context_api.py --strict
@@ -267,7 +267,7 @@ test_unterminated_comment_is_reported (__main__.LrLuaContextCheckTest.test_unter
 test_withdrawn_optional_resource_scripts_can_be_absent (__main__.LrLuaContextCheckTest.test_withdrawn_optional_resource_scripts_can_be_absent) ... ok
 
 ----------------------------------------------------------------------
-Ran 7 tests in 0.419s
+Ran 7 tests in 0.317s
 
 OK
 + /usr/bin/python3 scripts/test_lr_asset_port.py
@@ -291,7 +291,7 @@ test_ledger_has_explicit_final_notes_without_trailing_whitespace (__main__.Repos
 test_recorded_checkout_has_no_drift_or_resource_collisions (__main__.RepositoryAssetTest.test_recorded_checkout_has_no_drift_or_resource_collisions) ... ok
 
 ----------------------------------------------------------------------
-Ran 18 tests in 0.491s
+Ran 18 tests in 0.438s
 
 OK
 + /usr/bin/python3 scripts/test_release_jar.py
@@ -318,7 +318,7 @@ test_withdrawn_lr_set_passes_only_if_no_asset_or_merged_key_leaks (__main__.Rele
 test_wrong_mod_version_fails (__main__.ReleaseJarAuditTests.test_wrong_mod_version_fails) ... ok
 
 ----------------------------------------------------------------------
-Ran 21 tests in 0.324s
+Ran 21 tests in 0.321s
 
 OK
 Fetching junit-jupiter-api-5.12.2.jar from the pinned third-party GitHub mirror
@@ -338,7 +338,7 @@ Extracted GUI/hand/world GPU gate decisions; renderer and GPU state are fixtures
 + Java 25 compiler: 139 explicitly selected sources -> temporary classes
 + JUnit: passing contract suite
 
-Test run finished after 1046 ms
+Test run finished after 943 ms
 [        26 containers found      ]
 [         0 containers skipped    ]
 [        26 containers started    ]
@@ -363,7 +363,7 @@ These failures are reported separately; use the strict flag to fail the overall 
 + Java 25 compiler: LR production classes and extracted event wiring (132 sources)
 + JUnit: LR reload dependency graph and Lua context against fixtures
 
-Test run finished after 260 ms
+Test run finished after 214 ms
 [        10 containers found      ]
 [         0 containers skipped    ]
 [        10 containers started    ]
@@ -382,7 +382,7 @@ Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/tests/isolated/lr-combat-t
 Note: Recompile with -Xlint:unchecked for details.
 + JUnit: LR combo, server aim, buffering, switching and lifecycle contracts
 
-Test run finished after 223 ms
+Test run finished after 179 ms
 [         8 containers found      ]
 [         0 containers skipped    ]
 [         8 containers started    ]
@@ -399,7 +399,7 @@ Test run finished after 223 ms
 + Java 25 compiler: HUD editor, renderer, codec and fixtures (75 sources)
 + JUnit: HUD editor, geometry, sharing and migration against fixtures
 
-Test run finished after 336 ms
+Test run finished after 231 ms
 [         9 containers found      ]
 [         0 containers skipped    ]
 [         9 containers started    ]
@@ -416,7 +416,7 @@ Test run finished after 336 ms
 + Java 25 compiler: synced-data persistence, clone body and fixtures (44 sources)
 + JUnit: saved keys, legacy import, identity and clone against fixtures
 
-Test run finished after 182 ms
+Test run finished after 129 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -433,7 +433,7 @@ Test run finished after 182 ms
 + Java 25 compiler: complete synced-data registry and fixtures (58 sources)
 + JUnit: class/data-key registration, mapping and persistence against fixtures
 
-Test run finished after 131 ms
+Test run finished after 112 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -449,7 +449,7 @@ Test run finished after 131 ms
 
 + JUnit: extracted handshake handler against a queued scheduler and connection fixtures
 
-Test run finished after 150 ms
+Test run finished after 119 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -466,7 +466,7 @@ Test run finished after 150 ms
 + Java 25 compiler: loot modifier, subtable body and fixtures (21 sources)
 + JUnit: gun pack loot modifier against loader and item fixtures
 
-Test run finished after 131 ms
+Test run finished after 97 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -483,7 +483,7 @@ Test run finished after 131 ms
 + Java 25 compiler: REI workbench display and 10 fixture/test sources
 + JUnit: REI workbench display location and input slots against fixtures
 
-Test run finished after 96 ms
+Test run finished after 128 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -500,7 +500,7 @@ Test run finished after 96 ms
 + Java 25 compiler: Controllable integration and 37 fixture/test sources
 + JUnit: controller facade, bindings and tick/rumble decisions against fixtures
 
-Test run finished after 132 ms
+Test run finished after 108 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -517,7 +517,7 @@ Test run finished after 132 ms
 + Java 25 compiler: actual YSM facade and 20 fixture/test sources
 + JUnit: YSM facade against isolated fixtures
 
-Test run finished after 118 ms
+Test run finished after 84 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -534,7 +534,7 @@ Test run finished after 118 ms
 + Java 25 compiler: production gun/operator and shader APIs, 64 selected sources
 + JUnit: production gun/operator and shader contracts against isolated fixtures
 
-Test run finished after 223 ms
+Test run finished after 180 ms
 [         9 containers found      ]
 [         0 containers skipped    ]
 [         9 containers started    ]
@@ -551,7 +551,7 @@ Test run finished after 223 ms
 + Java 25 compiler: Iris lazy-singleton fixture, 64 selected sources
 + JUnit: production hand phase facade against lazy Iris stand-in
 
-Test run finished after 94 ms
+Test run finished after 88 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -568,7 +568,7 @@ Test run finished after 94 ms
 + Java 25 compiler: WorldShader mask bridge, 15 selected sources
 + JUnit: WorldShader per-draw sampler bindings against isolated fixtures
 
-Test run finished after 113 ms
+Test run finished after 90 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -582,443 +582,126 @@ Test run finished after 113 ms
 [        10 tests successful      ]
 [         0 tests failed          ]
 
-+ Java 25 compiler: production HAND material registration, 51 selected sources
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipelinePrewarm.java:4: error: package com.mojang.blaze3d.pipeline does not exist
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-                                  ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipelinePrewarm.java:42: error: cannot find symbol
-    private static final Map<RenderPipeline, String> LAST_STATE = new LinkedHashMap<>();
-                             ^
-  symbol:   class RenderPipeline
-  location: class ScopePipelinePrewarm
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipelinePrewarm.java:44: error: cannot find symbol
-    private static final Map<RenderPipeline, Long> FAILED_BACKOFF = new LinkedHashMap<>();
-                             ^
-  symbol:   class RenderPipeline
-  location: class ScopePipelinePrewarm
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipelinePrewarm.java:54: error: cannot find symbol
-    private static final Set<RenderPipeline> DEFERRED_TOUCHES = Collections.newSetFromMap(new IdentityHashMap<>());
-                             ^
-  symbol:   class RenderPipeline
-  location: class ScopePipelinePrewarm
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipelinePrewarm.java:125: error: cannot find symbol
-    public static void touch(@Nullable RenderPipeline pipeline) {
-                                       ^
-  symbol:   class RenderPipeline
-  location: class ScopePipelinePrewarm
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipelinePrewarm.java:129: error: cannot find symbol
-    public static void touch(@Nullable RenderPipeline pipeline, com.mojang.renderpearl.api.pipeline.RenderPassLayout.Subpass subpass) {
-                                       ^
-  symbol:   class RenderPipeline
-  location: class ScopePipelinePrewarm
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipelinePrewarm.java:129: error: package com.mojang.renderpearl.api.pipeline.RenderPassLayout does not exist
-    public static void touch(@Nullable RenderPipeline pipeline, com.mojang.renderpearl.api.pipeline.RenderPassLayout.Subpass subpass) {
-                                                                                                                    ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipelinePrewarm.java:160: error: cannot find symbol
-    private static void setState(RenderPipeline pipeline, String state) {
-                                 ^
-  symbol:   class RenderPipeline
-  location: class ScopePipelinePrewarm
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:3: error: cannot find symbol
-import net.minecraft.client.renderer.RenderPassLayouts;
-                                    ^
-  symbol:   class RenderPassLayouts
-  location: package net.minecraft.client.renderer
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:9: error: package com.mojang.blaze3d.pipeline does not exist
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-                                  ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:14: error: package net.minecraft.client.renderer.pipeline does not exist
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
-                                             ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:15: error: cannot find symbol
-import com.tacz.guns.client.render.OitMaterials.Stages;
-                                               ^
-  symbol:   class Stages
-  location: class OitMaterials
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:129: error: cannot find symbol
-    private static RenderPipeline buildPipeline(String name, boolean mask, boolean invert, boolean emissive) {
-                   ^
-  symbol:   class RenderPipeline
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:168: error: cannot find symbol
-    private static final RenderPipeline CLIPPED_PIPELINE =
-                         ^
-  symbol:   class RenderPipeline
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:196: error: cannot find symbol
-    private static final RenderPipeline FLASH_TRANSLUCENT_CLIPPED_PIPELINE =
-                         ^
-  symbol:   class RenderPipeline
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:207: error: cannot find symbol
-    private static final RenderPipeline FLASH_TRANSLUCENT_CLIPPED_WORLD_PIPELINE =
-                         ^
-  symbol:   class RenderPipeline
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:210: error: cannot find symbol
-    private static RenderPipeline flashTranslucentClippedPipeline(String path) {
-                   ^
-  symbol:   class RenderPipeline
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:255: error: cannot find symbol
-    private static final RenderPipeline FLASH_SWIRL_CLIPPED_PIPELINE =
-                         ^
-  symbol:   class RenderPipeline
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:276: error: cannot find symbol
-    private static final RenderPipeline RETICLE_PIPELINE =
-                         ^
-  symbol:   class RenderPipeline
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:280: error: cannot find symbol
-    private static final RenderPipeline RETICLE_EMISSIVE_PIPELINE =
-                         ^
-  symbol:   class RenderPipeline
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:284: error: cannot find symbol
-    private static final RenderPipeline EMISSIVE_PIPELINE =
-                         ^
-  symbol:   class RenderPipeline
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:303: error: cannot find symbol
-    private static RenderPipeline finalReticlePipeline(boolean emissive) {
-                   ^
-  symbol:   class RenderPipeline
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:317: error: cannot find symbol
-    private static final RenderPipeline FINAL_RETICLE = finalReticlePipeline(false), FINAL_RETICLE_EMISSIVE = finalReticlePipeline(true);
-                         ^
-  symbol:   class RenderPipeline
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:326: error: cannot find symbol
-    private static final RenderPipeline RING_FINAL_PIPELINE =
-                         ^
-  symbol:   class RenderPipeline
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:643: error: cannot find symbol
-    private static RenderType create(String name, RenderPipeline pipeline, Identifier tex, boolean bindMask) {
-                                                  ^
-  symbol:   class RenderPipeline
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:647: error: cannot find symbol
-    private static RenderType create(String name, RenderPipeline pipeline, Identifier tex, boolean bindMask, boolean bindMode2Marker) {
-                                                  ^
-  symbol:   class RenderPipeline
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:651: error: cannot find symbol
-    private static RenderType create(String name, RenderPipeline pipeline, Identifier tex, boolean bindMask, boolean bindMode2Marker,
-                                                  ^
-  symbol:   class RenderPipeline
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:652: error: cannot find symbol
-                                     @org.jetbrains.annotations.Nullable Stages oit) {
-                                                                         ^
-  symbol:   class Stages
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:682: error: cannot find symbol
-        static final Stages TRANSLUCENT = OitMaterials.build("scope_flash_translucent_clipped",
-                     ^
-  symbol:   class Stages
-  location: class ClippedFlashOit
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:684: error: cannot find symbol
-        static final Stages SWIRL = OitMaterials.build("scope_flash_swirl_clipped",
-                     ^
-  symbol:   class Stages
-  location: class ClippedFlashOit
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextRenderTypes.java:3: error: cannot find symbol
-import net.minecraft.client.renderer.RenderPassLayouts;
-                                    ^
-  symbol:   class RenderPassLayouts
-  location: package net.minecraft.client.renderer
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextRenderTypes.java:10: error: package com.mojang.blaze3d.pipeline does not exist
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-                                  ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextRenderTypes.java:12: error: package net.minecraft.client.renderer.pipeline does not exist
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
-                                             ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextRenderTypes.java:106: error: cannot find symbol
-    private static final RenderPipeline CLIPPED_TEXT_PIPELINE =
-                         ^
-  symbol:   class RenderPipeline
-  location: class ScopeTextRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextRenderTypes.java:148: error: cannot find symbol
-    private static final RenderPipeline FINAL_TEXT_PIPELINE =
-                         ^
-  symbol:   class RenderPipeline
-  location: class ScopeTextRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/bedrock/IlluminatedMaterials.java:5: error: package com.mojang.blaze3d.pipeline does not exist
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-                                  ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/bedrock/IlluminatedMaterials.java:15: error: cannot find symbol
-import com.tacz.guns.client.render.OitMaterials.Stages;
-                                               ^
-  symbol:   class Stages
-  location: class OitMaterials
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/bedrock/IlluminatedMaterials.java:31: error: cannot find symbol
-    private static final Map<Pass, RenderPipeline> PIPELINES = new HashMap<>();
-                                   ^
-  symbol:   class RenderPipeline
-  location: class IlluminatedMaterials
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/bedrock/IlluminatedMaterials.java:99: error: cannot find symbol
-    private static RenderPipeline pipeline(Pass pass) {
-                   ^
-  symbol:   class RenderPipeline
-  location: class IlluminatedMaterials
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/bedrock/IlluminatedMaterials.java:120: error: cannot find symbol
-        private static final Stages OIT = OitMaterials.build("illuminated_body",
-                             ^
-  symbol:   class Stages
-  location: class Translucent
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java:3: error: package com.mojang.blaze3d.pipeline does not exist
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-                                  ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java:11: error: cannot find symbol
-import com.tacz.guns.client.render.OitMaterials.Stages;
-                                               ^
-  symbol:   class Stages
-  location: class OitMaterials
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java:23: error: cannot find symbol
-    private static final Map<Pass, Stages> OIT = new HashMap<>();
-                                   ^
-  symbol:   class Stages
-  location: class SnowstormMaterials
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java:76: error: cannot find symbol
-    private static Stages oit(Pass pass) {
-                   ^
-  symbol:   class Stages
-  location: class SnowstormMaterials
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:3: error: package com.mojang.blaze3d.pipeline does not exist
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-                                  ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:38: error: cannot find symbol
-    private static final Map<RenderPipeline, String> ASSIGNED_PIPELINES = new IdentityHashMap<>();
-                             ^
-  symbol:   class RenderPipeline
-  location: class IrisCompat
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:66: error: cannot find symbol
-    public static synchronized boolean assignPipelineToIris(RenderPipeline pipeline,
-                                                            ^
-  symbol:   class RenderPipeline
-  location: class IrisCompat
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:252: error: cannot find symbol
-    public static boolean assignScopePipelineToHand(RenderPipeline pipeline, String debugName) {
-                                                    ^
-  symbol:   class RenderPipeline
-  location: class IrisCompat
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:259: error: cannot find symbol
-    public static synchronized boolean ownsHandAssignment(RenderPipeline pipeline) {
-                                                          ^
-  symbol:   class RenderPipeline
-  location: class IrisCompat
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:266: error: cannot find symbol
-    public static void assignEntityPipeline(RenderPipeline pipeline, boolean hand, boolean emissive) {
-                                            ^
-  symbol:   class RenderPipeline
-  location: class IrisCompat
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:271: error: cannot find symbol
-    public static void assignEmissivePipeline(RenderPipeline pipeline) {
-                                              ^
-  symbol:   class RenderPipeline
-  location: class IrisCompat
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:275: error: cannot find symbol
-    public static void assignRackOutlinePipeline(RenderPipeline pipeline) {
-                                                 ^
-  symbol:   class RenderPipeline
-  location: class IrisCompat
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:279: error: cannot find symbol
-    private static void tryAssignPipeline(RenderPipeline pipeline, String program) {
-                                          ^
-  symbol:   class RenderPipeline
-  location: class IrisCompat
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:283: error: cannot find symbol
-    private static boolean assignProgram(RenderPipeline pipeline, String program) throws ReflectiveOperationException {
-                                         ^
-  symbol:   class RenderPipeline
-  location: class IrisCompat
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipelinePrewarm.java:107: error: cannot find symbol
-        ArrayList<RenderPipeline> deferred;
-                  ^
-  symbol:   class RenderPipeline
-  location: class ScopePipelinePrewarm
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipelinePrewarm.java:126: error: package net.minecraft.client.renderer.RenderPassLayouts does not exist
-        touch(pipeline, net.minecraft.client.renderer.RenderPassLayouts.COLOR_DEPTH.subpass(0));
-                                                                       ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopePipelinePrewarm.java:174: error: cannot find symbol
-        for (Map.Entry<RenderPipeline, String> e : LAST_STATE.entrySet()) {
-                       ^
-  symbol:   class RenderPipeline
-  location: class ScopePipelinePrewarm
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:130: error: cannot find symbol
-        var builder = RenderPipeline.builder(OitMaterials.ENTITY)
-                                                         ^
-  symbol:   variable ENTITY
-  location: class OitMaterials
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:130: error: cannot find symbol
-        var builder = RenderPipeline.builder(OitMaterials.ENTITY)
-                      ^
-  symbol:   variable RenderPipeline
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:211: error: cannot find symbol
-        return RenderPipeline.builder(OitMaterials.ENTITY)
-                                                  ^
-  symbol:   variable ENTITY
-  location: class OitMaterials
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:211: error: cannot find symbol
-        return RenderPipeline.builder(OitMaterials.ENTITY)
-               ^
-  symbol:   variable RenderPipeline
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:256: error: cannot find symbol
-            RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
-                                   ^
-  symbol:   variable RenderPipelines
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:256: error: cannot find symbol
-            RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
-            ^
-  symbol:   variable RenderPipeline
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:304: error: cannot find symbol
-        var b = RenderPipeline.builder(OitMaterials.ENTITY)
-                                                   ^
-  symbol:   variable ENTITY
-  location: class OitMaterials
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:304: error: cannot find symbol
-        var b = RenderPipeline.builder(OitMaterials.ENTITY)
-                ^
-  symbol:   variable RenderPipeline
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:321: error: cannot find symbol
-                RenderSetup.nonOitBuilder(emissive ? FINAL_RETICLE_EMISSIVE : FINAL_RETICLE)
-                           ^
-  symbol:   method nonOitBuilder(emissive ?[...]TICLE)
-  location: class RenderSetup
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:327: error: cannot find symbol
-            RenderPipeline.builder(OitMaterials.ENTITY)
-                                               ^
-  symbol:   variable ENTITY
-  location: class OitMaterials
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:327: error: cannot find symbol
-            RenderPipeline.builder(OitMaterials.ENTITY)
-            ^
-  symbol:   variable RenderPipeline
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:419: error: cannot find symbol
-        event.registerStaticPipeline(CLIPPED_PIPELINE, RenderPassLayouts.COLOR_DEPTH);
-                                                       ^
-  symbol:   variable RenderPassLayouts
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:420: error: cannot find symbol
-        event.registerStaticPipeline(FLASH_TRANSLUCENT_CLIPPED_PIPELINE, RenderPassLayouts.COLOR_DEPTH);
-                                                                         ^
-  symbol:   variable RenderPassLayouts
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:421: error: cannot find symbol
-        event.registerStaticPipeline(FLASH_SWIRL_CLIPPED_PIPELINE, RenderPassLayouts.COLOR_DEPTH);
-                                                                   ^
-  symbol:   variable RenderPassLayouts
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:422: error: cannot find symbol
-        event.registerStaticPipeline(RETICLE_PIPELINE, RenderPassLayouts.COLOR_DEPTH);
-                                                       ^
-  symbol:   variable RenderPassLayouts
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:423: error: cannot find symbol
-        event.registerStaticPipeline(RETICLE_EMISSIVE_PIPELINE, RenderPassLayouts.COLOR_DEPTH);
-                                                                ^
-  symbol:   variable RenderPassLayouts
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:424: error: cannot find symbol
-        event.registerStaticPipeline(EMISSIVE_PIPELINE, RenderPassLayouts.COLOR_DEPTH);
-                                                        ^
-  symbol:   variable RenderPassLayouts
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:425: error: cannot find symbol
-        event.registerStaticPipeline(RING_FINAL_PIPELINE, RenderPassLayouts.COLOR_DEPTH);
-                                                          ^
-  symbol:   variable RenderPassLayouts
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:426: error: cannot find symbol
-        event.registerStaticPipeline(FINAL_RETICLE, RenderPassLayouts.COLOR_DEPTH);
-                                                    ^
-  symbol:   variable RenderPassLayouts
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeBodyRenderTypes.java:427: error: cannot find symbol
-        event.registerStaticPipeline(FINAL_RETICLE_EMISSIVE, RenderPassLayouts.COLOR_DEPTH);
-                                                             ^
-  symbol:   variable RenderPassLayouts
-  location: class ScopeBodyRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextRenderTypes.java:109: error: cannot find symbol
-                    .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP)
-                                                             ^
-  symbol:   variable POSITION_COLOR_TEX_LIGHTMAP
-  location: class DefaultVertexFormat
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextRenderTypes.java:108: error: cannot find symbol
-                    .withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER2)
-                                                         ^
-  symbol:   variable SAMPLER0_SAMPLER2
-  location: class BindGroupLayouts
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextRenderTypes.java:107: error: cannot find symbol
-            RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
-                                   ^
-  symbol:   variable RenderPipelines
-  location: class ScopeTextRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextRenderTypes.java:107: error: cannot find symbol
-            RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
-            ^
-  symbol:   variable RenderPipeline
-  location: class ScopeTextRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextRenderTypes.java:151: error: cannot find symbol
-                    .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP)
-                                                             ^
-  symbol:   variable POSITION_COLOR_TEX_LIGHTMAP
-  location: class DefaultVertexFormat
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextRenderTypes.java:150: error: cannot find symbol
-                    .withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER2)
-                                                         ^
-  symbol:   variable SAMPLER0_SAMPLER2
-  location: class BindGroupLayouts
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextRenderTypes.java:149: error: cannot find symbol
-            RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
-                                   ^
-  symbol:   variable RenderPipelines
-  location: class ScopeTextRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextRenderTypes.java:149: error: cannot find symbol
-            RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
-            ^
-  symbol:   variable RenderPipeline
-  location: class ScopeTextRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextRenderTypes.java:171: error: cannot find symbol
-        event.registerStaticPipeline(CLIPPED_TEXT_PIPELINE, RenderPassLayouts.COLOR_DEPTH);
-                                                            ^
-  symbol:   variable RenderPassLayouts
-  location: class ScopeTextRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/render/scope/ScopeTextRenderTypes.java:172: error: cannot find symbol
-        event.registerStaticPipeline(FINAL_TEXT_PIPELINE, RenderPassLayouts.COLOR_DEPTH);
-                                                          ^
-  symbol:   variable RenderPassLayouts
-  location: class ScopeTextRenderTypes
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/bedrock/IlluminatedMaterials.java:103: error: cannot find symbol
-        var builder = RenderPipeline.builder(OitMaterials.ENTITY)
-                                                         ^
-  symbol:   variable ENTITY
-  location: class OitMaterials
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/model/bedrock/IlluminatedMaterials.java:103: error: cannot find symbol
-        var builder = RenderPipeline.builder(OitMaterials.ENTITY)
-                      ^
-  symbol:   variable RenderPipeline
-  location: class IlluminatedMaterials
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/particle/bedrock/particle/world/SnowstormMaterials.java:59: error: cannot find symbol
-        var builder = RenderPipeline.builder(OitMaterials.ENTITY)
-                                                         ^
-  symbol:   variable ENTITY
-  location: class OitMaterials
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:290: error: cannot find symbol
-        api.getMethod("assignPipeline", RenderPipeline.class, programs).invoke(instance, pipeline, selected);
-                                        ^
-  symbol:   class RenderPipeline
-  location: class IrisCompat
-91 errors
-Isolated test setup/run failed: Java 25 compiler: production HAND material registration, 51 selected sources exited 1; see diagnostics above.
++ Java 25 compiler: production HAND material registration, 53 selected sources
++ JUnit: production material assignment and retry against isolated fixtures
 
-== isolated-contracts step outcome: failure ==
+Test run finished after 140 ms
+[         2 containers found      ]
+[         0 containers skipped    ]
+[         2 containers started    ]
+[         0 containers aborted    ]
+[         2 containers successful ]
+[         0 containers failed     ]
+[        10 tests found           ]
+[         0 tests skipped         ]
+[        10 tests started         ]
+[         0 tests aborted         ]
+[        10 tests successful      ]
+[         0 tests failed          ]
+
++ Java 25 compiler: scope target/handle lifecycle, 22 selected sources
++ JUnit: scope target and snapshotted texture-view lifecycle
+
+Test run finished after 102 ms
+[         2 containers found      ]
+[         0 containers skipped    ]
+[         2 containers started    ]
+[         0 containers aborted    ]
+[         2 containers successful ]
+[         0 containers failed     ]
+[        16 tests found           ]
+[         0 tests skipped         ]
+[        16 tests started         ]
+[         0 tests aborted         ]
+[        16 tests successful      ]
+[         0 tests failed          ]
+
++ Java 25 compiler: thermal material/accessors, 24 selected sources
++ JUnit: thermal material selection against isolated fixtures
+
+Test run finished after 86 ms
+[         2 containers found      ]
+[         0 containers skipped    ]
+[         2 containers started    ]
+[         0 containers aborted    ]
+[         2 containers successful ]
+[         0 containers failed     ]
+[        13 tests found           ]
+[         0 tests skipped         ]
+[        13 tests started         ]
+[         0 tests aborted         ]
+[        13 tests successful      ]
+[         0 tests failed          ]
+
++ Java 25 compiler: 82 Molang production/vendor/fixture/test sources
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
++ JUnit: actual particle Molang runtime against isolated entities
+
+Test run finished after 157 ms
+[         3 containers found      ]
+[         0 containers skipped    ]
+[         3 containers started    ]
+[         0 containers aborted    ]
+[         3 containers successful ]
+[         0 containers failed     ]
+[        11 tests found           ]
+[         0 tests skipped         ]
+[        11 tests started         ]
+[         0 tests aborted         ]
+[        11 tests successful      ]
+[         0 tests failed          ]
+
++ Java 25 compiler: 94 light production/fixture/test sources
++ JUnit: actual light extraction and rack submission against isolated fixtures
+
+Test run finished after 163 ms
+[         3 containers found      ]
+[         0 containers skipped    ]
+[         3 containers started    ]
+[         0 containers aborted    ]
+[         3 containers successful ]
+[         0 containers failed     ]
+[        34 tests found           ]
+[         0 tests skipped         ]
+[        34 tests started         ]
+[         0 tests aborted         ]
+[        34 tests successful      ]
+[         0 tests failed          ]
+
++ Java 25 compiler: 105 mesh production/extract/fixture/test sources
++ JUnit: mesh normals, CPU submission and GPU bake decisions against fixtures
+
+Test run finished after 200 ms
+[         5 containers found      ]
+[         0 containers skipped    ]
+[         5 containers started    ]
+[         0 containers aborted    ]
+[         5 containers successful ]
+[         0 containers failed     ]
+[        24 tests found           ]
+[         0 tests skipped         ]
+[        24 tests started         ]
+[         0 tests aborted         ]
+[        24 tests successful      ]
+[         0 tests failed          ]
+
++ JUnit: shell, recoil, input, minecart, workbench scissor and Iris prewarm against fixtures
+
+Test run finished after 184 ms
+[        12 containers found      ]
+[         0 containers skipped    ]
+[        12 containers started    ]
+[         0 containers aborted    ]
+[        12 containers successful ]
+[         0 containers failed     ]
+[        54 tests found           ]
+[         0 tests skipped         ]
+[        54 tests started         ]
+[         0 tests aborted         ]
+[        54 tests successful      ]
+[         0 tests failed          ]
+
+Isolated suite completed; this is NOT a Gradle build or Minecraft/NeoForge integration test.
+
+== isolated-contracts step outcome: success ==
