@@ -150,3 +150,17 @@ descriptor 与来源。
   记账上限取无限制：这些是单个字符串标签，记账无放大，实际大小受网络包帧限制。**运行时兼容性仍需双端验证。**
 - `FluidTags.LAVA` 作为 `isEyeInFluid(TagKey<Fluid>)` 参数：编译器确认 `isEyeInFluid` 接受 `TagKey<Fluid>`；sister 的 `FluidIds.LAVA`（`ResourceKey`）在本基线下**不编译**，故弃用。
 - `ItemHandlerHelper`：sister 的 `cn.sh1rocu.tacz.util.itemhandler` 是 Fabric 侧实现，NeoForge 基线中无对应类；`AbstractGunItem.dropAllAmmo` 恢复为 HEAD 的 `GunAmmoUnloadHelper` 路径（sister 的“退回背包/虚拟备弹”语义**未移植**，见 PORT_PLAN）。
+
+## 修正（第 3 轮 CI）：`Screen.extractRenderStateWithTooltipAndSubtitles`
+
+- 证据（NeoForge 补丁上下文行，原版签名）：tag `26.3.0` 为 `(GuiGraphicsExtractor, int, int, float)`；tag `26.4.0`（762aac73d）、`26.4.1`（2f7124d66）、`ae37633eb`（26.4.0.34-beta）均为 `(GuiGraphicsExtractor)`，`final`，内部调用 `extractRenderState(graphics)`。
+- 26.4 的 `ClientHooks.extractScreenInternal(Screen, GuiGraphicsExtractor)`（私有静态）在 Pre/Post 事件之间调用上述方法。
+- 结论：`ScreenExtractMixin` 的 4 参数 `@WrapMethod` 是 26.3 旧签名，26.4 上会无法应用。已改为 1 参数，`original.call(graphics)`。
+- 字节码测试 `GuiScopeTargetsIntegrationTest` 直接读取运行时 jar，它在 CI 中报告 `missing target method`，已证实该签名不存在；测试描述符已同步改为 26.4 形式。
+- 该 mixin 的运行时挂载仍需游戏内 L2.5 验证。
+
+## 修正（第 3 轮 CI）：isolated-contracts 下载失败
+
+- 原因：`api.github.com` 对未认证请求返回 `HTTP 403: rate limit exceeded`（共享 runner IP）。脚本的重试只处理 429/5xx，因此直接失败，失败发生在测试执行之前。
+- 处理：镜像路径遇到速率限制时，回退到 Maven Central 下载同一个 jar；每个 jar 仍须通过固定 SHA-512 校验，不改变完整性约束。
+- 本地验证：`junit_jars(github_mirror=True)` 真实下载 9 个 jar 并全部通过 SHA-512；`test_isolated_runner.py` 27 项通过。

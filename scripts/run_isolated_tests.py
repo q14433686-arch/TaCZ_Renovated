@@ -195,7 +195,16 @@ def junit_jars(directory: Path, fetch: bool, github_mirror: bool = False) -> lis
                 url = f"https://repo.maven.apache.org/maven2/{maven_path}/{name}"
                 request = url
                 print(f"Fetching {name} from Maven Central", flush=True)
-            data = download_dependency(request, url)
+            try:
+                data = download_dependency(request, url)
+            except TestSetupError as exc:
+                # The unauthenticated GitHub API quota is shared by runners; when it is exhausted, fetch the
+                # same artifact from Maven Central instead. The SHA-512 pin below still gates every byte.
+                if not (github_mirror and "rate limit" in str(exc).lower()):
+                    raise
+                url = f"https://repo.maven.apache.org/maven2/{maven_path}/{name}"
+                print(f"GitHub mirror rate-limited; fetching {name} from Maven Central (same SHA-512 pin)", flush=True)
+                data = download_dependency(url, url)
             if len(data) > 4 * 1024 * 1024 or hashlib.sha512(data).hexdigest() != expected:
                 raise TestSetupError(f"Downloaded {name} failed its SHA-512 check; no file was saved.")
             # Do not leave partial jars when a download is interrupted.

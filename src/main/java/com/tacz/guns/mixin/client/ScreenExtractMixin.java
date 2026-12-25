@@ -18,11 +18,11 @@ import org.spongepowered.asm.mixin.Mixin;
 @Mixin(Screen.class)
 public abstract class ScreenExtractMixin {
     @WrapMethod(method = "extractRenderStateWithTooltipAndSubtitles")
-    private void tacz$screenExtract(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
-                                    float partialTick, Operation<Void> original) {
+    private void tacz$screenExtract(GuiGraphicsExtractor graphics, Operation<Void> original) {
+        // 26.4 (NeoForge 26.4.0.34-beta, vanilla Screen): the method takes only the graphics extractor.
         ScreenRenderTracker.beginExtract();
         try {
-            original.call(graphics, mouseX, mouseY, partialTick);
+            original.call(graphics);
         } finally {
             ScreenRenderTracker.endExtract();
         }

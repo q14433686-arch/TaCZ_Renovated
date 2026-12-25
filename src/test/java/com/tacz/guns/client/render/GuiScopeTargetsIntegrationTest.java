@@ -50,7 +50,7 @@ class GuiScopeTargetsIntegrationTest {
 
     @Test void finalScreenEntrypointDispatchesTheSubclassMethodVirtually() throws IOException {
         String screen = "net/minecraft/client/gui/screens/Screen";
-        String descriptor = "(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V";
+        String descriptor = "(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"; // 26.4: no mouse/partialTick args
         MethodShape entry = method(screen, "extractRenderStateWithTooltipAndSubtitles", descriptor);
         assertNotEquals(0, entry.access() & Opcodes.ACC_FINAL);
         Call extract = entry.calls().get(callIndex(entry, screen, "extractRenderState"));
@@ -70,7 +70,7 @@ class GuiScopeTargetsIntegrationTest {
         assertTrue(callIndex(extract, "net/minecraft/client/gui/Hud", "extractRenderState")
                 < callIndex(extract, hooks, "extractScreen"));
         MethodShape screenEvents = method(hooks, "extractScreenInternal",
-                "(Lnet/minecraft/client/gui/screens/Screen;Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V");
+                "(Lnet/minecraft/client/gui/screens/Screen;Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V");
         int wrappedScreen = callIndex(screenEvents, screen, "extractRenderStateWithTooltipAndSubtitles");
         assertTrue(callIndex(screenEvents, "net/neoforged/neoforge/client/event/ScreenEvent$Render$Pre", "<init>")
                 < wrappedScreen);
