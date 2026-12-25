@@ -202,3 +202,4 @@ descriptor 与来源。
 - 核对：sister `origin/26.4` 的 `LivingEntityFlashShieldMixin` 与本仓库注释逐字一致（格挡统一走 `applyItemBlocking`，`Optional<Float>`）。NeoForge `ae37633eb` 源码中未找到 `LivingShieldBlockEvent` 类文件（仅 `CommonHooks` 残留文本）；`DamageContainer` 仍存在。
 - 因此失败是契约过时，不是生产回归。已把测试改写为 26.4 契约（6 个用例：无盾放行、整挡、部分挡、弹射物不反弹、零挡、非实体来源）。生产方法体未改动。
 - 注意：这是语义层面的变化（不再发 `LivingShieldBlockEvent`，其他模组无法再按耐久截断格挡量）。需要在双端/游戏内 L2.5 再次确认是否可接受。
+- 清单计数：`SuiteLauncher.EXPECTED_LR_COMBAT_TESTS` 由 76 更新为 71（护盾契约 11 → 6，其余不变）。该计数是防止误删用例的守卫，本次变更已人工核对。
