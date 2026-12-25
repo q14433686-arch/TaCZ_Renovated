@@ -54,7 +54,19 @@ public class MuzzleFlashRender implements IFunctionalSubmitter {
     @Override
     @SuppressWarnings("unchecked")
     public void extract(ExtractionContext context) {
-        if (IrisCompat.isRenderShadow() || !isSelf) {
+        if (IrisCompat.isRenderShadow()) {
+            return;
+        }
+        ItemStack currentGunItem = bedrockGunModel.getCurrentGunItem();
+        if (com.tacz.guns.config.client.RenderConfig.MUZZLE_SURFACE_LIGHT.get()) {
+            com.tacz.guns.client.render.light.SurfaceLights.muzzleLocator(
+                    currentGunItem, context.displayContext(), context.poseStack().last().pose());
+        }
+        // renew 枪口焰/烟由 NativeMuzzleEffects 接管（含第三人称主手持枪）；旧贴图火焰只接管 legacy。
+        if (com.tacz.guns.client.particle.NativeMuzzleEffects.extract(currentGunItem, context)) {
+            return;
+        }
+        if (!isSelf || com.tacz.guns.config.client.RenderConfig.DEBUG_DISABLE_MUZZLE_FLASH.get()) {
             return;
         }
         long time = ClientGunTime.nowMillis() - shootTimeStamp;
@@ -62,7 +74,6 @@ public class MuzzleFlashRender implements IFunctionalSubmitter {
             return;
         }
 
-        ItemStack currentGunItem = bedrockGunModel.getCurrentGunItem();
         GunDisplayInstance display = TimelessAPI.getGunDisplay(currentGunItem).orElse(null);
         if (display == null || display.getMuzzleFlash() == null) {
             return;

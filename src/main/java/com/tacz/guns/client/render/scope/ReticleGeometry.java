@@ -20,6 +20,9 @@ final class ReticleGeometry {
         for (var part : nodes.illuminatedReticle()) {
             if (divisions.contains(part) || belowAny(part, divisions) || belowAny(part, nodes.illuminatedReticle())) continue;
             var snapshot = capture(ctx, part, alpha);
+            // 与 26.1.2 对齐：mask 不可用时 division/illuminated 里混着的整块遮光板必须按尺寸过滤，
+            // 否则（如 scope_vudu 放进 division_illuminated 的 5 块大面板）会直接外露成大亮面。
+            if (!ctx.maskActive()) snapshot = snapshot.filterCubes(ReticleMarkFilter::isThinMark);
             if (!snapshot.isEmpty()) ctx.submit(snapshot, true);
         }
     }

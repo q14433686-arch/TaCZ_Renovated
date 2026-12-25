@@ -162,6 +162,14 @@ public final class BedrockRenderSnapshot {
     }
 
     /** Explicit single-material replay (e.g. the final reticle pass). */
+    public BedrockRenderSnapshot filterCubes(java.util.function.Predicate<BedrockCube> keep) {
+        var filtered = new java.util.ArrayList<DrawCommand>();
+        for (var d : drawCommands) {
+            var cubes = d.cubes().stream().filter(keep).toList();
+            if (!cubes.isEmpty()) filtered.add(new DrawCommand(d.pose(), d.normal(), cubes, d.light(), d.overlay(), d.red(), d.green(), d.blue(), d.alpha(), d.unshaded()));
+        }
+        return new BedrockRenderSnapshot(filtered, firstUnshaded >= 0);
+    }
     public void write(VertexConsumer consumer) { write(consumer, 0, drawCommands.size()); }
 
     public void writeFilteredReticle(VertexConsumer consumer, @Nullable Matrix4fc clip, int width, int height) {
