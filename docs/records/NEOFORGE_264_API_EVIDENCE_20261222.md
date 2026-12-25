@@ -195,3 +195,10 @@ descriptor 与来源。
 - 决定（需用户知情）：13 个使用 `EphemeralTestServerProvider` 的测试类已从 `test` 任务排除，以便其余约 50 个测试产生结果。**这 13 个测试没有通过，`DEDICATED_SERVER_TEST` 门禁保持未通过。** 恢复方法：删除 `build.gradle` 中的 `exclude` 行，并解决上述类加载问题。
 - 新发现（需双端审计）：CI 日志出现 `OnlyInWarningsHandler`：`@OnlyIn` 在 26.4 不再剥离成员（例如 `GunRefitScreen`、`ScopeMaskRenderer`、`TimelessAPI.getAllClientSlotAdapterIndex`、各 `*Modifier.getDiagramsDataSize`）。服务端类加载 `@OnlyIn` 客户端类的风险必须在 L0 专用服务端测试中验证。
 - isolated：LR 模板 `apply` 改为 `CallbackInfoReturnable<Optional<Float>>`，与生产 `applyItemBlocking` 的 `Optional<Float>` 一致；测试通过 `unwrap` 保留原数值断言。
+
+## 修正（第 7 轮）：LR 护盾契约改写为 26.4 语义
+
+- isolated 的 `LrShieldBlockContractTest` 原为 26.3 事件设计（`LivingShieldBlockEvent`、`DamageContainer` 栈、耐久监听）。10 个断言失败。
+- 核对：sister `origin/26.4` 的 `LivingEntityFlashShieldMixin` 与本仓库注释逐字一致（格挡统一走 `applyItemBlocking`，`Optional<Float>`）。NeoForge `ae37633eb` 源码中未找到 `LivingShieldBlockEvent` 类文件（仅 `CommonHooks` 残留文本）；`DamageContainer` 仍存在。
+- 因此失败是契约过时，不是生产回归。已把测试改写为 26.4 契约（6 个用例：无盾放行、整挡、部分挡、弹射物不反弹、零挡、非实体来源）。生产方法体未改动。
+- 注意：这是语义层面的变化（不再发 `LivingShieldBlockEvent`，其他模组无法再按耐久截断格挡量）。需要在双端/游戏内 L2.5 再次确认是否可接受。
