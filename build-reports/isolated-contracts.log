@@ -1,4 +1,4 @@
-commit: 0c4a9cc8d6223c8ec58b8c9979c66aad2dcab493
+commit: d595388bf60226967fba16fb3cac653431eb2b5d
 Java runtime: openjdk version "25.0.5.1" 2026-11-17 LTS
 Java compiler: javac 25.0.5.1
 + /usr/bin/python3 scripts/test_isolated_runner.py
@@ -79,7 +79,7 @@ test_unvalidated_recipe_json_is_not_synced_to_old_clients (__main__.BlockGuardMu
 test_wrong_creative_half_guard_is_rejected (__main__.BlockGuardMutationTests.test_wrong_creative_half_guard_is_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 20 tests in 0.370s
+Ran 20 tests in 0.372s
 
 OK
 + /usr/bin/python3 scripts/verify_sister_sync.py
@@ -267,7 +267,7 @@ test_unterminated_comment_is_reported (__main__.LrLuaContextCheckTest.test_unter
 test_withdrawn_optional_resource_scripts_can_be_absent (__main__.LrLuaContextCheckTest.test_withdrawn_optional_resource_scripts_can_be_absent) ... ok
 
 ----------------------------------------------------------------------
-Ran 7 tests in 0.235s
+Ran 7 tests in 0.236s
 
 OK
 + /usr/bin/python3 scripts/test_lr_asset_port.py
@@ -291,7 +291,7 @@ test_ledger_has_explicit_final_notes_without_trailing_whitespace (__main__.Repos
 test_recorded_checkout_has_no_drift_or_resource_collisions (__main__.RepositoryAssetTest.test_recorded_checkout_has_no_drift_or_resource_collisions) ... ok
 
 ----------------------------------------------------------------------
-Ran 18 tests in 0.306s
+Ran 18 tests in 0.315s
 
 OK
 + /usr/bin/python3 scripts/test_release_jar.py
@@ -318,18 +318,25 @@ test_withdrawn_lr_set_passes_only_if_no_asset_or_merged_key_leaks (__main__.Rele
 test_wrong_mod_version_fails (__main__.ReleaseJarAuditTests.test_wrong_mod_version_fails) ... ok
 
 ----------------------------------------------------------------------
-Ran 21 tests in 0.166s
+Ran 21 tests in 0.168s
 
 OK
 Fetching junit-jupiter-api-5.12.2.jar from the pinned third-party GitHub mirror
 Fetching junit-jupiter-engine-5.12.2.jar from the pinned third-party GitHub mirror
 Fetching junit-jupiter-params-5.12.2.jar from the pinned third-party GitHub mirror
+GitHub mirror rate-limited; fetching junit-jupiter-params-5.12.2.jar from Maven Central (same SHA-512 pin)
 Fetching junit-platform-commons-1.12.2.jar from the pinned third-party GitHub mirror
+GitHub mirror rate-limited; fetching junit-platform-commons-1.12.2.jar from Maven Central (same SHA-512 pin)
 Fetching junit-platform-engine-1.12.2.jar from the pinned third-party GitHub mirror
+GitHub mirror rate-limited; fetching junit-platform-engine-1.12.2.jar from Maven Central (same SHA-512 pin)
 Fetching junit-platform-launcher-1.12.2.jar from the pinned third-party GitHub mirror
+GitHub mirror rate-limited; fetching junit-platform-launcher-1.12.2.jar from Maven Central (same SHA-512 pin)
 Fetching opentest4j-1.3.0.jar from the pinned third-party GitHub mirror
+GitHub mirror rate-limited; fetching opentest4j-1.3.0.jar from Maven Central (same SHA-512 pin)
 Fetching apiguardian-api-1.1.2.jar from the pinned third-party GitHub mirror
+GitHub mirror rate-limited; fetching apiguardian-api-1.1.2.jar from Maven Central (same SHA-512 pin)
 Fetching asm-9.9.1.jar from the pinned third-party GitHub mirror
+GitHub mirror rate-limited; fetching asm-9.9.1.jar from Maven Central (same SHA-512 pin)
 Verified 9 pinned JUnit/support/ASM jars by SHA-512.
 Extracted 21 reload API methods, defaultReloadFinishing and Lua globals from current sources.
 Prepared M870, M1897, Taurus and M4A1 fixture parameters from current bundled gun JSON (not the game loader).
@@ -338,7 +345,7 @@ Extracted GUI/hand/world GPU gate decisions; renderer and GPU state are fixtures
 + Java 25 compiler: 139 explicitly selected sources -> temporary classes
 + JUnit: passing contract suite
 
-Test run finished after 890 ms
+Test run finished after 786 ms
 [        26 containers found      ]
 [         0 containers skipped    ]
 [        26 containers started    ]
@@ -363,7 +370,7 @@ These failures are reported separately; use the strict flag to fail the overall 
 + Java 25 compiler: LR production classes and extracted event wiring (132 sources)
 + JUnit: LR reload dependency graph and Lua context against fixtures
 
-Test run finished after 195 ms
+Test run finished after 208 ms
 [        10 containers found      ]
 [         0 containers skipped    ]
 [        10 containers started    ]
@@ -382,7 +389,7 @@ Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/tests/isolated/lr-combat-t
 Note: Recompile with -Xlint:unchecked for details.
 + JUnit: LR combo, server aim, buffering, switching and lifecycle contracts
 
-Test run finished after 165 ms
+Test run finished after 174 ms
 [         8 containers found      ]
 [         0 containers skipped    ]
 [         8 containers started    ]
@@ -399,7 +406,7 @@ Test run finished after 165 ms
 + Java 25 compiler: HUD editor, renderer, codec and fixtures (75 sources)
 + JUnit: HUD editor, geometry, sharing and migration against fixtures
 
-Test run finished after 162 ms
+Test run finished after 167 ms
 [         9 containers found      ]
 [         0 containers skipped    ]
 [         9 containers started    ]
@@ -416,7 +423,7 @@ Test run finished after 162 ms
 + Java 25 compiler: synced-data persistence, clone body and fixtures (44 sources)
 + JUnit: saved keys, legacy import, identity and clone against fixtures
 
-Test run finished after 122 ms
+Test run finished after 125 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -433,7 +440,7 @@ Test run finished after 122 ms
 + Java 25 compiler: complete synced-data registry and fixtures (58 sources)
 + JUnit: class/data-key registration, mapping and persistence against fixtures
 
-Test run finished after 94 ms
+Test run finished after 121 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -449,7 +456,7 @@ Test run finished after 94 ms
 
 + JUnit: extracted handshake handler against a queued scheduler and connection fixtures
 
-Test run finished after 115 ms
+Test run finished after 98 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -466,7 +473,7 @@ Test run finished after 115 ms
 + Java 25 compiler: loot modifier, subtable body and fixtures (21 sources)
 + JUnit: gun pack loot modifier against loader and item fixtures
 
-Test run finished after 103 ms
+Test run finished after 78 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -483,7 +490,7 @@ Test run finished after 103 ms
 + Java 25 compiler: REI workbench display and 10 fixture/test sources
 + JUnit: REI workbench display location and input slots against fixtures
 
-Test run finished after 68 ms
+Test run finished after 96 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -500,7 +507,7 @@ Test run finished after 68 ms
 + Java 25 compiler: Controllable integration and 37 fixture/test sources
 + JUnit: controller facade, bindings and tick/rumble decisions against fixtures
 
-Test run finished after 77 ms
+Test run finished after 104 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -517,7 +524,7 @@ Test run finished after 77 ms
 + Java 25 compiler: actual YSM facade and 20 fixture/test sources
 + JUnit: YSM facade against isolated fixtures
 
-Test run finished after 92 ms
+Test run finished after 72 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -551,7 +558,7 @@ Test run finished after 169 ms
 + Java 25 compiler: Iris lazy-singleton fixture, 64 selected sources
 + JUnit: production hand phase facade against lazy Iris stand-in
 
-Test run finished after 79 ms
+Test run finished after 68 ms
 [         2 containers found      ]
 [         0 containers skipped    ]
 [         2 containers started    ]
@@ -566,27 +573,17 @@ Test run finished after 79 ms
 [         0 tests failed          ]
 
 + Java 25 compiler: WorldShader mask bridge, 15 selected sources
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisWorldShaderScopeMask.java:10: error: cannot find symbol
-import net.minecraft.client.renderer.texture.TextureHandle;
-                                            ^
-  symbol:   class TextureHandle
-  location: package net.minecraft.client.renderer.texture
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisWorldShaderScopeMask.java:99: error: cannot find symbol
-        private final TextureHandle white;
-                      ^
-  symbol:   class TextureHandle
-  location: class Binding
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisWorldShaderScopeMask.java:105: error: cannot find symbol
-        private Binding(Object shader, Field resources, TextureHandle white, Class<?> programClass,
-                                                        ^
-  symbol:   class TextureHandle
-  location: class Binding
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisWorldShaderScopeMask.java:49: error: cannot find symbol
-            if (!(pixel instanceof TextureHandle white) || !sentinel(white.textureView())) {
-                                   ^
-  symbol:   class TextureHandle
-  location: class IrisWorldShaderScopeMask
-4 errors
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/tests/isolated/iris-world-tests/com/tacz/guns/compat/iris/IrisWorldScopeBindingTest.java:152: error: cannot find symbol
+        shader.parent.white.view = new GpuTextureView(2, 1);
+                           ^
+  symbol:   variable view
+  location: variable white of type TextureHandle
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/tests/isolated/iris-world-tests/com/tacz/guns/compat/iris/IrisWorldScopeBindingTest.java:154: error: cannot find symbol
+        shader.parent.white.view = white;
+                           ^
+  symbol:   variable view
+  location: variable white of type TextureHandle
+2 errors
 Isolated test setup/run failed: Java 25 compiler: WorldShader mask bridge, 15 selected sources exited 1; see diagnostics above.
 
 == isolated-contracts step outcome: failure ==
