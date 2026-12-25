@@ -1,4 +1,4 @@
-commit: 15b35d797894439d82aee66cc4cd529fa97bb3ad
+commit: df758645ee6a1fc1dec2eea0ed6f7009d7f42db4
 Java runtime: openjdk version "25.0.5.1" 2026-11-17 LTS
 Java compiler: javac 25.0.5.1
 + /usr/bin/python3 scripts/test_isolated_runner.py
@@ -31,7 +31,7 @@ test_verified_download_uses_only_the_fixed_maven_path (__main__.IsolatedRunnerTe
 test_wrong_hash_is_rejected_before_a_jar_can_be_used (__main__.IsolatedRunnerTests.test_wrong_hash_is_rejected_before_a_jar_can_be_used) ... ok
 
 ----------------------------------------------------------------------
-Ran 27 tests in 0.035s
+Ran 27 tests in 0.039s
 
 OK
 + bash scripts/check_release_consistency.sh --strict
@@ -105,7 +105,7 @@ test_relocated_code_license_notice_is_packaged_from_matching_source (__main__.Si
 test_scope_policy_consumes_sight_switch_and_both_mask_bits (__main__.SisterSyncWiring.test_scope_policy_consumes_sight_switch_and_both_mask_bits) ... ok
 test_scope_shadow_help_does_not_promise_rebuild_on_dimension_change (__main__.SisterSyncWiring.test_scope_shadow_help_does_not_promise_rebuild_on_dimension_change) ... ok
 test_scope_shadow_hook_reports_only_inside_the_prewarm_window (__main__.SisterSyncWiring.test_scope_shadow_hook_reports_only_inside_the_prewarm_window) ... ok
-test_scope_target_resize_is_scheduled_before_frame_preparation (__main__.SisterSyncWiring.test_scope_target_resize_is_scheduled_before_frame_preparation) ... FAIL
+test_scope_target_resize_is_scheduled_before_frame_preparation (__main__.SisterSyncWiring.test_scope_target_resize_is_scheduled_before_frame_preparation) ... ok
 test_sister_bullet_resistance_id_aliases_the_existing_attribute (__main__.SisterSyncWiring.test_sister_bullet_resistance_id_aliases_the_existing_attribute) ... ok
 test_synced_entity_persistence_attachment_and_legacy_hook_are_wired (__main__.SisterSyncWiring.test_synced_entity_persistence_attachment_and_legacy_hook_are_wired) ... ok
 test_unimplemented_experimental_and_sway_config_values_are_marked_inert (__main__.SisterSyncWiring.test_unimplemented_experimental_and_sway_config_values_are_marked_inert) ... ok
@@ -116,21 +116,275 @@ test_ysm_facade_uses_neoforge_and_exposes_expected_signals (__main__.SisterSyncW
 test_ysm_gun_handoff_is_opt_in_and_before_actual_submit (__main__.SisterSyncWiring.test_ysm_gun_handoff_is_opt_in_and_before_actual_submit) ... ok
 test_ysm_mark_is_cleared_at_tick_and_logout (__main__.SisterSyncWiring.test_ysm_mark_is_cleared_at_tick_and_logout) ... ok
 
-======================================================================
-FAIL: test_scope_target_resize_is_scheduled_before_frame_preparation (__main__.SisterSyncWiring.test_scope_target_resize_is_scheduled_before_frame_preparation)
 ----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/scripts/verify_sister_sync.py", line 339, in test_scope_target_resize_is_scheduled_before_frame_preparation
-    self.assertIn("ScopeMaskTextureHandle.retarget(color, view)",
-    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-                  code("src/main/java/com/tacz/guns/client/render/scope/ScopeMaskTarget.java"))
-                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: 'ScopeMaskTextureHandle.retarget(color, view)' not found in 'package com.tacz.guns.client.render.scope;\n\nimport com.mojang.renderpearl.api.GpuFormat;\nimport com.mojang.blaze3d.pipeline.RenderTarget;\nimport com.mojang.blaze3d.pipeline.TextureTarget;\nimport com.mojang.blaze3d.systems.RenderSystem;\nimport com.mojang.renderpearl.api.textures.GpuTexture;\nimport com.mojang.renderpearl.api.textures.GpuTextureView;\nimport com.tacz.guns.GunMod;\nimport net.minecraft.client.Minecraft;\nimport org.jetbrains.annotations.Nullable;\nimport org.joml.Vector4f;\n\n\npublic final class ScopeMaskTarget {\n\n    \n    private static final float SCALE = 1.0f;\n\n    @Nullable\n    private static TextureTarget target;\n    private static int lastWidth = -1;\n    private static int lastHeight = -1;\n\n    \n    private static boolean failed = false;\n\n    private ScopeMaskTarget() {\n    }\n\n    \n    public static boolean beginFrame() {\n        if (failed || target == null) {\n            return false;\n        }\n        Minecraft mc = Minecraft.getInstance();\n        int w = Math.max(1, (int) (mc.getWindow().getWidth() * SCALE));\n        int h = Math.max(1, (int) (mc.getWindow().getHeight() * SCALE));\n        if (w != lastWidth || h != lastHeight) {\n            replaceTarget(w, h);\n            return false;\n        }\n        return true;\n    }\n\n    \n    @Nullable\n    public static TextureTarget getOrCreate() {\n        if (failed) {\n            return null;\n        }\n        if (target != null) {\n            return target;\n        }\n        Minecraft mc = Minecraft.getInstance();\n        int w = Math.max(1, (int) (mc.getWindow().getWidth() * SCALE));\n        int h = Math.max(1, (int) (mc.getWindow().getHeight() * SCALE));\n        return replaceTarget(w, h);\n    }\n\n    @Nullable\n    private static TextureTarget replaceTarget(int w, int h) {\n        TextureTarget next = null;\n        try {\n            \n            \n            next = new TextureTarget("tacz_scope_mask", w, h, GpuFormat.RGBA8_UNORM, null);\n            GpuTexture color = next.getColorTexture();\n            GpuTextureView view = next.getColorTextureView();\n            if (color == null || view == null) {\n                throw new IllegalStateException("Scope mask color texture or view is missing");\n            }\n            RenderSystem.getDevice().createCommandEncoder().clearColorTexture(\n                    color, new Vector4f(0f, 0f, 0f, 1f));\n            \n            \n            ScopeMaskTextureHandle.retarget(view);\n        } catch (Exception e) {\n            failed = true;\n            \n            \n            \n            if (next != null) {\n                try {\n                    next.destroyBuffers();\n                } catch (Exception cleanupFailure) {\n                    e.addSuppressed(cleanupFailure);\n                }\n            }\n            GunMod.LOGGER.error("[TACZ Scope] Failed to create scope mask target; feature disabled.", e);\n            return null;\n        }\n\n        TextureTarget previous = target;\n        target = next;\n        lastWidth = w;\n        lastHeight = h;\n        if (previous != null) {\n            try {\n                previous.destroyBuffers();\n            } catch (Exception e) {\n                \n                \n                GunMod.LOGGER.warn("[TACZ Scope] Could not fully release the previous mask target.", e);\n            }\n        }\n        return next;\n    }\n\n    \n    public static boolean isAvailable() {\n        return !failed && target != null;\n    }\n\n    @Nullable\n    public static RenderTarget current() {\n        return failed ? null : target;\n    }\n\n    \n    public static void close() {\n        if (target != null) {\n            try {\n                target.destroyBuffers();\n            } catch (Exception ignored) {\n                \n            }\n            target = null;\n        }\n        lastWidth = -1;\n        lastHeight = -1;\n    }\n}\n'
+Ran 32 tests in 0.059s
+
+OK
++ /usr/bin/python3 scripts/test_interact_key_tags.py
+test_absent_optional_chest_does_not_discard_the_whitelist (__main__.InteractKeyBoatTagContract.test_absent_optional_chest_does_not_discard_the_whitelist) ... ok
+test_chest_boats_remain_allowlisted (__main__.InteractKeyBoatTagContract.test_chest_boats_remain_allowlisted) ... ok
+test_existing_non_boat_entries_and_merge_setting_remain (__main__.InteractKeyBoatTagContract.test_existing_non_boat_entries_and_merge_setting_remain) ... ok
+test_inherits_vanilla_and_modded_boat_tag_members (__main__.InteractKeyBoatTagContract.test_inherits_vanilla_and_modded_boat_tag_members) ... ok
+test_missing_required_boat_tag_is_not_silently_accepted (__main__.InteractKeyBoatTagContract.test_missing_required_boat_tag_is_not_silently_accepted) ... ok
+test_uses_a_tag_not_a_stale_copy_of_vanilla_boat_ids (__main__.InteractKeyBoatTagContract.test_uses_a_tag_not_a_stale_copy_of_vanilla_boat_ids) ... ok
 
 ----------------------------------------------------------------------
-Ran 32 tests in 0.052s
+Ran 6 tests in 0.001s
 
-FAILED (failures=1)
-Isolated test setup/run failed: /usr/bin/python3 exited 1; see diagnostics above.
+OK
++ /usr/bin/python3 scripts/test_sister_inventory.py
+test_git_blob_hash (__main__.SisterInventoryTest.test_git_blob_hash) ... ok
+test_latest_verifies_and_classifies_the_separate_resource_root (__main__.SisterInventoryTest.test_latest_verifies_and_classifies_the_separate_resource_root) ... ok
+test_missing_extra_and_changed_blobs_are_rejected (__main__.SisterInventoryTest.test_missing_extra_and_changed_blobs_are_rejected) ... ok
+test_pinned_tree_is_checked (__main__.SisterInventoryTest.test_pinned_tree_is_checked) ... ok
+test_relations_are_path_and_content_only (__main__.SisterInventoryTest.test_relations_are_path_and_content_only) ... ok
+test_snapshot_rejects_symlink_and_requires_selected_resource_roots (__main__.SisterInventoryTest.test_snapshot_rejects_symlink_and_requires_selected_resource_roots) ... ok
+test_unexpected_mode_is_rejected (__main__.SisterInventoryTest.test_unexpected_mode_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.001s
+
+OK
++ /usr/bin/python3 scripts/test_thermal_compensation_ui.py
+test_all_three_locales_warn_about_occlusion_and_default (__main__.ThermalCompensationStaticTests.test_all_three_locales_warn_about_occlusion_and_default) ... ok
+test_both_scope_paths_still_use_the_common_capture (__main__.ThermalCompensationStaticTests.test_both_scope_paths_still_use_the_common_capture) ... ok
+test_cloth_toggle_is_default_off_and_saves_the_consumed_setting (__main__.ThermalCompensationStaticTests.test_cloth_toggle_is_default_off_and_saves_the_consumed_setting) ... ok
+test_production_shader_matches_pinned_sister_executable_lines (__main__.ThermalCompensationStaticTests.test_production_shader_matches_pinned_sister_executable_lines) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+OK
++ /usr/bin/python3 scripts/test_display_case_translucency.py
+test_all_glass_models_select_the_translucent_material (__main__.DisplayCaseTranslucencyTest.test_all_glass_models_select_the_translucent_material) ... ok
+test_missing_flag_or_wrong_sprite_is_rejected (__main__.DisplayCaseTranslucencyTest.test_missing_flag_or_wrong_sprite_is_rejected) ... ok
+test_old_string_material_is_a_negative_control (__main__.DisplayCaseTranslucencyTest.test_old_string_material_is_a_negative_control) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK
++ /usr/bin/python3 scripts/test_hud_translations.py
+test_duplicate_json_key_is_rejected (__main__.HudTranslationTest.test_duplicate_json_key_is_rejected) ... ok
+test_missing_foreign_warning_is_detected (__main__.HudTranslationTest.test_missing_foreign_warning_is_detected) ... ok
+test_three_languages_have_unique_and_nonempty_hud3_keys (__main__.HudTranslationTest.test_three_languages_have_unique_and_nonempty_hud3_keys) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.003s
+
+OK
++ /usr/bin/python3 scripts/test_gui_scope_wiring.py
+test_both_gpu_routes_respect_all_gui_scopes (__main__.GuiScopeWiringTests.test_both_gpu_routes_respect_all_gui_scopes) ... ok
+test_deferred_gui_renderer_scope_is_registered (__main__.GuiScopeWiringTests.test_deferred_gui_renderer_scope_is_registered) ... ok
+test_gui_extraction_scope_is_registered (__main__.GuiScopeWiringTests.test_gui_extraction_scope_is_registered) ... ok
+test_screen_scope_wraps_the_final_dispatch_entrypoint (__main__.GuiScopeWiringTests.test_screen_scope_wraps_the_final_dispatch_entrypoint) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+OK
++ /usr/bin/python3 scripts/verify_lr_assets.py --strict
+  ok:   entity.stun_grenade.ringing -> lrtactical:stun_ringing (28566 B)
+  ok:   entity.grenade.bounce -> lrtactical:entity/grenade_bounce_1 (40577 B)
+  ok:   entity.grenade.bounce -> lrtactical:entity/grenade_bounce_2 (32540 B)
+  ok:   entity.grenade.bounce -> lrtactical:entity/grenade_bounce_3 (33003 B)
+  ok:   entity.grenade.bounce -> lrtactical:entity/grenade_bounce_4 (34698 B)
+  ok:   entity.grenade.flash.explode -> lrtactical:entity/grenade_exp_flash (52325 B)
+  ok:   entity.grenade.m67.explode -> lrtactical:entity/grenade_exp_m67 (168389 B)
+  ok:   entity.grenade.rgn.explode -> lrtactical:entity/grenade_exp_rgn (115059 B)
+  ok:   entity.grenade.smoke.start -> lrtactical:entity/grenade_exp_smoke_start (104165 B)
+  ok:   entity.grenade.smoke.loop -> lrtactical:entity/grenade_exp_smoke_loop (216047 B)
+  ok:   entity.grenade.smoke.end -> lrtactical:entity/grenade_exp_smoke_end (153689 B)
+  ok:   player.ring -> lrtactical:player/ring (101385 B)
+  ok:   mob_effect/blinded.png (3046 B)
+  ok:   mob_effect/deafened.png (3060 B)
+  ok:   mob_effect/flammable.png (3237 B)
+
+通过 15 · 失败 0
+全部通过。
++ /usr/bin/python3 scripts/test_lr_workbench_resources.py
+test_all_tab_names_have_translations (__main__.LrWorkbenchResourcesTest.test_all_tab_names_have_translations) ... ok
+test_every_bundled_lr_workbench_recipe_has_a_matching_tab (__main__.LrWorkbenchResourcesTest.test_every_bundled_lr_workbench_recipe_has_a_matching_tab) ... ok
+test_filter_is_the_bundled_lrtactical_filter (__main__.LrWorkbenchResourcesTest.test_filter_is_the_bundled_lrtactical_filter) ... ok
+test_flash_shield_tab_matches_recipe_and_registered_item (__main__.LrWorkbenchResourcesTest.test_flash_shield_tab_matches_recipe_and_registered_item) ... ok
+test_icons_use_sister_items_and_component_ids (__main__.LrWorkbenchResourcesTest.test_icons_use_sister_items_and_component_ids) ... ok
+test_missing_group_is_detected (__main__.LrWorkbenchResourcesTest.test_missing_group_is_detected) ... ok
+test_no_bundled_recipe_outputs_retired_ids_even_if_renamed (__main__.LrWorkbenchResourcesTest.test_no_bundled_recipe_outputs_retired_ids_even_if_renamed) ... ok
+test_official_item_indexes_and_fallbacks_remain_intact (__main__.LrWorkbenchResourcesTest.test_official_item_indexes_and_fallbacks_remain_intact) ... ok
+test_retired_result_detection_covers_nbt_components_and_other_namespaces (__main__.LrWorkbenchResourcesTest.test_retired_result_detection_covers_nbt_components_and_other_namespaces) ... ok
+test_retired_samples_are_not_shipped_or_in_creative_fallbacks (__main__.LrWorkbenchResourcesTest.test_retired_samples_are_not_shipped_or_in_creative_fallbacks) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.007s
+
+OK
++ /usr/bin/python3 scripts/test_lr_shield_display.py
+test_installed_display_references_exist_across_both_roots (__main__.ShieldDisplayStaticTest.test_installed_display_references_exist_across_both_roots) ... ok
+test_model_has_dynamic_and_absent_display_fallbacks (__main__.ShieldDisplayStaticTest.test_model_has_dynamic_and_absent_display_fallbacks) ... ok
+test_render_paths_use_translucent_material_and_detect_regression (__main__.ShieldDisplayStaticTest.test_render_paths_use_translucent_material_and_detect_regression) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK
++ /usr/bin/python3 scripts/test_lr_backstab_wiring.py
+test_custom_melee_posts_the_marked_event_and_uses_its_result (__main__.LrBackstabWiringTests.test_custom_melee_posts_the_marked_event_and_uses_its_result) ... ok
+test_ignoring_the_result_is_rejected (__main__.LrBackstabWiringTests.test_ignoring_the_result_is_rejected) ... ok
+test_old_unmarked_dispatch_is_rejected (__main__.LrBackstabWiringTests.test_old_unmarked_dispatch_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK
++ /usr/bin/python3 scripts/test_lr_resource_withdrawal.py
+test_effect_icons_and_smoke_placeholder_remain_available (__main__.LrWithdrawalTest.test_effect_icons_and_smoke_placeholder_remain_available) ... ok
+test_empty_optional_root_is_not_mistaken_for_a_partial_install (__main__.LrWithdrawalTest.test_empty_optional_root_is_not_mistaken_for_a_partial_install) ... ok
+test_generated_placeholder_is_reproducible_and_preview_is_read_only (__main__.LrWithdrawalTest.test_generated_placeholder_is_reproducible_and_preview_is_read_only) ... ok
+test_low_throw_indicator_guards_the_withdrawn_texture (__main__.LrWithdrawalTest.test_low_throw_indicator_guards_the_withdrawn_texture) ... ok
+test_recorded_files_removed_and_placeholders_restored (__main__.LrWithdrawalTest.test_recorded_files_removed_and_placeholders_restored) ... ok
+test_workbench_carrier_icons_have_project_owned_fallback_models (__main__.LrWithdrawalTest.test_workbench_carrier_icons_have_project_owned_fallback_models) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.420s
+
+OK
++ /usr/bin/python3 scripts/verify_lr_lua_context_api.py --strict
+src/main/resources/assets/lrtactical/scripts/c4_state_machine.lua: throwable, 14 distinct context calls
+src/main/resources/assets/lrtactical/scripts/consumable_state_machine.lua: consumable, 11 distinct context calls
+src/main/resources/assets/lrtactical/scripts/default_grenade_state_machine.lua: throwable, 14 distinct context calls
+src/main/resources/assets/lrtactical/scripts/default_melee_state_machine.lua: melee, 19 distinct context calls
+src/main/resources/assets/lrtactical/scripts/flash_shield_state_machine.lua: shield, 23 distinct context calls
+src/lrtactical_assets/resources/assets/lrtactical/scripts/consumable_movement_state_machine.lua: consumable, 21 distinct context calls
+src/lrtactical_assets/resources/assets/lrtactical/scripts/grenade_movement_state_machine.lua: throwable, 23 distinct context calls
+LR built-in Lua context method names: OK (static check only)
++ /usr/bin/python3 scripts/test_lr_lua_context_api.py
+test_comments_and_strings_are_not_calls (__main__.LrLuaContextCheckTest.test_comments_and_strings_are_not_calls) ... ok
+test_current_scripts_and_contexts (__main__.LrLuaContextCheckTest.test_current_scripts_and_contexts) ... ok
+test_missing_method_is_reported_for_its_own_context (__main__.LrLuaContextCheckTest.test_missing_method_is_reported_for_its_own_context) ... ok
+test_removed_inheritance_is_not_masked_by_a_union (__main__.LrLuaContextCheckTest.test_removed_inheritance_is_not_masked_by_a_union) ... ok
+test_unknown_script_or_missing_builtin_fails_closed (__main__.LrLuaContextCheckTest.test_unknown_script_or_missing_builtin_fails_closed) ... ok
+test_unterminated_comment_is_reported (__main__.LrLuaContextCheckTest.test_unterminated_comment_is_reported) ... ok
+test_withdrawn_optional_resource_scripts_can_be_absent (__main__.LrLuaContextCheckTest.test_withdrawn_optional_resource_scripts_can_be_absent) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.270s
+
+OK
++ /usr/bin/python3 scripts/test_lr_asset_port.py
+test_changed_asset_refuses_entire_remove (__main__.AssetPortTest.test_changed_asset_refuses_entire_remove) ... ok
+test_changed_merge_value_or_backup_refuses_remove (__main__.AssetPortTest.test_changed_merge_value_or_backup_refuses_remove) ... ok
+test_duplicate_main_path_is_detected (__main__.AssetPortTest.test_duplicate_main_path_is_detected) ... ok
+test_fifo_metadata_is_refused_before_it_is_read (__main__.AssetPortTest.test_fifo_metadata_is_refused_before_it_is_read) ... ok
+test_pinned_source_mismatch_fails_before_any_write (__main__.AssetPortTest.test_pinned_source_mismatch_fails_before_any_write) ... ok
+test_recorded_merge_fifo_is_refused_without_blocking (__main__.AssetPortTest.test_recorded_merge_fifo_is_refused_without_blocking) ... ok
+test_reimport_changes_the_expected_verification_mode (__main__.AssetPortTest.test_reimport_changes_the_expected_verification_mode) ... ok
+test_special_unrecorded_entry_refuses_removal_before_any_changes (__main__.AssetPortTest.test_special_unrecorded_entry_refuses_removal_before_any_changes) ... ok
+test_symlinked_isolated_root_cannot_delete_or_write_outside_copy (__main__.AssetPortTest.test_symlinked_isolated_root_cannot_delete_or_write_outside_copy) ... ok
+test_symlinked_main_parent_refuses_removal_and_import (__main__.AssetPortTest.test_symlinked_main_parent_refuses_removal_and_import) ... ok
+test_symlinked_metadata_is_refused_before_it_is_read (__main__.AssetPortTest.test_symlinked_metadata_is_refused_before_it_is_read) ... ok
+test_unrecorded_asset_refuses_remove_and_import (__main__.AssetPortTest.test_unrecorded_asset_refuses_remove_and_import) ... ok
+test_unsafe_paths_are_rejected (__main__.AssetPortTest.test_unsafe_paths_are_rejected) ... ok
+test_withdrawn_verification_requires_all_recorded_parts_removed (__main__.AssetPortTest.test_withdrawn_verification_requires_all_recorded_parts_removed) ... ok
+test_write_verify_remove_and_reimport_preserves_unrelated_keys (__main__.AssetPortTest.test_write_verify_remove_and_reimport_preserves_unrelated_keys) ... ok
+test_gradle_uses_single_source_configured_copy_specs_for_notices (__main__.RepositoryAssetTest.test_gradle_uses_single_source_configured_copy_specs_for_notices) ... ok
+test_ledger_has_explicit_final_notes_without_trailing_whitespace (__main__.RepositoryAssetTest.test_ledger_has_explicit_final_notes_without_trailing_whitespace) ... ok
+test_recorded_checkout_has_no_drift_or_resource_collisions (__main__.RepositoryAssetTest.test_recorded_checkout_has_no_drift_or_resource_collisions) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.344s
+
+OK
++ /usr/bin/python3 scripts/test_release_jar.py
+test_cli_announces_digest_only_after_a_successful_audit (__main__.ReleaseJarAuditTests.test_cli_announces_digest_only_after_a_successful_audit) ... ok
+test_controller_bridge_is_present_but_mod_stays_external_and_optional (__main__.ReleaseJarAuditTests.test_controller_bridge_is_present_but_mod_stays_external_and_optional) ... ok
+test_duplicate_entries_fail (__main__.ReleaseJarAuditTests.test_duplicate_entries_fail) ... ok
+test_empty_source_gunpack_fails (__main__.ReleaseJarAuditTests.test_empty_source_gunpack_fails) ... ok
+test_generated_class_package_cannot_be_protected (__main__.ReleaseJarAuditTests.test_generated_class_package_cannot_be_protected) ... ok
+test_local_library_digest_and_manifest_are_checked (__main__.ReleaseJarAuditTests.test_local_library_digest_and_manifest_are_checked) ... ok
+test_lr_assets_notices_and_merged_values_are_packaged_exactly (__main__.ReleaseJarAuditTests.test_lr_assets_notices_and_merged_values_are_packaged_exactly) ... ok
+test_lr_jar_rejects_unrecorded_namespace_entries_and_changed_local_resources (__main__.ReleaseJarAuditTests.test_lr_jar_rejects_unrecorded_namespace_entries_and_changed_local_resources) ... ok
+test_lr_unrecorded_or_drifted_source_is_rejected (__main__.ReleaseJarAuditTests.test_lr_unrecorded_or_drifted_source_is_rejected) ... ok
+test_mae_metadata_and_classes_are_required (__main__.ReleaseJarAuditTests.test_mae_metadata_and_classes_are_required) ... ok
+test_missing_changed_or_extra_gunpack_file_fails (__main__.ReleaseJarAuditTests.test_missing_changed_or_extra_gunpack_file_fails) ... ok
+test_missing_or_mismatched_loot_modifier_fails (__main__.ReleaseJarAuditTests.test_missing_or_mismatched_loot_modifier_fails) ... ok
+test_mixin_class_and_plugin_must_be_packaged (__main__.ReleaseJarAuditTests.test_mixin_class_and_plugin_must_be_packaged) ... ok
+test_project_license_is_required_and_matches (__main__.ReleaseJarAuditTests.test_project_license_is_required_and_matches) ... ok
+test_retired_builtin_lr_indexes_and_recipes_cannot_be_packaged (__main__.ReleaseJarAuditTests.test_retired_builtin_lr_indexes_and_recipes_cannot_be_packaged) ... ok
+test_thermal_shaders_and_material_classes_must_be_packaged_unchanged (__main__.ReleaseJarAuditTests.test_thermal_shaders_and_material_classes_must_be_packaged_unchanged) ... ok
+test_unreferenced_nested_jar_fails (__main__.ReleaseJarAuditTests.test_unreferenced_nested_jar_fails) ... ok
+test_unrelated_namespace_may_use_test_names (__main__.ReleaseJarAuditTests.test_unrelated_namespace_may_use_test_names) ... ok
+test_valid_fixture (__main__.ReleaseJarAuditTests.test_valid_fixture) ... ok
+test_withdrawn_lr_set_passes_only_if_no_asset_or_merged_key_leaks (__main__.ReleaseJarAuditTests.test_withdrawn_lr_set_passes_only_if_no_asset_or_merged_key_leaks) ... ok
+test_wrong_mod_version_fails (__main__.ReleaseJarAuditTests.test_wrong_mod_version_fails) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.200s
+
+OK
+Fetching junit-jupiter-api-5.12.2.jar from the pinned third-party GitHub mirror
+Fetching junit-jupiter-engine-5.12.2.jar from the pinned third-party GitHub mirror
+Fetching junit-jupiter-params-5.12.2.jar from the pinned third-party GitHub mirror
+Fetching junit-platform-commons-1.12.2.jar from the pinned third-party GitHub mirror
+Fetching junit-platform-engine-1.12.2.jar from the pinned third-party GitHub mirror
+Fetching junit-platform-launcher-1.12.2.jar from the pinned third-party GitHub mirror
+Fetching opentest4j-1.3.0.jar from the pinned third-party GitHub mirror
+Fetching apiguardian-api-1.1.2.jar from the pinned third-party GitHub mirror
+Fetching asm-9.9.1.jar from the pinned third-party GitHub mirror
+Verified 9 pinned JUnit/support/ASM jars by SHA-512.
+Extracted 21 reload API methods, defaultReloadFinishing and Lua globals from current sources.
+Prepared M870, M1897, Taurus and M4A1 fixture parameters from current bundled gun JSON (not the game loader).
+Extracted the animation ammo decision with fixture camera/operator inputs.
+Extracted GUI/hand/world GPU gate decisions; renderer and GPU state are fixtures.
++ Java 25 compiler: 139 explicitly selected sources -> temporary classes
++ JUnit: passing contract suite
+
+Test run finished after 1058 ms
+[        26 containers found      ]
+[         0 containers skipped    ]
+[        26 containers started    ]
+[         0 containers aborted    ]
+[        26 containers successful ]
+[         0 containers failed     ]
+[       145 tests found           ]
+[         0 tests skipped         ]
+[       145 tests started         ]
+[         0 tests aborted         ]
+[       145 tests successful      ]
+[         0 tests failed          ]
+
++ JUnit: separately reported known-issue probes
+KNOWN OPEN ISSUES: 5 expected assertion failures (NOT passes):
+  reentrantDirectInventoryReloadLosesPaidOverflow: XFAIL: a direct inventory reload can discard a provider's paid overflow ==> expected: <5> but was: <2>
+  reentrantFuelSourceRemovesAllCapacityDuringDebit: XFAIL: fuel item is spent when a provider removes all capacity during debit ==> expected: <1> but was: <0>
+  reentrantFuelSourceRemovesAllCapacityDuringRespawnDebit: XFAIL: respawn fuel item is spent when a provider removes all capacity during debit ==> expected: <1> but was: <0>
+  reentrantSourceDestroysGunAndRejectsRefund: XFAIL: a provider can destroy the target stack during debit and refuse refunds ==> expected: <1> but was: <0>
+  reentrantSourceFillsIntCounterAndRejectsRefund: XFAIL: saturated int magazine cannot hold a reentrant debit and provider rejects refunds ==> expected: <2147483648> but was: <2147483647>
+These failures are reported separately; use the strict flag to fail the overall command.
++ Java 25 compiler: LR production classes and extracted event wiring (132 sources)
++ JUnit: LR reload dependency graph and Lua context against fixtures
+
+Test run finished after 215 ms
+[        10 containers found      ]
+[         0 containers skipped    ]
+[        10 containers started    ]
+[         0 containers aborted    ]
+[        10 containers successful ]
+[         0 containers failed     ]
+[        58 tests found           ]
+[         0 tests skipped         ]
+[        58 tests started         ]
+[         0 tests aborted         ]
+[        58 tests successful      ]
+[         0 tests failed          ]
+
++ Java 25 compiler: actual LR combat state machine against scoped fixtures (88 sources)
+/tmp/tacz-isolated-m9o3akh_/lr-combat-extract/me/xjqsh/lrtactical/mixin/common/LrShieldBlockExtract.java:149: error: incompatible types: CallbackInfoReturnable<Float> cannot be converted to CallbackInfoReturnable<Optional<Float>>
+        lrtactical$flashShieldBlock(level, source, damage, callback);
+                                                           ^
+Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/tests/isolated/lr-combat-tests/me/xjqsh/lrtactical/effect/EffectCureProtectionContractTest.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+1 error
+Isolated test setup/run failed: Java 25 compiler: actual LR combat state machine against scoped fixtures (88 sources) exited 1; see diagnostics above.
 
 == isolated-contracts step outcome: failure ==
