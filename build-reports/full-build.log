@@ -1,4 +1,4 @@
-commit: 208f2588b1a8637c8c2ad54553e09b9068e84644
+commit: 05dbf687e4b883682e2d927ef6a0efd6d8317f08
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
 Calculating task graph as no cached configuration is available for tasks: build
@@ -16,20 +16,20 @@ Creating Minecraft artifacts without recompilation.
 Loaded 136 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.46s
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.39s
 [1m*** Started working on [4mdownloadJson[0m[0m
-  ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
-  ↓ https://piston-meta.mojang.com/v1/packages/939140a66838424aa7b3e2e2457bdfba2577f29c/26.4.json
- [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.20s
-[1m*** Started working on [4mdownloadClient[0m[0m
+Waiting for lock on /home/runner/.gradle/caches/neoformruntime/artifacts/minecraft_26.4_version_manifest.json. [1m[92m✓[0m Completed [4mdownloadJson[0m in 1.01s
 [1m*** Started working on [4mdownloadServer[0m[0m
-  ↓ https://piston-data.mojang.com/v1/objects/4c2bf9e253762186ec9d85a4583ace96caa2a82e/client.jar
+[1m*** Started working on [4mdownloadClient[0m[0m
   ↓ https://piston-data.mojang.com/v1/objects/61082a6d523bb729ae1e775a0c3c74bdee576c27/server.jar
+  ↓ https://piston-data.mojang.com/v1/objects/4c2bf9e253762186ec9d85a4583ace96caa2a82e/client.jar
 
 > Task :processResources
 
 > Task :downloadAssets
 Loaded 136 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
+  ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
+  ↓ https://piston-meta.mojang.com/v1/packages/939140a66838424aa7b3e2e2457bdfba2577f29c/26.4.json
 Downloading asset index 36
 Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
   ↓ https://piston-meta.mojang.com/v1/packages/0ce67b61b37acccf33b9851b92095c2b8343f9a9/36.json
@@ -93,20 +93,20 @@ Downloaded 5404 files with a total size of 462 MiB
 
 > Task :createMinecraftArtifacts
  [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.07s
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.12s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.26s
 [1m*** Started working on [4mpreProcessJar[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 3.43s
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 2.58s
 [1m*** Started working on [4mbinaryPatch[0m[0m
   [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.32s
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 2.99s
 [1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
- [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.75s
+ [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.46s
 [1m*** Started working on [4mapplyDevTransforms[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.99s
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.33s
 Performing periodic cache maintenance on /home/runner/.gradle/caches/neoformruntime
 Cleaning intermediate results cache in /home/runner/.gradle/caches/neoformruntime/intermediate_results
  Maximum age: 744h
@@ -115,7 +115,7 @@ Cleaning intermediate results cache in /home/runner/.gradle/caches/neoformruntim
  [0;2;3m278 MiB overall size[0m
  [0;2;3m0 expired keys found[0m
 [0;2;3m Deleted 12 outdated lock files
-Total runtime: 15.13s
+Total runtime: 13.85s
 
 
 > Task :compileJava
@@ -139,19 +139,8 @@ Note: Recompile with -Xlint:deprecation for details.
 > Task :testClasses
 > Task :jar
 > Task :assemble
-
-> Task :test
-
-GuiScopeTargetsIntegrationTest > guiExtractionEnclosesHudAndNeoForgeScreenEvents() FAILED
-    org.opentest4j.AssertionFailedError at GuiScopeTargetsIntegrationTest.java:38
-
-GuiScopeTargetsIntegrationTest > finalScreenEntrypointDispatchesTheSubclassMethodVirtually() FAILED
-    org.opentest4j.AssertionFailedError at GuiScopeTargetsIntegrationTest.java:38
-
-82 tests completed, 2 failed, 1 skipped
-
 > Task :test FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle_build-1798179875388.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle_build-1798180233390.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/problems/problems-report.html
 
@@ -360,7 +349,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 1m 20s
+BUILD FAILED in 1m 6s
 12 actionable tasks: 12 executed
 Configuration cache entry stored.
 
@@ -391,29 +380,7 @@ com.tacz.guns.client.particle.MuzzleDefinitionTest: tests=3, failures=0, errors=
 com.tacz.guns.client.particle.ParticleMolangRuntimeTest: tests=3, failures=0, errors=0, skipped=0
 com.tacz.guns.client.particle.bedrock.particle.render.BillboardAxesTest: tests=1, failures=0, errors=0, skipped=0
 com.tacz.guns.client.render.ClasspathTargetReaderTest: tests=6, failures=0, errors=0, skipped=0
-com.tacz.guns.client.render.GuiScopeTargetsIntegrationTest: tests=4, failures=2, errors=0, skipped=0
-  FAILED com.tacz.guns.client.render.GuiScopeTargetsIntegrationTest.guiExtractionEnclosesHudAndNeoForgeScreenEvents()
-    org.opentest4j.AssertionFailedError: missing target method: net/neoforged/neoforge/client/ClientHooks.extractScreenInternal(Lnet/minecraft/client/gui/screens/Screen;Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V ==> expected: not <null>
-    	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
-    	at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
-    	at app//org.junit.jupiter.api.AssertNotNull.failNull(AssertNotNull.java:49)
-    	at app//org.junit.jupiter.api.AssertNotNull.assertNotNull(AssertNotNull.java:35)
-    	at app//org.junit.jupiter.api.Assertions.assertNotNull(Assertions.java:312)
-    	at TRANSFORMER/tacz@1.2.0+neoforge.26.4.R1/com.tacz.guns.client.render.GuiScopeTargetsIntegrationTest.method(GuiScopeTargetsIntegrationTest.java:38)
-    	at TRANSFORMER/tacz@1.2.0+neoforge.26.4.R1/com.tacz.guns.client.render.GuiScopeTargetsIntegrationTest.guiExtractionEnclosesHudAndNeoForgeScreenEvents(GuiScopeTargetsIntegrationTest.java:72)
-    	at java.base@25.0.5.1/java.lang.reflect.Method.invoke(Method.java:565)
-    	at java.base@25.0.5.1/java.util.ArrayList.forEach(ArrayList.java:1604)
-  FAILED com.tacz.guns.client.render.GuiScopeTargetsIntegrationTest.finalScreenEntrypointDispatchesTheSubclassMethodVirtually()
-    org.opentest4j.AssertionFailedError: missing target method: net/minecraft/client/gui/screens/Screen.extractRenderStateWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V ==> expected: not <null>
-    	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
-    	at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
-    	at app//org.junit.jupiter.api.AssertNotNull.failNull(AssertNotNull.java:49)
-    	at app//org.junit.jupiter.api.AssertNotNull.assertNotNull(AssertNotNull.java:35)
-    	at app//org.junit.jupiter.api.Assertions.assertNotNull(Assertions.java:312)
-    	at TRANSFORMER/tacz@1.2.0+neoforge.26.4.R1/com.tacz.guns.client.render.GuiScopeTargetsIntegrationTest.method(GuiScopeTargetsIntegrationTest.java:38)
-    	at TRANSFORMER/tacz@1.2.0+neoforge.26.4.R1/com.tacz.guns.client.render.GuiScopeTargetsIntegrationTest.finalScreenEntrypointDispatchesTheSubclassMethodVirtually(GuiScopeTargetsIntegrationTest.java:54)
-    	at java.base@25.0.5.1/java.lang.reflect.Method.invoke(Method.java:565)
-    	at java.base@25.0.5.1/java.util.ArrayList.forEach(ArrayList.java:1604)
+com.tacz.guns.client.render.GuiScopeTargetsIntegrationTest: tests=4, failures=0, errors=0, skipped=0
 com.tacz.guns.client.render.light.SpillFieldTest: tests=2, failures=0, errors=0, skipped=0
 com.tacz.guns.client.render.scope.ScopeHullFilterTest: tests=2, failures=0, errors=0, skipped=0
 com.tacz.guns.client.render.scope.ScopeThermalConfigTest: tests=1, failures=0, errors=0, skipped=0
@@ -432,10 +399,8 @@ com.tacz.guns.client.tuning.foreign.Cs2CodesTest: tests=6, failures=0, errors=0,
 com.tacz.guns.client.tuning.foreign.ForeignCodesTest: tests=6, failures=0, errors=0, skipped=0
 com.tacz.guns.config.util.InteractKeyBoatTagTest: tests=3, failures=0, errors=0, skipped=0
 com.tacz.guns.entity.sync.core.DataHolderCapabilityProviderTest: tests=1, failures=0, errors=0, skipped=1
-TOTAL tests=83, failures=3, errors=0, skipped=1
-::notice title=Gradle JUnit results 1/1::TOTAL tests=83, failures=3, errors=0, skipped=1%0AGradle Test Run :test: tests=1, skipped=0%0Acom.tacz.guns.advancement.CriteriaRegistrationTest: tests=2, skipped=0%0Acom.tacz.guns.api.client.animation.AnimationLifecycleTest: tests=2, skipped=0%0Acom.tacz.guns.api.client.animation.AnimationParticleChannelTest: tests=4, skipped=0%0Acom.tacz.guns.block.entity.DisplayRackRotationCodecTest: tests=1, skipped=0%0Acom.tacz.guns.client.gameplay.ClientActionTasksTest: tests=1, skipped=0%0Acom.tacz.guns.client.gameplay.ShotEnvelopeTest: tests=2, skipped=0%0Acom.tacz.guns.client.model.ConstraintMagnitudeTest: tests=2, skipped=0%0Acom.tacz.guns.client.model.IlluminatedSubtreeTest: tests=1, skipped=0%0Acom.tacz.guns.client.model.OcularBakeTest: tests=1, skipped=0%0Acom.tacz.guns.client.particle.LegacyShotLightTest: tests=2, skipped=0%0Acom.tacz.guns.client.particle.MuzzleDefinitionTest: tests=3, skipped=0%0Acom.tacz.guns.client.particle.ParticleMolangRuntimeTest: tests=3, skipped=0%0Acom.tacz.guns.client.particle.bedrock.particle.render.BillboardAxesTest: tests=1, skipped=0%0Acom.tacz.guns.client.render.ClasspathTargetReaderTest: tests=6, skipped=0%0Acom.tacz.guns.client.render.GuiScopeTargetsIntegrationTest: tests=4, skipped=0%0Acom.tacz.guns.client.render.light.SpillFieldTest: tests=2, skipped=0%0Acom.tacz.guns.client.render.scope.ScopeHullFilterTest: tests=2, skipped=0%0Acom.tacz.guns.client.render.scope.ScopeThermalConfigTest: tests=1, skipped=0%0Acom.tacz.guns.client.render.scope.ScopeThermalPipelineTest: tests=2, skipped=0%0Acom.tacz.guns.client.renderer.PlayerFeedbackTest: tests=2, skipped=0%0Acom.tacz.guns.client.renderer.crosshair.GunSpreadTest: tests=2, skipped=0%0Acom.tacz.guns.client.renderer.item.FirstPersonRenderMathTest: tests=2, skipped=0%0Acom.tacz.guns.client.resource.AdsPresetTest: tests=2, skipped=0%0Acom.tacz.guns.client.resource.DisplayBakeTest: tests=2, skipped=0%0Acom.tacz.guns.client.resource.HitSurfaceParticleTest: tests=1, skipped=0%0Acom.tacz.guns.client.resource.MuzzleEffectConfigTest: tests=5, skipped=0%0Acom.tacz.guns.client.resource.RangefinderTest: tests=4, skipped=0%0Acom.tacz.guns.client.resource.ScopeLensConfigTest: tests=3, skipped=0%0Acom.tacz.guns.client.resource.SoundDataTest: tests=1, skipped=0%0Acom.tacz.guns.client.tuning.foreign.Cs2CodesTest: tests=6, skipped=0%0Acom.tacz.guns.client.tuning.foreign.ForeignCodesTest: tests=6, skipped=0%0Acom.tacz.guns.config.util.InteractKeyBoatTagTest: tests=3, skipped=0%0Acom.tacz.guns.entity.sync.core.DataHolderCapabilityProviderTest: tests=1, skipped=1
+TOTAL tests=83, failures=1, errors=0, skipped=1
+::notice title=Gradle JUnit results 1/1::TOTAL tests=83, failures=1, errors=0, skipped=1%0AGradle Test Run :test: tests=1, skipped=0%0Acom.tacz.guns.advancement.CriteriaRegistrationTest: tests=2, skipped=0%0Acom.tacz.guns.api.client.animation.AnimationLifecycleTest: tests=2, skipped=0%0Acom.tacz.guns.api.client.animation.AnimationParticleChannelTest: tests=4, skipped=0%0Acom.tacz.guns.block.entity.DisplayRackRotationCodecTest: tests=1, skipped=0%0Acom.tacz.guns.client.gameplay.ClientActionTasksTest: tests=1, skipped=0%0Acom.tacz.guns.client.gameplay.ShotEnvelopeTest: tests=2, skipped=0%0Acom.tacz.guns.client.model.ConstraintMagnitudeTest: tests=2, skipped=0%0Acom.tacz.guns.client.model.IlluminatedSubtreeTest: tests=1, skipped=0%0Acom.tacz.guns.client.model.OcularBakeTest: tests=1, skipped=0%0Acom.tacz.guns.client.particle.LegacyShotLightTest: tests=2, skipped=0%0Acom.tacz.guns.client.particle.MuzzleDefinitionTest: tests=3, skipped=0%0Acom.tacz.guns.client.particle.ParticleMolangRuntimeTest: tests=3, skipped=0%0Acom.tacz.guns.client.particle.bedrock.particle.render.BillboardAxesTest: tests=1, skipped=0%0Acom.tacz.guns.client.render.ClasspathTargetReaderTest: tests=6, skipped=0%0Acom.tacz.guns.client.render.GuiScopeTargetsIntegrationTest: tests=4, skipped=0%0Acom.tacz.guns.client.render.light.SpillFieldTest: tests=2, skipped=0%0Acom.tacz.guns.client.render.scope.ScopeHullFilterTest: tests=2, skipped=0%0Acom.tacz.guns.client.render.scope.ScopeThermalConfigTest: tests=1, skipped=0%0Acom.tacz.guns.client.render.scope.ScopeThermalPipelineTest: tests=2, skipped=0%0Acom.tacz.guns.client.renderer.PlayerFeedbackTest: tests=2, skipped=0%0Acom.tacz.guns.client.renderer.crosshair.GunSpreadTest: tests=2, skipped=0%0Acom.tacz.guns.client.renderer.item.FirstPersonRenderMathTest: tests=2, skipped=0%0Acom.tacz.guns.client.resource.AdsPresetTest: tests=2, skipped=0%0Acom.tacz.guns.client.resource.DisplayBakeTest: tests=2, skipped=0%0Acom.tacz.guns.client.resource.HitSurfaceParticleTest: tests=1, skipped=0%0Acom.tacz.guns.client.resource.MuzzleEffectConfigTest: tests=5, skipped=0%0Acom.tacz.guns.client.resource.RangefinderTest: tests=4, skipped=0%0Acom.tacz.guns.client.resource.ScopeLensConfigTest: tests=3, skipped=0%0Acom.tacz.guns.client.resource.SoundDataTest: tests=1, skipped=0%0Acom.tacz.guns.client.tuning.foreign.Cs2CodesTest: tests=6, skipped=0%0Acom.tacz.guns.client.tuning.foreign.ForeignCodesTest: tests=6, skipped=0%0Acom.tacz.guns.config.util.InteractKeyBoatTagTest: tests=3, skipped=0%0Acom.tacz.guns.entity.sync.core.DataHolderCapabilityProviderTest: tests=1, skipped=1
 ::error title=Gradle JUnit failure::Gradle Test Run :test.failed to execute tests%0Aorg.gradle.process.ProcessExecutionException: Process 'Gradle Test Executor 1' finished with non-zero exit value 255%0A	at org.gradle.process.internal.DefaultExecHandle$ExecResultImpl.assertNormalExitValue(DefaultExecHandle.java:450)%0A	at org.gradle.process.internal.worker.DefaultWorkerProcess.waitForStop(DefaultWorkerProcess.java:230)%0A	at org.gradle.process.internal.worker.DefaultWorkerProcessBuilder$MemoryRequestingWorkerProcess.waitForStop(DefaultWorkerProcessBuilder.java:298)
-::error title=Gradle JUnit failure::com.tacz.guns.client.render.GuiScopeTargetsIntegrationTest.guiExtractionEnclosesHudAndNeoForgeScreenEvents()%0Aorg.opentest4j.AssertionFailedError: missing target method: net/neoforged/neoforge/client/ClientHooks.extractScreenInternal(Lnet/minecraft/client/gui/screens/Screen;Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V ==> expected: not <null>%0A	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)%0A	at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)%0A	at app//org.junit.jupiter.api.AssertNotNull.failNull(AssertNotNull.java:49)
-::error title=Gradle JUnit failure::com.tacz.guns.client.render.GuiScopeTargetsIntegrationTest.finalScreenEntrypointDispatchesTheSubclassMethodVirtually()%0Aorg.opentest4j.AssertionFailedError: missing target method: net/minecraft/client/gui/screens/Screen.extractRenderStateWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V ==> expected: not <null>%0A	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)%0A	at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)%0A	at app//org.junit.jupiter.api.AssertNotNull.failNull(AssertNotNull.java:49)
 
 == full-build step outcome: failure ==
