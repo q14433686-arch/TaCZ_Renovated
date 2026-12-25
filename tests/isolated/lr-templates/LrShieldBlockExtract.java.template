@@ -144,8 +144,8 @@ final class LrShieldBlockExtract extends LivingEntity {
         lastDamage = damage;
         lastFullyBlocked = fullyBlocked;
     }
-    CallbackInfoReturnable<Float> apply(ServerLevel level, DamageSource source, float damage) {
-        var callback = new CallbackInfoReturnable<Float>();
+    CallbackInfoReturnable<Optional<Float>> apply(ServerLevel level, DamageSource source, float damage) {
+        var callback = new CallbackInfoReturnable<Optional<Float>>();
         lrtactical$flashShieldBlock(level, source, damage, callback);
         return callback;
     }
