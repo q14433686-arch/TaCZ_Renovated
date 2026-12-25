@@ -38,7 +38,6 @@ TaCZ（Timeless & Classics Guns: Zero）面向 Minecraft **26.3 / NeoForge** 的
 - **热像深度补偿默认开启**：`ScopeThermalExperimentalDepthCompensation` 在 `RenderConfig`、Cloth 配置界面与三语文案中改为默认 `true`，解决光影下热成像实体漏标（鸡、史莱姆等）与白色片状闪烁；仍可在 `config/tacz-client.toml` 或 Cloth「渲染」页手动关闭。
   - 注意：若旧测试版配置已写入 `ScopeThermalExperimentalDepthCompensation = false`，改默认值不会覆盖已有配置文件，请手动改为 `true` 或删除该行重建。
 - **剪枝植物受光叠加修复**：枪口火光/爆炸面光源照到草、树苗、花等非实心 `RenderShape.MODEL` 方块时，叠加受光模型按 `BlockState#getOffset(pos)` 对齐随机偏移；拆出 `surfaceModel` 背面剔除材质消除 cross 模型正反双曝光（按 26.3 的 `OitPipelineSet` API 适配）。
-- **工作台配方修复**：`lrtactical:advancement/recipes/smith_table.json` 的触发字段由 `recipes` 修正为 `recipe`。
 
 ### 本线与姊妹 Fabric 26.3、1.21.11 线的差异（发布口径）
 

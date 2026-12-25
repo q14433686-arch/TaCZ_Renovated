@@ -9,8 +9,7 @@
 > （`RenderConfig`、Cloth 界面、三语文案、静态测试与配置测试同步，可在配置中关闭）；
 > 回移 26.4 的剪枝植物受光叠加修复（草/树苗/花等 `RenderShape.MODEL` 非实心方块按
 > `BlockState#getOffset(pos)` 对齐随机偏移，独立 `surfaceModel` 背面剔除材质消除正反双曝光，
-> 并按 26.3 的旧 `OitPipelineSet` API 适配）；修正
-> `lrtactical:advancement/recipes/smith_table.json` 的 `recipes` 键为 `recipe`。
+> 并按 26.3 的旧 `OitPipelineSet` API 适配）。
 > 同日旧 Release 与 tag 已由维护者下架后以 R1 重发。
 >
 > **历史发版状态**：本版由 `26.3` 分支 `a7eeefb0` 的 Actions 构建（Java 25，build #715 /
