@@ -216,3 +216,10 @@ descriptor 与来源。
   - `Screen` 增加 1 参 `extractBackground(GuiGraphicsExtractor)`（`ViewTuningScreen` 覆盖）。
 - 未在本地编译（无 JDK），以 CI isolated-contracts 为准。
 - 第 8 轮残余（CI `ee92154`）：`GuiElementRenderState.pipeline()` 与 `GuiGraphicsExtractor.blit` 的管线类型仍是 26.3 的 `RenderPipeline`。26.4 中 GUI 管线为 `GuiPipeline`（`RingBand`、`GunCrosshair` 的 main 代码已按此书写）。已同步桩：`GuiPipeline` 常量为 `GuiPipeline` 实例，`pipeline()` 返回 `GuiPipeline`。
+
+## 修正（第 9 轮）：API 隔离套件缺少 26.4 的 `blaze3d.pipeline.RenderPipeline`
+
+- CI `87a26b5`（API 套件）：`IrisCompat` / `ShaderCompat` 报 `package com.mojang.blaze3d.pipeline does not exist`。main 的 import 本身正确（真实 26.4 compile-check 通过）；缺的是隔离夹具。
+- 证据（NeoForge `ae37633eb`）：`patches/com/mojang/blaze3d/pipeline/RenderPipeline.java.patch` 直接修改该文件，并新增 `toBuilder()`。`renderpearl/api/pipeline` 下只有 `ShaderType`、`UniformType` 补丁，**没有** `RenderPipeline`。即 26.4 的 `RenderPipeline` 包为 `com.mojang.blaze3d.pipeline`，`UniformType` 仍在 `com.mojang.renderpearl.api.pipeline`。
+- 处理：新增 `tests/isolated/api-fixtures/com/mojang/blaze3d/pipeline/RenderPipeline.java` 桩；保留原 `renderpearl` 桩，因为 Iris 字节码描述符断言（`IrisWorldHookSignatures.LOOKUP_DESC`）仍引用 `renderpearl.api.pipeline.RenderPipeline`，这是 Iris 运行时类型，不做本地臆改。
+- 依据：`IrisCompat` 通过反射（`Class.forName("net.irisshaders.iris.api.v0.IrisApi")`）调用 Iris，编译期类型与 Iris 字节码签名解耦；该结论来自代码结构，未在游戏内验证（归入 L2.5 待查）。
