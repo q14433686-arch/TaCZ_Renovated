@@ -31,6 +31,10 @@ public abstract class LevelRendererWorldPassMixin {
 
     @Inject(method = "render", at = @At("HEAD"))
     private void tacz$beginLevelRender(CallbackInfo ci) {
+        // 热成像需要在这一遍世界渲染期间把 HOT 实体的 solid 提交复制到私有 buffer；
+        // 漏掉这里会让 ScopeThermalCapture.bodies 永远是 null，finish 提前返回，
+        // 热成像瞄具被降级成普通光学镜片。26.3 同款接线在 LevelRendererWorldPassMixin。
+        com.tacz.guns.client.render.scope.ScopeThermalCapture.beginWorldPass();
         PolyMeshGpuRenderer.setInsideLevelRender(true);
     }
 
