@@ -1,4 +1,4 @@
-commit: 1c7eb52847a258985bdaae4f29e33f2af7454443
+commit: 81f88e08a1a2c03f3cffbd294d5fc8b080d50dc1
 Java runtime: openjdk version "25.0.5.1" 2026-11-17 LTS
 Java compiler: javac 25.0.5.1
 + /usr/bin/python3 scripts/test_isolated_runner.py
@@ -31,7 +31,7 @@ test_verified_download_uses_only_the_fixed_maven_path (__main__.IsolatedRunnerTe
 test_wrong_hash_is_rejected_before_a_jar_can_be_used (__main__.IsolatedRunnerTests.test_wrong_hash_is_rejected_before_a_jar_can_be_used) ... ok
 
 ----------------------------------------------------------------------
-Ran 27 tests in 0.042s
+Ran 27 tests in 0.032s
 
 OK
 + bash scripts/check_release_consistency.sh --strict
@@ -79,7 +79,7 @@ test_unvalidated_recipe_json_is_not_synced_to_old_clients (__main__.BlockGuardMu
 test_wrong_creative_half_guard_is_rejected (__main__.BlockGuardMutationTests.test_wrong_creative_half_guard_is_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 20 tests in 0.543s
+Ran 20 tests in 0.400s
 
 OK
 + /usr/bin/python3 scripts/verify_sister_sync.py
@@ -117,7 +117,7 @@ test_ysm_gun_handoff_is_opt_in_and_before_actual_submit (__main__.SisterSyncWiri
 test_ysm_mark_is_cleared_at_tick_and_logout (__main__.SisterSyncWiring.test_ysm_mark_is_cleared_at_tick_and_logout) ... ok
 
 ----------------------------------------------------------------------
-Ran 32 tests in 0.070s
+Ran 32 tests in 0.053s
 
 OK
 + /usr/bin/python3 scripts/test_interact_key_tags.py
@@ -142,7 +142,7 @@ test_snapshot_rejects_symlink_and_requires_selected_resource_roots (__main__.Sis
 test_unexpected_mode_is_rejected (__main__.SisterInventoryTest.test_unexpected_mode_is_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 7 tests in 0.002s
+Ran 7 tests in 0.001s
 
 OK
 + /usr/bin/python3 scripts/test_thermal_compensation_ui.py
@@ -152,7 +152,7 @@ test_cloth_toggle_is_default_off_and_saves_the_consumed_setting (__main__.Therma
 test_production_shader_matches_pinned_sister_executable_lines (__main__.ThermalCompensationStaticTests.test_production_shader_matches_pinned_sister_executable_lines) ... ok
 
 ----------------------------------------------------------------------
-Ran 4 tests in 0.003s
+Ran 4 tests in 0.002s
 
 OK
 + /usr/bin/python3 scripts/test_display_case_translucency.py
@@ -170,7 +170,7 @@ test_missing_foreign_warning_is_detected (__main__.HudTranslationTest.test_missi
 test_three_languages_have_unique_and_nonempty_hud3_keys (__main__.HudTranslationTest.test_three_languages_have_unique_and_nonempty_hud3_keys) ... ok
 
 ----------------------------------------------------------------------
-Ran 3 tests in 0.004s
+Ran 3 tests in 0.003s
 
 OK
 + /usr/bin/python3 scripts/test_gui_scope_wiring.py
@@ -215,7 +215,7 @@ test_retired_result_detection_covers_nbt_components_and_other_namespaces (__main
 test_retired_samples_are_not_shipped_or_in_creative_fallbacks (__main__.LrWorkbenchResourcesTest.test_retired_samples_are_not_shipped_or_in_creative_fallbacks) ... ok
 
 ----------------------------------------------------------------------
-Ran 10 tests in 0.008s
+Ran 10 tests in 0.006s
 
 OK
 + /usr/bin/python3 scripts/test_lr_shield_display.py
@@ -245,7 +245,7 @@ test_recorded_files_removed_and_placeholders_restored (__main__.LrWithdrawalTest
 test_workbench_carrier_icons_have_project_owned_fallback_models (__main__.LrWithdrawalTest.test_workbench_carrier_icons_have_project_owned_fallback_models) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 0.509s
+Ran 6 tests in 0.388s
 
 OK
 + /usr/bin/python3 scripts/verify_lr_lua_context_api.py --strict
@@ -267,7 +267,7 @@ test_unterminated_comment_is_reported (__main__.LrLuaContextCheckTest.test_unter
 test_withdrawn_optional_resource_scripts_can_be_absent (__main__.LrLuaContextCheckTest.test_withdrawn_optional_resource_scripts_can_be_absent) ... ok
 
 ----------------------------------------------------------------------
-Ran 7 tests in 0.321s
+Ran 7 tests in 0.239s
 
 OK
 + /usr/bin/python3 scripts/test_lr_asset_port.py
@@ -291,7 +291,7 @@ test_ledger_has_explicit_final_notes_without_trailing_whitespace (__main__.Repos
 test_recorded_checkout_has_no_drift_or_resource_collisions (__main__.RepositoryAssetTest.test_recorded_checkout_has_no_drift_or_resource_collisions) ... ok
 
 ----------------------------------------------------------------------
-Ran 18 tests in 0.432s
+Ran 18 tests in 0.318s
 
 OK
 + /usr/bin/python3 scripts/test_release_jar.py
@@ -318,7 +318,7 @@ test_withdrawn_lr_set_passes_only_if_no_asset_or_merged_key_leaks (__main__.Rele
 test_wrong_mod_version_fails (__main__.ReleaseJarAuditTests.test_wrong_mod_version_fails) ... ok
 
 ----------------------------------------------------------------------
-Ran 21 tests in 0.257s
+Ran 21 tests in 0.169s
 
 OK
 Fetching junit-jupiter-api-5.12.2.jar from the pinned third-party GitHub mirror
@@ -338,7 +338,7 @@ Extracted GUI/hand/world GPU gate decisions; renderer and GPU state are fixtures
 + Java 25 compiler: 139 explicitly selected sources -> temporary classes
 + JUnit: passing contract suite
 
-Test run finished after 1095 ms
+Test run finished after 898 ms
 [        26 containers found      ]
 [         0 containers skipped    ]
 [        26 containers started    ]
@@ -349,129 +349,42 @@ Test run finished after 1095 ms
 [         0 tests skipped         ]
 [       145 tests started         ]
 [         0 tests aborted         ]
-[       137 tests successful      ]
-[         8 tests failed          ]
+[       145 tests successful      ]
+[         0 tests failed          ]
 
++ JUnit: separately reported known-issue probes
+KNOWN OPEN ISSUES: 5 expected assertion failures (NOT passes):
+  reentrantDirectInventoryReloadLosesPaidOverflow: XFAIL: a direct inventory reload can discard a provider's paid overflow ==> expected: <5> but was: <2>
+  reentrantFuelSourceRemovesAllCapacityDuringDebit: XFAIL: fuel item is spent when a provider removes all capacity during debit ==> expected: <1> but was: <0>
+  reentrantFuelSourceRemovesAllCapacityDuringRespawnDebit: XFAIL: respawn fuel item is spent when a provider removes all capacity during debit ==> expected: <1> but was: <0>
+  reentrantSourceDestroysGunAndRejectsRefund: XFAIL: a provider can destroy the target stack during debit and refuse refunds ==> expected: <1> but was: <0>
+  reentrantSourceFillsIntCounterAndRejectsRefund: XFAIL: saturated int magazine cannot hold a reentrant debit and provider rejects refunds ==> expected: <2147483648> but was: <2147483647>
+These failures are reported separately; use the strict flag to fail the overall command.
++ Java 25 compiler: LR production classes and extracted event wiring (132 sources)
++ JUnit: LR reload dependency graph and Lua context against fixtures
 
-Failures (8):
-  JUnit Jupiter:GuiScopeHookContractTest:annotationsNameTheEntrypointsRatherThanTheBaseVirtualMethod()
-    MethodSource [className = 'com.tacz.guns.mixin.client.GuiScopeHookContractTest', methodName = 'annotationsNameTheEntrypointsRatherThanTheBaseVirtualMethod', methodParameterTypes = '']
-    => java.lang.AssertionError: java.lang.NoSuchMethodException: com.tacz.guns.mixin.client.ScreenExtractMixin.tacz$screenExtract(net.minecraft.client.gui.GuiGraphicsExtractor,int,int,float,com.llamalad7.mixinextras.injector.wrapoperation.Operation)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.handler(GuiScopeHookContractTest.java:57)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.screenHandler(GuiScopeHookContractTest.java:74)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.annotationsNameTheEntrypointsRatherThanTheBaseVirtualMethod(GuiScopeHookContractTest.java:114)
-       java.base/java.lang.reflect.Method.invoke(Method.java:565)
-       java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
-       [...]
-     Caused by: java.lang.NoSuchMethodException: com.tacz.guns.mixin.client.ScreenExtractMixin.tacz$screenExtract(net.minecraft.client.gui.GuiGraphicsExtractor,int,int,float,com.llamalad7.mixinextras.injector.wrapoperation.Operation)
-       java.base/java.lang.Class.getDeclaredMethod(Class.java:2422)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.handler(GuiScopeHookContractTest.java:53)
-       [...]
-  JUnit Jupiter:GuiScopeHookContractTest:handGpuGateRejectsGuiEvenIfAHandPassFlagIsStale()
-    MethodSource [className = 'com.tacz.guns.mixin.client.GuiScopeHookContractTest', methodName = 'handGpuGateRejectsGuiEvenIfAHandPassFlagIsStale', methodParameterTypes = '']
-    => java.lang.AssertionError: java.lang.NoSuchMethodException: com.tacz.guns.mixin.client.ScreenExtractMixin.tacz$screenExtract(net.minecraft.client.gui.GuiGraphicsExtractor,int,int,float,com.llamalad7.mixinextras.injector.wrapoperation.Operation)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.handler(GuiScopeHookContractTest.java:57)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.screenHandler(GuiScopeHookContractTest.java:74)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.screen(GuiScopeHookContractTest.java:88)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.handGpuGateRejectsGuiEvenIfAHandPassFlagIsStale(GuiScopeHookContractTest.java:292)
-       java.base/java.lang.reflect.Method.invoke(Method.java:565)
-       [...]
-     Caused by: java.lang.NoSuchMethodException: com.tacz.guns.mixin.client.ScreenExtractMixin.tacz$screenExtract(net.minecraft.client.gui.GuiGraphicsExtractor,int,int,float,com.llamalad7.mixinextras.injector.wrapoperation.Operation)
-       java.base/java.lang.Class.getDeclaredMethod(Class.java:2422)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.handler(GuiScopeHookContractTest.java:53)
-       [...]
-  JUnit Jupiter:GuiScopeHookContractTest:guiExtractKeepsOuterScopeAfterNestedScreenFailure()
-    MethodSource [className = 'com.tacz.guns.mixin.client.GuiScopeHookContractTest', methodName = 'guiExtractKeepsOuterScopeAfterNestedScreenFailure', methodParameterTypes = '']
-    => org.opentest4j.AssertionFailedError: Unexpected exception type thrown, expected: <java.lang.IllegalStateException> but was: <java.lang.AssertionError>
-       org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
-       org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:67)
-       org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:35)
-       org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3128)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.lambda$guiExtractKeepsOuterScopeAfterNestedScreenFailure$0(GuiScopeHookContractTest.java:198)
-       [...]
-     Caused by: java.lang.AssertionError: java.lang.NoSuchMethodException: com.tacz.guns.mixin.client.ScreenExtractMixin.tacz$screenExtract(net.minecraft.client.gui.GuiGraphicsExtractor,int,int,float,com.llamalad7.mixinextras.injector.wrapoperation.Operation)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.handler(GuiScopeHookContractTest.java:57)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.screenHandler(GuiScopeHookContractTest.java:74)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.screen(GuiScopeHookContractTest.java:88)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.lambda$guiExtractKeepsOuterScopeAfterNestedScreenFailure$1(GuiScopeHookContractTest.java:198)
-       org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:53)
-       [...]
-     Caused by: java.lang.NoSuchMethodException: com.tacz.guns.mixin.client.ScreenExtractMixin.tacz$screenExtract(net.minecraft.client.gui.GuiGraphicsExtractor,int,int,float,com.llamalad7.mixinextras.injector.wrapoperation.Operation)
-       java.base/java.lang.Class.getDeclaredMethod(Class.java:2422)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.handler(GuiScopeHookContractTest.java:53)
-       [...]
-  JUnit Jupiter:GuiScopeHookContractTest:screenExceptionRestoresScopeAndPropagatesTheSameException()
-    MethodSource [className = 'com.tacz.guns.mixin.client.GuiScopeHookContractTest', methodName = 'screenExceptionRestoresScopeAndPropagatesTheSameException', methodParameterTypes = '']
-    => org.opentest4j.AssertionFailedError: Unexpected exception type thrown, expected: <java.lang.IllegalStateException> but was: <java.lang.AssertionError>
-       org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
-       org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:67)
-       org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:35)
-       org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3128)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.screenExceptionRestoresScopeAndPropagatesTheSameException(GuiScopeHookContractTest.java:151)
-       [...]
-     Caused by: java.lang.AssertionError: java.lang.NoSuchMethodException: com.tacz.guns.mixin.client.ScreenExtractMixin.tacz$screenExtract(net.minecraft.client.gui.GuiGraphicsExtractor,int,int,float,com.llamalad7.mixinextras.injector.wrapoperation.Operation)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.handler(GuiScopeHookContractTest.java:57)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.screenHandler(GuiScopeHookContractTest.java:74)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.screen(GuiScopeHookContractTest.java:88)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.lambda$screenExceptionRestoresScopeAndPropagatesTheSameException$0(GuiScopeHookContractTest.java:151)
-       org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:53)
-       [...]
-     Caused by: java.lang.NoSuchMethodException: com.tacz.guns.mixin.client.ScreenExtractMixin.tacz$screenExtract(net.minecraft.client.gui.GuiGraphicsExtractor,int,int,float,com.llamalad7.mixinextras.injector.wrapoperation.Operation)
-       java.base/java.lang.Class.getDeclaredMethod(Class.java:2422)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.handler(GuiScopeHookContractTest.java:53)
-       [...]
-  JUnit Jupiter:GuiScopeHookContractTest:subclassBeforeAndAfterSuperStayInsideTheSameScreenScope()
-    MethodSource [className = 'com.tacz.guns.mixin.client.GuiScopeHookContractTest', methodName = 'subclassBeforeAndAfterSuperStayInsideTheSameScreenScope', methodParameterTypes = '']
-    => java.lang.AssertionError: java.lang.NoSuchMethodException: com.tacz.guns.mixin.client.ScreenExtractMixin.tacz$screenExtract(net.minecraft.client.gui.GuiGraphicsExtractor,int,int,float,com.llamalad7.mixinextras.injector.wrapoperation.Operation)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.handler(GuiScopeHookContractTest.java:57)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.screenHandler(GuiScopeHookContractTest.java:74)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.screen(GuiScopeHookContractTest.java:88)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.subclassBeforeAndAfterSuperStayInsideTheSameScreenScope(GuiScopeHookContractTest.java:133)
-       java.base/java.lang.reflect.Method.invoke(Method.java:565)
-       [...]
-     Caused by: java.lang.NoSuchMethodException: com.tacz.guns.mixin.client.ScreenExtractMixin.tacz$screenExtract(net.minecraft.client.gui.GuiGraphicsExtractor,int,int,float,com.llamalad7.mixinextras.injector.wrapoperation.Operation)
-       java.base/java.lang.Class.getDeclaredMethod(Class.java:2422)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.handler(GuiScopeHookContractTest.java:53)
-       [...]
-  JUnit Jupiter:GuiScopeHookContractTest:nestedScreenFailureRestoresTheOuterScope()
-    MethodSource [className = 'com.tacz.guns.mixin.client.GuiScopeHookContractTest', methodName = 'nestedScreenFailureRestoresTheOuterScope', methodParameterTypes = '']
-    => java.lang.AssertionError: java.lang.NoSuchMethodException: com.tacz.guns.mixin.client.ScreenExtractMixin.tacz$screenExtract(net.minecraft.client.gui.GuiGraphicsExtractor,int,int,float,com.llamalad7.mixinextras.injector.wrapoperation.Operation)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.handler(GuiScopeHookContractTest.java:57)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.screenHandler(GuiScopeHookContractTest.java:74)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.screen(GuiScopeHookContractTest.java:88)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.nestedScreenFailureRestoresTheOuterScope(GuiScopeHookContractTest.java:161)
-       java.base/java.lang.reflect.Method.invoke(Method.java:565)
-       [...]
-     Caused by: java.lang.NoSuchMethodException: com.tacz.guns.mixin.client.ScreenExtractMixin.tacz$screenExtract(net.minecraft.client.gui.GuiGraphicsExtractor,int,int,float,com.llamalad7.mixinextras.injector.wrapoperation.Operation)
-       java.base/java.lang.Class.getDeclaredMethod(Class.java:2422)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.handler(GuiScopeHookContractTest.java:53)
-       [...]
-  JUnit Jupiter:GuiScopeHookContractTest:worldAndHandGpuGatesRejectBothKindsOfGuiScope()
-    MethodSource [className = 'com.tacz.guns.mixin.client.GuiScopeHookContractTest', methodName = 'worldAndHandGpuGatesRejectBothKindsOfGuiScope', methodParameterTypes = '']
-    => java.lang.AssertionError: java.lang.NoSuchMethodException: com.tacz.guns.mixin.client.ScreenExtractMixin.tacz$screenExtract(net.minecraft.client.gui.GuiGraphicsExtractor,int,int,float,com.llamalad7.mixinextras.injector.wrapoperation.Operation)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.handler(GuiScopeHookContractTest.java:57)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.screenHandler(GuiScopeHookContractTest.java:74)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.screen(GuiScopeHookContractTest.java:88)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.worldAndHandGpuGatesRejectBothKindsOfGuiScope(GuiScopeHookContractTest.java:268)
-       java.base/java.lang.reflect.Method.invoke(Method.java:565)
-       [...]
-     Caused by: java.lang.NoSuchMethodException: com.tacz.guns.mixin.client.ScreenExtractMixin.tacz$screenExtract(net.minecraft.client.gui.GuiGraphicsExtractor,int,int,float,com.llamalad7.mixinextras.injector.wrapoperation.Operation)
-       java.base/java.lang.Class.getDeclaredMethod(Class.java:2422)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.handler(GuiScopeHookContractTest.java:53)
-       [...]
-  JUnit Jupiter:GuiScopeHookContractTest:subclassThatNeverCallsSuperIsAlsoScoped()
-    MethodSource [className = 'com.tacz.guns.mixin.client.GuiScopeHookContractTest', methodName = 'subclassThatNeverCallsSuperIsAlsoScoped', methodParameterTypes = '']
-    => java.lang.AssertionError: java.lang.NoSuchMethodException: com.tacz.guns.mixin.client.ScreenExtractMixin.tacz$screenExtract(net.minecraft.client.gui.GuiGraphicsExtractor,int,int,float,com.llamalad7.mixinextras.injector.wrapoperation.Operation)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.handler(GuiScopeHookContractTest.java:57)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.screenHandler(GuiScopeHookContractTest.java:74)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.screen(GuiScopeHookContractTest.java:88)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.subclassThatNeverCallsSuperIsAlsoScoped(GuiScopeHookContractTest.java:145)
-       java.base/java.lang.reflect.Method.invoke(Method.java:565)
-       [...]
-     Caused by: java.lang.NoSuchMethodException: com.tacz.guns.mixin.client.ScreenExtractMixin.tacz$screenExtract(net.minecraft.client.gui.GuiGraphicsExtractor,int,int,float,com.llamalad7.mixinextras.injector.wrapoperation.Operation)
-       java.base/java.lang.Class.getDeclaredMethod(Class.java:2422)
-       com.tacz.guns.mixin.client.GuiScopeHookContractTest.handler(GuiScopeHookContractTest.java:53)
-       [...]
-Isolated test setup/run failed: JUnit: passing contract suite exited 1; see diagnostics above.
+Test run finished after 219 ms
+[        10 containers found      ]
+[         0 containers skipped    ]
+[        10 containers started    ]
+[         0 containers aborted    ]
+[        10 containers successful ]
+[         0 containers failed     ]
+[        58 tests found           ]
+[         0 tests skipped         ]
+[        58 tests started         ]
+[         0 tests aborted         ]
+[        58 tests successful      ]
+[         0 tests failed          ]
+
++ Java 25 compiler: actual LR combat state machine against scoped fixtures (88 sources)
+/tmp/tacz-isolated-tao6sfco/lr-combat-extract/me/xjqsh/lrtactical/mixin/common/LrShieldBlockExtract.java:149: error: incompatible types: CallbackInfoReturnable<Float> cannot be converted to CallbackInfoReturnable<Optional<Float>>
+        lrtactical$flashShieldBlock(level, source, damage, callback);
+                                                           ^
+Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/tests/isolated/lr-combat-tests/me/xjqsh/lrtactical/effect/EffectCureProtectionContractTest.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+1 error
+Isolated test setup/run failed: Java 25 compiler: actual LR combat state machine against scoped fixtures (88 sources) exited 1; see diagnostics above.
 
 == isolated-contracts step outcome: failure ==
