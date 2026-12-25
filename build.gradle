@@ -348,6 +348,9 @@ def clientTargetClasspathArguments = objects.newInstance(ClientTargetClasspathAr
 clientTargetClasspathArguments.classpath.from(sourceSets.main.compileClasspath)
 tasks.named('test', Test).configure {
     useJUnitPlatform()
+    // Gradle's default test heap is 512 MB, too small for EphemeralTestServerProvider (a real headless
+    // MinecraftServer boot in DataHolderPersistenceTest); the forked executor died with exit 255 in CI.
+    maxHeapSize = '2g'
     jvmArgumentProviders.add(clientTargetClasspathArguments)
 }
 

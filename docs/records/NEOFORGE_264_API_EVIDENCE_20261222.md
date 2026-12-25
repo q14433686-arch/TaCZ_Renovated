@@ -164,3 +164,9 @@ descriptor 与来源。
 - 原因：`api.github.com` 对未认证请求返回 `HTTP 403: rate limit exceeded`（共享 runner IP）。脚本的重试只处理 429/5xx，因此直接失败，失败发生在测试执行之前。
 - 处理：镜像路径遇到速率限制时，回退到 Maven Central 下载同一个 jar；每个 jar 仍须通过固定 SHA-512 校验，不改变完整性约束。
 - 本地验证：`junit_jars(github_mirror=True)` 真实下载 9 个 jar 并全部通过 SHA-512；`test_isolated_runner.py` 27 项通过。
+
+## 修正（第 4 轮 CI）：测试执行器以退出码 255 终止
+
+- 现象：`:test` 的 `Gradle Test Executor 1` 退出码 255，83 项中只有 1 项记为 failure（执行器本身）。按字母顺序，最后一个报告的类是 `entity.sync.core.DataHolderCapabilityProviderTest`，下一个 `DataHolderPersistenceTest` 启动真实无头 MinecraftServer（`EphemeralTestServerProvider`）。
+- 原因（推断，未在本地复现，因无 JDK 且无法拉取 Gradle 分发）：`build.gradle` 中的 `test` 任务没有显式 `maxHeapSize`，沿用 Gradle 默认 512 MB，不足以在同一个 JVM 中启动 26.4 服务端。`-Xmx640M` 只作用于开发运行配置（`runs`），不作用于测试。
+- 处理：`tasks.named('test', Test)` 显式设置 `maxHeapSize = '2g'`。若下一轮仍以 255 退出，下一步应对 `DataHolderPersistenceTest` 单独运行并读取其 stderr。

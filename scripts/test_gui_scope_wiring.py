@@ -20,7 +20,7 @@ class GuiScopeWiringTests(unittest.TestCase):
         source = SCREEN.read_text(encoding="utf-8")
         self.assertIn('@WrapMethod(method = "extractRenderStateWithTooltipAndSubtitles")', source)
         self.assertNotIn('@Inject(method = "extractRenderState"', source)
-        self.assertIn("original.call(graphics, mouseX, mouseY, partialTick)", source)
+        self.assertIn("original.call(graphics)", source)  # 26.4: single-argument Screen method
         self.assertIn("ScreenRenderTracker.beginExtract()", source)
         self.assertIn("finally", source)
         self.assertIn("ScreenRenderTracker.endExtract()", source)
