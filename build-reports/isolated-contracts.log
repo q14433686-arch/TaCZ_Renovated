@@ -1,4 +1,4 @@
-commit: ed970b49f7ebe70d597b0b877341d67ceacccbca
+commit: 3b6525141e2458e480a72d04b612533d7087a907
 Java runtime: openjdk version "25.0.5.1" 2026-11-17 LTS
 Java compiler: javac 25.0.5.1
 + /usr/bin/python3 scripts/test_isolated_runner.py
@@ -79,7 +79,7 @@ test_unvalidated_recipe_json_is_not_synced_to_old_clients (__main__.BlockGuardMu
 test_wrong_creative_half_guard_is_rejected (__main__.BlockGuardMutationTests.test_wrong_creative_half_guard_is_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 20 tests in 0.994s
+Ran 20 tests in 0.926s
 
 OK
 + /usr/bin/python3 scripts/verify_sister_sync.py
@@ -117,7 +117,7 @@ test_ysm_gun_handoff_is_opt_in_and_before_actual_submit (__main__.SisterSyncWiri
 test_ysm_mark_is_cleared_at_tick_and_logout (__main__.SisterSyncWiring.test_ysm_mark_is_cleared_at_tick_and_logout) ... ok
 
 ----------------------------------------------------------------------
-Ran 32 tests in 0.087s
+Ran 32 tests in 0.088s
 
 OK
 + /usr/bin/python3 scripts/test_interact_key_tags.py
@@ -245,7 +245,7 @@ test_recorded_files_removed_and_placeholders_restored (__main__.LrWithdrawalTest
 test_workbench_carrier_icons_have_project_owned_fallback_models (__main__.LrWithdrawalTest.test_workbench_carrier_icons_have_project_owned_fallback_models) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 0.611s
+Ran 6 tests in 0.591s
 
 OK
 + /usr/bin/python3 scripts/verify_lr_lua_context_api.py --strict
@@ -267,7 +267,7 @@ test_unterminated_comment_is_reported (__main__.LrLuaContextCheckTest.test_unter
 test_withdrawn_optional_resource_scripts_can_be_absent (__main__.LrLuaContextCheckTest.test_withdrawn_optional_resource_scripts_can_be_absent) ... ok
 
 ----------------------------------------------------------------------
-Ran 7 tests in 0.414s
+Ran 7 tests in 0.407s
 
 OK
 + /usr/bin/python3 scripts/test_lr_asset_port.py
@@ -291,7 +291,7 @@ test_ledger_has_explicit_final_notes_without_trailing_whitespace (__main__.Repos
 test_recorded_checkout_has_no_drift_or_resource_collisions (__main__.RepositoryAssetTest.test_recorded_checkout_has_no_drift_or_resource_collisions) ... ok
 
 ----------------------------------------------------------------------
-Ran 18 tests in 0.490s
+Ran 18 tests in 0.484s
 
 OK
 + /usr/bin/python3 scripts/test_release_jar.py
@@ -318,7 +318,7 @@ test_withdrawn_lr_set_passes_only_if_no_asset_or_merged_key_leaks (__main__.Rele
 test_wrong_mod_version_fails (__main__.ReleaseJarAuditTests.test_wrong_mod_version_fails) ... ok
 
 ----------------------------------------------------------------------
-Ran 21 tests in 0.316s
+Ran 21 tests in 0.292s
 
 OK
 Fetching junit-jupiter-api-5.12.2.jar from the pinned third-party GitHub mirror
@@ -338,7 +338,7 @@ Extracted GUI/hand/world GPU gate decisions; renderer and GPU state are fixtures
 + Java 25 compiler: 139 explicitly selected sources -> temporary classes
 + JUnit: passing contract suite
 
-Test run finished after 1035 ms
+Test run finished after 1178 ms
 [        26 containers found      ]
 [         0 containers skipped    ]
 [        26 containers started    ]
@@ -363,7 +363,7 @@ These failures are reported separately; use the strict flag to fail the overall 
 + Java 25 compiler: LR production classes and extracted event wiring (132 sources)
 + JUnit: LR reload dependency graph and Lua context against fixtures
 
-Test run finished after 275 ms
+Test run finished after 283 ms
 [        10 containers found      ]
 [         0 containers skipped    ]
 [        10 containers started    ]
@@ -382,7 +382,7 @@ Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/tests/isolated/lr-combat-t
 Note: Recompile with -Xlint:unchecked for details.
 + JUnit: LR combo, server aim, buffering, switching and lifecycle contracts
 
-Test run finished after 226 ms
+Test run finished after 227 ms
 [         8 containers found      ]
 [         0 containers skipped    ]
 [         8 containers started    ]
@@ -397,24 +397,203 @@ Test run finished after 226 ms
 [         0 tests failed          ]
 
 + Java 25 compiler: HUD editor, renderer, codec and fixtures (75 sources)
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/GunCrosshair.java:228: error: incompatible types: RenderPipeline cannot be converted to GuiPipeline
-        gui.blit(GuiPipeline.TEXTURED, tex, u - 8, v - 8, u, v, w, h, w, h, 16, 16, color);
-                            ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/RingBand.java:16: error: RingBand is not abstract and does not override abstract method pipeline() in GuiElementRenderState
-record RingBand(Matrix3x2f pose, float ix, float iy, float ox, float oy, float start, float sweep, int color,
-^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/RingBand.java:66: error: pipeline() in RingBand cannot implement pipeline() in GuiElementRenderState
-    @Override public GuiPipeline pipeline() { return GuiPipeline.DEFAULT; }
-                                 ^
-  return type GuiPipeline is not compatible with RenderPipeline
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/RingBand.java:66: error: method does not override or implement a method from a supertype
-    @Override public GuiPipeline pipeline() { return GuiPipeline.DEFAULT; }
-    ^
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/RingBand.java:66: error: incompatible types: RenderPipeline cannot be converted to GuiPipeline
-    @Override public GuiPipeline pipeline() { return GuiPipeline.DEFAULT; }
-                                                                ^
-Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
-5 errors
-Isolated test setup/run failed: Java 25 compiler: HUD editor, renderer, codec and fixtures (75 sources) exited 1; see diagnostics above.
++ JUnit: HUD editor, geometry, sharing and migration against fixtures
+
+Test run finished after 481 ms
+[         9 containers found      ]
+[         0 containers skipped    ]
+[         9 containers started    ]
+[         0 containers aborted    ]
+[         9 containers successful ]
+[         0 containers failed     ]
+[        43 tests found           ]
+[         0 tests skipped         ]
+[        43 tests started         ]
+[         0 tests aborted         ]
+[        43 tests successful      ]
+[         0 tests failed          ]
+
++ Java 25 compiler: synced-data persistence, clone body and fixtures (44 sources)
++ JUnit: saved keys, legacy import, identity and clone against fixtures
+
+Test run finished after 183 ms
+[         2 containers found      ]
+[         0 containers skipped    ]
+[         2 containers started    ]
+[         0 containers aborted    ]
+[         2 containers successful ]
+[         0 containers failed     ]
+[        38 tests found           ]
+[         0 tests skipped         ]
+[        38 tests started         ]
+[         0 tests aborted         ]
+[        38 tests successful      ]
+[         0 tests failed          ]
+
++ Java 25 compiler: complete synced-data registry and fixtures (58 sources)
++ JUnit: class/data-key registration, mapping and persistence against fixtures
+
+Test run finished after 169 ms
+[         2 containers found      ]
+[         0 containers skipped    ]
+[         2 containers started    ]
+[         0 containers aborted    ]
+[         2 containers successful ]
+[         0 containers failed     ]
+[        16 tests found           ]
+[         0 tests skipped         ]
+[        16 tests started         ]
+[         0 tests aborted         ]
+[        16 tests successful      ]
+[         0 tests failed          ]
+
++ JUnit: extracted handshake handler against a queued scheduler and connection fixtures
+
+Test run finished after 159 ms
+[         2 containers found      ]
+[         0 containers skipped    ]
+[         2 containers started    ]
+[         0 containers aborted    ]
+[         2 containers successful ]
+[         0 containers failed     ]
+[        10 tests found           ]
+[         0 tests skipped         ]
+[        10 tests started         ]
+[         0 tests aborted         ]
+[        10 tests successful      ]
+[         0 tests failed          ]
+
++ Java 25 compiler: loot modifier, subtable body and fixtures (21 sources)
++ JUnit: gun pack loot modifier against loader and item fixtures
+
+Test run finished after 111 ms
+[         2 containers found      ]
+[         0 containers skipped    ]
+[         2 containers started    ]
+[         0 containers aborted    ]
+[         2 containers successful ]
+[         0 containers failed     ]
+[        10 tests found           ]
+[         0 tests skipped         ]
+[        10 tests started         ]
+[         0 tests aborted         ]
+[        10 tests successful      ]
+[         0 tests failed          ]
+
++ Java 25 compiler: REI workbench display and 10 fixture/test sources
++ JUnit: REI workbench display location and input slots against fixtures
+
+Test run finished after 128 ms
+[         2 containers found      ]
+[         0 containers skipped    ]
+[         2 containers started    ]
+[         0 containers aborted    ]
+[         2 containers successful ]
+[         0 containers failed     ]
+[         2 tests found           ]
+[         0 tests skipped         ]
+[         2 tests started         ]
+[         0 tests aborted         ]
+[         2 tests successful      ]
+[         0 tests failed          ]
+
++ Java 25 compiler: Controllable integration and 37 fixture/test sources
++ JUnit: controller facade, bindings and tick/rumble decisions against fixtures
+
+Test run finished after 115 ms
+[         2 containers found      ]
+[         0 containers skipped    ]
+[         2 containers started    ]
+[         0 containers aborted    ]
+[         2 containers successful ]
+[         0 containers failed     ]
+[        10 tests found           ]
+[         0 tests skipped         ]
+[        10 tests started         ]
+[         0 tests aborted         ]
+[        10 tests successful      ]
+[         0 tests failed          ]
+
++ Java 25 compiler: actual YSM facade and 20 fixture/test sources
++ JUnit: YSM facade against isolated fixtures
+
+Test run finished after 114 ms
+[         2 containers found      ]
+[         0 containers skipped    ]
+[         2 containers started    ]
+[         0 containers aborted    ]
+[         2 containers successful ]
+[         0 containers failed     ]
+[         9 tests found           ]
+[         0 tests skipped         ]
+[         9 tests started         ]
+[         0 tests aborted         ]
+[         9 tests successful      ]
+[         0 tests failed          ]
+
++ Java 25 compiler: production gun/operator and shader APIs, 63 selected sources
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:3: error: package com.mojang.blaze3d.pipeline does not exist
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:38: error: cannot find symbol
+    private static final Map<RenderPipeline, String> ASSIGNED_PIPELINES = new IdentityHashMap<>();
+                             ^
+  symbol:   class RenderPipeline
+  location: class IrisCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:66: error: cannot find symbol
+    public static synchronized boolean assignPipelineToIris(RenderPipeline pipeline,
+                                                            ^
+  symbol:   class RenderPipeline
+  location: class IrisCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:252: error: cannot find symbol
+    public static boolean assignScopePipelineToHand(RenderPipeline pipeline, String debugName) {
+                                                    ^
+  symbol:   class RenderPipeline
+  location: class IrisCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:259: error: cannot find symbol
+    public static synchronized boolean ownsHandAssignment(RenderPipeline pipeline) {
+                                                          ^
+  symbol:   class RenderPipeline
+  location: class IrisCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:266: error: cannot find symbol
+    public static void assignEntityPipeline(RenderPipeline pipeline, boolean hand, boolean emissive) {
+                                            ^
+  symbol:   class RenderPipeline
+  location: class IrisCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:271: error: cannot find symbol
+    public static void assignEmissivePipeline(RenderPipeline pipeline) {
+                                              ^
+  symbol:   class RenderPipeline
+  location: class IrisCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:275: error: cannot find symbol
+    public static void assignRackOutlinePipeline(RenderPipeline pipeline) {
+                                                 ^
+  symbol:   class RenderPipeline
+  location: class IrisCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:279: error: cannot find symbol
+    private static void tryAssignPipeline(RenderPipeline pipeline, String program) {
+                                          ^
+  symbol:   class RenderPipeline
+  location: class IrisCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:283: error: cannot find symbol
+    private static boolean assignProgram(RenderPipeline pipeline, String program) throws ReflectiveOperationException {
+                                         ^
+  symbol:   class RenderPipeline
+  location: class IrisCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/shader/ShaderCompat.java:3: error: package com.mojang.blaze3d.pipeline does not exist
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+                                  ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/shader/ShaderCompat.java:31: error: cannot find symbol
+    public static boolean assignPipeline(RenderPipeline pipeline, String program, String debugName) {
+                                         ^
+  symbol:   class RenderPipeline
+  location: class ShaderCompat
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/compat/iris/IrisCompat.java:290: error: cannot find symbol
+        api.getMethod("assignPipeline", RenderPipeline.class, programs).invoke(instance, pipeline, selected);
+                                        ^
+  symbol:   class RenderPipeline
+  location: class IrisCompat
+13 errors
+Isolated test setup/run failed: Java 25 compiler: production gun/operator and shader APIs, 63 selected sources exited 1; see diagnostics above.
 
 == isolated-contracts step outcome: failure ==
