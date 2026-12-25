@@ -71,8 +71,7 @@ class GuiScopeHookContractTest {
     }
 
     private Method screenHandler() {
-        return handler(ScreenExtractMixin.class, "tacz$screenExtract", GuiGraphicsExtractor.class,
-                int.class, int.class, float.class, Operation.class);
+        return handler(ScreenExtractMixin.class, "tacz$screenExtract", GuiGraphicsExtractor.class, Operation.class);
     }
 
     private Method guiExtractHandler() {
@@ -85,7 +84,7 @@ class GuiScopeHookContractTest {
     }
 
     private void screen(Operation<Void> original) {
-        invoke(screenHandler(), screenMixin, graphics, 17, 23, 0.5f, original);
+        invoke(screenHandler(), screenMixin, graphics, original);
     }
 
     private void guiExtract(Operation<Void> original) {
@@ -99,11 +98,7 @@ class GuiScopeHookContractTest {
     private Operation<Void> dispatch(Screen screen) {
         return args -> {
             assertSame(graphics, args[0]);
-            assertEquals(17, args[1]);
-            assertEquals(23, args[2]);
-            assertEquals(0.5f, args[3]);
-            screen.extractRenderStateWithTooltipAndSubtitles((GuiGraphicsExtractor) args[0],
-                    (int) args[1], (int) args[2], (float) args[3]);
+            screen.extractRenderStateWithTooltipAndSubtitles((GuiGraphicsExtractor) args[0]);
             return null;
         };
     }
@@ -122,10 +117,10 @@ class GuiScopeHookContractTest {
     @Test void subclassBeforeAndAfterSuperStayInsideTheSameScreenScope() {
         List<String> visited = new ArrayList<>();
         Screen fixture = new Screen() {
-            @Override public void extractRenderState(GuiGraphicsExtractor g, int x, int y, float partial) {
+            @Override public void extractRenderState(GuiGraphicsExtractor g) {
                 assertTrue(ScreenRenderTracker.isExtractingScreen());
                 visited.add("before");
-                super.extractRenderState(g, x, y, partial);
+                super.extractRenderState(g);
                 assertTrue(RenderDistance.isGuiRender());
                 visited.add("after");
             }
@@ -137,7 +132,7 @@ class GuiScopeHookContractTest {
 
     @Test void subclassThatNeverCallsSuperIsAlsoScoped() {
         Screen fixture = new Screen() {
-            @Override public void extractRenderState(GuiGraphicsExtractor g, int x, int y, float partial) {
+            @Override public void extractRenderState(GuiGraphicsExtractor g) {
                 assertTrue(ScreenRenderTracker.isExtractingScreen());
                 assertFalse(GpuScopeFixture.shouldSubmitGpuWorld());
             }

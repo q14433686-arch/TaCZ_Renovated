@@ -55,7 +55,7 @@ class ViewTuningScreenContractTest {
         assertEquals(0x00FF00, screen.draft().get(ViewTuningConfig.RGB));
         assertEquals(1.5, screen.draft().get(ViewTuningConfig.Dimension.LENGTH.option));
         var preview = new GuiGraphicsExtractor();
-        screen.extractRenderState(preview, 0, 0, 0);
+        screen.extractRenderState(preview);
         assertTrue(preview.texts.stream().anyMatch(s -> s.contains("foreign.imported")));
         assertTrue(preview.texts.stream().anyMatch(s -> s.contains("foreign.assumed.screen_height")));
         press("foreign.copy.cs2");
@@ -65,7 +65,7 @@ class ViewTuningScreenContractTest {
         press("paste");
         assertEquals(before, TuningShare.CROSSHAIR.encode(screen.draft()));
         preview = new GuiGraphicsExtractor();
-        screen.extractRenderState(preview, 0, 0, 0);
+        screen.extractRenderState(preview);
         assertTrue(preview.texts.stream().anyMatch(s -> s.contains("bad_code")));
     }
 

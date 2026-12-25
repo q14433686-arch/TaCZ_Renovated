@@ -170,3 +170,19 @@ descriptor 与来源。
 - 现象：`:test` 的 `Gradle Test Executor 1` 退出码 255，83 项中只有 1 项记为 failure（执行器本身）。按字母顺序，最后一个报告的类是 `entity.sync.core.DataHolderCapabilityProviderTest`，下一个 `DataHolderPersistenceTest` 启动真实无头 MinecraftServer（`EphemeralTestServerProvider`）。
 - 原因（推断，未在本地复现，因无 JDK 且无法拉取 Gradle 分发）：`build.gradle` 中的 `test` 任务没有显式 `maxHeapSize`，沿用 Gradle 默认 512 MB，不足以在同一个 JVM 中启动 26.4 服务端。`-Xmx640M` 只作用于开发运行配置（`runs`），不作用于测试。
 - 处理：`tasks.named('test', Test)` 显式设置 `maxHeapSize = '2g'`。若下一轮仍以 255 退出，下一步应对 `DataHolderPersistenceTest` 单独运行并读取其 stderr。
+
+## 修正（第 5 轮 CI）：测试执行器退出 255 的真实原因
+
+- 第 4 轮 `-Xlog` 诊断证明：崩溃不在 `DataHolderPersistenceTest`，而是第一个真实服务端测试 `DataHolderCapabilityProviderTest`。
+- 日志：`IllegalAccessError: failed to access class net.neoforged.fml.loading.ClassLoadingGuardian from class net.minecraft.server.ReloadableServerResources`（同一 unnamed module、同一 app 加载器，即包私有访问被拒）→ ExceptionInInitializerError → log4j 失败 → 执行器退出 255。
+- 上一轮推断的 512 MB 堆不是原因（已设 2g，同一位置仍失败）。
+- NeoForge 26.4.0.34-beta 自己的 `tests/build.gradle` 额外依赖 `net.neoforged.fancymodloader:junit-fml:${fancy_mod_loader_version}`（pin `13.0.0`，Maven 元数据已确认存在）。本仓库缺少此依赖，已补上。这是基于 NeoForge 源码的推断，需要下一轮 CI 验证。
+- isolated-contracts：`GuiScopeHookContractTest`、`ViewTuningScreenContractTest` 及其桩类仍使用旧 4 参数签名，已同步到 26.4 单参数形式。
+
+## 核对结果（ae37633eb 补丁上下文行 + 仓库实际 import）
+
+- `ServerPlayer.openMenu(MenuProvider)` 单参数重载：存在（补丁 `ServerPlayer.java.patch`）。
+- `LivingEntity.isEyeInFluid(FluidTags.WATER)`：调用签名存在（补丁 `LivingEntity.java.patch`）。
+- `com.mojang.renderpearl.api.pipeline.UniformType`：补丁路径确认；仓库 import 与之一致。
+- `net.minecraft.client.renderer.RenderPassLayouts`：LevelRenderer 补丁同包引用；仓库 import 与之一致。
+- `com.mojang.blaze3d.pipeline.RenderPipeline`：main javac 通过（compile-check success）。

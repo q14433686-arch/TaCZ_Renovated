@@ -23,5 +23,5 @@ public class Screen {
     public void tick() {}
     public void onClose() {}
     public void extractBackground(GuiGraphicsExtractor gui, int x, int y, float delta) {}
-    public void extractRenderState(GuiGraphicsExtractor gui, int x, int y, float delta) {}
+    public void extractRenderState(GuiGraphicsExtractor gui) {}
 }
