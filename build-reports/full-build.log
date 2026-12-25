@@ -1,4 +1,4 @@
-commit: 1c7eb52847a258985bdaae4f29e33f2af7454443
+commit: 81f88e08a1a2c03f3cffbd294d5fc8b080d50dc1
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
 Calculating task graph as no cached configuration is available for tasks: build
@@ -16,20 +16,24 @@ Creating Minecraft artifacts without recompilation.
 Loaded 136 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.80s
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.52s
 [1m*** Started working on [4mdownloadJson[0m[0m
-Waiting for lock on /home/runner/.gradle/caches/neoformruntime/artifacts/minecraft_26.4_version_manifest.json. [1m[92m✓[0m Completed [4mdownloadJson[0m in 1.02s
+  ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
+  ↓ https://piston-meta.mojang.com/v1/packages/939140a66838424aa7b3e2e2457bdfba2577f29c/26.4.json
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.19s
 [1m*** Started working on [4mdownloadClient[0m[0m
 [1m*** Started working on [4mdownloadServer[0m[0m
   ↓ https://piston-data.mojang.com/v1/objects/61082a6d523bb729ae1e775a0c3c74bdee576c27/server.jar
   ↓ https://piston-data.mojang.com/v1/objects/4c2bf9e253762186ec9d85a4583ace96caa2a82e/client.jar
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.54s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.77s
+[1m*** Started working on [4mpreProcessJar[0m[0m
+ ↳ Running external tool net.neoforged.installertools:installertools:4.0.17:fatjar
 
 > Task :processResources
 
 > Task :downloadAssets
 Loaded 136 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
-  ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
-  ↓ https://piston-meta.mojang.com/v1/packages/939140a66838424aa7b3e2e2457bdfba2577f29c/26.4.json
 Downloading asset index 36
 Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
   ↓ https://piston-meta.mojang.com/v1/packages/0ce67b61b37acccf33b9851b92095c2b8343f9a9/36.json
@@ -89,26 +93,20 @@ Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
 5400/5404 downloads
 Downloaded 5404 files with a total size of 462 MiB
 
-> Task :createMinecraftArtifacts
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 2.51s
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 2.83s
-[1m*** Started working on [4mpreProcessJar[0m[0m
- ↳ Running external tool net.neoforged.installertools:installertools:4.0.17:fatjar
-
 > Task :prepareNeoForgeTestFiles
 
 > Task :createMinecraftArtifacts
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 4.77s
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 5.42s
 [1m*** Started working on [4mbinaryPatch[0m[0m
   [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 4.04s
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 4.98s
 [1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
- [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 3.12s
+ [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 3.10s
 [1m*** Started working on [4mapplyDevTransforms[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 3.42s
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 3.52s
 Performing periodic cache maintenance on /home/runner/.gradle/caches/neoformruntime
 Cleaning intermediate results cache in /home/runner/.gradle/caches/neoformruntime/intermediate_results
  Maximum age: 744h
@@ -117,7 +115,7 @@ Cleaning intermediate results cache in /home/runner/.gradle/caches/neoformruntim
  [0;2;3m278 MiB overall size[0m
  [0;2;3m0 expired keys found[0m
 [0;2;3m Deleted 12 outdated lock files
-Total runtime: 21.45s
+Total runtime: 20.74s
 
 
 > Task :compileJava
@@ -143,25 +141,24 @@ Note: Recompile with -Xlint:deprecation for details.
 > Task :assemble
 
 > Task :test
-[0.001s][warning][logging] No tag set matches selection: exit. Did you mean any of the following? exit* gc+exit* gc+heap+exit gc+remset+exit aot+codecache+exit
 
 Gradle Test Executor 1 STANDARD_ERROR
-    2026-12-25T06:42:18.623862032Z Test worker WARN Advanced terminal features are not available in this environment
-    WARNING: A Java agent has been loaded dynamically (/tmp/agentattach460225353057647915.jar)
+    2026-12-25T06:53:21.836128909Z Test worker WARN Advanced terminal features are not available in this environment
+    WARNING: A Java agent has been loaded dynamically (/tmp/agentattach8475270186425349202.jar)
     WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
     WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
     WARNING: Dynamic loading of agents will be disallowed by default in a future release
 
 Gradle Test Executor 1 STANDARD_OUT
-    [06:42:19] [Test worker/INFO] [ne.ne.fm.st.InstrumentationHelper/]: Using our own agent
-    [06:42:19] [Test worker/INFO] [ne.ne.fm.lo.FMLLoader/]: Starting FancyModLoader version 13.0.0 (DEDICATED_SERVER in DEV)
-    [06:42:19] [Test worker/INFO] [ne.ne.fm.lo.FMLLoader/]: Game directory: 
-    [06:42:19] [Test worker/INFO] [ne.ne.fm.lo.EarlyServiceDiscovery/]: Found 0 early service jars (out of 0) in 4ms
-    [06:42:19] [Test worker/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: Not loading early display in headless mode.
-    [06:42:19] [Test worker/INFO] [ne.ne.fm.lo.mo.lo.GameLocator/]: Detected a joined NeoForge and Minecraft configuration. Applying filtering...
-    [06:42:19] [Test worker/INFO] [ne.ne.fm.lo.mo.lo.InDevFolderLocator/CORE]: Got mod coordinates tacz%%/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/classes/java/main:tacz%%/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/resources/main:tacz%%/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/classes/java/test:tacz%%/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/resources/test from env
-    [06:42:19] [Test worker/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 2 dependencies adding them to mods collection
-    [06:42:19] [Test worker/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+    [06:53:22] [Test worker/INFO] [ne.ne.fm.st.InstrumentationHelper/]: Using our own agent
+    [06:53:22] [Test worker/INFO] [ne.ne.fm.lo.FMLLoader/]: Starting FancyModLoader version 13.0.0 (DEDICATED_SERVER in DEV)
+    [06:53:22] [Test worker/INFO] [ne.ne.fm.lo.FMLLoader/]: Game directory: 
+    [06:53:22] [Test worker/INFO] [ne.ne.fm.lo.EarlyServiceDiscovery/]: Found 0 early service jars (out of 0) in 4ms
+    [06:53:22] [Test worker/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: Not loading early display in headless mode.
+    [06:53:22] [Test worker/INFO] [ne.ne.fm.lo.mo.lo.GameLocator/]: Detected a joined NeoForge and Minecraft configuration. Applying filtering...
+    [06:53:22] [Test worker/INFO] [ne.ne.fm.lo.mo.lo.InDevFolderLocator/CORE]: Got mod coordinates tacz%%/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/classes/java/main:tacz%%/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/resources/main:tacz%%/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/classes/java/test:tacz%%/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/resources/test from env
+    [06:53:22] [Test worker/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 2 dependencies adding them to mods collection
+    [06:53:22] [Test worker/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
          Mod List:
     		Name Version (Mod Id)
 
@@ -169,92 +166,92 @@ Gradle Test Executor 1 STANDARD_OUT
     		NeoForge 26.4.0.34-beta (neoforge)
     		Test Framework 26.4.0.34-beta (testframework)
     		Timeless and Classics Zero 1.2.0+neoforge.26.4.R1 (tacz)
-    [06:42:20] [Test worker/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/cef8519a91129d0c21fa03bb9378f0e8ca810e5/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=FML Env=SERVER
-    [06:42:20] [Test worker/INFO] [ne.ne.fm.lo.FMLLoader/]: Loading FML Plugins:
-    [06:42:20] [Test worker/INFO] [ne.ne.fm.lo.FMLLoader/]:  - /home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.4.0.34-beta/8ed1ffe763ecec3006a42acd989bbf97b7984d18/neoforge-26.4.0.34-beta-universal.jar > net.neoforged.neoforge-coremods-26.4.0.34-beta.jar
-    [06:42:20] [Test worker/INFO] [ne.ne.fm.lo.FMLLoader/]: Building game content classloader:
+    [06:53:23] [Test worker/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/cef8519a91129d0c21fa03bb9378f0e8ca810e5/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=FML Env=SERVER
+    [06:53:23] [Test worker/INFO] [ne.ne.fm.lo.FMLLoader/]: Loading FML Plugins:
+    [06:53:23] [Test worker/INFO] [ne.ne.fm.lo.FMLLoader/]:  - /home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.4.0.34-beta/8ed1ffe763ecec3006a42acd989bbf97b7984d18/neoforge-26.4.0.34-beta-universal.jar > net.neoforged.neoforge-coremods-26.4.0.34-beta.jar
+    [06:53:23] [Test worker/INFO] [ne.ne.fm.lo.FMLLoader/]: Building game content classloader:
      - minecraft (composite(filtered(jar(/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/moddev/artifacts/minecraft-patched-26.4.0.34-beta.jar)), filtered(jar(/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/moddev/artifacts/minecraft-patched-26.4.0.34-beta.jar))))
      - mixinextras.neoforge (jar(/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.4.0.34-beta/8ed1ffe763ecec3006a42acd989bbf97b7984d18/neoforge-26.4.0.34-beta-universal.jar > mixinextras-neoforge-0.5.5.jar))
      - neoforge (composite(filtered(jar(/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.4.0.34-beta/8ed1ffe763ecec3006a42acd989bbf97b7984d18/neoforge-26.4.0.34-beta-universal.jar))))
      - net.neoforged.fml.generated (empty(VirtualJar/net.neoforged.fml.generated))
      - tacz (composite(folder(/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/classes/java/main), folder(/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/resources/main), folder(/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/classes/java/test)))
      - testframework (jar(/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/testframework/26.4.0.34-beta/a5e34476167d84612493c3d7d5a466c945a569d7/testframework-26.4.0.34-beta.jar))
-    [06:42:20] [Test worker/INFO] [ne.ne.fm.lo.FMLLoader/]: Built game content classloader in 51ms
-    [06:42:20] [Test worker/INFO] [ne.ne.fm.ju.JUnitService/]: Starting FML took 1590ms
-    [06:42:21] [Test worker/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
-    [06:42:26] [modloading-worker-2/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 26.4.0.34-beta, for MC 26.4
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: The mod tacz uses the @OnlyIn annotation; the runtime member-stripping behaviour of this annotation is no longer present, which may lead to issues if that behaviour was relied upon
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on class com.tacz.guns.util.DelayedTask
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on class com.tacz.guns.util.IlluminatedLights
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.item.AmmoItem.appendHoverText(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/Item$TooltipContext;Lnet/minecraft/world/item/component/TooltipDisplay;Ljava/util/function/Consumer;Lnet/minecraft/world/item/TooltipFlag;)V
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.EffectiveRangeModifier.getDiagramsDataSize()I
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.EffectiveRangeModifier.getPropertyDiagramsData(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/modifier/AttachmentCacheProperty;)Ljava/util/List;
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.InaccuracyModifier.getDiagramsDataSize()I
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.InaccuracyModifier.getPropertyDiagramsData(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/modifier/AttachmentCacheProperty;)Ljava/util/List;
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.RecoilModifier.getDiagramsDataSize()I
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.RecoilModifier.getPropertyDiagramsData(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/modifier/AttachmentCacheProperty;)Ljava/util/List;
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.AimInaccuracyModifier.getDiagramsDataSize()I
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.AimInaccuracyModifier.getPropertyDiagramsData(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/modifier/AttachmentCacheProperty;)Ljava/util/List;
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.AdsModifier.getDiagramsDataSize()I
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.AdsModifier.getPropertyDiagramsData(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/modifier/AttachmentCacheProperty;)Ljava/util/List;
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.DamageModifier.getDiagramsDataSize()I
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.DamageModifier.getPropertyDiagramsData(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/modifier/AttachmentCacheProperty;)Ljava/util/List;
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.AmmoSpeedModifier.getDiagramsDataSize()I
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.AmmoSpeedModifier.getPropertyDiagramsData(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/modifier/AttachmentCacheProperty;)Ljava/util/List;
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.KnockbackModifier.getDiagramsDataSize()I
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.KnockbackModifier.getPropertyDiagramsData(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/modifier/AttachmentCacheProperty;)Ljava/util/List;
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.PierceModifier.getDiagramsDataSize()I
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.PierceModifier.getPropertyDiagramsData(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/modifier/AttachmentCacheProperty;)Ljava/util/List;
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.ArmorIgnoreModifier.getDiagramsDataSize()I
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.ArmorIgnoreModifier.getPropertyDiagramsData(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/modifier/AttachmentCacheProperty;)Ljava/util/List;
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.RpmModifier.getDiagramsDataSize()I
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.RpmModifier.getPropertyDiagramsData(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/modifier/AttachmentCacheProperty;)Ljava/util/List;
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.HeadShotModifier.getDiagramsDataSize()I
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.HeadShotModifier.getPropertyDiagramsData(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/modifier/AttachmentCacheProperty;)Ljava/util/List;
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.WeightModifier.getDiagramsDataSize()I
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.WeightModifier.getPropertyDiagramsData(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/modifier/AttachmentCacheProperty;)Ljava/util/List;
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on class com.tacz.guns.client.gui.GunRefitScreen
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on class com.tacz.guns.client.particle.BulletHoleParticle$Provider
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on class com.tacz.guns.client.render.scope.ScopePipResourceProbe
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on class com.tacz.guns.client.render.scope.ScopeMaskRenderer
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.api.TimelessAPI.getAllClientSlotAdapterIndex()Ljava/util/Set;
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.api.TimelessAPI.getAllClientAttachmentVariantIndex()Ljava/util/Set;
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.api.TimelessAPI.getAllClientAttachmentIndex()Ljava/util/Set;
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.api.TimelessAPI.getAllClientAmmoIndex()Ljava/util/Set;
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.api.TimelessAPI.getAllClientGunIndex()Ljava/util/Set;
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.api.TimelessAPI.getClientBlockIndex(Lnet/minecraft/resources/Identifier;)Ljava/util/Optional;
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.api.TimelessAPI.getClientAmmoIndex(Lnet/minecraft/resources/Identifier;)Ljava/util/Optional;
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.api.TimelessAPI.getClientSlotAdapterIndex(Lnet/minecraft/resources/Identifier;)Ljava/util/Optional;
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.api.TimelessAPI.getClientAttachmentVariantIndex(Lnet/minecraft/resources/Identifier;)Ljava/util/Optional;
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.api.TimelessAPI.getClientAttachmentVariantIndex(Lnet/minecraft/resources/Identifier;Lnet/minecraft/nbt/CompoundTag;)Ljava/util/Optional;
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.api.TimelessAPI.getClientAttachmentVariantIndex(Lnet/minecraft/world/item/ItemStack;)Ljava/util/Optional;
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.api.TimelessAPI.getClientAttachmentIndex(Lnet/minecraft/resources/Identifier;)Ljava/util/Optional;
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.api.TimelessAPI.getGunDisplay(Lnet/minecraft/resources/Identifier;Lnet/minecraft/resources/Identifier;)Ljava/util/Optional;
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.api.TimelessAPI.getClientGunIndex(Lnet/minecraft/resources/Identifier;)Ljava/util/Optional;
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.api.TimelessAPI.getGunDisplay(Lnet/minecraft/world/item/ItemStack;)Ljava/util/Optional;
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on class com.tacz.guns.api.modifier.IAttachmentModifier$DiagramsData
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.api.modifier.IAttachmentModifier.getDiagramsDataSize()I
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.api.modifier.IAttachmentModifier.getPropertyDiagramsData(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/modifier/AttachmentCacheProperty;)Ljava/util/List;
-    [06:42:26] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on class com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator
-    [06:42:26] [modloading-worker-1/INFO] [lrtactical/]: LRTactical built-in layer (NeoForge 26.3 candidate) registered
-    [06:42:26] [modloading-worker-1/INFO] [co.ta.gu.GunMod/]: TaCZ NeoForge 26.3 port R1 loading. modId=tacz
-    [06:42:26] [modloading-worker-0/INFO] [ne.ne.ne.co.VersionChecker/]: No mods enabled for version check
-    [06:42:26] [modloading-worker-1/INFO] [co.ta.gu.GunMod/]: WP② registries ready: gun=tacz:modern_kinetic_gun workbench_a=tacz:workbench_a gun_smith_table=tacz:gun_smith_table recipe=tacz:gun_smith_table_crafting
-    [06:42:26] [modloading-sync-worker/INFO] [co.ta.gu.GunMod/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:shoot_cool_down for minecraft:living_entity
-    [06:42:26] [modloading-sync-worker/INFO] [co.ta.gu.GunMod/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:melee_cool_down for minecraft:living_entity
-    [06:42:26] [modloading-sync-worker/INFO] [co.ta.gu.GunMod/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:reload_state for minecraft:living_entity
-    [06:42:26] [modloading-sync-worker/INFO] [co.ta.gu.GunMod/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:aiming_progress for minecraft:living_entity
-    [06:42:26] [modloading-sync-worker/INFO] [co.ta.gu.GunMod/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:draw_cool_down for minecraft:living_entity
-    [06:42:26] [modloading-sync-worker/INFO] [co.ta.gu.GunMod/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:is_aiming for minecraft:living_entity
-    [06:42:26] [modloading-sync-worker/INFO] [co.ta.gu.GunMod/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:sprint_time for minecraft:living_entity
-    [06:42:26] [modloading-sync-worker/INFO] [co.ta.gu.GunMod/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:is_bolting for minecraft:living_entity
-    [06:42:26] [modloading-sync-worker/INFO] [co.ta.gu.GunMod/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:throwable_using for minecraft:living_entity
-    [06:42:27] [modloading-sync-worker/INFO] [co.ta.gu.GunMod/]: WP③ payloads registered (play + configuration), version=1.0.5
-    [06:42:27] [Test worker/WARN] [ne.ne.ne.se.lo.ServerModLoader/LOADING]: Mods loaded with 2 issues
-    [06:42:27] [Test worker/WARN] [ne.ne.ne.se.lo.ServerModLoader/LOADING]: loadwarning.neoforge.onlyin [[tacz]]
-    [06:42:27] [Test worker/WARN] [ne.ne.ne.se.lo.ServerModLoader/LOADING]: Mod %s uses the deprecated `logoFile` property; change to `bannerFile` and/or (for square icons) `iconFile` [[tacz]]
-    [06:42:27] [Test worker/INFO] [ne.ne.fm.ju.JUnitService/]: Running game bootstrapper net.neoforged.neoforge.junit.JUnitMain took 6210ms
-    [06:42:27] [Test worker/INFO] [ne.ne.fm.ju.JUnitService/]: Active FML loader 6e20c1ef
+    [06:53:23] [Test worker/INFO] [ne.ne.fm.lo.FMLLoader/]: Built game content classloader in 42ms
+    [06:53:23] [Test worker/INFO] [ne.ne.fm.ju.JUnitService/]: Starting FML took 1725ms
+    [06:53:24] [Test worker/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+    [06:53:29] [modloading-worker-2/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 26.4.0.34-beta, for MC 26.4
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: The mod tacz uses the @OnlyIn annotation; the runtime member-stripping behaviour of this annotation is no longer present, which may lead to issues if that behaviour was relied upon
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on class com.tacz.guns.util.DelayedTask
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on class com.tacz.guns.util.IlluminatedLights
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.item.AmmoItem.appendHoverText(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/Item$TooltipContext;Lnet/minecraft/world/item/component/TooltipDisplay;Ljava/util/function/Consumer;Lnet/minecraft/world/item/TooltipFlag;)V
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.EffectiveRangeModifier.getDiagramsDataSize()I
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.EffectiveRangeModifier.getPropertyDiagramsData(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/modifier/AttachmentCacheProperty;)Ljava/util/List;
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.InaccuracyModifier.getDiagramsDataSize()I
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.InaccuracyModifier.getPropertyDiagramsData(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/modifier/AttachmentCacheProperty;)Ljava/util/List;
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.RecoilModifier.getDiagramsDataSize()I
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.RecoilModifier.getPropertyDiagramsData(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/modifier/AttachmentCacheProperty;)Ljava/util/List;
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.AimInaccuracyModifier.getDiagramsDataSize()I
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.AimInaccuracyModifier.getPropertyDiagramsData(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/modifier/AttachmentCacheProperty;)Ljava/util/List;
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.AdsModifier.getDiagramsDataSize()I
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.AdsModifier.getPropertyDiagramsData(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/modifier/AttachmentCacheProperty;)Ljava/util/List;
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.DamageModifier.getDiagramsDataSize()I
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.DamageModifier.getPropertyDiagramsData(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/modifier/AttachmentCacheProperty;)Ljava/util/List;
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.AmmoSpeedModifier.getDiagramsDataSize()I
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.AmmoSpeedModifier.getPropertyDiagramsData(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/modifier/AttachmentCacheProperty;)Ljava/util/List;
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.KnockbackModifier.getDiagramsDataSize()I
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.KnockbackModifier.getPropertyDiagramsData(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/modifier/AttachmentCacheProperty;)Ljava/util/List;
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.PierceModifier.getDiagramsDataSize()I
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.PierceModifier.getPropertyDiagramsData(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/modifier/AttachmentCacheProperty;)Ljava/util/List;
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.ArmorIgnoreModifier.getDiagramsDataSize()I
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.ArmorIgnoreModifier.getPropertyDiagramsData(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/modifier/AttachmentCacheProperty;)Ljava/util/List;
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.RpmModifier.getDiagramsDataSize()I
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.RpmModifier.getPropertyDiagramsData(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/modifier/AttachmentCacheProperty;)Ljava/util/List;
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.HeadShotModifier.getDiagramsDataSize()I
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.HeadShotModifier.getPropertyDiagramsData(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/modifier/AttachmentCacheProperty;)Ljava/util/List;
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.WeightModifier.getDiagramsDataSize()I
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.resource.modifier.custom.WeightModifier.getPropertyDiagramsData(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/modifier/AttachmentCacheProperty;)Ljava/util/List;
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on class com.tacz.guns.client.gui.GunRefitScreen
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on class com.tacz.guns.client.particle.BulletHoleParticle$Provider
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on class com.tacz.guns.client.render.scope.ScopePipResourceProbe
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on class com.tacz.guns.client.render.scope.ScopeMaskRenderer
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.api.TimelessAPI.getAllClientSlotAdapterIndex()Ljava/util/Set;
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.api.TimelessAPI.getAllClientAttachmentVariantIndex()Ljava/util/Set;
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.api.TimelessAPI.getAllClientAttachmentIndex()Ljava/util/Set;
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.api.TimelessAPI.getAllClientAmmoIndex()Ljava/util/Set;
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.api.TimelessAPI.getAllClientGunIndex()Ljava/util/Set;
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.api.TimelessAPI.getClientBlockIndex(Lnet/minecraft/resources/Identifier;)Ljava/util/Optional;
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.api.TimelessAPI.getClientAmmoIndex(Lnet/minecraft/resources/Identifier;)Ljava/util/Optional;
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.api.TimelessAPI.getClientSlotAdapterIndex(Lnet/minecraft/resources/Identifier;)Ljava/util/Optional;
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.api.TimelessAPI.getClientAttachmentVariantIndex(Lnet/minecraft/resources/Identifier;)Ljava/util/Optional;
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.api.TimelessAPI.getClientAttachmentVariantIndex(Lnet/minecraft/resources/Identifier;Lnet/minecraft/nbt/CompoundTag;)Ljava/util/Optional;
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.api.TimelessAPI.getClientAttachmentVariantIndex(Lnet/minecraft/world/item/ItemStack;)Ljava/util/Optional;
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.api.TimelessAPI.getClientAttachmentIndex(Lnet/minecraft/resources/Identifier;)Ljava/util/Optional;
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.api.TimelessAPI.getGunDisplay(Lnet/minecraft/resources/Identifier;Lnet/minecraft/resources/Identifier;)Ljava/util/Optional;
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.api.TimelessAPI.getClientGunIndex(Lnet/minecraft/resources/Identifier;)Ljava/util/Optional;
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.api.TimelessAPI.getGunDisplay(Lnet/minecraft/world/item/ItemStack;)Ljava/util/Optional;
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on class com.tacz.guns.api.modifier.IAttachmentModifier$DiagramsData
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.api.modifier.IAttachmentModifier.getDiagramsDataSize()I
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on method com.tacz.guns.api.modifier.IAttachmentModifier.getPropertyDiagramsData(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/modifier/AttachmentCacheProperty;)Ljava/util/List;
+    [06:53:29] [modloading-worker-2/ERROR] [ne.ne.ne.co.OnlyInWarningsHandler/]: @OnlyIn used on class com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator
+    [06:53:30] [modloading-worker-0/INFO] [lrtactical/]: LRTactical built-in layer (NeoForge 26.3 candidate) registered
+    [06:53:30] [modloading-worker-0/INFO] [co.ta.gu.GunMod/]: TaCZ NeoForge 26.3 port R1 loading. modId=tacz
+    [06:53:30] [modloading-worker-2/INFO] [ne.ne.ne.co.VersionChecker/]: No mods enabled for version check
+    [06:53:30] [modloading-worker-0/INFO] [co.ta.gu.GunMod/]: WP② registries ready: gun=tacz:modern_kinetic_gun workbench_a=tacz:workbench_a gun_smith_table=tacz:gun_smith_table recipe=tacz:gun_smith_table_crafting
+    [06:53:30] [modloading-sync-worker/INFO] [co.ta.gu.GunMod/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:shoot_cool_down for minecraft:living_entity
+    [06:53:30] [modloading-sync-worker/INFO] [co.ta.gu.GunMod/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:melee_cool_down for minecraft:living_entity
+    [06:53:30] [modloading-sync-worker/INFO] [co.ta.gu.GunMod/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:reload_state for minecraft:living_entity
+    [06:53:30] [modloading-sync-worker/INFO] [co.ta.gu.GunMod/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:aiming_progress for minecraft:living_entity
+    [06:53:30] [modloading-sync-worker/INFO] [co.ta.gu.GunMod/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:draw_cool_down for minecraft:living_entity
+    [06:53:30] [modloading-sync-worker/INFO] [co.ta.gu.GunMod/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:is_aiming for minecraft:living_entity
+    [06:53:30] [modloading-sync-worker/INFO] [co.ta.gu.GunMod/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:sprint_time for minecraft:living_entity
+    [06:53:30] [modloading-sync-worker/INFO] [co.ta.gu.GunMod/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:is_bolting for minecraft:living_entity
+    [06:53:30] [modloading-sync-worker/INFO] [co.ta.gu.GunMod/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:throwable_using for minecraft:living_entity
+    [06:53:30] [modloading-sync-worker/INFO] [co.ta.gu.GunMod/]: WP③ payloads registered (play + configuration), version=1.0.5
+    [06:53:30] [Test worker/WARN] [ne.ne.ne.se.lo.ServerModLoader/LOADING]: Mods loaded with 2 issues
+    [06:53:30] [Test worker/WARN] [ne.ne.ne.se.lo.ServerModLoader/LOADING]: loadwarning.neoforge.onlyin [[tacz]]
+    [06:53:30] [Test worker/WARN] [ne.ne.ne.se.lo.ServerModLoader/LOADING]: Mod %s uses the deprecated `logoFile` property; change to `bannerFile` and/or (for square icons) `iconFile` [[tacz]]
+    [06:53:30] [Test worker/INFO] [ne.ne.fm.ju.JUnitService/]: Running game bootstrapper net.neoforged.neoforge.junit.JUnitMain took 6284ms
+    [06:53:30] [Test worker/INFO] [ne.ne.fm.ju.JUnitService/]: Active FML loader 6e20c1ef
 
 CriteriaRegistrationTest > gunRefitIsRegisteredWithTheInstanceUsedByRefitHandlers() STARTED
 
@@ -421,14 +418,14 @@ InteractKeyBoatTagTest > nestedVanillaBoatTagIncludesNewAndModdedMembers(Path) S
 DataHolderCapabilityProviderTest > equalNetworkIdsStillHaveSeparateProviders(MinecraftServer) STARTED
 
 DataHolderCapabilityProviderTest > equalNetworkIdsStillHaveSeparateProviders(MinecraftServer) STANDARD_OUT
-    [06:42:28] [Test worker/INFO] [co.ta.gu.GunMod/CommonRegistry]: onAddPackFinders called with packType=SERVER_DATA
-    [06:42:28] [Test worker/INFO] [co.ta.gu.GunMod/]: Exporting resource pack /assets/tacz/custom/tacz_default_gun to /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/minecraft-junit/tacz/tacz_default_gun
-    [06:42:28] [Test worker/INFO] [co.ta.gu.GunMod/GunPackFinder]: Found 1 possible gunpack(s) in /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/minecraft-junit/tacz
-    [06:42:28] [Test worker/INFO] [co.ta.gu.GunMod/GunPackFinder]: Found 1 possible gunpack(s) in /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/minecraft-junit/tacz
+    [06:53:31] [Test worker/INFO] [co.ta.gu.GunMod/CommonRegistry]: onAddPackFinders called with packType=SERVER_DATA
+    [06:53:31] [Test worker/INFO] [co.ta.gu.GunMod/]: Exporting resource pack /assets/tacz/custom/tacz_default_gun to /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/minecraft-junit/tacz/tacz_default_gun
+    [06:53:32] [Test worker/INFO] [co.ta.gu.GunMod/GunPackFinder]: Found 1 possible gunpack(s) in /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/minecraft-junit/tacz
+    [06:53:32] [Test worker/INFO] [co.ta.gu.GunMod/GunPackFinder]: Found 1 possible gunpack(s) in /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/minecraft-junit/tacz
 
 DataHolderCapabilityProviderTest > equalNetworkIdsStillHaveSeparateProviders(MinecraftServer) STANDARD_ERROR
-    2026-12-25T06:42:30.933197615Z Test worker ERROR Recursive call to appender Console
-    2026-12-25T06:42:30.946162320Z Test worker ERROR An exception occurred processing Appender Console
+    2026-12-25T06:53:34.682933445Z Test worker ERROR Recursive call to appender Console
+    2026-12-25T06:53:34.695825515Z Test worker ERROR An exception occurred processing Appender Console
     org.apache.logging.log4j.core.appender.AppenderLoggingException: java.lang.IllegalAccessError: failed to access class net.neoforged.fml.loading.ClassLoadingGuardian from class net.minecraft.server.ReloadableServerResources (net.neoforged.fml.loading.ClassLoadingGuardian and net.minecraft.server.ReloadableServerResources are in unnamed module of loader 'app')
     	at org.apache.logging.log4j.core.config.AppenderControl.tryCallAppender(AppenderControl.java:164)
     	at org.apache.logging.log4j.core.config.AppenderControl.callAppender0(AppenderControl.java:133)
@@ -477,8 +474,11 @@ DataHolderCapabilityProviderTest > equalNetworkIdsStillHaveSeparateProviders(Min
     	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
     	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:145)
     	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
-    	at org.junit.platform.engine.support.hierarchical.NodeTestTa
-...[truncated 104473 bytes total]...
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:144)
+    	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:101)
+    	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+    	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorServ
+...[truncated 104169 bytes total]...
 k@26.4.0.34-beta/net.neoforged.testframework.junit.EphemeralTestServerProvider.grabServer(EphemeralTestServerProvider.java:122)
     	at TRANSFORMER/testframework@26.4.0.34-beta/net.neoforged.testframework.junit.EphemeralTestServerProvider.resolveParameter(EphemeralTestServerProvider.java:108)
     	at org.junit.jupiter.engine.execution.ParameterResolutionUtils.resolveParameter(ParameterResolutionUtils.java:142)
@@ -606,7 +606,7 @@ k@26.4.0.34-beta/net.neoforged.testframework.junit.EphemeralTestServerProvider.g
 
 
 > Task :test FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle_build-1798180868695.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle_build-1798181520268.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/problems/problems-report.html
 
@@ -784,7 +784,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 1m 30s
+BUILD FAILED in 1m 43s
 12 actionable tasks: 12 executed
 Configuration cache entry stored.
 
