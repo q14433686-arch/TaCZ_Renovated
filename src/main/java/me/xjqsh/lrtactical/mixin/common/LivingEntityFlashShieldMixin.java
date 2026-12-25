@@ -30,9 +30,10 @@ public abstract class LivingEntityFlashShieldMixin {
     @Shadow(remap = false)
     protected Stack<DamageContainer> damageContainers;
 
+    // 26.2: LivingEntity#blockUsingItem 只有 4 参（无 26.3 新增的 fullyBlocked 布尔，参见 26.2 client.jar 字节码）。
     @Shadow
     protected abstract void blockUsingItem(ServerLevel level, LivingEntity attacker, DamageSource source,
-                                           float damage, boolean fullyBlocked);
+                                           float damage);
 
     @Inject(method = "applyItemBlocking", at = @At("HEAD"), cancellable = true)
     private void lrtactical$flashShieldBlock(ServerLevel level, DamageSource source, float damage,
@@ -76,7 +77,7 @@ public abstract class LivingEntityFlashShieldMixin {
         FlashShieldItem.onBlocked(self, shield, source, blocked, damage, event.shieldDamage());
         if (blocked > 0F && !source.is(DamageTypeTags.IS_PROJECTILE)
                 && source.getDirectEntity() instanceof LivingEntity attacker) {
-            blockUsingItem(level, attacker, source, damage, blocked >= damage);
+            blockUsingItem(level, attacker, source, damage);
         }
         cir.setReturnValue(blocked);
     }
