@@ -14,6 +14,10 @@
 - **姊妹项目（Fabric）**：<https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial>（26.4 / 26.4.1 玩法语义参照）
 - **本线移植坑记录**：<https://github.com/q14433686-arch/TaCZ_Renovated_26.4/blob/26.4/docs/records/PITFALLS_26_4_20261225.md>
 
+### 2026-12-26 R1 重发修订
+
+同日旧 1.2.0 R1 Release 与 tag 已由维护者下架，本版以同一版本号 `1.2.0+neoforge.26.4.R1` 与 tag `26.4的mod文件_1.2.0_R1` 重发；修正 `lrtactical:advancement/recipes/smith_table.json` 的进度触发条件字段 `recipes` → `recipe`，其余内容与 12-25 R1 相同。
+
 ### 这是什么
 
 TaCZ（Timeless & Classics Guns: Zero）面向 **Minecraft 26.4 + NeoForge** 的非官方社区移植。
