@@ -2,6 +2,7 @@ package com.tacz.guns.client.render.scope;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.tacz.guns.GunMod;
@@ -16,9 +17,10 @@ public final class ScopeMaskTextureHandle implements TextureHandle {
 
     private ScopeMaskTextureHandle() {}
 
-    // Publish an already validated view only: target getters must not run during the swap.
+    // Publish an already validated (texture, view) pair; target getters must not run during the swap.
     // A resize can replace the target between submission and execution of queued draws.
-    static void retarget(GpuTextureView view) {
+    // TextureHandle only samples the view, so the texture is part of the contract but not stored.
+    static void retarget(GpuTexture texture, GpuTextureView view) {
         INSTANCE.view = view;
         BorrowedScopeTextures.put(ID, INSTANCE);
     }
@@ -29,11 +31,12 @@ public final class ScopeMaskTextureHandle implements TextureHandle {
             return false;
         }
         try {
+            GpuTexture color = target.getColorTexture();
             GpuTextureView view = target.getColorTextureView();
-            if (view == null) {
-                throw new IllegalStateException("Scope mask color texture view is missing");
+            if (color == null || view == null) {
+                throw new IllegalStateException("Scope mask color texture or view is missing");
             }
-            retarget(view);
+            retarget(color, view);
             return true;
         } catch (Exception e) {
             GunMod.LOGGER.error("[TACZ Scope] Failed to expose mask texture; scope body clipping disabled.", e);

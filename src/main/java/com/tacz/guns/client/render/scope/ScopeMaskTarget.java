@@ -121,7 +121,7 @@ public final class ScopeMaskTarget {
                     color, new Vector4f(0f, 0f, 0f, 1f));
             // No fallible target getters during publication: a failure before this
             // point leaves the old target and registered wrapper untouched.
-            ScopeMaskTextureHandle.retarget(view);
+            ScopeMaskTextureHandle.retarget(color, view);
         } catch (Exception e) {
             failed = true;
             // Do not close the previous target here: a registered handle or a queued
