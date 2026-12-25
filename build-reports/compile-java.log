@@ -1,4 +1,4 @@
-commit: 05dbf687e4b883682e2d927ef6a0efd6d8317f08
+commit: 6cdf4ce13d15d4d2caec8ebcb5bed7204185aa81
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
 Calculating task graph as no cached configuration is available for tasks: compileJava
@@ -10,7 +10,7 @@ Creating Minecraft artifacts without recompilation.
 Loaded 136 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.34s
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.28s
 [1m*** Started working on [4mdownloadJson[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
   ↓ https://piston-meta.mojang.com/v1/packages/939140a66838424aa7b3e2e2457bdfba2577f29c/26.4.json
@@ -19,8 +19,8 @@ Loaded 136 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/
 [1m*** Started working on [4mdownloadClient[0m[0m
   ↓ https://piston-data.mojang.com/v1/objects/4c2bf9e253762186ec9d85a4583ace96caa2a82e/client.jar
   ↓ https://piston-data.mojang.com/v1/objects/61082a6d523bb729ae1e775a0c3c74bdee576c27/server.jar
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.75s
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.77s
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.61s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.81s
 [1m*** Started working on [4mpreProcessJar[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.17:fatjar
  [1m[92m✓[0m Completed [4mpreProcessJar[0m in 2.49s
@@ -33,7 +33,7 @@ Loaded 136 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/
  [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.60s
 [1m*** Started working on [4mapplyDevTransforms[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.75s
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.71s
 Performing periodic cache maintenance on /home/runner/.gradle/caches/neoformruntime
 Cleaning intermediate results cache in /home/runner/.gradle/caches/neoformruntime/intermediate_results
  Maximum age: 744h
@@ -42,7 +42,7 @@ Cleaning intermediate results cache in /home/runner/.gradle/caches/neoformruntim
  [0;2;3m278 MiB overall size[0m
  [0;2;3m0 expired keys found[0m
 [0;2;3m Deleted 12 outdated lock files
-Total runtime: 12.62s
+Total runtime: 12.58s
 
 
 > Task :compileJava
@@ -56,7 +56,7 @@ Note: Recompile with -Xlint:deprecation for details.
 Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
 1 warning
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/compile_java-1798180256730.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/compile_java-1798180584288.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/problems/problems-report.html
 
