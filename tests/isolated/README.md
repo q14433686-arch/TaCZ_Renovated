@@ -93,12 +93,12 @@ classes 目录只为显式试验保留，不检验内容，结果不能称为官
 真实依赖下 JUnit 154/154，实际 jar 内容核对通过；LR/客户端连接的 38 项集合仍使用替身。
 | 检查 | 结果和边界 |
 |---|---|
-| 通过集合 | **660 个 JUnit 测试通过，0 跳过**：主集合 145、LR/PAL 与客户端连接 58、LR 战斗/输入/效果/投掷物 76、HUD 43、实体数据 38、同步键注册表 16、握手 10、战利品 10、REI 2、Controllable 10、YSM 9、生产 API/旧 Iris 52、惰性 Iris 5、WorldShader 10、HAND 材质 10、scope target 16、热像材质 13、Molang 11、光照 34、mesh 24、其他同步 54、可选 converter 8 和 JSON/磁盘 6；未传 Gson 时为 646。注册表/握手、最后两个同步/mesh 集合各自共用编译、分 JVM 执行；边界见下。 |
+| 通过集合 | **661 个 JUnit 测试通过，0 跳过**：主集合 145、LR/PAL 与客户端连接 58、LR 战斗/输入/效果/投掷物 76、HUD 43、实体数据 38、同步键注册表 16、握手 10、战利品 10、REI 2、Controllable 10、YSM 9、生产 API/旧 Iris 52、惰性 Iris 5、WorldShader 10、HAND 材质 10、scope target 16、热像材质 13、Molang 11、光照 35、mesh 24、其他同步 54、可选 converter 8 和 JSON/磁盘 6；未传 Gson 时为 646。注册表/握手、最后两个同步/mesh 集合各自共用编译、分 JVM 执行；边界见下。 |
 | 物理弹药 / 事务 | 21 个新方法，包括嵌套事务、箱子回写失败、非玩家 capability、部分弹源、掉落拒绝、弹匣 129 发、燃料/创造/虚拟弹及 250 组固定种子的卸弹守恒场景。背包/物品/世界均是替身；新增的 ephemeral server provider 在隔离集里也是占位实现，并未启动服务器。 |
 | 配件 | 现有 8 个方法加 7 个新方法；包括 staging、副手与盔甲槽、toss 取消/实体拒绝、插入异常回滚及事务提交回调抛异常。事件和物品仍是替身，回调异常测试只是记录“提交后可能抛错”，不是重试安全保证。 |
 | 配件内联脚本 | 8 项直接编译生产 `AttachmentScriptManager`，使用仓库 LuaJ 3.0.1 和 logger 替身，覆盖标准库初始化、受限全局、错误回退及独立 globals；LuaJ 的字符串元表仍是 VM 级共享，不能视为完全安全沙箱。 |
 | 换弹、重生与 Lua | `ReloadContractTest` 24 项（含 1 项真实 Taurus 动画 Lua 与替身父状态机）、另有 25 项真实换弹 Lua 契约；从当前源码提取 21 个 script API 方法、`defaultReloadFinishing` 和动画 `hasAmmoToConsume`，并编译完整的 `PlayerRespawnEvent`。玩家、弹源、相机、组件和时钟均为替身。M870、M1897、Taurus、M4A1 的部分正常路径读取当前 JSON 的脚本名、容量、枪机与参数。 |
-| 光照 / 展示柜 | 30 项使用生产 `WorldFlashFrame`、`SurfaceLights`、`RackSurfaceLight`、`SpillField` 和 `DisplayRackRenderer`；覆盖 96 条对象射线、96 条 rack 射线、16 个 rack、遮挡、嵌套/PIP/shadow **模拟**、清理/代次及延迟快照。另外 4 项编译生产 `DisplayRackHighlight`，以替身交错提取、延后提交与变更柜体状态，检查每次回调捕获独立快照。世界、模型、事件、投影和 GPU 是替身；`NativeMuzzleEffects` 仅提取三个方法体。 |
+| 光照 / 展示柜 | 31 项使用生产 `WorldFlashFrame`、`SurfaceLights`、`RackSurfaceLight`、`SpillField` 和 `DisplayRackRenderer`；覆盖 96 条对象射线、96 条 rack 射线、16 个 rack、遮挡、嵌套/PIP/shadow **模拟**、清理/代次、延迟快照及剪枝植物模型四边形的全亮叠加。另外 4 项编译生产 `DisplayRackHighlight`，以替身交错提取、延后提交与变更柜体状态，检查每次回调捕获独立快照。世界、模型、事件、投影和 GPU 是替身；`NativeMuzzleEffects` 仅提取三个方法体。 |
 | Poly mesh | 24 项编译生产法线解析、CPU snapshot/提交门面、光照策略、geo parse cache 和实际重载监听器，从生产源码提取 GPU 缓存及纹理预触碰方法体；覆盖缓存清理、屏障和失败重试，以及诊断开关、畸形法线、光照、VBO 延迟释放和 CPU 镜片裁切 gate。资源、JSON、矩阵、collector、执行器和 GPU 均是替身；不能证明真实视觉或 GPU 生命周期。 |
 | GUI 提取/绘制作用域 | 主集合中的 14 项编译完整生产 wrapper 并手动调用其 handler，提取生产手部/世界 GPU gate，模拟 HUD、NeoForge 事件、子类调用/不调用 super、嵌套、异常、延迟 PIP 和世界 PIP。旧 GPU gate 在 3 个反例失败，无作用域的外层 GUI wrapper 在另 3 个反例失败；Screen、事件顺序、渲染器、MixinExtras 和 GPU 状态均为替身，未实际执行字节码注入或渲染。4 项静态检查核对挂点与接线；`70a1c9b` 的 4 项正式 class 文件形状测试从实际 Gradle 编译依赖读取目标并通过，不属于此隔离集合。 |
 | Controllable | 10 项编译实际 facade、内部实现、枪械震动参数和射击模式；检查缺模组隔离、绑定注册、重绑定/断开/界面状态、配置和震动分支。控制器 API、事件仲裁、玩家及按键处理均为替身，不代表发行 jar ABI 或真实游戏兼容通过。 |

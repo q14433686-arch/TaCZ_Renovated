@@ -37,6 +37,13 @@
   增至 **144/144**。同时把 Iris 1.12.5+mc26.4 的 `IrisPipelines.getPipeline` 描述符从
   `renderpearl.api.pipeline.RenderPipeline` 更新为 blaze3d `RenderPipeline`，修正三处 26.4
   world hook 被签名闸门整体跳过的问题；真实 Iris jar 的签名匹配检查已返回 true。
+- **实机反馈修复（2026-12-25 第三轮）**：补移 1.21.11 线 `5c75d775` 的剪枝植物表面受光：
+  `SurfaceProjection` 对非实心、`RenderShape.MODEL` 的方块（草、树苗、花等，排除空气/方块实体/
+  自发光）抓取真实 atlas 四边形，`SurfaceLights` 在原有地形贴花之外以同一辐射包络做全亮加色
+  叠加；26.4 使用 `BlockStateModelSet`/`BlockStateModelPart`/`BakedQuad` 与手工顶点提交。隔离
+  光照套件新增 1 项覆盖（35 项）。热成像鸡/史莱姆缺失与光影下白块闪烁对应本线可选配置
+  `ScopeThermalExperimentalDepthCompensation`（默认 false，已存在于 `tacz-client.toml`），
+  本轮未改热成像代码。
 - **待实地验证**：专服 L0–L3、客户端 GPU、多人联机、闪光盾箭矢格挡、选择/条件物品模型时序、
   屏幕关闭按键回放、Cloth `tacz-pre.toml` 保存及可选模组运行时均**未验证**。
   详见 [26.4 移植计划](docs/investigations/WP264_0_PORT_PLAN_20261222.md) §6。

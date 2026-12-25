@@ -127,7 +127,7 @@ public final class SuiteLauncher {
             "com.tacz.guns.client.render.light.WorldFlashExtractionContractTest",
             "com.tacz.guns.client.render.light.DisplayRackHighlightContractTest"
     );
-    private static final long EXPECTED_LIGHT_TESTS = 34;
+    private static final long EXPECTED_LIGHT_TESTS = 35;
     private static final List<String> MESH = List.of(
             "cn.sh1rocu.tacz.compat.meshloader.core.PolyMeshGeometryContractTest",
             "cn.sh1rocu.tacz.compat.meshloader.core.PolyMeshCacheContractTest",
