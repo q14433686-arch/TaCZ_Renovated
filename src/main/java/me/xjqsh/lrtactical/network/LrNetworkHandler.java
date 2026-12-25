@@ -2,7 +2,9 @@ package me.xjqsh.lrtactical.network;
 
 import me.xjqsh.lrtactical.resource.CommonAssetsManager;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
@@ -34,6 +36,14 @@ public final class LrNetworkHandler {
                 ServerMessageSyncLrPack.CODEC, ServerMessageSyncLrPack::handle);
         registrar.playToClient(ServerMessageCustomCooldown.TYPE,
                 ServerMessageCustomCooldown.CODEC, ServerMessageCustomCooldown::handle);
+        registrar.playToClient(ServerMessageCustomSound.TYPE,
+                ServerMessageCustomSound.CODEC, ServerMessageCustomSound::handle);
+        registrar.playToClient(ServerMessageShieldFeedback.TYPE,
+                ServerMessageShieldFeedback.CODEC, ServerMessageShieldFeedback::handle);
+        registrar.playToClient(ServerMessageMeleeAnimation.TYPE,
+                ServerMessageMeleeAnimation.CODEC, ServerMessageMeleeAnimation::handle);
+        registrar.playToClient(ServerMessageScreenShake.TYPE,
+                ServerMessageScreenShake.CODEC, ServerMessageScreenShake::handle);
         registrar.playToServer(ClientMessagePrepareMeleeAttack.TYPE,
                 ClientMessagePrepareMeleeAttack.CODEC, ClientMessagePrepareMeleeAttack::handle);
     }
@@ -52,5 +62,21 @@ public final class LrNetworkHandler {
     public static void syncCooldown(ServerPlayer player, Identifier id, int duration) {
         com.tacz.guns.network.NetworkHandler.sendToClientPlayer(
                 new ServerMessageCustomCooldown(id, Math.max(0, duration)), player);
+    }
+
+    /** Sends an explosion shake only to players who can actually perceive the blast. */
+    public static void sendScreenShake(ServerLevel level, Vec3 origin, double radius,
+                                       double durationTicks, double amplitude) {
+        if (radius <= 0.0 || durationTicks <= 0.0 || amplitude <= 0.0) {
+            return;
+        }
+        double radiusSqr = radius * radius;
+        ServerMessageScreenShake message = new ServerMessageScreenShake(
+                durationTicks, radius, amplitude, origin);
+        for (ServerPlayer player : level.players()) {
+            if (player.distanceToSqr(origin) <= radiusSqr) {
+                com.tacz.guns.network.NetworkHandler.sendToClientPlayer(message, player);
+            }
+        }
     }
 }

@@ -81,6 +81,10 @@ public final class PlayerAnimatorCompat {
         return true;
     }
 
+    public static boolean updatePlayerLayers(LivingEntity entity) {
+        return installed && entity instanceof AbstractClientPlayer player && PalAnimationManager.update(player);
+    }
+
     public static void playAnimation(LivingEntity livingEntity, GunDisplayInstance display, float limbSwingAmount) {
         if (installed && livingEntity instanceof AbstractClientPlayer player) {
             PalAnimationManager.play(player, display, limbSwingAmount);

@@ -8,9 +8,11 @@ import com.tacz.guns.api.client.event.RenderItemInHandBobEvent;
 import com.tacz.guns.api.client.event.RenderLevelBobEvent;
 import com.tacz.guns.client.render.scope.ScopeDepthCopyState;
 import com.tacz.guns.client.render.scope.ScopeFinalOverlayState;
+import com.tacz.guns.client.render.scope.ScopeLensFrame;
 import com.tacz.guns.client.render.scope.ScopePipDepthDebug;
 import com.tacz.guns.client.render.scope.ScopePipRenderState;
 import com.tacz.guns.client.render.scope.ScopePipRerender;
+import com.tacz.guns.client.render.scope.ScopeThermalCapture;
 import com.tacz.guns.client.renderer.other.GunHurtBobTweak;
 import com.tacz.guns.compat.iris.IrisCompat;
 import com.tacz.guns.compat.shader.ShaderCompat;
@@ -152,11 +154,15 @@ public abstract class GameRendererMixin {
         // 挂在 renderAllFeatures 的 RETURN 上，那个 API 是公开的，必须圈定语境才安全）。
         // try/finally：世界渲染中途抛异常也不能把标志卡在 true。
         PolyMeshGpuRenderer.setLevelRenderActive(true);
+        ScopeThermalCapture.worldView(viewMatrix);
         try {
             ScopePipRerender.renderScopeView(levelRenderer, allocator, deltaTracker, blockOutline,
                     camera, viewMatrix, projectionMatrix, cullingMatrix, fogBuffer, fogColor, renderSky);
             levelRenderer.renderLevel(allocator, deltaTracker, blockOutline, camera,
                     viewMatrix, projectionMatrix, cullingMatrix, fogBuffer, fogColor, renderSky);
+            if (!IrisCompat.isUsingRenderPack()) {
+                ScopeThermalCapture.finish(minecraft.getMainRenderTarget(), viewMatrix);
+            }
         } finally {
             PolyMeshGpuRenderer.setLevelRenderActive(false);
         }
@@ -170,6 +176,7 @@ public abstract class GameRendererMixin {
         // 「本帧/上一帧有无掩码周期」的时效查询以此为基准。不清 maskValid —— 终局叠加
         // 在本帧手部阶段之前还要用它。
         ScopeDepthCopyState.onClientFrameStart();
+        ScopeLensFrame.beginFrame(minecraft);
         // 光影下的瞄具管线在这个「世界渲染之前、不在任何 render pass 内」的空档里建好；
         // 顺带按空闲释放计数把用不上的那套还回去（默认关）。整段 fail-open。
         ScopePipRerender.prewarmShaderPipelineIfNeeded();

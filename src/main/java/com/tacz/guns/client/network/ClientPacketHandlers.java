@@ -155,6 +155,36 @@ public final class ClientPacketHandlers {
         SoundPlayManager.playMessageSound(message);
     }
 
+    public static void onGunActionPost(com.tacz.guns.network.message.event.ServerMessageGunActionPost message) {
+        LivingEntity living = living(message.entityId());
+        if (living == null) {
+            return;
+        }
+        switch (message.kind()) {
+            case FIRE -> NeoForge.EVENT_BUS.post(new com.tacz.guns.api.event.common.GunFirePostEvent(living, message.stack(), LogicalSide.CLIENT));
+            case FINISH_RELOAD -> NeoForge.EVENT_BUS.post(new com.tacz.guns.api.event.common.GunFinishReloadEvent(living, message.stack(), LogicalSide.CLIENT));
+        }
+    }
+
+    /** 1.2.0：方块命中通知（弹孔/燃烧标记/贴花），取代 vanilla sendParticles 广播。 */
+    public static void onBulletHitBlock(com.tacz.guns.network.message.ServerMessageBulletHitBlock packet, boolean incendiary) {
+        var mc = Minecraft.getInstance();
+        if (mc.level == null || !Double.isFinite(packet.hit().x) || !Double.isFinite(packet.hit().y) || !Double.isFinite(packet.hit().z)) return;
+        mc.particleEngine.createParticle(new com.tacz.guns.particles.BulletHoleOption(packet.face(), packet.block(),
+                        packet.ammo(), packet.gun(), packet.display(), incendiary),
+                packet.hit().x, packet.hit().y, packet.hit().z, 0, 0, 0);
+    }
+
+    /** 1.2.0：服务端枪包兼容性告警（仅显示名，仅当前连接）。 */
+    public static void onPackWarnings(com.tacz.guns.network.message.ServerMessagePackWarnings message, Connection connection) {
+        if (isCurrent(connection)) com.tacz.guns.client.event.PackCompatibilityNotice.accept(message.packs());
+    }
+
+    /** 1.2.0：远程动画粒子令牌投递。 */
+    public static void onAnimationParticleDelivery(com.tacz.guns.network.message.AnimationParticleMessages.Delivery message) {
+        com.tacz.guns.client.particle.RemoteAnimationParticles.accept(message);
+    }
+
     public static void onGunUnload(com.tacz.guns.network.message.ServerMessageGunUnload message) {
         var player = Minecraft.getInstance().player;
         if (player != null) {

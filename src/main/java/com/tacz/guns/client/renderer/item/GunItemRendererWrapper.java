@@ -94,6 +94,32 @@ public class GunItemRendererWrapper extends AnimateGeoItemRenderer<BedrockGunMod
      */
     public static boolean IS_MAIN_HAND_SUBMIT = false;
 
+    /** 1.2.0：把提取出的手部 locator 转成独立世界发射器（归一化一次手部 pass 基准；不使用 Iris 下语义不同的全局 ModelView）。 */
+    public static Matrix4f muzzleWorldPose(Matrix4f locator) {
+        var mc = Minecraft.getInstance();
+        var camera = mc.gameRenderer.getMainCamera();
+        Matrix4f local = new Matrix4f(handBasePose).invert().mul(locator);
+        double ratio = Math.tan(Math.toRadians(CameraSetupEvent.ITEM_MODEL_FOV_DYNAMICS.get()) / 2)
+                / Math.tan(Math.toRadians(CameraSetupEvent.WORLD_FOV_DYNAMICS.get()) / 2);
+        if (Double.isFinite(ratio) && ratio > 0) local.m32((float)(local.m32() * ratio));
+        var pos = camera.position();
+        return new Matrix4f().translation((float) pos.x, (float) pos.y, (float) pos.z).rotate(camera.rotation()).mul(local);
+    }
+
+    /** 1.2.0：相机相对枪口变换（含配件偏移，同一手部/世界基）。 */
+    public static Matrix4f surfaceLocator(Matrix4f locator, boolean first) {
+        if (!first) return new Matrix4f(locator);
+        return new Matrix4f().rotation(Minecraft.getInstance().gameRenderer.getMainCamera().rotation())
+                .scale(1, 1, 1 / muzzleWorldScale()).mul(new Matrix4f(handBasePose).invert()).mul(locator);
+    }
+
+    /** 1.2.0：第一人称手部投影 FOV 与世界 FOV 的比例。 */
+    public static float muzzleWorldScale() {
+        double ratio = Math.tan(Math.toRadians(CameraSetupEvent.WORLD_FOV_DYNAMICS.get()) / 2)
+                / Math.tan(Math.toRadians(CameraSetupEvent.ITEM_MODEL_FOV_DYNAMICS.get()) / 2);
+        return Double.isFinite(ratio) && ratio > 0 ? (float) ratio : 1f;
+    }
+
     public static final Supplier<GunItemRendererWrapper> INSTANCE = Suppliers.memoize(GunItemRendererWrapper::new);
 
     public GunItemRendererWrapper() {

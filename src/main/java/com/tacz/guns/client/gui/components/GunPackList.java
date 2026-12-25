@@ -29,6 +29,8 @@ public class GunPackList extends ContainerObjectSelectionList<GunPackList.Entry>
     private final Set<String> selectedNamespaces = new HashSet<>();
     private final Checkbox byHandCheckbox;
     private final EditBox byName;
+    private final Checkbox allCheckbox;
+    private boolean clearingFilters;
 
     public GunPackList(Minecraft pMinecraft, int pWidth, int pHeight, int pY0, int pY1, int pItemHeight,
                        Map<Identifier, List<Identifier>> recipes, GunSmithTableScreen parent) {
@@ -61,6 +63,7 @@ public class GunPackList extends ContainerObjectSelectionList<GunPackList.Entry>
         this.byName = new EditBox(pMinecraft.font, 3, 0, 94, 10, Component.empty());
         this.byName.setHint(Component.translatable("gui.tacz.gun_smith_table.filter.search"));
         this.byName.setResponder((pText) -> {
+            if (clearingFilters) return;
             parent.init();
             parent.setIndexPage(0);
         });
@@ -84,6 +87,7 @@ public class GunPackList extends ContainerObjectSelectionList<GunPackList.Entry>
                 updateSelectedNamespaces();
             }
         };
+        this.allCheckbox = checkbox1;
         this.addEntry(new Entry(checkbox1));
 
         for (String namespace : namespaces) {
@@ -114,6 +118,21 @@ public class GunPackList extends ContainerObjectSelectionList<GunPackList.Entry>
 
     public void setByHandSelected(boolean selected) {
         byHandCheckbox.selected = selected;
+    }
+
+    public void clearFilters() {
+        byHandCheckbox.selected = false;
+        allCheckbox.selected = true;
+        for (var pack : gunPackList) {
+            pack.selected = true;
+            selectedNamespaces.add(pack.getId());
+        }
+        clearingFilters = true;
+        try {
+            byName.setValue("");
+        } finally {
+            clearingFilters = false;
+        }
     }
 
     public Set<String> namespaceList() {

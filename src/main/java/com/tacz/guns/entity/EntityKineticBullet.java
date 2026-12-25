@@ -85,8 +85,18 @@ public class EntityKineticBullet extends Projectile implements IEntityWithComple
             .<EntityKineticBullet>of(EntityKineticBullet::new, MobCategory.MISC)
             .noSummon().noSave().fireImmune()
             .sized(0.0625F, 0.0625F)
-            .clientTrackingRange(5).updateInterval(5)
+            .clientTrackingRange(32).updateInterval(1)
             .build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("tacz", "kinetic_bullet")));
+
+    /**
+     * 子弹包围盒只有 0.0625，原版按包围盒尺寸折算渲染距离会让曳光弹在约 4 格外就整条消失。
+     * 固定给足 512 格（同时把实体追踪范围抬到 32 区块、每 tick 同步），让曳光弹能画完整个飞行过程。
+     */
+    @Override
+    public boolean shouldRenderAtSqrDistance(double distance) {
+        double size = 512.0 * this.getViewScale();
+        return distance < size * size;
+    }
     public static final TagKey<EntityType<?>> USE_MAGIC_DAMAGE_ON = TagKey.create(Registries.ENTITY_TYPE, Identifier.parse("tacz:use_magic_damage_on"));
     public static final TagKey<EntityType<?>> USE_VOID_DAMAGE_ON = TagKey.create(Registries.ENTITY_TYPE, Identifier.parse("tacz:use_void_damage_on"));
     public static final TagKey<EntityType<?>> PRETEND_MELEE_DAMAGE_ON = TagKey.create(Registries.ENTITY_TYPE, Identifier.parse("tacz:pretend_melee_damage_on"));
@@ -503,8 +513,9 @@ public class EntityKineticBullet extends Projectile implements IEntityWithComple
         }
         // 弹孔与点燃特效
         if (this.level() instanceof ServerLevel serverLevel) {
-            BulletHoleOption bulletHoleOption = new BulletHoleOption(result.getDirection(), result.getBlockPos(), this.ammoId.toString(), this.gunId.toString(), this.gunDisplayId.toString());
-            serverLevel.sendParticles(bulletHoleOption, hitVec.x, hitVec.y, hitVec.z, 1, 0, 0, 0, 0);
+            // 1.2.0：改走独立的命中通知载荷（带可配置的发送距离与燃烧弹标记），不再走 vanilla sendParticles 全服广播。
+            new com.tacz.guns.network.message.ServerMessageBulletHitBlock(hitVec, result.getDirection(), result.getBlockPos(),
+                    this.ammoId.toString(), this.gunId.toString(), this.gunDisplayId.toString()).broadcast(serverLevel, getOwner(), this.igniteEntity);
             if (this.igniteBlock) {
                 serverLevel.sendParticles(ParticleTypes.LAVA, hitVec.x, hitVec.y, hitVec.z, 1, 0, 0, 0, 0);
             }

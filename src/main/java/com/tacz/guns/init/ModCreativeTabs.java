@@ -72,8 +72,10 @@ public final class ModCreativeTabs {
             registerGunTab("pistol", GunTabType.PISTOL, "glock_17", ATTACHMENT_LASER_TAB);
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> GUN_SNIPER_TAB =
             registerGunTab("sniper", GunTabType.SNIPER, "ai_awp", GUN_PISTOL_TAB);
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> GUN_DMR_TAB =
+            registerGunTab("dmr", GunTabType.DMR, "mk14", GUN_SNIPER_TAB);
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> GUN_RIFLE_TAB =
-            registerGunTab("rifle", GunTabType.RIFLE, "ak47", GUN_SNIPER_TAB);
+            registerGunTab("rifle", GunTabType.RIFLE, "ak47", GUN_DMR_TAB);
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> GUN_SHOTGUN_TAB =
             registerGunTab("shotgun", GunTabType.SHOTGUN, "db_short", GUN_RIFLE_TAB);
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> GUN_SMG_TAB =

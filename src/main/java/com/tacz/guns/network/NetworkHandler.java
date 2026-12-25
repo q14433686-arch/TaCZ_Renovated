@@ -86,6 +86,17 @@ public class NetworkHandler {
         // ---- 1.2.0 新增：变体·插槽簇 改装选项选择请求（C2S，v120 optional）----
         v120.playToServer(ClientMessageSelectRefitOption.TYPE, ClientMessageSelectRefitOption.STREAM_CODEC, ClientMessageSelectRefitOption::handle);
 
+        // ---- 1.2.0 新增：开火后/换弹完成通知（S2C，v120 optional）与动画粒子事件中继 ----
+        v120.playToClient(com.tacz.guns.network.message.event.ServerMessageGunActionPost.TYPE, com.tacz.guns.network.message.event.ServerMessageGunActionPost.CODEC, com.tacz.guns.network.message.event.ServerMessageGunActionPost::handle);
+
+        // ---- 1.2.0 新增：远程动画粒子令牌中继 / 方块命中通知（含燃烧弹子通道）/ 枪包兼容性告警（全部 v120 optional）----
+        v120.playToServer(AnimationParticleMessages.Request.TYPE, AnimationParticleMessages.Request.CODEC, AnimationParticleMessages.Request::handle);
+        v120.playToClient(AnimationParticleMessages.Delivery.TYPE, AnimationParticleMessages.Delivery.CODEC, AnimationParticleMessages.Delivery::handle);
+        v120.playToClient(ServerMessageBulletHitBlock.TYPE, ServerMessageBulletHitBlock.STREAM_CODEC, ServerMessageBulletHitBlock::handle);
+        v120.playToClient(ServerMessageBulletHitBlock.Incendiary.TYPE, ServerMessageBulletHitBlock.Incendiary.CODEC,
+                (message, context) -> ServerMessageBulletHitBlock.handle(message.hit(), context, true));
+        v120.playToClient(ServerMessagePackWarnings.TYPE, ServerMessagePackWarnings.CODEC, ServerMessagePackWarnings::handle);
+
         final PayloadRegistrar handshakeRegistrar = event.registrar(VERSION).executesOn(HandlerThread.NETWORK);
         handshakeRegistrar.configurationToServer(Acknowledge.TYPE, Acknowledge.STREAM_CODEC, Acknowledge::handle);
         handshakeRegistrar.configurationToClient(ServerMessageSyncedEntityDataMapping.TYPE, ServerMessageSyncedEntityDataMapping.STREAM_CODEC, ServerMessageSyncedEntityDataMapping::handle);

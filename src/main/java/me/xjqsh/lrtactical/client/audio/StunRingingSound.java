@@ -44,8 +44,22 @@ public class StunRingingSound extends AbstractTickableSoundInstance {
     /** 剩余时长超过此值即为满音量，之后线性淡出。 */
     private static final float FADE_START_TICKS = 60f;
 
+    /** 原作的耳鸣音效事件（上游 {@code player_ring}）。 */
+    public static final Identifier ORIGINAL_RING_ID =
+            Identifier.fromNamespaceAndPath(EquipmentMod.MOD_ID, "player.ring");
+
+    /** 按当前音效表选择音源：原作的 {@code player.ring} 优先，缺失时回退到本仓自带的素材。 */
+    public static StunRingingSound create() {
+        boolean original = Minecraft.getInstance().getSoundManager().getSoundEvent(ORIGINAL_RING_ID) != null;
+        return new StunRingingSound(original ? me.xjqsh.lrtactical.init.ModSounds.DEAFENED_RING.value() : RINGING);
+    }
+
     public StunRingingSound() {
-        super(RINGING, SoundSource.PLAYERS, RandomSource.create());
+        this(RINGING);
+    }
+
+    private StunRingingSound(SoundEvent sound) {
+        super(sound, SoundSource.PLAYERS, RandomSource.create());
         this.looping = true;
         this.delay = 0;
         this.volume = 1.0F;

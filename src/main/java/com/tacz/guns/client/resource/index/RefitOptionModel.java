@@ -16,8 +16,6 @@ import java.util.function.Supplier;
 
 /**
  * 1.2.0 变体·插槽簇：每个选项独立的 display 模型实例（视觉/瞄具标记不串到别的选项）。
- * 对齐姊妹 RefitOptionModel；差异：target 暂无 ScopeLensConfig / BedrockAttachmentModel#setScopeLens，
- * 未设 scopeLens（登记为差异）。
  */
 public abstract class RefitOptionModel {
     protected final AttachmentDisplay display;
@@ -35,6 +33,7 @@ public abstract class RefitOptionModel {
                 if (result != null) {
                     result.setIsScope(display.isScope());
                     result.setIsSight(display.isSight());
+                    result.setScopeLens(display.getScopeLens());
                 }
                 return result;
             } catch (RuntimeException e) {

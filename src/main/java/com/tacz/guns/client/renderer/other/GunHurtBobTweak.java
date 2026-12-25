@@ -37,4 +37,8 @@ public class GunHurtBobTweak {
         hurtByGunTimeStamp = GunTime.nowMillis();
         lastTweakMultiplier = tweakMultiplier;
     }
+    public static void resetTimestamp() {
+        hurtByGunTimeStamp = -1L;
+        lastTweakMultiplier = 0.05f;
+    }
 }

@@ -20,6 +20,11 @@
 - **配方查看器刷新桥**：远程连接收到枪包同步后，下一个 tick 做一次客户端资源重载，让 JEI / REI 重建枪匠台与查询配方（集成服不触发）。
 - 其它 1.2.0 内容基线（此前多轮已落地）：弹药库方块与 AmmoStorage、工作台双格/配方同步、展示柜与锁定提示、枪械配件数据扩展、
   粒子/弹孔/抛壳等；1.1.8 核心时期的 R3 / R3-hotfix1~4 修复全部保留。
+- **LRTactical 26.3 R2 全量对齐**：补齐姊妹仓 `d5627102` 的内置 LR 完整差异——`flash_shield` 物品/实体/渲染/举盾与盾击、`LRTactical`
+  274 个资产包与三页创造栏、投掷物/近战/消耗品新索引与配方、`Backstab` 背刺附魔、`BurnedEffect` 易燃效果及火焰伤害 mixin、
+  `AnvilMenuMixin` 拦截不同 LR 物品合修、LR 网络包（自定义音效/盾反馈/近战动画/屏幕震动）、LR 近战交互键与近战手持交互提示、
+  `PlayerModelMixin` 对 LR 手臂姿态的处理；非 LR 残留差异逐项审计并补齐：工作台空手持筛选提示与 LR 物品枪包信息、
+  PAL 按 tick 去重更新与客户端 tick 驱动、PAL Avatar 类型守卫。已通过 `gradle build` 与实机测试。
 - **边界**：光探针（枪口/爆炸面光源 + 展示架反光 `SurfaceLights`/`WorldFlashFrame`/`RackSurfaceLight`）未搬——依赖 target 尚未
   移植的 bedrock 粒子栈（`NativeMuzzleEffects`/Snowstorm 材质），记 OPEN/defer。
 

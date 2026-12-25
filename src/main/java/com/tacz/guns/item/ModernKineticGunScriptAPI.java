@@ -202,6 +202,8 @@ public class ModernKineticGunScriptAPI {
                 String soundId = useSilenceSound ? SoundManager.SILENCE_3P_SOUND : SoundManager.SHOOT_3P_SOUND;
                 SoundManager.sendSoundToNearby(shooter, soundDistance, gunId, gunDisplayId, soundId, 0.8f, 0.9f + shooter.getRandom().nextFloat() * 0.125f);
             }
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new com.tacz.guns.api.event.common.GunFirePostEvent(shooter, itemStack, LogicalSide.SERVER));
+            com.tacz.guns.network.message.event.ServerMessageGunActionPost.notifyClients(com.tacz.guns.network.message.event.ServerMessageGunActionPost.Kind.FIRE, shooter, itemStack);
         }
         return true;
     }

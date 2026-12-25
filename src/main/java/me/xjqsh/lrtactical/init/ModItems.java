@@ -46,6 +46,10 @@ public final class ModItems {
     public static final DeferredItem<ConsumableItem> CONSUMABLE =
             ITEMS.registerItem("consumable", ConsumableItem::new);
 
+    /** 上游 0.4.4 的闪光盾；渲染与动画走 {@code display/shield/flash_shield.json}。 */
+    public static final DeferredItem<me.xjqsh.lrtactical.item.FlashShieldItem> FLASH_SHIELD =
+            ITEMS.registerItem("flash_shield", me.xjqsh.lrtactical.item.FlashShieldItem::new);
+
     private ModItems() {
     }
 }

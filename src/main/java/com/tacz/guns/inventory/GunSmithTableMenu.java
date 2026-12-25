@@ -33,6 +33,7 @@ public class GunSmithTableMenu extends AbstractContainerMenu {
 
     private final Identifier blockId;
     private final RecipeFilter filter;
+    private @Nullable Identifier requestedRecipe;
 
     public GunSmithTableMenu(int id, Inventory inventory, @Nullable Identifier resourceLocation) {
         super(TYPE, id);
@@ -110,6 +111,20 @@ public class GunSmithTableMenu extends AbstractContainerMenu {
             return null;
         }
         return gunSmithTableRecipe;
+    }
+
+    /** A viewer transfer is navigation only. A probe cannot queue a selection or send a craft packet. */
+    public boolean selectFromViewer(Identifier id, boolean commitSelection) {
+        if (getRecipe(id) == null) return false;
+        if (commitSelection) requestedRecipe = id;
+        return true;
+    }
+
+    @Nullable
+    public Identifier consumeRecipeSelection() {
+        var id = requestedRecipe;
+        requestedRecipe = null;
+        return id;
     }
 
     public void doCraft(Identifier recipeId, Player player) {

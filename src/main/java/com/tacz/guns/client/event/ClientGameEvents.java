@@ -31,6 +31,7 @@ import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.event.ViewportEvent;
@@ -50,6 +51,7 @@ public final class ClientGameEvents {
     @SubscribeEvent
     public static void onClientTickPre(ClientTickEvent.Pre event) {
         Minecraft mc = Minecraft.getInstance();
+        ClientGunTimeLifecycle.tick(mc);
         InventoryEvent.onPlayerChangeSelect(mc, false);
         RefreshClonePlayerDataEvent.onClientTick(mc);
         TickAnimationEvent.tickAnimation(mc);
@@ -67,7 +69,16 @@ public final class ClientGameEvents {
         ShootKey.autoShoot(mc, true);
         SoundPlayManager.onClientTick(mc);
         DisplayCaseLockHint.tick(mc);
+        com.tacz.guns.client.input.ViewTuningKey.tick(mc);
+        com.tacz.guns.client.particle.bedrock.particle.world.WorldEmitterManager.getInstance().clientTick(mc);
         com.tacz.guns.client.compat.RecipeViewerReloadBridge.tick(mc);
+        com.tacz.guns.compat.ysm.YsmCompat.clearExternalGunRender();
+    }
+
+    /** 1.21.11 NeoForge 等价于 Fabric END_MAIN：在末地石半透明批次之后把展示柜的受光面补写进主缓冲。 */
+    @SubscribeEvent
+    public static void onRenderLevelStage(RenderLevelStageEvent.AfterTranslucentBlocks event) {
+        com.tacz.guns.client.render.light.RackSurfaceLight.flush(Minecraft.getInstance().renderBuffers().bufferSource());
     }
 
     @SubscribeEvent

@@ -64,6 +64,10 @@ public enum ClientAssetsManager {
             .registerTypeAdapter(ItemStack.class, new ItemStackSerializer())
             .registerTypeAdapter(AnimationKeyframes.class, new AnimationKeyframesSerializer())
             .registerTypeAdapter(SoundEffectKeyframes.class, new SoundEffectKeyframesSerializer())
+            .registerTypeAdapter(com.tacz.guns.client.resource.pojo.display.SoundData.class,
+                    new com.tacz.guns.client.resource.pojo.display.SoundData.Deserializer())
+            .registerTypeAdapter(com.tacz.guns.client.resource.pojo.animation.bedrock.ParticleEffectKeyframes.class,
+                    new com.tacz.guns.client.resource.serialize.ParticleEffectKeyframesSerializer())
             .create();
 
     private DisplayManager<GunDisplay> gunDisplay;
@@ -75,6 +79,7 @@ public enum ClientAssetsManager {
     private LazyJsonDataManager<BedrockModelPOJO> bedrockModel;
     private LazyJsonDataManager<BedrockAnimationFile> bedrockAnimation;
     private GltfManager gltfAnimation;
+    private JsonDataManager<com.tacz.guns.client.resource.pojo.display.gun.AdsPreset> adsPresets;
     private final List<LuaLibrary> libList = List.of(new LuaAnimationConstant(), new LuaGunAnimationConstant());
     private ScriptManager scriptManager;
     private PackInfoManager packInfo;
@@ -98,6 +103,8 @@ public enum ClientAssetsManager {
                     new FileToIdConverter("animations", ".animation.json"),
                     "BedrockAnimationLoader", id -> GunMod.MOD_ID.equals(id.getNamespace())));
             gltfAnimation = remember(new GltfManager());
+            adsPresets = remember(new JsonDataManager<>(com.tacz.guns.client.resource.pojo.display.gun.AdsPreset.class, GSON, "ads_presets", "AdsPresetLoader"));
+            remember(com.tacz.guns.client.particle.bedrock.particle.resource.ParticleDefinitionLoader.getInstance());
             scriptManager = remember(new ScriptManager(new FileToIdConverter("scripts", ".lua"), libList));
             packInfo = remember(new PackInfoManager());
             remember(new ClientIndexReloadListener());
@@ -139,7 +146,13 @@ public enum ClientAssetsManager {
 
         @Override
         public CompletableFuture<Void> reload(SharedState sharedState, Executor backgroundExecutor, PreparationBarrier barrier, Executor gameExecutor) {
-            return barrier.wait(null).thenRunAsync(ClientIndexManager::reload, gameExecutor);
+            return barrier.wait(null).thenRunAsync(() -> {
+                ClientIndexManager.reload();
+                com.tacz.guns.client.particle.NativeMuzzleEffects.clear();
+                com.tacz.guns.client.render.scope.ScopeLensFrame.clear();
+                com.tacz.guns.client.model.bedrock.IlluminatedMaterials.clearTextures();
+                com.tacz.guns.client.render.FlashMaterials.clearTextures();
+            }, gameExecutor);
         }
     }
 
@@ -202,6 +215,15 @@ public enum ClientAssetsManager {
     }
 
     @Nullable
+    public com.tacz.guns.client.resource.pojo.display.gun.AdsPreset getAdsPreset(Identifier id) {
+        return adsPresets == null ? null : adsPresets.getData(id);
+    }
+
+    @Nullable
+    public long getPackInfoReloadVersion() {
+        return packInfo == null ? 0 : packInfo.getReloadVersion();
+    }
+
     public PackInfo getPackInfo(String namespace) {
         return packInfo.getData(namespace);
     }

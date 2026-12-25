@@ -32,6 +32,8 @@ public class GunModClient {
     static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             com.tacz.guns.client.init.ClientSetupEvent.onClientSetup();
+            // WP-LR2/R2：LR 近战第三人称 PAL 动画层注册（依赖上面 TACZ 的 PAL 初始化结果）。
+            me.xjqsh.lrtactical.client.animation.LrThirdPersonAnimation.init();
             // 内置 TacZ Mesh Loader：注册 model_type=mesh 枪模构造器与状态追踪基建。
             // 必须在任何枪 display 资源加载（ClientAssetsManager 的 reload listener 触发）之前
             // 把 model_type=mesh 构造器注册进 GunModelTypeManager，否则 checkTextureAndModel

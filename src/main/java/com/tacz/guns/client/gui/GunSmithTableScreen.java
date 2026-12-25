@@ -84,6 +84,8 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
     private int scale = 70;
     private boolean filterEnabled = false;
     private GunPackList filterList;
+    private List<FormattedCharSequence> emptyByHandFilterMessage = List.of();
+    private int emptyByHandFilterMessageY;
     private boolean autoByHandFilterApplied = false;
 
     public GunSmithTableScreen(GunSmithTableMenu menu, Inventory inventory, Component title) {
@@ -258,6 +260,29 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
         return item instanceof IGun || item instanceof IAttachment || item instanceof IAmmo;
     }
 
+    private void applyRequestedRecipeSelection() {
+        var id = menu.consumeRecipeSelection();
+        if (id == null || !menu.selectFromViewer(id, false)) return;
+        var recipe = getSelectedRecipe(id);
+        if (recipe == null) return;
+        var type = recipe.getTab();
+        var list = recipes.getOrDefault(type, List.of());
+        if (!list.contains(id)) {
+            // Hand, search and namespace are presentation filters. Table restrictions remain active.
+            filterList.clearFilters();
+            classifyRecipes();
+            list = recipes.getOrDefault(type, List.of());
+        }
+        int index = list.indexOf(id);
+        if (index < 0) return;
+        selectedType = type;
+        selectedRecipe = recipe;
+        selectedRecipeList = list;
+        typePage = new ArrayList<>(recipeKeys.keySet()).indexOf(type) / 7;
+        indexPage = index / 6;
+        filterEnabled = false;
+    }
+
     private void updateSelectedRecipeAfterFiltering() {
         if (selectedRecipeList == null || selectedRecipeList.isEmpty()) {
             this.selectedRecipe = null;
@@ -338,6 +363,7 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
         this.filterList.setPosition(leftPos, topPos);
 
         this.classifyRecipes();
+        this.applyRequestedRecipeSelection();
         this.updateSelectedRecipeAfterFiltering();
         this.clearWidgets();
 
@@ -355,7 +381,32 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
             this.addScaleButtons();
             this.addUrlButton();
         }
-        this.addCraftButton();
+        this.addEmptyByHandFilterHint();
+        if (this.emptyByHandFilterMessage.isEmpty()) {
+            this.addCraftButton();
+        }
+    }
+
+    /**
+     * 手持筛选开启却一条配方都没匹配上时的空态提示 +「取消手持筛选」按钮。
+     * 26.3 R2 HUD3 对齐：避免界面剩下一个空白面板，让玩家不知道是没配到还是坏了。
+     */
+    private void addEmptyByHandFilterHint() {
+        this.emptyByHandFilterMessage = List.of();
+        if (!this.recipes.isEmpty() || !this.filterList.isByHandSelected() || !this.shouldFilterByMainHand()) {
+            return;
+        }
+        this.emptyByHandFilterMessage = this.font.split(
+                Component.translatable("gui.tacz.gun_smith_table.filter.hand.empty"), 184);
+        int messageHeight = this.emptyByHandFilterMessage.size() * (this.font.lineHeight + 2);
+        this.emptyByHandFilterMessageY = topPos + (this.imageHeight + 1 - messageHeight - 10 - 18) / 2;
+        this.addRenderableWidget(new FlatColorButton(leftPos + 190, this.emptyByHandFilterMessageY + messageHeight + 10, 100, 18,
+                Component.translatable("gui.tacz.gun_smith_table.filter.hand.clear"), b -> {
+            this.filterList.setByHandSelected(false);
+            this.typePage = 0;
+            this.indexPage = 0;
+            this.init();
+        }));
     }
 
     /**
@@ -410,6 +461,12 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
                     id = iAttachment.getAttachmentId(output);
                 } else if (item instanceof IAmmo iAmmo) {
                     id = iAmmo.getAmmoId(output);
+                } else if (item instanceof me.xjqsh.lrtactical.api.item.ICustomItem customItem) {
+                    // 上游 LR GunSmithTableScreenMixin：LR 物品同样可跳转到所属枪包主页
+                    id = customItem.getId(output);
+                    if (id == null) {
+                        return;
+                    }
                 } else {
                     return;
                 }
@@ -555,6 +612,14 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
+        if (!emptyByHandFilterMessage.isEmpty()) {
+            int y = emptyByHandFilterMessageY;
+            for (var line : emptyByHandFilterMessage) {
+                graphics.drawString(font, line, leftPos + 240 - font.width(line) / 2, y, 0xff444444, false);
+                y += font.lineHeight + 2;
+            }
+            return;
+        }
         drawModCenteredString(graphics, font, Component.translatable("gui.tacz.gun_smith_table.preview"), leftPos + 108, topPos + 5, 0xFF555555);
         if (selectedType != null) {
             var config = recipeKeys.get(selectedType);
@@ -600,6 +665,12 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
             id = iAttachment.getAttachmentId(output);
         } else if (item instanceof IAmmo iAmmo) {
             id = iAmmo.getAmmoId(output);
+        } else if (item instanceof me.xjqsh.lrtactical.api.item.ICustomItem customItem) {
+            // 上游 LR GunSmithTableScreenMixin：LR 物品同样显示所属枪包的名称、版本和说明
+            id = customItem.getId(output);
+            if (id == null) {
+                return;
+            }
         } else {
             return;
         }
@@ -874,6 +945,12 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
         //
         // 三个工作台共用本 Screen，所以这一处修好，三个界面一起恢复。
         gui.blit(RenderPipelines.GUI_TEXTURED, SIDE, leftPos, topPos, 0, 0, 134, 187, 256, 256);
+        if (!emptyByHandFilterMessage.isEmpty()) {
+            int x = leftPos + 136;
+            gui.fill(x, topPos, x + 208, topPos + imageHeight + 1, 0xff484848);
+            gui.fill(x + 2, topPos + 2, x + 206, topPos + imageHeight - 1, 0xffc6c6c6);
+            return;
+        }
         gui.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos + 136, topPos + 27, 0, 0, 208, 160, 256, 256);
     }
 

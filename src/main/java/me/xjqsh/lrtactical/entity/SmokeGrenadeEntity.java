@@ -62,8 +62,14 @@ public class SmokeGrenadeEntity extends ThrowableItemEntity {
     @Override
     public void tick() {
         super.tick();
-        // 粒子是纯客户端表现，服务端不需要做任何事
-        if (!this.level().isClientSide() || this.tickCount < RELEASE_DELAY) {
+        if (!this.level().isClientSide()) {
+            if (this.tickCount == RELEASE_DELAY) {
+                playThrowableSound("release", 16.0F, 1.0F);
+            }
+            return;
+        }
+        // 粒子是纯客户端表现
+        if (this.tickCount < RELEASE_DELAY) {
             return;
         }
         double x = this.getX();

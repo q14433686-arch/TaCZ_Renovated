@@ -8,6 +8,7 @@ import me.xjqsh.lrtactical.init.ModEffects;
 import me.xjqsh.lrtactical.init.ModEntities;
 import me.xjqsh.lrtactical.init.ModItems;
 import me.xjqsh.lrtactical.init.ModParticleTypes;
+import me.xjqsh.lrtactical.init.ModSounds;
 import me.xjqsh.lrtactical.network.LrNetworkHandler;
 import me.xjqsh.lrtactical.resource.CommonAssetsManager;
 import net.minecraft.resources.Identifier;
@@ -57,6 +58,7 @@ public final class EquipmentMod {
         ModEntities.ENTITY_TYPES.register(modEventBus);
         ModParticleTypes.PARTICLE_TYPES.register(modEventBus);
         ModEffects.EFFECTS.register(modEventBus);
+        ModSounds.SOUNDS.register(modEventBus);
         ModCreativeTabs.TABS.register(modEventBus);
 
         // --- 网络载荷（RegisterPayloadHandlersEvent，mod 总线） ---

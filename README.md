@@ -72,10 +72,12 @@ Controllable、Shoulder Surfing、JEI/REI、Carry On、FirstPerson Model、Punch
   （自 26.1.2 线回移植）；
 - 若干可选模组的兼容接线。
 
-**LRTactical 内置框架**（R1 起）：throwable/melee/detonator/consumable 四类物品与
-五类投掷行为，依赖 `lrtactical` 的内容包完整可用。范围界定：flash_shield 未含；
+**LRTactical 内置框架**（R1 起，2026-12-25 对齐姊妹 26.3 R2）：throwable/melee/detonator/consumable
+四类物品、flash_shield（动态模型/举盾/盾击/受击与破防反馈）、背刺附魔、易燃状态效果、
+铁砧异类物品拦截、LR 工作台配方与枪包信息展示、屏幕震动/自定义音效、PAL 第三人称动画，
+以及射击手部与交互提示兼容；依赖 `lrtactical` 的内容包完整可用。
 原作美术零打包，道具模型/贴图由内容包提供，无内容包时显示原版占位模型。
-（开发史：WP07 撤回 → WP-LR2 重启并通过单机+专服验收，
+（开发史：WP07 撤回 → WP-LR2 重启并通过单机+专服验收 → 26.3 R2 全量对齐，
 见 [`docs/records/LR2_INVENTORY.md`](docs/records/LR2_INVENTORY.md)。）
 
 ---
@@ -154,7 +156,7 @@ zip 可以直接加载，也可以解压为目录。无论哪种形式，包根�
 
 - 明确依赖 **TaCZ:Arcana** 的内容包：本仓库不提供 Arcana，也未实现其 API
   （Arcana 官方发布为 1.20.1 Forge，姊妹项目 2026-08-12 核对）。
-- LRTactical 的 flash_shield（独立子系统 + 原作 ARR 美术，未移植，与姊妹项目同边界）。
+- LRTactical 原作 ARR 美术资源本身：本仓库不打包，需通过内容包自行提供（flash_shield 等玩法已内置）。
 
 紫黑贴图或模型缺失不能直接证明"依赖 Arcana"，也可能是目录层级、资源路径、
 版本谓词或包不完整造成的。

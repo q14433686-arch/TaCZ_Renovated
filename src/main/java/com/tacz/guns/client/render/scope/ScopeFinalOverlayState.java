@@ -10,6 +10,7 @@ import com.tacz.guns.client.renderer.snapshot.BedrockRenderSnapshot;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.client.renderer.RenderBuffers;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -21,13 +22,20 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Draws frozen scope reticle/rim geometry after Iris has completed every composite and final pass.
+ * Draws frozen scope reticle/rim geometry after the last thing that could cover it.
  *
- * <p>Some shader packs, including Complementary Reimagined, apply a screen-space fog pass after
- * {@code HAND_TRANSLUCENT} and sample a pre-hand or otherwise immutable world depth snapshot. A
- * late hand depth write cannot affect that input. This state therefore keeps the original 3D
- * snapshots and the exact hand projection/model-view transform, but delays their actual vanilla
- * pipeline draw until {@code IrisRenderingPipeline#finalizeLevelRendering()} has returned.</p>
+ * <p>Two call sites share this path:</p>
+ * <ul>
+ *   <li>Iris post-composite: some shader packs, including Complementary Reimagined, apply a
+ *       screen-space fog pass after {@code HAND_TRANSLUCENT} and sample a pre-hand or otherwise
+ *       immutable world depth snapshot; a late hand depth write cannot affect that input. This
+ *       state keeps the original 3D snapshots and the exact hand projection/model-view transform,
+ *       but delays their actual vanilla pipeline draw until
+ *       {@code IrisRenderingPipeline#finalizeLevelRendering()} has returned.</li>
+ *   <li>Vanilla PIP lens: {@code GameRenderer} calls {@link #renderAfterFinalComposite()} right
+ *       after the Step-3 composite, restoring physical lens order (picture -> reticle/crosshair ->
+ *       ocular shade) without moving the composite into the middle of the hand batch.</li>
+ * </ul>
  *
  * <p>This is not a HUD crosshair: vertices remain the original Bedrock model geometry with ADS,
  * recoil and view-bob already frozen into their snapshots. Only the final color submission moves
@@ -35,7 +43,8 @@ import java.util.List;
  */
 public final class ScopeFinalOverlayState {
     private static final int FINAL_RETICLE_ORDER = 20_000;
-    private static final int FINAL_OCULAR_RING_ORDER = 20_001;
+    private static final int FINAL_READOUT_ORDER = FINAL_RETICLE_ORDER + 1;
+    private static final int FINAL_OCULAR_RING_ORDER = FINAL_READOUT_ORDER + 1;
 
     private static final List<ReticleDraw> PENDING_RETICLES = new ArrayList<>();
     private static final List<RingDraw> PENDING_RINGS = new ArrayList<>();
@@ -43,7 +52,7 @@ public final class ScopeFinalOverlayState {
      * Scope-model text (MK5/MK5HD ammo counter etc.) deferred together with the reticle/rim.
      * The text itself is a vanilla font submission task, not TACZ custom geometry, so the
      * shader-pack depth whitelist does not apply to it; it only needs to be moved past the
-     * post passes so a pack's composite cannot cover it.
+     * post passes so neither the PIP lens picture nor a pack's composite can cover it.
      */
     private static final List<IFunctionalSubmitter.SubmitTask> PENDING_TEXT = new ArrayList<>();
     private static @Nullable HandTransform handTransform;
@@ -110,6 +119,11 @@ public final class ScopeFinalOverlayState {
         PENDING_TEXT.add(task);
     }
 
+    /** Procedural lens symbology sits above the authored scale but below the physical rim. */
+    public static void queueReadout(PoseStack frozenPose, RenderType type, SubmitNodeCollector.CustomGeometryRenderer geometry) {
+        queueFunctionalTask(nodes -> nodes.order(FINAL_READOUT_ORDER).submitCustomGeometry(frozenPose, type, geometry));
+    }
+
     static void queueReticle(BedrockRenderSnapshot snapshot, RenderType renderType) {
         if (snapshot.isEmpty()) {
             return;
@@ -121,13 +135,14 @@ public final class ScopeFinalOverlayState {
         PENDING_RETICLES.add(new ReticleDraw(snapshot, renderType));
         if (!loggedQueued) {
             loggedQueued = true;
-            GunMod.LOGGER.info("[TACZ Scope] Queued reticle for Iris post-composite overlay.");
+            GunMod.LOGGER.info("[TACZ Scope] Queued reticle for post-composite overlay (Iris or PIP lens).");
         }
     }
 
     public static void queueOcularRing(BedrockRenderSnapshot snapshot, RenderType renderType) {
         if (!snapshot.isEmpty()) {
-            // The PIP lens can defer a bare rim (scope with shade and no visible reticle, or a
+            // Normally a ring is queued only after a reticle captured the hand transform, but the
+            // PIP lens can also defer a bare rim (scope with shade and no visible reticle, or a
             // reticle filtered out during fade-in). Capture here so a ring-only queue can flush too.
             captureHandTransform();
             if (handTransform == null) {
@@ -137,7 +152,16 @@ public final class ScopeFinalOverlayState {
         }
     }
 
-    /** Called by the Iris-only final-pipeline mixin after shader-pack final compositing. */
+    /**
+     * Draws deferred reticle/rim geometry after the last thing that could cover it.
+     *
+     * <p>Two call sites share this path:</p>
+     * <ul>
+     *   <li>Iris: called by the final-pipeline mixin after all shader-pack composite/final passes.</li>
+     *   <li>Vanilla PIP: called by {@code GameRenderer} right after the Step-3 lens composite, so the
+     *       crosshair and shade sit above the magnified picture instead of being covered by it.</li>
+     * </ul>
+     */
     public static void renderAfterFinalComposite() {
         if ((PENDING_RETICLES.isEmpty() && PENDING_RINGS.isEmpty() && PENDING_TEXT.isEmpty())
                 || handTransform == null) {
@@ -181,7 +205,7 @@ public final class ScopeFinalOverlayState {
             OrderedSubmitNodeCollector reticleCollector = submitNodes.order(FINAL_RETICLE_ORDER);
             for (ReticleDraw draw : reticles) {
                 reticleCollector.submitCustomGeometry(new PoseStack(), draw.renderType(),
-                        (entryPose, consumer) -> draw.snapshot().writeFiltered(consumer, ReticleMarkFilter::isThinMark));
+                        (entryPose, consumer) -> draw.snapshot().write(consumer));
             }
 
             OrderedSubmitNodeCollector ringCollector = submitNodes.order(FINAL_OCULAR_RING_ORDER);

@@ -1,6 +1,7 @@
 package me.xjqsh.lrtactical.init;
 
 import me.xjqsh.lrtactical.EquipmentMod;
+import me.xjqsh.lrtactical.effect.BurnedEffect;
 import me.xjqsh.lrtactical.effect.HarmfulEffect;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.effect.MobEffect;
@@ -28,6 +29,10 @@ public final class ModEffects {
     /** 耳鸣/失聪：压低所有音效音量。实际表现见 {@code DeafenSoundHandler}。 */
     public static final DeferredHolder<MobEffect, HarmfulEffect> DEAFENED =
             EFFECTS.register("deafened", () -> new HarmfulEffect(0xFFFFFF));
+
+    /** 易燃：续火并放大火焰伤害。见 {@link BurnedEffect}。 */
+    public static final DeferredHolder<MobEffect, BurnedEffect> FLAMMABLE =
+            EFFECTS.register("flammable", () -> new BurnedEffect(0xaa4727));
 
     private ModEffects() {
     }

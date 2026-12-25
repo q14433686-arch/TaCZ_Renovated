@@ -1,13 +1,19 @@
 package me.xjqsh.lrtactical.client;
 
 import me.xjqsh.lrtactical.client.audio.DeafenState;
+import me.xjqsh.lrtactical.client.camera.ScreenShake;
+import me.xjqsh.lrtactical.client.camera.ScreenShakeState;
 import me.xjqsh.lrtactical.client.event.LrTickAnimationEvent;
 import me.xjqsh.lrtactical.client.init.ModEntitiesRender;
+import me.xjqsh.lrtactical.client.input.ConsumableToggleUse;
+import me.xjqsh.lrtactical.client.input.LrClickBlocker;
 import me.xjqsh.lrtactical.client.input.MeleeAttackKeys;
 import me.xjqsh.lrtactical.client.input.StuckUseRecovery;
 import me.xjqsh.lrtactical.client.input.UsePressGate;
+import me.xjqsh.lrtactical.compat.pal.LrPalAnimations;
 import me.xjqsh.lrtactical.init.ModCapabilities;
 import net.minecraft.client.Minecraft;
+import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -97,6 +103,12 @@ public final class LrClientEvents {
         Minecraft mc = Minecraft.getInstance();
         LrTickAnimationEvent.tickAnimation(mc);
         DeafenState.tick(mc);
+        ScreenShakeState.tick(mc);
+        MeleeAttackKeys.onClientTick(mc);
+        // PAL 是可选依赖：未安装时绝不能触碰 LrPalAnimations（会触发 PAL 类解析并 NoClassDefFoundError）。
+        if (com.tacz.guns.compat.playeranimator.PlayerAnimatorCompat.isInstalled()) {
+            LrPalAnimations.onClientTick(mc);
+        }
         // 一次按压只消耗一次使用：必须在本 tick 末尾采样，
         // 才能在「使用结束」的那一次 tick 内看到下降沿（见 UsePressGate 类注释）。
         UsePressGate.onClientTick(mc);
@@ -113,7 +125,30 @@ public final class LrClientEvents {
     }
 
     @SubscribeEvent
+    public static void onMouseButtonPre(InputEvent.MouseButton.Pre event) {
+        MeleeAttackKeys.onMouseButtonPre(event);
+        ConsumableToggleUse.onMousePress(event);
+    }
+
+    @SubscribeEvent
     public static void onMouseButton(InputEvent.MouseButton.Post event) {
         MeleeAttackKeys.onMousePress(event);
+    }
+
+    @SubscribeEvent
+    public static void onKey(InputEvent.Key event) {
+        ConsumableToggleUse.onKeyPress(event);
+    }
+
+    @SubscribeEvent
+    public static void onClickInput(InputEvent.InteractionKeyMappingTriggered event) {
+        LrClickBlocker.onClickInput(event);
+    }
+
+    /** 爆炸屏幕震动：旧/新两套震动层都挂在相机提取之后，比枪械后坐力更靠后。 */
+    @SubscribeEvent
+    public static void onComputeCameraAngles(ViewportEvent.ComputeCameraAngles event) {
+        ScreenShake.onComputeCameraAngles(event);
+        ScreenShakeState.apply(event);
     }
 }

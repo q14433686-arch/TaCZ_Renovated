@@ -116,16 +116,30 @@ public class LivingEntityReload {
             return result;
         }
         // 调用枪械逻辑
+        boolean wasReloading = data.reloadStateType.isReloading();
+        ItemStack reloadedItem = null;
+        boolean scriptOk = true;
         if (data.currentGunItem != null) {
             ItemStack currentGunItem = data.currentGunItem.get();
             if (currentGunItem != null && currentGunItem.getItem() instanceof AbstractGunItem abstractGunItem) {
                 result = abstractGunItem.tickReload(data, currentGunItem, shooter);
+                reloadedItem = currentGunItem;
+            } else {
+                scriptOk = false;
             }
+        } else {
+            scriptOk = false;
         }
         // 将 tick 的结果保存到 data holder
         data.reloadStateType = result.getStateType();
+        boolean finished = wasReloading && scriptOk && !result.getStateType().isReloading() && data.reloadTimestamp != -1;
         if (!result.getStateType().isReloading()) {
             data.reloadTimestamp = -1;
+        }
+        if (finished && reloadedItem != null && reloadedItem == shooter.getMainHandItem()) {
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new com.tacz.guns.api.event.common.GunFinishReloadEvent(shooter, reloadedItem, LogicalSide.SERVER));
+            com.tacz.guns.network.message.event.ServerMessageGunActionPost.notifyClients(
+                    com.tacz.guns.network.message.event.ServerMessageGunActionPost.Kind.FINISH_RELOAD, shooter, reloadedItem);
         }
         return result;
     }

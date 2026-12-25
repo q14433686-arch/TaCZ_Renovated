@@ -6,6 +6,10 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public class ClientConfig {
     public static final ModConfigSpec spec = init();
 
+    public static boolean isLoaded() {
+        return spec != null && spec.isLoaded();
+    }
+
     public static ModConfigSpec init() {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         KeyConfig.init(builder);
@@ -13,6 +17,7 @@ public class ClientConfig {
         ResourceConfig.init(builder);
         SoundConfig.init(builder);
         ZoomConfig.init(builder);
+        ViewTuningConfig.init(builder);
         cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.init(builder);
         return builder.build();
     }

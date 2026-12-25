@@ -21,7 +21,9 @@ public final class VoxyCompatMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        return com.tacz.guns.compat.voxy.VoxyCompat.isVoxyLoaded();
+        // mixin plugin 在 ModList 初始化之前执行，只能用 LoadingModList。
+        var loading = net.neoforged.fml.loading.FMLLoader.getCurrent().getLoadingModList();
+        return loading.getModFileById("voxy") != null || loading.getModFileById("voxelism") != null;
     }
 
     @Override

@@ -359,40 +359,45 @@ public final class GetJarResources {
         // 同时得到所有备份的 md5
         Set<String> cacheMd5 = checkOldBackups(backupPath);
 
-        // 先生成一个临时文件
-        File tempFile = File.createTempFile(dirName, ".tmp");
+        // 先生成一个临时文件（放在备份目录内，避免系统临时目录不可写时导出失败）
+        Path tempFile = Files.createTempFile(backupPath, dirName, ".tmp");
         FileTime fileTime = FileTime.from(BACKUP_TIME);
 
-        // 开始写入文件
-        try (ZipOutputStream zs = new ZipOutputStream(new FileOutputStream(tempFile));
-             Stream<Path> fileWalks = Files.walk(targetPath)) {
-            fileWalks.filter(Files::isRegularFile).forEach(path -> {
-                String entryPath = targetPath.relativize(path).toString();
-                ZipEntry zipEntry = new ZipEntry(entryPath);
-                // 防止哈希值不一致，需要指定固定时间
-                zipEntry.setLastModifiedTime(fileTime);
-                try {
-                    zs.putNextEntry(zipEntry);
-                    Files.copy(path, zs);
-                    zs.closeEntry();
-                } catch (IOException e) {
-                    GunMod.LOGGER.info("Error in zip file: {}", e.getMessage());
-                }
-            });
-        }
+        try {
+            // 开始写入文件
+            try (ZipOutputStream zs = new ZipOutputStream(Files.newOutputStream(tempFile));
+                 Stream<Path> fileWalks = Files.walk(targetPath)) {
+                fileWalks.filter(Files::isRegularFile).forEach(path -> {
+                    String entryPath = targetPath.relativize(path).toString();
+                    ZipEntry zipEntry = new ZipEntry(entryPath);
+                    // 防止哈希值不一致，需要指定固定时间
+                    zipEntry.setLastModifiedTime(fileTime);
+                    try {
+                        zs.putNextEntry(zipEntry);
+                        Files.copy(path, zs);
+                        zs.closeEntry();
+                    } catch (IOException e) {
+                        GunMod.LOGGER.info("Error in zip file: {}", e.getMessage());
+                    }
+                });
+            }
 
-        // 尝试计算哈希值
-        try (FileInputStream inputStream = new FileInputStream(tempFile)) {
-            String md5Hex = Md5Utils.md5Hex(inputStream);
+            // 尝试计算哈希值
+            String md5Hex;
+            try (InputStream inputStream = Files.newInputStream(tempFile)) {
+                md5Hex = Md5Utils.md5Hex(inputStream);
+            }
             // 检查该备份是否存在
-            if (cacheMd5.contains(md5Hex)) {
-                // 存在的话，那就删掉备份
-                tempFile.deleteOnExit();
-            } else {
+            if (!cacheMd5.contains(md5Hex)) {
                 // 否则把备份文件复制一份
                 String dataName = BACKUP_DATE_FORMAT.format(new Date()).toLowerCase(Locale.ENGLISH);
                 Path backupZipFilePath = backupPath.resolve(String.format("backup-%s-%s.zip", dataName, md5Hex));
-                FileUtils.copyFile(tempFile, backupZipFilePath.toFile());
+                Files.copy(tempFile, backupZipFilePath, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } finally {
+            try {
+                Files.deleteIfExists(tempFile);
+            } catch (IOException ignored) {
             }
         }
     }

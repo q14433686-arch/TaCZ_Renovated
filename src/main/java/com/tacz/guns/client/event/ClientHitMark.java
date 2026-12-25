@@ -69,4 +69,8 @@ public class ClientHitMark {
             }
         }
     }
+    public static void resetTimestamp() {
+        lastHitTimestamp = -1L;
+        damageAmount = 0;
+    }
 }

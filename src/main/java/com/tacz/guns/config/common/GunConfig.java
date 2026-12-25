@@ -8,6 +8,11 @@ public class GunConfig {
     public static ModConfigSpec.IntValue DEFAULT_GUN_OTHER_SOUND_DISTANCE;
     public static ModConfigSpec.BooleanValue CREATIVE_PLAYER_CONSUME_AMMO;
     public static ModConfigSpec.BooleanValue AUTO_RELOAD_WHEN_RESPAWN;
+    public static final int MAX_GUN_SOUND_MOB_ANGER_DISTANCE = 64;
+    /** 是否启用枪声激怒生物（donor 26.1.2 {@code EnableGunSoundAnger}）。 */
+    public static ModConfigSpec.BooleanValue ENABLE_GUN_SOUND_ANGER;
+    public static ModConfigSpec.IntValue DEFAULT_GUN_SOUND_NEUTRAL_MOB_ANGER_DISTANCE;
+    public static ModConfigSpec.IntValue DEFAULT_GUN_SOUND_HOSTILE_MOB_ANGER_DISTANCE;
 
     public static void init(ModConfigSpec.Builder builder) {
         builder.push("gun");
@@ -26,6 +31,15 @@ public class GunConfig {
 
         builder.comment("Auto reload all the guns in player inventory, useful for pvp servers");
         AUTO_RELOAD_WHEN_RESPAWN = builder.define("AutoReloadWhenRespawn", false);
+
+        builder.comment("Whether or not gunfire sound angers nearby mobs");
+        ENABLE_GUN_SOUND_ANGER = builder.define("EnableGunSoundAnger", true);
+
+        builder.comment("The default range (block) for gunfire sound to anger neutral mobs");
+        DEFAULT_GUN_SOUND_NEUTRAL_MOB_ANGER_DISTANCE = builder.defineInRange("DefaultGunSoundNeutralMobAngerDistance", 24, 0, MAX_GUN_SOUND_MOB_ANGER_DISTANCE);
+
+        builder.comment("The default range (block) for gunfire sound to anger hostile mobs");
+        DEFAULT_GUN_SOUND_HOSTILE_MOB_ANGER_DISTANCE = builder.defineInRange("DefaultGunSoundHostileMobAngerDistance", 32, 0, MAX_GUN_SOUND_MOB_ANGER_DISTANCE);
 
         builder.pop();
     }

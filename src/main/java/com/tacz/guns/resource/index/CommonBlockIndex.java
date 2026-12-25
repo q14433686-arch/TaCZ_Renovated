@@ -59,4 +59,18 @@ public class CommonBlockIndex {
     public RecipeFilter getFilter() {
         return filter;
     }
+
+    /** Menu, screen and recipe viewers must apply the same server-configured table policy. */
+    public java.util.List<com.tacz.guns.resource.pojo.data.block.TabConfig> recipeTabs(Identifier tableId) {
+        return unfilteredDefault(tableId) ? com.tacz.guns.resource.pojo.data.block.TabConfig.DEFAULT_TABS : data.getTabs();
+    }
+
+    public boolean allowsRecipe(Identifier tableId, Identifier recipeId) {
+        return unfilteredDefault(tableId) || filter.contains(recipeId);
+    }
+
+    private static boolean unfilteredDefault(Identifier tableId) {
+        return com.tacz.guns.api.DefaultAssets.DEFAULT_BLOCK_ID.equals(tableId)
+                && !com.tacz.guns.config.sync.SyncConfig.ENABLE_TABLE_FILTER.get();
+    }
 }

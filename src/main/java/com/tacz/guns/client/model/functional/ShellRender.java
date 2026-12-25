@@ -50,7 +50,7 @@ public class ShellRender implements IFunctionalSubmitter {
     }
 
     public void addShell(Vector3f randomVelocity) {
-        if (SHELL_QUEUE.size() > 128) {
+        if (SHELL_QUEUE.size() >= 128) {
             SHELL_QUEUE.pollFirst();
         }
         double xRandom = Math.random() * randomVelocity.x();
@@ -67,13 +67,20 @@ public class ShellRender implements IFunctionalSubmitter {
             return;
         }
         TimelessAPI.getClientAmmoIndex(gunData.getAmmoId()).ifPresent(ammoIndex -> {
-            BedrockAmmoModel model = ammoIndex.getShellModel();
-            if (model == null) {
-                return;
-            }
-            Identifier location = ammoIndex.getShellTextureLocation();
-            if (location == null) {
-                return;
+            BedrockAmmoModel model;
+            Identifier location;
+            if (shellEjection.getModelLocation() != null && display.getShellModel() != null && display.getShellTextureLocation() != null) {
+                model = display.getShellModel();
+                location = display.getShellTextureLocation();
+            } else {
+                model = ammoIndex.getShellModel();
+                if (model == null) {
+                    return;
+                }
+                location = ammoIndex.getShellTextureLocation();
+                if (location == null) {
+                    return;
+                }
             }
             long lifeTime = (long) (shellEjection.getLivingTime() * 1000);
 
@@ -134,12 +141,10 @@ public class ShellRender implements IFunctionalSubmitter {
     }
 
     private void checkShellQueue(long lifeTime) {
-        if (!SHELL_QUEUE.isEmpty()) {
-            Data data = SHELL_QUEUE.peekFirst();
-            if ((GunTime.nowMillis() - data.timeStamp) > lifeTime) {
-                SHELL_QUEUE.pollFirst();
-                checkShellQueue(lifeTime);
-            }
+        long now = GunTime.nowMillis(), epoch = GunTime.epoch();
+        for (Data data; (data = SHELL_QUEUE.peekFirst()) != null;) {
+            if (data.epoch == epoch && now - data.timeStamp <= lifeTime) break;
+            SHELL_QUEUE.pollFirst();
         }
     }
 
@@ -162,12 +167,17 @@ public class ShellRender implements IFunctionalSubmitter {
         }
 
         ShellEjection shellEjection = display.getShellEjection();
-        var ammoIndex = TimelessAPI.getClientAmmoIndex(gunData.getAmmoId()).orElse(null);
-        if (ammoIndex == null || ammoIndex.getShellModel() == null || ammoIndex.getShellTextureLocation() == null) {
-            return;
+        BedrockAmmoModel model;
+        Identifier texture;
+        if (shellEjection.getModelLocation() != null && display.getShellModel() != null && display.getShellTextureLocation() != null) {
+            model = display.getShellModel();
+            texture = display.getShellTextureLocation();
+        } else {
+            var ammoIndex = TimelessAPI.getClientAmmoIndex(gunData.getAmmoId()).orElse(null);
+            if (ammoIndex == null || ammoIndex.getShellModel() == null || ammoIndex.getShellTextureLocation() == null) return;
+            model = ammoIndex.getShellModel();
+            texture = ammoIndex.getShellTextureLocation();
         }
-        BedrockAmmoModel model = ammoIndex.getShellModel();
-        Identifier texture = ammoIndex.getShellTextureLocation();
         long lifeTime = (long) (shellEjection.getLivingTime() * 1000);
         checkShellQueue(lifeTime);
 
@@ -232,6 +242,7 @@ public class ShellRender implements IFunctionalSubmitter {
     }
 
     public static class Data {
+        final long epoch = GunTime.epoch();
         public final long timeStamp;
         public final Vector3f randomOffset;
 

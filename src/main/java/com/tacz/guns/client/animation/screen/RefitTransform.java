@@ -82,4 +82,12 @@ public class RefitTransform {
         }
         refitScreenTransformTimestamp = GunTime.nowMillis();
     }
+    public static void resetTimestamps() {
+        refitScreenTransformProgress = 1;
+        refitScreenTransformTimestamp = -1;
+        refitScreenOpeningProgress = 0;
+        refitScreenOpeningTimestamp = -1;
+        oldTransformType = AttachmentType.NONE;
+        currentTransformType = AttachmentType.NONE;
+    }
 }

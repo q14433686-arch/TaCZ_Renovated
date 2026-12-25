@@ -197,7 +197,9 @@ public class ThrowableItem extends Item implements IThrowable, com.tacz.guns.api
         // 只有 C4 这类 life_time = -1 的遥控物才跳过超时引爆。
         if (index.getData().isCookable()) {
             int cooked = ticksUsingItem - index.getData().getPrepareTime();
-            throwable.setLife(Math.max(throwable.getLife() - cooked, 0));
+            if (cooked > 0) {
+                throwable.setLife(Math.max(throwable.getLife() - cooked, 0));
+            }
         }
         level.addFreshEntity(throwable);
 
@@ -281,8 +283,13 @@ public class ThrowableItem extends Item implements IThrowable, com.tacz.guns.api
             }
             // 官方 0.4.3：预燃满 prepare + 完整 lifeTime 才在手上炸。
             // 26.2 必须先 stopUsingItem 再 onThrow（见方法注释），不能照抄官方的 throw-then-stop。
+            int maxCookTime = data.getEntityData().getLifeTime();
+            if (maxCookTime <= 0) {
+                // life_time <= 0 = 「没有引信」（C4/遥控起爆写的是 -1），不参与手上引爆判定。
+                return;
+            }
             int ticksUsingItem = entity.getTicksUsingItem();
-            if (ticksUsingItem >= data.getPrepareTime() + data.getEntityData().getLifeTime()
+            if (ticksUsingItem >= data.getPrepareTime() + maxCookTime
                     && !level.isClientSide()) {
                 // 顺序至关重要：必须先 stopUsingItem 再 onThrow，理由见方法注释。
                 // 反过来（或改用 releaseUsingItem）会导致无限递归 + 无限生成手雷。

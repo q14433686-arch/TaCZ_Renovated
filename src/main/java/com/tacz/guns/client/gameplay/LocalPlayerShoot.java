@@ -336,6 +336,7 @@ public class LocalPlayerShoot {
             } else {
                 SoundPlayManager.playShootSound(player, display, gunData);
             }
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new com.tacz.guns.api.event.common.GunFirePostEvent(player, mainHandItem, LogicalSide.CLIENT));
         }
     }
 

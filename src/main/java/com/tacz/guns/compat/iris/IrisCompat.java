@@ -232,4 +232,17 @@ public final class IrisCompat {
     public static boolean endBatch(SubmitNodeCollector collector) {
         return false;
     }
+
+    /** 1.2.0：当前是否启用着色器包（准星/光效在渲染管线状态选择时复用）。 */
+    public static boolean hasActiveIrisPack() {
+        return isUsingRenderPack();
+    }
+
+    /**
+     * 光影包存在时是否应当整条关掉目镜掩码。
+     * <p>1.2.0 结论：不关（仅 Sulkan 无法接管线，退化关闭）。NeoForge 用 ModList 判断。</p>
+     */
+    public static boolean shouldDisableScopeMaskUnderShaderPack() {
+        return ModList.get().isLoaded("sulkan");
+    }
 }

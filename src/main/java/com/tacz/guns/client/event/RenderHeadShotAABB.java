@@ -11,6 +11,30 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
 
 public class RenderHeadShotAABB {
+    /** ARGB 不透明黄，与 26.2 submitShapeOutline(..., 0xFFFFFF00, ...) 一致。 */
+    private static final int HEADSHOT_COLOR = 0xFFFFFF00;
+
+    /** 1.21.11：实体碰撞箱改由 EntityHitboxDebugRenderer 的 per-frame GizmoCollector 发射。 */
+    public static void emitGizmo(net.minecraft.world.entity.Entity entity, float partialTick, boolean inLocalServer) {
+        if (inLocalServer || !RenderConfig.HEAD_SHOT_DEBUG_HITBOX.get()) {
+            return;
+        }
+        if (!(entity instanceof net.minecraft.world.entity.LivingEntity living) || !living.isAlive()) {
+            return;
+        }
+        Identifier entityId = BuiltInRegistries.ENTITY_TYPE.getKey(living.getType());
+        AABB aabb = entityId != null ? HeadShotAABBConfigRead.getAABB(entityId) : null;
+        if (aabb == null) {
+            float width = living.getBbWidth();
+            float eyeHeight = living.getEyeHeight();
+            // 扩张 0.01，避免和原版显示重合
+            aabb = new AABB(-width / 2.0, eyeHeight - 0.25, -width / 2.0, width / 2.0, eyeHeight + 0.25, width / 2.0)
+                    .inflate(0.01);
+        }
+        net.minecraft.world.phys.Vec3 pos = living.getPosition(partialTick);
+        net.minecraft.gizmos.Gizmos.cuboid(aabb.move(pos), net.minecraft.gizmos.GizmoStyle.stroke(HEADSHOT_COLOR));
+    }
+
     public static void onRenderEntity(RenderLivingEvent.Post<?, ?, ?> event) {
         // 【第 35 轮修复】补回 F3+B 门禁。
         if (!Minecraft.getInstance().debugEntries.isCurrentlyEnabled(DebugScreenEntries.ENTITY_HITBOXES)) {

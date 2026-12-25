@@ -85,6 +85,7 @@ public class ClientSetupEvent {
         event.register(ZoomKey.ZOOM_KEY);
         event.register(MeleeKey.MELEE_KEY);
         event.register(ConfigKey.OPEN_CONFIG_KEY);
+        event.register(com.tacz.guns.client.input.ViewTuningKey.KEY);
     }
 
     @SubscribeEvent
@@ -110,7 +111,8 @@ public class ClientSetupEvent {
                 DisplayCaseLockHint.render(graphics, delta));
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, id("crosshair_hit"), (graphics, delta) ->
                 com.tacz.guns.client.event.RenderCrosshairEvent.onRenderOverlay(
-                        graphics, net.minecraft.client.Minecraft.getInstance().getWindow()));
+                        graphics, net.minecraft.client.Minecraft.getInstance().getWindow(),
+                        delta.getGameTimeDeltaPartialTick(true)));
     }
 
     @SubscribeEvent
@@ -152,6 +154,9 @@ public class ClientSetupEvent {
         ARCompat.init();
         ZoomifyCompat.init();
         ImmediatelyFastCompat.init();
+        com.tacz.guns.client.gui.ViewTuningScreen.registerPauseButton();
+        com.tacz.guns.client.particle.NativeMuzzleEffects.register();
+        com.tacz.guns.client.particle.bedrock.particle.world.WorldEmitterManager.getInstance().register();
     }
 
     public static void registerItemRenderers() {

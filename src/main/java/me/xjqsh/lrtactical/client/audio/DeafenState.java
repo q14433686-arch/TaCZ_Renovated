@@ -48,6 +48,19 @@ public final class DeafenState {
     private static boolean playFailureWarned;
 
     /**
+     * 上游 {@code SoundHandler} 的豁免表：造成耳鸣的那一声爆炸本身不被压低
+     * （效果与爆炸声几乎同一 tick 到达，不豁免的话闪光弹会变成「无声的闪」）。
+     */
+    private static final java.util.Set<net.minecraft.resources.Identifier> EXEMPT = java.util.Set.of(
+            net.minecraft.resources.Identifier.withDefaultNamespace("entity.generic.explode"),
+            net.minecraft.resources.Identifier.fromNamespaceAndPath(
+                    me.xjqsh.lrtactical.EquipmentMod.MOD_ID, "entity.grenade.flash.explode"));
+
+    public static boolean isExempt(net.minecraft.resources.Identifier soundId) {
+        return EXEMPT.contains(soundId);
+    }
+
+    /**
      * 取当前应施加的音量系数。
      *
      * @return 1.0 表示不衰减
@@ -85,7 +98,7 @@ public final class DeafenState {
             return;
         }
         if (ringing == null || !mc.getSoundManager().isActive(ringing)) {
-            ringing = new StunRingingSound();
+            ringing = StunRingingSound.create();
             // 1.21.11 的 SoundManager#play(SoundInstance) 有返回值，而它的失败路径里有
             // 几条【几乎不留痕】的分支：音量算出 0 时只在 DEBUG 级别打一行；找不到音效
             // 定义时那条 WARN 带 Marker，某些日志配置下也看不到。耳鸣声听不见时默认日志

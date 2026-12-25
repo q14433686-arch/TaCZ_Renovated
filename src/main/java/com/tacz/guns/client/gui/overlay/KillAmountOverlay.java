@@ -101,4 +101,8 @@ public class KillAmountOverlay {
         killTimestamp = GunTime.nowMillis();
         killAmount += 1;
     }
+    public static void resetTimestamp() {
+        killTimestamp = -1L;
+        killAmount = 0;
+    }
 }

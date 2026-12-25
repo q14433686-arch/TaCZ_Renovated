@@ -59,6 +59,10 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 sourceSets {
     main {
+        resources {
+            // 26.3 R2 对齐的 LRTactical 原作资产包（274 文件：模型/动画/Lua/贴图/音效/索引/配方）
+            srcDir 'src/lrtactical_assets/resources'
+        }
         java {
             // Work package ⑤: compile client animation/gltf APIs.
             // WP-LR2：LR 内置层已接线（安全阀已摘除，LR2-4）。
@@ -86,6 +90,16 @@ neoForge {
             client()
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            // 实机冒烟入口（仅开发期用；不传 -PtaczQuickPlay 时与原行为一致）：
+            //   gradle runClient -PtaczQuickPlay=<存档名> -PtaczClientHeap=3G
+            programArguments.addAll '--username', 'Dev'
+            systemProperty 'org.lwjgl.util.Debug', 'true'
+            systemProperty 'org.lwjgl.util.DebugLoader', 'true'
+            // LWJGL 默认往 %TEMP%/user.home 解压原生库；本机沙箱下这些路径不可写，显式指到 build 目录。
+            jvmArguments.addAll "-Dorg.lwjgl.system.SharedLibraryExtractPath=D:/dsh workspeace/TaCZ_Renovated/build/tmp-env/lwjgl-extract"
+            if (project.hasProperty('taczQuickPlay')) {
+                programArguments.addAll '--quickPlaySingleplayer', project.property('taczQuickPlay')
+            }
         }
 
         server {
@@ -119,7 +133,12 @@ neoForge {
 
             // Vanilla 26.1.2 ships -Xms2G -Xmx4G. Override for low-memory CI/sandboxes.
             // 1.21.11 backport: 448M is enough for a flat-world dedicated smoke in a 2 GiB sandbox.
-            jvmArguments.addAll '-Xms128M', '-Xmx448M', '-XX:MaxMetaspaceSize=192m'
+            // 实机客户端（runClient）需要真实堆：-PtaczClientHeap=3G 覆盖小堆默认值。
+            if (project.hasProperty('taczClientHeap')) {
+                jvmArguments.addAll '-Xms512M', "-Xmx${project.property('taczClientHeap')}"
+            } else {
+                jvmArguments.addAll '-Xms128M', '-Xmx448M', '-XX:MaxMetaspaceSize=192m'
+            }
         }
     }
 

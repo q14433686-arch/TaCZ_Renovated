@@ -165,3 +165,21 @@ mods.toml `[[mixins]]` 加 `lrtactical.mixins.json`；AT 补 `Player#canCritical
 
 LR 层**并入 R1**（非 R2）：R 序列尚未发布过任何版本，不为未发布物递增标签，
 R1 = 首发全量（联机修复 + 更名 + LR 内置）。上文各处 "R2" 均指本决定前的临时称谓。
+
+## 26.3 R2 全量对齐（2026-12-25，1.21.11 线）
+
+- **范围**：以姊妹仓 `d5627102`（26.3 R2：HUD3 + LRTactical 全量 + flash_shield + PAL）为基线，完成 LR 类/资源全量移植，并对该提交的非 LR 改动逐文件审计。
+- **LR 移植**：新增/合并 `me.xjqsh.lrtactical.*`（含 `FlashShieldItem`、`BurnedEffect`、`Backstab`、`AnvilMenuMixin`、`PlayerFlammableMixin`/`LivingEntityFlammableMixin`、`LrNetworkHandler` 四个 S2C 包、`ScreenShakeState`、`LrInteractKey` 等），NeoForge 网络层改为 `RegisterPayloadHandlersEvent`；`src/lrtactical_assets/resources` 274 个文件通过 `build.gradle` `srcDir` 加入主资源集，创造栏重写为三页签，补齐 LR 语言键与数据标签，删除旧 `test_*` 索引/配方，`verify_lr_assets_target.py` 报告 `problems: 0`（19 index / 19 recipe）。
+- **非 LR 审计结论**：
+  - 真缺口并已补：`GunSmithTableScreen`（空手持筛选提示 + 取消按钮 + 面板空态 + LR 物品跳转/枪包信息）、`InteractKey`/`InteractKeyTextOverlay`（LR 近战手持走交互键与提示）、`PlayerModelMixin`（LR 物品手臂归零）、`PalAnimationManager`/`PlayerAnimatorCompat`/`InnerThirdPersonManager`（按 tick 去重 update、客户端 tick 驱动、仅客户端玩家 Avatar、趴姿停 lower 动画）。
+  - 已有等价实现：`DisplayCaseLockHint`（目标经 `ClientGameEvents` 点击/渲染/tick 接线）、`CommonBlockIndex.allowsRecipe/recipeTabs`（目标工作台经 `TimelessAPI` + `RecipeFilter` 等价过滤）、`ViewTuningScreen`/`ViewTuningConfig`/`GunCrosshair`/`RingBand`（仅 Fabric→NeoForge API 名差异）、`ForeignCrosshairs` 与 `tuning/foreign/*`（已存在）、`SafeAdjustmentModifier`（仅注释差异）。
+  - 平台差异无需移植：参考仓 `cn/sh1rocu/**` Fabric 兼容层、Fabric 测试与网络 API 直接调用；其余参考独有类逐一核对为平台件或已有等价实现——`GunInputHandler`（目标由 `ClientGameEvents`/各按键类分发）、`IndigoRackPreviewCollector`（Fabric Indigo 网格专用）、`ZoomifyCompatInner`（Zoomify 仅发布 Fabric/Quilt，目标为 `ZoomifyCompat` 占位）、`ConfigPersist`/`ForgeConfigSpecAccessor`（FCAP 落盘缺陷，NeoForge 原生配置无需）、`HandshakeNetworking`/`IHandshakeMessage`/`AcknowledgeC2SPacket`/`SyncedEntityDataMappingS2CPacket`（目标用 NeoForge Configuration phase 的 `Acknowledge`/`ServerMessageSyncedEntityDataMapping`）、`AttachmentScriptManager`（目标位于 `resource/modifier/AttachmentScriptManager`）。
+- **编译与静态验证**：`gradle build` 成功（`build/tmp-env/build-lr-final.log`）；LR 资源校验 0 问题。
+- **实机验证（install PAL 1.1.9 到 run/mods 的 dev client，单人存档 smoke1）**：
+  - PAL 加载 4 个 `player_animator` 资产并成功进入世界，第三人称持枪截图正常，无 PAL/LR 异常；
+  - 工作台空手持筛选：手持无配方枪械打开工作台显示“没有匹配配方 / 手持物品筛选已开启”与“取消手持筛选”按钮，点击后恢复完整配方列表；
+  - LR 近战交互：持爪刀对准工作台显示 `[O] 交互`，按 O 成功打开工作台（验证 `InteractKey` LR 分支与覆盖层）；
+  - 背刺附魔：`lrtactical:backstab` 附魔成功写入爪刀；对同类猪背面一击掉血 8.75（10→1.25），正面一击掉血 7.0（10→3.0），背刺倍率生效；
+  - 易燃：`/effect give @s lrtactical:flammable` 成功挂上并显示火焰效果图标；燃烧瓶投掷生成燃烧云与火焰粒子；
+  - 铁砧拦截：爪刀 + 棒球棍放入铁砧输入槽，结果槽为空且显示红叉（不同 LR 物品不可合修/合附魔）。
+  - 未单独做交互断言项：盾受击/破防的屏幕震动、自定义音效、`ServerMessageMeleeAnimation` 的 PAL 第三人称挥砍（需联机/第三人称观察），代码路径与网络注册已核对，日志无异常。

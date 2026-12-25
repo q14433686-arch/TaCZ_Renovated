@@ -59,6 +59,7 @@ public class BedrockGunModel extends BedrockAnimatedModel {
 
     private boolean renderHand = true;
     private boolean renderMount;
+    private @Nullable ImpactMarkerRender impactMarker;
     private ItemStack currentGunItem;
     private int currentExtendMagLevel = 0;
 
@@ -243,6 +244,7 @@ public class BedrockGunModel extends BedrockAnimatedModel {
     public void setTextShowList(Map<String, TextShow> textShowList) {
         // 枪身文字（非瞄具 ocular 子树）不走目镜掩码：vanilla 管线按场景内容正常处理。
         textShowList.forEach((name, textShow) -> this.setFunctionalRenderer(name, bedrockPart -> new TextShowRender(this, textShow, currentGunItem, false)));
+        impactMarker = ImpactMarkerRender.of(getPath(modelMap.get(ImpactMarkerRender.NODE)), textShowList);
     }
 
     /** Prepares all stack-dependent visibility state before an immediate render or snapshot extraction. */
@@ -336,6 +338,12 @@ public class BedrockGunModel extends BedrockAnimatedModel {
                 : ScopeRenderTypes.clipForViewmodel(renderType, gunTexture,
                         transformType != null && transformType.firstPerson());
         super.submit(poseStack, transformType, collector, bodyType, light, overlay);
+        // Resolve animation keyframes against the posed rig now; the same boundary updates
+        // attached emitter anchors even when this frame has no new keyframes.
+        com.tacz.guns.client.particle.AnimationParticleDispatcher.submit(gunItem, this, poseStack, transformType, collector, light);
+        // 26.1.2: rangefinder impact-marker prediction line in first-person.
+        if (impactMarker != null && transformType != null && transformType.firstPerson())
+            impactMarker.submit(gunItem, poseStack, collector, ImpactMarkerRender.Layer.MODEL, overlay);
     }
 
 

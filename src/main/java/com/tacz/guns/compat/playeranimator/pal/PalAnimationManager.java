@@ -48,6 +48,14 @@ public final class PalAnimationManager {
         registerController(PlayerAnimatorCompat.ONCE_UPPER_ANIMATION, 95);
         registerController(PlayerAnimatorCompat.ROTATION_ANIMATION, 96);
 
+        // 每 tick 驱动一次所有客户端玩家，包括视野外玩家（对齐 26.3 R2 的 PAL update 重构）。
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post event) -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.level != null && !mc.isPaused()) {
+                mc.level.players().forEach(PlayerAnimatorCompat::updatePlayerLayers);
+            }
+        });
+
         // NeoForge: TACZ api events are posted on the game event bus
         // (NeoForge.EVENT_BUS.post(...), see ClientPacketHandlers / LivingEntityShootGun).
         PalAnimationManager manager = new PalAnimationManager();
@@ -59,6 +67,10 @@ public final class PalAnimationManager {
 
     private static void registerController(Identifier id, int priority) {
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(id, priority, avatar -> {
+            // PAL 会为每个 Avatar 调工厂（假人、以及单人世界里的服务端玩家）；只驱动客户端玩家。
+            if (!(avatar instanceof AbstractClientPlayer)) {
+                return null;
+            }
             PlayerAnimationController controller = new PlayerAnimationController(
                     avatar, (animationController, data, setter) -> PlayState.STOP
             );
@@ -74,6 +86,38 @@ public final class PalAnimationManager {
     public static boolean hasAnimations(GunDisplayInstance display) {
         Identifier fileId = display.getPlayerAnimator3rd();
         return fileId != null && PalAssetManager.INSTANCE.contains(fileId);
+    }
+
+    // 同一玩家可能在背包、手部、PIP 中被多次抽取，或在视野外完全不被抽取。
+    // 每个实体 tick 只决定一次片段；PAL 自己推进时钟。
+    private static final class Update {
+        int tick = Integer.MIN_VALUE;
+        boolean playing;
+    }
+
+    private static final Map<AbstractClientPlayer, Update> updates = new WeakHashMap<>();
+
+    public static boolean update(AbstractClientPlayer player) {
+        if (player.tickCount <= 0) {
+            return false;
+        }
+        Update state = updates.computeIfAbsent(player, unused -> new Update());
+        if (state.tick == player.tickCount || Minecraft.getInstance().isPaused()) {
+            return state.playing;
+        }
+        state.tick = player.tickCount;
+        ItemStack stack = player.getMainHandItem();
+        GunDisplayInstance display = !skipLocalFirstPerson(player) && stack.getItem() instanceof IGun
+                && player.getPose() != Pose.SLEEPING && !player.onClimbable()
+                && !player.isSwimming() && player.getPose() != Pose.FALL_FLYING
+                ? TimelessAPI.getGunDisplay(stack).orElse(null) : null;
+        state.playing = display != null && hasAnimations(display);
+        if (state.playing) {
+            play(player, display, player.walkAnimation.speed());
+        } else {
+            stopAll(player, 8);
+        }
+        return state.playing;
     }
 
     public static void play(AbstractClientPlayer player, GunDisplayInstance display, float limbSwingAmount) {
@@ -93,6 +137,7 @@ public final class PalAnimationManager {
 
     private static void playLower(AbstractClientPlayer player, GunDisplayInstance display, float limbSwingAmount) {
         if (isPlayerLie(player)) {
+            stop(player, PlayerAnimatorCompat.LOWER_ANIMATION, 8);
             return;
         }
         String name;

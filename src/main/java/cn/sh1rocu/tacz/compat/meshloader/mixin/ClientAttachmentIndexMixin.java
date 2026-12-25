@@ -51,6 +51,7 @@ public class ClientAttachmentIndexMixin {
         TaczPolyMeshAttachmentModel polyModel = new TaczPolyMeshAttachmentModel(pojo, version);
         polyModel.setIsScope(display.isScope());
         polyModel.setIsSight(display.isSight());
+        polyModel.setScopeLens(display.getScopeLens());
         polyModel.loadPolyMesh(PolyMeshSupport.toGeoPath(modelId));
         try {
             Field field = ClientAttachmentIndex.class.getDeclaredField("attachmentModel");
@@ -93,6 +94,7 @@ public class ClientAttachmentIndexMixin {
         TaczPolyMeshAttachmentModel polyLodModel = new TaczPolyMeshAttachmentModel(pojo, version);
         polyLodModel.setIsScope(display.isScope());
         polyLodModel.setIsSight(display.isSight());
+        polyLodModel.setScopeLens(display.getScopeLens());
         polyLodModel.loadPolyMesh(PolyMeshSupport.toGeoPath(lodModelId));
         try {
             Field lodField = ClientAttachmentIndex.class.getDeclaredField("lodModel");

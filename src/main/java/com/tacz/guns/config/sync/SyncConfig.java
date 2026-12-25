@@ -19,6 +19,8 @@ public class SyncConfig {
     public static ModConfigSpec.DoubleValue DAMAGE_BASE_MULTIPLIER;
     public static ModConfigSpec.DoubleValue ARMOR_IGNORE_BASE_MULTIPLIER;
     public static ModConfigSpec.DoubleValue HEAD_SHOT_BASE_MULTIPLIER;
+    /** 方块命中特效的同步半格（donor 26.1.2 BulletHitBlockEffectSendDistance）。 */
+    public static ModConfigSpec.IntValue BULLET_HIT_BLOCK_EFFECT_SEND_DISTANCE;
     public static ModConfigSpec.DoubleValue WEIGHT_SPEED_MULTIPLIER;
 
     // 需要同步到客户端，方便客户端 debug 显示碰撞箱
@@ -92,6 +94,10 @@ public class SyncConfig {
 
     private static void misc(ModConfigSpec.Builder builder) {
         builder.push("misc");
+
+        // 1.2.0：方块命中特效的同步半格（donor 26.1.2 BulletHitBlockEffectSendDistance）。
+        BULLET_HIT_BLOCK_EFFECT_SEND_DISTANCE = builder.comment("The farthest distance for the server to send bullet hit block effect packets, 0 means no limit")
+                .defineInRange("BulletHitBlockEffectSendDistance", 128, 0, Integer.MAX_VALUE);
 
         builder.comment("The entity's head hitbox during the headshot");
         builder.comment("Format: touhou_little_maid:maid [-0.5, 1.0, -0.5, 0.5, 1.5, 0.5]");
