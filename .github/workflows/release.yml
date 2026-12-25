@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: '已存在的本线 tag，须匹配 mod_version（例如 26.1.2的mod文件_1.2.0_R2，兼容旧式 26.1.2_R3）'
+        description: '已存在的本线 tag，须匹配 mod_version（例如 26.1.2的mod文件_1.2.0_R1，兼容旧式 26.1.2_R3）'
         required: true
         type: string
       title:

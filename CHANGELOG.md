@@ -3,18 +3,26 @@
 版本号格式：`1.1.8+neoforge.26.1.2.<标签>`。`+` 之后是 SemVer build metadata，
 因此枪包的 `tacz >= 1.1.8` 依赖检查照常通过（**禁止**改用 `-`，那是 pre-release，会静默不满足 `>=1.1.8`）。
 
-## 1.2.0+neoforge.26.1.2.R2 — 2026-12-25
+## 1.2.0+neoforge.26.1.2.R1 — 2026-12-25 / 2026-12-26 重发（tag `26.1.2的mod文件_1.2.0_R1`）
 
-**补全 R1 留作后续的两块内容：LRTactical 全量模块与 2026-12-25 渲染修复。**
-相对 R1，`+` build metadata 为 `neoforge.26.1.2.R2`；R1 的 1.2.0 语义与源码级等价审计补齐全部保留。
+> **2026-12-26 R1 重发布**：同日旧 1.2.0 R1 / R2 Release 与 tag 由维护者下架后统一以 R1 重新发布。
+> 本版累计包含原 1.2.0 R1 基线、原 R2 的 **LRTactical 全量模块** 与 **2026-12-25 渲染修复**，
+> 以及 12-25/26 的热修（射击链路、无 PIP 开镜 FOV、目镜边缘绘制优先级、枪口火光辐射与
+> 配置界面/语言键补齐、枪口面光源默认值与缺失资源标签等）。版本核心仍为 `1.2.0`。
 
-> **验证口径**：GitHub Actions 对 `arena/2612-lr-full` 头 `13402b2c` 的
-> `consistency` / `compile-check` / `build` 全绿（Java 25 完整构建 + 全部 `check` 门禁 +
-> NeoForge JUnit `:test`，含 `lrtactical.mixins.json` 应用成功）；本地静态门禁同轮通过。
-> **本轮未做游戏内实机测试**：LR 全量模块与 12-25 渲染修复只完成构建/静态验证；
-> R1 的 12-20 客户端冒烟不能代表本轮新增内容。
+### 2026-12-25/26 热修（并入 R1）
 
-### LRTactical 全量模块（相对 R1 的 109 类内置层）
+- **枪械射击链路修复**：修复 26.1.2 线枪械无法射出子弹、无曳光弹、不造成伤害、不扣除弹药的问题；
+  补齐 `LivingEntityDrawGun` / `LivingEntityMixin` / `ClientSetupEvent` / `FirstPersonRenderGunEvent` 等发射与客户端接线。
+- **瞄准镜开镜 FOV**：`CameraSetupEvent` 修正未开启 PIP 时开镜 FOV 不发生变化、实际没有放大倍率的问题。
+- **目镜边缘绘制优先级**：`ScopeRenderTypes` / `GunCrosshair` / `RingBand` 调整深度与绘制顺序，使目镜边缘不再压过镜内准星等绘制特效。
+- **枪口火光辐射与火控/热成像**：补齐动态面光源与配置接线；修复火控/热成像镜内 `%rangefinder%` 未解析；
+  枪口面光源开关（`MuzzleSurfaceLight` / `LegacyMuzzleLight` / `ExplosionSurfaceLight`）默认开启。
+- **游戏内配置项与语言键**：恢复渲染、枪声与警告相关缺失的 Cloth Config 条目；补齐三语（`en_us` / `zh_cn` / `zh_tw`）缺失配置键与游戏内文本。
+- **缺失资源与统计修正**：补齐原版附魔/物品标签、蘑菇标签、`tacz:gun_pack_injection` 战利品表、`gui.json` 图集与 Punchy Mixin 注册；
+  修正 `lrtactical:advancement/recipes/smith_table.json` 的 `recipes` 键为 `recipe`。
+
+### LRTactical 全量模块（原 R2 合并）
 
 - 从 26.3 线同步 LR 全量：LR Java 109 → **144 类**，新增 `flash_shield` 闪光盾
   （`FlashShieldItem` / `FlashShieldItemRenderer` / `LivingEntityFlashShieldMixin`）、
@@ -38,7 +46,7 @@
   `test_sticky_grenade` 的 index 与 recipe，共 18 个 `test_*.json`）。旧世界里的这些物品
   不会自动转换，升级前请备份并替换。
 
-### 12-25 渲染修复（与 26.4 `1ec01a65` / 1.21.11 `4a0d50e4` 同源）
+### 12-25 渲染修复（与 26.4 `1ec01a65` / 1.21.11 `4a0d50e4` 同源，原 R2 合并）
 
 - **剪枝植物表面受光随机偏移**：`SurfaceProjection.project(...)` 增加模型面投影，
   剪枝植物按 `BlockState#getOffset(pos)` 的模型随机偏移对齐受光副本；`SurfaceLights`
@@ -49,9 +57,7 @@
   `RenderConfig.SCOPE_THERMAL_EXPERIMENTAL_DEPTH_COMPENSATION` 默认 `false → true`，
   `ScopeThermalCapture.beginFrame` 的 `shaderPack` 门加入
   `RenderConfig.SCOPE_THERMAL_EXPERIMENTAL_DEPTH_COMPENSATION.get()`；关闭后回退
-  `NATIVE` 深度，行为与 R1 一致。
-- 三语 lang 补 `config.tacz.client.render.scope_thermal_experimental_depth_compensation`
-  及 `.desc`；`scripts/verify_lr_assets.py` 换 26.3 的双资源根版本（`--strict` 15 通过 0 失败）。
+  `NATIVE` 深度。三语 lang 补该配置键及 `.desc`；`scripts/verify_lr_assets.py` 换 26.3 的双资源根版本。
 
 ### 26.1.2 专属 API 适配（LR 全量落地时踩到的 26.1.2 差异）
 
@@ -66,7 +72,7 @@
   `Type.KEYSYM`、`Player.drop` 两参 / `Player.swing` 单参、`JumpSwayUtil.resetTimestamps()`、
   `ClientPacketHandlers.refreshCreativeTabContents()`、`SafeAdjustmentModifier` 类与构造 `public`。
 
-## 1.2.0+neoforge.26.1.2.R1 — 2026-12-25
+### 1.2.0 基线内容（原 R1）
 
 全量移植姊妹项目 `26.1.2` 线 1.2.0 的行为，并补齐源码级等价审计发现的遗漏：
 Bedrock 动画 `particle_effects` 与动画状态机 exiting epoch、Lua 脚本 API 守卫、
@@ -76,15 +82,12 @@ Bedrock 动画 `particle_effects` 与动画状态机 exiting epoch、Lua 脚本 
 第一人称弹道旋转冻结，以及标靶/雕像主人档案的原生 `ResolvableProfile` 持久化、
 旧 `owner_name`/`Owner` 标签迁移、异步身份解析与渲染插值。
 
-验证（2026-12-20 候选源码）：`./gradlew build` 通过；NeoForge 26.1.2.97 客户端使用本构建启动并进入世界，
-截图确认 AKM 手持与 HUD 正常。本机实例未安装 Iris/光影包，真实光影与热成像画面仍待有环境时验收。
-2026-12-25 发布 1.2.0 R1（tag `26.1.2的mod文件_1.2.0_R1`）：源码功能未再改动，由 GitHub
-Actions 在该 tag 上重新执行 compile-check / build / release（`verify_release.py --artifact`
-L0 门禁）并产出 jar；**本轮未重跑游戏内测试**，以上 12-20 的实机结论不自动覆盖可选 Mod
-矩阵、光影/热成像或完整专服流程。本线独有的移植坑见
-[`docs/records/PITFALLS_26_1_2_20261225.md`](docs/records/PITFALLS_26_1_2_20261225.md)。
+验证：原 R2 的 LR 全量与 12-25 渲染修复由 GitHub Actions 在 `arena/2612-lr-full` 头 `13402b2c` 完成
+`consistency` / `compile-check` / `build`（含 NeoForge JUnit `:test`）全绿；本次 R1 重发的源码由新 tag 的
+GitHub Actions 重新执行 `compile-check` / `build` / `release`（`verify_release.py --artifact` L0 门禁）并产出 jar。
+**本轮未重跑游戏内实机测试**；2026-12-20 的客户端冒烟只证明 TaCZ 核心路径，不自动覆盖可选 Mod 矩阵、光影/热成像或完整专服流程。
+本线独有的移植坑见 [`docs/records/PITFALLS_26_1_2_20261225.md`](docs/records/PITFALLS_26_1_2_20261225.md)。
 有意保留 Renovated 的 Glock 17 draw 音效清理与 XMAG 空仓换弹保护。
-
 ## 1.1.8+neoforge.26.1.2.R3-hotfix4 — 未发布
 
 > 跟进本仓库 `1.21.11` 分支 [PR #64](https://github.com/q14433686-arch/TaCZ_Renovated/pull/64)、

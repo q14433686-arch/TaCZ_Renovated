@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """26.1.2 release preflight and built-jar L0 checks (Python 3.11+, stdlib only).
 
-    python3 scripts/verify_release.py --tag 26.1.2的mod文件_1.2.0_R2
-    python3 scripts/verify_release.py --tag 26.1.2的mod文件_1.2.0_R2 --artifact
+    python3 scripts/verify_release.py --tag 26.1.2的mod文件_1.2.0_R1
+    python3 scripts/verify_release.py --tag 26.1.2的mod文件_1.2.0_R1 --artifact
 
     (legacy tags such as 26.1.2_R3-hotfix2 are still accepted when they match the
     build metadata label exactly)
