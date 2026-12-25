@@ -56,7 +56,7 @@
 ## 已知边界
 
 - [[列未实测、回退路径、不支持内容；不得把“未崩”写成“完全兼容”]]
-- LRTactical 是部分兼容框架，不含 flash_shield 或原作完整美术资源。
+- LRTactical 自 1.2.0 R2 起为全量模块（含 flash_shield、Backstab 附魔、屏震）；原作美术/音频为 All Rights Reserved，按 `LICENSES/LRTactical-Assets.NOTICE.md` 可撤回声明随 jar 附带，禁止单独提取/转发/售卖。
 - 明确依赖 TacZ:Arcana 的内容不受支持。
 
 ## 安装与枪包

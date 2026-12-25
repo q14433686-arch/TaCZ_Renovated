@@ -3,6 +3,69 @@
 版本号格式：`1.1.8+neoforge.26.1.2.<标签>`。`+` 之后是 SemVer build metadata，
 因此枪包的 `tacz >= 1.1.8` 依赖检查照常通过（**禁止**改用 `-`，那是 pre-release，会静默不满足 `>=1.1.8`）。
 
+## 1.2.0+neoforge.26.1.2.R2 — 2026-12-25
+
+**补全 R1 留作后续的两块内容：LRTactical 全量模块与 2026-12-25 渲染修复。**
+相对 R1，`+` build metadata 为 `neoforge.26.1.2.R2`；R1 的 1.2.0 语义与源码级等价审计补齐全部保留。
+
+> **验证口径**：GitHub Actions 对 `arena/2612-lr-full` 头 `13402b2c` 的
+> `consistency` / `compile-check` / `build` 全绿（Java 25 完整构建 + 全部 `check` 门禁 +
+> NeoForge JUnit `:test`，含 `lrtactical.mixins.json` 应用成功）；本地静态门禁同轮通过。
+> **本轮未做游戏内实机测试**：LR 全量模块与 12-25 渲染修复只完成构建/静态验证；
+> R1 的 12-20 客户端冒烟不能代表本轮新增内容。
+
+### LRTactical 全量模块（相对 R1 的 109 类内置层）
+
+- 从 26.3 线同步 LR 全量：LR Java 109 → **144 类**，新增 `flash_shield` 闪光盾
+  （`FlashShieldItem` / `FlashShieldItemRenderer` / `LivingEntityFlashShieldMixin`）、
+  `Backstab` 附魔、`BurnedEffect` / `EffectCureProtection`、屏震 `ScreenShake`、
+  自定义音效包 `ServerMessageCustomSound`、LR 第三人称 PAL 动画（`LrPalAnimations` /
+  `LrPalRotationAdjustment`）、切换使用模式 `ConsumableToggleUse` + `MinecraftToggleUseMixin`、
+  盾牌/反馈网络包等。
+- 导入原作资源根 `src/lrtactical_assets/resources/`（273 个记录文件）与主资源
+  `assets/lrtactical`、`data/lrtactical`（34 文件），`build.gradle` 的
+  `sourceSets.main.resources` 增加该资源根，`processResources` 把
+  `LICENSES/LRTactical-Assets.NOTICE.md` 与 `LRTACTICAL_ASSETS.tsv` 打进
+  `META-INF/licenses`；`mods.toml` 描述改为完整内置 LR 模块与 ARR 声明。
+- LR 同步协议升为 **`lr2`**（`LrNetworkHandler.VERSION`）：新增反馈/动画/屏震/自定义音效包
+  并改动投掷物生成数据粒子格式，混合 `lr1`/`lr2` 端不能互解。
+- tacz 侧接线：`ClientSetupEvent` 注册 LR 客户端重载监听；`PlayerAnimatorCompat` 初始化
+  `LrThirdPersonAnimation`；`CreativePackFilters` 识别 `lrtactical` 命名空间与
+  `ICustomItem`；`InteractKeyTextOverlay` 接 `LrInteractKey.mainHandHoldsMelee`；补
+  `com.tacz.guns.util.BufMapCodec`。
+- **移除 9 个内置 LR 测试物品**（`test_medkit` / `test_knife` / `test_c4` / `test_flashbang` /
+  `test_gas_grenade` / `test_grenade` / `test_smoke_grenade` / `test_splash_grenade` /
+  `test_sticky_grenade` 的 index 与 recipe，共 18 个 `test_*.json`）。旧世界里的这些物品
+  不会自动转换，升级前请备份并替换。
+
+### 12-25 渲染修复（与 26.4 `1ec01a65` / 1.21.11 `4a0d50e4` 同源）
+
+- **剪枝植物表面受光随机偏移**：`SurfaceProjection.project(...)` 增加模型面投影，
+  剪枝植物按 `BlockState#getOffset(pos)` 的模型随机偏移对齐受光副本；`SurfaceLights`
+  增加模型受光批次（`ModelDraw`，`QuadInstance.putBakedQuad` + `bias` 抬离）。
+- **受光层背面剔除**：`FlashMaterials` 新增 `Layer.SURFACE_MODEL` 与 `surfaceModel(...)`，
+  对 `SURFACE_MODEL` 启用 `.withCull(true)` 且不写 `NO_OVERLAY`。
+- **热成像光影深度补偿开关生效并默认开启**：
+  `RenderConfig.SCOPE_THERMAL_EXPERIMENTAL_DEPTH_COMPENSATION` 默认 `false → true`，
+  `ScopeThermalCapture.beginFrame` 的 `shaderPack` 门加入
+  `RenderConfig.SCOPE_THERMAL_EXPERIMENTAL_DEPTH_COMPENSATION.get()`；关闭后回退
+  `NATIVE` 深度，行为与 R1 一致。
+- 三语 lang 补 `config.tacz.client.render.scope_thermal_experimental_depth_compensation`
+  及 `.desc`；`scripts/verify_lr_assets.py` 换 26.3 的双资源根版本（`--strict` 15 通过 0 失败）。
+
+### 26.1.2 专属 API 适配（LR 全量落地时踩到的 26.1.2 差异）
+
+- `minecraft.gui.screen()` → 字段 `minecraft.screen`（`LrPalRotationAdjustment`、`ConsumableToggleUse`）；
+- `KeyMapping` 在 26.1.2 没有 `matches(InputConstants.Key)` 重载：`ConsumableToggleUse` 改
+  `matches(KeyEvent)` / `matchesMouse(MouseButtonEvent)`，`MeleeAttackKeys` 改
+  `key.equals(mapping.getKey())`；
+- `EffectCloudGrenadeEntity` 保留 26.1.2 旧拼写 `isInstantenous()` / `applyInstantenousEffect(...)`；
+- `LivingEntity#blockUsingItem` 在 26.1.2 为 **2 参** `(ServerLevel, LivingEntity)`，
+  `LivingEntityFlashShieldMixin` 按 26.1.2 字节码改 `@Shadow` 与调用；
+- 与 26.2 共通的差异：`PoseStack.rotate` → `mulPose`、`InputConstants.isKeyDown(window, key)`、
+  `Type.KEYSYM`、`Player.drop` 两参 / `Player.swing` 单参、`JumpSwayUtil.resetTimestamps()`、
+  `ClientPacketHandlers.refreshCreativeTabContents()`、`SafeAdjustmentModifier` 类与构造 `public`。
+
 ## 1.2.0+neoforge.26.1.2.R1 — 2026-12-25
 
 全量移植姊妹项目 `26.1.2` 线 1.2.0 的行为，并补齐源码级等价审计发现的遗漏：

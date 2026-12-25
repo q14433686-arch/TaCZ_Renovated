@@ -83,7 +83,7 @@ zip 可以直接放入，无需解压；也支持解压后的文件夹。无论�
 
 [h1=LRTactical 与 Arcana]
 
-本项目内置的是 LRTactical 的部分兼容框架，并非其完整 NeoForge 发行版：不包含原作完整美术资源，flash_shield 尚未移植，也不能保证所有相关内容包直接兼容。内容包仍须自行携带其获准分发的模型、贴图、动画与音效。
+本项目自 1.2.0 R2 起内置 LRTactical 全量模块（144 个源码类：四类物品、flash_shield 闪光盾、Backstab 附魔、屏震、第三人称动画等，并附带原作资源根；同步协议 lr2，混合 lr1/lr2 端不能互解）。原作美术与音频为 All Rights Reserved，依据 META-INF/licenses/LRTactical-Assets.NOTICE.md 的可撤回声明随 jar 附带（不是正式授权，禁止单独提取、转发或售卖）；也不能保证所有第三方 LRTactical 内容包直接兼容。内容包仍须自行携带其获准分发的动画与音效。
 
 本项目不包含 [url=https://www.curseforge.com/minecraft/mc-mods/tacz-arcana-timeless-and-classics-guns]TacZ:Arcana[/url]，也未实现其 API 或受保护资产加载流程。明确要求 Arcana 的内容包目前不属于受支持范围。紫黑贴图或模型缺失并不能单独证明枪包依赖 Arcana，也可能由目录层级、资源路径、版本约束或文件不完整造成。
 

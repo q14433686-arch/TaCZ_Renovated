@@ -13,9 +13,13 @@
   不据此宣称所有枪包及其版本均已验收，也不把旧 R2 jar 视为包含此修复。
   本线仍使用 LuaJ 3.0.1，未证明与官方 Figura fork 全部行为等价；原始 API 证据见
   [`records/SCRIPT_STRINGLIB_RESTORE_2612_20260906.md`](records/SCRIPT_STRINGLIB_RESTORE_2612_20260906.md)。
-- **依赖 `lrtactical` 的内容包**：R1 起完整可用（LRTactical 框架已内置，
-  单机+专服实测 PASS；flash_shield 除外）。台账见
-  [`records/LR2_INVENTORY.md`](records/LR2_INVENTORY.md)。
+- **依赖 `lrtactical` 的内容包**：R2 起内置 **LRTactical 全量模块**（144 类：
+  throwable/melee/detonator/consumable、`flash_shield`、`Backstab` 附魔、`BurnedEffect` /
+  `EffectCureProtection`、屏震、PAL 第三人称动画；`src/lrtactical_assets/resources` 273 文件 +
+  主资源 34 文件；同步协议 **`lr2`**，混合 `lr1`/`lr2` 端不能互解）。原作美术/音频为
+  All Rights Reserved，按 `LICENSES/LRTactical-Assets.NOTICE.md` 可撤回声明随 jar 附带。
+  R1 的框架层曾通过单机+专服验收（[`records/LR2_INVENTORY.md`](records/LR2_INVENTORY.md)）；
+  **R2 新增的全量内容只通过 CI 构建与静态门禁，未实机**。
 
 ## 可选 mod
 

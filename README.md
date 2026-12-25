@@ -14,7 +14,9 @@
 本仓库把 TaCZ 移植到 **Minecraft 26.1.2 NeoForge**。游戏语义来自姊妹项目
 [TaCZ Refabricated Unofficial](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial)
 （Fabric 26.x / 1.21.11 移植）的 26.1.2 分支；本仓库当前发布版本为
-**`1.2.0+neoforge.26.1.2.R1`**（2026-12-25 已发布，tag `26.1.2的mod文件_1.2.0_R1`）。
+**`1.2.0+neoforge.26.1.2.R2`**（2026-12-25 已发布，tag `26.1.2的mod文件_1.2.0_R2`；
+在 R1（1.2.0 全量语义 + 源码级等价审计补齐）之上补全 **LRTactical 全量模块** 与
+**2026-12-25 渲染修复**）。
 本线独有的移植坑见
 [`docs/records/PITFALLS_26_1_2_20261225.md`](docs/records/PITFALLS_26_1_2_20261225.md)。
 
@@ -26,8 +28,8 @@
 
 | Minecraft | 加载器 | 状态 |
 |---|---|---|
-| **26.1.2** | NeoForge | **本仓库默认分支**（`1.2.0+neoforge.26.1.2.R1` 已发布，tag `26.1.2的mod文件_1.2.0_R1`；发布文件见 [Releases](https://github.com/q14433686-arch/TaCZ_Renovated/releases) 与 [CurseForge 1663324](https://www.curseforge.com/minecraft/mc-mods/unofficial-tacz-renovated)） |
-| **26.2** | NeoForge | [`26.2` 分支](https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.2)（`1.2.0+neoforge.26.2.R1` 已发布） |
+| **26.1.2** | NeoForge | **本仓库默认分支**（`1.2.0+neoforge.26.1.2.R2` 已发布，tag `26.1.2的mod文件_1.2.0_R2`；R2 补全 LRTactical 全量模块与 12-25 渲染修复；发布文件见 [Releases](https://github.com/q14433686-arch/TaCZ_Renovated/releases) 与 [CurseForge 1663324](https://www.curseforge.com/minecraft/mc-mods/unofficial-tacz-renovated)） |
+| **26.2** | NeoForge | [`26.2` 分支](https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.2)（`1.2.0+neoforge.26.2.R2` 已发布） |
 | **1.21.11** | NeoForge | [`1.21.11` 分支](https://github.com/q14433686-arch/TaCZ_Renovated/tree/1.21.11)（`1.2.0+neoforge.1.21.11.R2` 已发布） |
 | **26.3** | NeoForge | [`26.3` 分支](https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.3)（`1.2.0+neoforge.26.3.R1` 已发布） |
 | **26.4 / 26.4.1** | NeoForge | 独立仓库 [`TaCZ_Renovated_26.4`](https://github.com/q14433686-arch/TaCZ_Renovated_26.4) / [`TaCZ_Renovated_26.4.1`](https://github.com/q14433686-arch/TaCZ_Renovated_26.4.1)（`1.2.0` R1 已发布） |
@@ -43,7 +45,7 @@
 | 加载器 | **NeoForge 26.1.2.x**（release 通道；开发基于 26.1.2.97） |
 | Java | 游戏侧随 NeoForge 安装器（源码构建需 JDK 25） |
 | 硬依赖 | **无**（不需要 Fabric API / Forge Config API Port，配置走 NeoForge 原生） |
-| 本 mod | **`1.2.0+neoforge.26.1.2.R1`** |
+| 本 mod | **`1.2.0+neoforge.26.1.2.R2`** |
 
 可选集成（Cloth Config 图形配置、Iris 光影、Player Animation Library 第三人称动画、
 Controllable、Shoulder Surfing、JEI/REI、Carry On、FirstPerson Model）的
@@ -61,11 +63,15 @@ Controllable、Shoulder Surfing、JEI/REI、Carry On、FirstPerson Model）的
 - 为 26.x API 与 NeoForge 事件面改写的注册、网络、资源加载、GUI 和渲染接线；
 - 若干可选模组的兼容接线。
 
-**LRTactical 内置框架**（R1 起）：throwable/melee/detonator/consumable 四类物品与
-五类投掷行为，依赖 `lrtactical` 的内容包完整可用。范围界定：flash_shield 未含；
-原作美术零打包，道具模型/贴图由内容包提供，无内容包时显示原版占位模型。
-（开发史：WP07 撤回 → WP-LR2 重启并通过单机+专服验收，
-见 [`docs/records/LR2_INVENTORY.md`](docs/records/LR2_INVENTORY.md)。）
+**LRTactical 全量模块**（R2 起，与 26.3 / 26.2 同级）：throwable/melee/detonator/consumable
+四类物品、五类投掷行为、`flash_shield` 闪光盾、`Backstab` 附魔、`BurnedEffect` /
+`EffectCureProtection`、屏震、LR 第三人称 PAL 动画，共 144 个源码类 +
+`src/lrtactical_assets/resources` 273 个原作资源文件 + 主资源 34 文件；LR 同步协议为
+`lr2`（混合 `lr1`/`lr2` 端不能互解）。原作美术/音频为 All Rights Reserved，按
+`LICENSES/LRTactical-Assets.NOTICE.md` 的可撤回声明随 jar 附带（禁止单独提取/转发/售卖）。
+（开发史：WP07 撤回 → WP-LR2 重启并通过单机+专服验收，见
+[`docs/records/LR2_INVENTORY.md`](docs/records/LR2_INVENTORY.md)；R2 的合入与适配见
+[`docs/records/PITFALLS_26_1_2_20261225.md`](docs/records/PITFALLS_26_1_2_20261225.md)。）
 
 **内置 Mesh 加载器（TML）**（R1 后随渲染线一并移植）：枪包可在 geo.json 骨骼上携带
 `poly_mesh` 网格（`"model_type": "mesh"`），由本 mod 直接解析渲染，带第一人称 /
@@ -152,7 +158,7 @@ zip 可以直接加载，也可以解压为目录。无论哪种形式，包根�
 
 ### 版本约束
 
-本仓库的完整版本号 `1.2.0+neoforge.26.1.2.R1` 中，`1.1.8` 是 SemVer 核心，
+本仓库的完整版本号 `1.2.0+neoforge.26.1.2.R2` 中，`1.2.0` 是 SemVer 核心，
 `+` 之后是构建元数据，不参与版本先后比较——因此枪包常见的 `tacz >= 1.1.8` 谓词照常通过。
 一个枪包最终是否通过检查，取决于它写下的完整谓词，不能笼统理解为"所有旧包都兼容"。
 
@@ -172,7 +178,7 @@ zip 可以直接加载，也可以解压为目录。无论哪种形式，包根�
 
 - 明确依赖 **TaCZ:Arcana** 的内容包：本仓库不提供 Arcana，也未实现其 API
   （Arcana 官方发布为 1.20.1 Forge，姊妹项目 2026-08-12 核对）。
-- LRTactical 的 flash_shield（独立子系统 + 原作 ARR 美术，未移植，与姊妹项目同边界）。
+- ~~LRTactical 的 flash_shield~~（R2 起已随 LR 全量模块内置；原作美术/音频为 ARR，按 `LICENSES/LRTactical-Assets.NOTICE.md` 可撤回声明附带）。
 
 紫黑贴图或模型缺失不能直接证明"依赖 Arcana"，也可能是目录层级、资源路径、
 版本谓词或包不完整造成的。

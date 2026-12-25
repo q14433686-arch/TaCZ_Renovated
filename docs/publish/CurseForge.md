@@ -87,10 +87,14 @@ translations. After adding a pack, run `/tacz reload` on the server and press
 
 ## LRTactical and Arcana
 
-The built-in LRTactical layer is a **partial compatibility framework**, not a
-complete NeoForge distribution. It does not bundle the original art, does not
-include `flash_shield`, and cannot guarantee that every LRTactical content pack
-will work. Content packs must provide all assets they are licensed to distribute.
+Since 1.2.0 R2 the built-in **full LRTactical module** (144 source files,
+`flash_shield`, Backstab enchantment, screen shake, PAL animations and the
+original resource root) is bundled, matching the 26.3 / 26.2 lines; the sync
+protocol is `lr2`. The original LRTactical art and audio remain **All Rights
+Reserved** and are shipped under the revocable notice in
+`META-INF/licenses/LRTactical-Assets.NOTICE.md` (not a formal license; do not
+extract, redistribute or sell them separately). Not every third-party LRTactical
+content pack is guaranteed to work.
 
 This project does not include **TacZ:Arcana** or implement its API or protected
 asset-loading process. Packs that explicitly require Arcana are unsupported.

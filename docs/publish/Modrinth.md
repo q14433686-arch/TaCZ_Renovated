@@ -84,10 +84,13 @@ a pack.
 
 ## LRTactical and Arcana
 
-The integrated LRTactical code is a **partial compatibility framework**, not a
-complete NeoForge release. It excludes the original complete art set and
-`flash_shield`, and it does not guarantee every related content pack. Packs must
-provide the assets they are licensed to distribute.
+Since 1.2.0 R2 the integrated **full LRTactical module** is bundled (144 source
+files, `flash_shield`, Backstab enchantment, screen shake, PAL animations and the
+original resource root; sync protocol `lr2`). The original LRTactical art and
+audio are **All Rights Reserved**, shipped under the revocable notice in
+`META-INF/licenses/LRTactical-Assets.NOTICE.md`; do not extract, redistribute
+or sell them separately. Not every third-party LRTactical content pack is
+guaranteed to work.
 
 This project does not include
 [TacZ:Arcana](https://www.curseforge.com/minecraft/mc-mods/tacz-arcana-timeless-and-classics-guns)
