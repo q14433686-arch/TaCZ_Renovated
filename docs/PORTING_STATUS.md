@@ -1,18 +1,19 @@
 # 移植状态
 
 目标版本：Minecraft **26.2** + NeoForge **26.2.0.64**（release）。
-当前发布版本：**1.2.0+neoforge.26.2.R1**（2026-12-25 发布，tag `26.2的mod文件_1.2.0_R1`）。
-状态：**1.2.0 R1 已发布（2026-12-25）；此前 1.1.8 系列的 R3-hotfix4（2026-10-27）、
-R3-hotfix / R3 / R2 / R1 / R1-hotfix 亦已发布。**
-1.2.0 R1 的验证基线为 2026-12-21 的 JDK 25 clean build、全部 check 门禁、真实 jar
-内容审计、独立专服启停、单人 AKM/M870 交互，以及独立专服 + 客户端 `MPDev` 的
-AKM 换弹/开火实机冒烟（源码在 12-21 修复后未再改动功能，只并入发版文档与
-release workflow 更新）；证据与精确范围见
-[运行时回迁与实机验收记录](records/RUNTIME_BINDING_BACKPORT_262_20261221.md)。
-本轮发版由 GitHub Actions 重新执行全量 build / L0 门禁并产出 jar。
+当前发布版本：**1.2.0+neoforge.26.2.R2**（2026-12-25 发布，tag `26.2的mod文件_1.2.0_R2`）。
+状态：**1.2.0 R2 已发布（2026-12-25，补全 LR 全量模块 + 12-25 渲染修复）；此前 1.2.0 R1 与
+1.1.8 系列的 R3-hotfix4（2026-10-27）、R3-hotfix / R3 / R2 / R1 / R1-hotfix 亦已发布。**
+1.2.0 R2 的验证基线为 2026-12-25 GitHub Actions 对 `arena/262-lr-full` 头 `e19c3f99` 的
+`consistency` / `compile-check` / `build` 全绿（Java 25 完整构建 + 全部 check 门禁 +
+NeoForge JUnit `:test`，含 `lrtactical.mixins.json` 应用成功）与本地静态门禁通过；
+**本轮没有重新做游戏内实机测试**，R2 新增的 LR 全量模块与渲染修复只到构建/静态验证。
+R1 于 2026-12-21 的实机证据（JDK 25 clean build、独立专服启停、单人 AKM/M870 交互、
+独立专服 + 客户端 `MPDev` 的 AKM 换弹/开火冒烟）继续证明 TaCZ 核心路径，不能代表 R2 新增内容；
+证据与精确范围见 [运行时回迁与实机验收记录](records/RUNTIME_BINDING_BACKPORT_262_20261221.md)。
 本页其余矩阵中未跑项仍不标为 PASS。
 
-> 最后更新：2026-12-25（1.2.0 R1 发版：版本标签统一、release.yml 接入 tag 自动发布、
+> 最后更新：2026-12-25（1.2.0 R2 发版：合入 LR 全量模块与 12-25 渲染修复、26.2 API 适配；
 > 本线坑记录见 [`PITFALLS_26_2_20261225.md`](records/PITFALLS_26_2_20261225.md)）。
 > 本文只记录诚实状态；README 不作为逐包进度日志。
 
@@ -25,7 +26,7 @@ release workflow 更新）；证据与精确范围见
 | WP-262-2 非渲染 | Gui/HUD/AT；R1 network/getName 回流；LR payload/reload/dedicated 接线 | 当前 HEAD L2/L3/L2.5 |
 | WP-262-3 渲染 | stage-boundary ocular mask、Feature/PiP/Gizmo/hand API、Iris bridge | OpenGL/Iris/Vulkan 完整 GPU 矩阵 |
 | WP-262-4 可选兼容 | 26.2 坐标重钉、Carry On 2.11、FPM/NEA dormant bridge、Punchy 让出 mixin、矩阵文档 | `COMPATIBILITY.md` 全部游戏内项目 |
-| WP-262-LR | 26.1.2 R1 的 109 Java LR 层、资源、四处接线；粒子/药效/mixin/item-model 对齐 26.2 | LR 单机、专服、多人、内容包专项 |
+| WP-262-LR | R2：26.3 全量 LR（144 Java 类 + `src/lrtactical_assets` 273 文件 + 主资源 34 文件，`lr2` 协议）合入，tacz 侧接线与 26.2 专属 API 适配；12-25 渲染修复合入 | LR 单机、专服、多人、内容包专项（本轮未实机） |
 | WP-262-5 发布准备 | README/CHANGELOG/LICENSES/状态文档 | 1.2.0 R1 的构建、审计、专服与单/联机冒烟已落档；完整 L0–L4 与可选矩阵仍未全跑 |
 | WP-262-6 1.2.0 移植 | 供体 1.2.0 全量语义（枪包覆盖层/分片同步、弹药源与卸弹、变体与适配器、OEM、计时、默认包）+ 运行时绑定/重入修复 + 30 组离线夹具 | clean build 与离线门禁通过；已做专服/单人/联机 OpenGL 冒烟；完整 L0–L4、Iris/Vulkan、默认包全矩阵未全跑 |
 
@@ -43,7 +44,8 @@ release workflow 更新）；证据与精确范围见
 
 ## 版本基线
 
-- **26.2 1.2.0 R1（当前工作树，未发布，2026-10-27）**：全量移植姊妹 Fabric 26.2 线的
+- **26.2 1.2.0 R2（2026-12-25 发布）**：在 R1 之上合入 LR 全量模块（144 类 + ARR 资源根 + `lr2`）与 12-25 渲染修复（剪枝植物受光 `state.getOffset`、`SURFACE_MODEL` 背面剔除、热像深度补偿默认 `true` 且被消费）；26.2 API 差异见 `PITFALLS_26_2_20261225.md` §4/§8。
+- **26.2 1.2.0 R1（2026-12-25 发布）**：全量移植姊妹 Fabric 26.2 线的
   1.2.0（供体 `1b4af9f`→`67c05f32`，成品 `1.2.0+fabric.26.2.R1`）。Mod 自身版本由
   `1.1.8` 升到 `1.2.0`；枪包 `dependencies.tacz` 自此按 1.2.0 比较，并按 MC 版本分层。
   实际改动量（相对 R3-hotfix4）：Java 161 文件 +7,385/−1,112、resources 140 文件

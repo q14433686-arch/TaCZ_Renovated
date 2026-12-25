@@ -28,9 +28,9 @@
 1. 把本线工作分支（如 `arena/01a078b2-...`）合并到 `26.2` 分支（发版 commit
    已含版本 bump + CHANGELOG/README 同步 + 验证状态落档）；
 2. `bash scripts/check_release_consistency.sh --strict` 必须通过；
-3. 在 `26.2` 分支合并 commit 上打 tag（1.2.0 起 → `26.2的mod文件_1.2.0_R1`；
+3. 在 `26.2` 分支合并 commit 上打 tag（1.2.0 起 → `26.2的mod文件_1.2.0_R2`；
    旧式仍兼容 `26.2_R3`）并 push：
-   `git tag 26.2的mod文件_1.2.0_R1 && git push origin 26.2的mod文件_1.2.0_R1`；
+   `git tag 26.2的mod文件_1.2.0_R2 && git push origin 26.2的mod文件_1.2.0_R2`；
 4. push tag 即自动发布；或手动 `gh workflow run release -f tag=26.2的mod文件_1.2.0_R1 -f title="TaCZ: Renovated"`
    （需 release workflow 已上线。现成的 workflow 草稿在本仓库
    `docs/publish/release.yml`——沙箱/机器人凭据无 `workflows` 权限，无法直接 push

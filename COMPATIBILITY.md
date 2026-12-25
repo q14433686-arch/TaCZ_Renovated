@@ -1,10 +1,10 @@
 # TaCZ: Renovated 26.2 兼容矩阵
 
-适用构建：`1.1.8+neoforge.26.2.R2`（**R2 期快照**；TML / PIP 的专项说明见根 README §2 与
+适用构建：`1.2.0+neoforge.26.2.R2`（TML / PIP 的专项说明见根 README §2 与
 [`docs/MESH_LOADER.md`](docs/MESH_LOADER.md)）
 
 游戏 / 加载器：Minecraft 26.2 / NeoForge 26.2.0.64  
-核验日期：2026-08-22（2026-09-02 补：Iris 行实机反馈）
+核验日期：2026-08-22（2026-09-02 补：Iris 行实机反馈；2026-12-25 R2 更新 LR 全量范围）
 
 > **状态纪律**：下表的“API 已核”表示发布文件、坐标与源码签名已核对，**不等于游戏内
 > PASS**。旧 L0-L3 回执覆盖 LR 合入前的 26.2 核心候选；当前 R2 候选必须
@@ -15,12 +15,15 @@
 | 范围 | 本仓接入 | 当前状态 |
 |---|---|---|
 | 四类物品与五类投掷行为 | throwable / melee / detonator / consumable；explode / sticky / smoke / stun / effect-cloud | 26.2 source/API 已核；未实机 |
-| 数据与网络 | index/data/recipe/filter/Lua；独立 `lr1` payload；登录/重载同步 | NeoForge 26.2 API 已核；未实机 |
-| 客户端反馈 | tooltip、使用进度 HUD、分类冷却、耳鸣、实体/动态物品渲染 | 26.2 mixin/事件目标已核；未实机 |
-| 明确排除 | flash_shield；原作 ARR 美术 | 不实现/不打包，不宣称支持 |
+| 闪光盾 / 附魔 / 状态 | `flash_shield`（被动闪光盾 + `LivingEntityFlashShieldMixin`）、`Backstab` 附魔、`BurnedEffect` / `EffectCureProtection`、屏震、LR 第三人称 PAL 动画（144 Java 类，R2 起） | 26.2 编译与 mixin 应用已过；未实机 |
+| 数据与网络 | index/data/recipe/filter/Lua；独立 **`lr2`** payload（混合 `lr1`/`lr2` 端不能互解）；登录/重载同步 | NeoForge 26.2 API 已核；未实机 |
+| 客户端反馈 | tooltip、使用进度 HUD、分类冷却、耳鸣、实体/动态物品渲染、切换使用模式 `ConsumableToggleUse` | 26.2 mixin/事件目标已核；未实机 |
+| 原作美术/音频（R2 起） | `src/lrtactical_assets/resources` 273 文件 + 主资源 34 文件；All Rights Reserved，按 `LICENSES/LRTactical-Assets.NOTICE.md` 可撤回声明随 jar 附带 | 随 jar 附带；禁止单独提取/转发/售卖 |
+| 测试物品 | 9 个内置 LR 测试物品（`test_*` index/recipe）自 R2 起移除 | 不提供；旧存档物品不自动转换 |
 
 来源与 descriptor 证据见
-[`docs/records/LR_R1_SYNC_26_2_20260822.md`](docs/records/LR_R1_SYNC_26_2_20260822.md)。
+[`docs/records/LR_R1_SYNC_26_2_20260822.md`](docs/records/LR_R1_SYNC_26_2_20260822.md)；
+R2 全量 LR 与 12-25 渲染修复见 [`docs/records/PITFALLS_26_2_20261225.md`](docs/records/PITFALLS_26_2_20261225.md)。
 
 ## 依赖钉选
 

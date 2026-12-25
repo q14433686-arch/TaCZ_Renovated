@@ -65,7 +65,7 @@ LRTactical 额外纪律：
 - `SimpleParticleType` 使用 26.2 可访问工厂或匿名子类，不能直接调用 protected 构造器；
 - `GuiGraphicsExtractor#itemCooldown(ItemStack,int,int)V` 与
   `SoundEngine#calculateVolume(SoundInstance)F` 每次 bump 都需重新核 descriptor；
-- flash_shield 与原作 ARR 美术保持排除。
+- R2 起 flash_shield 已随 LR 全量模块内置；原作美术/音频为 All Rights Reserved，按 `LICENSES/LRTactical-Assets.NOTICE.md` 的可撤回声明随 jar 附带（`src/lrtactical_assets/resources` 资源根，`build.gradle` 必须保留该 `srcDir`，否则物品紫黑块）。
 
 ## 5. 渲染纪律
 

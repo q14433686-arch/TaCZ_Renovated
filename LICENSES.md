@@ -10,10 +10,10 @@
 | `GunPackVersions` 版本与谓词解析 | 基于 Fabric Loader（Copyright 2016 FabricMC，Apache-2.0），许可证副本见 [`fabric-loader-APACHE-2.0.txt`](src/main/resources/META-INF/licenses/fabric-loader-APACHE-2.0.txt)；二进制内容仍须验包 |
 | `client/particle/bedrock/` 粒子及 Molang 移植 | SimpleBedrockModel `71ad526`，LGPL-3.0；[来源说明](LICENSES/SimpleBedrockModel.NOTICE.md)、[LGPL 文本](LICENSES/SimpleBedrockModel-LGPL-3.0.txt)及 GPL 文本随源码保留，另有部分 Molang 文件保留 Unnamed Team 的 MIT 许可头（[`Mocha-MIT.txt`](src/main/resources/META-INF/licenses/Mocha-MIT.txt)）；二进制内容仍须验包 |
 | 上游代码谱系 MCModderAnchor/TACZ、Sh1roCu/TACZ-Refabricated、q14433686-arch/TaCZ_Refabricated_Unofficial、MUKSC/TACZ-1.21.1 | GPL-3.0 |
-| 内置 LRTactical 代码与 Lua 逻辑（`me/xjqsh/lrtactical`，109 个源文件，仅代码） | GPL-3.0 ← [`LesRaisins-Studios/LesRaisins-Tactical-Equipements`](https://github.com/LesRaisins-Studios/LesRaisins-Tactical-Equipements)（Programmer: xjqsh，Artist: LeComte） |
+| 内置 LRTactical 代码与 Lua 逻辑（`me/xjqsh/lrtactical`，144 个源文件） | GPL-3.0 ← [`LesRaisins-Studios/LesRaisins-Tactical-Equipements`](https://github.com/LesRaisins-Studios/LesRaisins-Tactical-Equipements)（Programmer: xjqsh，Artist: LeComte） |
 | `com/maydaymemory/mae`（`Pose` / `DummyPose`） | Mayday Animation Engine（`com.maydaymemory:mae`，SimpleBedrockModel 的编译期依赖）的**编译期桩**：一个空接口 + 一个 dummy 实现，不含 MAE 任何代码；仅在缺少 MAE 的编译环境中替代其 `Pose` 类型 |
 | LR 占位 item model / particle JSON | 本移植代码资源；只引用 Minecraft vanilla 贴图/模型 |
-| LRTactical 原作美术 | **不打包**；原作 Art Assets: All Rights Reserved |
+| LRTactical 原作美术/音频（`src/lrtactical_assets/resources` 273 文件 + 主资源 34 文件，R2 起） | 原作 Art Assets: **All Rights Reserved**；随 jar 附带依据 `LICENSES/LRTactical-Assets.NOTICE.md` 的可撤回声明（基于原作者非正式意见、不是正式授权）；禁止单独提取、转发、售卖或放在付费下载后；如有作者异议按 NOTICE 撤回。记录见 `LRTACTICAL_ASSETS.tsv` |
 | 原版枪模资源（模型/贴图/音效） | CC BY-NC-ND 4.0（**非商业**、禁止演绎；随 jar 分发的默认枪包受此约束，故本 mod jar 整体按非商业再分发处理，与原版 TaCZ 同一约束） |
 | 本仓库品牌图标 `icon.png` / `logo.png` | 本项目原创（`scripts/generate_branding.py`），**不是**官方 TaCZ 美术的衍生品 |
 | TacZ Mesh Loader [TML] 代码部分（包 `cn.sh1rocu.tacz.compat.meshloader`） | GPL-3.0，移植自 [`VellEagle/TacZMeshLoader`](https://github.com/VellEagle/TacZMeshLoader)（`1.21.1_fabric` v0.1.7），作者 VellEagle。**不是**官方 TaCZ 附属；随姊妹分支 `arena/01a04e96` 的 `8c6ad27` 同步 |
@@ -62,5 +62,6 @@ FML 的模块类加载器看不到这些本地库，会在 `GunMod` 构造期触
 
 实际发布前仍需对最终解析到的 artifact 内许可文件做一次归档核对；本文不是对第三方许可
 条款的替代。默认枪包标注 CC BY-NC-ND 4.0；此 26.2 基线相对 Fabric 26.2 已有 Lua、
-动画和标签等差异，其许可适用范围和分发授权须另行核实。26.3 对 LRTactical 美术的意见
-不自动扩展到 26.2，本回迁未引入 26.3 的 ARR 美术。
+动画和标签等差异，其许可适用范围和分发授权须另行核实。R2 起 26.2 与 26.3 同口径引入
+LRTactical 原作美术/音频（All Rights Reserved），按 `LICENSES/LRTactical-Assets.NOTICE.md`
+的可撤回声明随 jar 附带，详见该 NOTICE。

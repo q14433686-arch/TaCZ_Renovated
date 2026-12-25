@@ -76,7 +76,7 @@ cd srv && java -Xmx2G -jar <安装器生成的启动 jar 或 run.sh> nogui
 - [ ] 控制台执行 `/tacz` 系列命令（list pack 等）：需要玩家上下文的子命令应
       **报错可读**而非堆栈；
 - [ ] 放入一个依赖 `lrtactical` 的第三方内容包：LR index/recipe/script 装载；投掷、近战、
-      消耗品与引爆器服务端逻辑可执行；flash_shield 缺失是明确范围边界；
+      消耗品与引爆器服务端逻辑可执行；R2 起 `flash_shield` 已内置（144 类 + `src/lrtactical_assets`），`lr2` 协议双端一致；
 - [ ] 两客户端观察 LR 投掷实体 tracking、分类冷却与索引同步，不踢出、不串 id；
 - [ ] `stop` 干净退出，重启第二次（验证导出目录已存在时的幂等）。
 
@@ -126,7 +126,7 @@ R1 证据：`docs/records/SERVER_TEST_20260821_GUNPACK.md`。
 2. 登录后名字、tooltip、模型与配方正确，服务端三类 index 与客户端一致；
 3. 分别验证普通/粘性/烟雾/闪光/效果云/C4、左右键近战、消耗品与遥控引爆；
 4. 服务端 `/tacz reload` 后在线客户端重新收到 LR index，实体 tracking 与 cooldown 无残留；
-5. 缺客户端显示资产时可降级但不崩；flash_shield 条目明确记录为范围外，不伪装支持。
+5. 缺客户端显示资产时可降级但不崩；R2 起 `flash_shield` 已内置（`LivingEntityFlashShieldMixin` 服务端需加载成功）。
 
 ### 已知遗留（备案）
 
