@@ -301,7 +301,7 @@ public final class SurfaceLights {
         });
         for (var batch : modelBatches.entrySet()) {
             var faces = batch.getValue();
-            out.submitCustomGeometry(new PoseStack(), FlashMaterials.surface(batch.getKey()), (pose, vertices) -> {
+            out.submitCustomGeometry(new PoseStack(), FlashMaterials.surfaceModel(batch.getKey()), (pose, vertices) -> {
                 if (!frame.isCurrent()) return;
                 drawModel(pose, vertices, faces, camera);
             });

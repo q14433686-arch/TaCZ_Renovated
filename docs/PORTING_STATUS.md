@@ -38,6 +38,11 @@ API 证据见 [`records/NEOFORGE_264_API_EVIDENCE_20261222.md`](records/NEOFORGE
   默认改为开启（Cloth 配置界面/语言同步），历史配置里的 `false` 仍需手动改掉或删去该行。
   正式 JUnit 144 项、隔离光照 35 项与 jar 审计通过；游戏内对齐仍待玩家实测（1.21.11 线同源
   缺陷尚未回移）。
+- **2026-12-25 实机光照第五轮**：玩家反馈对齐后仍出现「前后调换的重合」——根因是模型叠加
+  复用 `withCull(false)` 的 `SURFACE` 管线，cross 模型的每个平面含正反两面，关闭背面剔除后
+  镜像背面纹理叠在正面上形成双曝光。新增 `FlashMaterials.surfaceModel`（`withCull(true)`，
+  OIT 阶段同步），`SurfaceLights` 的剪枝模型批次改走该管线；地形贴花仍用双面 `surface`。
+  隔离测试断言模型提交类型为 `surface_model`；完整构建与隔离套件通过，待实机复核。
 
 
 **2026-12-03 测试物品清理**：当前源码移除了 9 个内置 LR 测试物品的定义、配方和

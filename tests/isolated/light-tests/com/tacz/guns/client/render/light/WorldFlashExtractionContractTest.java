@@ -401,6 +401,10 @@ class WorldFlashExtractionContractTest {
         var out = new SubmitNodeCollector();
         WorldFlashFrame.submitWorld(state, () -> SurfaceLights.submit(out, state.cameraRenderState.pos));
         assertEquals(2, out.nodes.size()); // terrain decal + cutout model overlay
+        assertEquals("surface", out.types.get(0).name);
+        // Block models contain both faces per cross plane; they must use the culled surface pass,
+        // otherwise the mirrored back-face texture stacks over the front one.
+        assertEquals("surface_model", out.types.get(1).name);
         assertEquals(1, out.draw()); // one quad, four vertices; fake Patch draws none
         var vertices = out.lastVertices;
         assertEquals(4, vertices.size());

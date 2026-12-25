@@ -47,6 +47,11 @@
   （草、花等 `OffsetType.XZ/XYZ` 方块），用于抓取时的中心/裁剪和 `SurfaceLights` 平移，光影与
   非光影路径一致。`ScopeThermalExperimentalDepthCompensation` 默认值改为 `true`（配置界面
   同步，旧配置需改 `tacz-client.toml` 或删线），热成像鸡/史莱姆与光影下白片闪烁默认走深度补偿。
+- **实机反馈修复（2026-12-25 第五轮）**：剪枝植物叠加层此前复用无剔除的 `SURFACE` 管线，
+  cross 模型同一平面带有正反两个四边形，关闭背面剔除后会把镜像的背面纹理叠到正面，形成
+  「前后调换」的双曝光；新增启用背面剔除的 `FlashMaterials.surfaceModel`（OIT 同步），
+  普通地形贴花仍保持双面，植物模型与 26.4 原版 cutout 块体一致只画朝相机的一面。
+  隔离光照套件 35 项（断言模型走 `surface_model` 管线），正式 JUnit 144 项、完整构建通过。
 - **待实地验证**：专服 L0–L3、客户端 GPU、多人联机、闪光盾箭矢格挡、选择/条件物品模型时序、
   屏幕关闭按键回放、Cloth `tacz-pre.toml` 保存及可选模组运行时均**未验证**。
   详见 [26.4 移植计划](docs/investigations/WP264_0_PORT_PLAN_20261222.md) §6。
