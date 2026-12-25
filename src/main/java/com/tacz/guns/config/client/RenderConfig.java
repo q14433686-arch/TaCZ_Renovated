@@ -327,12 +327,12 @@ public class RenderConfig {
         SCOPE_THERMAL_ENABLE = builder.comment("Allow thermal imaging for attachments whose display selects a thermal vision mode. Disabling this uses their normal optical lens and skips thermal entity capture. Requires EnableExperimentalScopeLens.")
                 .define("EnableScopeThermal", true);
         SCOPE_THERMAL_EXPERIMENTAL_DEPTH_COMPENSATION = builder
-                .comment("EXPERIMENTAL, DEFAULT OFF: compensate thermal entity depth under detected shader packs.",
-                        "May improve missing faces, but can show heat through nearby, thin, or distant occluders.",
+                .comment("DEFAULT ON: compensate thermal entity depth under detected shader packs.",
+                        "Reduces missing faces and flickering under shader packs, but can show heat through nearby, thin, or distant occluders.",
                         "Applies to textured models when Iris reports a pack or Sulkan is present; slime/chicken receive additional compensation.",
-                        "Affects classic and PIP thermal capture. Turning it off restores the existing path;",
+                        "Affects classic and PIP thermal capture. Turning it off restores the older path;",
                         "the older OpenGL polygon offset under shader packs remains unchanged.")
-                .define("ScopeThermalExperimentalDepthCompensation", false);
+                .define("ScopeThermalExperimentalDepthCompensation", true);
         IRIS_SCOPE_MASK_INJECTION = builder
                 .comment("Which Iris shader programs receive the TACZ scope-mask clip branch.",
                         "HAND_ONLY (default): hand programs and the emissive entity variant used by clipped flashes; terrain and shadow programs are untouched.",

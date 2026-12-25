@@ -41,9 +41,12 @@
   `SurfaceProjection` 对非实心、`RenderShape.MODEL` 的方块（草、树苗、花等，排除空气/方块实体/
   自发光）抓取真实 atlas 四边形，`SurfaceLights` 在原有地形贴花之外以同一辐射包络做全亮加色
   叠加；26.4 使用 `BlockStateModelSet`/`BlockStateModelPart`/`BakedQuad` 与手工顶点提交。隔离
-  光照套件新增 1 项覆盖（35 项）。热成像鸡/史莱姆缺失与光影下白块闪烁对应本线可选配置
-  `ScopeThermalExperimentalDepthCompensation`（默认 false，已存在于 `tacz-client.toml`），
-  本轮未改热成像代码。
+  光照套件新增 1 项覆盖（35 项）。
+- **实机反馈修复（2026-12-25 第四轮）**：剪枝植物重绘叠加之前漏了原版模型渲染的随机偏移，
+  导致亮部与原植物错位；现在按 `BlockState.getOffset(pos)` 取同一位置派生的 `Vec3` 偏移
+  （草、花等 `OffsetType.XZ/XYZ` 方块），用于抓取时的中心/裁剪和 `SurfaceLights` 平移，光影与
+  非光影路径一致。`ScopeThermalExperimentalDepthCompensation` 默认值改为 `true`（配置界面
+  同步，旧配置需改 `tacz-client.toml` 或删线），热成像鸡/史莱姆与光影下白片闪烁默认走深度补偿。
 - **待实地验证**：专服 L0–L3、客户端 GPU、多人联机、闪光盾箭矢格挡、选择/条件物品模型时序、
   屏幕关闭按键回放、Cloth `tacz-pre.toml` 保存及可选模组运行时均**未验证**。
   详见 [26.4 移植计划](docs/investigations/WP264_0_PORT_PLAN_20261222.md) §6。

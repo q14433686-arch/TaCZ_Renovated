@@ -394,7 +394,7 @@ class WorldFlashExtractionContractTest {
 
     @Test void cutoutPlantModelOverlayUsesAtlasQuadsAndFullBrightAdditiveVertices() {
         var atlas = Identifier.parse("minecraft:textures/atlas/blocks.png");
-        SurfaceProjection.model = new SurfaceProjection.ModelBlock(new BlockPos(2, 3, 4),
+        SurfaceProjection.model = new SurfaceProjection.ModelBlock(new BlockPos(2, 3, 4), Vec3.ZERO,
                 List.of(new SurfaceProjection.ModelFace(quad(0), atlas, .64f)));
         var state = state();
         blast(); extract(state);

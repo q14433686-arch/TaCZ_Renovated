@@ -8,6 +8,6 @@ final class SurfaceProjection { static final int BLAST_RAYS=384,MUZZLE_RAYS=144;
  static Projection project(ClientLevel w,SpillField f,Vec3 c,int budget){return new Projection(scatter(w,f,c,budget),model==null?List.of():List.of(model));}
  record Patch(){void draw(PoseStack.Pose p,VertexConsumer v,Vec3 c,int rgb,float s,double bias){drawn++;}}
  record ModelFace(BakedQuad quad,Identifier atlas,float gain){}
- record ModelBlock(BlockPos pos,List<ModelFace> faces){}
+ record ModelBlock(BlockPos pos,Vec3 offset,List<ModelFace> faces){}
  record Projection(List<Patch> patches,List<ModelBlock> models){}
 }

@@ -31,6 +31,13 @@ API 证据见 [`records/NEOFORGE_264_API_EVIDENCE_20261222.md`](records/NEOFORGE
   同时修复 Iris 1.12.5+mc26.4 的 `IrisPipelines.getPipeline` 描述符（改为 blaze3d
   `RenderPipeline`）和 `IrisWorldPhaseMixin` 注入目标，三处 world hook 的签名闸门对真实 Iris
   jar 返回 true；是否真正解决开世界与光影问题仍以玩家下一轮实机日志为准。
+- **2026-12-25 实机光照后续**：补移 1.21.11 `5c75d775` 的剪枝植物全亮叠加，并修正其与原植物
+  的固定错位——`ModelBlockRenderer.tesselateBlock` 会把 `BlockState.getOffset(pos)` 的随机
+  位置偏移加到模型上，叠加层现在复用同一 `Vec3`（提取中心/裁剪与提交平移均计入）。剪枝草、
+  树苗、花等非实心 `RenderShape.MODEL` 方块走该路径；光影与非光影相同。`ScopeThermalExperimentalDepthCompensation`
+  默认改为开启（Cloth 配置界面/语言同步），历史配置里的 `false` 仍需手动改掉或删去该行。
+  正式 JUnit 144 项、隔离光照 35 项与 jar 审计通过；游戏内对齐仍待玩家实测（1.21.11 线同源
+  缺陷尚未回移）。
 
 
 **2026-12-03 测试物品清理**：当前源码移除了 9 个内置 LR 测试物品的定义、配方和
