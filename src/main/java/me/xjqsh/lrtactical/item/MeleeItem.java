@@ -124,6 +124,13 @@ public class MeleeItem extends Item implements IAnimationItem, IMeleeWeapon, me.
      *
      * <p>与 TACZ 的 {@code AbstractGunItem#tacz$onEntitySwing} 同样处理。
      */
+    /** NeoForge's swing hook calls the legacy LR policy on both logical sides. */
+    @Override
+    public boolean onEntitySwing(ItemStack stack, net.minecraft.world.entity.LivingEntity entity,
+                                 net.minecraft.world.InteractionHand hand) {
+        return tacz$onEntitySwing(stack, entity);
+    }
+
     @Override
     public boolean tacz$onEntitySwing(ItemStack stack, net.minecraft.world.entity.LivingEntity entity) {
         return true;

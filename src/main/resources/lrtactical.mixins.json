@@ -7,10 +7,15 @@
     "minVersion": "0.5.0"
   },
   "_comment": "LRTactical built-in layer for the unofficial NeoForge 26.2 port. Kept separate because its mixins use the me.xjqsh.lrtactical.mixin package.",
-  "mixins": [],
+  "mixins": [
+    "common.LivingEntityFlashShieldMixin",
+    "common.ClearAllEffectsConsumeMixin",
+    "common.RemoveEffectsConsumeMixin"
+  ],
   "client": [
     "client.GuiGraphicsExtractorMixin",
-    "client.SoundInstanceVolumeMixin"
+    "client.SoundInstanceVolumeMixin",
+    "client.MinecraftToggleUseMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -147,6 +147,9 @@ public class ClientSetupEvent {
         // 内置 TacZ Mesh Loader：资源重载即失效 geo 解析缓存。
         TaczMeshyIntegration.registerReloadListener(event::addListener);
         ClientAssetsManager.INSTANCE.reloadAndRegister(event);
+        // LR display apply() resolves TaCZ assets synchronously. Register them in the same
+        // event only after their prerequisites exist, then add explicit dependency edges.
+        me.xjqsh.lrtactical.client.init.ModEntitiesRender.onAddClientReloadListeners(event);
     }
 
     @SubscribeEvent

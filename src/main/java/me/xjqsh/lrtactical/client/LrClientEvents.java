@@ -11,7 +11,6 @@ import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
@@ -45,6 +44,21 @@ public final class LrClientEvents {
     }
 
     @SubscribeEvent
+    public static void onRegisterClientExtensions(
+            net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
+        event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
+            @Override
+            public net.minecraft.client.model.HumanoidModel.ArmPose getArmPose(
+                    net.minecraft.world.entity.LivingEntity entity, net.minecraft.world.InteractionHand hand,
+                    net.minecraft.world.item.ItemStack stack) {
+                return hand == net.minecraft.world.InteractionHand.MAIN_HAND
+                        ? net.minecraft.client.model.HumanoidModel.ArmPose.CROSSBOW_HOLD
+                        : net.minecraft.client.model.HumanoidModel.ArmPose.EMPTY;
+            }
+        }, me.xjqsh.lrtactical.init.ModItems.FLASH_SHIELD.get());
+    }
+
+    @SubscribeEvent
     public static void onRegisterParticles(RegisterParticleProvidersEvent event) {
         ModEntitiesRender.onRegisterParticles(event);
     }
@@ -57,11 +71,6 @@ public final class LrClientEvents {
     @SubscribeEvent
     public static void onRegisterConditionalProperties(RegisterConditionalItemModelPropertyEvent event) {
         ModEntitiesRender.onRegisterConditionalProperties(event);
-    }
-
-    @SubscribeEvent
-    public static void onAddClientReloadListeners(AddClientReloadListenersEvent event) {
-        ModEntitiesRender.onAddClientReloadListeners(event);
     }
 
     @SubscribeEvent
@@ -97,10 +106,12 @@ public final class LrClientEvents {
         Minecraft mc = Minecraft.getInstance();
         LrTickAnimationEvent.tickAnimation(mc);
         DeafenState.tick(mc);
+        me.xjqsh.lrtactical.client.camera.ScreenShake.onClientTick(mc);
         UsePressGate.onClientTick(mc);
         StuckUseRecovery.onClientTick(mc);
         // 客户端玩家换代检测（小退/重进清客户端冷却表，见 ModCapabilities 注释）
         ModCapabilities.onClientPlayerTick(mc.player);
+        MeleeAttackKeys.onClientTick(mc);
     }
 
     /** D-12 备注：tickAnimation 双重载，此处经显式类型形参消歧。 */
@@ -110,7 +121,30 @@ public final class LrClientEvents {
     }
 
     @SubscribeEvent
+    public static void onMouseButtonPre(InputEvent.MouseButton.Pre event) {
+        // Record release even when toggle cancellation consumes the mouse press.
+        MeleeAttackKeys.onMouseButtonPre(event);
+        me.xjqsh.lrtactical.client.input.ConsumableToggleUse.onMousePress(event);
+    }
+
+    @SubscribeEvent
     public static void onMouseButton(InputEvent.MouseButton.Post event) {
         MeleeAttackKeys.onMousePress(event);
+    }
+
+    @SubscribeEvent
+    public static void onKeyboard(InputEvent.Key event) {
+        me.xjqsh.lrtactical.client.input.ConsumableToggleUse.onKeyPress(event);
+        MeleeAttackKeys.onKeyboard(event);
+    }
+
+    @SubscribeEvent
+    public static void onClickInput(InputEvent.InteractionKeyMappingTriggered event) {
+        me.xjqsh.lrtactical.client.input.LrClickBlocker.onClickInput(event);
+    }
+
+    @SubscribeEvent
+    public static void onCameraAngles(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles event) {
+        me.xjqsh.lrtactical.client.camera.ScreenShake.onComputeCameraAngles(event);
     }
 }

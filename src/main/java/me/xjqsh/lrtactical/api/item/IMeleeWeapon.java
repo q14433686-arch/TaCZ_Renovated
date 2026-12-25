@@ -85,6 +85,17 @@ public interface IMeleeWeapon extends ICustomItem {
     }
 
     @Override
+    default boolean shouldBlockAttack() {
+        return true;
+    }
+
+    /** 右键是重击，因此默认屏蔽原版使用（上游同）。 */
+    @Override
+    default boolean shouldBlockUse() {
+        return true;
+    }
+
+    @Override
     default boolean isSame(ItemStack i, ItemStack j) {
         IMeleeWeapon a = IMeleeWeapon.of(i);
         IMeleeWeapon b = IMeleeWeapon.of(j);
@@ -116,20 +127,36 @@ public interface IMeleeWeapon extends ICustomItem {
         return me.xjqsh.lrtactical.api.LrTacticalAPI.getMeleeIndex(stack);
     }
 
-    /** 本次动作的冷却（tick）。 */
-    default int getAttackCoolDown(ItemStack stack, MeleeAction action) {
+    /**
+     * 本次动作的冷却（tick）。
+     *
+     * <p>{@code combo} = 该动作此前已执行的次数（第一击为 0）。index 里某个动作可以写成<b>数组</b>
+     * 表示连招，第 n 击取 {@code 数组[n % 长度]}（上游 0.4.4 {@code CombatData#getAttackInfo(action, index)}）；
+     * 写成单个对象时与 combo 无关。延迟与结算同理。
+     */
+    default int getAttackCoolDown(ItemStack stack, MeleeAction action, int combo) {
         return getMeleeIndex(stack)
-                .map(index -> index.getData().getAttackInfo().getAttackInfo(action))
+                .map(index -> index.getData().getAttackInfo().getAttackInfo(action, combo))
                 .map(CombatData.MeleeAttackInfo::getCooldown)
                 .orElse(0);
     }
 
+    /** Compatibility entry point for callers which request the first combo segment. */
+    default int getAttackCoolDown(ItemStack stack, MeleeAction action) {
+        return getAttackCoolDown(stack, action, 0);
+    }
+
     /** 从按下到判定的延迟（tick），用于对齐挥击动画。 */
-    default int getAttackDelay(ItemStack stack, MeleeAction action) {
+    default int getAttackDelay(ItemStack stack, MeleeAction action, int combo) {
         return getMeleeIndex(stack)
-                .map(index -> index.getData().getAttackInfo().getAttackInfo(action))
+                .map(index -> index.getData().getAttackInfo().getAttackInfo(action, combo))
                 .map(CombatData.MeleeAttackInfo::getDelay)
                 .orElse(0);
+    }
+
+    /** Compatibility entry point for callers which request the first combo segment. */
+    default int getAttackDelay(ItemStack stack, MeleeAction action) {
+        return getAttackDelay(stack, action, 0);
     }
 
     /**
@@ -140,10 +167,32 @@ public interface IMeleeWeapon extends ICustomItem {
      */
     @Nullable
     default CombatData.MeleeMovement getAttackMovement(ItemStack stack, MeleeAction action) {
+        return getAttackMovement(stack, action, 0);
+    }
+
+    /** Movement is selected from the same segment as the cooldown, delay and damage. */
+    @Nullable
+    default CombatData.MeleeMovement getAttackMovement(ItemStack stack, MeleeAction action, int combo) {
         return getMeleeIndex(stack)
-                .map(index -> index.getData().getAttackInfo().getAttackInfo(action))
+                .map(index -> index.getData().getAttackInfo().getAttackInfo(action, combo))
                 .map(CombatData.MeleeAttackInfo::getMovement)
                 .orElse(null);
+    }
+
+    /**
+     * 冷却期间是否允许保持疾跑。返回 false 的武器（闪光盾）在攻击冷却中会被强制取消疾跑
+     * （上游 {@code CombatProperties#tick}）。
+     */
+    default boolean canSprintingAttack() {
+        return true;
+    }
+
+    /**
+     * 带攻击者的版本（上游签名）。默认等同 {@link #canAttack(ItemStack, MeleeAction)}；
+     * 需要看攻击者状态的物品（闪光盾：被斧头破防期间不能推击）覆写它。所有调用方都走这一版。
+     */
+    default boolean canAttack(net.minecraft.world.entity.player.Player attacker, ItemStack stack, MeleeAction action) {
+        return canAttack(stack, action);
     }
 
     /** 本次动作是否有配置（没配就不该响应该按键）。 */
@@ -174,15 +223,16 @@ public interface IMeleeWeapon extends ICustomItem {
      *
      * @param origin    索敌起点（攻击者眼睛位置）
      * @param direction 索敌方向（单位向量）
+     * @param combo     连招序号，见 {@link #getAttackCoolDown}
      * @return 实际命中的目标数
      */
     default int performAttack(ServerPlayer attacker, ItemStack stack, MeleeAction action,
-                              Vec3 origin, Vec3 direction) {
+                              Vec3 origin, Vec3 direction, int combo) {
         MeleeWeaponIndex<?> index = getMeleeIndex(stack).orElse(null);
         if (index == null) {
             return 0;
         }
-        CombatData.MeleeAttackInfo info = index.getData().getAttackInfo().getAttackInfo(action);
+        CombatData.MeleeAttackInfo info = index.getData().getAttackInfo().getAttackInfo(action, combo);
         if (info == null) {
             return 0;
         }
@@ -193,11 +243,20 @@ public interface IMeleeWeapon extends ICustomItem {
 
         // 基础伤害 = 攻击者的 ATTACK_DAMAGE 属性（已含武器的属性修饰）× 本段倍率
         float base = (float) attacker.getAttributeValue(Attributes.ATTACK_DAMAGE) * info.getFactor();
+        Identifier displayId = getDisplayId(stack);
+
+        // 上游：挥击音效广播给「别人」（攻击者本人在客户端 CombatProperties#playAttackSound 已本地播过）
+        playMeleeSound(attacker, displayId, action.getId(), false);
 
         int hitCount = 0;
+        boolean crit = false;
+        boolean kill = false;
         for (Entity target : info.getHitbox().filterTargets(attacker, origin, direction)) {
-            if (hurtSingle(attacker, target, level, base, info.getKnockback())) {
+            int result = hurtTarget(attacker, target, level, base, info.getKnockback());
+            if ((result & HIT) != 0) {
                 hitCount++;
+                crit |= (result & CRIT) != 0;
+                kill |= (result & KILL) != 0;
             }
         }
 
@@ -207,33 +266,71 @@ public interface IMeleeWeapon extends ICustomItem {
             if (durabilityDamage > 0) {
                 stack.hurtAndBreak(durabilityDamage, attacker, EquipmentSlot.MAINHAND);
             }
+            // 上游 MeleeItem#attack：命中音效键 kill > crit > <action>_hit；
+            // 别人听普通键，攻击者本人收到 _feedback 键（display 没配反馈音时回退到普通键）
+            String soundKey = kill ? "kill" : crit ? "crit" : action.getId() + "_hit";
+            playMeleeSound(attacker, displayId, soundKey, false);
+            playMeleeSound(attacker, displayId,
+                    soundKey + "_feedback", true);
         }
         attacker.causeFoodExhaustion(0.1F);
         return hitCount;
     }
 
+    /** Compatibility entry point for callers which request the first combo segment. */
+    default int performAttack(ServerPlayer attacker, ItemStack stack, MeleeAction action,
+                              Vec3 origin, Vec3 direction) {
+        return performAttack(attacker, stack, action, origin, direction, 0);
+    }
+
+    /** {@link #hurtTarget} 的结果位。 */
+    int HIT = 1;
+    int CRIT = 2;
+    int KILL = 4;
+
     /**
-     * 对单个目标结算。
+     * 广播 display 里声明的近战音效（上游 {@code playMeleeSound(..., exceptSelf=true)} /
+     * {@code playMeleeSoundToAttacker}）。
      *
-     * @return 是否真的造成了伤害
+     * @param toAttackerOnly true = 只发给攻击者本人；false = 发给 64 格内除攻击者外的所有人
      */
-    private static boolean hurtSingle(ServerPlayer attacker, Entity target, ServerLevel level,
-                                      float base, float knockback) {
+    static void playMeleeSound(ServerPlayer attacker, Identifier displayId, String key, boolean toAttackerOnly) {
+        var message = new me.xjqsh.lrtactical.network.ServerMessageCustomSound(
+                me.xjqsh.lrtactical.network.ServerMessageCustomSound.Kind.MELEE,
+                displayId, key, attacker.position(), 2.0F, 1.0F);
+        if (toAttackerOnly) {
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(attacker, message);
+        } else {
+            me.xjqsh.lrtactical.network.ServerMessageCustomSound.sendNearby(
+                    attacker.level(), attacker.position(), message, attacker);
+        }
+    }
+
+    /**
+     * 对单个目标结算。闪光盾（{@code FlashShieldItem}）的推击也走这里。
+     *
+     * @return {@link #HIT} / {@link #CRIT} / {@link #KILL} 的位组合；0 表示没有造成伤害
+     */
+    static int hurtTarget(ServerPlayer attacker, Entity target, ServerLevel level,
+                          float base, float knockback) {
         if (target == attacker || !target.isAlive() || !target.isAttackable()
                 || target.skipAttackInteraction(attacker)) {
-            return false;
+            return 0;
         }
 
         float damage = base;
-        // 【暴击】26.2 已有现成的 Player#canCriticalAttack(Entity)（字节码确认），
-        // 它封装了全部条件：fallDistance>0 && !onGround && !onClimbable && !isInWater
-        // && !isMobilityRestricted && !isPassenger && target instanceof LivingEntity && !isSprinting。
-        // 直接用它，而不是照上游那样手写一遍条件 ——
-        // 上游依赖 NeoForge 的 CriticalHitEvent（Fabric 无），
-        // 但原版判定本身在 26.2 是公开可用的，行为与原版完全一致而非「近似」。
+        // 26.3 vanilla declares Player#canCriticalAttack(Entity) private. This call
+        // depends on our existing access transformer, not on a public vanilla API.
+        // The vanilla predicate checks fall distance, ground/climb/water/mobility,
+        // passenger/sprint state and a living target. The AT-enabled compile has
+        // passed in CI; runtime access still needs validation in an actual game.
         boolean critical = attacker.canCriticalAttack(target);
+        // Post the same NeoForge event for other mods, while identifying this exact
+        // custom-melee event so backstab does not require vanilla attack charge.
+        var criticalEvent = me.xjqsh.lrtactical.enchantment.Backstab.fireMeleeCritical(attacker, target, critical);
+        critical = criticalEvent.isCriticalHit();
         if (critical) {
-            damage *= 1.5F;   // 与原版 Player#attack 中的倍率一致（字节码确认常量 1.5）
+            damage *= criticalEvent.getDamageMultiplier();
         }
 
         // 附魔加成（锋利等）：26.2 由 EnchantmentHelper.modifyDamage 统一处理，
@@ -241,14 +338,16 @@ public interface IMeleeWeapon extends ICustomItem {
         DamageSource source = attacker.damageSources().playerAttack(attacker);
         damage = EnchantmentHelper.modifyDamage(level, attacker.getMainHandItem(), target, source, damage);
 
-        // 清无敌帧：近战连招的间隔常常短于原版 10 tick 的无敌时间，
+        // 清受击间隔：近战连招的间隔常常短于原版 10 tick 的无敌时间，
         // 不清的话第二段会被静默吞掉。与本仓库 ExplodeUtil 的处理同源。
-        target.invulnerableTime = 0;
+        // 26.3: LivingEntity 的闸门换成 damageCooldownTime + lastHurt，
+        // 只清 invulnerableTime 对生物是空操作 —— 见 DamageCooldownUtil。
+        com.tacz.guns.util.DamageCooldownUtil.clear(target);
 
         // 26.2: Entity#hurt 返回 void，服务端判定入口是 hurtServer -> boolean（字节码确认）
         boolean hurt = target.hurtServer(level, source, damage);
         if (!hurt) {
-            return false;
+            return 0;
         }
 
         if (knockback > 0) {
@@ -261,6 +360,13 @@ public interface IMeleeWeapon extends ICustomItem {
         }
         // 附魔命中后效（火焰附加的点燃、抢夺的战利品等）
         EnchantmentHelper.doPostAttackEffects(level, target, source);
-        return true;
+        int result = HIT;
+        if (critical) {
+            result |= CRIT;
+        }
+        if (target instanceof net.minecraft.world.entity.LivingEntity living && living.isDeadOrDying()) {
+            result |= KILL;
+        }
+        return result;
     }
 }

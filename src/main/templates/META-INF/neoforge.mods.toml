@@ -48,7 +48,7 @@ description='''
 Unofficial NeoForge 26.2 port of Timeless and Classics Zero (TaCZ).
 
 THIS IS UNOFFICIAL. Do not report bugs to the original authors (MCModderAnchor / Serene Wave Studio).
-Forward-ported from the audited NeoForge 26.1.2 R1 baseline; includes the built-in LRTactical framework (excluding flash_shield and original ARR art).
+Forward-ported from the audited NeoForge 26.1.2 R1 baseline; includes the full built-in LRTactical module (flash_shield, throwables/melee/consumables, Backstab; ARR assets under the revocable notice in META-INF/licenses/LRTactical-Assets.NOTICE.md).
 26.2 scope rendering uses the stage-boundary off-screen ocular mask.
 '''
 

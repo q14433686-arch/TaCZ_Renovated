@@ -34,6 +34,8 @@
   "config.tacz.client.render.scope_lens_enable.desc": "Enable lens effects configured by each attachment display inside existing scope windows.",
   "config.tacz.client.render.scope_thermal_enable": "Scope thermal imaging",
   "config.tacz.client.render.scope_thermal_enable.desc": "Allow thermal imaging on attachments configured for it. Disabling this uses their optical lens and skips thermal capture. Requires scope lens effects.",
+  "config.tacz.client.render.scope_thermal_experimental_depth_compensation": "Thermal shader-pack depth compensation",
+  "config.tacz.client.render.scope_thermal_experimental_depth_compensation.desc": "Default on. 26.2 matches heat coverage against the scene depth under shader packs, which reduces missing thermal faces and flickering, but heat can show through occluders, especially at long distances (slime and chicken also try the shifted-face test). Disabling restores the older native-depth-only path.",
   "key.tacz.unload.desc": "Unload Ammo",
   "gui.tacz.gun_smith_table.filter.hand.empty": "No matching recipes\nHeld item filter is on",
   "gui.tacz.gun_smith_table.filter.hand.clear": "Clear held filter",

@@ -36,7 +36,11 @@ public final class ScopeThermalCapture {
     private static final Set<EntityRenderState> HOT = Collections.newSetFromMap(new IdentityHashMap<>());
     private static SubmitNodeStorage bodies;
     private static TextureTarget mask;
-    private static boolean enabled, shaderPack, recording, ready, failed;
+    private static boolean enabled, recording, ready, failed;
+    /** Shader-pack depth compensation active this frame: requires a detected pack, the
+     * EnableScopeThermal switch, and the ScopeThermalExperimentalDepthCompensation key
+     * (default on). When off, thermal coverage replays against its own native depth only. */
+    private static boolean shaderPack;
 
     private ScopeThermalCapture() {}
 
@@ -47,7 +51,8 @@ public final class ScopeThermalCapture {
     static void beginFrame(boolean active) {
         if (!HOT.isEmpty()) HOT.clear();
         enabled = active && !failed;
-        shaderPack = enabled && com.tacz.guns.compat.iris.IrisCompat.hasActiveIrisPack();
+        shaderPack = enabled && com.tacz.guns.compat.iris.IrisCompat.hasActiveIrisPack()
+                && com.tacz.guns.config.client.RenderConfig.SCOPE_THERMAL_EXPERIMENTAL_DEPTH_COMPENSATION.get();
         bodies = null;
         recording = ready = false;
     }

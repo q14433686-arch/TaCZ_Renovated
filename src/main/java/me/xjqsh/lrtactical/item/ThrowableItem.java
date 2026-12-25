@@ -1,5 +1,6 @@
 package me.xjqsh.lrtactical.item;
 
+import net.minecraft.util.Prediction;
 import me.xjqsh.lrtactical.api.item.IThrowable;
 import me.xjqsh.lrtactical.capability.CustomItemCoolDowns;
 import me.xjqsh.lrtactical.entity.ThrowableItemEntity;
@@ -190,7 +191,8 @@ public class ThrowableItem extends Item implements IThrowable, com.tacz.guns.api
             if (stack.isEmpty()) {
                 player.setItemInHand(InteractionHand.MAIN_HAND, detonator);
             } else if (!player.getInventory().add(detonator)) {
-                player.drop(detonator, false);
+                // 26.3: drop(ItemStack, boolean) 已删，第三参 Prediction 必填（服务端发起的掉落）。
+                player.drop(detonator, false, Prediction.SERVER_ONLY);
             }
         }
         return true;
@@ -351,6 +353,13 @@ public class ThrowableItem extends Item implements IThrowable, com.tacz.guns.api
     /**
      * 阻止玩家手臂挥动 —— 拔销/投掷动作由 Lua 动画状态机负责。
      */
+    /** NeoForge's swing hook calls the legacy LR policy on both logical sides. */
+    @Override
+    public boolean onEntitySwing(ItemStack stack, net.minecraft.world.entity.LivingEntity entity,
+                                 net.minecraft.world.InteractionHand hand) {
+        return tacz$onEntitySwing(stack, entity);
+    }
+
     @Override
     public boolean tacz$onEntitySwing(ItemStack stack, LivingEntity entity) {
         return true;

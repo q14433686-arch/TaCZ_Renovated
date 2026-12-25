@@ -184,6 +184,13 @@ public class ConsumableItem extends Item implements IConsumable, com.tacz.guns.a
         return me.xjqsh.lrtactical.client.renderer.item.ConsumableItemRenderer.INSTANCE.get();
     }
 
+    /** NeoForge's swing hook calls the legacy LR policy on both logical sides. */
+    @Override
+    public boolean onEntitySwing(ItemStack stack, net.minecraft.world.entity.LivingEntity entity,
+                                 net.minecraft.world.InteractionHand hand) {
+        return tacz$onEntitySwing(stack, entity);
+    }
+
     @Override
     public boolean tacz$onEntitySwing(ItemStack stack, LivingEntity entity) {
         return true;

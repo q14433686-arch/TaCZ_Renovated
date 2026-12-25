@@ -95,6 +95,9 @@ public class EffectCloudGrenadeEntity extends ThrowableItemEntity {
 
     @Override
     public void onDeath(@Nullable HitResult hitResult) {
+        if (!beginTerminalEffect()) {
+            return;
+        }
         Vec3 pos = hitResult == null ? this.position() : hitResult.getLocation();
         if (this.level() instanceof ServerLevel serverLevel && this.cloudData != null) {
             if (this.cloudData.isAreaCloud()) {

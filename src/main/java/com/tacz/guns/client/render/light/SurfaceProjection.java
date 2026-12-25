@@ -2,10 +2,15 @@ package com.tacz.guns.client.render.light;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.phys.BlockHitResult;
@@ -22,6 +27,7 @@ import java.util.List;
  * axis with the source. Build only on admission. No chunk rebuilds, new lights or depth reads. */
 final class SurfaceProjection {
     static final int MUZZLE_RAYS = 144, BLAST_RAYS = 384;
+    private static final int MODEL_BLOCKS = 24, MODEL_QUADS = 192;
     private static final double AIR_GAP = .10;
     private static final Direction[] FACES = Direction.values();
 
@@ -74,6 +80,19 @@ final class SurfaceProjection {
     }
 
     static List<Patch> scatter(ClientLevel world, SpillField field, Vec3 camera, int rayBudget) {
+        return project(world, field, camera, rayBudget).patches();
+    }
+
+    record ModelFace(BakedQuad quad, Identifier atlas, float gain) {}
+    record ModelBlock(BlockPos pos, Vec3 offset, List<ModelFace> faces) {}
+    record Projection(List<Patch> patches, List<ModelBlock> models) {}
+
+    /**
+     * Full terrain blocks receive axis-aligned face decals; cutout/cross plant models (grass,
+     * saplings, flowers, ...) cannot be covered by those decals, so overlay their real model
+     * quads with the same radial falloff. Bounded independently from the solid face ray budget.
+     */
+    static Projection project(ClientLevel world, SpillField field, Vec3 camera, int rayBudget) {
         var source = field.source();
         var center = field.boundingCenter();
         var base = BlockPos.containing(center);
@@ -81,13 +100,56 @@ final class SurfaceProjection {
         var tile = new BlockPos.MutableBlockPos();
         var air = new BlockPos.MutableBlockPos();
         var result = new ArrayList<Patch>();
+        var models = new ArrayList<ModelBlock>();
         int rays = 0;
         int cutoffSq = -1;
+        int modelBlocks = 0, modelQuads = 0;
         scan: for (var offset : OFFSETS) {
             if (offset.distanceSq > limit) break;
             tile.set(base.getX()+offset.x, base.getY()+offset.y, base.getZ()+offset.z);
             var state=world.getBlockState(tile);
-            if (!state.isSolidRender() || state.getRenderShape()!=RenderShape.MODEL) continue;
+            if (!state.isSolidRender() || state.getRenderShape()!=RenderShape.MODEL) {
+                if (state.getRenderShape()==RenderShape.MODEL && !state.isAir() && !state.hasBlockEntity()
+                        && modelBlocks < MODEL_BLOCKS && modelQuads < MODEL_QUADS) {
+                    BlockPos pos = tile.immutable();
+                    // Grass, flowers and other offset-type plants are drawn shifted by a
+                    // position-derived random offset. Reusing raw baked quads without the
+                    // same offset renders the additive light copy beside the real plant.
+                    Vec3 modelOffset = state.getOffset(pos);
+                    var blockCenter = new Vec3(pos.getX() + .5 + modelOffset.x,
+                            pos.getY() + .5 + modelOffset.y, pos.getZ() + .5 + modelOffset.z);
+                    float centerGain = field.gain(blockCenter.x, blockCenter.y, blockCenter.z);
+                    if (centerGain >= .006f) {
+                        var hit = clip(world, source, blockCenter);
+                        if (hit.getType() == HitResult.Type.MISS || tile.equals(hit.getBlockPos())) {
+                            var parts = new ArrayList<BlockStateModelPart>();
+                            Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state)
+                                    .collectParts(RandomSource.create(state.getSeed(pos)), parts);
+                            float ambient = 1 - .65f * world.getMaxLocalRawBrightness(pos) / 15f;
+                            var faces = new ArrayList<ModelFace>();
+                            scanQuads: for (var part : parts) for (int i = 0; i <= FACES.length; i++) {
+                                for (var quad : part.getQuads(i == FACES.length ? null : FACES[i])) {
+                                    if (modelQuads >= MODEL_QUADS) break scanQuads;
+                                    if (quad.materialInfo().lightEmission() == 15) continue;
+                                    var a = quad.position0(); var c = quad.position2();
+                                    var qc = new Vec3(pos.getX()+modelOffset.x+(a.x()+c.x())*.5,
+                                            pos.getY()+modelOffset.y+(a.y()+c.y())*.5,
+                                            pos.getZ()+modelOffset.z+(a.z()+c.z())*.5);
+                                    float qg = field.gain(qc.x, qc.y, qc.z) * ambient;
+                                    if (qg < .006f) continue;
+                                    faces.add(new ModelFace(quad, quad.materialInfo().sprite().atlasLocation(), qg));
+                                    modelQuads++;
+                                }
+                            }
+                            if (!faces.isEmpty()) {
+                                models.add(new ModelBlock(pos, modelOffset, List.copyOf(faces)));
+                                modelBlocks++;
+                            }
+                        }
+                    }
+                }
+                continue;
+            }
             for (var face : FACES) {
                 var axis = face.getAxis();
                 int sign = sign(face), plane = plane(tile,face);
@@ -115,7 +177,7 @@ final class SurfaceProjection {
             double outer=Math.max(0,Math.sqrt(cutoffSq)-Math.sqrt(3)/2), inner=Math.max(0,outer-.85);
             result.replaceAll(p->p.taper(gridCenter,inner*inner,outer*outer));
         }
-        return List.copyOf(result);
+        return new Projection(List.copyOf(result), List.copyOf(models));
     }
 
     private static float gain(SpillField f, Direction.Axis a, int p, int u, int v) {
