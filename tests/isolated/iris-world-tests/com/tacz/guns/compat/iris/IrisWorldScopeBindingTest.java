@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /** Fake Iris descriptors and GPU views; never calls a real backend. */
 class IrisWorldScopeBindingTest {
     public static class Parent {
-        private final GpuTextureView whiteView = new GpuTextureView(1, 1);
+        public GpuTextureView whiteView = new GpuTextureView(1, 1);
         public final TextureHandle white = () -> whiteView;
         public TextureHandle getWhitePixel() { return white; }
     }
@@ -149,9 +149,9 @@ class IrisWorldScopeBindingTest {
 
     @Test void neverTreatsMissingClosedOrNonOnePixelSentinelAsSafe() {
         assertNull(IrisWorldShaderScopeMask.prepare(new Object()));
-        shader.parent.white.view = new GpuTextureView(2, 1);
+        shader.parent.whiteView = new GpuTextureView(2, 1);
         assertNull(IrisWorldShaderScopeMask.prepare(shader));
-        shader.parent.white.view = white;
+        shader.parent.whiteView = white;
         white.closed = true;
         assertThrows(IllegalStateException.class, () -> resolved(IrisWorldScopeSource.MASK));
     }
