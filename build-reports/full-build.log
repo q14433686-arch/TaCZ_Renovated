@@ -1,4 +1,4 @@
-commit: 15b35d797894439d82aee66cc4cd529fa97bb3ad
+commit: df758645ee6a1fc1dec2eea0ed6f7009d7f42db4
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
 Calculating task graph as no cached configuration is available for tasks: build
@@ -16,19 +16,15 @@ Creating Minecraft artifacts without recompilation.
 Loaded 136 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.64s
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.66s
 [1m*** Started working on [4mdownloadJson[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
   ↓ https://piston-meta.mojang.com/v1/packages/939140a66838424aa7b3e2e2457bdfba2577f29c/26.4.json
- [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.15s
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.25s
 [1m*** Started working on [4mdownloadClient[0m[0m
 [1m*** Started working on [4mdownloadServer[0m[0m
   ↓ https://piston-data.mojang.com/v1/objects/4c2bf9e253762186ec9d85a4583ace96caa2a82e/client.jar
   ↓ https://piston-data.mojang.com/v1/objects/61082a6d523bb729ae1e775a0c3c74bdee576c27/server.jar
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.30s
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.44s
-[1m*** Started working on [4mpreProcessJar[0m[0m
- ↳ Running external tool net.neoforged.installertools:installertools:4.0.17:fatjar
 
 > Task :processResources
 
@@ -93,20 +89,26 @@ Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
 5400/5404 downloads
 Downloaded 5404 files with a total size of 462 MiB
 
-> Task :prepareNeoForgeTestFiles
-
 > Task :createMinecraftArtifacts
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 4.25s
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.41s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.52s
+[1m*** Started working on [4mpreProcessJar[0m[0m
+ ↳ Running external tool net.neoforged.installertools:installertools:4.0.17:fatjar
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 4.91s
 [1m*** Started working on [4mbinaryPatch[0m[0m
   [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 4.00s
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 4.63s
 [1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
- [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.50s
+
+> Task :prepareNeoForgeTestFiles
+
+> Task :createMinecraftArtifacts
+ [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 4.12s
 [1m*** Started working on [4mapplyDevTransforms[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.84s
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 3.56s
 Performing periodic cache maintenance on /home/runner/.gradle/caches/neoformruntime
 Cleaning intermediate results cache in /home/runner/.gradle/caches/neoformruntime/intermediate_results
  Maximum age: 744h
@@ -115,7 +117,7 @@ Cleaning intermediate results cache in /home/runner/.gradle/caches/neoformruntim
  [0;2;3m278 MiB overall size[0m
  [0;2;3m0 expired keys found[0m
 [0;2;3m Deleted 12 outdated lock files
-Total runtime: 17.01s
+Total runtime: 21.15s
 
 
 > Task :compileJava
@@ -124,166 +126,178 @@ Total runtime: 17.01s
                             ^
   where T is a type-variable:
     T extends Object declared in method <T>create(Registry<T>,String)
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/network/message/ServerMessageSyncGunPack.java:30: error: no suitable method found for map(HashMap::new,CodecOperation<ByteBuf,Tag,DataType>,StreamCodec<ByteBuf,Map<Identifier,String>>)
-            ByteBufCodecs.map(HashMap::new, ByteBufCodecs.fromCodec(NbtOps.INSTANCE, DataType.CODEC),
-                         ^
-    method ByteBufCodecs.<B#1,K#1,V#1,M#1>map(IntFunction<? extends M#1>,StreamCodec<? super B#1,K#1>,StreamCodec<? super B#1,V#1>) is not applicable
-      (cannot infer type-variable(s) B#1,K#1,V#1,M#1
-        (argument mismatch; no instance(s) of type variable(s) T,B#2,V#2 exist so that CodecOperation<B#2,T,V#2> conforms to StreamCodec<? super B#1,K#1>))
-    method ByteBufCodecs.<B#3,K#2,V#3,M#2>map(IntFunction<? extends M#2>,StreamCodec<? super B#3,K#2>,StreamCodec<? super B#3,V#3>,int) is not applicable
-      (cannot infer type-variable(s) B#3,K#2,V#3,M#2
-        (actual and formal argument lists differ in length))
-  where B#1,K#1,V#1,M#1,T,B#2,V#2,B#3,K#2,V#3,M#2 are type-variables:
-    B#1 extends ByteBuf declared in method <B#1,K#1,V#1,M#1>map(IntFunction<? extends M#1>,StreamCodec<? super B#1,K#1>,StreamCodec<? super B#1,V#1>)
-    K#1 extends Object declared in method <B#1,K#1,V#1,M#1>map(IntFunction<? extends M#1>,StreamCodec<? super B#1,K#1>,StreamCodec<? super B#1,V#1>)
-    V#1 extends Object declared in method <B#1,K#1,V#1,M#1>map(IntFunction<? extends M#1>,StreamCodec<? super B#1,K#1>,StreamCodec<? super B#1,V#1>)
-    M#1 extends Map<K#1,V#1> declared in method <B#1,K#1,V#1,M#1>map(IntFunction<? extends M#1>,StreamCodec<? super B#1,K#1>,StreamCodec<? super B#1,V#1>)
-    T extends Object declared in method <T,B#2,V#2>fromCodec(DynamicOps<T>,Codec<V#2>)
-    B#2 extends ByteBuf declared in method <T,B#2,V#2>fromCodec(DynamicOps<T>,Codec<V#2>)
-    V#2 extends Object declared in method <T,B#2,V#2>fromCodec(DynamicOps<T>,Codec<V#2>)
-    B#3 extends ByteBuf declared in method <B#3,K#2,V#3,M#2>map(IntFunction<? extends M#2>,StreamCodec<? super B#3,K#2>,StreamCodec<? super B#3,V#3>,int)
-    K#2 extends Object declared in method <B#3,K#2,V#3,M#2>map(IntFunction<? extends M#2>,StreamCodec<? super B#3,K#2>,StreamCodec<? super B#3,V#3>,int)
-    V#3 extends Object declared in method <B#3,K#2,V#3,M#2>map(IntFunction<? extends M#2>,StreamCodec<? super B#3,K#2>,StreamCodec<? super B#3,V#3>,int)
-    M#2 extends Map<K#2,V#3> declared in method <B#3,K#2,V#3,M#2>map(IntFunction<? extends M#2>,StreamCodec<? super B#3,K#2>,StreamCodec<? super B#3,V#3>,int)
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/network/message/ClientMessageRefitGun.java:28: error: no suitable method found for composite(StreamCodec<ByteBuf,Integer>,(message)-[...]Index,StreamCodec<ByteBuf,Integer>,(message)-[...]Index,CodecOperation<ByteBuf,Tag,AttachmentType>,(message)-[...]tType,ClientMess[...]::new)
-    public static final StreamCodec<RegistryFriendlyByteBuf, ClientMessageRefitGun> STREAM_CODEC = StreamCodec.composite(
-                                                                                                              ^
-    method StreamCodec.<B#1,C#1,T1#1>composite(StreamCodec<? super B#1,T1#1>,Function<C#1,T1#1>,Function<T1#1,C#1>) is not applicable
-      (cannot infer type-variable(s) B#1,C#1,T1#1
-        (actual and formal argument lists differ in length))
-    method StreamCodec.<B#2,C#2,T1#2,T2#1>composite(StreamCodec<? super B#2,T1#2>,Function<C#2,T1#2>,StreamCodec<? super B#2,T2#1>,Function<C#2,T2#1>,BiFunction<T1#2,T2#1,C#2>) is not applicable
-      (cannot infer type-variable(s) B#2,C#2,T1#2,T2#1
-        (actual and formal argument lists differ in length))
-    method StreamCodec.<B#3,C#3,T1#3,T2#2,T3#1>composite(StreamCodec<? super B#3,T1#3>,Function<C#3,T1#3>,StreamCodec<? super B#3,T2#2>,Function<C#3,T2#2>,StreamCodec<? super B#3,T3#1>,Function<C#3,T3#1>,Function3<T1#3,T2#2,T3#1,C#3>) is not applicable
-      (cannot infer type-variable(s) B#3,C#3,T1#3,T2#2,T3#1
-        (argument mismatch; no instance(s) of type variable(s) T,B#4,V exist so that CodecOperation<B#4,T,V> conforms to StreamCodec<? super B#3,T3#1>))
-    method StreamCodec.<B#5,C#4,T1#4,T2#3,T3#2,T4#1>composite(StreamCodec<? super B#5,T1#4>,Function<C#4,T1#4>,StreamCodec<? super B#5,T2#3>,Function<C#4,T2#3>,StreamCodec<? super B#5,T3#2>,Function<C#4,T3#2>,StreamCodec<? super B#5,T4#1>,Function<C#4,T4#1>,Function4<T1#4,T2#3,T3#2,T4#1,C#4>) is not applicable
-      (cannot infer type-variable(s) B#5,C#4,T1#4,T2#3,T3#2,T4#1
-        (actual and formal argument lists differ in length))
-    method StreamCodec.<B#6,C#5,T1#5,T2#4,T3#3,T4#2,T5#1>composite(StreamCodec<? super B#6,T1#5>,Function<C#5,T1#5>,StreamCodec<? super B#6,T2#4>,Function<C#5,T2#4>,StreamCodec<? super B#6,T3#3>,Function<C#5,T3#3>,StreamCodec<? super B#6,T4#2>,Function<C#5,T4#2>,StreamCodec<? super B#6,T5#1>,Function<C#5,T5#1>,Function5<T1#5,T2#4,T3#3,T4#2,T5#1,C#5>) is not applicable
-      (cannot infer type-variable(s) B#6,C#5,T1#5,T2#4,T3#3,T4#2,T5#1
-        (actual and formal argument lists differ in length))
-    method StreamCodec.<B#7,C#6,T1#6,T2#5,T3#4,T4#3,T5#2,T6#1>composite(StreamCodec<? super B#7,T1#6>,Function<C#6,T1#6>,StreamCodec<? super B#7,T2#5>,Function<C#6,T2#5>,StreamCodec<? super B#7,T3#4>,Function<C#6,T3#4>,StreamCodec<? super B#7,T4#3>,Function<C#6,T4#3>,StreamCodec<? super B#7,T5#2>,Function<C#6,T5#2>,StreamCodec<? super B#7,T6#1>,Function<C#6,T6#1>,Function6<T1#6,T2#5,T3#4,T4#3,T5#2,T6#1,C#6>) is not applicable
-      (cannot infer type-variable(s) B#7,C#6,T1#6,T2#5,T3#4,T4#3,T5#2,T6#1
-        (actual and formal argument lists differ in length))
-    method StreamCodec.<B#8,C#7,T1#7,T2#6,T3#5,T4#4,T5#3,T6#2,T7#1>composite(StreamCodec<? super B#8,T1#7>,Function<C#7,T1#7>,StreamCodec<? super B#8,T2#6>,Function<C#7,T2#6>,StreamCodec<? super B#8,T3#5>,Function<C#7,T3#5>,StreamCodec<? super B#8,T4#4>,Function<C#7,T4#4>,StreamCodec<? super B#8,T5#3>,Function<C#7,T5#3>,StreamCodec<? super B#8,T6#2>,Function<C#7,T6#2>,StreamCodec<? super B#8,T7#1>,Function<C#7,T7#1>,Function7<T1#7,T2#6,T3#5,T4#4,T5#3,T6#2,T7#1,C#7>) is not applicable
-      (cannot infer type-variable(s) B#8,C#7,T1#7,T2#6,T3#5,T4#4,T5#3,T6#2,T7#1
-        (actual and formal argument lists differ in length))
-    method StreamCodec.<B#9,C#8,T1#8,T2#7,T3#6,T4#5,T5#4,T6#3,T7#2,T8#1>composite(StreamCodec<? super B#9,T1#8>,Function<C#8,T1#8>,StreamCodec<? super B#9,T2#7>,Function<C#8,T2#7>,StreamCodec<? super B#9,T3#6>,Function<C#8,T3#6>,StreamCodec<? super B#9,T4#5>,Function<C#8,T4#5>,StreamCodec<? super B#9,T5#4>,Function<C#8,T5#4>,StreamCodec<? super B#9,T6#3>,Function<C#8,T6#3>,StreamCodec<? super B#9,T7#2>,Function<C#8,T7#2>,StreamCodec<? super B#9,T8#1>,Function<C#8,T8#1>,Function8<T1#8,T2#7,T3#6,T4#5,T5#4,T6#3,T7#2,T8#1,C#8>) is not applicable
-      (cannot infer type-variable(s) B#9,C#8,T1#8,T2#7,T3#6,T4#5,T5#4,T6#3,T7#2,T8#1
-        (actual and formal argument lists differ in length))
-    method StreamCodec.<B#10,C#9,T1#9,T2#8,T3#7,T4#6,T5#5,T6#4,T7#3,T8#2,T9#1>composite(StreamCodec<? super B#10,T1#9>,Function<C#9,T1#9>,StreamCodec<? super B#10,T2#8>,Function<C#9,T2#8>,StreamCodec<? super B#10,T3#7>,Function<C#9,T3#7>,StreamCodec<? super B#10,T4#6>,Function<C#9,T4#6>,StreamCodec<? super B#10,T5#5>,Function<C#9,T5#5>,StreamCodec<? super B#10,T6#4>,Function<C#9,T6#4>,StreamCodec<? super B#10,T7#3>,Function<C#9,T7#3>,StreamCodec<? super B#10,T8#2>,Function<C#9,T8#2>,StreamCodec<? super B#10,T9#1>,Function<C#9,T9#1>,Function9<T1#9,T2#8,T3#7,T4#6,T5#5,T6#4,T7#3,T8#2,T9#1,C#9>) is not applicable
-      (cannot infer type-variable(s) B#10,C#9,T1#9,T2#8,T3#7,T4#6,T5#5,T6#4,T7#3,T8#2,T9#1
-        (actual and formal argument lists differ in length))
-    method StreamCodec.<B#11,C#10,T1#10,T2#9,T3#8,T4#7,T5#6,T6#5,T7#4,T8#3,T9#2,T10#1>composite(StreamCodec<? super B#11,T1#10>,Function<C#10,T1#10>,StreamCodec<? super B#11,T2#9>,Function<C#10,T2#9>,StreamCodec<? super B#11,T3#8>,Function<C#10,T3#8>,StreamCodec<? super B#11,T4#7>,Function<C#10,T4#7>,StreamCodec<? super B#11,T5#6>,Function<C#10,T5#6>,StreamCodec<? super B#11,T6#5>,Function<C#10,T6#5>,StreamCodec<? super B#11,T7#4>,Function<C#10,T7#4>,StreamCodec<? super B#11,T8#3>,Function<C#10,T8#3>,StreamCodec<? super B#11,T9#2>,Function<C#10,T9#2>,StreamCodec<? super B#11,T10#1>,Function<C#10,T10#1>,Function10<T1#10,T2#9,T3#8,T4#7,T5#6,T6#5,T7#4,T8#3,T9#2,T10#1,C#10>) is not applicable
-      (cannot infer type-variable(s) B#11,C#10,T1#10,T2#9,T3#8,T4#7,T5#6,T6#5,T7#4,T8#3,T9#2,T10#1
-        (actual and formal argument lists differ in length))
-    method StreamCodec.<B#12,C#11,T1#11,T2#10,T3#9,T4#8,T5#7,T6#6,T7#5,T8#4,T9#3,T10#2,T11#1>composite(StreamCodec<? super B#12,T1#11>,Function<C#11,T1#11>,StreamCodec<? super B#12,T2#10>,Function<C#11,T2#10>,StreamCodec<? super B#12,T3#9>,Function<C#11,T3#9>,StreamCodec<? super B#12,T4#8>,Function<C#11,T4#8>,StreamCodec<? super B#12,T5#7>,Function<C#11,T5#7>,StreamCodec<? super B#12,T6#6>,Function<C#11,T6#6>,StreamCodec<? super B#12,T7#5>,Function<C#11,T7#5>,StreamCodec<? super B#12,T8#4>,Function<C#11,T8#4>,StreamCodec<? super B#12,T9#3>,Function<C#11,T9#3>,StreamCodec<? super B#12,T10#2>,Function<C#11,T10#2>,StreamCodec<? super B#12,T11#1>,Function<C#11,T11#1>,Function11<T1#11,T2#10,T3#9,T4#8,T5#7,T6#6,T7#5,T8#4,T9#3,T10#2,T11#1,C#11>) is not applicable
-      (cannot infer type-variable(s) B#12,C#11,T1#11,T2#10,T3#9,T4#8,T5#7,T6#6,T7#5,T8#4,T9#3,T10#2,T11#1
-        (actual and formal argument lists differ in length))
-    method StreamCodec.<B#13,C#12,T1#12,T2#11,T3#10,T4#9,T5#8,T6#7,T7#6,T8#5,T9#4,T10#3,T11#2,T12#1>composite(StreamCodec<? super B#13,T1#12>,Function<C#12,T1#12>,StreamCodec<? super B#13,T2#11>,Function<C#12,T2#11>,StreamCodec<? super B#13,T3#10>,Function<C#12,T3#10>,StreamCodec<? super B#13,T4#9>,Function<C#12,T4#9>,StreamCodec<? super B#13,T5#8>,Function<C#12,T5#8>,StreamCodec<? super B#13,T6#7>,Function<C#12,T6#7>,StreamCodec<? super B#13,T7#6>,Function<C#12,T7#6>,StreamCodec<? super B#13,T8#5>,Function<C#12,T8#5>,StreamCodec<? super B#13,T9#4>,Function<C#12,T9#4>,StreamCodec<? super B#13,T10#3>,Function<C#12,T10#3>,StreamCodec<? super B#13,T11#2>,Function<C#12,T11#2>,StreamCodec<? super B#13,T12#1>,Function<C#12,T12#1>,Function12<T1#12,T2#11,T3#10,T4#9,T5#8,T6#7,T7#6,T8#5,T9#4,T10#3,T11#2,T12#1,C#12>) is not applicable
-      (cannot infer type-variable(s) B#13,C#12,T1#12,T2#11,T3#10,T4#9,T5#8,T6#7,T7#6,T8#5,T9#4,T10#3,T11#2,T12#1
-        (actual and formal argument lists differ in length))
-    method StreamCodec.<B#14,C#13,T1#13,T2#12,T3#11,T4#10,T5#9,T6#8,T7#7,T8#6,T9#5,T10#4,T11#3,T12#2,T13#1>composite(StreamCodec<? super B#14,T1#13>,Function<C#13,T1#13>,StreamCodec<? super B#14,T2#12>,Function<C#13,T2#12>,StreamCodec<? super B#14,T3#11>,Function<C#13,T3#11>,StreamCodec<? super B#14,T4#10>,Function<C#13,T4#10>,StreamCodec<? super B#14,T5#9>,Function<C#13,T5#9>,StreamCodec<? super B#14,T6#8>,Function<C#13,T6#8>,StreamCodec<? super B#14,T7#7>,Function<C#13,T7#7>,StreamCodec<? super B#14,T8#6>,Function<C#13,T8#6>,StreamCodec<? super B#14,T9#5>,Function<C#13,T9#5>,StreamCodec<? super B#14,T10#4>,Function<C#13,T10#4>,StreamCodec<? super B#14,T11#3>,Function<C#13,T11#3>,StreamCodec<? super B#14,T12#2>,Function<C#13,T12#2>,StreamCodec<? super B#14,T13#1>,Function<C#13,T13#1>,Function13<T1#13,T2#12,T3#11,T4#10,T5#9,T6#8,T7#7,T8#6,T9#5,T10#4,T11#3,T12#2,T13#1,C#13>) is not applicable
-      (cannot infer type-variable(s) B#14,C#13,T1#13,T2#12,T3#11,T4#10,T5#9,T6#8,T7#7,T8#6,T9#5,T10#4,T11#3,T12#2,T13#1
-        (actual and formal argument lists differ in length))
-    method StreamCodec.<B#15,C#14,T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14>composite(StreamCodec<? super B#15,T1#14>,Function<C#14,T1#14>,StreamCodec<? super B#15,T2#13>,Function<C#14,T2#13>,StreamCodec<? super B#15,T3#12>,Function<C#14,T3#12>,StreamCodec<? super B#15,T4#11>,Function<C#14,T4#11>,StreamCodec<? super B#15,T5#10>,Function<C#14,T5#10>,StreamCodec<? super B#15,T6#9>,Function<C#14,T6#9>,StreamCodec<? super B#15,T7#8>,Function<C#14,T7#8>,StreamCodec<? super B#15,T8#7>,Function<C#14,T8#7>,StreamCodec<? super B#15,T9#6>,Function<C#14,T9#6>,StreamCodec<? super B#15,T10#5>,Function<C#14,T10#5>,StreamCodec<? super B#15,T11#4>,Function<C#14,T11#4>,StreamCodec<? super B#15,T12#3>,Function<C#14,T12#3>,StreamCodec<? super B#15,T13#2>,Function<C#14,T13#2>,StreamCodec<? super B#15,T14>,Function<C#14,T14>,Function14<T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14,C#14>) is not applicable
-      (cannot infer type-variable(s) B#15,C#14,T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14
-        (actual and formal argument lists differ in length))
-  where B#1,C#1,T1#1,B#2,C#2,T1#2,T2#1,B#3,C#3,T1#3,T2#2,T3#1,T,B#4,V,B#5,C#4,T1#4,T2#3,T3#2,T4#1,B#6,C#5,T1#5,T2#4,T3#3,T4#2,T5#1,B#7,C#6,T1#6,T2#5,T3#4,T4#3,T5#2,T6#1,B#8,C#7,T1#7,T2#6,T3#5,T4#4,T5#3,T6#2,T7#1,B#9,C#8,T1#8,T2#7,T3#6,T4#5,T5#4,T6#3,T7#2,T8#1,B#10,C#9,T1#9,T2#8,T3#7,T4#6,T5#5,T6#4,T7#3,T8#2,T9#1,B#11,C#10,T1#10,T2#9,T3#8,T4#7,T5#6,T6#5,T7#4,T8#3,T9#2,T10#1,B#12,C#11,T1#11,T2#10,T3#9,T4#8,T5#7,T6#6,T7#5,T8#4,T9#3,T10#2,T11#1,B#13,C#12,T1#12,T2#11,T3#10,T4#9,T5#8,T6#7,T7#6,T8#5,T9#4,T10#3,T11#2,T12#1,B#14,C#13,T1#13,T2#12,T3#11,T4#10,T5#9,T6#8,T7#7,T8#6,T9#5,T10#4,T11#3,T12#2,T13#1,B#15,C#14,T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14 are type-variables:
-    B#1 extends Object declared in method <B#1,C#1,T1#1>composite(StreamCodec<? super B#1,T1#1>,Function<C#1,T1#1>,Function<T1#1,C#1>)
-    C#1 extends Object declared in method <B#1,C#1,T1#1>composite(StreamCodec<? super B#1,T1#1>,Function<C#1,T1#1>,Function<T1#1,C#1>)
-    T1#1 extends Object declared in method <B#1,C#1,T1#1>composite(StreamCodec<? super B#1,T1#1>,Function<C#1,T1#1>,Function<T1#1,C#1>)
-    B#2 extends Object declared in method <B#2,C#2,T1#2,T2#1>composite(StreamCodec<? super B#2,T1#2>,Function<C#2,T1#2>,StreamCodec<? super B#2,T2#1>,Function<C#2,T2#1>,BiFunction<T1#2,T2#1,C#2>)
-    C#2 extends Object declared in method <B#2,C#2,T1#2,T2#1>composite(StreamCodec<? super B#2,T1#2>,Function<C#2,T1#2>,StreamCodec<? super B#2,T2#1>,Function<C#2,T2#1>,BiFunction<T1#2,T2#1,C#2>)
-    T1#2 extends Object declared in method <B#2,C#2,T1#2,T2#1>composite(StreamCodec<? super B#2,T1#2>,Function<C#2,T1#2>,StreamCodec<? super B#2,T2#1>,Function<C#2,T2#1>,BiFunction<T1#2,T2#1,C#2>)
-    T2#1 extends Object declared in method <B#2,C#2,T1#2,T2#1>composite(StreamCodec<? super B#2,T1#2>,Function<C#2,T1#2>,StreamCodec<? super B#2,T2#1>,Function<C#2,T2#1>,BiFunction<T1#2,T2#1,C#2>)
-    B#3 extends Object declared in method <B#3,C#3,T1#3,T2#2,T3#1>composite(StreamCodec<? super B#3,T1#3>,Function<C#3,T1#3>,StreamCodec<? super B#3,T2#2>,Function<C#3,T2#2>,StreamCodec<? super B#3,T3#1>,Function<C#3,T3#1>,Function3<T1#3,T2#2,T3#1,C#3>)
-    C#3 extends Object declared in method <B#3,C#3,T1#3,T2#2,T3#1>composite(StreamCodec<? super B#3,T1#3>,Function<C#3,T1#3>,StreamCodec<? super B#3,T2#2>,Function<C#3,T2#2>,StreamCodec<? super B#3,T3#1>,Function<C#3,T3#1>,Function3<T1#3,T2#2,T3#1,C#3>)
-    T1#3 extends Object declared in method <B#3,C#3,T1#3,T2#2,T3#1>composite(StreamCodec<? super B#3,T1#3>,Function<C#3,T1#3>,StreamCodec<? super B#3,T2#2>,Function<C#3,T2#2>,StreamCodec<? super B#3,T3#1>,Function<C#3,T3#1>,Function3<T1#3,T2#2,T3#1,C#3>)
-    T2#2 extends Object declared in method <B#3,C#3,T1#3,T2#2,T3#1>composite(StreamCodec<? super B#3,T1#3>,Function<C#3,T1#3>,StreamCodec<? super B#3,T2#2>,Function<C#3,T2#2>,StreamCodec<? super B#3,T3#1>,Function<C#3,T3#1>,Function3<T1#3,T2#2,T3#1,C#3>)
-    T3#1 extends Object declared in method <B#3,C#3,T1#3,T2#2,T3#1>composite(StreamCodec<? super B#3,T1#3>,Function<C#3,T1#3>,StreamCodec<? super B#3,T2#2>,Function<C#3,T2#2>,StreamCodec<? super B#3,T3#1>,Function<C#3,T3#1>,Function3<T1#3,T2#2,T3#1,C#3>)
-    T extends Object declared in method <T,B#4,V>fromCodec(DynamicOps<T>,Codec<V>)
-    B#4 extends ByteBuf declared in method <T,B#4,V>fromCodec(DynamicOps<T>,Codec<V>)
-    V extends Object declared in method <T,B#4,V>fromCodec(DynamicOps<T>,Codec<V>)
-    B#5 extends Object declared in method <B#5,C#4,T1#4,T2#3,T3#2,T4#1>composite(StreamCodec<? super B#5,T1#4>,Function<C#4,T1#4>,StreamCodec<? super B#5,T2#3>,Function<C#4,T2#3>,StreamCodec<? super B#5,T3#2>,Function<C#4,T3#2>,StreamCodec<? super B#5,T4#1>,Function<C#4,T4#1>,Function4<T1#4,T2#3,T3#2,T4#1,C#4>)
-    C#4 extends Object declared in method <B#5,C#4,T1#4,T2#3,T3#2,T4#1>composite(StreamCodec<? super B#5,T1#4>,Function<C#4,T1#4>,StreamCodec<? super B#5,T2#3>,Function<C#4,T2#3>,StreamCodec<? super B#5,T3#2>,Function<C#4,T3#2>,StreamCodec<? super B#5,T4#1>,Function<C#4,T4#1>,Function4<T1#4,T2#3,T3#2,T4#1,C#4>)
-    T1#4 extends Object declared in method <B#5,C#4,T1#4,T2#3,T3#2,T4#1>composite(StreamCodec<? super B#5,T1#4>,Function<C#4,T1#4>,StreamCodec<? super B#5,T2#3>,Function<C#4,T2#3>,StreamCodec<? super B#5,T3#2>,Function<C#4,T3#2>,StreamCodec<? super B#5,T4#1>,Function<C#4,T4#1>,Function4<T1#4,T2#3,T3#2,T4#1,C#4>)
-    T2#3 extends Object declared in method <B#5,C#4,T1#4,T2#3,T3#2,T4#1>composite(StreamCodec<? super B#5,T1#4>,Function<C#4,T1#4>,StreamCodec<? super B#5,T2#3>,Function<C#4,T2#3>,StreamCodec<? super B#5,T3#2>,Function<C#4,T3#2>,StreamCodec<? super B#5,T4#1>,Function<C#4,T4#1>,Function4<T1#4,T2#3,T3#2,T4#1,C#4>)
-    T3#2 extends Object declared in method <B#5,C#4,T1#4,T2#3,T3#2,T4#1>composite(StreamCodec<? super B#5,T1#4>,Function<C#4,T1#4>,StreamCodec<? super B#5,T2#3>,Function<C#4,T2#3>,StreamCodec<? super B#5,T3#2>,Function<C#4,T3#2>,StreamCodec<? super B#5,T4#1>,Function<C#4,T4#1>,Function4<T1#4,T2#3,T3#2,T4#1,C#4>)
-    T4#1 extends Object declared in method <B#5,C#4,T1#4,T2#3,T3#2,T4#1>composite(StreamCodec<? super B#5,T1#4>,Function<C#4,T1#4>,StreamCodec<? super B#5,T2#3>,Function<C#4,T2#3>,StreamCodec<? super B#5,T3#2>,Function<C#4,T3#2>,StreamCodec<? super B#5,T4#1>,Function<C#4,T4#1>,Function4<T1#4,T2#3,T3#2,T4#1,C#4>)
-    B#6 extends Object declared in method <B#6,C#5,T1#5,T2#4,T3#3,T4#2,T5#1>composite(StreamCodec<? super B#6,T1#5>,Function<C#5,T1#5>,StreamCodec<? super B#6,T2#4>,Function<C#5,T2#4>,StreamCodec<? super B#6,T3#3>,Function<C#5,T3#3>,StreamCodec<? super B#6,T4#2>,Function<C#5,T4#2>,StreamCodec<? super B#6,T5#1>,Function<C#5,T5#1>,Function5<T1#5,T2#4,T3#3,T4#2,T5#1,C#5>)
-    C#5 extends Object declared in method <B#6,C#5,T1#5,T2#4,T3#3,T4#2,T5#1>composite(StreamCodec<? super B#6,T1#5>,Function<C#5,T1#5>,StreamCodec<? super B#6,T2#4>,Function<C#5,T2#4>,StreamCodec<? super B#6,T3#3>,Function<C#5,T3#3>,StreamCodec<? super B#6,T4#2>,Function<C#5,T4#2>,StreamCodec<? super B#6,T5#1>,Function<C#5,T5#1>,Function5<T1#5,T2#4,T3#3,T4#2,T5#1,C#5>)
-    T1#5 extends Object declared in method <B#6,C#5,T1#5,T2#4,T3#3,T4#2,T5#1>composite(StreamCodec<? super B#6,T1#5>,Function<C#5,T1#5>,StreamCodec<? super B#6,T2#4>,Function<C#5,T2#4>,StreamCodec<? super B#6,T3#3>,Function<C#5,T3#3>,StreamCodec<? super B#6,T4#2>,Function<C#5,T4#2>,StreamCodec<? super B#6,T5#1>,Function<C#5,T5#1>,Function5<T1#5,T2#4,T3#3,T4#2,T5#1,C#5>)
-    T2#4 extends Object declared in method <B#6,C#5,T1#5,T2#4,T3#3,T4#2,T5#1>composite(StreamCodec<? super B#6,T1#5>,Function<C#5,T1#5>,StreamCodec<? super B#6,T2#4>,Function<C#5,T2#4>,StreamCodec<? super B#6,T3#3>,Function<C#5,T3#3>,StreamCodec<? super B#6,T4#2>,Function<C#5,T4#2>,StreamCodec<? super B#6,T5#1>,Function<C#5,T5#1>,Function5<T1#5,T2#4,T3#3,T4#2,T5#1,C#5>)
-    T3#3 extends Object declared in method <B#6,C#5,T1#5,T2#4,T3#3,T4#2,T5#1>composite(StreamCodec<? super B#6,T1#5>,Function<C#5,T1#5>,StreamCodec<? super B#6,T2#4>,Function<C#5,T2#4>,StreamCodec<? super B#6,T3#3>,Function<C#5,T3#3>,StreamCodec<? super B#6,T4#2>,Function<C#5,T4#2>,StreamCodec<? super B#6,T5#1>,Function<C#5,T5#1>,Function5<T1#5,T2#4,T3#3,T4#2,T5#1,C#5>)
-    T4#2 extends Object declared in method <B#6,C#5,T1#5,T2#4,T3#3,T4#2,T5#1>composite(StreamCodec<? super B#6,T1#5>,Function<C#5,T1#5>,StreamCodec<? super B#6,T2#4>,Function<C#5,T2#4>,StreamCodec<? super B#6,T3#3>,Function<C#5,T3#3>,StreamCodec<? super B#6,T4#2>,Function<C#5,T4#2>,StreamCodec<? super B#6,T5#1>,Function<C#5,T5#1>,Function5<T1#5,T2#4,T3#3,T4#2,T5#1,C#5>)
-    T5#1 extends Object declared in method <B#6,C#5,T1#5,T2#4,T3#3,T4#2,T5#1>composite(StreamCodec<? super B#6,T1#5>,Function<C#5,T1#5>,StreamCodec<? super B#6,T2#4>,Function<C#5,T2#4>,StreamCodec<? super B#6,T3#3>,Function<C#5,T3#3>,StreamCodec<? super B#6,T4#2>,Function<C#5,T4#2>,StreamCodec<? super B#6,T5#1>,Function<C#5,T5#1>,Function5<T1#5,T2#4,T3#3,T4#2,T5#1,C#5>)
-    B#7 extends Object declared in method <B#7,C#6,T1#6,T2#5,T3#4,T4#3,T5#2,T6#1>composite(StreamCodec<? super B#7,T1#6>,Function<C#6,T1#6>,StreamCodec<? super B#7,T2#5>,Function<C#6,T2#5>,StreamCodec<? super B#7,T3#4>,Function<C#6,T3#4>,StreamCodec<? super B#7,T4#3>,Function<C#6,T4#3>,StreamCodec<? super B#7,T5#2>,Function<C#6,T5#2>,StreamCodec<? super B#7,T6#1>,Function<C#6,T6#1>,Function6<T1#6,T2#5,T3#4,T4#3,T5#2,T6#1,C#6>)
-    C#6 extends Object declared in method <B#7,C#6,T1#6,T2#5,T3#4,T4#3,T5#2,T6#1>composite(StreamCodec<? super B#7,T1#6>,Function<C#6,T1#6>,StreamCodec<? super B#7,T2#5>,Function<C#6,T2#5>,StreamCodec<? super B#7,T3#4>,Function<C#6,T3#4>,StreamCodec<? super B#7,T4#3>,Function<C#6,T4#3>,StreamCodec<? super B#7,T5#2>,Function<C#6,T5#2>,StreamCodec<? super B#7,T6#1>,Function<C#6,T6#1>,Function6<T1#6,T2#5,T3#4,T4#3,T5#2,T6#1,C#6>)
-    T1#6 extends Object declared in method <B#7,C#6,T1#6,T2#5,T3#4,T4#3,T5#2,T6#1>composite(StreamCodec<? super B#7,T1#6>,Function<C#6,T1#6>,StreamCodec<? super B#7,T2#5>,Function<C#6,T2#5>,StreamCodec<? super B#7,T3#4>,Function<C#6,T3#4>,StreamCodec<? super B#7,T4#3>,Function<C#6,T4#3>,StreamCodec<? super B#7,T5#2>,Function<C#6,T5#2>,StreamCodec<? super B#7,T6#1>,Function<C#6,T6#1>,Function6<T1#6,T2#5,T3#4,T4#3,T5#2,T6#1,C#6>)
-    T2#5 extends Object declared in method <B#7,C#6,T1#6,T2#5,T3#4,T4#3,T5#2,T6#1>composite(StreamCodec<? super B#7,T1#6>,Function<C#6,T1#6>,StreamCodec<? super B#7,T2#5>,Function<C#6,T2#5>,StreamCodec<? super B#7,T3#4>,Function<C#6,T3#4>,StreamCodec<? super B#7,T4#3>,Function<C#6,T4#3>,StreamCodec<? super B#7,T5#2>,Function<C#6,T5#2>,StreamCodec<? super B#7,T6#1>,Function<C#6,T6#1>,Function6<T1#6,T2#5,T3#4,T4#3,T5#2,T6#1,C#6>)
-    T3#4 extends Object declared in method <B#7,C#6,T1#6,T2#5,T3#4,T4#3,T5#2,T6#1>composite(StreamCodec<? super B#7,T1#6>,Function<C#6,T1#6>,StreamCodec<? super B#7,T2#5>,Function<C#6,T2#5>,StreamCodec<? super B#7,T3#4>,Function<C#6,T3#4>,StreamCodec<? super B#7,T4#3>,Function<C#6,T4#3>,StreamCodec<? super B#7,T5#2>,Function<C#6,T5#2>,StreamCodec<? super B#7,T6#1>,Function<C#6,T6#1>,Function6<T1#6,T2#5,T3#4,T4#3,T5#2,T6#1,C#6>)
-    T4#3 extends Object declared in method <B#7,C#6,T1#6,T2#5,T3#4,T4#3,T5#2,T6#1>composite(StreamCodec<? super B#7,T1#6>,Function<C#6,T1#6>,StreamCodec<? super B#7,T2#5>,Function<C#6,T2#5>,StreamCodec<? super B#7,T3#4>,Function<C#6,T3#4>,StreamCodec<? super B#7,T4#3>,Function<C#6,T4#3>,StreamCodec<? super B#7,T5#2>,Function<C#6,T5#2>,StreamCodec<? super B#7,T6#1>,Function<C#6,T6#1>,Function6<T1#6,T2#5,T3#4,T4#3,T5#2,T6#1,C#6>)
-    T5#2 extends Object declared in method <B#7,C#6,T1#6,T2#5,T3#4,T4#3,T5#2,T6#1>composite(StreamCodec<? super B#7,T1#6>,Function<C#6,T1#6>,StreamCodec<? super B#7,T2#5>,Function<C#6,T2#5>,StreamCodec<? super B#7,T3#4>,Function<C#6,T3#4>,StreamCodec<? super B#7,T4#3>,Function<C#6,T4#3>,StreamCodec<? super B#7,T5#2>,Function<C#6,T5#2>,StreamCodec<? super B#7,T6#1>,Function<C#6,T6#1>,Function6<T1#6,T2#5,T3#4,T4#3,T5#2,T6#1,C#6>)
-    T6#1 extends Object declared in method <B#7,C#6,T1#6,T2#5,T3#4,T4#3,T5#2,T6#1>composite(StreamCodec<? super B#7,T1#6>,Function<C#6,T1#6>,StreamCodec<? super B#7,T2#5>,Function<C#6,T2#5>,StreamCodec<? super B#7,T3#4>,Function<C#6,T3#4>,StreamCodec<? super B#7,T4#3>,Function<C#6,T4#3>,StreamCodec<? super B#7,T5#2>,Function<C#6,T5#2>,StreamCodec<? super B#7,T6#1>,Function<C#6,T6#1>,Function6<T1#6,T2#5,T3#4,T4#3,T5#2,T6#1,C#6>)
-    B#8 extends Object declared in method <B#8,C#7,T1#7,T2#6,T3#5,T4#4,T5#3,T6#2,T7#1>composite(StreamCodec<? super B#8,T1#7>,Function<C#7,T1#7>,StreamCodec<? super B#8,T2#6>,Function<C#7,T2#6>,StreamCodec<? super B#8,T3#5>,Function<C#7,T3#5>,StreamCodec<? super B#8,T4#4>,Function<C#7,T4#4>,StreamCodec<? super B#8,T5#3>,Function<C#7,T5#3>,StreamCodec<? super B#8,T6#2>,Function<C#7,T6#2>,StreamCodec<? super B#8,T7#1>,Function<C#7,T7#1>,Function7<T1#7,T2#6,T3#5,T4#4,T5#3,T6#2,T7#1,C#7>)
-    C#7 extends Object declared in method <B#8,C#7,T1#7,T2#6,T3#5,T4#4,T5#3,T6#2,T7#1>composite(StreamCodec<? super B#8,T1#7>,Function<C#7,T1#7>,StreamCodec<? super B#8,T2#6>,Function<C#7,T2#6>,StreamCodec<? super B#8,T3#5>,Function<C#7,T3#5>,StreamCodec<? super B#8,T4#4>,Function<C#7,T4#4>,StreamCodec<? super B#8,T5#3>,Function<C#7,T5#3>,StreamCodec<? super B#8,T6#2>,Function<C#7,T6#2>,StreamCodec<? super B#8,T7#1>,Function<C#7,T7#1>,Function7<T1#7,T2#6,T3#5,T4#4,T5#3,T6#2,T7#1,C#7>)
-    T1#7 extends Object declared in method <B#8,C#7,T1#7,T2#6,T3#5,T4#4,T5#3,T6#2,T7#1>composite(StreamCodec<? super B#8,T1#7>,Function<C#7,T1#7>,StreamCodec<? super B#8,T2#6>,Function<C#7,T2#6>,StreamCodec<? super B#8,T3#5>,Function<C#7,T3#5>,StreamCodec<? super B#8,T4#4>,Function<C#7,T4#4>,StreamCodec<? super B#8,T5#3>,Function<C#7,T5#3>,StreamCodec<? super B#8,T6#2>,Function<C#7,T6#2>,StreamCodec<? super B#8,T7#1>,Function<C#7,T7#1>,Function7<T1#7,T2#6,T3#5,T4#4,T5#3,T6#2,T7#1,C#7>)
-    T2#6 extends Object declared in method <B#8,C#7,T1#7,T2#6,T3#5,T4#4,T5#3,T6#2,T7#1>composite(StreamCodec<? super B#8,T1#7>,Function<C#7,T1#7>,StreamCodec<? super B#8,T2#6>,Function<C#7,T2#6>,StreamCodec<? super B#8,T3#5>,Function<C#7,T3#5>,StreamCodec<? super B#8,T4#4>,Function<C#7,T4#4>,StreamCodec<? super B#8,T5#3>,Function<C#7,T5#3>,StreamCodec<? super B#8,T6#2>,Function<C#7,T6#2>,StreamCodec<? super B#8,T7#1>,Function<C#7,T7#1>,Function7<T1#7,T2#6,T3#5,T4#4,T5#3,T6#2,T7#1,C#7>)
-    T3#5 extends Object declared in method <B#8,C#7,T1#7,T2#6,T3#5,T4#4,T5#3,T6#2,T7#1>composite(StreamCodec<? super B#8,T1#7>,Function<C#7,T1#7>,StreamCodec<? super B#8,T2#6>,Function<C#7,T2#6>,StreamCodec<? super B#8,T3#5>,Function<C#7,T3#5>,StreamCodec<? super B#8,T4#4>,Function<C#7,T4#4>,StreamCodec<? super B#8,T5#3>,Function<C#7,T5#3>,StreamCodec<? super B#8,T6#2>,Function<C#7,T6#2>,StreamCodec<? super B#8,T7#1>,Function<C#7,T7#1>,Function7<T1#7,T2#6,T3#5,T4#4,T5#3,T6#2,T7#1,C#7>)
-    T4#4 extends Object declared in method <B#8,C#7,T1#7,T2#6,T3#5,T4#4,T5#3,T6#2,T7#1>composite(StreamCodec<? super B#8,T1#7>,Function<C#7,T1#7>,StreamCodec<? super B#8,T2#6>,Function<C#7,T2#6>,StreamCodec<? super B#8,T3#5>,Function<C#7,T3#5>,StreamCodec<? super B#8,T4#4>,Function<C#7,T4#4>,StreamCodec<? super B#8,T5#3>,Function<C#7,T5#3>,StreamCodec<? super B#8,T6#2>,Function<C#7,T6#2>,StreamCodec<? super B#8,T7#1>,Function<C#7,T7#1>,Function7<T1#7,T2#6,T3#5,T4#4,T5#3,T6#2,T7#1,C#7>)
-    T5#3 extends Object declared in method <B#8,C#7,T1#7,T2#6,T3#5,T4#4,T5#3,T6#2,T7#1>composite(StreamCodec<? super B#8,T1#7>,Function<C#7,T1#7>,StreamCodec<? super B#8,T2#6>,Function<C#7,T2#6>,StreamCodec<? super B#8,T3#5>,Function<C#7,T3#5>,StreamCodec<? super B#8,T4#4>,Function<C#7,T4#4>,StreamCodec<? super B#8,T5#3>,Function<C#7,T5#3>,StreamCodec<? super B#8,T6#2>,Function<C#7,T6#2>,StreamCodec<? super B#8,T7#1>,Function<C#7,T7#1>,Function7<T1#7,T2#6,T3#5,T4#4,T5#3,T6#2,T7#1,C#7>)
-    T6#2 extends Object declared in method <B#8,C#7,T1#7,T2#6,T3#5,T4#4,T5#3,T6#2,T7#1>composite(StreamCodec<? super B#8,T1#7>,Function<C#7,T1#7>,StreamCodec<? super B#8,T2#6>,Function<C#7,T2#6>,StreamCodec<? super B#8,T3#5>,Function<C#7,T3#5>,StreamCodec<? super B#8,T4#4>,Function<C#7,T4#4>,StreamCodec<? super B#8,T5#3>,Function<C#7,T5#3>,StreamCodec<? super B#8,T6#2>,Function<C#7,T6#2>,StreamCodec<? super B#8,T7#1>,Function<C#7,T7#1>,Function7<T1#7,T2#6,T3#5,T4#4,T5#3,T6#2,T7#1,C#7>)
-    T7#1 extends Object declared in method <B#8,C#7,T1#7,T2#6,T3#5,T4#4,T5#3,T6#2,T7#1>composite(StreamCodec<? super B#8,T1#7>,Function<C#7,T1#7>,StreamCodec<? super B#8,T2#6>,Function<C#7,T2#6>,StreamCodec<? super B#8,T3#5>,Function<C#7,T3#5>,StreamCodec<? super B#8,T4#4>,Function<C#7,T4#4>,StreamCodec<? super B#8,T5#3>,Function<C#7,T5#3>,StreamCodec<? super B#8,T6#2>,Function<C#7,T6#2>,StreamCodec<? super B#8,T7#1>,Function<C#7,T7#1>,Function7<T1#7,T2#6,T3#5,T4#4,T5#3,T6#2,T7#1,C#7>)
-    B#9 extends Object declared in method <B#9,C#8,T1#8,T2#7,T3#6,T4#5,T5#4,T6#3,T7#2,T8#1>composite(StreamCodec<? super B#9,T1#8>,Function<C#8,T1#8>,StreamCodec<? super B#9,T2#7>,Function<C#8,T2#7>,StreamCodec<? super B#9,T3#6>,Function<C#8,T3#6>,StreamCodec<? super B#9,T4#5>,Function<C#8,T4#5>,StreamCodec<? super B#9,T5#4>,Function<C#8,T5#4>,StreamCodec<? super B#9,T6#3>,Function<C#8,T6#3>,StreamCodec<? super B#9,T7#2>,Function<C#8,T7#2>,StreamCodec<? super B#9,T8#1>,Function<C#8,T8#1>,Function8<T1#8,T2#7,T3#6,T4#5,T5#4,T6#3,T7#2,T8#1,C#8>)
-    C#8 extends Object declared in method <B#9,C#8,T1#8,T2#7,T3#6,T4#5,T5#4,T6#3,T7#2,T8#1>composite(StreamCodec<? super B#9,T1#8>,Function<C#8,T1#8>,StreamCodec<? super B#9,T2#7>,Function<C#8,T2#7>,StreamCodec<? super B#9,T3#6>,Function<C#8,T3#6>,StreamCodec<? super B#9,T4#5>,Function<C#8,T4#5>,StreamCodec<? super B#9,T5#4>,Function<C#8,T5#4>,StreamCodec<? super B#9,T6#3>,Function<C#8,T6#3>,StreamCodec<? super B#9,T7#2>,Function<C#8,T7#2>,StreamCodec<? super B#9,T8#1>,Function<C#8,T8#1>,Function8<T1#8,T2#7,T3#6,T4#5,T5#4,T6#3,T7#2,T8#1,C#8>)
-    T1#8 extends Object declared in method <B#9,C#8,T1#8,T2#7,T3#6,T4#5,T5#4,T6#3,T7#2,T8#1>composite(StreamCodec<? super B#9,T1#8>,Function<C#8,T1#8>,StreamCodec<? super B#9,T2#7>,Function<C#8,T2#7>,StreamCodec<? super B#9,T3#6>,Function<C#8,T3#6>,StreamCodec<? super B#9,T4#5>,Function<C#8,T4#5>,StreamCodec<? super B#9,T5#4>,Function<C#8,T5#4>,StreamCodec<? super B#9,T6#3>,Function<C#8,T6#3>,StreamCodec<? super B#9,T7#2>,Function<C#8,T7#2>,StreamCodec<? super B#9,T8#1>,Function<C#8,T8#1>,Function8<T1#8,T2#7,T3#6,T4#5,T5#4,T6#3,T7#2,T8#1,C#8>)
-    T2#7 extends Object declared in method <B#9,C#8,T1#8,T2#7,T3#6,T4#5,T5#4,T6#3,T7#2,T8#1>composite(StreamCodec<? super B#9,T1#8>,Function<C#8,T1#8>,StreamCodec<? super B#9,T2#7>,Function<C#8,T2#7>,StreamCodec<? super B#9,T3#6>,Function<C#8,T3#6>,StreamCodec<? super B#9,T4#5>,Function<C#8,T4#5>,StreamCodec<? super B#9,T5#4>,Function<C#8,T5#4>,StreamCodec<? super B#9,T6#3>,Function<C#8,T6#3>,StreamCodec<? super B#9,T7#2>,Function<C#8,T7#2>,StreamCodec<? super B#9,T8#1>,Function<C#8,T8#1>,Function8<T1#8,T2#7,T3#6,T4#5,T5#4,T6#3,T7#2,T8#1,C#8>)
-    T3#6 extends Object declared in method <B#9,C#8,T1#8,T2#7,T3#6,T4#5,T5#4,T6#3,T7#2,T8#1>composite(StreamCodec<? super B#9,T1#8>,Function<C#8,T1#8>,StreamCodec<? super B#9,T2#7>,Function<C#8,T2#7>,StreamCodec<? super B#9,T3#6>,Function<C#8,T3#6>,StreamCodec<? super B#9,T4#5>,Function<C#8,T4#5>,StreamCodec<? super B#9,T5#4>,Function<C#8,T5#4>,StreamCodec<? super B#9,T6#3>,Function<C#8,T6#3>,StreamCodec<? super B#9,T7#2>,Function<C#8,T7#2>,StreamCodec<? super B#9,T8#1>,Function<C#8,T8#1>,Function8<T1#8,T2#7,T3#6,T4#5,T5#4,T6#3,T7#2,T8#1,C#8>)
-    T4#5 extends Object declared in method <B#9,C#8,T1#8,T2#7,T3#6,T4#5,T5#4,T6#3,T7#2,T8#1>composite(StreamCodec<? super B#9,T1#8>,Function<C#8,T1#8>,StreamCodec<? super B#9,T2#7>,Function<C#8,T2#7>,StreamCodec<? super B#9,T3#6>,Function<C#8,T3#6>,StreamCodec<? super B#9,T4#5>,Function<C#8,T4#5>,StreamCodec<? super B#9,T5#4>,Function<C#8,T5#4>,StreamCodec<? super B#9,T6#3>,Function<C#8,T6#3>,StreamCodec<? super B#9,T7#2>,Function<C#8,T7#2>,StreamCodec<? super B#9,T8#1>,Function<C#8,T8#1>,Function8<T1#8,T2#7,T3#6,T4#5,T5#4,T6#3,T7#2,T8#1,C#8>)
-    T5#4 extends Object declared in method <B#9,C#8,T1#8,T2#7,T3#6,T4#5,T5#4,T6#3,T7#2,T8#1>composite(StreamCodec<? super B#9,T1#8>,Function<C#8,T1#8>,StreamCodec<? super B#9,T2#7>,Function<C#8,T2#7>,StreamCodec<? super B#9,T3#6>,Function<C#8,T3#6>,StreamCodec<? super B#9,T4#5>,Function<C#8,T4#5>,StreamCodec<? super B#9,T5#4>,Function<C#8,T5#4>,StreamCodec<? super B#9,T6#3>,Function<C#8,T6#3>,StreamCodec<? super B#9,T7#2>,Function<C#8,T7#2>,StreamCodec<? super B#9,T8#1>,Function<C#8,T8#1>,Function8<T1#8,T2#7,T3#6,T4#5,T5#4,T6#3,T7#2,T8#1,C#8>)
-    T6#3 extends Object declared in method <B#9,C#8,T1#8,T2#7,T3#6,T4#5,T5#4,T6#3,T7#2,T8#1>composite(StreamCodec<? super B#9,T1#8>,Function<C#8,T1#8>,StreamCodec<? super B#9,T2#7>,Function<C#8,T2#7>,StreamCodec<? super B#9,T3#6>,Function<C#8,T3#6>,StreamCodec<? super B#9,T4#5>,Function<C#8,T4#5>,StreamCodec<? super B#9,T5#4>,Function<C#8,T5#4>,StreamCodec<? super B#9,T6#3>,Function<C#8,T6#3>,StreamCodec<? super B#9,T7#2>,Function<C#8,T7#2>,StreamCodec<? super B#9,T8#1>,Function<C#8,T8#1>,Function8<T1#8,T2#7,T3#6,T4#5,T5#4,T6#3,T7#2,T8#1,C#8>)
-    T7#2 extends Object declared in method <B#9,C#8,T1#8,T2#7,T3#6,T4#5,T5#4,T6#3,T7#2,T8#1>composite(StreamCodec<? super B#9,T1#8>,Function<C#8,T1#8>,StreamCodec<? super B#9,T2#7>,Function<C#8,T2#7>,StreamCodec<? super B#9,T3#6>,Function<C#8,T3#6>,StreamCodec<? super B#9,T4#5>,Function<C#8,T4#5>,StreamCodec<? super B#9,T5#4>,Function<C#8,T5#4>,StreamCodec<? super B#9,T6#3>,Function<C#8,T6#3>,StreamCodec<? super B#9,T7#2>,Function<C#8,T7#2>,StreamCodec<? super B#9,T8#1>,Function<C#8,T8#1>,Function8<T1#8,T2#7,T3#6,T4#5,T5#4,T6#3,T7#2,T8#1,C#8>)
-    T8#1 extends Object declared in method <B#9,C#8,T1#8,T2#7,T3#6,T4#5,T5#4,T6#3,T7#2,T8#1>composite(StreamCodec<? super B#9,T1#8>,Function<C#8,T1#8>,StreamCodec<? super B#9,T2#7>,Function<C#8,T2#7>,StreamCodec<? super B#9,T3#6>,Function<C#8,T3#6>,StreamCodec<? super B#9,T4#5>,Function<C#8,T4#5>,StreamCodec<? super
-...[truncated 619494 bytes total]...
-super B#14,T5#9>,Function<C#13,T5#9>,StreamCodec<? super B#14,T6#8>,Function<C#13,T6#8>,StreamCodec<? super B#14,T7#7>,Function<C#13,T7#7>,StreamCodec<? super B#14,T8#6>,Function<C#13,T8#6>,StreamCodec<? super B#14,T9#5>,Function<C#13,T9#5>,StreamCodec<? super B#14,T10#4>,Function<C#13,T10#4>,StreamCodec<? super B#14,T11#3>,Function<C#13,T11#3>,StreamCodec<? super B#14,T12#2>,Function<C#13,T12#2>,StreamCodec<? super B#14,T13#1>,Function<C#13,T13#1>,Function13<T1#13,T2#12,T3#11,T4#10,T5#9,T6#8,T7#7,T8#6,T9#5,T10#4,T11#3,T12#2,T13#1,C#13>)
-    T5#9 extends Object declared in method <B#14,C#13,T1#13,T2#12,T3#11,T4#10,T5#9,T6#8,T7#7,T8#6,T9#5,T10#4,T11#3,T12#2,T13#1>composite(StreamCodec<? super B#14,T1#13>,Function<C#13,T1#13>,StreamCodec<? super B#14,T2#12>,Function<C#13,T2#12>,StreamCodec<? super B#14,T3#11>,Function<C#13,T3#11>,StreamCodec<? super B#14,T4#10>,Function<C#13,T4#10>,StreamCodec<? super B#14,T5#9>,Function<C#13,T5#9>,StreamCodec<? super B#14,T6#8>,Function<C#13,T6#8>,StreamCodec<? super B#14,T7#7>,Function<C#13,T7#7>,StreamCodec<? super B#14,T8#6>,Function<C#13,T8#6>,StreamCodec<? super B#14,T9#5>,Function<C#13,T9#5>,StreamCodec<? super B#14,T10#4>,Function<C#13,T10#4>,StreamCodec<? super B#14,T11#3>,Function<C#13,T11#3>,StreamCodec<? super B#14,T12#2>,Function<C#13,T12#2>,StreamCodec<? super B#14,T13#1>,Function<C#13,T13#1>,Function13<T1#13,T2#12,T3#11,T4#10,T5#9,T6#8,T7#7,T8#6,T9#5,T10#4,T11#3,T12#2,T13#1,C#13>)
-    T6#8 extends Object declared in method <B#14,C#13,T1#13,T2#12,T3#11,T4#10,T5#9,T6#8,T7#7,T8#6,T9#5,T10#4,T11#3,T12#2,T13#1>composite(StreamCodec<? super B#14,T1#13>,Function<C#13,T1#13>,StreamCodec<? super B#14,T2#12>,Function<C#13,T2#12>,StreamCodec<? super B#14,T3#11>,Function<C#13,T3#11>,StreamCodec<? super B#14,T4#10>,Function<C#13,T4#10>,StreamCodec<? super B#14,T5#9>,Function<C#13,T5#9>,StreamCodec<? super B#14,T6#8>,Function<C#13,T6#8>,StreamCodec<? super B#14,T7#7>,Function<C#13,T7#7>,StreamCodec<? super B#14,T8#6>,Function<C#13,T8#6>,StreamCodec<? super B#14,T9#5>,Function<C#13,T9#5>,StreamCodec<? super B#14,T10#4>,Function<C#13,T10#4>,StreamCodec<? super B#14,T11#3>,Function<C#13,T11#3>,StreamCodec<? super B#14,T12#2>,Function<C#13,T12#2>,StreamCodec<? super B#14,T13#1>,Function<C#13,T13#1>,Function13<T1#13,T2#12,T3#11,T4#10,T5#9,T6#8,T7#7,T8#6,T9#5,T10#4,T11#3,T12#2,T13#1,C#13>)
-    T7#7 extends Object declared in method <B#14,C#13,T1#13,T2#12,T3#11,T4#10,T5#9,T6#8,T7#7,T8#6,T9#5,T10#4,T11#3,T12#2,T13#1>composite(StreamCodec<? super B#14,T1#13>,Function<C#13,T1#13>,StreamCodec<? super B#14,T2#12>,Function<C#13,T2#12>,StreamCodec<? super B#14,T3#11>,Function<C#13,T3#11>,StreamCodec<? super B#14,T4#10>,Function<C#13,T4#10>,StreamCodec<? super B#14,T5#9>,Function<C#13,T5#9>,StreamCodec<? super B#14,T6#8>,Function<C#13,T6#8>,StreamCodec<? super B#14,T7#7>,Function<C#13,T7#7>,StreamCodec<? super B#14,T8#6>,Function<C#13,T8#6>,StreamCodec<? super B#14,T9#5>,Function<C#13,T9#5>,StreamCodec<? super B#14,T10#4>,Function<C#13,T10#4>,StreamCodec<? super B#14,T11#3>,Function<C#13,T11#3>,StreamCodec<? super B#14,T12#2>,Function<C#13,T12#2>,StreamCodec<? super B#14,T13#1>,Function<C#13,T13#1>,Function13<T1#13,T2#12,T3#11,T4#10,T5#9,T6#8,T7#7,T8#6,T9#5,T10#4,T11#3,T12#2,T13#1,C#13>)
-    T8#6 extends Object declared in method <B#14,C#13,T1#13,T2#12,T3#11,T4#10,T5#9,T6#8,T7#7,T8#6,T9#5,T10#4,T11#3,T12#2,T13#1>composite(StreamCodec<? super B#14,T1#13>,Function<C#13,T1#13>,StreamCodec<? super B#14,T2#12>,Function<C#13,T2#12>,StreamCodec<? super B#14,T3#11>,Function<C#13,T3#11>,StreamCodec<? super B#14,T4#10>,Function<C#13,T4#10>,StreamCodec<? super B#14,T5#9>,Function<C#13,T5#9>,StreamCodec<? super B#14,T6#8>,Function<C#13,T6#8>,StreamCodec<? super B#14,T7#7>,Function<C#13,T7#7>,StreamCodec<? super B#14,T8#6>,Function<C#13,T8#6>,StreamCodec<? super B#14,T9#5>,Function<C#13,T9#5>,StreamCodec<? super B#14,T10#4>,Function<C#13,T10#4>,StreamCodec<? super B#14,T11#3>,Function<C#13,T11#3>,StreamCodec<? super B#14,T12#2>,Function<C#13,T12#2>,StreamCodec<? super B#14,T13#1>,Function<C#13,T13#1>,Function13<T1#13,T2#12,T3#11,T4#10,T5#9,T6#8,T7#7,T8#6,T9#5,T10#4,T11#3,T12#2,T13#1,C#13>)
-    T9#5 extends Object declared in method <B#14,C#13,T1#13,T2#12,T3#11,T4#10,T5#9,T6#8,T7#7,T8#6,T9#5,T10#4,T11#3,T12#2,T13#1>composite(StreamCodec<? super B#14,T1#13>,Function<C#13,T1#13>,StreamCodec<? super B#14,T2#12>,Function<C#13,T2#12>,StreamCodec<? super B#14,T3#11>,Function<C#13,T3#11>,StreamCodec<? super B#14,T4#10>,Function<C#13,T4#10>,StreamCodec<? super B#14,T5#9>,Function<C#13,T5#9>,StreamCodec<? super B#14,T6#8>,Function<C#13,T6#8>,StreamCodec<? super B#14,T7#7>,Function<C#13,T7#7>,StreamCodec<? super B#14,T8#6>,Function<C#13,T8#6>,StreamCodec<? super B#14,T9#5>,Function<C#13,T9#5>,StreamCodec<? super B#14,T10#4>,Function<C#13,T10#4>,StreamCodec<? super B#14,T11#3>,Function<C#13,T11#3>,StreamCodec<? super B#14,T12#2>,Function<C#13,T12#2>,StreamCodec<? super B#14,T13#1>,Function<C#13,T13#1>,Function13<T1#13,T2#12,T3#11,T4#10,T5#9,T6#8,T7#7,T8#6,T9#5,T10#4,T11#3,T12#2,T13#1,C#13>)
-    T10#4 extends Object declared in method <B#14,C#13,T1#13,T2#12,T3#11,T4#10,T5#9,T6#8,T7#7,T8#6,T9#5,T10#4,T11#3,T12#2,T13#1>composite(StreamCodec<? super B#14,T1#13>,Function<C#13,T1#13>,StreamCodec<? super B#14,T2#12>,Function<C#13,T2#12>,StreamCodec<? super B#14,T3#11>,Function<C#13,T3#11>,StreamCodec<? super B#14,T4#10>,Function<C#13,T4#10>,StreamCodec<? super B#14,T5#9>,Function<C#13,T5#9>,StreamCodec<? super B#14,T6#8>,Function<C#13,T6#8>,StreamCodec<? super B#14,T7#7>,Function<C#13,T7#7>,StreamCodec<? super B#14,T8#6>,Function<C#13,T8#6>,StreamCodec<? super B#14,T9#5>,Function<C#13,T9#5>,StreamCodec<? super B#14,T10#4>,Function<C#13,T10#4>,StreamCodec<? super B#14,T11#3>,Function<C#13,T11#3>,StreamCodec<? super B#14,T12#2>,Function<C#13,T12#2>,StreamCodec<? super B#14,T13#1>,Function<C#13,T13#1>,Function13<T1#13,T2#12,T3#11,T4#10,T5#9,T6#8,T7#7,T8#6,T9#5,T10#4,T11#3,T12#2,T13#1,C#13>)
-    T11#3 extends Object declared in method <B#14,C#13,T1#13,T2#12,T3#11,T4#10,T5#9,T6#8,T7#7,T8#6,T9#5,T10#4,T11#3,T12#2,T13#1>composite(StreamCodec<? super B#14,T1#13>,Function<C#13,T1#13>,StreamCodec<? super B#14,T2#12>,Function<C#13,T2#12>,StreamCodec<? super B#14,T3#11>,Function<C#13,T3#11>,StreamCodec<? super B#14,T4#10>,Function<C#13,T4#10>,StreamCodec<? super B#14,T5#9>,Function<C#13,T5#9>,StreamCodec<? super B#14,T6#8>,Function<C#13,T6#8>,StreamCodec<? super B#14,T7#7>,Function<C#13,T7#7>,StreamCodec<? super B#14,T8#6>,Function<C#13,T8#6>,StreamCodec<? super B#14,T9#5>,Function<C#13,T9#5>,StreamCodec<? super B#14,T10#4>,Function<C#13,T10#4>,StreamCodec<? super B#14,T11#3>,Function<C#13,T11#3>,StreamCodec<? super B#14,T12#2>,Function<C#13,T12#2>,StreamCodec<? super B#14,T13#1>,Function<C#13,T13#1>,Function13<T1#13,T2#12,T3#11,T4#10,T5#9,T6#8,T7#7,T8#6,T9#5,T10#4,T11#3,T12#2,T13#1,C#13>)
-    T12#2 extends Object declared in method <B#14,C#13,T1#13,T2#12,T3#11,T4#10,T5#9,T6#8,T7#7,T8#6,T9#5,T10#4,T11#3,T12#2,T13#1>composite(StreamCodec<? super B#14,T1#13>,Function<C#13,T1#13>,StreamCodec<? super B#14,T2#12>,Function<C#13,T2#12>,StreamCodec<? super B#14,T3#11>,Function<C#13,T3#11>,StreamCodec<? super B#14,T4#10>,Function<C#13,T4#10>,StreamCodec<? super B#14,T5#9>,Function<C#13,T5#9>,StreamCodec<? super B#14,T6#8>,Function<C#13,T6#8>,StreamCodec<? super B#14,T7#7>,Function<C#13,T7#7>,StreamCodec<? super B#14,T8#6>,Function<C#13,T8#6>,StreamCodec<? super B#14,T9#5>,Function<C#13,T9#5>,StreamCodec<? super B#14,T10#4>,Function<C#13,T10#4>,StreamCodec<? super B#14,T11#3>,Function<C#13,T11#3>,StreamCodec<? super B#14,T12#2>,Function<C#13,T12#2>,StreamCodec<? super B#14,T13#1>,Function<C#13,T13#1>,Function13<T1#13,T2#12,T3#11,T4#10,T5#9,T6#8,T7#7,T8#6,T9#5,T10#4,T11#3,T12#2,T13#1,C#13>)
-    T13#1 extends Object declared in method <B#14,C#13,T1#13,T2#12,T3#11,T4#10,T5#9,T6#8,T7#7,T8#6,T9#5,T10#4,T11#3,T12#2,T13#1>composite(StreamCodec<? super B#14,T1#13>,Function<C#13,T1#13>,StreamCodec<? super B#14,T2#12>,Function<C#13,T2#12>,StreamCodec<? super B#14,T3#11>,Function<C#13,T3#11>,StreamCodec<? super B#14,T4#10>,Function<C#13,T4#10>,StreamCodec<? super B#14,T5#9>,Function<C#13,T5#9>,StreamCodec<? super B#14,T6#8>,Function<C#13,T6#8>,StreamCodec<? super B#14,T7#7>,Function<C#13,T7#7>,StreamCodec<? super B#14,T8#6>,Function<C#13,T8#6>,StreamCodec<? super B#14,T9#5>,Function<C#13,T9#5>,StreamCodec<? super B#14,T10#4>,Function<C#13,T10#4>,StreamCodec<? super B#14,T11#3>,Function<C#13,T11#3>,StreamCodec<? super B#14,T12#2>,Function<C#13,T12#2>,StreamCodec<? super B#14,T13#1>,Function<C#13,T13#1>,Function13<T1#13,T2#12,T3#11,T4#10,T5#9,T6#8,T7#7,T8#6,T9#5,T10#4,T11#3,T12#2,T13#1,C#13>)
-    B#15 extends Object declared in method <B#15,C#14,T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14>composite(StreamCodec<? super B#15,T1#14>,Function<C#14,T1#14>,StreamCodec<? super B#15,T2#13>,Function<C#14,T2#13>,StreamCodec<? super B#15,T3#12>,Function<C#14,T3#12>,StreamCodec<? super B#15,T4#11>,Function<C#14,T4#11>,StreamCodec<? super B#15,T5#10>,Function<C#14,T5#10>,StreamCodec<? super B#15,T6#9>,Function<C#14,T6#9>,StreamCodec<? super B#15,T7#8>,Function<C#14,T7#8>,StreamCodec<? super B#15,T8#7>,Function<C#14,T8#7>,StreamCodec<? super B#15,T9#6>,Function<C#14,T9#6>,StreamCodec<? super B#15,T10#5>,Function<C#14,T10#5>,StreamCodec<? super B#15,T11#4>,Function<C#14,T11#4>,StreamCodec<? super B#15,T12#3>,Function<C#14,T12#3>,StreamCodec<? super B#15,T13#2>,Function<C#14,T13#2>,StreamCodec<? super B#15,T14>,Function<C#14,T14>,Function14<T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14,C#14>)
-    C#14 extends Object declared in method <B#15,C#14,T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14>composite(StreamCodec<? super B#15,T1#14>,Function<C#14,T1#14>,StreamCodec<? super B#15,T2#13>,Function<C#14,T2#13>,StreamCodec<? super B#15,T3#12>,Function<C#14,T3#12>,StreamCodec<? super B#15,T4#11>,Function<C#14,T4#11>,StreamCodec<? super B#15,T5#10>,Function<C#14,T5#10>,StreamCodec<? super B#15,T6#9>,Function<C#14,T6#9>,StreamCodec<? super B#15,T7#8>,Function<C#14,T7#8>,StreamCodec<? super B#15,T8#7>,Function<C#14,T8#7>,StreamCodec<? super B#15,T9#6>,Function<C#14,T9#6>,StreamCodec<? super B#15,T10#5>,Function<C#14,T10#5>,StreamCodec<? super B#15,T11#4>,Function<C#14,T11#4>,StreamCodec<? super B#15,T12#3>,Function<C#14,T12#3>,StreamCodec<? super B#15,T13#2>,Function<C#14,T13#2>,StreamCodec<? super B#15,T14>,Function<C#14,T14>,Function14<T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14,C#14>)
-    T1#14 extends Object declared in method <B#15,C#14,T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14>composite(StreamCodec<? super B#15,T1#14>,Function<C#14,T1#14>,StreamCodec<? super B#15,T2#13>,Function<C#14,T2#13>,StreamCodec<? super B#15,T3#12>,Function<C#14,T3#12>,StreamCodec<? super B#15,T4#11>,Function<C#14,T4#11>,StreamCodec<? super B#15,T5#10>,Function<C#14,T5#10>,StreamCodec<? super B#15,T6#9>,Function<C#14,T6#9>,StreamCodec<? super B#15,T7#8>,Function<C#14,T7#8>,StreamCodec<? super B#15,T8#7>,Function<C#14,T8#7>,StreamCodec<? super B#15,T9#6>,Function<C#14,T9#6>,StreamCodec<? super B#15,T10#5>,Function<C#14,T10#5>,StreamCodec<? super B#15,T11#4>,Function<C#14,T11#4>,StreamCodec<? super B#15,T12#3>,Function<C#14,T12#3>,StreamCodec<? super B#15,T13#2>,Function<C#14,T13#2>,StreamCodec<? super B#15,T14>,Function<C#14,T14>,Function14<T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14,C#14>)
-    T2#13 extends Object declared in method <B#15,C#14,T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14>composite(StreamCodec<? super B#15,T1#14>,Function<C#14,T1#14>,StreamCodec<? super B#15,T2#13>,Function<C#14,T2#13>,StreamCodec<? super B#15,T3#12>,Function<C#14,T3#12>,StreamCodec<? super B#15,T4#11>,Function<C#14,T4#11>,StreamCodec<? super B#15,T5#10>,Function<C#14,T5#10>,StreamCodec<? super B#15,T6#9>,Function<C#14,T6#9>,StreamCodec<? super B#15,T7#8>,Function<C#14,T7#8>,StreamCodec<? super B#15,T8#7>,Function<C#14,T8#7>,StreamCodec<? super B#15,T9#6>,Function<C#14,T9#6>,StreamCodec<? super B#15,T10#5>,Function<C#14,T10#5>,StreamCodec<? super B#15,T11#4>,Function<C#14,T11#4>,StreamCodec<? super B#15,T12#3>,Function<C#14,T12#3>,StreamCodec<? super B#15,T13#2>,Function<C#14,T13#2>,StreamCodec<? super B#15,T14>,Function<C#14,T14>,Function14<T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14,C#14>)
-    T3#12 extends Object declared in method <B#15,C#14,T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14>composite(StreamCodec<? super B#15,T1#14>,Function<C#14,T1#14>,StreamCodec<? super B#15,T2#13>,Function<C#14,T2#13>,StreamCodec<? super B#15,T3#12>,Function<C#14,T3#12>,StreamCodec<? super B#15,T4#11>,Function<C#14,T4#11>,StreamCodec<? super B#15,T5#10>,Function<C#14,T5#10>,StreamCodec<? super B#15,T6#9>,Function<C#14,T6#9>,StreamCodec<? super B#15,T7#8>,Function<C#14,T7#8>,StreamCodec<? super B#15,T8#7>,Function<C#14,T8#7>,StreamCodec<? super B#15,T9#6>,Function<C#14,T9#6>,StreamCodec<? super B#15,T10#5>,Function<C#14,T10#5>,StreamCodec<? super B#15,T11#4>,Function<C#14,T11#4>,StreamCodec<? super B#15,T12#3>,Function<C#14,T12#3>,StreamCodec<? super B#15,T13#2>,Function<C#14,T13#2>,StreamCodec<? super B#15,T14>,Function<C#14,T14>,Function14<T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14,C#14>)
-    T4#11 extends Object declared in method <B#15,C#14,T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14>composite(StreamCodec<? super B#15,T1#14>,Function<C#14,T1#14>,StreamCodec<? super B#15,T2#13>,Function<C#14,T2#13>,StreamCodec<? super B#15,T3#12>,Function<C#14,T3#12>,StreamCodec<? super B#15,T4#11>,Function<C#14,T4#11>,StreamCodec<? super B#15,T5#10>,Function<C#14,T5#10>,StreamCodec<? super B#15,T6#9>,Function<C#14,T6#9>,StreamCodec<? super B#15,T7#8>,Function<C#14,T7#8>,StreamCodec<? super B#15,T8#7>,Function<C#14,T8#7>,StreamCodec<? super B#15,T9#6>,Function<C#14,T9#6>,StreamCodec<? super B#15,T10#5>,Function<C#14,T10#5>,StreamCodec<? super B#15,T11#4>,Function<C#14,T11#4>,StreamCodec<? super B#15,T12#3>,Function<C#14,T12#3>,StreamCodec<? super B#15,T13#2>,Function<C#14,T13#2>,StreamCodec<? super B#15,T14>,Function<C#14,T14>,Function14<T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14,C#14>)
-    T5#10 extends Object declared in method <B#15,C#14,T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14>composite(StreamCodec<? super B#15,T1#14>,Function<C#14,T1#14>,StreamCodec<? super B#15,T2#13>,Function<C#14,T2#13>,StreamCodec<? super B#15,T3#12>,Function<C#14,T3#12>,StreamCodec<? super B#15,T4#11>,Function<C#14,T4#11>,StreamCodec<? super B#15,T5#10>,Function<C#14,T5#10>,StreamCodec<? super B#15,T6#9>,Function<C#14,T6#9>,StreamCodec<? super B#15,T7#8>,Function<C#14,T7#8>,StreamCodec<? super B#15,T8#7>,Function<C#14,T8#7>,StreamCodec<? super B#15,T9#6>,Function<C#14,T9#6>,StreamCodec<? super B#15,T10#5>,Function<C#14,T10#5>,StreamCodec<? super B#15,T11#4>,Function<C#14,T11#4>,StreamCodec<? super B#15,T12#3>,Function<C#14,T12#3>,StreamCodec<? super B#15,T13#2>,Function<C#14,T13#2>,StreamCodec<? super B#15,T14>,Function<C#14,T14>,Function14<T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14,C#14>)
-    T6#9 extends Object declared in method <B#15,C#14,T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14>composite(StreamCodec<? super B#15,T1#14>,Function<C#14,T1#14>,StreamCodec<? super B#15,T2#13>,Function<C#14,T2#13>,StreamCodec<? super B#15,T3#12>,Function<C#14,T3#12>,StreamCodec<? super B#15,T4#11>,Function<C#14,T4#11>,StreamCodec<? super B#15,T5#10>,Function<C#14,T5#10>,StreamCodec<? super B#15,T6#9>,Function<C#14,T6#9>,StreamCodec<? super B#15,T7#8>,Function<C#14,T7#8>,StreamCodec<? super B#15,T8#7>,Function<C#14,T8#7>,StreamCodec<? super B#15,T9#6>,Function<C#14,T9#6>,StreamCodec<? super B#15,T10#5>,Function<C#14,T10#5>,StreamCodec<? super B#15,T11#4>,Function<C#14,T11#4>,StreamCodec<? super B#15,T12#3>,Function<C#14,T12#3>,StreamCodec<? super B#15,T13#2>,Function<C#14,T13#2>,StreamCodec<? super B#15,T14>,Function<C#14,T14>,Function14<T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14,C#14>)
-    T7#8 extends Object declared in method <B#15,C#14,T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14>composite(StreamCodec<? super B#15,T1#14>,Function<C#14,T1#14>,StreamCodec<? super B#15,T2#13>,Function<C#14,T2#13>,StreamCodec<? super B#15,T3#12>,Function<C#14,T3#12>,StreamCodec<? super B#15,T4#11>,Function<C#14,T4#11>,StreamCodec<? super B#15,T5#10>,Function<C#14,T5#10>,StreamCodec<? super B#15,T6#9>,Function<C#14,T6#9>,StreamCodec<? super B#15,T7#8>,Function<C#14,T7#8>,StreamCodec<? super B#15,T8#7>,Function<C#14,T8#7>,StreamCodec<? super B#15,T9#6>,Function<C#14,T9#6>,StreamCodec<? super B#15,T10#5>,Function<C#14,T10#5>,StreamCodec<? super B#15,T11#4>,Function<C#14,T11#4>,StreamCodec<? super B#15,T12#3>,Function<C#14,T12#3>,StreamCodec<? super B#15,T13#2>,Function<C#14,T13#2>,StreamCodec<? super B#15,T14>,Function<C#14,T14>,Function14<T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14,C#14>)
-    T8#7 extends Object declared in method <B#15,C#14,T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14>composite(StreamCodec<? super B#15,T1#14>,Function<C#14,T1#14>,StreamCodec<? super B#15,T2#13>,Function<C#14,T2#13>,StreamCodec<? super B#15,T3#12>,Function<C#14,T3#12>,StreamCodec<? super B#15,T4#11>,Function<C#14,T4#11>,StreamCodec<? super B#15,T5#10>,Function<C#14,T5#10>,StreamCodec<? super B#15,T6#9>,Function<C#14,T6#9>,StreamCodec<? super B#15,T7#8>,Function<C#14,T7#8>,StreamCodec<? super B#15,T8#7>,Function<C#14,T8#7>,StreamCodec<? super B#15,T9#6>,Function<C#14,T9#6>,StreamCodec<? super B#15,T10#5>,Function<C#14,T10#5>,StreamCodec<? super B#15,T11#4>,Function<C#14,T11#4>,StreamCodec<? super B#15,T12#3>,Function<C#14,T12#3>,StreamCodec<? super B#15,T13#2>,Function<C#14,T13#2>,StreamCodec<? super B#15,T14>,Function<C#14,T14>,Function14<T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14,C#14>)
-    T9#6 extends Object declared in method <B#15,C#14,T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14>composite(StreamCodec<? super B#15,T1#14>,Function<C#14,T1#14>,StreamCodec<? super B#15,T2#13>,Function<C#14,T2#13>,StreamCodec<? super B#15,T3#12>,Function<C#14,T3#12>,StreamCodec<? super B#15,T4#11>,Function<C#14,T4#11>,StreamCodec<? super B#15,T5#10>,Function<C#14,T5#10>,StreamCodec<? super B#15,T6#9>,Function<C#14,T6#9>,StreamCodec<? super B#15,T7#8>,Function<C#14,T7#8>,StreamCodec<? super B#15,T8#7>,Function<C#14,T8#7>,StreamCodec<? super B#15,T9#6>,Function<C#14,T9#6>,StreamCodec<? super B#15,T10#5>,Function<C#14,T10#5>,StreamCodec<? super B#15,T11#4>,Function<C#14,T11#4>,StreamCodec<? super B#15,T12#3>,Function<C#14,T12#3>,StreamCodec<? super B#15,T13#2>,Function<C#14,T13#2>,StreamCodec<? super B#15,T14>,Function<C#14,T14>,Function14<T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14,C#14>)
-    T10#5 extends Object declared in method <B#15,C#14,T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14>composite(StreamCodec<? super B#15,T1#14>,Function<C#14,T1#14>,StreamCodec<? super B#15,T2#13>,Function<C#14,T2#13>,StreamCodec<? super B#15,T3#12>,Function<C#14,T3#12>,StreamCodec<? super B#15,T4#11>,Function<C#14,T4#11>,StreamCodec<? super B#15,T5#10>,Function<C#14,T5#10>,StreamCodec<? super B#15,T6#9>,Function<C#14,T6#9>,StreamCodec<? super B#15,T7#8>,Function<C#14,T7#8>,StreamCodec<? super B#15,T8#7>,Function<C#14,T8#7>,StreamCodec<? super B#15,T9#6>,Function<C#14,T9#6>,StreamCodec<? super B#15,T10#5>,Function<C#14,T10#5>,StreamCodec<? super B#15,T11#4>,Function<C#14,T11#4>,StreamCodec<? super B#15,T12#3>,Function<C#14,T12#3>,StreamCodec<? super B#15,T13#2>,Function<C#14,T13#2>,StreamCodec<? super B#15,T14>,Function<C#14,T14>,Function14<T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14,C#14>)
-    T11#4 extends Object declared in method <B#15,C#14,T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14>composite(StreamCodec<? super B#15,T1#14>,Function<C#14,T1#14>,StreamCodec<? super B#15,T2#13>,Function<C#14,T2#13>,StreamCodec<? super B#15,T3#12>,Function<C#14,T3#12>,StreamCodec<? super B#15,T4#11>,Function<C#14,T4#11>,StreamCodec<? super B#15,T5#10>,Function<C#14,T5#10>,StreamCodec<? super B#15,T6#9>,Function<C#14,T6#9>,StreamCodec<? super B#15,T7#8>,Function<C#14,T7#8>,StreamCodec<? super B#15,T8#7>,Function<C#14,T8#7>,StreamCodec<? super B#15,T9#6>,Function<C#14,T9#6>,StreamCodec<? super B#15,T10#5>,Function<C#14,T10#5>,StreamCodec<? super B#15,T11#4>,Function<C#14,T11#4>,StreamCodec<? super B#15,T12#3>,Function<C#14,T12#3>,StreamCodec<? super B#15,T13#2>,Function<C#14,T13#2>,StreamCodec<? super B#15,T14>,Function<C#14,T14>,Function14<T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14,C#14>)
-    T12#3 extends Object declared in method <B#15,C#14,T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14>composite(StreamCodec<? super B#15,T1#14>,Function<C#14,T1#14>,StreamCodec<? super B#15,T2#13>,Function<C#14,T2#13>,StreamCodec<? super B#15,T3#12>,Function<C#14,T3#12>,StreamCodec<? super B#15,T4#11>,Function<C#14,T4#11>,StreamCodec<? super B#15,T5#10>,Function<C#14,T5#10>,StreamCodec<? super B#15,T6#9>,Function<C#14,T6#9>,StreamCodec<? super B#15,T7#8>,Function<C#14,T7#8>,StreamCodec<? super B#15,T8#7>,Function<C#14,T8#7>,StreamCodec<? super B#15,T9#6>,Function<C#14,T9#6>,StreamCodec<? super B#15,T10#5>,Function<C#14,T10#5>,StreamCodec<? super B#15,T11#4>,Function<C#14,T11#4>,StreamCodec<? super B#15,T12#3>,Function<C#14,T12#3>,StreamCodec<? super B#15,T13#2>,Function<C#14,T13#2>,StreamCodec<? super B#15,T14>,Function<C#14,T14>,Function14<T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14,C#14>)
-    T13#2 extends Object declared in method <B#15,C#14,T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14>composite(StreamCodec<? super B#15,T1#14>,Function<C#14,T1#14>,StreamCodec<? super B#15,T2#13>,Function<C#14,T2#13>,StreamCodec<? super B#15,T3#12>,Function<C#14,T3#12>,StreamCodec<? super B#15,T4#11>,Function<C#14,T4#11>,StreamCodec<? super B#15,T5#10>,Function<C#14,T5#10>,StreamCodec<? super B#15,T6#9>,Function<C#14,T6#9>,StreamCodec<? super B#15,T7#8>,Function<C#14,T7#8>,StreamCodec<? super B#15,T8#7>,Function<C#14,T8#7>,StreamCodec<? super B#15,T9#6>,Function<C#14,T9#6>,StreamCodec<? super B#15,T10#5>,Function<C#14,T10#5>,StreamCodec<? super B#15,T11#4>,Function<C#14,T11#4>,StreamCodec<? super B#15,T12#3>,Function<C#14,T12#3>,StreamCodec<? super B#15,T13#2>,Function<C#14,T13#2>,StreamCodec<? super B#15,T14>,Function<C#14,T14>,Function14<T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14,C#14>)
-    T14 extends Object declared in method <B#15,C#14,T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14>composite(StreamCodec<? super B#15,T1#14>,Function<C#14,T1#14>,StreamCodec<? super B#15,T2#13>,Function<C#14,T2#13>,StreamCodec<? super B#15,T3#12>,Function<C#14,T3#12>,StreamCodec<? super B#15,T4#11>,Function<C#14,T4#11>,StreamCodec<? super B#15,T5#10>,Function<C#14,T5#10>,StreamCodec<? super B#15,T6#9>,Function<C#14,T6#9>,StreamCodec<? super B#15,T7#8>,Function<C#14,T7#8>,StreamCodec<? super B#15,T8#7>,Function<C#14,T8#7>,StreamCodec<? super B#15,T9#6>,Function<C#14,T9#6>,StreamCodec<? super B#15,T10#5>,Function<C#14,T10#5>,StreamCodec<? super B#15,T11#4>,Function<C#14,T11#4>,StreamCodec<? super B#15,T12#3>,Function<C#14,T12#3>,StreamCodec<? super B#15,T13#2>,Function<C#14,T13#2>,StreamCodec<? super B#15,T14>,Function<C#14,T14>,Function14<T1#14,T2#13,T3#12,T4#11,T5#10,T6#9,T7#8,T8#7,T9#6,T10#5,T11#4,T12#3,T13#2,T14,C#14>)
-Note: Recompile with -Xlint:deprecation for details.
-Note: Recompile with -Xlint:unchecked for details.
 Note: Some input files use or override a deprecated API.
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/init/CapabilityRegistry.java:24: warning: [removal] <T>create(Registry<T>,String) in DeferredRegister has been deprecated and marked for removal
-            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, GunMod.MOD_ID);
-                            ^
-  where T is a type-variable:
-    T extends Object declared in method <T>create(Registry<T>,String)
+Note: Recompile with -Xlint:deprecation for details.
 Note: Some input files use unchecked or unsafe operations.
-3 errors
+Note: Recompile with -Xlint:unchecked for details.
 1 warning
+
+> Task :classes
+
+> Task :compileTestJava FAILED
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:4: error: cannot find symbol
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+                                          ^
+  symbol:   class RenderPipeline
+  location: package com.mojang.renderpearl.api.pipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:16: error: cannot find symbol
+    private static RenderPipeline pipeline(Class<?> owner, String fieldName) throws Exception {
+                   ^
+  symbol:   class RenderPipeline
+  location: class ScopeThermalPipelineTest
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:19: error: cannot find symbol
+        return (RenderPipeline) field.get(null);
+                ^
+  symbol:   class RenderPipeline
+  location: class ScopeThermalPipelineTest
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:35: error: cannot find symbol
+        for (var candidate : new RenderPipeline[]{generic, zero, negative}) {
+                                 ^
+  symbol:   class RenderPipeline
+  location: class ScopeThermalPipelineTest
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/network/message/GunPackSyncTest.java:60: error: no suitable method found for fromCodec(Codec<DataType>)
+                ByteBufCodecs.map(HashMap::new, ByteBufCodecs.fromCodec(DataType.CODEC),
+                                                             ^
+    method ByteBufCodecs.<T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>) is not applicable
+      (cannot infer type-variable(s) T#1,B,V
+        (actual and formal argument lists differ in length))
+    method ByteBufCodecs.<T#2>fromCodec(Codec<T#2>,Supplier<NbtAccounter>) is not applicable
+      (cannot infer type-variable(s) T#2
+        (actual and formal argument lists differ in length))
+  where T#1,B,V,T#2 are type-variables:
+    T#1 extends Object declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+    B extends ByteBuf declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+    V extends Object declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+    T#2 extends Object declared in method <T#2>fromCodec(Codec<T#2>,Supplier<NbtAccounter>)
+Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/me/xjqsh/lrtactical/resource/ParticleOptionsIntegrationTest.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+5 errors
+
+> Task :jar
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle_build-1798179565811.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileTestJava'.
+> Compilation failed; see the compiler output below.
+  Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/me/xjqsh/lrtactical/resource/ParticleOptionsIntegrationTest.java uses or overrides a deprecated API.
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/network/message/GunPackSyncTest.java:60: error: no suitable method found for fromCodec(Codec<DataType>)
+                  ByteBufCodecs.map(HashMap::new, ByteBufCodecs.fromCodec(DataType.CODEC),
+                                                               ^
+      method ByteBufCodecs.<T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>) is not applicable
+        (cannot infer type-variable(s) T#1,B,V
+          (actual and formal argument lists differ in length))
+      method ByteBufCodecs.<T#2>fromCodec(Codec<T#2>,Supplier<NbtAccounter>) is not applicable
+        (cannot infer type-variable(s) T#2
+          (actual and formal argument lists differ in length))
+    where T#1,B,V,T#2 are type-variables:
+      T#1 extends Object declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+      B extends ByteBuf declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+      V extends Object declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+      T#2 extends Object declared in method <T#2>fromCodec(Codec<T#2>,Supplier<NbtAccounter>)
+  Note: Recompile with -Xlint:deprecation for details.
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:4: error: cannot find symbol
+  import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+                                            ^
+    symbol:   class RenderPipeline
+    location: package com.mojang.renderpearl.api.pipeline
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:16: error: cannot find symbol
+      private static RenderPipeline pipeline(Class<?> owner, String fieldName) throws Exception {
+                     ^
+    symbol:   class RenderPipeline
+    location: class ScopeThermalPipelineTest
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:19: error: cannot find symbol
+          return (RenderPipeline) field.get(null);
+                  ^
+    symbol:   class RenderPipeline
+    location: class ScopeThermalPipelineTest
+  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:35: error: cannot find symbol
+          for (var candidate : new RenderPipeline[]{generic, zero, negative}) {
+                                   ^
+    symbol:   class RenderPipeline
+    location: class ScopeThermalPipelineTest
+  5 errors
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to generate a Build Scan (powered by Develocity).
+
+* Exception is:
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileTestJava'.
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:135)
+	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:133)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:121)
+	at org.gradle.api.internal.tasks.execution.ProblemsTaskPathTrackingTaskExecuter.execute(ProblemsTaskPathTrackingTaskExecuter.java:41)
+	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+	at org.gradle.execution.plan.DefaultNodeExecutor.executeLocalTaskNode(DefaultNodeExecutor.java:55)
+	at org.gradle.execution.plan.DefaultNodeExecutor.execute(DefaultNodeExecutor.java:34)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:355)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:343)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:339)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:84)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:339)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:328)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
+Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
+Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/me/xjqsh/lrtactical/resource/ParticleOptionsIntegrationTest.java uses or overrides a deprecated API.
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/network/message/GunPackSyncTest.java:60: error: no suitable method found for fromCodec(Codec<DataType>)
+                ByteBufCodecs.map(HashMap::new, ByteBufCodecs.fromCodec(DataType.CODEC),
+                                                             ^
+    method ByteBufCodecs.<T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>) is not applicable
+      (cannot infer type-variable(s) T#1,B,V
+        (actual and formal argument lists differ in length))
+    method ByteBufCodecs.<T#2>fromCodec(Codec<T#2>,Supplier<NbtAccounter>) is not applicable
+      (cannot infer type-variable(s) T#2
+        (actual and formal argument lists differ in length))
+  where T#1,B,V,T#2 are type-variables:
+    T#1 extends Object declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+    B extends ByteBuf declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+    V extends Object declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
+    T#2 extends Object declared in method <T#2>fromCodec(Codec<T#2>,Supplier<NbtAccounter>)
+Note: Recompile with -Xlint:deprecation for details.
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:4: error: cannot find symbol
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+                                          ^
+  symbol:   class RenderPipeline
+  location: package com.mojang.renderpearl.api.pipeline
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:16: error: cannot find symbol
+    private static RenderPipeline pipeline(Class<?> owner, String fieldName) throws Exception {
+                   ^
+  symbol:   class RenderPipeline
+  location: class ScopeThermalPipelineTest
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:19: error: cannot find symbol
+        return (RenderPipeline) field.get(null);
+                ^
+  symbol:   class RenderPipeline
+  location: class ScopeThermalPipelineTest
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:35: error: cannot find symbol
+        for (var candidate : new RenderPipeline[]{generic, zero, negative}) {
+                                 ^
+  symbol:   class RenderPipeline
+  location: class ScopeThermalPipelineTest
+5 errors
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:89)
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:50)
 	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
@@ -418,8 +432,8 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 1m 13s
-9 actionable tasks: 9 executed
+BUILD FAILED in 1m 25s
+11 actionable tasks: 11 executed
 Configuration cache entry stored.
 
 == Gradle JUnit XML diagnostics ==
