@@ -1,4 +1,4 @@
-commit: 6cdf4ce13d15d4d2caec8ebcb5bed7204185aa81
+commit: 1c7eb52847a258985bdaae4f29e33f2af7454443
 Java runtime: openjdk version "25.0.5.1" 2026-11-17 LTS
 Java compiler: javac 25.0.5.1
 + /usr/bin/python3 scripts/test_isolated_runner.py
@@ -31,7 +31,7 @@ test_verified_download_uses_only_the_fixed_maven_path (__main__.IsolatedRunnerTe
 test_wrong_hash_is_rejected_before_a_jar_can_be_used (__main__.IsolatedRunnerTests.test_wrong_hash_is_rejected_before_a_jar_can_be_used) ... ok
 
 ----------------------------------------------------------------------
-Ran 27 tests in 0.039s
+Ran 27 tests in 0.042s
 
 OK
 + bash scripts/check_release_consistency.sh --strict
@@ -79,7 +79,7 @@ test_unvalidated_recipe_json_is_not_synced_to_old_clients (__main__.BlockGuardMu
 test_wrong_creative_half_guard_is_rejected (__main__.BlockGuardMutationTests.test_wrong_creative_half_guard_is_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 20 tests in 0.764s
+Ran 20 tests in 0.543s
 
 OK
 + /usr/bin/python3 scripts/verify_sister_sync.py
@@ -117,7 +117,7 @@ test_ysm_gun_handoff_is_opt_in_and_before_actual_submit (__main__.SisterSyncWiri
 test_ysm_mark_is_cleared_at_tick_and_logout (__main__.SisterSyncWiring.test_ysm_mark_is_cleared_at_tick_and_logout) ... ok
 
 ----------------------------------------------------------------------
-Ran 32 tests in 0.080s
+Ran 32 tests in 0.070s
 
 OK
 + /usr/bin/python3 scripts/test_interact_key_tags.py
@@ -215,7 +215,7 @@ test_retired_result_detection_covers_nbt_components_and_other_namespaces (__main
 test_retired_samples_are_not_shipped_or_in_creative_fallbacks (__main__.LrWorkbenchResourcesTest.test_retired_samples_are_not_shipped_or_in_creative_fallbacks) ... ok
 
 ----------------------------------------------------------------------
-Ran 10 tests in 0.010s
+Ran 10 tests in 0.008s
 
 OK
 + /usr/bin/python3 scripts/test_lr_shield_display.py
@@ -245,7 +245,7 @@ test_recorded_files_removed_and_placeholders_restored (__main__.LrWithdrawalTest
 test_workbench_carrier_icons_have_project_owned_fallback_models (__main__.LrWithdrawalTest.test_workbench_carrier_icons_have_project_owned_fallback_models) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 0.485s
+Ran 6 tests in 0.509s
 
 OK
 + /usr/bin/python3 scripts/verify_lr_lua_context_api.py --strict
@@ -267,7 +267,7 @@ test_unterminated_comment_is_reported (__main__.LrLuaContextCheckTest.test_unter
 test_withdrawn_optional_resource_scripts_can_be_absent (__main__.LrLuaContextCheckTest.test_withdrawn_optional_resource_scripts_can_be_absent) ... ok
 
 ----------------------------------------------------------------------
-Ran 7 tests in 0.339s
+Ran 7 tests in 0.321s
 
 OK
 + /usr/bin/python3 scripts/test_lr_asset_port.py
@@ -291,7 +291,7 @@ test_ledger_has_explicit_final_notes_without_trailing_whitespace (__main__.Repos
 test_recorded_checkout_has_no_drift_or_resource_collisions (__main__.RepositoryAssetTest.test_recorded_checkout_has_no_drift_or_resource_collisions) ... ok
 
 ----------------------------------------------------------------------
-Ran 18 tests in 0.411s
+Ran 18 tests in 0.432s
 
 OK
 + /usr/bin/python3 scripts/test_release_jar.py
@@ -318,7 +318,7 @@ test_withdrawn_lr_set_passes_only_if_no_asset_or_merged_key_leaks (__main__.Rele
 test_wrong_mod_version_fails (__main__.ReleaseJarAuditTests.test_wrong_mod_version_fails) ... ok
 
 ----------------------------------------------------------------------
-Ran 21 tests in 0.241s
+Ran 21 tests in 0.257s
 
 OK
 Fetching junit-jupiter-api-5.12.2.jar from the pinned third-party GitHub mirror
@@ -338,7 +338,7 @@ Extracted GUI/hand/world GPU gate decisions; renderer and GPU state are fixtures
 + Java 25 compiler: 139 explicitly selected sources -> temporary classes
 + JUnit: passing contract suite
 
-Test run finished after 1070 ms
+Test run finished after 1095 ms
 [        26 containers found      ]
 [         0 containers skipped    ]
 [        26 containers started    ]
