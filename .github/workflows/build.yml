@@ -37,6 +37,7 @@ on:
       - '26.2'
       - '26.3'
       - '26.4'
+      - '26.4.1'
     paths-ignore:
       - 'build-reports/**'
       - 'docs/**'
@@ -216,7 +217,7 @@ jobs:
         with:
           # artifact 名不能含 '/'（arena 分支名带斜杠，refab 26.2 首跑就是这样红的），
           # 所以只放 MC 版本 + sha；分支名在 run 页面本来就有。
-          name: TaCZ-Renovated-26.4-${{ github.sha }}
+          name: TaCZ-Renovated-26.4.1-${{ github.sha }}
           path: |
             build/libs/*.jar
             !build/libs/*-sources.jar

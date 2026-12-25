@@ -11,11 +11,11 @@
 >
 > **中文**：本项目是 TaCZ: Reborn 系列的**非官方社区移植/衍生作品**，**不是官方 TaCZ**，与 TaCZ 原团队（Xqyao / Shuairon / Yumeko）**无关**，也**未获得**其认可或支持。本项目**按“原样”提供**，不提供任何明示或暗示的担保，使用风险自负。
 
-本仓库是 TaCZ 面向 **Minecraft 26.4（NeoForge）** 的非官方社区移植线，当前正式源码与发布分支为
-**[`26.4`](https://github.com/q14433686-arch/TaCZ_Renovated_26.4/tree/26.4)**，当前版本
-**`1.2.0+neoforge.26.4.R1`**（**2026-12-25 已发布**，tag [`26.4的mod文件_1.2.0_R1`](https://github.com/q14433686-arch/TaCZ_Renovated_26.4/releases/tag/26.4%E7%9A%84mod%E6%96%87%E4%BB%B6_1.2.0_R1)）。
-内容/玩法基线对齐 Fabric 姊妹线的 **1.2.0**（内置 OEM 配件、附件变体/槽位适配器、挂板染色与高亮、准星 HUD3 与准星码转换、LRTactical 26.3 R2 全量内置等），并保留 NeoForge 26.4 的渲染管线、OIT 透明、PIP 瞄具与加载器实现。
-移植计划与证据见 [`docs/investigations/WP264_0_PORT_PLAN_20261222.md`](docs/investigations/WP264_0_PORT_PLAN_20261222.md)，当前状态见 [`docs/PORTING_STATUS.md`](docs/PORTING_STATUS.md)，本线独有移植坑与发版教训见 [`docs/records/PITFALLS_26_4_20261225.md`](docs/records/PITFALLS_26_4_20261225.md)。
+本仓库是 TaCZ 面向 **Minecraft 26.4.1（NeoForge）** 的非官方社区移植线，当前正式源码与发布分支为
+**[`26.4.1`](https://github.com/q14433686-arch/TaCZ_Renovated_26.4.1/tree/26.4.1)**，当前版本
+**`1.2.0+neoforge.26.4.1.R1`**（**2026-12-25 发布**，tag [`26.4.1的mod文件_1.2.0_R1`](https://github.com/q14433686-arch/TaCZ_Renovated_26.4.1/releases/tag/26.4.1%E7%9A%84mod%E6%96%87%E4%BB%B6_1.2.0_R1)）。
+本线在玩家实机验证通过的 26.4 R1 线基础上升级到 Minecraft 26.4.1（对照 Fabric 姊妹线 `26.4` → `26.4.1` 全量 diff 核对，无功能性游戏逻辑改动），内容与玩法基线对齐姊妹 Fabric 线的 **1.2.0**，并保留 NeoForge 的渲染管线、OIT 透明、PIP 瞄具与加载器实现。
+26.4 版完整移植计划见 [`docs/investigations/WP264_0_PORT_PLAN_20261222.md`](docs/investigations/WP264_0_PORT_PLAN_20261222.md)，当前状态见 [`docs/PORTING_STATUS.md`](docs/PORTING_STATUS.md)；本线升级核对清单见 [`docs/records/PITFALLS_26_4_1_20261225.md`](docs/records/PITFALLS_26_4_1_20261225.md)，26.4 基础坑全集见 [`docs/records/PITFALLS_26_4_20261225.md`](docs/records/PITFALLS_26_4_20261225.md)。
 
 ### 选择你的版本 / Pick your version
 
@@ -23,8 +23,8 @@
 
 | MC / Loader | 源码位置 | 当前发布与状态 |
 |---|---|---|
-| **26.4 / NeoForge（本仓库）** | [`26.4`](https://github.com/q14433686-arch/TaCZ_Renovated_26.4/tree/26.4) | **1.2.0 R1 已发布**：`1.2.0+neoforge.26.4.R1`（[Release `26.4的mod文件_1.2.0_R1`](https://github.com/q14433686-arch/TaCZ_Renovated_26.4/releases/tag/26.4%E7%9A%84mod%E6%96%87%E4%BB%B6_1.2.0_R1)；CI 构建/JUnit/隔离门禁全绿，玩家实机验证瞄具/热成像/火光/植物受光；专服完整矩阵未重跑，见 [PORTING_STATUS](docs/PORTING_STATUS.md)） |
-| **26.4.1 / NeoForge（独立仓）** | [`TaCZ_Renovated_26.4.1`](https://github.com/q14433686-arch/TaCZ_Renovated_26.4.1) | 26.4.1 版本线独立仓库（最新线，优先按该仓 Releases 获取更新） |
+| **26.4.1 / NeoForge（本仓库）** | [`26.4.1`](https://github.com/q14433686-arch/TaCZ_Renovated_26.4.1/tree/26.4.1) | **1.2.0 R1 已发布**：`1.2.0+neoforge.26.4.1.R1`（[Release `26.4.1的mod文件_1.2.0_R1`](https://github.com/q14433686-arch/TaCZ_Renovated_26.4.1/releases/tag/26.4.1%E7%9A%84mod%E6%96%87%E4%BB%B6_1.2.0_R1)；构建/JUnit/隔离与静态门禁全绿；**26.4.1 NeoForge 实机与光影尚待首批实测**，详见 [PORTING_STATUS](docs/PORTING_STATUS.md)） |
+| **26.4 / NeoForge（独立仓）** | [`TaCZ_Renovated_26.4` 分支 `26.4`](https://github.com/q14433686-arch/TaCZ_Renovated_26.4/tree/26.4) | `1.2.0+neoforge.26.4.R1` [已发布](https://github.com/q14433686-arch/TaCZ_Renovated_26.4/releases/tag/26.4%E7%9A%84mod%E6%96%87%E4%BB%B6_1.2.0_R1)；已经玩家实机验证瞄具/热成像/火光/植物受光 |
 | **26.3 / NeoForge（主仓 `26.3` 分支）** | [`26.3`](https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.3) | `1.2.0+neoforge.26.3.R1` [已发布](https://github.com/q14433686-arch/TaCZ_Renovated/releases/tag/26.3%E7%9A%84mod%E6%96%87%E4%BB%B6_1.2.0_R1)；NeoForge 26.3 钉选 `26.3.0.51-beta`（beta 通道） |
 | 26.2 / NeoForge | [`26.2`](https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.2) | 历史 `R3-hotfix4` 等已发布；封存线 |
 | 26.1.2 / NeoForge | [`26.1.2`](https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.1.2) | 历史 `R1` / `R1-hotfix` 已发布；封存线 |
@@ -33,9 +33,9 @@
 
 ## 1. 支持环境
 
-- 当前源码版本：`1.2.0+neoforge.26.4.R1`（已发布，tag `26.4的mod文件_1.2.0_R1`）
-- Minecraft **26.4**
-- NeoForge **`26.4.0.34-beta`**（**beta 通道**钉选构建，见 `gradle.properties`；
+- 当前源码版本：`1.2.0+neoforge.26.4.1.R1`（已发布，tag `26.4.1的mod文件_1.2.0_R1`）
+- Minecraft **26.4.1**
+- NeoForge **`26.4.1.5-beta`**（**beta 通道**钉选构建，见 `gradle.properties`；
   26.4 尚无 stable，稳定后重钉）
 - Java **25**
 - **无硬依赖**（LesRaisins-Tactical 功能已内置到本 Mod，不可分离）
@@ -44,7 +44,7 @@
 First-person Model、Punchy! 等）逐项状态见 [COMPATIBILITY.md](COMPATIBILITY.md)。
 
 > **Vulkan** 后端：历史 workaround 是在实例 `config/fml.toml` 设置
-> `earlyWindowControl=false`；26.4 线的 Vulkan 后端 GPU 兼容性尚未实测。
+> `earlyWindowControl=false`；26.4.1 线的 Vulkan 后端 GPU 兼容性尚未实测。
 
 ## 2. 项目范围
 
@@ -55,7 +55,7 @@ First-person Model、Punchy! 等）逐项状态见 [COMPATIBILITY.md](COMPATIBIL
 
 [LesRaisins-Studios/LesRaisins-Tactical-Equipements](https://github.com/LesRaisins-Studios/LesRaisins-Tactical-Equipements)
 （LR）的投掷物、近战、起爆器、消耗品等代码内置于本 Mod。当前版本已内置
-`flash_shield` 与原作资源；构建与隔离测试通过，但 LR 闪光盾在 26.4 上未做专项受击实机回归，**不是官方 LR 内容包**。
+`flash_shield` 与原作资源；构建与隔离测试通过，但 LR 闪光盾在 26.4.1 上未做专项受击实机回归，**不是官方 LR 内容包**。
 原作美术保留 All Rights Reserved；程序作者 xjqsh 的非正式意见不代表所有美术作者正式授权，
 请勿单独提取或转发资源。非商业、署名和撤回条件见 [资源 NOTICE](LICENSES/LRTactical-Assets.NOTICE.md)，状态见
 [COMPATIBILITY.md](COMPATIBILITY.md) §内置 LRTactical。
@@ -124,16 +124,16 @@ HUD1/HUD2；也可粘贴 CS2/CS:GO 分享码、CS2 准星指令或无畏契约�
 不包含在分享码中。描边、内线和外线的透明度分别设置。
 
 个人配置保存在 `config/tacz/view-profiles/`；旧版可能不认识 HUD3，回退前请备份。
-26.4 实机本轮重点回归了瞄具/热成像/挂板，准星编辑器未做专项实机回归；无个人档案时从旧 TOML 初始化的描边透明度边界见
+26.4.1 实机尚待首批验证（26.4 同源代码已实机回归瞄具/热成像/挂板），准星编辑器未做专项实机回归；无个人档案时从旧 TOML 初始化的描边透明度边界见
 [记录](docs/records/SISTER_263_UPDATE_1E7D2FA_20261203.md#配置与回退注意)。
 
 ## 3. 安装
 
-1. 从本仓 [Releases](https://github.com/q14433686-arch/TaCZ_Renovated_26.4/releases) 下载 `tacz-1.2.0+neoforge.26.4.R1.jar`（或自行从源码构建，§6）放入 `mods/`（先移除旧版 tacz jar）。
+1. 从本仓 [Releases](https://github.com/q14433686-arch/TaCZ_Renovated_26.4/releases) 下载 `tacz-1.2.0+neoforge.26.4.1.R1.jar`（或自行从源码构建，§6）放入 `mods/`（先移除旧版 tacz jar；需 Minecraft 26.4.1 + NeoForge 26.4.1.x-beta + Java 25）。
 2. 本 Mod **没有必装前置** —— 单独把 TaCZ 放进 `mods/` 即可运行（Cloth Config 等
    均为可选集成，见 §2 / [COMPATIBILITY.md](COMPATIBILITY.md)）。
 3. 首次启动会自动把默认枪包解压到 `.minecraft/tacz/`。
-4. 环境要求见 §1（MC 26.4 + NeoForge `26.4.0.34-beta` + Java 25）。
+4. 环境要求见 §1（MC 26.4 + NeoForge `26.4.1.5-beta` + Java 25）。
 
 ## 4. 第三方枪包
 
@@ -172,7 +172,7 @@ Not Enough Animations 无 26.3 文件，兼容桥保持 dormant。逐项坐标�
 
 ## 7. 枪包版本约束
 
-Mod 的 id 是 `tacz`，当前版本为 `1.2.0+neoforge.26.4.R1`。
+Mod 的 id 是 `tacz`，当前版本为 `1.2.0+neoforge.26.4.1.R1`。
 
 - **`1.2.0`** 是 Mod 自身的 SemVer 版本；`+neoforge.26.4.R1` 是加载器、
   游戏版本和标签的 build metadata，不参与版本排序。因此 `>=1.1.8` 和
@@ -187,7 +187,7 @@ Mod 的 id 是 `tacz`，当前版本为 `1.2.0+neoforge.26.4.R1`。
 |---|---|
 | [COMPATIBILITY.md](COMPATIBILITY.md) | 可选 Mod 与图形后端的逐项状态 |
 | [LICENSES.md](LICENSES.md) | 代码、资源与依赖许可（含 TML 来源） |
-| [CHANGELOG.md](CHANGELOG.md) | 版本变更（26.4 线 1.2.0 R1 已发布；26.3 / 1.21.11 线亦有 1.2.0 发布版） |
+| [CHANGELOG.md](CHANGELOG.md) | 版本变更（26.4.1 线 1.2.0 R1 已发布；26.4 / 26.3 / 1.21.11 线亦有 1.2.0 发布版） |
 | [docs/README.md](docs/README.md) | 完整文档索引（用户 / 开发 / 子系统 / 档案） |
 | [docs/MESH_LOADER.md](docs/MESH_LOADER.md) | TML：机制、配置表、枪包用法、验证清单 |
 | [docs/GUNPACKS.md](docs/GUNPACKS.md) | 枪包双端安装、重载、版本谓词 |

@@ -3,6 +3,17 @@
 版本号格式：`<mod-semver>+neoforge.<mc>.<标签>`。`+` 后是 SemVer build metadata，
 不参与排序；不要把它改成 `-neoforge...` pre-release。
 
+## 1.2.0+neoforge.26.4.1.R1（已发布，2026-12-25；tag `26.4.1的mod文件_1.2.0_R1`）
+
+从 26.4 R1 升级到 Minecraft **26.4.1** 的小版本线首发（独立仓 [TaCZ_Renovated_26.4.1](https://github.com/q14433686-arch/TaCZ_Renovated_26.4.1)，正式分支 `26.4.1`）：
+- **依赖与元数据**：`minecraft_version=26.4.1`、`minecraft_version_range=[26.4.1]`、`neo_version=26.4.1.5-beta`、`neo_version_range=[26.4.1.5-beta,)`、`mod_version=1.2.0+neoforge.26.4.1.R1`。
+- **枪包转换与默认包**：对照姊妹 Fabric `up/26.4` → `up/26.4.1`（`60eb0626`）全量 diff 核对：改 `UniversalPackConverter.TARGET = "26.4.1"` 与 `gunpack_conversion_rules.json` `target_minecraft = "26.4.1"`（`PackConversionRules` 强校验二者相等），默认枪包 `gunpack.meta.json` `minecraft` 改 `[26.4.1]`；`OVERLAY` 保持 `"compat_26_4"` 不变（与姊妹一致）。姊妹其余文件差异均逐项核实：本仓无 `fabric.mod.json`、`ScopeLensSmoke.java`、`DEFAULT_PACK_120.tsv`；`GunPackOverlayTest` 无 `"26.4"` 硬编码断言；`LivingEntityFlashShieldMixin` 仅注释差异且 `Optional<Float>` 契约两版一致；提示字符串中的 "26.4" 姊妹未改故保留。
+- **CI 与发布工作流**：`build.yml` / `compile-check.yml` `push.branches` 增加 `'26.4.1'`（26.4 分支保留），artifact 名改 `TaCZ-Renovated-26.4.1-...`；`release.yml`（及 `docs/publish/release.yml`）标签过滤与正则改为 `26.4.1` 专属（`26.4.1的mod文件_1.2.0_R*` / `26.4.1_R*`）。
+- **游戏代码与资源**：除上述 `UniversalPackConverter.TARGET`、`gunpack_conversion_rules.json`、`gunpack.meta.json` 外**零改动**——完整继承 26.4 R1 玩家实机验证过的渲染/瞄具/热成像/火光/模型受光/命令权限修复与 LRTactical 内置内容。
+- **验证口径**：本地与 GitHub Actions 构建、JUnit、隔离契约与静态门禁验证；**26.4.1 NeoForge 客户端与专服尚未做玩家实机测试**（维护者本机 26.4.1 实例均为 Fabric）。发布说明见 [`docs/publish/RELEASE_NOTES.md`](docs/publish/RELEASE_NOTES.md)，升级核对与本线坑记录见 [`docs/records/PITFALLS_26_4_1_20261225.md`](docs/records/PITFALLS_26_4_1_20261225.md)。
+
+---
+
 ## 1.2.0+neoforge.26.4.R1（已发布，2026-12-25；tag `26.4的mod文件_1.2.0_R1`）
 
 正式发版信息（相对最初 2026-12-22 候选说明的状态更新；下列第 1–5 轮开发记录保留备查）：

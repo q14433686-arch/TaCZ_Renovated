@@ -1,6 +1,6 @@
-# 发布 workflow（26.4 线，独立仓库 TaCZ_Renovated_26.4）：
+# 发布 workflow（26.4.1 线，独立仓库 TaCZ_Renovated_26.4.1）：
 #   校验 tag 名 → checkout 指定 tag → gradle build → L0 静态自检（发布门）→ GitHub Release 挂 jar。
-# 用法：push 匹配的 `26.4的mod文件_1.2.0_R*` tag 会自动触发（DRAFT=false）并直接发布；
+# 用法：push 匹配的 `26.4.1的mod文件_1.2.0_R*` tag 会自动触发（DRAFT=false）并直接发布；
 #       也可手动 `gh workflow run release -f tag=<tag> -f title=<标题>`（默认先建草稿）。
 # 正文取 docs/publish/RELEASE_NOTES.md（每次发版更新）。
 # 安全约束：禁止覆写已有 Release（含草稿）；tag 在构建期间不得移动（中文 tag 走 jq @uri 编码后查询 API）。
@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: '已存在的本线 tag，须匹配 mod_version（例如 26.4的mod文件_1.2.0_R1，兼容旧式 26.4_R1）'
+        description: '已存在的本线 tag，须匹配 mod_version（例如 26.4.1的mod文件_1.2.0_R1，兼容旧式 26.4.1_R1）'
         required: true
         type: string
       title:
@@ -28,8 +28,8 @@ on:
         type: boolean
   push:
     tags:
-      - '26.4的mod文件_1.2.0_R*'
-      - '26.4_R*'
+      - '26.4.1的mod文件_1.2.0_R*'
+      - '26.4.1_R*'
 
 concurrency:
   group: release-${{ inputs.tag || github.ref_name }}
@@ -45,14 +45,13 @@ jobs:
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
     steps:
-      - name: Only accept 26.4 release tags
+      - name: Only accept 26.4.1 release tags
         run: |
           set -euo pipefail
-          if [[ ! "$TAG" =~ ^26\.4_R[0-9]+([.-][A-Za-z0-9]+)*$ ]] \
-             && [[ ! "$TAG" =~ ^26\.4的mod文件_[0-9]+\.[0-9]+\.[0-9]+_R[0-9]+([._-][A-Za-z0-9]+)*$ ]]; then
-            echo '::error::Expected a 26.4_R... or 26.4的mod文件_... tag, not a branch/SHA/other Minecraft version'
+          [[ "$TAG" =~ ^(26\.4\.1_R[0-9]+([.-][A-Za-z0-9]+)*|26\.4\.1的mod文件_1\.2\.0_R[0-9]+([.-][A-Za-z0-9]+)*)$ ]] || {
+            echo '::error::Expected a 26.4.1的mod文件_1.2.0_R... tag (or legacy 26.4.1_R...), not a branch/SHA/other Minecraft version'
             exit 1
-          fi
+          }
 
       - uses: actions/checkout@v4
         with:
