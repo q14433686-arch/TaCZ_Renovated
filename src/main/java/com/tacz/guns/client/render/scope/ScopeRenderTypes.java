@@ -624,7 +624,12 @@ public final class ScopeRenderTypes {
         builder.withSampler(ScopeDepthCopyState.APERTURE_SAMPLER_UNIFORM);
         // Large blackout panels are still removed on the CPU; the retained thin marks render after
         // the exact depth restore and the mask clips them to the ocular footprint.
-        builder.withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, true));
+        // 准星必须【无条件通过】深度测试（cleanup 已把目镜区写回世界远深度），但必须【关闭深度写入】：
+        // depth-cleanup 已恢复世界深度，准星若以手部近深度覆盖它，后续按 order(2) 提交的不透明
+        // 目镜框 ocular_ring（LEQUAL 深度测试）会在与孔径重叠的内缘被准星深度挡掉 —— 实机表现为
+        // 「镜框边边的绘制优先级低于镜内准星」；同时也会破坏后续世界半透明/后处理读到的深度
+        // （对应 1.21.11 ScopeRenderTypes 的 NO_DEPTH_TEST + depthWrite=false）。
+        builder.withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false));
 
         RenderPipeline pipeline = RenderPipelines.register(builder.build());
         IrisCompat.assignPipelineToIris(pipeline, "HAND", "scope_etched_reticle");
@@ -640,8 +645,10 @@ public final class ScopeRenderTypes {
                 GunMod.MOD_ID, "core/scope_reticle_mask"));
         builder.withSampler(ScopeDepthCopyState.MASK_WORLD_SAMPLER_UNIFORM);
         builder.withSampler(ScopeDepthCopyState.APERTURE_SAMPLER_UNIFORM);
-        // The ocular depth writer must not hide the small dot/cross geometry placed behind the lens.
-        builder.withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, true));
+        // The ocular lid/rim writer must not hide the small dot/cross geometry placed behind the lens.
+        // 与 etched 相同：ALWAYS_PASS + 不写深度，避免近景准星深度挡掉随后提交的目镜框
+        // （对应 1.21.11 ScopeRenderTypes 的 NO_DEPTH_TEST + depthWrite=false）。
+        builder.withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false));
 
         RenderPipeline pipeline = RenderPipelines.register(builder.build());
         IrisCompat.assignPipelineToIris(pipeline, "HAND_TRANSLUCENT", "scope_visible_reticle");

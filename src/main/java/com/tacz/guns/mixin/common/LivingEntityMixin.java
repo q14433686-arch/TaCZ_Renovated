@@ -102,7 +102,7 @@ public abstract class LivingEntityMixin extends Entity implements IGunOperator, 
         // 初始化 ShooterDataHolder
         this.tacz$data.initialData();
         // 刷新当前武器
-        this.tacz$data.currentGunItem = () -> tacz$shooter.getMainHandItem();
+        this.tacz$data.setCurrentGunItem(() -> tacz$shooter.getMainHandItem());
         // 刷新配件属性缓存
         AttachmentPropertyManager.postChangeEvent(tacz$shooter, tacz$shooter.getMainHandItem());
     }
@@ -238,7 +238,9 @@ public abstract class LivingEntityMixin extends Entity implements IGunOperator, 
             ItemStack mainHandItem = tacz$shooter.getMainHandItem();
             if (mainHandItem.getItem() instanceof IGun iGun) {
                 // First tick: no currentGunItem -> full initialization
-                if (this.tacz$data.currentGunItem == null) {
+                // Respawn may have initialized the supplier while the hand was empty. A
+                // newly held gun still needs an ID and a fresh generation before use.
+                if (this.tacz$data.currentGunItem == null || this.tacz$data.currentGunId == null) {
                     this.initialData();
                     GunMod.LOGGER.debug("WP③ server gun state initialized from main hand entity={}", tacz$shooter.getId());
                 }

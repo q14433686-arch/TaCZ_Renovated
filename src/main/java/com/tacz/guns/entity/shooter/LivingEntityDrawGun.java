@@ -49,7 +49,9 @@ public class LivingEntityDrawGun {
         ItemStack lastItem = data.currentGunItem == null ? ItemStack.EMPTY : data.currentGunItem.get();
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new GunDrawEvent(shooter, lastItem, gunItemSupplier.get(), LogicalSide.SERVER));
         NetworkHandler.sendToTrackingEntity(new ServerMessageGunDraw(shooter.getId(), lastItem, gunItemSupplier.get()), shooter);
-        data.currentGunItem = gunItemSupplier;
+        // 使用 setCurrentGunItem 同步写入 currentGunItem 与 currentGunId；
+        // 直接赋值会留下 currentGunId == null，导致 isBoundDraw() 恒为 false、射击链路整体失效。
+        data.setCurrentGunItem(gunItemSupplier);
         // 刷新配件数据
         AttachmentPropertyManager.postChangeEvent(shooter, gunItemSupplier.get());
         updatePutAwayTime();
