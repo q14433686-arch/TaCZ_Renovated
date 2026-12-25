@@ -1,5 +1,6 @@
 package com.tacz.guns.client.render.scope;
 
+import net.minecraft.client.renderer.RenderPassLayouts;
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
@@ -167,8 +168,8 @@ public final class ScopeTextRenderTypes {
 
     /** 本仓所有自定义管线都在这里登记（NeoForge 模组总线）；姊妹线走 Fabric 的渲染管线回调。 */
     public static void registerPipeline(RegisterRenderPipelinesEvent event) {
-        event.registerPipeline(CLIPPED_TEXT_PIPELINE);
-        event.registerPipeline(FINAL_TEXT_PIPELINE);
+        event.registerStaticPipeline(CLIPPED_TEXT_PIPELINE, RenderPassLayouts.COLOR_DEPTH);
+        event.registerStaticPipeline(FINAL_TEXT_PIPELINE, RenderPassLayouts.COLOR_DEPTH);
     }
 
     /** 裁剪文字管线预热（同 {@code ScopeBodyRenderTypes#prewarmCompiledPipelines}）。 */

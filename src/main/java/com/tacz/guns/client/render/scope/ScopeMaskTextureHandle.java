@@ -16,9 +16,10 @@ public final class ScopeMaskTextureHandle implements TextureHandle {
 
     private ScopeMaskTextureHandle() {}
 
+    // Publish an already validated view only: target getters must not run during the swap.
     // A resize can replace the target between submission and execution of queued draws.
-    static void retarget(com.mojang.blaze3d.pipeline.RenderTarget target) {
-        INSTANCE.view = target.getColorTextureView();
+    static void retarget(GpuTextureView view) {
+        INSTANCE.view = view;
         BorrowedScopeTextures.put(ID, INSTANCE);
     }
 
@@ -28,7 +29,11 @@ public final class ScopeMaskTextureHandle implements TextureHandle {
             return false;
         }
         try {
-            retarget(target);
+            GpuTextureView view = target.getColorTextureView();
+            if (view == null) {
+                throw new IllegalStateException("Scope mask color texture view is missing");
+            }
+            retarget(view);
             return true;
         } catch (Exception e) {
             GunMod.LOGGER.error("[TACZ Scope] Failed to expose mask texture; scope body clipping disabled.", e);

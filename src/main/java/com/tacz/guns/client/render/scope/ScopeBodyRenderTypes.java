@@ -1,5 +1,6 @@
 package com.tacz.guns.client.render.scope;
 
+import net.minecraft.client.renderer.RenderPassLayouts;
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
@@ -415,15 +416,15 @@ public final class ScopeBodyRenderTypes {
 
     /** Registers all custom mask-aware pipelines through NeoForge's 26.2 mod-bus API. */
     public static void registerPipelines(RegisterRenderPipelinesEvent event) {
-        event.registerPipeline(CLIPPED_PIPELINE);
-        event.registerPipeline(FLASH_TRANSLUCENT_CLIPPED_PIPELINE);
-        event.registerPipeline(FLASH_SWIRL_CLIPPED_PIPELINE);
-        event.registerPipeline(RETICLE_PIPELINE);
-        event.registerPipeline(RETICLE_EMISSIVE_PIPELINE);
-        event.registerPipeline(EMISSIVE_PIPELINE);
-        event.registerPipeline(RING_FINAL_PIPELINE);
-        event.registerPipeline(FINAL_RETICLE);
-        event.registerPipeline(FINAL_RETICLE_EMISSIVE);
+        event.registerStaticPipeline(CLIPPED_PIPELINE, RenderPassLayouts.COLOR_DEPTH);
+        event.registerStaticPipeline(FLASH_TRANSLUCENT_CLIPPED_PIPELINE, RenderPassLayouts.COLOR_DEPTH);
+        event.registerStaticPipeline(FLASH_SWIRL_CLIPPED_PIPELINE, RenderPassLayouts.COLOR_DEPTH);
+        event.registerStaticPipeline(RETICLE_PIPELINE, RenderPassLayouts.COLOR_DEPTH);
+        event.registerStaticPipeline(RETICLE_EMISSIVE_PIPELINE, RenderPassLayouts.COLOR_DEPTH);
+        event.registerStaticPipeline(EMISSIVE_PIPELINE, RenderPassLayouts.COLOR_DEPTH);
+        event.registerStaticPipeline(RING_FINAL_PIPELINE, RenderPassLayouts.COLOR_DEPTH);
+        event.registerStaticPipeline(FINAL_RETICLE, RenderPassLayouts.COLOR_DEPTH);
+        event.registerStaticPipeline(FINAL_RETICLE_EMISSIVE, RenderPassLayouts.COLOR_DEPTH);
     }
 
     /**

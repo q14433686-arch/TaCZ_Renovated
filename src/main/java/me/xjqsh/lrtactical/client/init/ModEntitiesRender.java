@@ -21,10 +21,10 @@ import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
-import net.neoforged.neoforge.client.registries.DeferredClientRegister;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import me.xjqsh.lrtactical.client.particle.SmokeCloudParticle;
 import me.xjqsh.lrtactical.init.ModParticleTypes;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 
 /**
  * LR 客户端注册面（WP-LR2：refab 的显式调用链 → NeoForge 事件形态）。
@@ -43,7 +43,7 @@ public final class ModEntitiesRender {
      * 由 {@code GunModClient} 在构造期调用；取代已移除的 RegisterRenderers / RegisterParticleProvidersEvent。
      */
     public static void register(IEventBus modBus) {
-        var entityRenderers = new DeferredClientRegister.EntityRenderers(EquipmentMod.MOD_ID);
+        var entityRenderers = DependentDeferredRegister.createEntityRenderers(EquipmentMod.MOD_ID);
         entityRenderers.registerRenderer(ModEntities.GRENADE, ThrowableEntityRenderer::new);
         entityRenderers.registerRenderer(ModEntities.STICKY_GRENADE, ThrowableEntityRenderer::new);
         entityRenderers.registerRenderer(ModEntities.SMOKE_GRENADE, ThrowableEntityRenderer::new);
@@ -53,8 +53,9 @@ public final class ModEntitiesRender {
         entityRenderers.registerRenderer(ModEntities.SP_EFFECT_CLOUD, NoopRenderer::new);
         entityRenderers.register(modBus);
 
-        var particles = new DeferredClientRegister.ParticleProviders(EquipmentMod.MOD_ID);
-        particles.registerSpriteRegistration(ModParticleTypes.SMOKE_CLOUD, () -> SmokeCloudParticle.Provider::new);
+        var particles = DependentDeferredRegister.createParticleProviders(EquipmentMod.MOD_ID);
+        particles.registerSpriteRegistration(ModParticleTypes.SMOKE_CLOUD,
+                spriteSet -> new SmokeCloudParticle.Provider(spriteSet));
         particles.register(modBus);
     }
 
@@ -67,11 +68,11 @@ public final class ModEntitiesRender {
      * HUD 覆盖层。registerAboveAll 语义 = Fabric addLast（画在既有元素之上）；
      * 致盲遮罩最后注册，盖住包括物品栏/血条在内的全部 HUD（玩法语义，见 refab 注释）。
      */
-    public static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
-        event.registerAboveAll(EquipmentMod.id("using_progress"), (graphics, delta) ->
-                UsingProgressOverlay.render(graphics, delta.getRealtimeDeltaTicks()));
-        event.registerAboveAll(EquipmentMod.id("blindness"), (graphics, delta) ->
-                BlindnessOverlay.render(graphics, delta.getRealtimeDeltaTicks()));
+    public static void onRegisterGuiLayers(RegisterHudLayersEvent event) {
+        event.registerAboveAll(EquipmentMod.id("using_progress"), graphics ->
+                UsingProgressOverlay.render(graphics, net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getRealtimeDeltaTicks()));
+        event.registerAboveAll(EquipmentMod.id("blindness"), graphics ->
+                BlindnessOverlay.render(graphics, net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getRealtimeDeltaTicks()));
     }
 
     /** 物品渲染器登记——必须在 FMLClientSetupEvent.enqueueWork 之后（r29）。 */

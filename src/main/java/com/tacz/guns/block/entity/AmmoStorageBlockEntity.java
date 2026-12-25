@@ -1,5 +1,7 @@
 package com.tacz.guns.block.entity;
 
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.neoforged.neoforge.common.extensions.IMenuProviderExtension;
 import com.tacz.guns.api.item.IAmmo;
 import com.tacz.guns.block.AmmoStorageBlock;
 import com.tacz.guns.init.ModBlocks;
@@ -26,7 +28,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public class AmmoStorageBlockEntity extends BlockEntity implements MenuProvider {
+public class AmmoStorageBlockEntity extends BlockEntity implements MenuProvider, IMenuProviderExtension {
     public static final int MAX_AMMO_TYPES = 27;
 
     private final AmmoStorageInventory inventory = new AmmoStorageInventory(MAX_AMMO_TYPES, this::getCapacityStacks,
@@ -122,5 +124,11 @@ public class AmmoStorageBlockEntity extends BlockEntity implements MenuProvider 
     public int getCapacityStacks() {
         return getBlockState().getBlock() instanceof AmmoStorageBlock storage
                 ? storage.getCapacityStacks() : AmmoStorageBlock.IRON_CAPACITY_STACKS;
+    }
+
+    /** 26.4：NeoForge 不再接受 openMenu(provider, buffer)，客户端开局数据由此写入。 */
+    @Override
+    public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
+        buffer.writeBlockPos(getBlockPos());
     }
 }

@@ -1,5 +1,12 @@
 package com.tacz.guns.client.event;
 
+import com.tacz.guns.block.entity.DisplayRackBlockEntity;
+import com.tacz.guns.block.GunPegboardSlotHelper;
+import com.tacz.guns.block.GunDisplayCaseSlotHelper;
+import com.tacz.guns.block.GunDisplayCaseBlock;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
@@ -57,7 +64,7 @@ public final class DisplayRackHighlight {
 
     /** 本仓所有自定义管线一律在 RegisterRenderPipelinesEvent 登记。 */
     public static void registerPipeline(RegisterRenderPipelinesEvent event) {
-        event.registerPipeline(RACK_OUTLINE_PIPELINE);
+        event.registerStaticPipeline(RACK_OUTLINE_PIPELINE, RenderPassLayouts.COLOR_DEPTH);
     }
 
     /** 提取阶段：只读方块实体，不在提交期读可变状态。 */

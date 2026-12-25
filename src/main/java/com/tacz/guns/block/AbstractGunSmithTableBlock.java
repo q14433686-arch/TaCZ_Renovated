@@ -16,7 +16,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -77,11 +76,7 @@ public abstract class AbstractGunSmithTableBlock extends BaseEntityBlock {
             BlockPos rootPos = getRootPos(pos, state);
             BlockState rootState = level.getBlockState(rootPos);
             Identifier tableId = resolveTableId(level, rootPos, rootState);
-            MenuProvider provider = new SimpleMenuProvider(
-                    (containerId, inventory, ignoredPlayer) -> new GunSmithTableMenu(containerId, inventory, tableId),
-                    Component.translatable("block.tacz.gun_smith_table")
-            );
-            serverPlayer.openMenu(provider, buffer -> buffer.writeIdentifier(tableId));
+            serverPlayer.openMenu(new GunSmithTableMenuProvider(tableId));
         }
         return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
     }
@@ -175,4 +170,25 @@ public abstract class AbstractGunSmithTableBlock extends BaseEntityBlock {
     }
 
     public abstract BlockPos getRootPos(BlockPos pos, BlockState blockState);
+
+    /** 26.4：开局数据（表 ID）经 writeClientSideData 写入，替代旧的 openMenu(provider, buffer)。 */
+    private record GunSmithTableMenuProvider(Identifier tableId)
+            implements MenuProvider, net.neoforged.neoforge.common.extensions.IMenuProviderExtension {
+        @Override
+        public Component getDisplayName() {
+            return Component.translatable("block.tacz.gun_smith_table");
+        }
+
+        @Override
+        public net.minecraft.world.inventory.AbstractContainerMenu createMenu(
+                int containerId, net.minecraft.world.entity.player.Inventory inventory, Player player) {
+            return new GunSmithTableMenu(containerId, inventory, tableId);
+        }
+
+        @Override
+        public void writeClientSideData(net.minecraft.world.inventory.AbstractContainerMenu menu,
+                                        net.minecraft.network.RegistryFriendlyByteBuf buffer) {
+            buffer.writeIdentifier(tableId);
+        }
+    }
 }

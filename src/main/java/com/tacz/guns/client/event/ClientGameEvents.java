@@ -35,9 +35,9 @@ import com.tacz.guns.client.input.GunInputHandler;
 import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.event.RenderHudLayerEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -93,14 +93,14 @@ public final class ClientGameEvents {
     }
 
     @SubscribeEvent
-    public static void onRenderGuiLayer(RenderGuiLayerEvent.Pre event) {
+    public static void onRenderGuiLayer(RenderHudLayerEvent.Pre event) {
         AtomicBoolean hideHud = new AtomicBoolean();
         PreventsHotbarEvent.onRenderHotbarEvent(hideHud);
         if (hideHud.get()) {
             event.setCanceled(true);
             return;
         }
-        if (VanillaGuiLayers.CROSSHAIR.equals(event.getName())
+        if (VanillaHudLayers.CROSSHAIR.equals(event.getName())
                 && RenderCrosshairEvent.shouldHideVanillaCrosshair()) {
             event.setCanceled(true);
         }

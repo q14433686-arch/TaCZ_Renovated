@@ -91,11 +91,11 @@ public final class RenderHelper {
         // action poses from being layered over the authored gun-hand bones.
         FirstPersonAnimationCompat.beginDirectArmRender();
         try {
-            if (hand == HumanoidArm.RIGHT) {
-                renderer.submitRightHand(matrixStack, baseCollector, combinedLight, skinTexture,
+            if (arm == HumanoidArm.RIGHT) {
+                avatar.submitRightHand(poseStack, baseCollector, light, texture,
                         player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE));
             } else {
-                renderer.submitLeftHand(matrixStack, baseCollector, combinedLight, skinTexture,
+                avatar.submitLeftHand(poseStack, baseCollector, light, texture,
                         player.isModelPartShown(PlayerModelPart.LEFT_SLEEVE));
             }
             // 【手臂对齐修复】中和 vanilla 1.21.9+ 的 zRot=±0.1，见本方法注释。

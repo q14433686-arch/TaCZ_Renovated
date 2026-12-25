@@ -168,55 +168,8 @@ public abstract class AbstractGunItem extends Item implements IGun, IAnimationIt
      */
     @Override
     public void dropAllAmmo(Player player, ItemStack gunItem) {
-        // 背包直读时不调用退弹
-        if (useInventoryAmmo(gunItem)) {
-            return;
-        }
-        // 上游遗留边界（经签名与数据流复核）：这里仍只接受 Player，且只退弹匣内
-        // getCurrentAmmoCount() 记录的弹药；hasBulletInBarrel() 从未读取或清空。
-        // 当前两个调用方都是玩家在改装/卸下弹匣配件时触发，所以“改为 LivingEntity”
-        // 不是现有玩家流程的缺口；“不会退枪膛内弹药”也与本方法 Javadoc 一致。
-        int ammoCount = getCurrentAmmoCount(gunItem);
-        if (ammoCount <= 0) {
-            return;
-        }
-        Identifier gunId = getGunId(gunItem);
-        TimelessAPI.getCommonGunIndex(gunId).ifPresent(index -> {
-            // 如果使用的是虚拟备弹，返还至虚拟备弹
-            if (useDummyAmmo(gunItem)) {
-                setCurrentAmmoCount(gunItem, 0);
-                // 燃料罐类型的换弹不返还
-                if (index.getGunData().getReloadData().getType().equals(FeedType.FUEL)) {
-                    return;
-                }
-                addDummyAmmoAmount(gunItem, ammoCount);
-                return;
-            }
-
-            Identifier ammoId = index.getGunData().getAmmoId();
-            // 创造模式类型的换弹，只填满子弹总数，不进行任何卸载弹药逻辑
-            if (player.isCreative()) {
-                int maxAmmCount = AttachmentDataUtils.getAmmoCountWithAttachment(gunItem, index.getGunData());
-                setCurrentAmmoCount(gunItem, maxAmmCount);
-                return;
-            }
-            // 燃料罐类型的只清空不返还
-            if (index.getGunData().getReloadData().getType().equals(FeedType.FUEL)) {
-                setCurrentAmmoCount(gunItem, 0);
-                return;
-            }
-            TimelessAPI.getCommonAmmoIndex(ammoId).ifPresent(ammoIndex -> {
-                int stackSize = ammoIndex.getStackSize();
-                int remaining = ammoCount;
-                while (remaining > 0) {
-                    int count = Math.min(remaining, stackSize);
-                    ItemStack ammoItem = AmmoItemBuilder.create().setId(ammoId).setCount(count).build();
-                    ItemHandlerHelper.giveItemToPlayer(player, ammoItem);
-                    remaining -= count;
-                }
-                setCurrentAmmoCount(gunItem, 0);
-            });
-        });
+        TimelessAPI.getCommonGunIndex(getGunId(gunItem)).ifPresent(index ->
+                com.tacz.guns.util.GunAmmoUnloadHelper.unloadMagazineForAttachmentChange(player, gunItem, this, index));
     }
 
     /**

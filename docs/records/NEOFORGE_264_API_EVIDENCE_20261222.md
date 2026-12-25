@@ -100,3 +100,50 @@ descriptor 与来源。
 - Maven 构件（`jei 31.8.0.48`、`rei 26.3.823`、`architectury 22.0.3`、`cloth 26.3.159`、`PAL 1.2.7`、
   `shoulder_surfing 26.3-5.2.0+neoforge`）：`maven.neoforged.net` 可读取元数据，但其余仓库不可直接访问。
   均为 sister 26.4 或本仓库既有 pin，未逐个验证 NeoForge 26.4 构件存在。
+
+---
+
+## 基线修正（2026-12-22，CI 编译失败后）：A 级证据改为 `ae37633eb`
+
+**前文的 A 级证据来自 NeoForge `26.4.0` 标签（`762aac73`，2026-12-08），与本仓库 pin 的 `26.4.0.34-beta` 不是同一版本。**
+
+- `26.4.0.34-beta` 的 changelog（`maven.neoforged.net/.../26.4.0.34-beta/neoforge-26.4.0.34-beta-changelog.txt`）
+  首条为 `[26.4] Actually generate the default subpack gatherer (#3851)`，对应 NeoForge 提交
+  **`ae37633eb`（2026-12-15）**。
+- 12-08 至 12-15 之间，26.4 分支发生了 `DeferredClientRegister → DependentDeferredRegister`（#3799）、
+  GUI layer → HUD layer、`registerPipeline → registerStaticPipeline` 等改名。因此前文 A 级条目中的
+  `DeferredClientRegister`、`RegisterGuiLayersEvent`、`VanillaGuiLayers`、`RenderGuiLayerEvent`、
+  `registerPipeline` 作废，以下为替代。
+- CI 证据：`compile-java` 日志（`ac8c057:build-reports/compile-java.log`）在 `c57f963` 上失败，
+  javac 报告 `package net.neoforged.neoforge.client.registries` 中不存在 `DeferredClientRegister`，
+  `RegisterRenderPipelinesEvent` 中不存在 `registerPipeline`，与上述改名一致。
+
+### 基线 `ae37633eb` 下确认的符号（A 级，`git show ae37633eb:<path>`）
+
+| 符号 | 文件 | 用法 |
+|---|---|---|
+| `DependentDeferredRegister.createEntityRenderers / createBlockEntityRenderers / createParticleProviders / createMenuScreens(String)` | `src/client/java/net/neoforged/neoforge/client/registries/DependentDeferredRegister.java` | 替代 `DeferredClientRegister` 构造器；构造器为 private |
+| `EntityRenderers.registerRenderer(DeferredHolder<EntityType<?>, ? extends EntityType<? extends E>>, EntityRendererProvider<E>)` | 同上 | 实体/BE 渲染器 |
+| `MenuScreen.registerScreen(DeferredHolder<MenuType<?>, MenuType<M>>, ScreenConstructor<M,S>)` | 同上 | 菜单界面 |
+| `ParticleProviders.registerProvider(DeferredHolder<ParticleType<?>, ? extends ParticleType<O>>, Supplier<I>)` | 同上 | 普通粒子 |
+| `ParticleProviders.registerSpriteRegistration(DeferredHolder<ParticleType<?>, ? extends ParticleType<O>>, ParticleResources.SpriteParticleRegistration<O>)` | 同上 | 精灵粒子；`registration.create(SpriteSet)` 返回 `ParticleProvider<O>`（由 `ParticleResources` 补丁 `instantiateSpriteParticleRegistration` 调用） |
+| `RegisterHudLayersEvent.registerAboveAll(Identifier, HudLayer)` / `registerAbove(Identifier other, Identifier, HudLayer)` | `client/event/RegisterHudLayersEvent.java` | 替代 `RegisterGuiLayersEvent` |
+| `HudLayer.render(GuiGraphicsExtractor)`（单参数，无 DeltaTracker） | `client/gui/HudLayer.java` | 帧时间改由 `Minecraft.getInstance().getDeltaTracker()` 获取（仓库其他处已在用） |
+| `VanillaHudLayers.CROSSHAIR`（等） | `client/gui/VanillaHudLayers.java` | 替代 `VanillaGuiLayers` |
+| `RenderHudLayerEvent.Pre`（`getName()`、`getLayer()`、可取消） | `client/event/RenderHudLayerEvent.java` | 替代 `RenderGuiLayerEvent.Pre` |
+| `RegisterRenderPipelinesEvent.registerStaticPipeline(RenderPipeline, RenderPassLayout...)` | `client/event/RegisterRenderPipelinesEvent.java` | 替代 `registerPipeline`；`RenderPassLayout` 为 `com.mojang.renderpearl.api.pipeline.RenderPassLayout` |
+| `IMenuProviderExtension.writeClientSideData(AbstractContainerMenu, RegistryFriendlyByteBuf)` | `src/main/java/net/neoforged/neoforge/common/extensions/IMenuProviderExtension.java` | 替代 `ServerPlayer.openMenu(provider, buffer -> …)`；`IPlayerExtension.openMenu` 已移除（commit `4d206d9ea`） |
+
+### B 级（sister 26.4 用法，NeoForge 源码未直接核实）
+
+- `RenderPassLayouts.COLOR_DEPTH`（`net.minecraft.client.renderer`）：sister `PolyMeshGpuRenderer` 使用。
+  本仓库以它作为所有静态管线的布局，**这是推断的默认值，未核对各管线实际 attachment 需求**，需游戏内验证。
+- `AvatarRenderer.submitRightHand / submitLeftHand(PoseStack, SubmitNodeCollector, int, Identifier, boolean)`：sister 使用。
+- `SubmitNodeCollector`（`net.minecraft.client.renderer.SubmitNodeCollector`）：sister 使用。
+- `UniformType`（`com.mojang.renderpearl.api.pipeline.UniformType`）：sister 使用。
+
+### C 级（推断，待 CI 或游戏内确认）
+
+- `ByteBufCodecs.fromCodec(NbtOps.INSTANCE, codec)`：编译器报告的签名为 `fromCodec(DynamicOps<T>, Codec<V>)`；选用 NBT 以保持原线上格式（旧版 `fromCodec(codec)` 内部即 NBT）。**线上格式未经运行时验证。**
+- `FluidTags.LAVA` 作为 `isEyeInFluid(TagKey<Fluid>)` 参数：编译器确认 `isEyeInFluid` 接受 `TagKey<Fluid>`；sister 的 `FluidIds.LAVA`（`ResourceKey`）在本基线下**不编译**，故弃用。
+- `ItemHandlerHelper`：sister 的 `cn.sh1rocu.tacz.util.itemhandler` 是 Fabric 侧实现，NeoForge 基线中无对应类；`AbstractGunItem.dropAllAmmo` 恢复为 HEAD 的 `GunAmmoUnloadHelper` 路径（sister 的“退回背包/虚拟备弹”语义**未移植**，见 PORT_PLAN）。

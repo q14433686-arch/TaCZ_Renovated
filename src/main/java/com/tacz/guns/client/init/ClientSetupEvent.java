@@ -64,16 +64,16 @@ import me.xjqsh.lrtactical.client.init.ModEntitiesRender;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 
 /**
  * Client-side IModBusEvent handlers. Revalidated against NeoForge 26.2.0.64 sources:
- * RegisterKeyMappingsEvent, RegisterGuiLayersEvent, the item-model events and
+ * RegisterKeyMappingsEvent, RegisterHudLayersEvent, the item-model events and
  * AddClientReloadListenersEvent remain mod-bus events.
  */
 @EventBusSubscriber(modid = GunMod.MOD_ID, value = Dist.CLIENT)
@@ -107,25 +107,31 @@ public class ClientSetupEvent {
         event.register(BlockItemTooltip.class, ClientBlockItemTooltip::new);
     }
 
+    private static net.minecraft.client.DeltaTracker deltaTracker() {
+        return net.minecraft.client.Minecraft.getInstance().getDeltaTracker();
+    }
+
     @SubscribeEvent
-    public static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
-        event.registerAboveAll(id("gun_hud"), (graphics, delta) ->
-                GunHudOverlay.render(graphics, delta.getRealtimeDeltaTicks()));
-        event.registerAboveAll(id("heat_bar"), (graphics, delta) ->
-                HeatBarOverlay.render(graphics, delta.getRealtimeDeltaTicks()));
-        event.registerAboveAll(id("kill_amount"), (graphics, delta) ->
-                KillAmountOverlay.render(graphics, delta.getRealtimeDeltaTicks()));
+    public static void onRegisterGuiLayers(RegisterHudLayersEvent event) {
+        // 26.4：HudLayer 只接收 GuiGraphicsExtractor，帧时间改从 DeltaTracker 取。
+        event.registerAboveAll(id("gun_hud"), graphics ->
+                GunHudOverlay.render(graphics, deltaTracker().getRealtimeDeltaTicks()));
+        event.registerAboveAll(id("heat_bar"), graphics ->
+                HeatBarOverlay.render(graphics, deltaTracker().getRealtimeDeltaTicks()));
+        event.registerAboveAll(id("kill_amount"), graphics ->
+                KillAmountOverlay.render(graphics, deltaTracker().getRealtimeDeltaTicks()));
         // 1.2.0：展示柜开锁提示
-        event.registerAboveAll(id("display_case_lock_hint"), DisplayCaseLockHint::render);
-        event.registerAbove(VanillaGuiLayers.CROSSHAIR, id("interact_key_text"), (graphics, delta) ->
-                InteractKeyTextOverlay.render(graphics, delta.getRealtimeDeltaTicks()));
-        event.registerAboveAll(id("scope_mask_debug"), (graphics, delta) ->
-                ScopeMaskDebugOverlay.render(graphics, delta.getRealtimeDeltaTicks()));
-        event.registerAbove(VanillaGuiLayers.CROSSHAIR, id("crosshair_hit"), (graphics, delta) ->
+        event.registerAboveAll(id("display_case_lock_hint"), graphics ->
+                DisplayCaseLockHint.render(graphics, deltaTracker()));
+        event.registerAbove(VanillaHudLayers.CROSSHAIR, id("interact_key_text"), graphics ->
+                InteractKeyTextOverlay.render(graphics, deltaTracker().getRealtimeDeltaTicks()));
+        event.registerAboveAll(id("scope_mask_debug"), graphics ->
+                ScopeMaskDebugOverlay.render(graphics, deltaTracker().getRealtimeDeltaTicks()));
+        event.registerAbove(VanillaHudLayers.CROSSHAIR, id("crosshair_hit"), graphics ->
                 // 1.2.0：姊妹线的 GuiMixin 改用 HUD 自己的帧时间（不必等于客户端推进的计时器）。
                 com.tacz.guns.client.event.RenderCrosshairEvent.onRenderOverlay(
                         graphics, net.minecraft.client.Minecraft.getInstance().getWindow(),
-                        delta.getGameTimeDeltaPartialTick(true)));
+                        deltaTracker().getGameTimeDeltaPartialTick(true)));
     }
 
     @SubscribeEvent

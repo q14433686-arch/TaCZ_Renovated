@@ -106,8 +106,8 @@ public class AmmoStorageBlock extends BaseEntityBlock {
             return InteractionResult.SUCCESS;
         }
         if (player instanceof ServerPlayer serverPlayer) {
-            // 姊妹线直接 openMenu(ExtendedMenuProvider)；本线显式写方块坐标作为开局数据。
-            serverPlayer.openMenu(storage, buffer -> buffer.writeBlockPos(pos));
+            // 26.4：开局数据由 AmmoStorageBlockEntity#writeClientSideData 写入（方块坐标）。
+            serverPlayer.openMenu(storage);
         }
         return InteractionResult.CONSUME;
     }

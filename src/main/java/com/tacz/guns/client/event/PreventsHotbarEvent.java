@@ -9,7 +9,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 public class PreventsHotbarEvent {
     public static void onRenderHotbarEvent(AtomicBoolean cancelled) {
-        // NeoForge's RenderGuiLayerEvent.Pre forwards this decision for each HUD layer.
+        // NeoForge's RenderHudLayerEvent.Pre forwards this decision for each HUD layer.
         // In 26.2 the HUD lives in Hud rather than Minecraft/Gui extraction internals, so the
         // loader event is the stable cancellation surface and needs no vanilla mixin.
         Screen screen = Minecraft.getInstance().gui.screen();

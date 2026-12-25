@@ -378,7 +378,7 @@ public final class ScopeMaskRenderer {
      * （姊妹线走 Fabric 的渲染管线注册回调；本线一律在 {@code RegisterRenderPipelinesEvent} 登记。）
      */
     public static void registerPipeline(RegisterRenderPipelinesEvent event) {
-        event.registerPipeline(MASK_PIPELINE);
+        event.registerStaticPipeline(MASK_PIPELINE, RenderPassLayouts.COLOR_DEPTH);
     }
 
     /**

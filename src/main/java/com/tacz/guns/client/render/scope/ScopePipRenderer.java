@@ -1,5 +1,6 @@
 package com.tacz.guns.client.render.scope;
 
+import com.mojang.renderpearl.api.pipeline.UniformType;
 import net.minecraft.client.renderer.RenderPassLayouts;
 import com.mojang.blaze3d.ProjectionType;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
@@ -190,8 +191,8 @@ public final class ScopePipRenderer {
      */
     public static void registerPipeline(RegisterRenderPipelinesEvent event) {
         try {
-            event.registerPipeline(compositePipeline(false));
-            event.registerPipeline(compositePipeline(true));
+            event.registerStaticPipeline(compositePipeline(false), RenderPassLayouts.COLOR_DEPTH);
+            event.registerStaticPipeline(compositePipeline(true), RenderPassLayouts.COLOR_DEPTH);
         } catch (Throwable t) {
             failed = true;
             GunMod.LOGGER.error("[TACZ Scope] Could not register the scope PIP composite pipeline; "
@@ -642,7 +643,7 @@ public final class ScopePipRenderer {
     public static boolean opaqueCameraMedium() {
         var mc = Minecraft.getInstance();
         return mc.player != null && mc.options.getCameraType().isFirstPerson()
-                && mc.player.isEyeInFluid(net.minecraft.world.level.material.FluidIds.LAVA);
+                && mc.player.isEyeInFluid(net.minecraft.tags.FluidTags.LAVA);
     }
 
     public static boolean wantsIrisComposite() {
