@@ -1,4 +1,4 @@
-commit: df758645ee6a1fc1dec2eea0ed6f7009d7f42db4
+commit: 208f2588b1a8637c8c2ad54553e09b9068e84644
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
 Calculating task graph as no cached configuration is available for tasks: build
@@ -16,11 +16,11 @@ Creating Minecraft artifacts without recompilation.
 Loaded 136 artifacts from /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
 [1m*** Started working on [4mdownloadManifest[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
- [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.66s
+ [1m[92m✓[0m Completed [4mdownloadManifest[0m in 0.46s
 [1m*** Started working on [4mdownloadJson[0m[0m
   ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
   ↓ https://piston-meta.mojang.com/v1/packages/939140a66838424aa7b3e2e2457bdfba2577f29c/26.4.json
- [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.25s
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.20s
 [1m*** Started working on [4mdownloadClient[0m[0m
 [1m*** Started working on [4mdownloadServer[0m[0m
   ↓ https://piston-data.mojang.com/v1/objects/4c2bf9e253762186ec9d85a4583ace96caa2a82e/client.jar
@@ -89,26 +89,24 @@ Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
 5400/5404 downloads
 Downloaded 5404 files with a total size of 462 MiB
 
+> Task :prepareNeoForgeTestFiles
+
 > Task :createMinecraftArtifacts
- [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.41s
- [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.52s
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.07s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.12s
 [1m*** Started working on [4mpreProcessJar[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mpreProcessJar[0m in 4.91s
+ [1m[92m✓[0m Completed [4mpreProcessJar[0m in 3.43s
 [1m*** Started working on [4mbinaryPatch[0m[0m
   [33mWARNING: [0mnet.neoforged.installertools:binarypatcher:4.0.17:fatjar is not present in the artifact manifest
   ↓ https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/4.0.17/binarypatcher-4.0.17-fatjar.jar
  ↳ Running external tool net.neoforged.installertools:binarypatcher:4.0.17:fatjar
- [1m[92m✓[0m Completed [4mbinaryPatch[0m in 4.63s
+ [1m[92m✓[0m Completed [4mbinaryPatch[0m in 3.32s
 [1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
-
-> Task :prepareNeoForgeTestFiles
-
-> Task :createMinecraftArtifacts
- [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 4.12s
+ [1m[92m✓[0m Completed [4mcopyUnpatchedClasses[0m in 2.75s
 [1m*** Started working on [4mapplyDevTransforms[0m[0m
  ↳ Running external tool net.neoforged.installertools:installertools:4.0.12:fatjar
- [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 3.56s
+ [1m[92m✓[0m Completed [4mapplyDevTransforms[0m in 2.99s
 Performing periodic cache maintenance on /home/runner/.gradle/caches/neoformruntime
 Cleaning intermediate results cache in /home/runner/.gradle/caches/neoformruntime/intermediate_results
  Maximum age: 744h
@@ -117,7 +115,7 @@ Cleaning intermediate results cache in /home/runner/.gradle/caches/neoformruntim
  [0;2;3m278 MiB overall size[0m
  [0;2;3m0 expired keys found[0m
 [0;2;3m Deleted 12 outdated lock files
-Total runtime: 21.15s
+Total runtime: 15.13s
 
 
 > Task :compileJava
@@ -134,99 +132,44 @@ Note: Recompile with -Xlint:unchecked for details.
 
 > Task :classes
 
-> Task :compileTestJava FAILED
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:4: error: cannot find symbol
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-                                          ^
-  symbol:   class RenderPipeline
-  location: package com.mojang.renderpearl.api.pipeline
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:16: error: cannot find symbol
-    private static RenderPipeline pipeline(Class<?> owner, String fieldName) throws Exception {
-                   ^
-  symbol:   class RenderPipeline
-  location: class ScopeThermalPipelineTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:19: error: cannot find symbol
-        return (RenderPipeline) field.get(null);
-                ^
-  symbol:   class RenderPipeline
-  location: class ScopeThermalPipelineTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:35: error: cannot find symbol
-        for (var candidate : new RenderPipeline[]{generic, zero, negative}) {
-                                 ^
-  symbol:   class RenderPipeline
-  location: class ScopeThermalPipelineTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/network/message/GunPackSyncTest.java:60: error: no suitable method found for fromCodec(Codec<DataType>)
-                ByteBufCodecs.map(HashMap::new, ByteBufCodecs.fromCodec(DataType.CODEC),
-                                                             ^
-    method ByteBufCodecs.<T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>) is not applicable
-      (cannot infer type-variable(s) T#1,B,V
-        (actual and formal argument lists differ in length))
-    method ByteBufCodecs.<T#2>fromCodec(Codec<T#2>,Supplier<NbtAccounter>) is not applicable
-      (cannot infer type-variable(s) T#2
-        (actual and formal argument lists differ in length))
-  where T#1,B,V,T#2 are type-variables:
-    T#1 extends Object declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
-    B extends ByteBuf declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
-    V extends Object declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
-    T#2 extends Object declared in method <T#2>fromCodec(Codec<T#2>,Supplier<NbtAccounter>)
+> Task :compileTestJava
 Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/me/xjqsh/lrtactical/resource/ParticleOptionsIntegrationTest.java uses or overrides a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
-5 errors
 
+> Task :testClasses
 > Task :jar
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle_build-1798179565811.json
+> Task :assemble
+
+> Task :test
+
+GuiScopeTargetsIntegrationTest > guiExtractionEnclosesHudAndNeoForgeScreenEvents() FAILED
+    org.opentest4j.AssertionFailedError at GuiScopeTargetsIntegrationTest.java:38
+
+GuiScopeTargetsIntegrationTest > finalScreenEntrypointDispatchesTheSubclassMethodVirtually() FAILED
+    org.opentest4j.AssertionFailedError at GuiScopeTargetsIntegrationTest.java:38
+
+82 tests completed, 2 failed, 1 skipped
+
+> Task :test FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle_build-1798179875388.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/TaCZ_Renovated/TaCZ_Renovated/build/reports/problems/problems-report.html
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':compileTestJava'.
-> Compilation failed; see the compiler output below.
-  Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/me/xjqsh/lrtactical/resource/ParticleOptionsIntegrationTest.java uses or overrides a deprecated API.
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/network/message/GunPackSyncTest.java:60: error: no suitable method found for fromCodec(Codec<DataType>)
-                  ByteBufCodecs.map(HashMap::new, ByteBufCodecs.fromCodec(DataType.CODEC),
-                                                               ^
-      method ByteBufCodecs.<T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>) is not applicable
-        (cannot infer type-variable(s) T#1,B,V
-          (actual and formal argument lists differ in length))
-      method ByteBufCodecs.<T#2>fromCodec(Codec<T#2>,Supplier<NbtAccounter>) is not applicable
-        (cannot infer type-variable(s) T#2
-          (actual and formal argument lists differ in length))
-    where T#1,B,V,T#2 are type-variables:
-      T#1 extends Object declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
-      B extends ByteBuf declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
-      V extends Object declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
-      T#2 extends Object declared in method <T#2>fromCodec(Codec<T#2>,Supplier<NbtAccounter>)
-  Note: Recompile with -Xlint:deprecation for details.
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:4: error: cannot find symbol
-  import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-                                            ^
-    symbol:   class RenderPipeline
-    location: package com.mojang.renderpearl.api.pipeline
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:16: error: cannot find symbol
-      private static RenderPipeline pipeline(Class<?> owner, String fieldName) throws Exception {
-                     ^
-    symbol:   class RenderPipeline
-    location: class ScopeThermalPipelineTest
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:19: error: cannot find symbol
-          return (RenderPipeline) field.get(null);
-                  ^
-    symbol:   class RenderPipeline
-    location: class ScopeThermalPipelineTest
-  /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:35: error: cannot find symbol
-          for (var candidate : new RenderPipeline[]{generic, zero, negative}) {
-                                   ^
-    symbol:   class RenderPipeline
-    location: class ScopeThermalPipelineTest
-  5 errors
+Execution failed for task ':test'.
+> Test process encountered an unexpected problem.
+   > Process 'Gradle Test Executor 1' finished with non-zero exit value 255
 
 * Try:
-> Check your code and dependencies to fix the compilation error(s)
+> Check common problems https://docs.gradle.org/9.2.1/userguide/java_testing.html#sec:java_testing_troubleshooting.
+> Run with --info or --debug option to get more log output.
 > Run with --scan to generate a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
 
 * Exception is:
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileTestJava'.
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':test'.
 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:135)
 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:133)
@@ -258,65 +201,12 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compile
 	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:328)
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
-	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
-	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
-Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
-Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/me/xjqsh/lrtactical/resource/ParticleOptionsIntegrationTest.java uses or overrides a deprecated API.
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/network/message/GunPackSyncTest.java:60: error: no suitable method found for fromCodec(Codec<DataType>)
-                ByteBufCodecs.map(HashMap::new, ByteBufCodecs.fromCodec(DataType.CODEC),
-                                                             ^
-    method ByteBufCodecs.<T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>) is not applicable
-      (cannot infer type-variable(s) T#1,B,V
-        (actual and formal argument lists differ in length))
-    method ByteBufCodecs.<T#2>fromCodec(Codec<T#2>,Supplier<NbtAccounter>) is not applicable
-      (cannot infer type-variable(s) T#2
-        (actual and formal argument lists differ in length))
-  where T#1,B,V,T#2 are type-variables:
-    T#1 extends Object declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
-    B extends ByteBuf declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
-    V extends Object declared in method <T#1,B,V>fromCodec(DynamicOps<T#1>,Codec<V>)
-    T#2 extends Object declared in method <T#2>fromCodec(Codec<T#2>,Supplier<NbtAccounter>)
-Note: Recompile with -Xlint:deprecation for details.
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:4: error: cannot find symbol
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-                                          ^
-  symbol:   class RenderPipeline
-  location: package com.mojang.renderpearl.api.pipeline
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:16: error: cannot find symbol
-    private static RenderPipeline pipeline(Class<?> owner, String fieldName) throws Exception {
-                   ^
-  symbol:   class RenderPipeline
-  location: class ScopeThermalPipelineTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:19: error: cannot find symbol
-        return (RenderPipeline) field.get(null);
-                ^
-  symbol:   class RenderPipeline
-  location: class ScopeThermalPipelineTest
-/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/test/java/com/tacz/guns/client/render/scope/ScopeThermalPipelineTest.java:35: error: cannot find symbol
-        for (var candidate : new RenderPipeline[]{generic, zero, negative}) {
-                                 ^
-  symbol:   class RenderPipeline
-  location: class ScopeThermalPipelineTest
-5 errors
-	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:89)
-	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:50)
-	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
-	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:52)
-	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:38)
-	at org.gradle.api.internal.tasks.compile.AnnotationProcessorDiscoveringCompiler.execute(AnnotationProcessorDiscoveringCompiler.java:52)
-	at org.gradle.api.internal.tasks.compile.AnnotationProcessorDiscoveringCompiler.execute(AnnotationProcessorDiscoveringCompiler.java:38)
-	at org.gradle.api.internal.tasks.compile.ModuleApplicationNameWritingCompiler.execute(ModuleApplicationNameWritingCompiler.java:46)
-	at org.gradle.api.internal.tasks.compile.ModuleApplicationNameWritingCompiler.execute(ModuleApplicationNameWritingCompiler.java:36)
-	at org.gradle.jvm.toolchain.internal.DefaultToolchainJavaCompiler.execute(DefaultToolchainJavaCompiler.java:57)
-	at org.gradle.api.tasks.compile.JavaCompile.lambda$createToolchainCompiler$3(JavaCompile.java:206)
-	at org.gradle.api.internal.tasks.compile.CleaningJavaCompiler.execute(CleaningJavaCompiler.java:53)
-	at org.gradle.api.internal.tasks.compile.incremental.IncrementalCompilerFactory.lambda$createRebuildAllCompiler$0(IncrementalCompilerFactory.java:55)
-	at org.gradle.api.internal.tasks.compile.incremental.SelectiveCompiler.execute(SelectiveCompiler.java:70)
-	at org.gradle.api.internal.tasks.compile.incremental.SelectiveCompiler.execute(SelectiveCompiler.java:44)
-	at org.gradle.api.internal.tasks.compile.incremental.IncrementalResultStoringCompiler.execute(IncrementalResultStoringCompiler.java:66)
-	at org.gradle.api.internal.tasks.compile.incremental.IncrementalResultStoringCompiler.execute(IncrementalResultStoringCompiler.java:52)
-	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler$1.call(CompileJavaBuildOperationReportingCompiler.java:64)
-	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler$1.call(CompileJavaBuildOperationReportingCompiler.java:48)
+	at org.gradle.execution.plan.DefaultPlanExecutor.process(DefaultPlanExecutor.java:111)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.executeWithServices(DefaultTaskExecutionGraph.java:146)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.execute(DefaultTaskExecutionGraph.java:131)
+	at org.gradle.execution.SelectedTaskExecutionAction.execute(SelectedTaskExecutionAction.java:35)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:54)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:43)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
@@ -324,14 +214,34 @@ import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
-	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler.execute(CompileJavaBuildOperationReportingCompiler.java:48)
-	at org.gradle.api.tasks.compile.JavaCompile.performCompilation(JavaCompile.java:224)
-	at org.gradle.api.tasks.compile.JavaCompile.performIncrementalCompilation(JavaCompile.java:165)
-	at org.gradle.api.tasks.compile.JavaCompile.compile(JavaCompile.java:150)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor.execute(BuildOperationFiringBuildWorkerExecutor.java:40)
+	at org.gradle.internal.build.DefaultBuildLifecycleController.lambda$executeTasks$10(DefaultBuildLifecycleController.java:313)
+	at org.gradle.internal.model.StateTransitionController.doTransition(StateTransitionController.java:266)
+	at org.gradle.internal.model.StateTransitionController.lambda$tryTransition$8(StateTransitionController.java:177)
+	at org.gradle.internal.work.DefaultSynchronizer.withLock(DefaultSynchronizer.java:45)
+	at org.gradle.internal.model.StateTransitionController.tryTransition(StateTransitionController.java:177)
+	at org.gradle.internal.build.DefaultBuildLifecycleController.executeTasks(DefaultBuildLifecycleController.java:304)
+	at org.gradle.internal.build.DefaultBuildWorkGraphController$DefaultBuildWorkGraph.runWork(DefaultBuildWorkGraphController.java:220)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$withLocksAcquired$0(DefaultWorkerLeaseService.java:269)
+	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:42)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocksAcquired(DefaultWorkerLeaseService.java:267)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:259)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:127)
+	at org.gradle.composite.internal.DefaultBuildController.doRun(DefaultBuildController.java:181)
+	at org.gradle.composite.internal.DefaultBuildController.access$000(DefaultBuildController.java:50)
+	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.lambda$run$0(DefaultBuildController.java:198)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:84)
+	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.run(DefaultBuildController.java:198)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
+Caused by: org.gradle.api.internal.tasks.testing.TestWorkerFailureException: Test process encountered an unexpected problem.
+	at org.gradle.api.internal.tasks.testing.logging.TestCountLogger.handleWorkerFailures(TestCountLogger.java:183)
+	at org.gradle.api.tasks.testing.AbstractTestTask.handleCollectedResults(AbstractTestTask.java:533)
+	at org.gradle.api.tasks.testing.AbstractTestTask.executeTests(AbstractTestTask.java:527)
+	at org.gradle.api.tasks.testing.Test.executeTests(Test.java:714)
 	at org.gradle.internal.reflect.JavaMethod.invoke(JavaMethod.java:125)
-	at org.gradle.api.internal.project.taskfactory.IncrementalTaskAction.doExecute(IncrementalTaskAction.java:45)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.doExecute(StandardTaskAction.java:58)
 	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:51)
-	at org.gradle.api.internal.project.taskfactory.IncrementalTaskAction.execute(IncrementalTaskAction.java:26)
 	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:29)
 	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:252)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:29)
@@ -423,7 +333,25 @@ import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:31)
 	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:64)
 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:132)
-	... 30 more
+	... 61 more
+Caused by: org.gradle.process.ProcessExecutionException: Process 'Gradle Test Executor 1' finished with non-zero exit value 255
+	at org.gradle.process.internal.DefaultExecHandle$ExecResultImpl.assertNormalExitValue(DefaultExecHandle.java:450)
+	at org.gradle.process.internal.worker.DefaultWorkerProcess.waitForStop(DefaultWorkerProcess.java:230)
+	at org.gradle.process.internal.worker.DefaultWorkerProcessBuilder$MemoryRequestingWorkerProcess.waitForStop(DefaultWorkerProcessBuilder.java:298)
+	at org.gradle.api.internal.tasks.testing.worker.ForkingTestClassProcessor.stop(ForkingTestClassProcessor.java:154)
+	at org.gradle.api.internal.tasks.testing.processors.RestartEveryNTestClassProcessor.endBatch(RestartEveryNTestClassProcessor.java:77)
+	at org.gradle.api.internal.tasks.testing.processors.RestartEveryNTestClassProcessor.stop(RestartEveryNTestClassProcessor.java:62)
+	at org.gradle.internal.dispatch.MethodInvocation.invokeOn(MethodInvocation.java:77)
+	at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:28)
+	at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:19)
+	at org.gradle.internal.dispatch.FailureHandlingDispatch.dispatch(FailureHandlingDispatch.java:30)
+	at org.gradle.internal.dispatch.AsyncDispatch.dispatchMessages(AsyncDispatch.java:87)
+	at org.gradle.internal.dispatch.AsyncDispatch.access$000(AsyncDispatch.java:36)
+	at org.gradle.internal.dispatch.AsyncDispatch$1.run(AsyncDispatch.java:71)
+	at org.gradle.internal.concurrent.InterruptibleRunnable.run(InterruptibleRunnable.java:44)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:84)
+	at org.gradle.internal.operations.CurrentBuildOperationPreservingRunnable.run(CurrentBuildOperationPreservingRunnable.java:51)
+	... 2 more
 
 
 Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
@@ -432,11 +360,82 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 1m 25s
-11 actionable tasks: 11 executed
+BUILD FAILED in 1m 20s
+12 actionable tasks: 12 executed
 Configuration cache entry stored.
 
 == Gradle JUnit XML diagnostics ==
-No JUnit XML reports found (the test worker may not have started).
+Gradle Test Run :test: tests=1, failures=1, errors=0, skipped=0
+  FAILED Gradle Test Run :test.failed to execute tests
+    org.gradle.process.ProcessExecutionException: Process 'Gradle Test Executor 1' finished with non-zero exit value 255
+    	at org.gradle.process.internal.DefaultExecHandle$ExecResultImpl.assertNormalExitValue(DefaultExecHandle.java:450)
+    	at org.gradle.process.internal.worker.DefaultWorkerProcess.waitForStop(DefaultWorkerProcess.java:230)
+    	at org.gradle.process.internal.worker.DefaultWorkerProcessBuilder$MemoryRequestingWorkerProcess.waitForStop(DefaultWorkerProcessBuilder.java:298)
+    	at org.gradle.api.internal.tasks.testing.worker.ForkingTestClassProcessor.stop(ForkingTestClassProcessor.java:154)
+    	at org.gradle.api.internal.tasks.testing.processors.RestartEveryNTestClassProcessor.endBatch(RestartEveryNTestClassProcessor.java:77)
+    	at org.gradle.api.internal.tasks.testing.processors.RestartEveryNTestClassProcessor.stop(RestartEveryNTestClassProcessor.java:62)
+    	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+    	at org.gradle.internal.dispatch.MethodInvocation.invokeOn(MethodInvocation.java:77)
+com.tacz.guns.advancement.CriteriaRegistrationTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.api.client.animation.AnimationLifecycleTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.api.client.animation.AnimationParticleChannelTest: tests=4, failures=0, errors=0, skipped=0
+com.tacz.guns.block.entity.DisplayRackRotationCodecTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.client.gameplay.ClientActionTasksTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.client.gameplay.ShotEnvelopeTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.model.ConstraintMagnitudeTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.model.IlluminatedSubtreeTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.client.model.OcularBakeTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.client.particle.LegacyShotLightTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.particle.MuzzleDefinitionTest: tests=3, failures=0, errors=0, skipped=0
+com.tacz.guns.client.particle.ParticleMolangRuntimeTest: tests=3, failures=0, errors=0, skipped=0
+com.tacz.guns.client.particle.bedrock.particle.render.BillboardAxesTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.client.render.ClasspathTargetReaderTest: tests=6, failures=0, errors=0, skipped=0
+com.tacz.guns.client.render.GuiScopeTargetsIntegrationTest: tests=4, failures=2, errors=0, skipped=0
+  FAILED com.tacz.guns.client.render.GuiScopeTargetsIntegrationTest.guiExtractionEnclosesHudAndNeoForgeScreenEvents()
+    org.opentest4j.AssertionFailedError: missing target method: net/neoforged/neoforge/client/ClientHooks.extractScreenInternal(Lnet/minecraft/client/gui/screens/Screen;Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V ==> expected: not <null>
+    	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
+    	at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+    	at app//org.junit.jupiter.api.AssertNotNull.failNull(AssertNotNull.java:49)
+    	at app//org.junit.jupiter.api.AssertNotNull.assertNotNull(AssertNotNull.java:35)
+    	at app//org.junit.jupiter.api.Assertions.assertNotNull(Assertions.java:312)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.4.R1/com.tacz.guns.client.render.GuiScopeTargetsIntegrationTest.method(GuiScopeTargetsIntegrationTest.java:38)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.4.R1/com.tacz.guns.client.render.GuiScopeTargetsIntegrationTest.guiExtractionEnclosesHudAndNeoForgeScreenEvents(GuiScopeTargetsIntegrationTest.java:72)
+    	at java.base@25.0.5.1/java.lang.reflect.Method.invoke(Method.java:565)
+    	at java.base@25.0.5.1/java.util.ArrayList.forEach(ArrayList.java:1604)
+  FAILED com.tacz.guns.client.render.GuiScopeTargetsIntegrationTest.finalScreenEntrypointDispatchesTheSubclassMethodVirtually()
+    org.opentest4j.AssertionFailedError: missing target method: net/minecraft/client/gui/screens/Screen.extractRenderStateWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V ==> expected: not <null>
+    	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
+    	at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+    	at app//org.junit.jupiter.api.AssertNotNull.failNull(AssertNotNull.java:49)
+    	at app//org.junit.jupiter.api.AssertNotNull.assertNotNull(AssertNotNull.java:35)
+    	at app//org.junit.jupiter.api.Assertions.assertNotNull(Assertions.java:312)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.4.R1/com.tacz.guns.client.render.GuiScopeTargetsIntegrationTest.method(GuiScopeTargetsIntegrationTest.java:38)
+    	at TRANSFORMER/tacz@1.2.0+neoforge.26.4.R1/com.tacz.guns.client.render.GuiScopeTargetsIntegrationTest.finalScreenEntrypointDispatchesTheSubclassMethodVirtually(GuiScopeTargetsIntegrationTest.java:54)
+    	at java.base@25.0.5.1/java.lang.reflect.Method.invoke(Method.java:565)
+    	at java.base@25.0.5.1/java.util.ArrayList.forEach(ArrayList.java:1604)
+com.tacz.guns.client.render.light.SpillFieldTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.render.scope.ScopeHullFilterTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.render.scope.ScopeThermalConfigTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.client.render.scope.ScopeThermalPipelineTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.renderer.PlayerFeedbackTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.renderer.crosshair.GunSpreadTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.renderer.item.FirstPersonRenderMathTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.resource.AdsPresetTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.resource.DisplayBakeTest: tests=2, failures=0, errors=0, skipped=0
+com.tacz.guns.client.resource.HitSurfaceParticleTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.client.resource.MuzzleEffectConfigTest: tests=5, failures=0, errors=0, skipped=0
+com.tacz.guns.client.resource.RangefinderTest: tests=4, failures=0, errors=0, skipped=0
+com.tacz.guns.client.resource.ScopeLensConfigTest: tests=3, failures=0, errors=0, skipped=0
+com.tacz.guns.client.resource.SoundDataTest: tests=1, failures=0, errors=0, skipped=0
+com.tacz.guns.client.tuning.foreign.Cs2CodesTest: tests=6, failures=0, errors=0, skipped=0
+com.tacz.guns.client.tuning.foreign.ForeignCodesTest: tests=6, failures=0, errors=0, skipped=0
+com.tacz.guns.config.util.InteractKeyBoatTagTest: tests=3, failures=0, errors=0, skipped=0
+com.tacz.guns.entity.sync.core.DataHolderCapabilityProviderTest: tests=1, failures=0, errors=0, skipped=1
+TOTAL tests=83, failures=3, errors=0, skipped=1
+::notice title=Gradle JUnit results 1/1::TOTAL tests=83, failures=3, errors=0, skipped=1%0AGradle Test Run :test: tests=1, skipped=0%0Acom.tacz.guns.advancement.CriteriaRegistrationTest: tests=2, skipped=0%0Acom.tacz.guns.api.client.animation.AnimationLifecycleTest: tests=2, skipped=0%0Acom.tacz.guns.api.client.animation.AnimationParticleChannelTest: tests=4, skipped=0%0Acom.tacz.guns.block.entity.DisplayRackRotationCodecTest: tests=1, skipped=0%0Acom.tacz.guns.client.gameplay.ClientActionTasksTest: tests=1, skipped=0%0Acom.tacz.guns.client.gameplay.ShotEnvelopeTest: tests=2, skipped=0%0Acom.tacz.guns.client.model.ConstraintMagnitudeTest: tests=2, skipped=0%0Acom.tacz.guns.client.model.IlluminatedSubtreeTest: tests=1, skipped=0%0Acom.tacz.guns.client.model.OcularBakeTest: tests=1, skipped=0%0Acom.tacz.guns.client.particle.LegacyShotLightTest: tests=2, skipped=0%0Acom.tacz.guns.client.particle.MuzzleDefinitionTest: tests=3, skipped=0%0Acom.tacz.guns.client.particle.ParticleMolangRuntimeTest: tests=3, skipped=0%0Acom.tacz.guns.client.particle.bedrock.particle.render.BillboardAxesTest: tests=1, skipped=0%0Acom.tacz.guns.client.render.ClasspathTargetReaderTest: tests=6, skipped=0%0Acom.tacz.guns.client.render.GuiScopeTargetsIntegrationTest: tests=4, skipped=0%0Acom.tacz.guns.client.render.light.SpillFieldTest: tests=2, skipped=0%0Acom.tacz.guns.client.render.scope.ScopeHullFilterTest: tests=2, skipped=0%0Acom.tacz.guns.client.render.scope.ScopeThermalConfigTest: tests=1, skipped=0%0Acom.tacz.guns.client.render.scope.ScopeThermalPipelineTest: tests=2, skipped=0%0Acom.tacz.guns.client.renderer.PlayerFeedbackTest: tests=2, skipped=0%0Acom.tacz.guns.client.renderer.crosshair.GunSpreadTest: tests=2, skipped=0%0Acom.tacz.guns.client.renderer.item.FirstPersonRenderMathTest: tests=2, skipped=0%0Acom.tacz.guns.client.resource.AdsPresetTest: tests=2, skipped=0%0Acom.tacz.guns.client.resource.DisplayBakeTest: tests=2, skipped=0%0Acom.tacz.guns.client.resource.HitSurfaceParticleTest: tests=1, skipped=0%0Acom.tacz.guns.client.resource.MuzzleEffectConfigTest: tests=5, skipped=0%0Acom.tacz.guns.client.resource.RangefinderTest: tests=4, skipped=0%0Acom.tacz.guns.client.resource.ScopeLensConfigTest: tests=3, skipped=0%0Acom.tacz.guns.client.resource.SoundDataTest: tests=1, skipped=0%0Acom.tacz.guns.client.tuning.foreign.Cs2CodesTest: tests=6, skipped=0%0Acom.tacz.guns.client.tuning.foreign.ForeignCodesTest: tests=6, skipped=0%0Acom.tacz.guns.config.util.InteractKeyBoatTagTest: tests=3, skipped=0%0Acom.tacz.guns.entity.sync.core.DataHolderCapabilityProviderTest: tests=1, skipped=1
+::error title=Gradle JUnit failure::Gradle Test Run :test.failed to execute tests%0Aorg.gradle.process.ProcessExecutionException: Process 'Gradle Test Executor 1' finished with non-zero exit value 255%0A	at org.gradle.process.internal.DefaultExecHandle$ExecResultImpl.assertNormalExitValue(DefaultExecHandle.java:450)%0A	at org.gradle.process.internal.worker.DefaultWorkerProcess.waitForStop(DefaultWorkerProcess.java:230)%0A	at org.gradle.process.internal.worker.DefaultWorkerProcessBuilder$MemoryRequestingWorkerProcess.waitForStop(DefaultWorkerProcessBuilder.java:298)
+::error title=Gradle JUnit failure::com.tacz.guns.client.render.GuiScopeTargetsIntegrationTest.guiExtractionEnclosesHudAndNeoForgeScreenEvents()%0Aorg.opentest4j.AssertionFailedError: missing target method: net/neoforged/neoforge/client/ClientHooks.extractScreenInternal(Lnet/minecraft/client/gui/screens/Screen;Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V ==> expected: not <null>%0A	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)%0A	at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)%0A	at app//org.junit.jupiter.api.AssertNotNull.failNull(AssertNotNull.java:49)
+::error title=Gradle JUnit failure::com.tacz.guns.client.render.GuiScopeTargetsIntegrationTest.finalScreenEntrypointDispatchesTheSubclassMethodVirtually()%0Aorg.opentest4j.AssertionFailedError: missing target method: net/minecraft/client/gui/screens/Screen.extractRenderStateWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V ==> expected: not <null>%0A	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)%0A	at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)%0A	at app//org.junit.jupiter.api.AssertNotNull.failNull(AssertNotNull.java:49)
 
 == full-build step outcome: failure ==
