@@ -3,9 +3,17 @@
 版本号格式：`<mod-semver>+neoforge.<mc>.<标签>`。`+` 后是 SemVer build metadata，
 不参与排序；不要把它改成 `-neoforge...` pre-release。
 
-## 1.2.0+neoforge.26.3.R1 — 2026-12-25（已发布；tag `26.3的mod文件_1.2.0_R1`；姊妹线 1.2.0 同步）
+## 1.2.0+neoforge.26.3.R1 — 2026-12-25 / 2026-12-26 重发（已发布；tag `26.3的mod文件_1.2.0_R1`；姊妹线 1.2.0 同步）
 
-> **发版状态**：本版由 `26.3` 分支 `a7eeefb0` 的 Actions 构建（Java 25，build #715 /
+> **2026-12-26 R1 重发布修订**：`ScopeThermalExperimentalDepthCompensation` 改为**默认开启**
+> （`RenderConfig`、Cloth 界面、三语文案、静态测试与配置测试同步，可在配置中关闭）；
+> 回移 26.4 的剪枝植物受光叠加修复（草/树苗/花等 `RenderShape.MODEL` 非实心方块按
+> `BlockState#getOffset(pos)` 对齐随机偏移，独立 `surfaceModel` 背面剔除材质消除正反双曝光，
+> 并按 26.3 的旧 `OitPipelineSet` API 适配）；修正
+> `lrtactical:advancement/recipes/smith_table.json` 的 `recipes` 键为 `recipe`。
+> 同日旧 Release 与 tag 已由维护者下架后以 R1 重发。
+>
+> **历史发版状态**：本版由 `26.3` 分支 `a7eeefb0` 的 Actions 构建（Java 25，build #715 /
 > compile-check #709 / consistency #1012 全绿）产物发布；历史隔离测试 270 项通过、
 > 5 项已知合成 XFAIL。**发版时未重跑游戏内、GPU、可选 Mod、专服或双客户端实测**，
 > 各项“待验/未测”边界仍有效；独有移植坑见
@@ -54,7 +62,7 @@
   因此转换报告的 complete 不保证这些文件条件安全。当前主要为替身测试，详见
   [审计跟进](docs/records/SISTER_263_AUDIT_FOLLOWUP_20261203.md)。
 
-- 增加**默认关闭**的姊妹线热像深度补偿实验开关，经典与 PIP 共用；可能改善光影下的
+- 增加姊妹线热像深度补偿开关（R1 重发布起**默认开启**，见上方修订），经典与 PIP 共用；可能改善光影下的
   缺面，但也可能让遮挡物后的热源透出。仅做合成测试，真实游戏/GPU 未验；关闭后仍保留
   原有 OpenGL 偏移路径。配置与已知风险见[记录](docs/records/THERMAL_EXPERIMENT_OPT_IN_20261203.md)。
 

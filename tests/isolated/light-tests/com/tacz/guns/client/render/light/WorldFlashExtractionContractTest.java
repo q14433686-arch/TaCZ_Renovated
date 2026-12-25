@@ -61,6 +61,7 @@ class WorldFlashExtractionContractTest {
         RenderConfig.DEBUG_DISABLE_MUZZLE_FLASH.value = false;
         GunTime.now = 1000;
         SurfaceProjection.drawn = 0;
+        SurfaceProjection.model = null;
         ItemStackRenderState.LIGHTS.clear();
         renderer = new DisplayRackRenderer<>(null);
     }
@@ -389,6 +390,37 @@ class WorldFlashExtractionContractTest {
         NativeMuzzleEffects.clear(); // the real resource-reload path calls this
         assertEquals(0, out.draw());
         assertEquals(0, SurfaceProjection.drawn);
+    }
+
+    @Test void cutoutPlantModelOverlayUsesAtlasQuadsAndFullBrightAdditiveVertices() {
+        var atlas = Identifier.parse("minecraft:textures/atlas/blocks.png");
+        SurfaceProjection.model = new SurfaceProjection.ModelBlock(new BlockPos(2, 3, 4), Vec3.ZERO,
+                List.of(new SurfaceProjection.ModelFace(quad(0), atlas, .64f)));
+        var state = state();
+        blast(); extract(state);
+        var out = new SubmitNodeCollector();
+        WorldFlashFrame.submitWorld(state, () -> SurfaceLights.submit(out, state.cameraRenderState.pos));
+        assertEquals(2, out.nodes.size()); // terrain decal + cutout model overlay
+        assertEquals("surface", out.types.get(0).name);
+        // Block models contain both faces per cross plane; they must use the culled surface pass,
+        // otherwise the mirrored back-face texture stacks over the front one.
+        assertEquals("surface_model", out.types.get(1).name);
+        assertEquals(1, out.draw()); // one quad, four vertices; fake Patch draws none
+        var vertices = out.lastVertices;
+        assertEquals(4, vertices.size());
+        for (var v : vertices) {
+            assertEquals(LightCoordsUtil.FULL_BRIGHT, v.light);
+            assertEquals(0, v.overlay);
+            assertEquals(255, v.color >>> 24);
+            assertTrue(v.u >= .1f && v.u <= .31f, "atlas U must come from the quad");
+            assertTrue(v.v >= .2f && v.v <= .41f, "atlas V must come from the quad");
+            assertEquals(0f, v.nx, 1e-6f);
+            assertEquals(0f, v.ny, 1e-6f);
+            assertEquals(1f, v.nz, 1e-6f);
+            assertTrue(v.x >= 0f && v.x <= 1f, "local quad x is preserved");
+            assertTrue(v.y >= 0f && v.y <= 1f, "local quad y is preserved");
+            assertEquals(1f, v.z, 1e-6f); // the face's local z; fixture matrices are identity stand-ins
+        }
     }
 
     @Test void directClearInsideMainSubmissionImmediatelyRestoresReceiverStates() {

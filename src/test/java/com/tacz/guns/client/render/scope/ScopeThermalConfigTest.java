@@ -11,11 +11,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Real NeoForge config definition; does not load Minecraft or render a frame. */
 class ScopeThermalConfigTest {
-    @Test void experimentalCompensationIsOptInAndDoesNotRequireARestart() {
+    @Test void experimentalCompensationDefaultsOnAndDoesNotRequireARestart() {
         assertNotNull(ClientConfig.spec);
         var value = RenderConfig.SCOPE_THERMAL_EXPERIMENTAL_DEPTH_COMPENSATION;
         assertEquals(List.of("render", "ScopeThermalExperimentalDepthCompensation"), value.getPath());
-        assertFalse(value.getDefault());
+        assertTrue(value.getDefault());
         assertEquals(ModConfigSpec.RestartType.NONE, value.getSpec().restartType());
         assertTrue(value.getSpec().getComment().contains("occluders"));
     }

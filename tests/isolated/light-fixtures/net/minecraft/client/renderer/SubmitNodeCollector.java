@@ -18,7 +18,8 @@ public class SubmitNodeCollector {
     }
 
     public List<VertexConsumer.Vertex> lastVertices = List.of();
-    public void submitCustomGeometry(PoseStack p, RenderType t, CustomGeometryRenderer r) { nodes.add(r); }
+    public final List<RenderType> types = new ArrayList<>();
+    public void submitCustomGeometry(PoseStack p, RenderType t, CustomGeometryRenderer r) { nodes.add(r); types.add(t); }
     public int draw() {
         var consumer = new VertexConsumer();
         for (var node : nodes) node.render(new PoseStack.Pose(), consumer);

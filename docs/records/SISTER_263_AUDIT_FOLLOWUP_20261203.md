@@ -4,7 +4,7 @@
 
 比较固定 Fabric 树 [`31ebae52ee49eabb89d0934503f70aa5e6caabba`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/tree/31ebae52ee49eabb89d0934503f70aa5e6caabba)，不把 Fabric API 直接搬到 NeoForge。此前的 [blob 清单](SISTER_263_PRODUCTION_INVENTORY_20261203.tsv) 和[热像/清单记录](SISTER_263_THERMAL_AND_INVENTORY_20261203.md)是修补前快照：Java 676 相同、453 不同、姊妹独有 168、本线独有 68；资源 4,737 相同、26 不同、双方各独有 8。路径差异不是遗漏数量，**尚未逐一完成语义审计**。
 
-本轮处理下面的 mesh、可选手柄、REI、LR 重载与同步、身份键和转换器问题；其余网络、版本、资源与 Mixin 只按本文注明的范围抽查。构建、合成测试或旧 CI 不能代替游戏内、专服、多人、外部模组或 GPU 验收。热像实验 `render.ScopeThermalExperimentalDepthCompensation` 仍**默认关闭**：开启时已有合成遮挡反例，不是修复，见[专项记录](THERMAL_EXPERIMENT_OPT_IN_20261203.md)。
+本轮处理下面的 mesh、可选手柄、REI、LR 重载与同步、身份键和转换器问题；其余网络、版本、资源与 Mixin 只按本文注明的范围抽查。构建、合成测试或旧 CI 不能代替游戏内、专服、多人、外部模组或 GPU 验收。热像实验 `render.ScopeThermalExperimentalDepthCompensation` 当时**默认关闭**（2026-12-26 R1 重发布起改为默认开启）：开启时已有合成遮挡反例，不是修复，见[专项记录](THERMAL_EXPERIMENT_OPT_IN_20261203.md)。
 
 ## 本轮源码和隔离回归
 

@@ -28,9 +28,9 @@
 下载。真实 Mixin 命中、客户端、GPU、PAL、枪包、专服及双客户端均未验证，不得把测试绿色
 等同于全量移植或许可验收。
 
-**热像实验后续**：姊妹深度补偿现有默认关闭的手动选项；开启可能改善缺面，也可能
-显示遮挡物后的热源。现有合成反例仍在，真实游戏/GPU 未验，不视为热像已修复；
-关闭时旧 GL 偏移路径仍保留。配置及证据见[实验记录](records/THERMAL_EXPERIMENT_OPT_IN_20261203.md)。
+**热像深度补偿后续**：姊妹深度补偿已接入，R1 重发布起**默认开启**（可在配置中关闭）；
+开启可改善光影下热像缺面、实体漏标与白片闪烁，也可能显示遮挡物后的热源。真实游戏/GPU
+未验，不视为已实机验收；关闭时旧 GL 偏移路径仍保留。配置及证据见[实验记录](records/THERMAL_EXPERIMENT_OPT_IN_20261203.md)。
 
 **2026-12-03 生产差异后续**：修补 LR 重载/连接、mesh 纹理重载、REI 配方位置与
 转换条件，恢复可选 Controllable 源码桥；同步数据现改为实体 attachment，接入显式
@@ -171,7 +171,7 @@ Gradle 或游戏集成；详见[测试说明](../tests/isolated/README.md)。该
 
 ### 图形后端
 
-- **热成像已知问题（未验修复）**：用户报告 Complementary Reimagined r5.9.3 下史莱姆正面发暗，经典与 PIP 均受影响。旧候选因遮挡和同 ID 合批风险已撤回；后续另加默认关闭的姊妹补偿实验选项，存在独立的合成遮挡反例。真实游戏与 OpenGL/Vulkan 遮挡安全未验；详见[旧调查](investigations/THERMAL_IRIS_SLIME_20261203.md)与[新实验记录](records/THERMAL_EXPERIMENT_OPT_IN_20261203.md)。
+- **热成像已知问题（未验修复）**：用户报告 Complementary Reimagined r5.9.3 下史莱姆正面发暗，经典与 PIP 均受影响。旧候选因遮挡和同 ID 合批风险已撤回；后续另加姊妹补偿选项（R1 重发布起默认开启，可手动关闭），存在独立的合成遮挡反例。真实游戏与 OpenGL/Vulkan 遮挡安全未验；详见[旧调查](investigations/THERMAL_IRIS_SLIME_20261203.md)与[新实验记录](records/THERMAL_EXPERIMENT_OPT_IN_20261203.md)。
 - OpenGL ocular mask：stage-boundary target / body-reticle-viewmodel clip 已接入，**未 GPU 实测**。
 - OpenGL + Iris 1.11.2：per-draw uniform bridge 已接入；2026-09-09 以
   `ShaderCreator#link` 内 fragment `createShader` 的 `@ModifyArgs` 取代旧的全程序/

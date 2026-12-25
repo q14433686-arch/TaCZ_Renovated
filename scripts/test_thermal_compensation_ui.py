@@ -33,7 +33,7 @@ class ThermalCompensationStaticTests(unittest.TestCase):
         self.assertEqual(executable_lines(raw.decode("utf-8")),
                          executable_lines(PRODUCTION.read_text(encoding="utf-8")))
 
-    def test_cloth_toggle_is_default_off_and_saves_the_consumed_setting(self):
+    def test_cloth_toggle_is_default_on_and_saves_the_consumed_setting(self):
         ui = (ROOT / "src/main/java/com/tacz/guns/compat/cloth/client/RenderClothConfig.java").read_text(encoding="utf-8")
         pattern = (r'startBooleanToggle\(Component\.translatable\("config\.tacz\.client\.render\.'
                    r'scope_thermal_experimental_depth_compensation"\),\s*'
@@ -42,16 +42,16 @@ class ThermalCompensationStaticTests(unittest.TestCase):
         match = re.search(pattern, ui, re.DOTALL)
         self.assertIsNotNone(match)
         body = match.group("body")
-        self.assertIn(".setDefaultValue(false)", body)
+        self.assertIn(".setDefaultValue(true)", body)
         self.assertIn('scope_thermal_experimental_depth_compensation.desc', body)
         self.assertIn(".setSaveConsumer(RenderConfig.SCOPE_THERMAL_EXPERIMENTAL_DEPTH_COMPENSATION::set)", body)
 
     def test_all_three_locales_warn_about_occlusion_and_default(self):
         base = ROOT / "src/main/resources/assets/tacz/lang"
         key = "config.tacz.client.render.scope_thermal_experimental_depth_compensation"
-        for locale, default, occlusion in (("en_us", "Default off", "occluders"),
-                                           ("zh_cn", "默认关闭", "遮挡"),
-                                           ("zh_tw", "預設關閉", "遮擋")):
+        for locale, default, occlusion in (("en_us", "Default on", "occluders"),
+                                           ("zh_cn", "默认开启", "遮挡"),
+                                           ("zh_tw", "預設開啟", "遮擋")):
             with self.subTest(locale=locale):
                 values = json.loads((base / f"{locale}.json").read_text(encoding="utf-8"))
                 self.assertTrue(values[key])
