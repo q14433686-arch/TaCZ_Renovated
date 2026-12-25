@@ -1,6 +1,6 @@
 # 26.4.1 版本线当前状态（NeoForge）
 
-当前源码版本：**1.2.0+neoforge.26.4.1.R1**（**2026-12-25 发布**，tag `26.4.1的mod文件_1.2.0_R1`，独立仓 `TaCZ_Renovated_26.4.1` 分支 `26.4.1`，Minecraft `26.4.1` + NeoForge `26.4.1.5-beta`）。
+当前源码版本：**1.2.0+neoforge.26.4.1.R1**（**2026-12-25 首发 / 2026-12-26 主仓重发**，tag `26.4.1的mod文件_1.2.0_R1`，主仓 `TaCZ_Renovated` 的 `26.4.1` 分支，Minecraft `26.4.1` + NeoForge `26.4.1.5-beta`）。
 
 - **继承关系**：代码与资源直接继承自玩家实机验证通过的 26.4 R1（`1.2.0+neoforge.26.4.R1`），仅升级 Minecraft/NeoForge 版本 pin、枪包转换目标（`TARGET` 与 `target_minecraft` → `26.4.1`）与默认枪包 `minecraft` 依赖（`[26.4.1]`）；`OVERLAY` 保持 `compat_26_4`。
 - **验证状态（如实）**：本地静态门禁（`--strict`、方块守卫 4 脚本、热成像 UI 测试）通过；正式构建/JUnit/隔离契约由 GitHub Actions 与本仓 release 门禁执行。**26.4.1 NeoForge 客户端实机、光影与专服 L0–L3 矩阵尚未实测**（本机 26.4.1 实例均为 Fabric，不能加载 NeoForge jar）。
@@ -13,7 +13,7 @@
 # 移植状态
 
 目标版本：Minecraft **26.4** + NeoForge **26.4.0.34-beta**（beta 钉选）。
-当前源码版本：**1.2.0+neoforge.26.4.R1**（**2026-12-25 已发布**，tag `26.4的mod文件_1.2.0_R1`，独立仓 `TaCZ_Renovated_26.4` 分支 `26.4`）。
+当前源码版本：**1.2.0+neoforge.26.4.R1**（**2026-12-25 首发 / 2026-12-26 主仓重发**，tag `26.4的mod文件_1.2.0_R1`，主仓 `TaCZ_Renovated` 的 `26.4` 分支）。
 
 发版状态更新：CI `build`/`compile-check`/`consistency` 全绿（JUnit 144/144、隔离契约全过）；玩家已在 26.4 + NeoForge 26.4.0.34-beta + Complementary Shaders 下实机确认命令崩溃修复、热成像与瞄具特效、枪口火光与植物模型受光最终版修复。未测边界（专服 L0–L3 完整矩阵、可选模组矩阵等）见发布说明 [`publish/RELEASE_NOTES.md`](publish/RELEASE_NOTES.md)；本线独有坑已归档 [`records/PITFALLS_26_4_20261225.md`](records/PITFALLS_26_4_20261225.md)。
 上一条线（26.3 候选 `1.2.0+neoforge.26.3.R1`）的记录保留在下文，仅供历史参考。

@@ -1,4 +1,4 @@
-# 发布 workflow（26.4.1 线，独立仓库 TaCZ_Renovated_26.4.1）：
+# 发布 workflow（TaCZ_Renovated 主仓 26.4.1 线）：
 #   校验 tag 名 → checkout 指定 tag → gradle build → L0 静态自检（发布门）→ GitHub Release 挂 jar。
 # 用法：push 匹配的 `26.4.1的mod文件_1.2.0_R*` tag 会自动触发（DRAFT=false）并直接发布；
 #       也可手动 `gh workflow run release -f tag=<tag> -f title=<标题>`（默认先建草稿）。

@@ -9,15 +9,15 @@
 - **版本**：`1.2.0+neoforge.26.4.1.R1`（内容基线 **1.2.0**，NeoForge 平台标识与 MC 版本在 `+` build metadata 段）
 - **发布 tag**：`26.4.1的mod文件_1.2.0_R1`
 - **发布产物**：`tacz-1.2.0+neoforge.26.4.1.R1.jar`（由本 tag 在 GitHub Actions 重新构建、校验并附于本 Release；下方“资产世代记录”列出 commit 与 SHA-256）
-- **源码**：<https://github.com/q14433686-arch/TaCZ_Renovated_26.4.1/tree/26.4.1>（本线独立仓库；代码 GPL-3.0-only、默认枪包 CC BY-NC-ND 4.0、内置 LRTactical 原作美术/音频 All Rights Reserved）
-- **26.4 版本线（独立仓）**：<https://github.com/q14433686-arch/TaCZ_Renovated_26.4>（`1.2.0+neoforge.26.4.R1` 已发布并经玩家实机验证）
-- **NeoForge 姊妹线主仓（1.21.11 / 26.3 等）**：<https://github.com/q14433686-arch/TaCZ_Renovated>
+- **源码**：<https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.4.1>（主仓 `TaCZ_Renovated` 的 `26.4.1` 分支；代码 GPL-3.0-only、默认枪包 CC BY-NC-ND 4.0、内置 LRTactical 原作美术/音频 All Rights Reserved）
+- **26.4 版本线（同仓 `26.4` 分支）**：<https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.4>（`1.2.0+neoforge.26.4.R1` 已发布并经玩家实机验证）
+- **同仓其他 NeoForge 版本线**：<https://github.com/q14433686-arch/TaCZ_Renovated>（`1.21.11` / `26.1.2` / `26.2` / `26.3` / `26.4` 分支）
 - **姊妹项目（Fabric）**：<https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial>（`26.4.1` 分支为游戏语义参照）
-- **本线升级核对与移植坑记录**：<https://github.com/q14433686-arch/TaCZ_Renovated_26.4.1/blob/26.4.1/docs/records/PITFALLS_26_4_1_20261225.md>
+- **本线升级核对与移植坑记录**：<https://github.com/q14433686-arch/TaCZ_Renovated/blob/26.4.1/docs/records/PITFALLS_26_4_1_20261225.md>
 
 ### 2026-12-26 R1 重发修订
 
-同日旧 1.2.0 R1 Release 与 tag 已由维护者下架，本版以同一版本号 `1.2.0+neoforge.26.4.1.R1` 与 tag `26.4.1的mod文件_1.2.0_R1` 重发，源码/资源与 12-25 R1 相同。
+旧 1.2.0 R1 Release 与 tag 已由维护者下架，本版在并入主仓 `TaCZ_Renovated` 后以同一版本号 `1.2.0+neoforge.26.4.1.R1` 与 tag `26.4.1的mod文件_1.2.0_R1` 重发（R1，无 hotfix），源码/资源与 12-25 R1 相同。
 
 ### 这是什么
 
@@ -26,7 +26,7 @@ TaCZ（Timeless & Classics Guns: Zero）面向 **Minecraft 26.4.1 + NeoForge** �
 
 ### 相对 26.4 R1 的具体改动（本线差异）
 
-| 项目 | 26.4 线（`TaCZ_Renovated_26.4`） | 本线 26.4.1（`TaCZ_Renovated_26.4.1`） |
+| 项目 | 26.4 线（主仓 `TaCZ_Renovated` 的 `26.4` 分支） | 本线 26.4.1（主仓 `TaCZ_Renovated` 的 `26.4.1` 分支） |
 |---|---|---|
 | `mod_version` | `1.2.0+neoforge.26.4.R1` | **`1.2.0+neoforge.26.4.1.R1`** |
 | Minecraft / 依赖区间 | `minecraft_version=26.4`，`minecraft_version_range=[26.4]` | **`minecraft_version=26.4.1`，`minecraft_version_range=[26.4.1]`** |
@@ -76,6 +76,6 @@ TaCZ（Timeless & Classics Guns: Zero）面向 **Minecraft 26.4.1 + NeoForge** �
 2. `mods/` 中放入 `tacz-1.2.0+neoforge.26.4.1.R1.jar`（确保旧版 tacz jar 已移除，避免双 `tacz` mod 冲突）；
 3. 从 26.4 升级请**先备份世界与 `.minecraft/tacz/`**；旧布局枪包会备份到 `tacz_backup/`，进游戏由 OP 执行 `/tacz convert` 转换；
 4. 若使用 Iris 光影，请选 **支持 MC 26.4.1 的 Iris 构建**（不要拿只支持 26.4.0 的旧 Iris 硬塞）；
-5. 问题反馈：<https://github.com/q14433686-arch/TaCZ_Renovated_26.4.1/issues>，请附完整 `logs/latest.log`、NeoForge 精确版本、Iris/光影版本、枪包列表与复现步骤。
+5. 问题反馈：<https://github.com/q14433686-arch/TaCZ_Renovated/issues>，请附完整 `logs/latest.log`、NeoForge 精确版本、Iris/光影版本、枪包列表与复现步骤。
 
 本项目按「原样」提供，不附带任何明示或暗示担保；GPL-3.0 源码随本仓库公开发布。
