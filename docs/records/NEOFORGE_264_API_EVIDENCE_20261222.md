@@ -223,3 +223,12 @@ descriptor 与来源。
 - 证据（NeoForge `ae37633eb`）：`patches/com/mojang/blaze3d/pipeline/RenderPipeline.java.patch` 直接修改该文件，并新增 `toBuilder()`。`renderpearl/api/pipeline` 下只有 `ShaderType`、`UniformType` 补丁，**没有** `RenderPipeline`。即 26.4 的 `RenderPipeline` 包为 `com.mojang.blaze3d.pipeline`，`UniformType` 仍在 `com.mojang.renderpearl.api.pipeline`。
 - 处理：新增 `tests/isolated/api-fixtures/com/mojang/blaze3d/pipeline/RenderPipeline.java` 桩；保留原 `renderpearl` 桩，因为 Iris 字节码描述符断言（`IrisWorldHookSignatures.LOOKUP_DESC`）仍引用 `renderpearl.api.pipeline.RenderPipeline`，这是 Iris 运行时类型，不做本地臆改。
 - 依据：`IrisCompat` 通过反射（`Class.forName("net.irisshaders.iris.api.v0.IrisApi")`）调用 Iris，编译期类型与 Iris 字节码签名解耦；该结论来自代码结构，未在游戏内验证（归入 L2.5 待查）。
+
+## 修正（第 10 轮）：Iris `assignPipeline` 的 RenderPipeline 类型
+
+- 26.3 基线（a7eeefb）`IrisCompat` / `ShaderCompat` 的 import 为 `com.mojang.renderpearl.api.pipeline.RenderPipeline`；移植合并（c57f963）时改成了 `com.mojang.blaze3d.pipeline.RenderPipeline`。这是移植引入的变化，不是有意的 26.4 语义变化。
+- sister 26.4（Fabric，游戏语义来源）`IrisCompat` 使用 `com.mojang.blaze3d.pipeline.RenderPipeline`，并以 `api.getMethod("assignPipeline", RenderPipeline.class, programs).invoke(...)` 反射调用。HEAD 与其一致。
+- NeoForge `ae37633eb` 补丁 `patches/com/mojang/blaze3d/pipeline/RenderPipeline.java.patch` 证明 MC 26.4 中该类存在。
+- 相反证据：Iris 26.3 的 NeoForge 补丁（Iris issue #3377）把 `IrisApi.assignPipeline` 的参数从 blaze3d 改为 `com.mojang.renderpearl.api.pipeline.RenderPipeline`。即 Iris 26.3 NeoForge 侧使用 renderpearl。Iris 26.4 NeoForge 的签名**未验证**。
+- 决定：生产代码保持 `blaze3d`（与 sister 26.4 和 MC 26.4 类证据一致）。隔离 API 套件的 `IrisApi` 夹具与 `IrisAssignmentContractTest` 同步改为 `blaze3d`，使其匹配生产端的调用契约。
+- **未解决风险（必须进 L2.5）**：若 Iris 26.4 NeoForge 的 `assignPipeline` 实际为 renderpearl 类型，反射调用会抛 `NoSuchMethodException`，Iris 集成静默失效（只在装了 Iris 且开光影时出现，编译与隔离测试都发现不了）。需要在装有 Iris 26.4 NeoForge 的客户端上核对日志。
