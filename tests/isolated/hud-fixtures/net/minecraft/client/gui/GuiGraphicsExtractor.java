@@ -30,6 +30,6 @@ public class GuiGraphicsExtractor {
     public void text(Font font, FormattedCharSequence text, int x, int y, int color, boolean shadow) { texts.add(text.text()); }
     public void centeredText(Font font, String text, int x, int y, int color) { texts.add(text); }
     public void centeredText(Font font, Component text, int x, int y, int color) { texts.add(text.getString()); }
-    public void blit(RenderPipeline pipeline, Identifier texture, int x, int y, int u, int v, int w, int h,
+    public void blit(GuiPipeline pipeline, Identifier texture, int x, int y, int u, int v, int w, int h,
                      int uw, int vh, int tw, int th, int color) { blits++; }
 }

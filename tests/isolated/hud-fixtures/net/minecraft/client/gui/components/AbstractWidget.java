@@ -20,4 +20,6 @@ public class AbstractWidget {
     public int getWidth() { return width; }
     public int getHeight() { return height; }
     public boolean isHoveredOrFocused() { return false; }
+    public boolean isHovered() { return false; }
+    public boolean isFocused() { return false; }
 }

@@ -203,3 +203,15 @@ descriptor 与来源。
 - 因此失败是契约过时，不是生产回归。已把测试改写为 26.4 契约（6 个用例：无盾放行、整挡、部分挡、弹射物不反弹、零挡、非实体来源）。生产方法体未改动。
 - 注意：这是语义层面的变化（不再发 `LivingShieldBlockEvent`，其他模组无法再按耐久截断格挡量）。需要在双端/游戏内 L2.5 再次确认是否可接受。
 - 清单计数：`SuiteLauncher.EXPECTED_LR_COMBAT_TESTS` 由 76 更新为 71（护盾契约 11 → 6，其余不变）。该计数是防止误删用例的守卫，本次变更已人工核对。
+
+## 修正（第 8 轮）：HUD 隔离夹具对齐 26.4
+
+- CI `21f9d1d`（隔离套件 HUD 编译）失败：11 处 `cannot find symbol` / `does not override`。main 源码在真实 NeoForge 26.4 下正确（compile-check 通过），错误出在隔离夹具的 26.3 形状桩。
+- 对齐到 26.4 形状（仅改夹具，不改生产代码）：
+  - 新增 `net.minecraft.client.gui.GuiPipeline`（测试桩，TEXTURED/DEFAULT）。
+  - `GuiGraphicsExtractor.blit` 第一参改为 `GuiPipeline`（与 `GunCrosshair` 的 12 参调用一致）。
+  - `AbstractWidget` 增加 `isHovered()` / `isFocused()`。
+  - `AbstractSliderButton.extractWidgetRenderState` 改为 1 参（26.4 形式；NF 补丁 `ItemTabButton` 佐证 `extractWidgetRenderState(GuiGraphicsExtractor)`）。
+  - `Button.extractContents` 改为 1 参（`TaczImageButton`、`TuningColorPicker.Swatch` 为 1 参覆盖）。
+  - `Screen` 增加 1 参 `extractBackground(GuiGraphicsExtractor)`（`ViewTuningScreen` 覆盖）。
+- 未在本地编译（无 JDK），以 CI isolated-contracts 为准。

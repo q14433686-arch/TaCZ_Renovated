@@ -15,7 +15,7 @@ public class Button extends AbstractWidget {
         super(x, y, width, height, label);
         this.press = press;
     }
-    protected void extractContents(GuiGraphicsExtractor gui, int x, int y, float delta) {}
+    protected void extractContents(GuiGraphicsExtractor gui) {}
     public void press() { if (active) press.onPress(this); }
     public static Builder builder(Component label, OnPress press) { return new Builder(label, press); }
 

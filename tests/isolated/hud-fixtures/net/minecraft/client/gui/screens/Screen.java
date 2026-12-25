@@ -22,6 +22,7 @@ public class Screen {
     public List<AbstractWidget> widgets() { return List.copyOf(widgets); }
     public void tick() {}
     public void onClose() {}
+    public void extractBackground(GuiGraphicsExtractor gui) {}
     public void extractBackground(GuiGraphicsExtractor gui, int x, int y, float delta) {}
     public void extractRenderState(GuiGraphicsExtractor gui) {}
 }

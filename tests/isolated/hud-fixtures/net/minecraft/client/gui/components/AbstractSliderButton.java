@@ -11,7 +11,7 @@ public abstract class AbstractSliderButton extends AbstractWidget {
     }
     protected abstract void applyValue();
     protected abstract void updateMessage();
-    public void extractWidgetRenderState(GuiGraphicsExtractor gui, int mouseX, int mouseY, float delta) {}
+    public void extractWidgetRenderState(GuiGraphicsExtractor gui) {}
 
     /** Directly simulates a changed thumb position; it is not real mouse/keyboard dispatch. */
     public void setTestValue(double value) {
