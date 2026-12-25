@@ -24,6 +24,13 @@ API 证据见 [`records/NEOFORGE_264_API_EVIDENCE_20261222.md`](records/NEOFORGE
   `consistency.yml` 的 26.3+ 静态守卫在 26.4 上照常运行；`release.yml` 接受 26.4 标签。
 - 本地无 GPU/实机验证：专服 L0–L3、GPU、多人联机、闪光盾箭矢格挡、屏幕关闭按键回放、
   Cloth 配置保存、选择/条件物品模型时序均**未验证**；CI 以推送后的 GitHub Actions 为准。
+- **2026-12-25 实机日志修复**：玩家 26.4 客户端打开世界时触发
+  `CommandBox.convertNodePermissionCheck` 拒绝 `RootCommand` lambda 谓词崩溃；已改为
+  `Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_MODERATOR))`，
+  新增 `RootCommandRequirementTest`（含 `SuggestionBox.fromFullTree` 回归，正式套件 144 项）。
+  同时修复 Iris 1.12.5+mc26.4 的 `IrisPipelines.getPipeline` 描述符（改为 blaze3d
+  `RenderPipeline`）和 `IrisWorldPhaseMixin` 注入目标，三处 world hook 的签名闸门对真实 Iris
+  jar 返回 true；是否真正解决开世界与光影问题仍以玩家下一轮实机日志为准。
 
 
 **2026-12-03 测试物品清理**：当前源码移除了 9 个内置 LR 测试物品的定义、配方和

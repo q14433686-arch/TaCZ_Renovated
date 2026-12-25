@@ -29,6 +29,14 @@
 - Iris/瞄具保留本线 26.3 的 `IrisWorldPhase` 动态 phase 适配及 `hand || clipped` 共享键，
   删除合并残留的未使用 world 管线字段；未照搬姊妹 26.4 的 `PinnedPass`，两条线策略不同，
   真实 Iris 1.11/1.12 渲染需实机核验。
+- **实机启动崩溃修复（2026-12-25 第二轮）**：26.4 打开世界时 `Commands` 构建命令树会调用
+  `CommandBox.convertNodePermissionCheck`，拒绝 `RootCommand` 里的任意 lambda 谓词
+  （`UnsupportedOperationException: Unsupported predicate ... use PermissionProviderCheck instead`）。
+  改用 26.4 的 `Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_MODERATOR))`，
+  新增 `RootCommandRequirementTest`（含 `SuggestionBox.fromFullTree` 崩溃回归），本地正式 JUnit
+  增至 **144/144**。同时把 Iris 1.12.5+mc26.4 的 `IrisPipelines.getPipeline` 描述符从
+  `renderpearl.api.pipeline.RenderPipeline` 更新为 blaze3d `RenderPipeline`，修正三处 26.4
+  world hook 被签名闸门整体跳过的问题；真实 Iris jar 的签名匹配检查已返回 true。
 - **待实地验证**：专服 L0–L3、客户端 GPU、多人联机、闪光盾箭矢格挡、选择/条件物品模型时序、
   屏幕关闭按键回放、Cloth `tacz-pre.toml` 保存及可选模组运行时均**未验证**。
   详见 [26.4 移植计划](docs/investigations/WP264_0_PORT_PLAN_20261222.md) §6。

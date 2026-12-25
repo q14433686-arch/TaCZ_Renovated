@@ -17,7 +17,7 @@ public abstract class IrisWorldPhaseMixin {
     @Unique private static boolean tacz$warnedMissingPhaseKey;
 
     @WrapOperation(method = "overridePipeline(Lcom/mojang/renderpearl/frontend/FrontendRenderPipeline;)Lcom/mojang/renderpearl/frontend/FrontendRenderPipeline;",
-            at = @At(value = "INVOKE", target = "Lnet/irisshaders/iris/pipeline/IrisPipelines;getPipeline(Lnet/irisshaders/iris/pipeline/IrisRenderingPipeline;Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/irisshaders/iris/targets/WorldRenderTargets$Phase;)Lnet/irisshaders/iris/pipeline/programs/ShaderKey;"),
+            at = @At(value = "INVOKE", target = "Lnet/irisshaders/iris/pipeline/IrisPipelines;getPipeline(Lnet/irisshaders/iris/pipeline/IrisRenderingPipeline;Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/irisshaders/iris/targets/WorldRenderTargets$Phase;)Lnet/irisshaders/iris/pipeline/programs/ShaderKey;"),
             require = 1)
     @Coerce
     private Object tacz$matchActualPhase(@Coerce Object iris, RenderPipeline source, @Coerce Object phase,

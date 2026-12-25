@@ -20,7 +20,7 @@ class IrisWorldHookSignaturesTest {
     private static final String SAMPLERS = "net/irisshaders/iris/samplers/ProgramSamplers";
     private static final String MATRIX_DESC = "(Ljava/util/Map;Z)Ljava/util/Map;";
     private static final String PASS_DESC = "(Lcom/mojang/renderpearl/frontend/FrontendRenderPipeline;)Lcom/mojang/renderpearl/frontend/FrontendRenderPipeline;";
-    private static final String LOOKUP_DESC = "(Lnet/irisshaders/iris/pipeline/IrisRenderingPipeline;Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/irisshaders/iris/targets/WorldRenderTargets$Phase;)Lnet/irisshaders/iris/pipeline/programs/ShaderKey;";
+    private static final String LOOKUP_DESC = "(Lnet/irisshaders/iris/pipeline/IrisRenderingPipeline;Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/irisshaders/iris/targets/WorldRenderTargets$Phase;)Lnet/irisshaders/iris/pipeline/programs/ShaderKey;";
     private static final String ENUMERATE_DESC = "(Lnet/irisshaders/iris/pipeline/IrisRenderingPipeline;Ljava/util/function/BiConsumer;)V";
 
     @Test void acceptsMatchingConstructorPassAndStaticEnumerationAnchors() throws Exception {
