@@ -8,7 +8,7 @@
 |---|---|
 | 本仓库代码（NeoForge 1.21.11 移植，`1.21.11` 分支） | GPL-3.0-only |
 | 上游代码谱系 MCModderAnchor/TACZ、Sh1roCu/TACZ-Refabricated、q14433686-arch/TaCZ_Refabricated_Unofficial、MUKSC/TACZ-1.21.1 | GPL-3.0 |
-| `me/xjqsh/lrtactical` 内置层（109 个源文件；仅代码，不打包原作美术/音频） | GPL-3.0 ← [`LesRaisins-Studios/LesRaisins-Tactical-Equipements`](https://github.com/LesRaisins-Studios/LesRaisins-Tactical-Equipements)（Programmer: xjqsh，Artist: LeComte） |
+| `me/xjqsh/lrtactical` 内置层（109 个源文件）及随 26.3 R2 对齐打包的 LRTactical 原作资源（`src/lrtactical_assets/resources/` 274 个文件，另含 5 项主资源覆盖与 3 项语言/音效合并） | 代码 GPL-3.0；**原作美术与音频 All Rights Reserved**，不因随 GPL 代码打包而转许可，仅随本非官方移植附带，禁止单独提取/转发，细则见 [`LICENSES/LRTactical-Assets.NOTICE.md`](LICENSES/LRTactical-Assets.NOTICE.md) 与 [`LRTACTICAL_ASSETS.tsv`](LRTACTICAL_ASSETS.tsv) ← [`LesRaisins-Studios/LesRaisins-Tactical-Equipements`](https://github.com/LesRaisins-Studios/LesRaisins-Tactical-Equipements)（Programmer: xjqsh，美术 LeComte 及其他作者） |
 | `cn/sh1rocu/tacz/compat/meshloader` 内置 TacZ Mesh Loader 子集（poly_mesh 解析 / collector 渲染 / GPU 烘焙，20 个源文件（另有挂接 mixin 与配置接线散落在 com.tacz 包）；仅代码，不打包原作美术/音频） | GPL-3.0 ← [`VellEagle/TacZMeshLoader`](https://github.com/VellEagle/TacZMeshLoader) `1.21.1_fabric` v0.1.7（**不是**官方 TaCZ 附属项目） |
 | `com/maydaymemory/mae`（`Pose` / `DummyPose`） | Mayday Animation Engine（`com.maydaymemory:mae`，SimpleBedrockModel 的编译期依赖）的**编译期桩**：一个空接口 + 一个 dummy 实现，不含 MAE 任何代码；仅在缺少 MAE 的编译环境中替代其 `Pose` 类型 |
 | 原版枪模资源（模型/贴图/音效） | CC BY-NC-ND 4.0（**非商业**、禁止演绎；随 jar 分发的默认枪包受此约束，故本 mod jar 整体按非商业再分发处理，与原版 TaCZ 同一约束） |

@@ -60,12 +60,19 @@ gun-pack ecosystem working on this loader and game version.
 - You want TaCZ's gun system on **NeoForge for a recent Minecraft release**.
   Check the uploaded file's compatibility tags for the exact supported environment.
 - **No required dependencies.** Drop one jar into `mods/` and play.
-- **Multiplayer is actually tested**: single-player, LAN and dedicated-server
-  scenarios (join/sync, shooting, crafting, gun-pack hot reload, LRTactical
-  items) were verified with logs archived in the repository. Untested so far:
-  hosting panels, proxy networks (Velocity), hybrid servers (Bukkit+mods) —
-  issues from those environments must be reproduced on a plain NeoForge
-  dedicated server first.
+- **Multiplayer is actually tested**: single-player (including Iris 1.10.8
+  shaders), LAN and dedicated-server scenarios were verified with logs archived
+  in the repository. The 1.2.0 release re-verified crafting, firing, damage,
+  flash-shield hit, food, medicine, JEI recipe lookup, new gun-pack detection
+  and old gun-pack conversion on a real dedicated server + client. Not yet
+  pixel-verified: surface lighting on grass/saplings. Untested so far: hosting
+  panels, proxy networks (Velocity), hybrid servers (Bukkit+mods) — issues from
+  those environments must be reproduced on a plain NeoForge dedicated server
+  first.
+- **1.2.0 highlights**: virtual OEM attachments, attachment variants and slot
+  adapters, reticle customization (HUD3 / arcs / CS2-style codes), dyeable
+  racks, slot highlights and gun-on-rack hover hints, thermal and scope lens
+  effects, muzzle flash/smoke/lighting, and full LRTactical 26.3 R2 alignment.
 
 ## Credits and licensing
 
@@ -74,8 +81,8 @@ gun-pack ecosystem working on this loader and game version.
 | Original mod | **Timeless and Classics Guns: Zero**, by the **TACZ Dev Team** |
 | Game-semantics source | [TaCZ Refabricated Unofficial](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial) (Fabric sister project) |
 | Its upstream | [`Sh1roCu/TACZ-Refabricated`](https://github.com/Sh1roCu/TACZ-Refabricated), providing the upstream game semantics |
-| LRTactical original | **LesRaisins Tactical Equipements** — Programmer **xjqsh**, Artist **LeComte** |
-| Source of this port | https://github.com/q14433686-arch/TaCZ-Renovated |
+| LRTactical original | **LesRaisins Tactical Equipements** — Programmer **xjqsh**, Artist **LeComte** and other contributors |
+| Source of this port | https://github.com/q14433686-arch/TaCZ_Renovated |
 
 All code in this lineage is **GPL-3.0**, which permits this port; this project is
 released under GPL-3.0 as well.
@@ -84,8 +91,12 @@ released under GPL-3.0 as well.
 **CC BY-NC-ND 4.0** — separate from the code license. They are redistributed
 here unmodified; don't sell them, and don't modify-then-redistribute them. To
 make your own content, create a separate pack instead of editing the default.
-**No LRTactical art is bundled at all** (it is All Rights Reserved): LR items
-show vanilla placeholder models until a content pack provides visuals.
+**LRTactical art/audio are bundled too**, under **All Rights Reserved** terms
+separate from GPL: 274 files are shipped only as part of this unofficial port,
+must not be extracted, redistributed separately, or sold, and are subject to
+the repository's `LICENSES/LRTactical-Assets.NOTICE.md` and
+`LRTACTICAL_ASSETS.tsv` (including withdrawal terms). The framework's gameplay,
+including `flash_shield`, is ported.
 
 ## What was changed from the original
 
@@ -101,8 +112,9 @@ This target version and loader required substantial rework, not a recompile:
   network encoding, missing data-sync channels) were found in live testing and
   fixed.
 - **LRTactical framework** re-implemented on NeoForge idioms, including its
-  network sync, tooltips, HUD and cooldown overlays. `flash_shield` is not
-  ported (separate subsystem with All-Rights-Reserved art).
+  network sync, tooltips, HUD and cooldown overlays. `flash_shield` (dynamic
+  model, shield block/bashing), throwables, melee and consumables are ported;
+  original LR assets are bundled with the ARR notice described above.
 
 ## Requirements
 

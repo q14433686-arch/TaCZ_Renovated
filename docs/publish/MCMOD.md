@@ -45,10 +45,9 @@ Sh1roCu 的 TACZ-Refabricated，对应上游兼容基线），同样以 GPL-3.0 
   包含配件、瞄具、多种弹药类型，以及用于制作和改装武器的枪械工作台，
   支持第三方"枪包"扩展。
 
-  本项目将该模组移植至 NeoForge 加载器与较新的 Minecraft 版本，并内置
-  LRTactical 战术装备框架的移植（投掷物、近战武器、遥控起爆器、消耗品
-  四类物品与五类投掷行为），使依赖 lrtactical 的内容包可以完整使用。
-  本项目不新增枪械或玩法内容。
+  本项目将该模组移植至 NeoForge 加载器与较新的 Minecraft 版本（1.2.0 基线），并内置
+  LRTactical 战术装备框架的移植（投掷物、近战武器、遥控起爆器、消耗品、闪光盾等），
+  使依赖 lrtactical 的内容包可以完整使用。本项目不改变原模组的枪械生态定位。
 
 ──────────────────────────────
 
@@ -58,8 +57,9 @@ Sh1roCu 的 TACZ-Refabricated，对应上游兼容基线），同样以 GPL-3.0 
   语义来源　：TaCZ Refabricated Unofficial（Fabric 移植，姊妹项目）
   其上游　　：Sh1roCu / TACZ-Refabricated（提供上游游戏语义）
   LR 原作　 ：LesRaisins Tactical Equipements
-              （Programmer xjqsh，Artist LeComte，代码 GPL-3.0）
-  本项目源码：https://github.com/q14433686-arch/TaCZ-Renovated
+              （Programmer xjqsh，美术 LeComte 及其他作者，代码 GPL-3.0，
+               美术与音频 All Rights Reserved）
+  本项目源码：https://github.com/q14433686-arch/TaCZ_Renovated
 
   上述谱系代码均为 GPL-3.0 开源许可，允许移植与再分发；
   本移植版同样以 GPL-3.0 开源。
@@ -78,15 +78,22 @@ Sh1roCu 的 TACZ-Refabricated，对应上游兼容基线），同样以 GPL-3.0 
   3. 针对专用服务器修复了多项仅联机可触发的崩溃与同步缺失，
      修复过程与测试日志在源码仓库中存档。
   4. LRTactical 框架按 NeoForge 重写，含网络同步、物品提示、HUD 与
-     冷却遮罩；flash_shield 未移植。
+     冷却遮罩；1.2.0 R1 已对齐姊妹线 26.3 R2，闪光盾（举盾/盾击/受击/破防）、
+     背刺附魔、易燃效果、投掷物、近战与消耗品均已移植。
+  5. 1.2.0 内容基线新增内置 OEM 配件、附件变体与槽位适配器、挂板染色、
+     展示柜/挂板槽位高亮与手持枪械悬浮提示、准星自定义（HUD3/四段弧/
+     独立描边/CS2 等准星码转换）、热成像与瞄具镜片特效、枪口火光/烟雾/
+     面光源、枪包转换与配方查看器刷新等。
 
 ──────────────────────────────
 
 四、当前状态
 
-  本次为首个发布版本。单人、局域网与专用服务器场景（加入与同步、战斗、
-  合成、枪包热重载、LRTactical 道具）均经实际测试；面板服、代理网络、
-  混合服未经测试，此类环境的问题需先在原生 NeoForge 专用服务器复现。
+  本次为 1.2.0 R1 版本。单人场景（含 Iris 1.10.8 光影下的热成像与瞄具特效）、
+  局域网与真实专用服务器场景经实际测试：合成、开枪、造成伤害、闪光盾受击、
+  炼乳食品、布洛芬药物、JEI 配方查询、新增枪包识别与旧枪包转换均通过；
+  枪口面光源对草、树苗的照亮未做像素级对比。面板服、代理网络、混合服
+  未经测试，此类环境的问题需先在原生 NeoForge 专用服务器复现。
 
 ──────────────────────────────
 
@@ -118,9 +125,13 @@ Sh1roCu 的 TACZ-Refabricated，对应上游兼容基线），同样以 GPL-3.0 
 
 七、LRTactical 说明
 
-  本移植不打包 LRTactical 原作的任何美术资源（其美术为保留所有权利），
-  道具的模型与贴图由内容包提供；未安装内容包时，LR 物品显示为原版
-  占位模型。flash_shield 为独立子系统且涉及原作美术，未移植。
+  本移植版随 1.2.0 对齐打包了 LRTactical 原作资源（src/lrtactical_assets/resources/
+  共 274 个文件，另有主资源覆盖与语言/音效键合并），道具模型与贴图无需额外
+  内容包即可显示。原作美术与音频为 All Rights Reserved，不随代码 GPL 许可
+  转授权，仅基于原作者的非正式意见随本非官方移植附带，禁止单独提取、转发、
+  售卖或置于付费下载后；如原作者提出异议将按仓库 NOTICE 撤回相关资源。
+  逐文件来源、适配与撤回细则见仓库 LRTACTICAL_ASSETS.tsv 与
+  LICENSES/LRTactical-Assets.NOTICE.md。flash_shield 等玩法已内置。
 
 ──────────────────────────────
 
@@ -148,6 +159,8 @@ Sh1roCu 的 TACZ-Refabricated，对应上游兼容基线），同样以 GPL-3.0 
   默认枪包资源：CC BY-NC-ND 4.0（署名 - 非商业性使用 - 禁止演绎），
                 本移植版原样承载、未做修改；制作自定义枪包应另建
                 独立枪包，而非修改默认枪包
+  LR 原作资源　：美术与音频 All Rights Reserved（仅随本非官方移植附带，
+                非 GPL、非正式授权，详见仓库 LRTactical-Assets.NOTICE.md）
 
 ──────────────────────────────
 
@@ -171,7 +184,7 @@ Sh1roCu 的 TACZ-Refabricated，对应上游兼容基线），同样以 GPL-3.0 
 | 模组类型 | **[[ 参考 TACZ 原词条分类，保持一致 ]]** |
 | 开源协议 | GPL-3.0 |
 | 原作者 | TACZ Dev Team |
-| 源码地址 | https://github.com/q14433686-arch/TaCZ-Renovated |
+| 源码地址 | https://github.com/q14433686-arch/TaCZ_Renovated |
 
 关联链接：原模组词条 `[[ TACZ 词条地址 ]]`、姊妹项目（Fabric 移植）
 `https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial`、

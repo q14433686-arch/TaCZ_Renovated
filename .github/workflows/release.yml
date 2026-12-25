@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: '已存在的本线 tag，须匹配 mod_version（例如 1.21.11_R3）'
+        description: '已存在的本线 tag，须匹配 mod_version（例如 1.21.11的mod文件_1.2.0_R1，兼容旧式 1.21.11_R3）'
         required: true
         type: string
       title:
@@ -50,8 +50,8 @@ jobs:
       - name: Only accept 1.21.11 release tags
         run: |
           set -euo pipefail
-          [[ "$TAG" =~ ^1\.21\.11_R[0-9]+([.-][A-Za-z0-9]+)*$ ]] || {
-            echo '::error::Expected a 1.21.11_R... tag, not a branch/SHA/other Minecraft version'
+          [[ "$TAG" =~ ^(1\.21\.11_R[0-9]+([.-][A-Za-z0-9]+)*|1\.21\.11的mod文件_1\.2\.0_R[0-9]+([.-][A-Za-z0-9]+)*)$ ]] || {
+            echo '::error::Expected a 1.21.11的mod文件_1.2.0_R... tag (or legacy 1.21.11_R...), not a branch/SHA/other Minecraft version'
             exit 1
           }
 

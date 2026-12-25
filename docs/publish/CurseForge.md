@@ -69,8 +69,12 @@ is likewise released under GPL-3.0. Full source and audit records are linked in
 the **Source** field of this page.
 
 **Assets:** the bundled default gun pack's assets are **CC BY-NC-ND 4.0**,
-redistributed unmodified. No LRTactical art is bundled (All Rights Reserved) —
-LR items show vanilla placeholder models until a content pack provides visuals.
+redistributed unmodified. The built-in LRTactical content also bundles the
+original LRTactical art/audio (274 files) under its **All Rights Reserved**
+terms, only as part of this unofficial port and not under GPL; it must not be
+extracted, redistributed separately, or sold. See the repository's
+`LICENSES/LRTactical-Assets.NOTICE.md` and `LRTACTICAL_ASSETS.tsv` for provenance
+and withdrawal terms. Flash shield and other LRTactical gameplay are included.
 
 ## What changed from the original
 
@@ -84,15 +88,24 @@ LR items show vanilla placeholder models until a content pack provides visuals.
   (client-class access in shared paths, empty-ItemStack packet encoding,
   missing sync channels) were found in live multiplayer testing and fixed.
 - **LRTactical framework** rebuilt on NeoForge, including network sync,
-  tooltips, HUD and cooldown overlays. `flash_shield` is not ported.
+  tooltips, HUD and cooldown overlays. `flash_shield`, melee, throwables and
+  consumables are ported; original LR art is bundled with its ARR notice.
+- **1.2.0 content baseline:** built-in virtual OEM attachments, attachment
+  variants and slot adapters, reticle customization (HUD3 / arcs / CS2-style
+  share codes), workbench/display case/ammo storage, dyeable racks, slot
+  highlights and gun-on-rack hover hints, thermal and scope lens effects,
+  muzzle flash/smoke/surface lighting, gun-pack conversion, and newer gun-pack
+  recognition.
 
 ## Status
 
-**First release.** Verified in single-player, LAN and dedicated-server
-play (join/sync, combat, crafting, gun-pack hot reload, LRTactical items), with
-test logs archived in the source repository. Not yet tested: hosting panels,
-proxy networks, hybrid Bukkit+mods servers — issues from those environments
-must first be reproduced on a plain NeoForge dedicated server.
+**1.2.0 R1 release.** Verified in single-player (including shaders with Iris
+1.10.8) and in dedicated-server + client play (crafting, firing, damage,
+flash-shield hit, food, medicine, JEI recipe lookup, new gun-pack detection,
+and old gun-pack conversion), with test logs archived in the source repository.
+Not yet pixel-verified: surface lighting on grass/saplings. Not tested:
+hosting panels, proxy networks, hybrid Bukkit+mods servers — issues from those
+environments must first be reproduced on a plain NeoForge dedicated server.
 
 ## Requirements
 
@@ -145,8 +158,9 @@ original authors.
 
 ## 中文简介
 
-本项目是《永恒枪械工坊:零》(TaCZ) 的非官方 NeoForge 移植，内置 LRTactical
-战术装备框架（依赖 lrtactical 的内容包可完整使用；flash_shield 除外）。
+本项目是《永恒枪械工坊:零》(TaCZ) 的非官方 NeoForge 移植（1.2.0 R1），内置 LRTactical
+战术装备框架（含 flash_shield、近战、投掷物、消耗品与原作资源，依赖 lrtactical 的内容包可完整使用；
+原作美术/音频为 All Rights Reserved，仅随本非官方移植附带，细则见仓库 NOTICE）。
 无必装前置；联机需双端安装相同枪包，服务端 `/tacz reload`、客户端 F3+T 生效。
 代码 GPL-3.0 开源（源码见本页 Source 链接），默认枪包资源 CC BY-NC-ND 4.0
 原样承载。问题请经本页 Issues 链接反馈，勿打扰原作者。

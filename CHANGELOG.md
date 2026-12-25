@@ -1,12 +1,14 @@
 # 更新日志
 
-版本号格式：`1.1.8+neoforge.<mc>.<标签>`。`+` 之后是 SemVer build metadata，
-因此枪包的 `tacz >= 1.1.8` 依赖检查照常通过（**禁止**改用 `-`，那是 pre-release，会静默不满足 `>=1.1.8`）。
+版本号格式：`1.2.0+neoforge.<mc>.<标签>`。`+` 之后是 SemVer build metadata，
+因此枪包的 `tacz >= 1.1.8` / `>= 1.2.0` 依赖检查照常通过（**禁止**改用 `-`，那是 pre-release，会静默不满足 `>=1.1.8`）；
+只写死 `[1.1.8]` 的精确版本约束不再匹配。
 
-## 1.2.0+neoforge.1.21.11.R1（未发布，2026-12-25）
+## 1.2.0+neoforge.1.21.11.R1（已发布，2026-12-25；tag `1.21.11的mod文件_1.2.0_R1`）
 
 对齐姊妹 Fabric 1.21.11 `1.2.0+fabric.1.21.11.R2` 的内容/玩法基线（移植账本见
-[`docs/records/PORT_120_TO_12111_20261223.md`](docs/records/PORT_120_TO_12111_20261223.md)）。
+[`docs/records/PORT_120_TO_12111_20261223.md`](docs/records/PORT_120_TO_12111_20261223.md)，
+本线独有坑见 [`docs/records/PITFALLS_1_21_11_20261225.md`](docs/records/PITFALLS_1_21_11_20261225.md)）。
 
 - **builtin·OEM 内置配件**：枪械可定义虚拟 OEM 配件（`defaults`/`builtin_attachments`），改装界面的配件列表直接出现「内置」选项
   （带 `（内置）`/`§9内置原厂配件` 提示），无需背包里有实体配件即可安装/卸载；新增 C2S `c2s_refit_oem`，服务端校验槽位、锁、类型、
@@ -16,17 +18,33 @@
   选择按钮（不可用置灰并提示先卸下配件）；第一人称定位/开镜 FOV/倍率/模型/配件渲染均按变体与适配器生效；新增 C2S
   `c2s_select_refit_option`（服务端校验后写 NBT 并回包刷新）。
 - **挂板染色 tint**：挂板/发光挂板染色后按方块实体颜色着色（`RegisterColorHandlersEvent.Block`）。
-- **展示架槽位高亮**：准星指向挂板/展示柜时高亮对应槽位格（有物品红 / 空位黄），潜行高亮全部已占用格（`ExtractBlockOutlineRenderStateEvent`）。
+- **展示架槽位高亮与悬浮提示**：准星指向挂板/展示柜时高亮对应槽位格（有物品红 / 空位黄），潜行高亮全部已占用格
+  （`ExtractBlockOutlineRenderStateEvent`）；手持枪械对准挂板/枪柜时显示对应悬浮文本提示（含锁定提示 `DisplayCaseLockHint`）。
+- **准星自定义与视觉调校**：移植 HUD3、四段弧、独立描边/外线、CS2/CS:GO/无畏契约准星码近似转换，保留 HUD1/HUD2 读取与 NeoForge GUI 接口；
+  修正主透明度为零时外线/描边被隐藏；接入热成像、火控与瞄具镜片特效（畸变/偏色/暗角/镜内放大）、枪口火光/烟雾/抛壳与光辐射。
+- **枪械玩法修复**：曳光弹最远判定/消失距离与其他线对齐；挂板、展示柜、新增物品与成就补齐中英语言键；修复枪口火光在部分情况下消失；
+  本线保留 depth-aperture 深度孔径瞄具（非 26.x PIP），`PictureInPictureRenderer` 仅用于工作台 GUI 预览。
 - **配方查看器刷新桥**：远程连接收到枪包同步后，下一个 tick 做一次客户端资源重载，让 JEI / REI 重建枪匠台与查询配方（集成服不触发）。
 - 其它 1.2.0 内容基线（此前多轮已落地）：弹药库方块与 AmmoStorage、工作台双格/配方同步、展示柜与锁定提示、枪械配件数据扩展、
-  粒子/弹孔/抛壳等；1.1.8 核心时期的 R3 / R3-hotfix1~4 修复全部保留。
+  粒子/弹孔/抛壳等；默认枪包 70 枪 / 25 弹药 / 126 配件条目与 5 项槽位适配器，新增枪包识别与旧枪包 `/tacz convert` 转换可用；
+  1.1.8 核心时期的 R3 / R3-hotfix1~4 修复全部保留。
 - **LRTactical 26.3 R2 全量对齐**：补齐姊妹仓 `d5627102` 的内置 LR 完整差异——`flash_shield` 物品/实体/渲染/举盾与盾击、`LRTactical`
-  274 个资产包与三页创造栏、投掷物/近战/消耗品新索引与配方、`Backstab` 背刺附魔、`BurnedEffect` 易燃效果及火焰伤害 mixin、
+  原作资源包（`src/lrtactical_assets/resources/` 274 个文件，另有 5 项主资源覆盖、3 项语言/音效合并与 7 项 `c:leathers` 配方适配）与三页创造栏、
+  投掷物/近战/消耗品新索引与配方、`Backstab` 背刺附魔、`BurnedEffect` 易燃效果及火焰伤害 mixin、
   `AnvilMenuMixin` 拦截不同 LR 物品合修、LR 网络包（自定义音效/盾反馈/近战动画/屏幕震动）、LR 近战交互键与近战手持交互提示、
   `PlayerModelMixin` 对 LR 手臂姿态的处理；非 LR 残留差异逐项审计并补齐：工作台空手持筛选提示与 LR 物品枪包信息、
-  PAL 按 tick 去重更新与客户端 tick 驱动、PAL Avatar 类型守卫。已通过 `gradle build` 与实机测试。
-- **边界**：光探针（枪口/爆炸面光源 + 展示架反光 `SurfaceLights`/`WorldFlashFrame`/`RackSurfaceLight`）未搬——依赖 target 尚未
-  移植的 bedrock 粒子栈（`NativeMuzzleEffects`/Snowstorm 材质），记 OPEN/defer。
+  PAL 按 tick 去重更新与客户端 tick 驱动、PAL Avatar 类型守卫。
+- **1.21.11 独有渲染/兼容修复（本轮实机回归）**：
+  - Iris 版本白名单补入 `1.10.8`，修复开光影时热成像完全失效、镜片畸变/偏色/暗角不生效；
+  - 展示柜（`tacz:gun_display_case`）在 `ItemBlockRenderTypes` 注册 `ChunkSectionLayer.TRANSLUCENT`，修复关光影玻璃不透明；
+  - 枪口/爆炸面光源支持草、树苗等 cutout/cross 模型方块（`SurfaceLights` / `SurfaceProjection`，上限 24 个模型/192 quad）；
+  - 枪口烟雾/火星等世界空间粒子保持发射点坐标，快速甩枪/后坐时略滞后属预期行为，第一人称局部火光逐帧锚定；
+  - 同步修正 CI 静态脚本 `scripts/verify_bullet_hole_orientation.py` 以校验 1.2.0 `surfaceOffset` 实现（该脚本先于 Gradle 检查）。
+- **验证记录**：CI（build #850 / compile-check #834 / consistency #1195）全绿；专服+客户端 9 项常规流程 PASS
+  （合成、AK-12 开枪、牛伤害、闪光盾受击、炼乳食品、布洛芬药物、JEI 查询、新枪包识别 70→71、旧枪包转换）；
+  单机 Iris 1.10.8 + Complementary 下 REAP-IR 热成像白热、1873 6x 镜内放大/偏色/暗角及无光影 2×2 展示柜玻璃透视通过。
+- **边界**：火光面光源对草/树苗的亮暗缺少像素级采样对比（仅编译入 jar 并肉眼检查）；面板服、Velocity、混合服（Youer/Arclight）、
+  Geyser 与更多可选 Mod 组合未测；测试范围见 `docs/COMPATIBILITY.md` 与 `docs/publish/RELEASE_NOTES.md`。
 
 ## 1.1.8+neoforge.1.21.11.R3-hotfix4（未发布，2026-10-27）
 
