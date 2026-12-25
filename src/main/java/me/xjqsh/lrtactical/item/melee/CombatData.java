@@ -28,7 +28,7 @@ import java.util.List;
  * }
  * </pre>
  *
- * <p>与上游逐字对应，仅把 {@code ResourceLocation} 相关引用换成 26.2 的类型。
+ * <p>数据结构基于上游，并保留本线的版本适配与索引循环行为。
  */
 public class CombatData {
     /** 未配置 hitbox 时的兜底：3.5 格、60 度锥形。 */
@@ -42,17 +42,18 @@ public class CombatData {
     }
 
     /**
-     * 取某个动作的第 {@code index} 段连招。
+     * 取某个动作的连招段；计数超过段数时循环，负值（包括整数溢出）也安全映射。
+     * 正常攻击的冷却、前摇、伤害与位移均使用同一序号。
      *
-     * @return 越界或未配置时返回 {@code null}（调用方据此判定「该动作不可用」）
+     * @return 未配置或列表为空时返回 {@code null}
      */
     @Nullable
     public MeleeAttackInfo getAttackInfo(MeleeAction action, int index) {
         List<MeleeAttackInfo> list = attackInfo.get(action);
-        if (list != null && index >= 0 && index < list.size()) {
-            return list.get(index);
+        if (list == null || list.isEmpty()) {
+            return null;
         }
-        return null;
+        return list.get(Math.floorMod(index, list.size()));
     }
 
     /** 某个动作共有几段连招。 */

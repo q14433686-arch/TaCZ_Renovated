@@ -37,11 +37,8 @@ import org.jetbrains.annotations.Nullable;
  * 而不是把上游那 185 行逐行硬翻 —— 后者要重写整个方块破坏循环，
  * 收益为零且极易出错。
  *
- * <p><b>由此丢失的能力</b>（如实记录，不假装等价）：
- * 上游的 {@code screenShakeTime} / {@code screenShakeAmplitude}（爆炸屏幕震动）
- * 依赖尚未实现的专用 {@code SShakeScreenMessage}（索引与近战网络层已经完成），
- * 故这两个字段<b>保留但暂不生效</b>；{@code destroyMultiplier}（破坏力倍率）
- * 同理，原版 {@code explode} 不支持该参数。
+ * <p>屏幕震动参数通过消息发送给附近客户端（尚待实测）；
+ * {@code destroyMultiplier}（破坏力倍率）仍不受原版爆炸实现支持。
  *
  * <b>2. {@code Entity#hurt} 在 26.2 返回 {@code void}，无法照上游那样覆写</b><br>
  * 字节码：{@code hurt(DamageSource,float)V}，而上游覆写的是返回 {@code boolean} 的版本。
@@ -104,6 +101,9 @@ public class GrenadeEntity extends ThrowableItemEntity {
 
     @Override
     public void onDeath(@Nullable HitResult hitResult) {
+        if (!beginTerminalEffect()) {
+            return;
+        }
         this.exploded = true;
         Vec3 pos = hitResult == null ? this.position() : this.position().lerp(hitResult.getLocation(), 0.8);
         if (this.level() instanceof ServerLevel serverLevel) {
@@ -112,13 +112,18 @@ public class GrenadeEntity extends ThrowableItemEntity {
                     this.getOwner(), this,
                     (float) this.damage, this.radius,
                     this.destroyBlocks, pos);
+            double shakeRadius = this.radius * 2.0;
+            if (Double.isFinite(shakeRadius) && shakeRadius > 0
+                    && this.screenShakeTime > 0 && this.screenShakeAmplitude > 0) {
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayersNear(serverLevel, null,
+                        pos.x, pos.y, pos.z, shakeRadius,
+                        new me.xjqsh.lrtactical.network.ServerMessageScreenShake(
+                                this.screenShakeTime, shakeRadius, this.screenShakeAmplitude, pos));
+            }
 
-            // 26.2: ParticleTypes.FLASH 不再是 SimpleParticleType，而是
-            // ParticleType<ColorParticleOption>（字节码泛型签名确认），
-            // 即它本身【不是】一个可直接使用的 ParticleOptions，必须先带上颜色构造。
-            // 原版 FireworkParticles$Starter#tick 用的正是
-            // ColorParticleOption.create(ParticleTypes.FLASH, color)。
-            // 此处取白色（0xFFFFFF）—— 爆炸闪光本就是白光，且与旧版 FLASH 的观感一致。
+            // FLASH requires a ColorParticleOption in 26.x. Keep the sister's RGB
+            // white: its initial ARGB alpha is zero, but vanilla's OverlayParticle
+            // replaces alpha during extract, so that fact alone does not imply invisibility.
             ParticleUtil.sendParticle(serverLevel,
                     ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFFF),
                     pos.x(), pos.y() + 0.5, pos.z(), 50, 0.2, 0.2, 0.2, 20, true);
@@ -170,7 +175,7 @@ public class GrenadeEntity extends ThrowableItemEntity {
         this.destroyBlocks = destroyBlocks;
     }
 
-    /** 暂未生效，见类注释第 1 点（依赖未移植的网络层）。 */
+    /** Screen-shake parameter sent on detonation; client behavior is not yet game-tested. */
     public double getScreenShakeTime() {
         return screenShakeTime;
     }
@@ -179,7 +184,7 @@ public class GrenadeEntity extends ThrowableItemEntity {
         this.screenShakeTime = screenShakeTime;
     }
 
-    /** 暂未生效，见类注释第 1 点（依赖未移植的网络层）。 */
+    /** Screen-shake parameter sent on detonation; client behavior is not yet game-tested. */
     public double getScreenShakeAmplitude() {
         return screenShakeAmplitude;
     }

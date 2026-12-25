@@ -25,6 +25,9 @@ THIS IS UNOFFICIAL. Do not report bugs to the original authors
 
 Gun packs made for TaCZ 1.1.8 work as-is. Optional integrations: Cloth Config,
 Iris, Player Animation Library, Controllable, Shoulder Surfing, JEI/REI.
+Includes the full built-in LRTactical module (flash_shield, throwables/melee/consumables,
+Backstab); ARR assets are shipped under the revocable notice in
+META-INF/licenses/LRTactical-Assets.NOTICE.md.
 
 Sibling project (Fabric 26.x / 1.21.11): TaCZ Refabricated Unofficial.
 '''

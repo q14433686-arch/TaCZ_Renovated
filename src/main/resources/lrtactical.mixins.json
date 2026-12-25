@@ -2,15 +2,20 @@
   "required": true,
   "minVersion": "0.8",
   "package": "me.xjqsh.lrtactical.mixin",
-  "compatibilityLevel": "JAVA_17",
+  "compatibilityLevel": "JAVA_25",
   "mixinextras": {
     "minVersion": "0.5.0"
   },
-  "_comment": "LRTactical (unofficial 26.1.2 port) mixins. Kept separate from tacz.*.mixins.json because those are bound to the cn.sh1rocu.tacz.mixin package.",
-  "mixins": [],
+  "_comment": "LRTactical built-in layer for the unofficial NeoForge 26.3 port. Kept separate because its mixins use the me.xjqsh.lrtactical.mixin package.",
+  "mixins": [
+    "common.LivingEntityFlashShieldMixin",
+    "common.ClearAllEffectsConsumeMixin",
+    "common.RemoveEffectsConsumeMixin"
+  ],
   "client": [
     "client.GuiGraphicsExtractorMixin",
-    "client.SoundInstanceVolumeMixin"
+    "client.SoundInstanceVolumeMixin",
+    "client.MinecraftToggleUseMixin"
   ],
   "injectors": {
     "defaultRequire": 1

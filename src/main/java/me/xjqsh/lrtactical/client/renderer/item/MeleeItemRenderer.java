@@ -82,8 +82,9 @@ import static net.minecraft.world.item.ItemDisplayContext.GUI;
  *   <li>第一人称：直接 return，交回 vanilla 画原版模型；</li>
  *   <li>其他视角：画 {@code MissingTextureAtlasSprite} 提示内容包缺资源。</li>
  * </ul>
- * <b>本移植不打包任何美术资源</b>（上游为 All Rights Reserved），
- * 因此默认情况下走的就是「无 display」这条路径。
+ * 当前候选包含按 NOTICE 单独记录、可撤回的原作资源。没有 display 时，物品 JSON 的
+ * {@code HasCustomDisplayProperty} 通常会选择原版占位模型；如果动态渲染路径仍被调用，
+ * 上述 return / missing-texture 分支提供防护。真实资源重载与画面尚未验收。
  */
 public class MeleeItemRenderer extends AnimateGeoItemRenderer<CustomBedrockModel, BaseAnimationStateContext> {
     private static final SlotModel SLOT_MODEL = new SlotModel();

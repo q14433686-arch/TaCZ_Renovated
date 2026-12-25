@@ -49,7 +49,35 @@ public class CombatProperties {
     private int lastMaxTick = 0;
     private int lastSelected = 0;
     private int drawingTick = 0;
+    /**
+     * 每类近战动作<b>累计</b>执行的次数（切武器时清零）。
+     *
+     * <p>两端分别计数，服务端的序号决定实际连击段；客户端预测只用于表现。
+     * 冷却、前摇、伤害与位移都使用发起该击前的同一序号。</p>
+     */
     private final Map<MeleeAction, Integer> actionCounts = new EnumMap<>(MeleeAction.class);
+
+    /**
+     * 服务端输入缓冲：冷却只剩这么多 tick 时到达的请求先排队，冷却一到立即执行，而不是丢弃。
+     *
+     * <h2>为什么需要（「只有动画没有伤害」）</h2>
+     * 客户端冷却一到就播动画、发包；服务端从<b>收到包</b>才开始计冷却，只宽限 1 tick。
+     * 包每晚到 1 tick 以上（联机延迟超过约 50 ms、服务端掉 TPS、切武器时两端拔出计时起点不同），
+     * 服务端就会把这一击当作「冷却中」静默丢掉，而客户端已经播完了动画。
+     * 这完全取决于时机，所以连点时偶发、很难稳定复现。
+     *
+     * <p>排队不会绕过服务端冷却；原有的一 tick 服务端宽限仍然保留。
+     * 5 tick（250 ms）覆盖常见延迟与抖动；更早到的请求视为真的在冷却里，照旧丢弃。
+     */
+    public static final int SERVER_INPUT_BUFFER_TICKS = 5;
+
+    // Remember the slot and weapon at enqueue time. Never trust queued client vectors.
+    private record PendingAttack(MeleeAction action, ItemStack stack, int slot) {
+    }
+
+    private PendingAttack pendingAttack;
+    // Changes whenever a selected slot/held identity is reset, including reentrant callbacks.
+    private long heldItemGeneration;
 
     public CombatProperties(Player entity) {
         this.entity = entity;
@@ -58,6 +86,11 @@ public class CombatProperties {
     /** 当前剩余冷却（tick）。两端各自计时，可能有一两 tick 偏差。 */
     public int getCoolDownTick() {
         return coolDownTick;
+    }
+
+    /** 上游同名方法。测试用它模拟「服务端比客户端晚几 tick」（延迟、掉 TPS）。 */
+    public void setCoolDownTick(int coolDownTick) {
+        this.coolDownTick = Math.max(0, coolDownTick);
     }
 
     /** 本次冷却的总时长，用于 HUD 画进度条。 */
@@ -70,25 +103,15 @@ public class CombatProperties {
     }
 
     public void tick() {
+        synchronizeHeldItem();
         ItemStack mainHand = entity.getMainHandItem();
-
-        // 换手 / 换物品时重置状态（切入需要时间）
-        if (mainHand.getItem() instanceof ICustomItem customItem) {
-            // 26.2: Inventory#selected 字段仍在，但有公开的 getSelectedSlot()（字节码确认），
-            // 优先用方法而非直接读字段
-            int selected = entity.getInventory().getSelectedSlot();
-            if (lastSelected != selected) {
-                lastSelected = selected;
-                reset(customItem, lastItem);
-            } else if (!customItem.isSame(lastItem, mainHand)) {
-                reset(customItem, lastItem);
-            }
-        } else if (!ItemStack.matches(lastItem, mainHand)) {
-            lastItem = mainHand.copy();
-        }
 
         if (coolDownTick > 0) {
             coolDownTick--;
+            // 上游：不允许疾跑攻击的武器（闪光盾）在冷却期间强制取消疾跑
+            if (mainHand.getItem() instanceof IMeleeWeapon weapon && !weapon.canSprintingAttack()) {
+                entity.setSprinting(false);
+            }
         }
         if (drawingTick > 0) {
             drawingTick--;
@@ -96,17 +119,69 @@ public class CombatProperties {
 
         // 延时任务：服务端跑结算，客户端跑位移（见类注释）
         if (!delayedActions.isEmpty()) {
-            for (DelayTask task : delayedActions) {
+            // Remove due tasks before invoking mod hooks: an attack can synchronously trigger
+            // other event listeners which schedule or cancel tasks on this same state machine.
+            List<DelayTask> due = new ArrayList<>();
+            var iterator = delayedActions.iterator();
+            while (iterator.hasNext()) {
+                DelayTask task = iterator.next();
                 if (task.tick()) {
-                    task.perform(entity);
+                    iterator.remove();
+                    due.add(task);
                 }
             }
-            delayedActions.removeIf(DelayTask::expired);
+            // A callback may switch slots or reset this state. The due list is already
+            // detached, so clearing delayedActions alone would not cancel its remaining tasks.
+            long generation = heldItemGeneration;
+            for (DelayTask task : due) {
+                synchronizeHeldItem();
+                if (heldItemGeneration != generation) {
+                    break;
+                }
+                task.perform(entity);
+            }
         }
+
+        // 放在延时任务之后：新排的 DelayAttack 不能在本 tick 就被倒数一次
+        if (pendingAttack != null && coolDownTick <= 0) {
+            PendingAttack pending = pendingAttack;
+            pendingAttack = null;
+            ItemStack current = entity.getMainHandItem();
+            if (entity.getInventory().getSelectedSlot() == pending.slot()
+                    && pending.stack().getItem() instanceof IMeleeWeapon weapon
+                    && weapon.isSame(pending.stack(), current)) {
+                preAttack(pending.action(), entity.getEyePosition(), entity.getLookAngle().normalize());
+            }
+        }
+    }
+
+    /** Observe a selected-slot/identity change both on tick and before accepting a packet. */
+    private void synchronizeHeldItem() {
+        ItemStack mainHand = entity.getMainHandItem();
+        int selected = entity.getInventory().getSelectedSlot();
+        if (mainHand.getItem() instanceof ICustomItem customItem) {
+            if (lastSelected != selected || !customItem.isSame(lastItem, mainHand)) {
+                lastSelected = selected;
+                reset(customItem, lastItem);
+            }
+        } else if (lastSelected != selected || !ItemStack.matches(lastItem, mainHand)) {
+            lastSelected = selected;
+            heldItemGeneration++;
+            lastItem = mainHand.copy();
+            delayedActions.clear();
+            pendingAttack = null;
+            actionCounts.clear();
+        }
+    }
+
+    /** 服务端是否有一击在缓冲里等冷却（测试与调试用）。 */
+    public boolean hasPendingAttack() {
+        return pendingAttack != null;
     }
 
     /** 切换武器：进入「收起 + 举起」的空窗期。 */
     public void reset(ICustomItem customItem, ItemStack last) {
+        heldItemGeneration++;
         lastItem = entity.getMainHandItem().copy();
         int newCoolDown = customItem.getDrawTime(entity.getMainHandItem());
         if (last.getItem() instanceof ICustomItem previous) {
@@ -116,10 +191,19 @@ public class CombatProperties {
         lastMaxTick = newCoolDown;
         drawingTick = newCoolDown;
         delayedActions.clear();
+        pendingAttack = null;
+        // 连击计数随「换武器」一起归零：新武器的第一击应当从 melee_1/2 序列的开头重新数起。
         actionCounts.clear();
     }
 
-    /** 某类近战动作已连续执行的次数，用于内容包 Lua 选择连击动画。 */
+    /**
+     * 某类近战动作自上次切武器以来累计执行的次数，供内容包 Lua 选择连击动画。
+     *
+     * <p>自增点位与姊妹仓 TaCZ_Renovated 26.2 完全一致：在
+     * {@link #preAttack} 的冷却/可用校验通过<b>之后</b>、冷却写入之前自增，
+     * 因此第一击读到 1。默认脚本的 {@code counter % 2 + 1} 于是从
+     * {@code melee_2} 起播 —— 这是两仓共同的行为，本仓不单独偏移它。</p>
+     */
     public int getActionCount(MeleeAction action) {
         return actionCounts.getOrDefault(action, 0);
     }
@@ -133,26 +217,46 @@ public class CombatProperties {
      * @return 是否成功发起（冷却中或该动作没配置时返回 false）
      */
     public boolean preAttack(MeleeAction action, Vec3 origin, Vec3 direction) {
+        synchronizeHeldItem();
         ItemStack stack = entity.getMainHandItem();
-        if (!(stack.getItem() instanceof IMeleeWeapon weapon)) {
+        if (!(stack.getItem() instanceof IMeleeWeapon weapon) || action == null
+                || entity.isSpectator() || !entity.isAlive()) {
             return false;
         }
-        if (coolDownTick > 0 || !weapon.canAttack(stack, action)) {
+        if (!weapon.canAttack(entity, stack, action)) {
+            return false;
+        }
+        if (coolDownTick > 0) {
+            // 服务端：快到点的请求排队（见 SERVER_INPUT_BUFFER_TICKS）。只留最新的一个，
+            // 连点不会攒出多击。客户端不排队，由 MeleeAttackKeys 自己处理早按。
+            if (entity instanceof ServerPlayer && coolDownTick <= SERVER_INPUT_BUFFER_TICKS) {
+                pendingAttack = new PendingAttack(action, stack.copy(), entity.getInventory().getSelectedSlot());
+            }
             return false;
         }
 
-        int actionCount = actionCounts.getOrDefault(action, 0);
-        actionCounts.put(action, actionCount + 1);
+        // 计数放在门禁之后：冷却中或被内容包禁用的动作不消耗连击序号，
+        // 否则连点会把 counter 推高，而实际一次都没打出去。
+        // combo = 自增前的次数（第一击为 0），与上游 preAttack 的 cnt 一致
+        pendingAttack = null; // A newly accepted request supersedes any older buffered request.
+        int combo = actionCounts.getOrDefault(action, 0);
+        actionCounts.put(action, combo + 1);
 
-        coolDownTick = weapon.getAttackCoolDown(stack, action);
+        coolDownTick = Math.max(0, weapon.getAttackCoolDown(stack, action, combo));
         lastMaxTick = coolDownTick;
 
-        int delay = weapon.getAttackDelay(stack, action);
+        int delay = weapon.getAttackDelay(stack, action, combo);
 
         if (entity instanceof ServerPlayer) {
             // 服务端宽限 1 tick，平衡网络延迟造成的「客户端已好、服务端还差一点」
-            this.coolDownTick = Math.max(0, coolDownTick - 1);
-            DelayAttack attack = new DelayAttack(delay, stack, action, origin, direction);
+            // Preserve the existing one-tick latency allowance without permitting a flood
+            // of zero/one-tick configured attacks in the same server tick.
+            this.coolDownTick = Math.max(1, coolDownTick - 1);
+            // 第三人称攻击动画：通知追踪者（不含攻击者本人，他在按键时已本地播放）
+            com.tacz.guns.network.NetworkHandler.sendToTrackingEntity(
+                    new me.xjqsh.lrtactical.network.ServerMessageMeleeAnimation(entity.getId(), action, combo),
+                    entity);
+            DelayAttack attack = new DelayAttack(delay, stack, action, origin, direction, combo);
             if (delay <= 0) {
                 attack.perform(entity);
             } else {
@@ -160,7 +264,7 @@ public class CombatProperties {
             }
         } else {
             // 客户端：只做前冲位移（纯表现）。挥手动画由调用方触发。
-            CombatData.MeleeMovement moveInfo = weapon.getAttackMovement(stack, action);
+            CombatData.MeleeMovement moveInfo = weapon.getAttackMovement(stack, action, combo);
             if (moveInfo != null) {
                 DelayMove move = new DelayMove(moveInfo.getDelay(), moveInfo.getSpeed(), stack);
                 if (moveInfo.getDelay() <= 0) {
@@ -182,10 +286,9 @@ public class CombatProperties {
      * （专用服务器上连 display 类都加载不到）。因此上游也是在客户端本地播放：
      * {@code level().playLocalSound(...)} 只在本机出声、不发包。
      *
-     * <p>代价是「别人听不到你的挥刀声」。这与上游行为一致，也是数据放在资源包里的必然结果 ——
-     * 内容包若希望全场可闻，应当改用 {@code index}（数据包）里的音效字段，
-     * 由服务端 {@code level.playSound(null, ...)} 广播。<b>此处刻意不自行加广播</b>：
-     * 那需要新增一个 S2C 包与数据通道，属于超出「动画层补完」范围的设计变更。
+     * <p>其他玩家听到的那一份由服务端在结算时经 {@code ServerMessageCustomSound} 广播
+     * （{@code IMeleeWeapon#performAttack}，与上游 0.4.4 一样跳过攻击者本人），
+     * 所以这里只负责攻击者自己、零延迟的那一份。
      *
      * <h2>26.2 签名核对</h2>
      * {@code Level#playLocalSound(double,double,double,SoundEvent,SoundSource,float,float,boolean)}
@@ -205,13 +308,8 @@ public class CombatProperties {
         if (!entity.level().isClientSide()) {
             return;
         }
-        me.xjqsh.lrtactical.api.LrTacticalAPI.getMeleeDisplay(entity.getMainHandItem())
-                .map(display -> display.getSound(action.getId()))
-                .ifPresent(soundId -> entity.level().playLocalSound(
-                        origin.x, origin.y, origin.z,
-                        net.minecraft.sounds.SoundEvent.createVariableRangeEvent(soundId),
-                        net.minecraft.sounds.SoundSource.PLAYERS,
-                        1.0F, 1.0F, false));
+        me.xjqsh.lrtactical.network.LrClientBridge.invoke("playLocalAttackSound",
+                new Class[]{Player.class, MeleeAction.class, Vec3.class}, entity, action, origin);
     }
 
     // ---------------- 延时任务 ----------------
@@ -223,14 +321,14 @@ public class CombatProperties {
 
         DelayMove(int delay, double speed, ItemStack stack) {
             super(delay);
-            this.stack = stack;
+            this.stack = stack.copy();
             this.speed = speed;
         }
 
         @Override
         public void perform(Player player) {
             // 期间换了武器就取消 —— 否则会出现「切枪后突然前冲」
-            if (stack.getItem() instanceof IMeleeWeapon weapon
+            if (player.isAlive() && !player.isSpectator() && stack.getItem() instanceof IMeleeWeapon weapon
                     && weapon.isSame(stack, player.getMainHandItem())) {
                 double factor = player.onGround() ? 1.0 : 0.5;
                 Vec3 motion = player.getLookAngle().multiply(1, 0, 1).normalize().scale(factor * speed);
@@ -245,10 +343,12 @@ public class CombatProperties {
         private final MeleeAction action;
         private final Vec3 origin;
         private final Vec3 direction;
+        private final int combo;
 
-        DelayAttack(int delay, ItemStack stack, MeleeAction action, Vec3 origin, Vec3 direction) {
+        DelayAttack(int delay, ItemStack stack, MeleeAction action, Vec3 origin, Vec3 direction, int combo) {
             super(delay);
-            this.stack = stack;
+            this.combo = combo;
+            this.stack = stack.copy();
             this.action = action;
             this.origin = origin;
             this.direction = direction;
@@ -256,7 +356,7 @@ public class CombatProperties {
 
         @Override
         public void perform(Player player) {
-            if (!(player instanceof ServerPlayer serverPlayer)) {
+            if (!(player instanceof ServerPlayer serverPlayer) || !player.isAlive() || player.isSpectator()) {
                 return;
             }
             // 前摇期间换了武器则本次作废
@@ -269,7 +369,7 @@ public class CombatProperties {
             // origin/direction 仅作为客户端上报的参考，这里以服务端权威状态为准。
             Vec3 realOrigin = serverPlayer.getEyePosition();
             Vec3 realDirection = serverPlayer.getLookAngle().normalize();
-            weapon.performAttack(serverPlayer, player.getMainHandItem(), action, realOrigin, realDirection);
+            weapon.performAttack(serverPlayer, player.getMainHandItem(), action, realOrigin, realDirection, combo);
         }
     }
 

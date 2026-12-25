@@ -1,0 +1,7 @@
+{
+  "_comment": "Fallback model used when no Bedrock display is available; bundled original art remains All Rights Reserved (see LICENSES/LRTactical-Assets.NOTICE.md).",
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/potion"
+  }
+}

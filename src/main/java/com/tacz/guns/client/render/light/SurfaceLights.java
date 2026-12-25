@@ -1,6 +1,8 @@
 package com.tacz.guns.client.render.light;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.QuadInstance;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.client.model.functional.MuzzleFlashRender;
 import com.tacz.guns.client.particle.NativeMuzzleEffects;
@@ -16,11 +18,14 @@ import me.xjqsh.lrtactical.entity.StunGrenadeEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundExplodePacket;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -54,7 +59,9 @@ public final class SurfaceLights {
 
     private record Ray(Vec3 origin, Vec3 delta) {}
     private record Anchor(Identifier gun, Identifier display, boolean first, long frame, Ray ray) {}
-    record Draw(List<SurfaceProjection.Patch> patches, int rgb, float strength, double bias) {}
+    record Draw(List<SurfaceProjection.Patch> patches, List<SurfaceProjection.ModelBlock> models,
+                int rgb, float strength, double bias) {}
+    private record ModelDraw(Identifier atlas, BakedQuad quad, BlockPos pos, Vec3 offset, float gain, int rgb, double bias) {}
     private static final class Pulse {
         final Vec3 pos, eye, bias;
         final double range;
@@ -63,6 +70,7 @@ public final class SurfaceLights {
         final boolean local;
         final long born;
         List<SurfaceProjection.Patch> patches;
+        List<SurfaceProjection.ModelBlock> models;
         @Nullable SpillField field;
         long start, builtTick;
         boolean refreshCrater;
@@ -223,18 +231,21 @@ public final class SurfaceLights {
                 var origin=p.eye==null?p.pos:SurfaceProjection.visibleOrigin(level,p.eye,p.pos);
                 var source = SurfaceProjection.airSide(level, origin);
                 p.field = source == null ? null : new SpillField(source, p.bias, p.range);
-                p.patches=p.field==null ? List.of() : SurfaceProjection.scatter(level,p.field,camera,
-                        p.eye==null ? SurfaceProjection.BLAST_RAYS : SurfaceProjection.MUZZLE_RAYS);
+                var projection = p.field == null ? new SurfaceProjection.Projection(List.of(), List.of())
+                        : SurfaceProjection.project(level, p.field, camera,
+                        p.eye == null ? SurfaceProjection.BLAST_RAYS : SurfaceProjection.MUZZLE_RAYS);
+                p.patches = projection.patches();
+                p.models = projection.models();
                 p.builtTick=tick;
                 if (firstBuild) p.start=now; else p.refreshCrater=false; // never restart the envelope
             }
             if (p.field == null) continue;
             float strength = p.intensity(now);
             sources.add(new WorldFlashFrame.Source(p.field, strength, p.rgb));
-            if (!p.patches.isEmpty()) {
+            if (!p.patches.isEmpty() || (p.models != null && !p.models.isEmpty())) {
                 double far=p.pos.distanceTo(camera)+p.range/(p.eye==null ? 1 : 1-SpillField.MUZZLE_BIAS);
                 double bias=.002+Math.min(.09,.85*far*pixelSlope);
-                draws.add(new Draw(p.patches,p.rgb,strength,bias));
+                draws.add(new Draw(p.patches, p.models == null ? List.of() : p.models, p.rgb, strength, bias));
             }
         }
         return sources.isEmpty() ? null : new WorldFlashFrame(level, sources, draws);
@@ -243,9 +254,60 @@ public final class SurfaceLights {
     public static void submit(SubmitNodeCollector out, Vec3 camera, @Nullable WorldFlashFrame frame) {
         if (frame == null || frame.draws.isEmpty()) return;
         var draws = frame.draws;
-        out.submitCustomGeometry(new PoseStack(),FlashMaterials.surface(),(pose,vertices) -> {
+        boolean anyPatches = false;
+        var modelBatches = new HashMap<Identifier, List<ModelDraw>>();
+        for (var draw : draws) {
+            if (!draw.patches.isEmpty()) anyPatches = true;
+            for (var block : draw.models) for (var face : block.faces())
+                modelBatches.computeIfAbsent(face.atlas(), k -> new ArrayList<>())
+                        .add(new ModelDraw(face.atlas(), face.quad(), block.pos(), block.offset(),
+                                face.gain() * draw.strength, draw.rgb, draw.bias));
+        }
+        // Preserve the actual native pass pose rather than assume it is identity.
+        // Vertex positions remain camera-relative; projection/view uniforms are owned by vanilla.
+        if (anyPatches) out.submitCustomGeometry(new PoseStack(), FlashMaterials.surface(), (pose, vertices) -> {
             for (var draw:draws) for (var patch:draw.patches) patch.draw(pose,vertices,camera,draw.rgb,draw.strength,draw.bias);
         });
+        for (var batch : modelBatches.entrySet()) {
+            var faces = batch.getValue();
+            out.submitCustomGeometry(new PoseStack(), FlashMaterials.surfaceModel(batch.getKey()), (pose, vertices) -> {
+                drawModel(pose, vertices, faces, camera);
+            });
+        }
+    }
+
+    /** Additive overlay on the selected block model's real atlas quads so cutout plants
+     * (grass, saplings, flowers, ...) read as lit even though they never get chunk light.
+     * Reuses the block's own baked quads and vanilla's per-state random offset, so the copy
+     * stays on top of the real plant. Back faces are culled by FlashMaterials.surfaceModel. */
+    private static void drawModel(PoseStack.Pose entry, VertexConsumer vertices, List<ModelDraw> faces, Vec3 camera) {
+        for (var m : faces) {
+            float gain = m.gain();
+            if (!(gain > 0)) continue;
+            float diffuse = (float) Math.sqrt(gain);
+            int c = m.rgb();
+            int r = Math.min(255, Math.round(((c >> 16) & 255) * diffuse));
+            int g = Math.min(255, Math.round(((c >> 8) & 255) * diffuse));
+            int b = Math.min(255, Math.round((c & 255) * diffuse));
+            int color = 0xFF000000 | r << 16 | g << 8 | b;
+            double px = m.pos().getX() + m.offset().x;
+            double py = m.pos().getY() + m.offset().y;
+            double pz = m.pos().getZ() + m.offset().z;
+            var center = new Vec3(px + .5 - camera.x, py + .5 - camera.y, pz + .5 - camera.z);
+            double len = Math.sqrt(center.lengthSqr());
+            double bias = m.bias();
+            double ox = len > 1e-5 ? -center.x / len * bias : 0;
+            double oy = len > 1e-5 ? -center.y / len * bias : 0;
+            double oz = len > 1e-5 ? -center.z / len * bias : 0;
+            var lifted = entry.copy();
+            lifted.pose().translate((float) (px - camera.x + ox),
+                    (float) (py - camera.y + oy), (float) (pz - camera.z + oz));
+            var instance = new QuadInstance();
+            instance.setColor(color);
+            instance.setLightCoords(LightCoordsUtil.FULL_BRIGHT);
+            instance.setOverlayCoords(OverlayTexture.NO_OVERLAY);
+            vertices.putBakedQuad(lifted, m.quad(), instance);
+        }
     }
     private SurfaceLights() {}
 }

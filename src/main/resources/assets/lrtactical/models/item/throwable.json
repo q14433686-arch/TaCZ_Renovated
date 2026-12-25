@@ -1,0 +1,7 @@
+{
+  "_comment": "Fallback model using a vanilla texture when no data-driven display is available. Separately bundled original assets remain All Rights Reserved; see LICENSES/LRTactical-Assets.NOTICE.md.",
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/snowball"
+  }
+}

@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.compat.iris.IrisCompat;
 import com.tacz.guns.compat.iris.IrisSensorProgram;
+import com.tacz.guns.config.client.RenderConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeStorage.ModelSubmit;
@@ -36,7 +37,11 @@ public final class ScopeThermalCapture {
     private static final TagKey<EntityType<?>> BLACKLIST = tag("blacklist"), WHITELIST = tag("whitelist");
     private static final Set<EntityRenderState> hot = Collections.newSetFromMap(new IdentityHashMap<>());
     private static final ArrayList<Body> draws = new ArrayList<>();
-    private static boolean active, recording, ready, failed, shaderPack;
+    private static boolean active, recording, ready, failed;
+    /** Shader-pack depth compensation active this frame: requires a detected pack, an active
+     * thermal lens, and the ScopeThermalExperimentalDepthCompensation key (default on).
+     * When off, thermal coverage replays against its own native depth only. */
+    private static boolean shaderPack;
     private static TextureTarget mask;
     private static ByteBufferBuilder bytes;
     private record Body(ModelSubmit<?> model, RenderType type, boolean shifted) {}
@@ -48,7 +53,7 @@ public final class ScopeThermalCapture {
     static void beginFrame(boolean enabled) {
         active = enabled && !failed;
         hot.clear(); draws.clear(); recording = ready = false;
-        shaderPack = active && IrisCompat.isUsingRenderPack();
+        shaderPack = active && IrisCompat.isUsingRenderPack() && RenderConfig.SCOPE_THERMAL_EXPERIMENTAL_DEPTH_COMPENSATION.get();
     }
     public static void extracted(Entity entity, EntityRenderState state) {
         if (!active || state == null || !entity.isAlive() || entity.isInvisible() || entity.isSpectator()

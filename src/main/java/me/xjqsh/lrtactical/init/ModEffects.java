@@ -2,6 +2,7 @@ package me.xjqsh.lrtactical.init;
 
 import me.xjqsh.lrtactical.EquipmentMod;
 import me.xjqsh.lrtactical.effect.HarmfulEffect;
+import me.xjqsh.lrtactical.effect.BurnedEffect;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.effect.MobEffect;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -28,6 +29,10 @@ public final class ModEffects {
     /** 耳鸣/失聪：压低所有音效音量。实际表现见 {@code DeafenSoundHandler}。 */
     public static final DeferredHolder<MobEffect, HarmfulEffect> DEAFENED =
             EFFECTS.register("deafened", () -> new HarmfulEffect(0xFFFFFF));
+
+    /** Fire-vulnerability effect used by the molotov cloud. */
+    public static final DeferredHolder<MobEffect, BurnedEffect> FLAMMABLE =
+            EFFECTS.register("flammable", () -> new BurnedEffect(0xaa4727));
 
     private ModEffects() {
     }

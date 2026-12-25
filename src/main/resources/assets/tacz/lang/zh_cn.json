@@ -401,6 +401,8 @@
   "config.tacz.client.render.scope_lens_enable.desc": "在现有瞄准镜窗口内启用各配件 display 配置指定的镜片效果。",
   "config.tacz.client.render.scope_thermal_enable": "瞄准镜热成像",
   "config.tacz.client.render.scope_thermal_enable.desc": "允许配置了热成像的配件使用热成像。关闭后使用普通光学镜片，并停止热源捕获。需要开启镜片效果总开关。",
+  "config.tacz.client.render.scope_thermal_experimental_depth_compensation": "热成像光影深度补偿",
+  "config.tacz.client.render.scope_thermal_experimental_depth_compensation.desc": "默认开启。26.1.2 在光影下将热像覆盖与场景实际深度匹配，改善热像缺面与闪烁（史莱姆与鸡还会尝试偏移面匹配），但也可能让遮挡物后的热源透出，远距离尤其明显。关闭后回到旧的仅原生深度路径。",
   "config.tacz.client.render.muzzle_surface_light": "枪口近场散射",
   "config.tacz.client.render.muzzle_surface_light.desc": "击发时短暂照亮附近的地形、实体、装备和展示物。自发光部件保持原样；不改变世界光照。",
   "config.tacz.client.render.legacy_muzzle_light": "估算旧枪包击发曝光",

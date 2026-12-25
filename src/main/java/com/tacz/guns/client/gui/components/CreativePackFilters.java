@@ -85,7 +85,7 @@ public class CreativePackFilters {
             return;
         }
         Identifier tabId = BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab);
-        if (tabId == null || !GunMod.MOD_ID.equals(tabId.getNamespace()) || tab.getType() != CreativeModeTab.Type.CATEGORY) {
+        if (tabId == null || !isPackTab(tabId.getNamespace()) || tab.getType() != CreativeModeTab.Type.CATEGORY) {
             hideWidgets();
             return;
         }
@@ -140,6 +140,10 @@ public class CreativePackFilters {
         applyFilter();
     }
 
+    private static boolean isPackTab(String namespace) {
+        return GunMod.MOD_ID.equals(namespace) || me.xjqsh.lrtactical.EquipmentMod.MOD_ID.equals(namespace);
+    }
+
     private void hideWidgets() {
         currentTab = null;
         sourceItems = null;
@@ -173,6 +177,13 @@ public class CreativePackFilters {
         }
         if (stack.getItem() instanceof IBlock block) {
             return block.getBlockId(stack);
+        }
+        // LR 物品共用注册物品，按各自的内容 id 分组（上游 LR CreativePackFiltersMixin#getContentId）
+        if (stack.getItem() instanceof me.xjqsh.lrtactical.api.item.ICustomItem customItem) {
+            Identifier id = customItem.getId(stack);
+            if (id != null) {
+                return id;
+            }
         }
         if (stack.getItem() instanceof IAmmoBox box) {
             Identifier ammoId = box.getAmmoId(stack);

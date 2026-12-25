@@ -19,7 +19,8 @@ import java.util.Map;
  * Own the Iris registrations: remapping vanilla ENERGY_SWIRL or ENTITY_TRANSLUCENT would
  * change unrelated entities. Keep the original strip UVs, alpha and aperture coverage. */
 public final class FlashMaterials {
-    private enum Layer { SWIRL, STRIP, REFLECTION, SURFACE }
+    private enum Layer { SWIRL, STRIP, REFLECTION, SURFACE, SURFACE_MODEL }
+    private static boolean surfaceLayer(Layer layer) { return layer == Layer.SURFACE || layer == Layer.SURFACE_MODEL; }
     private record Pass(Layer layer, boolean clipped) {}
     private record Key(Pass pass, Identifier texture, int uvOffset) {}
     private static final Map<Pass, RenderPipeline> PIPELINES = new HashMap<>();
@@ -44,6 +45,10 @@ public final class FlashMaterials {
     /** A soft receiver decal in the world pass; keep terrain depth and destination alpha. */
     public static RenderType surface() { return surface(SURFACE_TEXTURE); }
     public static RenderType surface(Identifier albedo) { return type(Layer.SURFACE, albedo, false, 0); }
+    /** Block-model overlays (grass, flowers, saplings) must keep vanilla back-face culling:
+     * a cross model contains both faces per plane, and drawing both stacks the mirrored
+     * back-face texture over the front one (a front/back-swapped double exposure). */
+    public static RenderType surfaceModel(Identifier albedo) { return type(Layer.SURFACE_MODEL, albedo, false, 0); }
     private static final Identifier SURFACE_TEXTURE = Identifier.parse("tacz:textures/effect/surface_white.png");
 
     private static RenderType type(Layer layer, Identifier texture, boolean clipped, int uvOffset) {
@@ -53,7 +58,8 @@ public final class FlashMaterials {
                     // ENTITY shader from the vertex format, not our NO_OVERLAY define. Its
                     // Sampler1/UV1 read must hit the neutral overlay, also on a hand swirl.
                     .withTexture("Sampler0", texture).useLightmap().useOverlay();
-            if (layer != Layer.SURFACE) setup.sortOnUpload(); // additive terrain faces need no depth sort
+            boolean surface = surfaceLayer(layer);
+            if (!surface) setup.sortOnUpload(); // additive terrain faces need no depth sort
             if (layer == Layer.SWIRL) setup.setTextureTransform(new TextureTransform.OffsetTextureTransform(uvOffset, uvOffset));
             return ScopeRenderTypes.material("tacz_muzzle_" + layer.name().toLowerCase(java.util.Locale.ROOT), setup, texture, clipped);
         });
@@ -62,15 +68,18 @@ public final class FlashMaterials {
     private static RenderPipeline pipeline(Pass pass) {
         var shader = Identifier.parse("minecraft:core/entity");
         var name = pass.layer.name().toLowerCase(java.util.Locale.ROOT) + (pass.clipped ? "_clipped" : "");
+        boolean surface = surfaceLayer(pass.layer);
         var b = RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
                 .withSampler("Sampler1")
                 .withLocation(Identifier.parse("tacz:pipeline/muzzle_" + name))
-                .withVertexShader(shader).withFragmentShader(shader).withCull(false)
-                .withShaderDefine("ALPHA_CUTOUT", pass.layer == Layer.SURFACE ? .001f : .1f).withShaderDefine("EMISSIVE")
+                .withVertexShader(shader).withFragmentShader(shader)
+                // Model overlays reuse vanilla's winding, so keep culling on; terrain patches stay double-sided.
+                .withCull(pass.layer == Layer.SURFACE_MODEL)
+                .withShaderDefine("ALPHA_CUTOUT", surface ? .001f : .1f).withShaderDefine("EMISSIVE")
                 .withShaderDefine("NO_CARDINAL_LIGHTING")
                 .withColorTargetState(new ColorTargetState(pass.layer == Layer.STRIP ? BlendFunction.TRANSLUCENT : BlendFunction.ADDITIVE));
-        if (pass.layer != Layer.SURFACE) b.withShaderDefine("NO_OVERLAY");
-        if (pass.layer == Layer.SURFACE) b.withDepthStencilState(new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), false))
+        if (!surface) b.withShaderDefine("NO_OVERLAY");
+        if (surface) b.withDepthStencilState(new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), false))
                 .withColorTargetState(new ColorTargetState(new BlendFunction(SourceFactor.SRC_ALPHA, DestFactor.ONE, SourceFactor.ZERO, DestFactor.ONE)));
         if (pass.layer == Layer.SWIRL) b.withShaderDefine("APPLY_TEXTURE_MATRIX");
         if (pass.layer == Layer.REFLECTION) b.withDepthStencilState(new DepthStencilState(CompareOp.EQUAL, false));
