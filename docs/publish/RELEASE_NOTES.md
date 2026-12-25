@@ -6,29 +6,31 @@
 > **非官方社区移植，不是 TaCZ 官方发布，也未获 TACZ Dev Team 审核或背书。
 > 问题请报本仓库 Issues，不要打扰原作者（TaCZ / LRTactical / TML 作者）。**
 
-- **版本**：`1.2.0+neoforge.26.2.R2`
-- **发布 tag**：`26.2的mod文件_1.2.0_R2`
-- **发布产物**：`tacz-1.2.0+neoforge.26.2.R2.jar`（由本 tag 在 GitHub Actions 用 Java 25 重新构建、校验并附于本 Release；下方“资产世代记录”列出 commit 与 SHA-256）
+- **版本**：`1.2.0+neoforge.26.2.R1`
+- **发布 tag**：`26.2的mod文件_1.2.0_R1`
+- **发布产物**：`tacz-1.2.0+neoforge.26.2.R1.jar`（由本 tag 在 GitHub Actions 用 Java 25 重新构建、校验并附于本 Release；下方“资产世代记录”列出 commit 与 SHA-256）
 - **源码**：<https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.2>（GPL-3.0-only；默认枪包 CC BY-NC-ND 4.0；LRTactical 原作美术/音频 All Rights Reserved）
 - **姊妹项目（Fabric 26.2）**：<https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial>
 
 ### 这是什么
 
 TaCZ（Timeless & Classics Guns: Zero）面向 Minecraft **26.2 / NeoForge** 的非官方移植。
-本版 `1.2.0` **R2** 在 R1（全量移植姊妹 Fabric 26.2 线的 1.2.0 语义）之上，补全了 R1
-发布时未合入、与 26.3 / 26.4 / 1.21.11 线同代的两块内容：**LRTactical 全量模块**
-（144 个源码类 + 内置资源根）与 **2026-12-25 渲染修复**。同时保留 26.2 线自己的
-NeoForge 注册、事件、配置、渲染与网络入口。
+本版 `1.2.0` **R1** 是 2026-12-25 发布 / 2026-12-26 合并重发的版本：同日旧 1.2.0 R1 / R2 Release 与 tag
+已由维护者下架，统一以 `1.2.0+neoforge.26.2.R1` / `26.2的mod文件_1.2.0_R1` 重新发布。
+本版累计包含姊妹 Fabric 26.2 线 1.2.0 全量语义、**LRTactical 全量模块**（144 个源码类 + 内置资源根）、
+**2026-12-25 渲染修复**，以及本机枪口粒子/准星选项、`%rangefinder%`、Cloth 配置/三语键、
+热成像世界捕获接线等热修；同时保留 26.2 线自己的 NeoForge 注册、事件、配置、渲染与网络入口。
 **这不是 1.21.11 / 26.3 / 26.4 线**：各线的 Java、NeoForge、渲染管线与验证状态不同，请按版本表选包。
 
-### 本次更新（相对 26.2 1.2.0 R1）
+### 本次更新（2026-12-26 R1 重发合并内容）
 
 | 方面 | 本次改动 |
 |---|---|
-| **LRTactical 全量模块** | 从 26.3 线的 LR 全量层同步：LR 源码 109 → **144 个 Java 类**（新增 `flash_shield` 闪光盾、`Backstab` 附魔、`BurnedEffect` / `EffectCureProtection`、屏震 `ScreenShake`、LR 第三人称 PAL 动画 `LrPalAnimations`、LR 专属网络包与客户端反馈、`ConsumableToggleUse` 切换使用模式等）；LR 同步协议升为 **`lr2`**（新增反馈/动画/屏震/自定义音效包；混合 `lr1`/`lr2` 端不能互解）；导入原作资源根 `src/lrtactical_assets/resources/`（273 个记录文件）及主资源 `assets|lrtactical`、`data/lrtactical`（34 文件 + 3 项 JSON 合并），保留 `LICENSES/LRTactical-Assets.NOTICE.md` 与 `LRTACTICAL_ASSETS.tsv` 并打进 `META-INF/licenses`；**移除 9 个内置 LR 测试物品**（见升级警告）。 |
-| **12-25 渲染修复** | ① 枪口火光辐射照亮树苗/草/花等非实心方块时，受光副本按 `BlockState#getOffset(pos)` 的模型随机偏移对齐（与 26.4 `1ec01a65`、1.21.11 `4a0d50e4` 同源同修），新增 `SurfaceProjection` 模型受光批次与 `SURFACE_MODEL` 受光层（剪枝植物背面剔除 + 不写 `NO_OVERLAY`）；② `ScopeThermalExperimentalDepthCompensation` 默认值 `false → true`，并由 `ScopeThermalCapture` 真正读取（光影下深度补偿此前只有配置项、无消费者；关闭则回退 `NATIVE` 深度，行为与 R1 一致）；③ 三语 lang 补该配置键，`scripts/verify_lr_assets.py` 换双资源根版本。 |
+| **热修（并入 R1）** | ① 接入本机枪口火光/烟雾/抛壳与动画粒子、命中标记，移植 26.3 准星自定义选项与准星滤镜；② 修复火控/热成像瞄具镜内 `%rangefinder%` 未解析，恢复渲染/枪声/警告缺失 Cloth Config 条目并补齐三语配置键与游戏内文本；③ `LevelRendererWorldPassMixin` 接入 `ScopeThermalCapture.beginWorldPass()`，修复热成像完全没有滤镜；④ 补齐动态面光源/枪口火光辐射开关接线，修正 `lrtactical:advancement/recipes/smith_table.json` 的 `recipe` 字段，补原版标签、蘑菇标签、Punchy Mixin 与测试桩。 |
+| **LRTactical 全量模块** | 从 26.3 线的 LR 全量层同步：LR 源码 109 → **144 个 Java 类**（新增 `flash_shield` 闪光盾、`Backstab` 附魔、`BurnedEffect` / `EffectCureProtection`、屏震 `ScreenShake`、LR 第三人称 PAL 动画 `LrPalAnimations`、LR 专属网络包与客户端反馈、`ConsumableToggleUse` 切换使用模式等）；LR 同步协议升为 **`lr2`**（新增反馈/动画/屏震/自定义音效包；混合 `lr1`/`lr2` 端不能互解）；导入原作资源根 `src/lrtactical_assets/resources/`（273 个记录文件）及主资源 `assets|lrtactical`、`data|lrtactical`（34 文件 + 3 项 JSON 合并），保留 `LICENSES/LRTactical-Assets.NOTICE.md` 与 `LRTACTICAL_ASSETS.tsv` 并打进 `META-INF/licenses`；**移除 9 个内置 LR 测试物品**（见升级警告）。 |
+| **12-25 渲染修复** | ① 枪口火光辐射照亮树苗/草/花等非实心方块时，受光副本按 `BlockState#getOffset(pos)` 的模型随机偏移对齐（与 26.4 `1ec01a65`、1.21.11 `4a0d50e4` 同源同修），新增 `SurfaceProjection` 模型受光批次与 `SURFACE_MODEL` 受光层（剪枝植物背面剔除 + 不写 `NO_OVERLAY`）；② `ScopeThermalExperimentalDepthCompensation` 默认值 `false → true`，并由 `ScopeThermalCapture` 真正读取（光影下深度补偿此前只有配置项、无消费者；关闭则回退 `NATIVE` 深度）；③ 三语 lang 补该配置键，`scripts/verify_lr_assets.py` 换双资源根版本。 |
 | **26.2 专属 API 适配**（合入 LR 全量时） | 26.3 源码落到 26.2 的差异逐项改回本线写法：`PoseStack.rotate` → `mulPose`（25 处）、`InputConstants.isKeyDown(window, key)`、`InputConstants.Type.KEYBOARD` → `KEYSYM`、`Player.drop(stack, false)` 两参、`Player.swing(hand)` 单参、补回 `JumpSwayUtil.resetTimestamps()`、`ClientPacketHandlers.refreshCreativeTabContents()`（26.3 已有、本线抽出）、`SafeAdjustmentModifier` 类与构造函数改 `public`、`LivingEntity#blockUsingItem` 在 26.2 只有 4 参（无 26.3 的 `fullyBlocked`，`LivingEntityFlashShieldMixin` 按 26.2 字节码改签名）。 |
-| **R1 既有内容** | 与 26.2 1.2.0 R1 相同：Fabric 26.2 姊妹线 1.2.0 全量语义（枪包覆盖层/分片同步、自定义弹药源与快捷卸弹、附件变体与槽适配器、OEM 虚拟件、暂停感知计时、工作台材料规划、1.2 默认枪包 4,184 文件）、运行时绑定/重入修复、散弹可用性查询事务修复。 |
+| **1.2.0 基线（原 R1）** | Fabric 26.2 姊妹线 1.2.0 全量语义（枪包覆盖层/分片同步、自定义弹药源与快捷卸弹、附件变体与槽适配器、OEM 虚拟件、暂停感知计时、工作台材料规划、1.2 默认枪包 4,184 文件）、运行时绑定/重入修复、散弹可用性查询事务修复。 |
 
 ### 本线与姊妹 Fabric 26.2、1.21.11、26.3、26.4 线的差异（发布口径）
 
@@ -50,10 +52,11 @@ NeoForge 注册、事件、配置、渲染与网络入口。
 
 ### 验证范围（如实分级）
 
-**已通过（2026-12-25 CI 证据）**
-- GitHub Actions 对 `arena/262-lr-full` 头 `e19c3f99`（内容与合入 `26.2` 的发版提交等价）：`consistency`、`compile-check`、`build` 全部 success（Java 25 完整构建、全部 Gradle `check` / JavaExec / JUnit 门禁；`:test` 在 NeoForge JUnit 引导下启动并应用 `lrtactical.mixins.json` 成功）；
+**已通过（2026-12-25 原 R2 CI 证据 + 本次 R1 重发 tag CI）**
+- 本次 1.2.0 R1 重发由新 tag 的 GitHub Actions 重新执行 `consistency`、`compile-check`、`build` / `release` 门禁并产出 jar；
+- GitHub Actions 对 `arena/262-lr-full` 头 `e19c3f99`：`consistency`、`compile-check`、`build` 全部 success（Java 25 完整构建、全部 Gradle `check` / JavaExec / JUnit 门禁；`:test` 在 NeoForge JUnit 引导下启动并应用 `lrtactical.mixins.json` 成功）；
 - 合入前本地静态门禁：mixin 完整性 / 注册性、`tacz` 623↔623 与 `lrtactical` 118↔118 语言键齐平、`verify_lr_assets.py --strict`（15 通过 / 0 失败）、`verify_block_drops.py --strict`、`verify_block_entity_persistence.py --strict`、`verify_sister_recipe_sync.py`、`test_sister_block_sync.py`、`test_sync_guards.py`、`check_release_consistency.sh --strict` 一致；
-- R1 于 2026-12-21 的实机证据（Temurin JDK 25 构建、独立专服启停、单人 M870 散装 `000/0064→006/0058` 与 AKM 换弹/开火、专服联机 `MPDev` AKM `000→030→028`）继续证明 TaCZ 核心路径，但**不能代表本轮新增的 LR 全量与渲染修复**。
+- 原 R1 于 2026-12-21 的实机证据（Temurin JDK 25 构建、独立专服启停、单人 M870 散装 `000/0064→006/0058` 与 AKM 换弹/开火、专服联机 `MPDev` AKM `000→030→028`）继续证明 TaCZ 核心路径，但**不能代表后续新增的 LR 全量、渲染修复与热修**。
 
 **本轮未验证 / 不宣称**
 - 本轮合入的 **LR 全量模块**与 **12-25 渲染修复没有重新做游戏内实机测试**：CI 构建 + 静态门禁只证明可编译、可打包、测试引导与 mixin 应用通过；
@@ -66,7 +69,7 @@ NeoForge 注册、事件、配置、渲染与网络入口。
 ### 安装
 
 1. 安装 Minecraft 26.2、NeoForge `26.2.0.64` 与 Java 25；
-2. 把 `tacz-1.2.0+neoforge.26.2.R2.jar` 放入 `mods/`，无必装前置；
+2. 把 `tacz-1.2.0+neoforge.26.2.R1.jar` 放入 `mods/`，无必装前置；
 3. 首次启动会把默认枪包释放到游戏目录 `tacz/`；第三方枪包也放在该目录，联机需双端安装同一枪包；
 4. 可选 Mod、图形后端与配置说明见仓库 `README.md` / `COMPATIBILITY.md`。
 

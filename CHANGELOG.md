@@ -3,19 +3,25 @@
 版本号格式：`<mod>+neoforge.<mc>.<标签>`。`+` 后是 SemVer build metadata，不参与
 `>=1.1.8` 排序；禁止改用 `-neoforge...` pre-release。
 
-## 1.2.0+neoforge.26.2.R2 — 2026-12-25
+### 1.2.0 基线内容（原 R1） / 2026-12-26 重发（tag `26.2的mod文件_1.2.0_R1`）
 
-**补全 R1 留作后续的两块内容：LRTactical 全量模块与 2026-12-25 渲染修复。**
-相对 R1，`+` build metadata 为 `neoforge.26.2.R2`；R1 的 1.2.0 语义、默认枪包、
-运行时绑定/重入修复与散弹事务修复全部保留。
+> **2026-12-26 R1 重发布**：同日旧 1.2.0 R1 / R2 Release 与 tag 由维护者下架后统一以 R1 重新发布。
+> 本版累计包含原 1.2.0 R1 基线、原 R2 的 **LRTactical 全量模块** 与 **2026-12-25 渲染修复**，
+> 以及 12-25/26 热修（本机枪口/动画粒子与命中标记接线、26.3 准星选项与准星滤镜、`%rangefinder%` 解析、
+> 缺失 Cloth 配置条目/三语键、热成像世界捕获接线、火光辐射开关接线等）。版本核心为 `1.2.0`。
+>
+> **验证口径**：原 R2 由 GitHub Actions 对 `arena/262-lr-full` 头 `e19c3f99` 完成 `consistency` /
+> `compile-check` / `build`（含 NeoForge JUnit `:test`）全绿；本次 R1 重发源码由新 tag 的
+> GitHub Actions 重新执行构建、门禁与 `release` 并产出 jar。**本轮未做游戏内实机测试**；
+> 原 R1 的 2026-12-21 实机证据只证明 TaCZ 核心路径，不能代表后续新增的 LR 全量、渲染修复与热修。
 
-> **验证口径**：GitHub Actions 对 `arena/262-lr-full` 头 `e19c3f99` 的
-> `consistency` / `compile-check` / `build` 全绿（Java 25 完整构建 + 全部 `check`
-> 门禁 + NeoForge JUnit `:test`，含 `lrtactical.mixins.json` 应用成功）；本地静态门禁
-> 同轮通过。**本轮未做游戏内实机测试**：LR 全量模块与 12-25 渲染修复只完成构建/静态
-> 验证，不写成实机 PASS；R1 的 2026-12-21 实机证据不能代表本轮新增内容。
+### 2026-12-25/26 热修（并入 R1）
 
-### LRTactical 全量模块（相对 R1 的 109 类内置层）
+- **枪口/动画粒子与准星**：接入本机枪口火光/烟雾/抛壳与动画粒子、命中标记；移植 26.3 的准星自定义选项与准星滤镜。
+- **火控/热成像与配置**：修复火控/热成像瞄具镜内 `%rangefinder%` 未解析；恢复渲染、枪声与警告相关缺失的 Cloth Config 条目，补齐三语配置键与游戏内文本。
+- **热成像世界捕获**：`LevelRendererWorldPassMixin` 接入 `ScopeThermalCapture.beginWorldPass()`，修复 26.2 热成像完全没有滤镜的问题。
+- **枪口火光辐射与数据/资源**：补齐动态面光源与开关接线；修正 `lrtactical:advancement/recipes/smith_table.json` 的 `recipes` 键为 `recipe`；补齐原版附魔/物品标签、蘑菇标签、Punchy 输入 Mixin 与对应测试桩。
+### LRTactical 全量模块（原 R2 合并，相对原 R1 的 109 类内置层）
 
 - 从 26.3 线同步 LR 全量：LR Java 109 → **144 类**，新增 `flash_shield` 闪光盾
   （`FlashShieldItem` / `FlashShieldItemRenderer` / `LivingEntityFlashShieldMixin`）、
@@ -41,7 +47,7 @@
   `test_sticky_grenade` 的 index 与 recipe，共 18 个 `test_*.json`）。旧世界里的这些物品
   不会自动转换，升级前请备份并替换。
 
-### 12-25 渲染修复（与 26.4 `1ec01a65` / 1.21.11 `4a0d50e4` 同源）
+### 12-25 渲染修复（原 R2 合并，与 26.4 `1ec01a65` / 1.21.11 `4a0d50e4` 同源）
 
 - **剪枝植物表面受光随机偏移**：`SurfaceProjection.project(...)` 增加模型面投影，
   剪枝植物按 `BlockState#getOffset(pos)` 的模型随机偏移对齐受光副本；`SurfaceLights`
