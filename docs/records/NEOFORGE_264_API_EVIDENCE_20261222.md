@@ -238,3 +238,12 @@ descriptor 与来源。
 - CI `0510fa5`（WorldShader mask bridge 套件）：`IrisWorldShaderScopeMask` 找不到 `net.minecraft.client.renderer.texture.TextureHandle`。生产代码正确（26.4 类型，`AbstractTexture` → `TextureHandle` 为已验证的改名）；夹具是 26.3 的 `AbstractTexture`。
 - 处理：`iris-world-fixtures` 新增 `TextureHandle`（仅 `textureView()`，即该桥接所用成员；sister 26.4 `ScopeMaskTextureHandle` 还覆盖 `sampler()`，本套件不需要）；删除该套件中仅此测试使用的 26.3 `AbstractTexture` 桩；`IrisWorldScopeBindingTest` 假白像素改为 `TextureHandle`，并以 `textureView()` 取值。
 - 未在本地编译（无 JDK），以 CI 为准。
+
+## 未完成清单（第 12 轮，截至 CI `d25bebd` / 头 `3abdb71`）
+
+- 已通过的隔离套件：LR combat、HUD、API（Iris 桥接，类型已统一为 blaze3d）、WorldShader mask bridge。
+- 当前失败：`production HAND material registration`（iris-material），91 个 javac 错误（javac 默认上限 100，可能还有未报出的错误）。生产代码（`ScopePipelinePrewarm`、`ScopeBodyRenderTypes`、`ScopeTextRenderTypes`、`IlluminatedMaterials`、`SnowstormMaterials`、`IrisCompat`）在真实 26.4 依赖上已通过 compile-check；缺口在隔离夹具对 26.4 渲染 API 的建模。
+- 缺口符号（按出现次数）：`RenderPipeline`（blaze3d.pipeline，37+8 处）、`RenderPassLayouts`（net.minecraft.client.renderer，11+2 处）、`Stages`（12 处）、`ENTITY`（OitMaterials，6 处）、`RenderPipelines`（新包 `net.minecraft.client.renderer.pipeline`，3 处）、`SAMPLER0_SAMPLER2`（2）、`POSITION_COLOR_TEX_LIGHTMAP`（2）、`nonOitBuilder(...)`（1）、`com.mojang.renderpearl.api.pipeline.RenderPassLayout`（1）。
+- 注意：隔离脚本遇到首个失败套件即退出，其后的套件可能还有错误，未知。
+- 本地无 javac（pypi/npm 未找到可用的完整 JDK 或 ECJ；Maven Central 从沙盒不可达）。以上只能靠 CI 迭代验证。
+- 未解决的运行时风险（需 L2.5）：Iris 26.4 NeoForge 的 `assignPipeline` 参数类型；`ServerMessage*` ItemStack STREAM_CODEC；`@OnlyIn` 成员；DEDICATED_SERVER_TEST L0–L2、L2.5、L3 未执行；13 个 `EphemeralTestServerProvider` 测试仍被排除。
