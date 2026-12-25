@@ -6,7 +6,7 @@ import com.mojang.renderpearl.util.TextureViewAndSampler;
 import com.tacz.guns.client.render.scope.ScopeMaskRenderer;
 import com.tacz.guns.client.render.scope.ScopeMaskTarget;
 import net.irisshaders.iris.samplers.ProgramSamplers;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import java.util.HashMap;
@@ -17,8 +17,9 @@ import static org.junit.jupiter.api.Assertions.*;
 /** Fake Iris descriptors and GPU views; never calls a real backend. */
 class IrisWorldScopeBindingTest {
     public static class Parent {
-        public final AbstractTexture white = new AbstractTexture(new GpuTextureView(1, 1));
-        public AbstractTexture getWhitePixel() { return white; }
+        private final GpuTextureView whiteView = new GpuTextureView(1, 1);
+        public final TextureHandle white = () -> whiteView;
+        public TextureHandle getWhitePixel() { return white; }
     }
     public static class Shader {
         private final Parent parent = new Parent();
@@ -32,7 +33,7 @@ class IrisWorldScopeBindingTest {
 
     @BeforeEach void reset() {
         shader = new Shader();
-        white = shader.parent.white.view;
+        white = shader.parent.white.textureView();
         mask = new GpuTextureView(1200, 800);
         ScopeMaskTarget.target = new RenderTarget(mask);
         ScopeMaskRenderer.now = true;

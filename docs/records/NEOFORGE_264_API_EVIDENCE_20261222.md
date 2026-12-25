@@ -232,3 +232,9 @@ descriptor 与来源。
 - 相反证据：Iris 26.3 的 NeoForge 补丁（Iris issue #3377）把 `IrisApi.assignPipeline` 的参数从 blaze3d 改为 `com.mojang.renderpearl.api.pipeline.RenderPipeline`。即 Iris 26.3 NeoForge 侧使用 renderpearl。Iris 26.4 NeoForge 的签名**未验证**。
 - 决定：生产代码保持 `blaze3d`（与 sister 26.4 和 MC 26.4 类证据一致）。隔离 API 套件的 `IrisApi` 夹具与 `IrisAssignmentContractTest` 同步改为 `blaze3d`，使其匹配生产端的调用契约。
 - **未解决风险（必须进 L2.5）**：若 Iris 26.4 NeoForge 的 `assignPipeline` 实际为 renderpearl 类型，反射调用会抛 `NoSuchMethodException`，Iris 集成静默失效（只在装了 Iris 且开光影时出现，编译与隔离测试都发现不了）。需要在装有 Iris 26.4 NeoForge 的客户端上核对日志。
+
+## 修正（第 11 轮）：WorldShader 套件 `TextureHandle`
+
+- CI `0510fa5`（WorldShader mask bridge 套件）：`IrisWorldShaderScopeMask` 找不到 `net.minecraft.client.renderer.texture.TextureHandle`。生产代码正确（26.4 类型，`AbstractTexture` → `TextureHandle` 为已验证的改名）；夹具是 26.3 的 `AbstractTexture`。
+- 处理：`iris-world-fixtures` 新增 `TextureHandle`（仅 `textureView()`，即该桥接所用成员；sister 26.4 `ScopeMaskTextureHandle` 还覆盖 `sampler()`，本套件不需要）；删除该套件中仅此测试使用的 26.3 `AbstractTexture` 桩；`IrisWorldScopeBindingTest` 假白像素改为 `TextureHandle`，并以 `textureView()` 取值。
+- 未在本地编译（无 JDK），以 CI 为准。
