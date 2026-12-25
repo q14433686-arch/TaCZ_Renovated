@@ -1,4 +1,4 @@
-commit: b3c7f5de372d8efa51be2177fdf63d0ff882e8b5
+commit: 13ac5e68bf80c13cee3b1deead240707102723e3
 Java runtime: openjdk version "25.0.5.1" 2026-11-17 LTS
 Java compiler: javac 25.0.5.1
 + /usr/bin/python3 scripts/test_isolated_runner.py
@@ -31,7 +31,7 @@ test_verified_download_uses_only_the_fixed_maven_path (__main__.IsolatedRunnerTe
 test_wrong_hash_is_rejected_before_a_jar_can_be_used (__main__.IsolatedRunnerTests.test_wrong_hash_is_rejected_before_a_jar_can_be_used) ... ok
 
 ----------------------------------------------------------------------
-Ran 27 tests in 0.037s
+Ran 27 tests in 0.028s
 
 OK
 + bash scripts/check_release_consistency.sh --strict
@@ -79,7 +79,7 @@ test_unvalidated_recipe_json_is_not_synced_to_old_clients (__main__.BlockGuardMu
 test_wrong_creative_half_guard_is_rejected (__main__.BlockGuardMutationTests.test_wrong_creative_half_guard_is_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 20 tests in 0.437s
+Ran 20 tests in 0.588s
 
 OK
 + /usr/bin/python3 scripts/verify_sister_sync.py
@@ -117,7 +117,7 @@ test_ysm_gun_handoff_is_opt_in_and_before_actual_submit (__main__.SisterSyncWiri
 test_ysm_mark_is_cleared_at_tick_and_logout (__main__.SisterSyncWiring.test_ysm_mark_is_cleared_at_tick_and_logout) ... ok
 
 ----------------------------------------------------------------------
-Ran 32 tests in 0.060s
+Ran 32 tests in 0.053s
 
 OK
 + /usr/bin/python3 scripts/test_interact_key_tags.py
@@ -180,7 +180,7 @@ test_gui_extraction_scope_is_registered (__main__.GuiScopeWiringTests.test_gui_e
 test_screen_scope_wraps_the_final_dispatch_entrypoint (__main__.GuiScopeWiringTests.test_screen_scope_wraps_the_final_dispatch_entrypoint) ... ok
 
 ----------------------------------------------------------------------
-Ran 4 tests in 0.002s
+Ran 4 tests in 0.001s
 
 OK
 + /usr/bin/python3 scripts/verify_lr_assets.py --strict
@@ -245,7 +245,7 @@ test_recorded_files_removed_and_placeholders_restored (__main__.LrWithdrawalTest
 test_workbench_carrier_icons_have_project_owned_fallback_models (__main__.LrWithdrawalTest.test_workbench_carrier_icons_have_project_owned_fallback_models) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 0.426s
+Ran 6 tests in 0.372s
 
 OK
 + /usr/bin/python3 scripts/verify_lr_lua_context_api.py --strict
@@ -267,7 +267,7 @@ test_unterminated_comment_is_reported (__main__.LrLuaContextCheckTest.test_unter
 test_withdrawn_optional_resource_scripts_can_be_absent (__main__.LrLuaContextCheckTest.test_withdrawn_optional_resource_scripts_can_be_absent) ... ok
 
 ----------------------------------------------------------------------
-Ran 7 tests in 0.274s
+Ran 7 tests in 0.224s
 
 OK
 + /usr/bin/python3 scripts/test_lr_asset_port.py
@@ -291,7 +291,7 @@ test_ledger_has_explicit_final_notes_without_trailing_whitespace (__main__.Repos
 test_recorded_checkout_has_no_drift_or_resource_collisions (__main__.RepositoryAssetTest.test_recorded_checkout_has_no_drift_or_resource_collisions) ... ok
 
 ----------------------------------------------------------------------
-Ran 18 tests in 0.350s
+Ran 18 tests in 0.310s
 
 OK
 + /usr/bin/python3 scripts/test_release_jar.py
@@ -318,7 +318,7 @@ test_withdrawn_lr_set_passes_only_if_no_asset_or_merged_key_leaks (__main__.Rele
 test_wrong_mod_version_fails (__main__.ReleaseJarAuditTests.test_wrong_mod_version_fails) ... ok
 
 ----------------------------------------------------------------------
-Ran 21 tests in 0.201s
+Ran 21 tests in 0.210s
 
 OK
 Fetching junit-jupiter-api-5.12.2.jar from the pinned third-party GitHub mirror
@@ -338,7 +338,7 @@ Extracted GUI/hand/world GPU gate decisions; renderer and GPU state are fixtures
 + Java 25 compiler: 139 explicitly selected sources -> temporary classes
 + JUnit: passing contract suite
 
-Test run finished after 900 ms
+Test run finished after 627 ms
 [        26 containers found      ]
 [         0 containers skipped    ]
 [        26 containers started    ]
@@ -363,7 +363,7 @@ These failures are reported separately; use the strict flag to fail the overall 
 + Java 25 compiler: LR production classes and extracted event wiring (132 sources)
 + JUnit: LR reload dependency graph and Lua context against fixtures
 
-Test run finished after 236 ms
+Test run finished after 182 ms
 [        10 containers found      ]
 [         0 containers skipped    ]
 [        10 containers started    ]
@@ -382,7 +382,7 @@ Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/tests/isolated/lr-combat-t
 Note: Recompile with -Xlint:unchecked for details.
 + JUnit: LR combo, server aim, buffering, switching and lifecycle contracts
 
-Test run finished after 178 ms
+Test run finished after 140 ms
 [         8 containers found      ]
 [         0 containers skipped    ]
 [         8 containers started    ]
@@ -396,7 +396,58 @@ Test run finished after 178 ms
 [        71 tests successful      ]
 [         0 tests failed          ]
 
-Expected 76 lr-combat tests, discovered 71; review changes and update the manifest count.
-Isolated test setup/run failed: JUnit: LR combo, server aim, buffering, switching and lifecycle contracts exited 1; see diagnostics above.
++ Java 25 compiler: HUD editor, renderer, codec and fixtures (74 sources)
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/GunCrosshair.java:19: error: cannot find symbol
+import net.minecraft.client.gui.GuiPipeline;
+                               ^
+  symbol:   class GuiPipeline
+  location: package net.minecraft.client.gui
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/RingBand.java:7: error: cannot find symbol
+import net.minecraft.client.gui.GuiPipeline;
+                               ^
+  symbol:   class GuiPipeline
+  location: package net.minecraft.client.gui
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/RingBand.java:66: error: cannot find symbol
+    @Override public GuiPipeline pipeline() { return GuiPipeline.DEFAULT; }
+                     ^
+  symbol:   class GuiPipeline
+  location: class RingBand
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/ViewTuningScreen.java:502: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/TuningColorPicker.java:82: error: method does not override or implement a method from a supertype
+        @Override protected void extractContents(GuiGraphicsExtractor gui) {
+        ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/TuningColorPicker.java:85: error: cannot find symbol
+            gui.outline(x, y, w, 16, (isHovered() || isFocused()) ? -1 : 0xFF64747E);
+                                      ^
+  symbol:   method isHovered()
+  location: class TuningColorPicker.Swatch
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/TuningColorPicker.java:85: error: cannot find symbol
+            gui.outline(x, y, w, 16, (isHovered() || isFocused()) ? -1 : 0xFF64747E);
+                                                     ^
+  symbol:   method isFocused()
+  location: class TuningColorPicker.Swatch
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/TuningColorPicker.java:108: error: method does not override or implement a method from a supertype
+        @Override public void extractWidgetRenderState(GuiGraphicsExtractor gui) {
+        ^
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/gui/TuningColorPicker.java:109: error: method extractWidgetRenderState in class AbstractSliderButton cannot be applied to given types;
+            super.extractWidgetRenderState(gui);
+                 ^
+  required: GuiGraphicsExtractor,int,int,float
+  found:    GuiGraphicsExtractor
+  reason: actual and formal argument lists differ in length
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/GunCrosshair.java:228: error: cannot find symbol
+        gui.blit(GuiPipeline.TEXTURED, tex, u - 8, v - 8, u, v, w, h, w, h, 16, 16, color);
+                 ^
+  symbol:   variable GuiPipeline
+  location: class GunCrosshair
+/home/runner/work/TaCZ_Renovated/TaCZ_Renovated/src/main/java/com/tacz/guns/client/renderer/crosshair/RingBand.java:66: error: cannot find symbol
+    @Override public GuiPipeline pipeline() { return GuiPipeline.DEFAULT; }
+                                                     ^
+  symbol:   variable GuiPipeline
+  location: class RingBand
+11 errors
+Isolated test setup/run failed: Java 25 compiler: HUD editor, renderer, codec and fixtures (74 sources) exited 1; see diagnostics above.
 
 == isolated-contracts step outcome: failure ==
