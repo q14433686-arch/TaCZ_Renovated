@@ -1,52 +1,65 @@
-<!-- release-version: 1.1.8+neoforge.26.1.2.R3-hotfix2 -->
-# TaCZ: Renovated — Minecraft 26.1.2 / NeoForge（R3-hotfix2）
+<!-- release-version: 1.2.0+neoforge.26.1.2.R1 -->
+# TaCZ: Renovated — Minecraft 26.1.2 / NeoForge（1.2.0 R1）
 
-> **非官方社区移植，不是 TaCZ 官方发布，也未获 TACZ Dev Team 审核或背书。
-> 本移植的问题请提交到本仓库，不要打扰原作者。**
+> **Unofficial NeoForge port of TaCZ (Timeless & Classics Guns: Zero). Not an
+> official TaCZ release; not reviewed or endorsed by the TACZ Dev Team. GPL-3.0.**
 >
-> 本公告只覆盖相对于已发布 **R3** 的热修。R3 的实机验收结论不自动延伸到本次新增改动。
+> **非官方社区移植，不是 TaCZ 官方发布，也未获 TACZ Dev Team 审核或背书。
+> 本移植的问题请提交到本仓库，不要打扰原作者（TaCZ / LRTactical / TML 作者）。**
+
+- **版本**：`1.2.0+neoforge.26.1.2.R1`
+- **发布 tag**：`26.1.2的mod文件_1.2.0_R1`
+- **发布产物**：`tacz-1.2.0+neoforge.26.1.2.R1.jar`（由本 tag 在 GitHub Actions 用 Java 25 重新构建、校验并附于本 Release；下方“资产世代记录”列出 commit 与 SHA-256）
+- **源码**：<https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.1.2>（GPL-3.0-only；默认枪包 CC BY-NC-ND 4.0）
+- **姊妹项目（Fabric 26.1.2）**：<https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial>
 
 ## 环境
 
 - Minecraft：**26.1.2**
-- NeoForge：**26.1.2.x**（开发基于 **26.1.2.97**）
-- Java：**25+**
-- Mod：**`1.1.8+neoforge.26.1.2.R3-hotfix2`**
-- 必需前置：**无**
+- NeoForge：**26.1.2.x**（release 通道；开发基于 **26.1.2.97**）
+- Java：**25**（游戏侧随 NeoForge 安装器）
+- Mod：**`1.2.0+neoforge.26.1.2.R1`**
+- 必需前置：**无**（不需要 Fabric API / Forge Config API Port，配置走 NeoForge 原生）
 
-不同 Minecraft 版本的文件不能混用；这不是 1.21.11 的版本。
+不同 Minecraft 版本的文件不能混用；这不是 1.21.11 / 26.2 / 26.3 / 26.4 的版本。
 
-## 本次变化（相对 R3）
+## 本次变化（相对 1.1.8 `R3-hotfix4`）
 
-### 修复
+本版把 26.1.2 线从 1.1.8 升到 **1.2.0**：全量移植姊妹项目 `26.1.2` 线 1.2.0 的行为，
+并补齐源码级等价审计发现的遗漏。
 
-- **工作台配方启动日志刷屏**：将枪械工作台的自定义配方标记为 special，消除
-  `Recipe tacz:… can't be placed due to empty ingredients` 的无意义 WARN；工作台、JEI/REI
-  仍直接使用原有的 `TableRecipeManager`，配方列表与合成逻辑不变。
-- **格洛克 17 缺失 raise 音效报错**：删除默认枪包动画中对不存在
-  `p24_pi_golf17_stockskel_raise` 音效的引用，切枪时不再输出对应的 `Missing gun sound resource`。
-- **Iris 手部管线无效 WARN**：移除对已注册 vanilla `ENTITY_*` / `ITEM_*` 管线的重复分配调用，
-  不再输出 `Found perfect program match … HAND_CUTOUT`；Iris 原有的按 draw 手部/实体管线分派
-  和 TaCZ 的 scope / mesh 自定义管线保持不变。这是删除无效调用，不是新增光影兼容声明。
-- **高模枪在 Iris 光影下检视偏黑、反射异常**：GPU mesh 渲染在光影启用时改为每根骨骼独立
-  `RenderPass`，使 Iris 为每根骨骼重新设置法线/模型视图状态并通知对应 albedo/PBR 材质；无光影
-  时仍保持单批次。保留 VBO 缓存、MV push/pop、scope mask 与资源准备流程。
+| 方面 | 本次改动 |
+|---|---|
+| **1.2.0 核心** | 按 Fabric 姊妹线 1.2.0 同步：枪包按 MC 版本分层的资源覆盖层与确定性优先级、跨包过滤、附件标签分层合并、旧配方迁移与损坏语言资源恢复、可选 gzip 分片同步与 v2 扩展 schema 协商；自定义弹药源（`AmmoSourceRegistry`）与快捷卸弹；附件变体与槽适配器；OEM 数据模型与改装界面虚拟默认件；暂停感知计时、装弹/拉栓退出瞄准、库存冷却、工作台材料按全体需求规划扣除；1.2 默认枪包。 |
+| **源码级等价审计补齐** | Bedrock 动画 `particle_effects` 与动画状态机 exiting epoch；Lua 脚本 API 守卫；`SoundData` 随机音量/音高与 vanilla `SoundEvent` 回退；工作台配方组件与结果序列化；空手筛选提示与配方选择；内建 OEM 配件元数据/排序/提示；快捷卸弹 Mixin 接线；多方块结构旋转；PAL 兼容 API；弹壳显示覆盖；弹孔/燃烧命中包与表面粒子路由；第一人称弹道旋转冻结；标靶/雕像主人档案的原生 `ResolvableProfile` 持久化、旧 `owner_name`/`Owner` 标签迁移、异步身份解析与渲染插值。 |
+| **本线有意保留** | Renovated 的 Glock 17 draw 音效清理与 XMAG 空仓换弹保护。 |
 
-详细机制、适用性与复测清单见本线
-[CHANGELOG](https://github.com/q14433686-arch/TaCZ_Renovated/blob/26.1.2/CHANGELOG.md)、
-[可见日志修复记录](https://github.com/q14433686-arch/TaCZ_Renovated/blob/26.1.2/docs/records/VISIBLE_BUGS_39JqB2p_2612_20260908.md)
-及 [mesh 光影记录](https://github.com/q14433686-arch/TaCZ_Renovated/blob/26.1.2/docs/records/MESH_GPU_IRIS_PASS_LIFETIME_2612_20260908.md)。
+逐项对照记录见本仓库 `docs/records/`（`SISTER_SYNC_2612_*`、`SYNC_26_3_BACKPORT_26_1_2_20261021.md` 等）。
 
-## 验证范围与已知边界
+## 本线与姊妹 Fabric 26.1.2、1.21.11、26.2 线的差异（发布口径）
 
-- 上述代码已通过本线 CI 的 compile-check / 全量 build；新增
-  `./gradlew meshRenderPassTest` 已挂入 `check`，覆盖 RenderPass 生命周期的模型回归。
-  该回归不是实际 Iris / OpenGL 集成测试。
-- **本热修尚无维护者实机 PASS。** 发布前仍须在最终构建上测试：启动日志、格洛克 17 切换、
-  Iris 下第一人称枪体/抛壳/火光、多材质高模枪检视、scope/PIP，以及无光影回归和性能。
-- 已发布 R3 的实机 PASS 只适用于其包含的 R3 修复；不能据此宣称本热修、所有枪包、
-  所有光影包或所有部署形态已验证。
-- 本次不处理「开光影世界全透明」问题；它与本次日志修复无关，仍需单独跟进。
+- **加载器与 Java**：本线是 **NeoForge 26.1.2（release，`26.1.2.97`）+ Java 25**，无硬依赖，不需要 Fabric API；1.21.11 线是 Java 21 + NeoForge 21.11.x。
+- **LRTactical**：本线内置 LR 的 1.1.8 代代码层（投掷物 / 近战 / 起爆器 / 消耗品四类物品与客户端反馈）；**原作 ARR 美术不打包**，也不含 `flash_shield` 或 26.3 R2 才补齐的 LR 全量资产/模块。
+- **渲染与光影**：继承 1.21.11 系的 scope/PIP 与 mesh 管线适配；Iris/光影与热成像在本轮**未做**实机复验；本线不是 26.3 的 RenderPearl / Iris 阶段描述符结构。
+- **枪包谓词**：`1.2.0` 是 SemVer 核心；`dependencies.tacz` 从本轮起按 **1.2.0** 比较，声明 `>=1.1.8` 的枪包照常匹配（build metadata 不参与排序），把上限锁在 1.1.x 的枪包会被判为不匹配。
+- **存档/同步**：第三方 `saveToFile()` 同步键、旧存档迁移矩阵未在本轮重跑，升级前请备份世界、`config/tacz*` 与枪包目录。
+
+## 验证范围（如实分级）
+
+**已通过（2026-12-20 候选构建/客户端证据，源码功能自那以后未改）**
+- `./gradlew build` 通过（候选源码，JDK 25）；
+- NeoForge 26.1.2.97 客户端用该构建启动并进入世界，截图确认 AKM 手持与 HUD 正常；
+- 本轮发版由 GitHub Actions 在 tag `26.1.2的mod文件_1.2.0_R1` 上重新执行
+  `compile-check` / `build` / `release`（`verify_release.py --tag ... --artifact` L0 门禁）并产出 jar，
+  commit 与 SHA-256 见本 Release 的「资产世代记录」。
+
+**本轮未验证 / 不宣称**
+- **Iris / 光影 / Vulkan、真实光影与热成像画面**：本机实例未安装 Iris/光影包，本轮未复验；
+- **可选 Mod 全矩阵**（Cloth Config / PAL / Controllable / SSR / JEI / REI / Carry On / First-person Model 等）、
+  **完整 L0–L4 专服流程、LR 内容包专项、多人联机、旧存档迁移**：未在本轮重跑；
+- 1.21.11 / 26.3 / 26.4 线在 2026-12-23～25 的新修复（剪枝植物受光随机偏移与背面剔除、
+  热像深度补偿默认开启、26.3 R2 的 LR 全量模块等）**未随本版合入**；
+- `docs/COMPATIBILITY.md` 中未实测项保持未实测。
 
 ## 安装与兼容范围
 

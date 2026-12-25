@@ -33,11 +33,11 @@ class ReleaseGateTest(unittest.TestCase):
         temp = tempfile.TemporaryDirectory(prefix="tacz-release-test-")
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
-        self.tag = "26.1.2_R3"
+        self.tag = "26.1.2的mod文件_1.2.0_R1"
         self.properties = {
             "minecraft_version": "26.1.2", "minecraft_version_range": "[26.1.2]",
             "neo_version": "26.1.2.97", "mod_id": "tacz", "mod_name": "TaCZ: Renovated",
-            "mod_license": "GPL-3.0-only", "mod_version": "1.1.8+neoforge.26.1.2.R3",
+            "mod_license": "GPL-3.0-only", "mod_version": "1.2.0+neoforge.26.1.2.R1",
         }
         self.write_properties()
         self.notes = self.root / "docs/publish/RELEASE_NOTES.md"
@@ -85,9 +85,13 @@ class ReleaseGateTest(unittest.TestCase):
         self.assertEqual(digest, hashlib.sha256(self.jar.read_bytes()).hexdigest())
 
     def test_wrong_tags(self):
-        for tag in ("26.1.2_R2", "1.21.11_R3", "26.1.2", "26.1.2_R3\n", "26.1.2_R3;exit 0"):
+        for tag in ("26.1.2_R2", "1.21.11_R3", "26.1.2", "26.1.2_R3\n", "26.1.2_R3;exit 0",
+                    "26.1.2的mod文件_1.2.0_R2", "26.2的mod文件_1.2.0_R1", "26.1.2的mod文件_1.1.8_R1"):
             with self.subTest(tag=tag), self.assertRaises(ValueError):
                 gate.check_source(self.root, tag)
+
+    def test_legacy_tag_still_accepted(self):
+        self.assertEqual(gate.check_source(self.root, "26.1.2_R1"), self.properties)
 
     def test_wrong_properties(self):
         cases = (("minecraft_version", "1.21.11"), ("minecraft_version_range", "[26.2]"),
@@ -126,7 +130,7 @@ class ReleaseGateTest(unittest.TestCase):
     def test_wrong_packaged_metadata(self):
         original = self.entries["META-INF/neoforge.mods.toml"]
         replacements = (
-            ('version="1.1.8+neoforge.26.1.2.R3"', 'version="1.1.8+neoforge.26.1.2.R2"'),
+            ('version="1.2.0+neoforge.26.1.2.R1"', 'version="1.2.0+neoforge.26.1.2.R2"'),
             ('modId="tacz"', 'modId="wrong"'),
             ('versionRange="[26.1.2]"', 'versionRange="[1.21.11]"'),
             ('versionRange="[26.1.2.97,)"', 'versionRange="[21.11.45,)"'),

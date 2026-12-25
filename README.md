@@ -13,10 +13,12 @@
 
 本仓库把 TaCZ 移植到 **Minecraft 26.1.2 NeoForge**。游戏语义来自姊妹项目
 [TaCZ Refabricated Unofficial](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial)
-（Fabric 26.x / 1.21.11 移植）的 26.1.2 分支；本仓库当前源码版本为
-**`1.2.0+neoforge.26.1.2.R1`**。
+（Fabric 26.x / 1.21.11 移植）的 26.1.2 分支；本仓库当前发布版本为
+**`1.2.0+neoforge.26.1.2.R1`**（2026-12-25 已发布，tag `26.1.2的mod文件_1.2.0_R1`）。
+本线独有的移植坑见
+[`docs/records/PITFALLS_26_1_2_20261225.md`](docs/records/PITFALLS_26_1_2_20261225.md)。
 
-[问题反馈](https://github.com/q14433686-arch/TaCZ-Renovated/issues)
+[问题反馈](https://github.com/q14433686-arch/TaCZ_Renovated/issues)
 · [姊妹项目（Fabric）](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial)
 · [原始 TaCZ 项目](https://github.com/MCModderAnchor/TACZ)
 
@@ -24,9 +26,11 @@
 
 | Minecraft | 加载器 | 状态 |
 |---|---|---|
-| **26.1.2** | NeoForge | **本仓库默认分支**（`1.2.0+neoforge.26.1.2.R1` 源码；发布文件见 [Releases](https://github.com/q14433686-arch/TaCZ_Renovated/releases) 与 [CurseForge 1663324](https://www.curseforge.com/minecraft/mc-mods/unofficial-tacz-renovated)） |
-| **26.2** | NeoForge | [`26.2` 分支](https://github.com/q14433686-arch/TaCZ-Renovated/tree/26.2)（`1.1.8+neoforge.26.2.R1` 已发布） |
-| **1.21.11** | NeoForge | [`1.21.11` 分支](https://github.com/q14433686-arch/TaCZ-Renovated/tree/1.21.11)（`1.1.8+neoforge.1.21.11.R1` 已发布） |
+| **26.1.2** | NeoForge | **本仓库默认分支**（`1.2.0+neoforge.26.1.2.R1` 已发布，tag `26.1.2的mod文件_1.2.0_R1`；发布文件见 [Releases](https://github.com/q14433686-arch/TaCZ_Renovated/releases) 与 [CurseForge 1663324](https://www.curseforge.com/minecraft/mc-mods/unofficial-tacz-renovated)） |
+| **26.2** | NeoForge | [`26.2` 分支](https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.2)（`1.2.0+neoforge.26.2.R1` 已发布） |
+| **1.21.11** | NeoForge | [`1.21.11` 分支](https://github.com/q14433686-arch/TaCZ_Renovated/tree/1.21.11)（`1.2.0+neoforge.1.21.11.R2` 已发布） |
+| **26.3** | NeoForge | [`26.3` 分支](https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.3)（`1.2.0+neoforge.26.3.R1` 已发布） |
+| **26.4 / 26.4.1** | NeoForge | 独立仓库 [`TaCZ_Renovated_26.4`](https://github.com/q14433686-arch/TaCZ_Renovated_26.4) / [`TaCZ_Renovated_26.4.1`](https://github.com/q14433686-arch/TaCZ_Renovated_26.4.1)（`1.2.0` R1 已发布） |
 | 26.2 / 26.1.2 / 1.21.11 | Fabric | 由[姊妹项目](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial)提供 |
 
 ---

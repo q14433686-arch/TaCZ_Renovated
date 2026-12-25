@@ -3,7 +3,7 @@
 版本号格式：`1.1.8+neoforge.26.1.2.<标签>`。`+` 之后是 SemVer build metadata，
 因此枪包的 `tacz >= 1.1.8` 依赖检查照常通过（**禁止**改用 `-`，那是 pre-release，会静默不满足 `>=1.1.8`）。
 
-## 1.2.0+neoforge.26.1.2.R1 — 2026-12-20（未发布）
+## 1.2.0+neoforge.26.1.2.R1 — 2026-12-25
 
 全量移植姊妹项目 `26.1.2` 线 1.2.0 的行为，并补齐源码级等价审计发现的遗漏：
 Bedrock 动画 `particle_effects` 与动画状态机 exiting epoch、Lua 脚本 API 守卫、
@@ -13,8 +13,13 @@ Bedrock 动画 `particle_effects` 与动画状态机 exiting epoch、Lua 脚本 
 第一人称弹道旋转冻结，以及标靶/雕像主人档案的原生 `ResolvableProfile` 持久化、
 旧 `owner_name`/`Owner` 标签迁移、异步身份解析与渲染插值。
 
-验证：`./gradlew build` 通过；NeoForge 26.1.2.97 客户端使用本构建启动并进入世界，
+验证（2026-12-20 候选源码）：`./gradlew build` 通过；NeoForge 26.1.2.97 客户端使用本构建启动并进入世界，
 截图确认 AKM 手持与 HUD 正常。本机实例未安装 Iris/光影包，真实光影与热成像画面仍待有环境时验收。
+2026-12-25 发布 1.2.0 R1（tag `26.1.2的mod文件_1.2.0_R1`）：源码功能未再改动，由 GitHub
+Actions 在该 tag 上重新执行 compile-check / build / release（`verify_release.py --artifact`
+L0 门禁）并产出 jar；**本轮未重跑游戏内测试**，以上 12-20 的实机结论不自动覆盖可选 Mod
+矩阵、光影/热成像或完整专服流程。本线独有的移植坑见
+[`docs/records/PITFALLS_26_1_2_20261225.md`](docs/records/PITFALLS_26_1_2_20261225.md)。
 有意保留 Renovated 的 Glock 17 draw 音效清理与 XMAG 空仓换弹保护。
 
 ## 1.1.8+neoforge.26.1.2.R3-hotfix4 — 未发布

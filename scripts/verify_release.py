@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """26.1.2 release preflight and built-jar L0 checks (Python 3.11+, stdlib only).
 
-    python3 scripts/verify_release.py --tag 26.1.2_R3-hotfix2
-    python3 scripts/verify_release.py --tag 26.1.2_R3-hotfix2 --artifact
+    python3 scripts/verify_release.py --tag 26.1.2的mod文件_1.2.0_R1
+    python3 scripts/verify_release.py --tag 26.1.2的mod文件_1.2.0_R1 --artifact
+
+    (legacy tags such as 26.1.2_R3-hotfix2 are still accepted when they match the
+    build metadata label exactly)
 
 These checks do not constitute a gameplay test. See docs/publish/ci/README.md.
 """
@@ -43,10 +46,12 @@ def check_source(root: Path, tag: str) -> dict[str, str]:
     require(re.fullmatch(r"26\.1\.2\.\d+", properties["neo_version"]) is not None, "Wrong NeoForge release line")
     require(properties["mod_id"] == "tacz", "mod_id must remain tacz")
     version = properties["mod_version"]
-    match = re.fullmatch(r"1\.1\.8\+neoforge\.26\.1\.2\.(R\d+(?:[.-][A-Za-z0-9]+)*)", version)
-    require(match is not None, "Use 1.1.8+neoforge.26.1.2.R... build metadata, not a pre-release")
-    expected_tag = "26.1.2_" + match.group(1)
-    require(tag == expected_tag, f"Tag/version mismatch: expected {expected_tag}, got {tag}")
+    match = re.fullmatch(r"(\d+\.\d+\.\d+)\+neoforge\.26\.1\.2\.(R\d+(?:[.-][A-Za-z0-9]+)*)", version)
+    require(match is not None, "Use <mod>+neoforge.26.1.2.R... build metadata, not a pre-release")
+    core, label = match.group(1), match.group(2)
+    accepted_tags = (f"26.1.2的mod文件_{core}_{label}", f"26.1.2_{label}")
+    require(tag in accepted_tags,
+            f"Tag/version mismatch: expected {' or '.join(accepted_tags)}, got {tag}")
     notes = (root / "docs/publish/RELEASE_NOTES.md").read_text(encoding="utf-8")
     markers = re.findall(r"^<!-- release-version: (.+) -->$", notes, re.MULTILINE)
     require(markers == [version], "Release notes are a draft or refer to another version; review their release-version marker")
