@@ -44,7 +44,8 @@ public class TextShowRender implements IFunctionalSubmitter {
         }
         // This is a local first-person pass. The resolver additionally compares the
         // stack to the held gun, because attachment rendering passes a stack copy.
-        String text = PapiManager.getTextShow(textShow.getTextKey(), gunStack, Minecraft.getInstance().player);
+        String text = PapiManager.getTextShow(textShow.getTextKey(), gunStack,
+                textShow.getRangefinder(), Minecraft.getInstance().player);
         if (StringUtils.isBlank(text)) {
             return;
         }

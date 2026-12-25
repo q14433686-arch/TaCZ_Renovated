@@ -1,26 +1,47 @@
 package com.tacz.guns.client.model.papi;
 
 import com.google.common.collect.Maps;
+import com.tacz.guns.client.resource.pojo.display.gun.Rangefinder;
 import net.minecraft.locale.Language;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 
 public final class PapiManager {
-    private static final Map<String, Function<ItemStack, String>> PAPI = Maps.newHashMap();
+    private static final Map<String, BiFunction<ItemStack, Rangefinder, String>> PAPI = Maps.newHashMap();
 
     // 注册，不知道放哪里，先放这
     static {
         addPapi(PlayerNamePapi.NAME, new PlayerNamePapi());
-        addPapi(AmmoCountPapi.NAME, new AmmoCountPapi());
+        // 26.2 的本地弹药数视图需要单独拿到 localOwner；用可识别包装器注册，而不是走 addPapi 的
+        // 普通 Function 适配器（否则会丢掉 AmmoCountPapi 身份，本地视图退回公共视图）。
+        PAPI.put("%" + AmmoCountPapi.NAME + "%", new LocalAmmoProvider());
+        // 与 26.1.2 / 26.3 对齐：%rangefinder% 是带配置的世界查询，由 RangefinderReadout 按
+        // TextShow 的 rangefinder 定义取样；没有配 rangefinder 时返回空串（占位符仅在文本里
+        // 真出现时才解析）。
+        PAPI.put("%rangefinder%", RangefinderReadout::read);
+    }
+
+    /**
+     * 为 {@link #getTextShow} 保留「本地弹药数」通道的包装器；若外部插件用 {@code addPapi}
+     * 覆盖 {@code ammo_count}，条目会变成普通适配器，本包装器特判自然失效。
+     */
+    private static final class LocalAmmoProvider implements BiFunction<ItemStack, Rangefinder, String> {
+        private final AmmoCountPapi provider = new AmmoCountPapi();
+
+        @Override
+        public String apply(ItemStack stack, Rangefinder ignored) {
+            return provider.apply(stack);
+        }
     }
 
     public static void addPapi(String textKey, Function<ItemStack, String> function) {
         textKey = "%" + textKey + "%";
-        PAPI.put(textKey, function);
+        PAPI.put(textKey, (stack, ignored) -> function.apply(stack));
     }
 
     /**
@@ -54,7 +75,7 @@ public final class PapiManager {
      * 本仓 {@code LanguageMixin} 挂的就是它）。</p>
      */
     public static String getTextShow(String textKey, ItemStack stack) {
-        return getTextShow(textKey, stack, null);
+        return getTextShow(textKey, stack, null, null);
     }
 
     /**
@@ -64,14 +85,29 @@ public final class PapiManager {
      * 接口，会多走一步 {@code String.format}（因果链见上面 javadoc）。</p>
      */
     public static String getTextShow(String textKey, ItemStack stack, @Nullable LocalPlayer localOwner) {
+        return getTextShow(textKey, stack, null, localOwner);
+    }
+
+    /**
+     * 完整版本：同时携带瞄具文字节点上的 {@code rangefinder} 定义与第一人称本地玩家。
+     *
+     * <p>26.2 原有的「本地弹药数视图」依赖 {@code localOwner}，而 26.1.2/26.3 的测距文字
+     * {@code %rangefinder%} 依赖 {@code Rangefinder} 配置；两者都在 {@code TextShowRender}
+     * 里可得，所以这里合并成一个 4 参入口，避免新增 3 参 {@code Rangefinder} 重载后与
+     * {@code LocalPlayer} 重载在 {@code null} 实参处产生重载歧义。</p>
+     */
+    public static String getTextShow(String textKey, ItemStack stack, @Nullable Rangefinder config,
+                                     @Nullable LocalPlayer localOwner) {
         String text = Language.getInstance().getOrDefault(textKey);
         for (var entry : PAPI.entrySet()) {
             String placeholder = entry.getKey();
-            Function<ItemStack, String> provider = entry.getValue();
+            // No world queries for an ammo count or literal.
+            if (!text.contains(placeholder)) continue;
+            BiFunction<ItemStack, Rangefinder, String> provider = entry.getValue();
             // Do not override an addon which registered its own ammo_count provider.
-            String data = provider.getClass() == AmmoCountPapi.class
-                    ? ((AmmoCountPapi) provider).applyForLocalView(stack, localOwner)
-                    : provider.apply(stack);
+            String data = provider instanceof LocalAmmoProvider ammo
+                    ? ammo.provider.applyForLocalView(stack, localOwner)
+                    : provider.apply(stack, config);
             text = text.replace(placeholder, data);
         }
         return text;
