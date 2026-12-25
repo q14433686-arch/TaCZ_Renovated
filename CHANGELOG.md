@@ -3,7 +3,12 @@
 版本号格式：`<mod-semver>+neoforge.<mc>.<标签>`。`+` 后是 SemVer build metadata，
 不参与排序；不要把它改成 `-neoforge...` pre-release。
 
-## 1.2.0+neoforge.26.4.R1 — 2026-12-22（未发布 · 26.4 移植候选 · 本地 clean build 通过、未实机）
+## 1.2.0+neoforge.26.4.R1（已发布，2026-12-25；tag `26.4的mod文件_1.2.0_R1`）
+
+正式发版信息（相对最初 2026-12-22 候选说明的状态更新；下列第 1–5 轮开发记录保留备查）：
+- 源码仓库：独立仓 [TaCZ_Renovated_26.4](https://github.com/q14433686-arch/TaCZ_Renovated_26.4)，正式分支 `26.4`；Release 由 `release.yml` 在推 tag 时自动构建并发布（非草稿）。
+- 验证更新：正式 JUnit **144/144**、隔离套件（光照 35 项）与 jar 审计在基线提交 CI 全部通过；玩家实机（26.4 + NeoForge 26.4.0.34-beta + Complementary Shaders）已确认命令树崩溃修复、光影瞄具/热成像、枪口火光及草/树苗受光最终版对齐（“还好”）。
+- 26.4 完整移植坑与发版门禁说明归档于 [`docs/records/PITFALLS_26_4_20261225.md`](docs/records/PITFALLS_26_4_20261225.md)；Release 正文见 [`docs/publish/RELEASE_NOTES.md`](docs/publish/RELEASE_NOTES.md)（其中“验证范围”如实列出仍未测的专服矩阵与可选模组）。
 
 - 目标改为 Minecraft **26.4**，NeoForge **26.4.0.34-beta**（beta 通道）；`mod_version` 为
   `1.2.0+neoforge.26.4.R1`。26.4.1（NeoForge 26.4.1.5-beta）未纳入，另立候选。
@@ -54,8 +59,8 @@
   隔离光照套件 35 项（断言模型走 `surface_model` 管线），正式 JUnit 144 项、完整构建通过。
   同步修正 `scripts/test_thermal_compensation_ui.py`：其仍断言热像深度补偿默认关闭，导致
   `isolated-contracts` CI 在 1ec01a65 上失败；现改为断言默认开启，README/COMPATIBILITY 同步。
-- **待实地验证**：专服 L0–L3、客户端 GPU、多人联机、闪光盾箭矢格挡、选择/条件物品模型时序、
-  屏幕关闭按键回放、Cloth `tacz-pre.toml` 保存及可选模组运行时均**未验证**。
+- **验证边界（发版时如实保留）**：客户端 GPU/光影、瞄具与植物受光已实机验证；专服 L0–L3 完整矩阵、多人多客户端联机、闪光盾箭矢格挡专项、选择/条件物品模型时序专项、
+  Cloth `tacz-pre.toml` 保存及部分可选模组运行时仍**未做专项验证**。
   详见 [26.4 移植计划](docs/investigations/WP264_0_PORT_PLAN_20261222.md) §6。
 - CI 工作流已适配 26.4：`build.yml`/`compile-check.yml` 触发分支加入 `26.4`，构建产物名改为
   `TaCZ-Renovated-26.4-<sha>`；`consistency.yml` 的 26.3+ 守卫对 26.4 生效；`release.yml`

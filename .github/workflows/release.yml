@@ -1,15 +1,9 @@
-# 发布 workflow（26.2 线，R3 起自动化 RELEASE.md §2 第 3/4 步）：
+# 发布 workflow（26.4 线，独立仓库 TaCZ_Renovated_26.4）：
 #   校验 tag 名 → checkout 指定 tag → gradle build → L0 静态自检（发布门）→ GitHub Release 挂 jar。
-# jar 只在 GitHub 侧构建与上传，本地/沙箱无需下载 CI 产物。
-# 用法：先 push tag，再 `gh workflow run release -f tag=<tag> -f title=<标题>`。
+# 用法：push 匹配的 `26.4的mod文件_1.2.0_R*` tag 会自动触发（DRAFT=false）并直接发布；
+#       也可手动 `gh workflow run release -f tag=<tag> -f title=<标题>`（默认先建草稿）。
 # 正文取 docs/publish/RELEASE_NOTES.md（每次发版更新）。
-#
-# 2026-09-07 R3 修复稿（与 26.1.2 线同规格；保留本线 Java 25 与 L0 检查）：
-#   1. gh release create 没有 --tag-name 选项（TAG 是位置参数），旧写法必挂在最后一步；
-#   2. checkout 的 ref 加 refs/tags/ 前缀，避免把分支名当 tag 拉取导致 fetch 失败；
-#   3. 只接受本线 tag，禁止误传分支名 / SHA / 其他 Minecraft 版本；
-#   4. 禁止覆写已有 Release（含草稿）；
-#   5. 构建后复核 tag 未移动，Release 正文追加 commit + SHA-256 世代记录。
+# 安全约束：禁止覆写已有 Release（含草稿）；tag 在构建期间不得移动（中文 tag 走 jq @uri 编码后查询 API）。
 
 name: release
 
@@ -20,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: '已存在的本线 tag，须匹配 mod_version（例如 26.4的mod文件_1.2.0_R1）'
+        description: '已存在的本线 tag，须匹配 mod_version（例如 26.4的mod文件_1.2.0_R1，兼容旧式 26.4_R1）'
         required: true
         type: string
       title:
@@ -32,9 +26,13 @@ on:
         required: false
         default: true
         type: boolean
+  push:
+    tags:
+      - '26.4的mod文件_1.2.0_R*'
+      - '26.4_R*'
 
 concurrency:
-  group: release-${{ inputs.tag }}
+  group: release-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -45,7 +43,7 @@ jobs:
       run:
         shell: bash
     env:
-      TAG: ${{ inputs.tag }}
+      TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - name: Only accept 26.4 release tags
         run: |
@@ -58,7 +56,7 @@ jobs:
 
       - uses: actions/checkout@v4
         with:
-          ref: refs/tags/${{ inputs.tag }}
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
           persist-credentials: false
 
       - name: Release preflight
@@ -96,20 +94,15 @@ jobs:
           V="$(grep -E '^mod_version=' gradle.properties | head -1 | cut -d= -f2-)"
           echo "mod_version: $V"
           case "$JAR" in *"$V"*) ;; *) echo "::error::jar 文件名不含当前版本串 $V"; exit 1;; esac
-          # jarJar 内嵌库（luaj + commons-math3，真实启动器 NoClassDefFoundError 防线）
           unzip -l "$JAR" | grep -q 'META-INF/jarjar/.*luaj.*\.jar'
           unzip -l "$JAR" | grep -q 'META-INF/jarjar/.*commons-math3.*\.jar'
-          # mods.toml 版本串与 gradle.properties 一致
           unzip -l "$JAR" | grep -q 'META-INF/neoforge.mods.toml'
           unzip -p "$JAR" META-INF/neoforge.mods.toml | grep -Fq "version=\"${V}\""
-          # mixin json 与磁盘清单一一对应（0 缺失）
           for f in src/main/resources/*mixins*.json; do
             b="$(basename "$f")"
             unzip -l "$JAR" | grep -q "$b" || { echo "::error::jar 缺 mixin 配置 $b"; exit 1; }
           done
-          # AT 在
           unzip -p "$JAR" META-INF/accesstransformer.cfg > /dev/null
-          # 版本一致性门禁（AGENTS §1）
           bash scripts/check_release_consistency.sh --strict
           echo "L0 全部通过"
 
@@ -117,11 +110,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TITLE: ${{ inputs.title }}
-          DRAFT: ${{ inputs.draft }}
+          DRAFT: ${{ github.event_name == 'push' && 'false' || inputs.draft }}
         run: |
           set -euo pipefail
           COMMIT=$(git rev-parse HEAD)
-          REMOTE_COMMIT=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$TAG" --jq .sha)
+          TAG_API=$(jq -rn --arg v "$TAG" '$v|@uri')
+          REMOTE_COMMIT=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$TAG_API" --jq .sha)
           [[ "$COMMIT" == "$REMOTE_COMMIT" ]] || { echo '::error::Tag moved during the build'; exit 1; }
           JAR=$(ls build/libs/*.jar | grep -v '\-sources' | head -1)
           SHA256=$(sha256sum "$JAR" | cut -d' ' -f1)
@@ -129,7 +123,6 @@ jobs:
           cp docs/publish/RELEASE_NOTES.md "$BODY"
           printf '\n## 资产世代记录\n\n| UTC 时间 | 构建 commit | 文件 | sha256 |\n|---|---|---|---|\n' >> "$BODY"
           printf '| %s | %s | `%s` | `%s` |\n' "$(date -u +%FT%TZ)" "$COMMIT" "$(basename "$JAR")" "$SHA256" >> "$BODY"
-          # TAG 是位置参数；gh release create 没有 --tag-name 选项。
           ARGS=("$TAG" "$JAR" --repo "$GITHUB_REPOSITORY" --verify-tag --notes-file "$BODY"
                 --title "${TITLE:-TaCZ: Renovated — $TAG}")
           if [ "$DRAFT" = 'true' ]; then ARGS+=(--draft); fi

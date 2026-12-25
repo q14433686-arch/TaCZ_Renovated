@@ -1,7 +1,9 @@
 # 移植状态
 
 目标版本：Minecraft **26.4** + NeoForge **26.4.0.34-beta**（beta 钉选）。
-当前源码版本：**1.2.0+neoforge.26.4.R1**（未发布候选；**本地 clean build 通过、未实机**）。
+当前源码版本：**1.2.0+neoforge.26.4.R1**（**2026-12-25 已发布**，tag `26.4的mod文件_1.2.0_R1`，独立仓 `TaCZ_Renovated_26.4` 分支 `26.4`）。
+
+发版状态更新：CI `build`/`compile-check`/`consistency` 全绿（JUnit 144/144、隔离契约全过）；玩家已在 26.4 + NeoForge 26.4.0.34-beta + Complementary Shaders 下实机确认命令崩溃修复、热成像与瞄具特效、枪口火光与植物模型受光最终版修复。未测边界（专服 L0–L3 完整矩阵、可选模组矩阵等）见发布说明 [`publish/RELEASE_NOTES.md`](publish/RELEASE_NOTES.md)；本线独有坑已归档 [`records/PITFALLS_26_4_20261225.md`](records/PITFALLS_26_4_20261225.md)。
 上一条线（26.3 候选 `1.2.0+neoforge.26.3.R1`）的记录保留在下文，仅供历史参考。
 
 **2026-12-22 26.4 移植候选**：完整计划、已完成项、MISSING 13 个文件的逐项结论及未验证清单见
@@ -37,7 +39,7 @@ API 证据见 [`records/NEOFORGE_264_API_EVIDENCE_20261222.md`](records/NEOFORGE
   树苗、花等非实心 `RenderShape.MODEL` 方块走该路径；光影与非光影相同。`ScopeThermalExperimentalDepthCompensation`
   默认改为开启（Cloth 配置界面/语言同步），历史配置里的 `false` 仍需手动改掉或删去该行。
   正式 JUnit 144 项、隔离光照 35 项与 jar 审计通过；游戏内对齐仍待玩家实测（1.21.11 线同源
-  缺陷尚未回移）。
+  缺陷已回移至其 R2 版）。
 - **2026-12-25 实机光照第五轮**：玩家反馈对齐后仍出现「前后调换的重合」——根因是模型叠加
   复用 `withCull(false)` 的 `SURFACE` 管线，cross 模型的每个平面含正反两面，关闭背面剔除后
   镜像背面纹理叠在正面上形成双曝光。新增 `FlashMaterials.surfaceModel`（`withCull(true)`，

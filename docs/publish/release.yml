@@ -1,8 +1,9 @@
-# 发布 workflow（26.2 线，R3 起自动化 RELEASE.md §2 第 3/4 步）：
-#   checkout 指定 tag → gradle build → L0 静态自检（发布门）→ GitHub Release 挂 jar。
-# jar 只在 GitHub 侧构建与上传，本地/沙箱无需下载 CI 产物。
-# 用法：先 push tag，再 `gh workflow run release -f tag=<tag> -f title=<标题>`。
+# 发布 workflow（26.4 线，独立仓库 TaCZ_Renovated_26.4）：
+#   校验 tag 名 → checkout 指定 tag → gradle build → L0 静态自检（发布门）→ GitHub Release 挂 jar。
+# 用法：push 匹配的 `26.4的mod文件_1.2.0_R*` tag 会自动触发（DRAFT=false）并直接发布；
+#       也可手动 `gh workflow run release -f tag=<tag> -f title=<标题>`（默认先建草稿）。
 # 正文取 docs/publish/RELEASE_NOTES.md（每次发版更新）。
+# 安全约束：禁止覆写已有 Release（含草稿）；tag 在构建期间不得移动（中文 tag 走 jq @uri 编码后查询 API）。
 
 name: release
 
@@ -13,24 +14,67 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: '已存在的 tag（例如 26.2_R3）'
+        description: '已存在的本线 tag，须匹配 mod_version（例如 26.4的mod文件_1.2.0_R1，兼容旧式 26.4_R1）'
         required: true
+        type: string
       title:
-        description: 'Release 标题'
+        description: 'Release 标题（可留空）'
         required: false
+        type: string
+      draft:
+        description: '先创建草稿；取消勾选才直接公开发布（需完成本线实机验收）'
+        required: false
+        default: true
+        type: boolean
+  push:
+    tags:
+      - '26.4的mod文件_1.2.0_R*'
+      - '26.4_R*'
 
 concurrency:
-  group: release-${{ github.event.inputs.tag }}
+  group: release-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
     steps:
+      - name: Only accept 26.4 release tags
+        run: |
+          set -euo pipefail
+          if [[ ! "$TAG" =~ ^26\.4_R[0-9]+([.-][A-Za-z0-9]+)*$ ]] \
+             && [[ ! "$TAG" =~ ^26\.4的mod文件_[0-9]+\.[0-9]+\.[0-9]+_R[0-9]+([._-][A-Za-z0-9]+)*$ ]]; then
+            echo '::error::Expected a 26.4_R... or 26.4的mod文件_... tag, not a branch/SHA/other Minecraft version'
+            exit 1
+          fi
+
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.inputs.tag }}
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
+          persist-credentials: false
+
+      - name: Release preflight
+        run: |
+          set -euo pipefail
+          bash scripts/check_release_consistency.sh --strict
+
+      - name: Refuse to overwrite an existing release (including drafts)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # An API failure must abort, not be mistaken for "release does not exist".
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name' > "$RUNNER_TEMP/release-tags.txt"
+          if grep -Fxq "$TAG" "$RUNNER_TEMP/release-tags.txt"; then
+            echo '::error::Release already exists; use a new build-metadata version and tag for a hotfix'
+            exit 1
+          fi
 
       - uses: actions/setup-java@v4
         with:
@@ -50,31 +94,36 @@ jobs:
           V="$(grep -E '^mod_version=' gradle.properties | head -1 | cut -d= -f2-)"
           echo "mod_version: $V"
           case "$JAR" in *"$V"*) ;; *) echo "::error::jar 文件名不含当前版本串 $V"; exit 1;; esac
-          # jarJar 内嵌库（luaj + commons-math3，真实启动器 NoClassDefFoundError 防线）
           unzip -l "$JAR" | grep -q 'META-INF/jarjar/.*luaj.*\.jar'
           unzip -l "$JAR" | grep -q 'META-INF/jarjar/.*commons-math3.*\.jar'
-          # mods.toml 版本串与 gradle.properties 一致
           unzip -l "$JAR" | grep -q 'META-INF/neoforge.mods.toml'
           unzip -p "$JAR" META-INF/neoforge.mods.toml | grep -Fq "version=\"${V}\""
-          # mixin json 与磁盘清单一一对应（0 缺失）
           for f in src/main/resources/*mixins*.json; do
             b="$(basename "$f")"
             unzip -l "$JAR" | grep -q "$b" || { echo "::error::jar 缺 mixin 配置 $b"; exit 1; }
           done
-          # AT 在
           unzip -p "$JAR" META-INF/accesstransformer.cfg > /dev/null
-          # 版本一致性门禁（AGENTS §1）
           bash scripts/check_release_consistency.sh --strict
           echo "L0 全部通过"
 
       - name: create GitHub release
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ github.event.inputs.tag }}
-          TITLE: ${{ github.event.inputs.title }}
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ inputs.title }}
+          DRAFT: ${{ github.event_name == 'push' && 'false' || inputs.draft }}
         run: |
+          set -euo pipefail
+          COMMIT=$(git rev-parse HEAD)
+          TAG_API=$(jq -rn --arg v "$TAG" '$v|@uri')
+          REMOTE_COMMIT=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$TAG_API" --jq .sha)
+          [[ "$COMMIT" == "$REMOTE_COMMIT" ]] || { echo '::error::Tag moved during the build'; exit 1; }
           JAR=$(ls build/libs/*.jar | grep -v '\-sources' | head -1)
-          ARGS=(--verify-tag --tag-name "$TAG" "$JAR")
-          [ -n "$TITLE" ] && ARGS+=(--title "$TITLE")
-          [ -f docs/publish/RELEASE_NOTES.md ] && ARGS+=(--notes-file docs/publish/RELEASE_NOTES.md)
+          SHA256=$(sha256sum "$JAR" | cut -d' ' -f1)
+          BODY="$RUNNER_TEMP/release-notes.md"
+          cp docs/publish/RELEASE_NOTES.md "$BODY"
+          printf '\n## 资产世代记录\n\n| UTC 时间 | 构建 commit | 文件 | sha256 |\n|---|---|---|---|\n' >> "$BODY"
+          printf '| %s | %s | `%s` | `%s` |\n' "$(date -u +%FT%TZ)" "$COMMIT" "$(basename "$JAR")" "$SHA256" >> "$BODY"
+          ARGS=("$TAG" "$JAR" --repo "$GITHUB_REPOSITORY" --verify-tag --notes-file "$BODY"
+                --title "${TITLE:-TaCZ: Renovated — $TAG}")
+          if [ "$DRAFT" = 'true' ]; then ARGS+=(--draft); fi
           gh release create "${ARGS[@]}"
