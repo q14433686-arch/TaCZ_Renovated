@@ -58,7 +58,7 @@ public final class ConsumableToggleUse {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
-        if (mc.options.keyUse.matches(InputConstants.Type.KEYBOARD.getOrCreate(event.getKey()))) {
+        if (mc.options.keyUse.matches(InputConstants.Type.KEYSYM.getOrCreate(event.getKey()))) {
             tryCancel(mc);
         }
     }

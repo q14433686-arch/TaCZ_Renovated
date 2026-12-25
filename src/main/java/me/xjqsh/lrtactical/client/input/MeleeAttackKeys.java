@@ -53,7 +53,7 @@ public final class MeleeAttackKeys {
 
     /** Keyboard events are delivered at TAIL and cannot be cancelled. */
     public static void onKeyboard(InputEvent.Key event) {
-        dispatch(InputConstants.Type.KEYBOARD.getOrCreate(event.getKey()), event.getAction());
+        dispatch(InputConstants.Type.KEYSYM.getOrCreate(event.getKey()), event.getAction());
     }
 
     private static void release(InputConstants.Key key) {
@@ -211,14 +211,9 @@ public final class MeleeAttackKeys {
         // 刚切到这把武器的同一 tick 出手时，否则服务端会按旧物品判定并拒绝。
         mc.gameMode.ensureHasSentCarriedItem();
         NetworkHandler.sendToServer(new ClientMessagePrepareMeleeAttack(action, origin, direction));
-        // 挥手动画（纯表现）
-        // 26.3: swing(hand) 单参重载已删，签名变为 swing(hand, SwingAnimation, boolean)。
-        // 这里是近战物品的表现性挥手，取主手物品自己的攻击动画（与 vanilla
-        // Minecraft#startAttack 的取法一致）；第三参 sendToSwingingEntity=false
-        // 同 vanilla 客户端侧的一贯传法 —— 本调用在客户端，服务端的权威结算由
-        // 上一行的 ClientMessagePrepareMeleeAttack 负责，不靠这次挥手同步。
-        player.swing(InteractionHand.MAIN_HAND,
-                player.getItemInHand(InteractionHand.MAIN_HAND).getAttackAnimation(), false);
+        // 挥手动画（纯表现）。26.2 的 Player 只有单参 swing(InteractionHand)：本调用在客户端，
+        // 服务端的权威结算由上一行的 ClientMessagePrepareMeleeAttack 负责，不靠这次挥手同步。
+        player.swing(InteractionHand.MAIN_HAND);
     }
 
     private static void triggerAttackAnimation(ItemStack stack, MeleeAction action) {
