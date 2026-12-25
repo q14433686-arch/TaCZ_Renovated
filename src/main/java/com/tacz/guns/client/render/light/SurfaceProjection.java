@@ -85,7 +85,7 @@ final class SurfaceProjection {
     }
 
     record ModelFace(BakedQuad quad, Identifier atlas, float gain) {}
-    record ModelBlock(BlockPos pos, List<ModelFace> faces) {}
+    record ModelBlock(BlockPos pos, Vec3 offset, List<ModelFace> faces) {}
     record Projection(List<Patch> patches, List<ModelBlock> models) {}
 
     /**
@@ -112,12 +112,17 @@ final class SurfaceProjection {
             if (!state.isSolidRender() || state.getRenderShape()!=RenderShape.MODEL) {
                 if (state.getRenderShape()==RenderShape.MODEL && !state.isAir() && !state.hasBlockEntity()
                         && modelBlocks < MODEL_BLOCKS && modelQuads < MODEL_QUADS) {
-                    var blockCenter = Vec3.atCenterOf(tile);
+                    BlockPos pos = tile.immutable();
+                    // Grass, flowers and other offset-type plants are drawn shifted by a
+                    // position-derived random offset (state.getOffset). Reusing raw baked quads
+                    // without the same offset renders the additive light copy beside the real plant.
+                    Vec3 modelOffset = state.getOffset(pos);
+                    var blockCenter = new Vec3(pos.getX() + .5 + modelOffset.x,
+                            pos.getY() + .5 + modelOffset.y, pos.getZ() + .5 + modelOffset.z);
                     float centerGain = field.gain(blockCenter.x, blockCenter.y, blockCenter.z);
                     if (centerGain >= .006f) {
                         var hit = clip(world, source, blockCenter);
                         if (hit.getType() == HitResult.Type.MISS || tile.equals(hit.getBlockPos())) {
-                            BlockPos pos = tile.immutable();
                             var parts = new ArrayList<BlockModelPart>();
                             Minecraft.getInstance().getModelManager().getBlockModelShaper().getBlockModel(state)
                                     .collectParts(RandomSource.create(state.getSeed(pos)), parts);
@@ -128,8 +133,9 @@ final class SurfaceProjection {
                                     if (modelQuads >= MODEL_QUADS) break scanQuads;
                                     if (quad.lightEmission() == 15) continue;
                                     var a = quad.position0(); var c = quad.position2();
-                                    var qc = new Vec3(pos.getX()+(a.x()+c.x())*.5, pos.getY()+(a.y()+c.y())*.5,
-                                            pos.getZ()+(a.z()+c.z())*.5);
+                                    var qc = new Vec3(pos.getX()+modelOffset.x+(a.x()+c.x())*.5,
+                                            pos.getY()+modelOffset.y+(a.y()+c.y())*.5,
+                                            pos.getZ()+modelOffset.z+(a.z()+c.z())*.5);
                                     float qg = field.gain(qc.x, qc.y, qc.z) * ambient;
                                     if (qg < .006f) continue;
                                     faces.add(new ModelFace(quad, quad.sprite().atlasLocation(), qg));
@@ -137,7 +143,7 @@ final class SurfaceProjection {
                                 }
                             }
                             if (!faces.isEmpty()) {
-                                models.add(new ModelBlock(pos, List.copyOf(faces)));
+                                models.add(new ModelBlock(pos, modelOffset, List.copyOf(faces)));
                                 modelBlocks++;
                             }
                         }

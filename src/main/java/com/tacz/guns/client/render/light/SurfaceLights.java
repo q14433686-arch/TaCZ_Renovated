@@ -59,7 +59,7 @@ public final class SurfaceLights {
     private record Anchor(Identifier gun, Identifier display, boolean first, long frame, Ray ray) {}
     record Draw(List<SurfaceProjection.Patch> patches, List<SurfaceProjection.ModelBlock> models,
                 int rgb, float strength, double bias) {}
-    private record ModelDraw(Identifier atlas, BakedQuad quad, BlockPos pos, float gain, int rgb, double bias) {}
+    private record ModelDraw(Identifier atlas, BakedQuad quad, BlockPos pos, Vec3 offset, float gain, int rgb, double bias) {}
     private static final class Pulse {
         final Vec3 pos, eye, bias;
         final double range;
@@ -259,8 +259,8 @@ public final class SurfaceLights {
             if (!draw.patches.isEmpty()) anyPatches = true;
             for (var block : draw.models) for (var face : block.faces())
                 modelBatches.computeIfAbsent(face.atlas(), k -> new ArrayList<>())
-                        .add(new ModelDraw(face.atlas(), face.quad(), block.pos(), face.gain() * draw.strength,
-                                draw.rgb, draw.bias));
+                        .add(new ModelDraw(face.atlas(), face.quad(), block.pos(), block.offset(),
+                                face.gain() * draw.strength, draw.rgb, draw.bias));
         }
         // Preserve the actual native pass pose rather than assume it is identity.
         // Vertex positions remain camera-relative; projection/view uniforms are owned by vanilla.
@@ -269,7 +269,7 @@ public final class SurfaceLights {
         });
         for (var batch : modelBatches.entrySet()) {
             var faces = batch.getValue();
-            out.submitCustomGeometry(worldPose, FlashMaterials.surface(batch.getKey()),
+            out.submitCustomGeometry(worldPose, FlashMaterials.surfaceModel(batch.getKey()),
                     (pose, vertices) -> drawModel(pose, vertices, faces, camera));
         }
     }
@@ -285,16 +285,18 @@ public final class SurfaceLights {
             float r = Math.min(1f, ((c >> 16) & 255) / 255f * diffuse);
             float g = Math.min(1f, ((c >> 8) & 255) / 255f * diffuse);
             float b = Math.min(1f, (c & 255) / 255f * diffuse);
-            var center = new Vec3(m.pos().getX() + .5 - camera.x, m.pos().getY() + .5 - camera.y,
-                    m.pos().getZ() + .5 - camera.z);
+            double px = m.pos().getX() + m.offset().x;
+            double py = m.pos().getY() + m.offset().y;
+            double pz = m.pos().getZ() + m.offset().z;
+            var center = new Vec3(px + .5 - camera.x, py + .5 - camera.y, pz + .5 - camera.z);
             double len = center.length();
             double bias = m.bias();
             double ox = len > 1e-5 ? -center.x / len * bias : 0;
             double oy = len > 1e-5 ? -center.y / len * bias : 0;
             double oz = len > 1e-5 ? -center.z / len * bias : 0;
             var lifted = entry.copy();
-            lifted.pose().translate((float) (m.pos().getX() - camera.x + ox),
-                    (float) (m.pos().getY() - camera.y + oy), (float) (m.pos().getZ() - camera.z + oz));
+            lifted.pose().translate((float) (px - camera.x + ox),
+                    (float) (py - camera.y + oy), (float) (pz - camera.z + oz));
             vertices.putBulkData(lifted, m.quad(), r, g, b, 1f, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         }
     }

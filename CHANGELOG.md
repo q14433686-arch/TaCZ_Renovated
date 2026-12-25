@@ -4,6 +4,21 @@
 因此枪包的 `tacz >= 1.1.8` / `>= 1.2.0` 依赖检查照常通过（**禁止**改用 `-`，那是 pre-release，会静默不满足 `>=1.1.8`）；
 只写死 `[1.1.8]` 的精确版本约束不再匹配。
 
+## 1.2.0+neoforge.1.21.11.R2（2026-12-25；tag `1.21.11的mod文件_1.2.0_R2`）
+
+R1 发版后的渲染修正（26.4 线同源问题回移，玩法/网络/合成/枪包逻辑零改动）：
+
+- **剪枝植物受光叠加随机偏移修复**：`SurfaceProjection` 提取草、花、树苗等非实心 `MODEL` 方块模型时，
+  补齐原版 `ModelBlockRenderer` 使用的 `state.getOffset(pos)` 位置偏移，并同步用于块中心增益、视线裁剪与
+  `SurfaceLights.drawModel` 的平移提交（`ModelBlock`/`ModelDraw` 携带 `offset`），消除受光副本与原植物的固定错位；
+  模型部件仍按 `RandomSource.create(state.getSeed(pos))` 取样，与区块渲染保持同一随机序列。
+- **剪枝植物受光叠加消除正反面双曝光**：`FlashMaterials` 新增 `SURFACE_MODEL` 层与 `surfaceModel(Identifier)`，
+  模型批次改走该管线并开启背面剔除（`withCull(true)`，着色器宏与 `SURFACE` 对齐）；普通地形贴花 `surface()`/`surface(Identifier)`
+  仍保持双面。修复 cross 模型每个平面同时提交正反两面 quad 时，关闭剔除导致镜像背面纹理叠加在正面形成的
+  「前后调换重合 / 双曝光」。
+- 验证：JDK 21 `gradlew build` 通过（含静态自检），`check_release_consistency.sh --strict` 与 Markdown 链接核验通过；
+  实机像素级观感由使用者复测（R2 相对 R1 不涉及任何服务端/网络/配方改动）。
+
 ## 1.2.0+neoforge.1.21.11.R1（已发布，2026-12-25；tag `1.21.11的mod文件_1.2.0_R1`）
 
 对齐姊妹 Fabric 1.21.11 `1.2.0+fabric.1.21.11.R2` 的内容/玩法基线（移植账本见
