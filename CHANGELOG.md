@@ -52,6 +52,8 @@
   「前后调换」的双曝光；新增启用背面剔除的 `FlashMaterials.surfaceModel`（OIT 同步），
   普通地形贴花仍保持双面，植物模型与 26.4 原版 cutout 块体一致只画朝相机的一面。
   隔离光照套件 35 项（断言模型走 `surface_model` 管线），正式 JUnit 144 项、完整构建通过。
+  同步修正 `scripts/test_thermal_compensation_ui.py`：其仍断言热像深度补偿默认关闭，导致
+  `isolated-contracts` CI 在 1ec01a65 上失败；现改为断言默认开启，README/COMPATIBILITY 同步。
 - **待实地验证**：专服 L0–L3、客户端 GPU、多人联机、闪光盾箭矢格挡、选择/条件物品模型时序、
   屏幕关闭按键回放、Cloth `tacz-pre.toml` 保存及可选模组运行时均**未验证**。
   详见 [26.4 移植计划](docs/investigations/WP264_0_PORT_PLAN_20261222.md) §6。
