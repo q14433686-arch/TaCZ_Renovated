@@ -17,7 +17,7 @@
 
 ### 2026-12-26 R1 重发修订
 
-同日旧 1.2.0 R1 Release 与 tag 已由维护者下架，本版以同一版本号 `1.2.0+neoforge.26.4.1.R1` 与 tag `26.4.1的mod文件_1.2.0_R1` 重发；修正 `lrtactical:advancement/recipes/smith_table.json` 的进度触发条件字段 `recipes` → `recipe`，其余内容与 12-25 R1 相同。
+同日旧 1.2.0 R1 Release 与 tag 已由维护者下架，本版以同一版本号 `1.2.0+neoforge.26.4.1.R1` 与 tag `26.4.1的mod文件_1.2.0_R1` 重发，源码/资源与 12-25 R1 相同。
 
 ### 这是什么
 
