@@ -10,6 +10,7 @@ import com.tacz.guns.util.GunAttachmentChange;
 import com.tacz.guns.util.VirtualOemAttachment;
 import com.tacz.guns.resource.modifier.AttachmentPropertyManager;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -27,8 +28,7 @@ public class ClientMessageRefitGun implements CustomPacketPayload {
     public static final StreamCodec<RegistryFriendlyByteBuf, ClientMessageRefitGun> STREAM_CODEC = StreamCodec.composite(
         ByteBufCodecs.INT, message -> message.attachmentSlotIndex,
         ByteBufCodecs.INT, message -> message.gunSlotIndex,
-        ByteBufCodecs.STRING_UTF8.map(s -> AttachmentType.valueOf(s.toUpperCase(java.util.Locale.ROOT)),
-                t -> t.name().toLowerCase(java.util.Locale.ROOT)), message -> message.attachmentType,
+        ByteBufCodecs.fromCodec(AttachmentType.CODEC, NbtAccounter::unlimitedHeap), message -> message.attachmentType,
         ClientMessageRefitGun::new
     );
 

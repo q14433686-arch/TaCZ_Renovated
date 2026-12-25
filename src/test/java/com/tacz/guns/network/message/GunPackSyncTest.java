@@ -57,7 +57,7 @@ class GunPackSyncTest {
         // This is the old NeoForge channel's actual codec. It writes DataType as an NBT string;
         // the new compressed chunk format deliberately writes ordinals instead.
         StreamCodec<FriendlyByteBuf, Map<DataType, Map<Identifier, String>>> oldCodec =
-                ByteBufCodecs.map(HashMap::new, ByteBufCodecs.fromCodec(DataType.CODEC),
+                ByteBufCodecs.map(HashMap::new, ByteBufCodecs.fromCodec(DataType.CODEC, net.minecraft.nbt.NbtAccounter::unlimitedHeap),
                         ByteBufCodecs.map(HashMap::new, Identifier.STREAM_CODEC, ByteBufCodecs.STRING_UTF8));
         var cache = Map.of(DataType.GUN_DATA, Map.of(Identifier.parse("fixture:gun"), "{name:'配件'}"),
                 DataType.RECIPES, Map.<Identifier, String>of());

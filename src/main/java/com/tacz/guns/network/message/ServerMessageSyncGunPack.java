@@ -6,6 +6,7 @@ import com.tacz.guns.resource.network.DataType;
 import io.netty.handler.codec.DecoderException;
 import net.minecraft.network.Connection;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -26,7 +27,7 @@ public class ServerMessageSyncGunPack implements CustomPacketPayload {
      * the NBT-backed codec, not the ordinal encoding used inside the new compressed chunks.
      */
     public static final StreamCodec<FriendlyByteBuf, ServerMessageSyncGunPack> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8.map(DataType::valueOf, DataType::name),
+            ByteBufCodecs.map(HashMap::new, ByteBufCodecs.fromCodec(DataType.CODEC, NbtAccounter::unlimitedHeap),
                     ByteBufCodecs.map(HashMap::new, Identifier.STREAM_CODEC, ByteBufCodecs.STRING_UTF8)),
             ServerMessageSyncGunPack::getCache,
             ServerMessageSyncGunPack::new

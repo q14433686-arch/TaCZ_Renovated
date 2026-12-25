@@ -144,6 +144,9 @@ descriptor 与来源。
 
 ### C 级（推断，待 CI 或游戏内确认）
 
-- `ByteBufCodecs.fromCodec(NbtOps.INSTANCE, codec)`：编译器报告的签名为 `fromCodec(DynamicOps<T>, Codec<V>)`；选用 NBT 以保持原线上格式（旧版 `fromCodec(codec)` 内部即 NBT）。**线上格式未经运行时验证。**
+- `ByteBufCodecs.fromCodec(Codec<T>, Supplier<NbtAccounter>)`：26.4 中 1 参数 `fromCodec(Codec)` 已不存在；编译器列出的可用重载为本形式
+  与 `fromCodec(DynamicOps, Codec)`（后者返回 `CodecOperation`，不能用于 `map`/`composite`，已弃用）。
+  采用 `NbtAccounter::unlimitedHeap`，线上格式保持 NBT（`GunPackSyncTest` 的 pre-1.2.0 兼容测试依赖此格式）。
+  记账上限取无限制：这些是单个字符串标签，记账无放大，实际大小受网络包帧限制。**运行时兼容性仍需双端验证。**
 - `FluidTags.LAVA` 作为 `isEyeInFluid(TagKey<Fluid>)` 参数：编译器确认 `isEyeInFluid` 接受 `TagKey<Fluid>`；sister 的 `FluidIds.LAVA`（`ResourceKey`）在本基线下**不编译**，故弃用。
 - `ItemHandlerHelper`：sister 的 `cn.sh1rocu.tacz.util.itemhandler` 是 Fabric 侧实现，NeoForge 基线中无对应类；`AbstractGunItem.dropAllAmmo` 恢复为 HEAD 的 `GunAmmoUnloadHelper` 路径（sister 的“退回背包/虚拟备弹”语义**未移植**，见 PORT_PLAN）。
