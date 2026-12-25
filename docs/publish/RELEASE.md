@@ -1,4 +1,4 @@
-# 发布物料：TaCZ: Renovated（26.4 线，独立仓 TaCZ_Renovated_26.4）
+# 发布物料：TaCZ: Renovated（26.4 线，主仓 TaCZ_Renovated 的 26.4 分支）
 
 > §1 是 GitHub Release 正文（`docs/publish/RELEASE_NOTES.md`，每次发版更新）；
 > §2 是发布操作清单；§3 是平台规则要点。
@@ -24,7 +24,7 @@
    - `bash scripts/check_release_consistency.sh --strict`
    - `consistency.yml` 中的 Python 静态守卫与 Markdown 相对链接核验；
    - 涉及 Java/资源改动时跑 `gradlew build` 与 `run_isolated_tests.py`（注意 Windows symlink 特权限制）；
-4. 提交并推送到 `https://github.com/q14433686-arch/TaCZ_Renovated_26.4.git` 的 `26.4` 分支（用 SSH over 443）；
+4. 提交并推送到主仓 `https://github.com/q14433686-arch/TaCZ_Renovated.git` 的 `26.4` 分支（用 SSH over 443）；
 5. 在最终提交打 annotated tag `26.4的mod文件_1.2.0_R<n>` 并 push；`release.yml` 自动 checkout tag → `gradlew build` → L0 门禁（内嵌 luaj/commons-math3、`neoforge.mods.toml` 版本、mixin、AT、`--strict`）→ 创建非草稿 Release 并追加 commit + SHA-256 资产世代记录；
 6. `release.yml` **拒绝覆盖同名 Release（含草稿）**，禁止强推移动 tag；发错需 bump 新版本号重发；
 7. 发布后回填 README「选择你的版本」表链接，并把 CI 产出的 Release jar 同步到测试实例 `mods/`（注意替换旧 jar 避免重复 mod id）。

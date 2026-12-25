@@ -5,10 +5,10 @@
 
 ## 1.2.0+neoforge.26.4.R1（已发布，2026-12-25 / 2026-12-26 重发；tag `26.4的mod文件_1.2.0_R1`）
 
-> **2026-12-26 R1 重发**：维护者下架同日旧 R1 Release 与 tag 后以同一版本号重发；源码/资源与 12-25 R1 相同。
+> **2026-12-26 R1 重发**：维护者下架旧 R1 Release 与 tag 后，26.4 线并入主仓 TaCZ_Renovated 的 26.4 分支并以同一版本号重发（R1，无 hotfix）；源码/资源与 12-25 R1 相同，仅仓库归属与文案同步更新。
 
 正式发版信息（相对最初 2026-12-22 候选说明的状态更新；下列第 1–5 轮开发记录保留备查）：
-- 源码仓库：独立仓 [TaCZ_Renovated_26.4](https://github.com/q14433686-arch/TaCZ_Renovated_26.4)，正式分支 `26.4`；Release 由 `release.yml` 在推 tag 时自动构建并发布（非草稿）。
+- 源码仓库：主仓 [TaCZ_Renovated](https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.4) 的 `26.4` 分支；Release 由 `release.yml` 在推 tag 时自动构建并发布（非草稿）。
 - 验证更新：正式 JUnit **144/144**、隔离套件（光照 35 项）与 jar 审计在基线提交 CI 全部通过；玩家实机（26.4 + NeoForge 26.4.0.34-beta + Complementary Shaders）已确认命令树崩溃修复、光影瞄具/热成像、枪口火光及草/树苗受光最终版对齐（“还好”）。
 - 26.4 完整移植坑与发版门禁说明归档于 [`docs/records/PITFALLS_26_4_20261225.md`](docs/records/PITFALLS_26_4_20261225.md)；Release 正文见 [`docs/publish/RELEASE_NOTES.md`](docs/publish/RELEASE_NOTES.md)（其中“验证范围”如实列出仍未测的专服矩阵与可选模组）。
 

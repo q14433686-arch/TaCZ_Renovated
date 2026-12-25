@@ -1,7 +1,7 @@
 # 移植状态
 
 目标版本：Minecraft **26.4** + NeoForge **26.4.0.34-beta**（beta 钉选）。
-当前源码版本：**1.2.0+neoforge.26.4.R1**（**2026-12-25 已发布**，tag `26.4的mod文件_1.2.0_R1`，独立仓 `TaCZ_Renovated_26.4` 分支 `26.4`）。
+当前源码版本：**1.2.0+neoforge.26.4.R1**（**2026-12-25 首发 / 2026-12-26 主仓重发**，tag `26.4的mod文件_1.2.0_R1`，主仓 `TaCZ_Renovated` 的 `26.4` 分支）。
 
 发版状态更新：CI `build`/`compile-check`/`consistency` 全绿（JUnit 144/144、隔离契约全过）；玩家已在 26.4 + NeoForge 26.4.0.34-beta + Complementary Shaders 下实机确认命令崩溃修复、热成像与瞄具特效、枪口火光与植物模型受光最终版修复。未测边界（专服 L0–L3 完整矩阵、可选模组矩阵等）见发布说明 [`publish/RELEASE_NOTES.md`](publish/RELEASE_NOTES.md)；本线独有坑已归档 [`records/PITFALLS_26_4_20261225.md`](records/PITFALLS_26_4_20261225.md)。
 上一条线（26.3 候选 `1.2.0+neoforge.26.3.R1`）的记录保留在下文，仅供历史参考。
