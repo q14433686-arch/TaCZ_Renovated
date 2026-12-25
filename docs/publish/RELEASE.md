@@ -10,8 +10,8 @@
 
 ## §1 GitHub Release 正文
 
-见 [`RELEASE_NOTES.md`](RELEASE_NOTES.md)。当前版本 `1.2.0+neoforge.1.21.11.R2`，
-tag 为 `1.21.11的mod文件_1.2.0_R2`；标题默认 `TaCZ: Renovated — <tag>`。
+见 [`RELEASE_NOTES.md`](RELEASE_NOTES.md)。当前版本 `1.2.0+neoforge.1.21.11.R1`，
+tag 为 `1.21.11的mod文件_1.2.0_R1`；标题默认 `TaCZ: Renovated — <tag>`。
 
 ---
 
@@ -32,10 +32,10 @@ tag 为 `1.21.11的mod文件_1.2.0_R2`；标题默认 `TaCZ: Renovated — <tag>
 2. 核对 `docs/publish/RELEASE_NOTES.md` 已按本次发版真实状态重写（无“未发布/待实机/零打包”残留），
    README/CHANGELOG/COMPATIBILITY 与 `docs/records/PITFALLS_*` 已同步；
 3. 在最终提交上打 tag 并推送：
-   `git tag 1.21.11的mod文件_1.2.0_R2 && git push origin 1.21.11的mod文件_1.2.0_R2`；
-4. 触发自动化：GitHub → Actions → `release` → Run workflow，填 `tag`（`1.21.11的mod文件_1.2.0_R2`）、
-   `title`（`TaCZ: Renovated — 1.21.11的mod文件_1.2.0_R2`）、`draft=false`
-   （等价 `gh workflow run release -f tag=1.21.11的mod文件_1.2.0_R2 -f title="TaCZ: Renovated — 1.21.11的mod文件_1.2.0_R2"`）；
+   `git tag 1.21.11的mod文件_1.2.0_R1 && git push origin 1.21.11的mod文件_1.2.0_R1`；
+4. 触发自动化：GitHub → Actions → `release` → Run workflow，填 `tag`（`1.21.11的mod文件_1.2.0_R1`）、
+   `title`（`TaCZ: Renovated — 1.21.11的mod文件_1.2.0_R1`）、`draft=false`
+   （等价 `gh workflow run release -f tag=1.21.11的mod文件_1.2.0_R1 -f title="TaCZ: Renovated — 1.21.11的mod文件_1.2.0_R1"`）；
 5. 发布后回填 README「选择你的版本」表的 Release 链接与平台页文件链接；
 6. 若需替换旧 tag（如旧名 `1.21.11的mod文件_R1`），先删除远端旧 tag 与旧 Release，再推新 tag，避免同一构建出现两个名字。
 
