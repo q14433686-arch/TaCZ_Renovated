@@ -5,7 +5,7 @@
 
 ## 1.2.0+neoforge.26.4.R1（已发布，2026-12-25 / 2026-12-26 重发；tag `26.4的mod文件_1.2.0_R1`）
 
-> **2026-12-26 R1 重发**：维护者下架同日旧 R1 Release 与 tag 后以同一版本号重发；修正 `lrtactical:advancement/recipes/smith_table.json` 的触发字段 `recipes` → `recipe`，其余代码/资源与 12-25 R1 相同。
+> **2026-12-26 R1 重发**：维护者下架同日旧 R1 Release 与 tag 后以同一版本号重发；源码/资源与 12-25 R1 相同。
 
 正式发版信息（相对最初 2026-12-22 候选说明的状态更新；下列第 1–5 轮开发记录保留备查）：
 - 源码仓库：独立仓 [TaCZ_Renovated_26.4](https://github.com/q14433686-arch/TaCZ_Renovated_26.4)，正式分支 `26.4`；Release 由 `release.yml` 在推 tag 时自动构建并发布（非草稿）。
