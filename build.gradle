@@ -351,6 +351,14 @@ tasks.named('test', Test).configure {
     // Gradle's default test heap is 512 MB, too small for EphemeralTestServerProvider (a real headless
     // MinecraftServer boot in DataHolderPersistenceTest); the forked executor died with exit 255 in CI.
     maxHeapSize = '2g'
+    // Diagnostics for the forked executor exit 255 (DataHolderPersistenceTest, real headless server):
+    // print the test JVM's own stdout/stderr into the CI log and log why the VM exits.
+    jvmArgs '-Xlog:exit=info'
+    testLogging {
+        showStandardStreams = true
+        events 'started', 'failed', 'standardOut', 'standardError'
+        exceptionFormat 'full'
+    }
     jvmArgumentProviders.add(clientTargetClasspathArguments)
 }
 
