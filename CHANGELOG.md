@@ -3,7 +3,14 @@
 版本号格式：`<mod-semver>+neoforge.<mc>.<标签>`。`+` 后是 SemVer build metadata，
 不参与排序；不要把它改成 `-neoforge...` pre-release。
 
-## 1.2.0+neoforge.26.3.R1 — 2026-12-03（未发布 · 姊妹线 1.2.0 同步）
+## 1.2.0+neoforge.26.3.R1 — 2026-12-25（已发布；tag `26.3的mod文件_1.2.0_R1`；姊妹线 1.2.0 同步）
+
+> **发版状态**：本版由 `26.3` 分支 `a7eeefb0` 的 Actions 构建（Java 25，build #715 /
+> compile-check #709 / consistency #1012 全绿）产物发布；历史隔离测试 270 项通过、
+> 5 项已知合成 XFAIL。**发版时未重跑游戏内、GPU、可选 Mod、专服或双客户端实测**，
+> 各项“待验/未测”边界仍有效；独有移植坑见
+> [`docs/records/PITFALLS_26_3_20261225.md`](docs/records/PITFALLS_26_3_20261225.md)。
+> 下文日期 2026-12-03 为候选同步记录日期。
 
 - 移除 9 个内置 LRTactical 测试物品的索引、工作台配方、创造栏后备项及中英名称；
   正式 LR 内容和第三方数据包的加载逻辑不变。已有旧测试物品不会自动转换：若没有其他

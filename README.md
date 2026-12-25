@@ -12,13 +12,13 @@
 > **中文**：本项目是 TaCZ: Reborn 系列的**非官方社区移植/衍生作品**，**不是官方 TaCZ**，与 TaCZ 原团队（Xqyao / Shuairon / Yumeko）**无关**，也**未获得**其认可或支持。本项目**按“原样”提供**，不提供任何明示或暗示的担保，使用风险自负。
 
 本仓库是把 `26.2` 线 R3-hotfix2 基线社区移植到 **Minecraft 26.3（NeoForge）** 的工作线。
-当前源码版本 `1.2.0+neoforge.26.3.R1`（**未发布候选**；按 Fabric 姊妹线
-1.2.0 快照同步源码和默认枪包，并保留 NeoForge 加载器适配；功能等价尚未证明。
-[`1cdf554` GitHub CI](https://github.com/q14433686-arch/TaCZ_Renovated/actions/runs/47155627278)
-的历史构建和正式 JUnit 116/116 通过，不包含 2026-12-03 本轮后续候选修改；
-当前提交的构建须以其自身 CI 为准，专服和游戏实测尚未完成。
-隔离 JUnit 测试和未解决的弹源边界见 [测试说明](tests/isolated/README.md)，完整状态见
-[docs/PORTING_STATUS.md](docs/PORTING_STATUS.md)）。
+当前发布版本 **`1.2.0+neoforge.26.3.R1`**（2026-12-25 已发布，tag `26.3的mod文件_1.2.0_R1`；
+按 Fabric 姊妹线 1.2.0 快照同步源码和默认枪包，并保留 NeoForge 加载器适配；功能等价尚未完全证明）。
+发版提交 `a7eeefb0` 的 GitHub CI（build #715 / compile-check #709 / consistency #1012）全绿，
+jar 由 Actions 的 Java 25 构建产出；隔离测试为 270 项通过 + 5 项已知合成 XFAIL。
+**本轮发版未重新进行游戏内、GPU、可选 Mod 或专服/双客户端实测**；
+完整状态见 [docs/PORTING_STATUS.md](docs/PORTING_STATUS.md)，
+独有移植坑见 [`docs/records/PITFALLS_26_3_20261225.md`](docs/records/PITFALLS_26_3_20261225.md)。
 26.2 线的 `R1` / `R1-hotfix` / `R2` / `R3` / `R3-hotfix`（2026-09-09）均已发布。
 游戏语义（瞄具渲染、PIP、mesh 裁剪等）以 Fabric 姊妹线 26.3 分支
 （`q14433686-arch/TaCZ_Refabricated_Unofficial`）为权威 —— 本轮 26.3 移植按其
@@ -30,10 +30,10 @@
 
 | MC / Loader | 线 | 当前状态 |
 |---|---|---|
-| **26.3 / NeoForge（本仓库，`26.3` 分支）** | [`26.3`](https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.3) | **1.2.0 R1 未发布候选**（`1.2.0+neoforge.26.3.R1`；历史候选 CI 已构建，当前提交须单独核验、待实机验收 —— 见 [CHANGELOG](CHANGELOG.md)）；NeoForge 26.3 目前仅 **beta 通道**（钉选 `26.3.0.51-beta`，2026-10-05 因上游 FML 破坏性变更重钉，见 CHANGELOG） |
+| **26.3 / NeoForge（本仓库，`26.3` 分支）** | [`26.3`](https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.3) | **1.2.0 R1 已发布**（`1.2.0+neoforge.26.3.R1`，[tag `26.3的mod文件_1.2.0_R1`](https://github.com/q14433686-arch/TaCZ_Renovated/releases/tag/26.3%E7%9A%84mod%E6%96%87%E4%BB%B6_1.2.0_R1)；CI 构建/编译/一致性全绿，历史隔离测试 270 通过 + 5 XFAIL；**本轮未做游戏/GPU/专服实测**，见 [CHANGELOG](CHANGELOG.md)）；NeoForge 26.3 目前仅 **beta 通道**（钉选 `26.3.0.51-beta`，2026-10-05 因上游 FML 破坏性变更重钉，见 CHANGELOG） |
 | 26.2 / NeoForge | [`26.2`](https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.2) | `R3-hotfix4` 等历史版本已发布；当前 `1.2.0+neoforge.26.2.R1` 是**未发布候选**，验证状态以该线为准 |
 | 26.1.2 / NeoForge | [`26.1.2`](https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.1.2) | `R1` / `R1-hotfix` 已发布 |
-| 1.21.11 / NeoForge | [`1.21.11`](https://github.com/q14433686-arch/TaCZ_Renovated/tree/1.21.11) | `R1` / `R1-hotfix` 已发布 |
+| 1.21.11 / NeoForge | [`1.21.11`](https://github.com/q14433686-arch/TaCZ_Renovated/tree/1.21.11) | `1.2.0 R1` 已发布（2026-12-25，`1.2.0+neoforge.1.21.11.R1`）；历史 `R1` / `R1-hotfix` 已发布 |
 | Fabric 姊妹项目 | [`q14433686-arch/TaCZ_Refabricated_Unofficial`](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial) | 1.21.11 Fabric 主线 + 26.2 / 26.3 Fabric 工作线（本仓库游戏语义权威线，26.3 移植指南出处） |
 
 ## 1. 支持环境
@@ -48,7 +48,7 @@
 First-person Model、Punchy! 等）逐项状态见 [COMPATIBILITY.md](COMPATIBILITY.md)。
 
 > **Vulkan** 后端：历史 workaround 是在实例 `config/fml.toml` 设置
-> `earlyWindowControl=false`；当前 26.3 候选的 GPU 兼容性仍待实测。
+> `earlyWindowControl=false`；当前 26.3 线的 GPU 兼容性仍待实测。
 
 ## 2. 项目范围
 
@@ -58,8 +58,8 @@ First-person Model、Punchy! 等）逐项状态见 [COMPATIBILITY.md](COMPATIBIL
 ### 2.1 内置 LRTactical
 
 [LesRaisins-Studios/LesRaisins-Tactical-Equipements](https://github.com/LesRaisins-Studios/LesRaisins-Tactical-Equipements)
-（LR）的投掷物、近战、起爆器、消耗品等代码内置于本 Mod。当前候选还接入了
-`flash_shield` 与原作资源；相关功能尚未完成正式构建和游戏验证，**不是官方 LR 内容包**。
+（LR）的投掷物、近战、起爆器、消耗品等代码内置于本 Mod。1.2.0 R1 已接入
+`flash_shield` 与原作资源并随本次发版构建打包；截至发版尚未完成游戏内实测，**不是官方 LR 内容包**。
 原作美术保留 All Rights Reserved；程序作者 xjqsh 的非正式意见不代表所有美术作者正式授权，
 请勿单独提取或转发资源。非商业、署名和撤回条件见 [资源 NOTICE](LICENSES/LRTactical-Assets.NOTICE.md)，状态见
 [COMPATIBILITY.md](COMPATIBILITY.md) §内置 LRTactical。
@@ -151,7 +151,7 @@ HUD1/HUD2；也可粘贴 CS2/CS:GO 分享码、CS2 准星指令或无畏契约�
   游戏内 `F3+T` 可强制即时重载。
 - **mesh 枪包**：`"model_type": "mesh"` + `geo.json` 的 `poly_mesh`，见
   [MESH_LOADER.md](docs/MESH_LOADER.md) §3。
-- **不受支持**：依赖 Arcana 的枪包。LR `flash_shield` 已接入候选源码，尚未实测。
+- **不受支持**：依赖 Arcana 的枪包。LR `flash_shield` 已随 1.2.0 R1 发布，尚未实测。
 
 ## 5. 可选 Mod
 
@@ -191,7 +191,7 @@ Mod 的 id 是 `tacz`，当前版本为 `1.2.0+neoforge.26.3.R1`。
 |---|---|
 | [COMPATIBILITY.md](COMPATIBILITY.md) | 可选 Mod 与图形后端的逐项状态 |
 | [LICENSES.md](LICENSES.md) | 代码、资源与依赖许可（含 TML 来源） |
-| [CHANGELOG.md](CHANGELOG.md) | 版本变更（26.3 线 1.2.0 R1 为当前未发布候选；26.2 线至 R3-hotfix 已发布） |
+| [CHANGELOG.md](CHANGELOG.md) | 版本变更（26.3 线 1.2.0 R1 已发布；26.2 线至 R3-hotfix 已发布） |
 | [docs/README.md](docs/README.md) | 完整文档索引（用户 / 开发 / 子系统 / 档案） |
 | [docs/MESH_LOADER.md](docs/MESH_LOADER.md) | TML：机制、配置表、枪包用法、验证清单 |
 | [docs/GUNPACKS.md](docs/GUNPACKS.md) | 枪包双端安装、重载、版本谓词 |

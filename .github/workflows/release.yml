@@ -1,4 +1,4 @@
-# 发布 workflow（26.2 线，R3 起自动化 RELEASE.md §2 第 3/4 步）：
+# 发布 workflow（26.3 线，R3 起自动化 RELEASE.md §2 第 3/4 步，2026-12-25 更新 tag 命名）：
 #   校验 tag 名 → checkout 指定 tag → gradle build → L0 静态自检（发布门）→ GitHub Release 挂 jar。
 # jar 只在 GitHub 侧构建与上传，本地/沙箱无需下载 CI 产物。
 # 用法：先 push tag，再 `gh workflow run release -f tag=<tag> -f title=<标题>`。
@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: '已存在的本线 tag，须匹配 mod_version（例如 26.2_R3）'
+        description: '已存在的本线 tag，须匹配 mod_version（例如 26.3的mod文件_1.2.0_R1，兼容旧式 26.3_R3）'
         required: true
         type: string
       title:
@@ -47,11 +47,11 @@ jobs:
     env:
       TAG: ${{ inputs.tag }}
     steps:
-      - name: Only accept 26.2 release tags
+      - name: Only accept 26.3 release tags
         run: |
           set -euo pipefail
-          [[ "$TAG" =~ ^26\.2_R[0-9]+([.-][A-Za-z0-9]+)*$ ]] || {
-            echo '::error::Expected a 26.2_R... tag, not a branch/SHA/other Minecraft version'
+          [[ "$TAG" =~ ^(26\.3的mod文件_1\.2\.0_R[0-9]+([.-][A-Za-z0-9]+)*|26\.3(的mod文件)?_R[0-9]+([._-][A-Za-z0-9]+)*)$ ]] || {
+            echo '::error::Expected a 26.3的mod文件_1.2.0_R... tag (or legacy 26.3_R...), not a branch/SHA/other Minecraft version'
             exit 1
           }
 
