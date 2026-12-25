@@ -1,4 +1,4 @@
-commit: 81f88e08a1a2c03f3cffbd294d5fc8b080d50dc1
+commit: 5e5666482b2480a6714e379338051b821aa53024
 Java runtime: openjdk version "25.0.5.1" 2026-11-17 LTS
 Java compiler: javac 25.0.5.1
 + /usr/bin/python3 scripts/test_isolated_runner.py
@@ -31,7 +31,7 @@ test_verified_download_uses_only_the_fixed_maven_path (__main__.IsolatedRunnerTe
 test_wrong_hash_is_rejected_before_a_jar_can_be_used (__main__.IsolatedRunnerTests.test_wrong_hash_is_rejected_before_a_jar_can_be_used) ... ok
 
 ----------------------------------------------------------------------
-Ran 27 tests in 0.032s
+Ran 27 tests in 0.033s
 
 OK
 + bash scripts/check_release_consistency.sh --strict
@@ -79,7 +79,7 @@ test_unvalidated_recipe_json_is_not_synced_to_old_clients (__main__.BlockGuardMu
 test_wrong_creative_half_guard_is_rejected (__main__.BlockGuardMutationTests.test_wrong_creative_half_guard_is_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 20 tests in 0.400s
+Ran 20 tests in 0.407s
 
 OK
 + /usr/bin/python3 scripts/verify_sister_sync.py
@@ -117,7 +117,7 @@ test_ysm_gun_handoff_is_opt_in_and_before_actual_submit (__main__.SisterSyncWiri
 test_ysm_mark_is_cleared_at_tick_and_logout (__main__.SisterSyncWiring.test_ysm_mark_is_cleared_at_tick_and_logout) ... ok
 
 ----------------------------------------------------------------------
-Ran 32 tests in 0.053s
+Ran 32 tests in 0.055s
 
 OK
 + /usr/bin/python3 scripts/test_interact_key_tags.py
@@ -152,7 +152,7 @@ test_cloth_toggle_is_default_off_and_saves_the_consumed_setting (__main__.Therma
 test_production_shader_matches_pinned_sister_executable_lines (__main__.ThermalCompensationStaticTests.test_production_shader_matches_pinned_sister_executable_lines) ... ok
 
 ----------------------------------------------------------------------
-Ran 4 tests in 0.002s
+Ran 4 tests in 0.003s
 
 OK
 + /usr/bin/python3 scripts/test_display_case_translucency.py
@@ -245,7 +245,7 @@ test_recorded_files_removed_and_placeholders_restored (__main__.LrWithdrawalTest
 test_workbench_carrier_icons_have_project_owned_fallback_models (__main__.LrWithdrawalTest.test_workbench_carrier_icons_have_project_owned_fallback_models) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 0.388s
+Ran 6 tests in 0.406s
 
 OK
 + /usr/bin/python3 scripts/verify_lr_lua_context_api.py --strict
@@ -267,7 +267,7 @@ test_unterminated_comment_is_reported (__main__.LrLuaContextCheckTest.test_unter
 test_withdrawn_optional_resource_scripts_can_be_absent (__main__.LrLuaContextCheckTest.test_withdrawn_optional_resource_scripts_can_be_absent) ... ok
 
 ----------------------------------------------------------------------
-Ran 7 tests in 0.239s
+Ran 7 tests in 0.255s
 
 OK
 + /usr/bin/python3 scripts/test_lr_asset_port.py
@@ -291,7 +291,7 @@ test_ledger_has_explicit_final_notes_without_trailing_whitespace (__main__.Repos
 test_recorded_checkout_has_no_drift_or_resource_collisions (__main__.RepositoryAssetTest.test_recorded_checkout_has_no_drift_or_resource_collisions) ... ok
 
 ----------------------------------------------------------------------
-Ran 18 tests in 0.318s
+Ran 18 tests in 0.354s
 
 OK
 + /usr/bin/python3 scripts/test_release_jar.py
@@ -318,7 +318,7 @@ test_withdrawn_lr_set_passes_only_if_no_asset_or_merged_key_leaks (__main__.Rele
 test_wrong_mod_version_fails (__main__.ReleaseJarAuditTests.test_wrong_mod_version_fails) ... ok
 
 ----------------------------------------------------------------------
-Ran 21 tests in 0.169s
+Ran 21 tests in 0.190s
 
 OK
 Fetching junit-jupiter-api-5.12.2.jar from the pinned third-party GitHub mirror
@@ -338,7 +338,7 @@ Extracted GUI/hand/world GPU gate decisions; renderer and GPU state are fixtures
 + Java 25 compiler: 139 explicitly selected sources -> temporary classes
 + JUnit: passing contract suite
 
-Test run finished after 898 ms
+Test run finished after 979 ms
 [        26 containers found      ]
 [         0 containers skipped    ]
 [        26 containers started    ]
@@ -363,7 +363,7 @@ These failures are reported separately; use the strict flag to fail the overall 
 + Java 25 compiler: LR production classes and extracted event wiring (132 sources)
 + JUnit: LR reload dependency graph and Lua context against fixtures
 
-Test run finished after 219 ms
+Test run finished after 235 ms
 [        10 containers found      ]
 [         0 containers skipped    ]
 [        10 containers started    ]
@@ -378,13 +378,150 @@ Test run finished after 219 ms
 [         0 tests failed          ]
 
 + Java 25 compiler: actual LR combat state machine against scoped fixtures (88 sources)
-/tmp/tacz-isolated-tao6sfco/lr-combat-extract/me/xjqsh/lrtactical/mixin/common/LrShieldBlockExtract.java:149: error: incompatible types: CallbackInfoReturnable<Float> cannot be converted to CallbackInfoReturnable<Optional<Float>>
-        lrtactical$flashShieldBlock(level, source, damage, callback);
-                                                           ^
 Note: /home/runner/work/TaCZ_Renovated/TaCZ_Renovated/tests/isolated/lr-combat-tests/me/xjqsh/lrtactical/effect/EffectCureProtectionContractTest.java uses unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
-Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
-1 error
-Isolated test setup/run failed: Java 25 compiler: actual LR combat state machine against scoped fixtures (88 sources) exited 1; see diagnostics above.
++ JUnit: LR combo, server aim, buffering, switching and lifecycle contracts
+
+Test run finished after 209 ms
+[         8 containers found      ]
+[         0 containers skipped    ]
+[         8 containers started    ]
+[         0 containers aborted    ]
+[         8 containers successful ]
+[         0 containers failed     ]
+[        76 tests found           ]
+[         0 tests skipped         ]
+[        76 tests started         ]
+[         0 tests aborted         ]
+[        66 tests successful      ]
+[        10 tests failed          ]
+
+
+Failures (10):
+  JUnit Jupiter:LrShieldBlockContractTest:proposalAndDurabilityUseTheSameCapturedStackEvenIfGetterChanges()
+    MethodSource [className = 'me.xjqsh.lrtactical.mixin.common.LrShieldBlockContractTest', methodName = 'proposalAndDurabilityUseTheSameCapturedStackEvenIfGetterChanges', methodParameterTypes = '']
+    => org.opentest4j.AssertionFailedError: expected: <me.xjqsh.lrtactical.mixin.common.ItemStack@50b472aa> but was: <null>
+       org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+       org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+       org.junit.jupiter.api.AssertSame.failNotSame(AssertSame.java:50)
+       org.junit.jupiter.api.AssertSame.assertSame(AssertSame.java:35)
+       org.junit.jupiter.api.AssertSame.assertSame(AssertSame.java:30)
+       org.junit.jupiter.api.Assertions.assertSame(Assertions.java:2860)
+       me.xjqsh.lrtactical.mixin.common.LrShieldBlockContractTest.proposalAndDurabilityUseTheSameCapturedStackEvenIfGetterChanges(LrShieldBlockContractTest.java:142)
+       java.base/java.lang.reflect.Method.invoke(Method.java:565)
+       java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+       java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+  JUnit Jupiter:LrShieldBlockContractTest:listenerCannotBlockMoreThanTheDamagePassedToVanilla()
+    MethodSource [className = 'me.xjqsh.lrtactical.mixin.common.LrShieldBlockContractTest', methodName = 'listenerCannotBlockMoreThanTheDamagePassedToVanilla', methodParameterTypes = '']
+    => org.opentest4j.AssertionFailedError: expected: <5.0> but was: <0.0>
+       org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+       org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+       org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+       org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:102)
+       org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:97)
+       org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:735)
+       me.xjqsh.lrtactical.mixin.common.LrShieldBlockContractTest.listenerCannotBlockMoreThanTheDamagePassedToVanilla(LrShieldBlockContractTest.java:121)
+       java.base/java.lang.reflect.Method.invoke(Method.java:565)
+       java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+       java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+  JUnit Jupiter:LrShieldBlockContractTest:nonfiniteListenerBlockIsRejectedBeforeSideEffects()
+    MethodSource [className = 'me.xjqsh.lrtactical.mixin.common.LrShieldBlockContractTest', methodName = 'nonfiniteListenerBlockIsRejectedBeforeSideEffects', methodParameterTypes = '']
+    => org.opentest4j.AssertionFailedError: expected: <0.0> but was: <5.0>
+       org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+       org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+       org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+       org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+       org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+       org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:744)
+       me.xjqsh.lrtactical.mixin.common.LrShieldBlockContractTest.nonfiniteListenerBlockIsRejectedBeforeSideEffects(LrShieldBlockContractTest.java:106)
+       java.base/java.lang.reflect.Method.invoke(Method.java:565)
+       java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+       java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+  JUnit Jupiter:LrShieldBlockContractTest:projectileSkipsMeleePushAndFullBlockIsReported()
+    MethodSource [className = 'me.xjqsh.lrtactical.mixin.common.LrShieldBlockContractTest', methodName = 'projectileSkipsMeleePushAndFullBlockIsReported', methodParameterTypes = '']
+    => org.opentest4j.AssertionFailedError: expected: <1> but was: <0>
+       org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+       org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+       org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+       org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+       org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:145)
+       org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:531)
+       me.xjqsh.lrtactical.mixin.common.LrShieldBlockContractTest.projectileSkipsMeleePushAndFullBlockIsReported(LrShieldBlockContractTest.java:96)
+       java.base/java.lang.reflect.Method.invoke(Method.java:565)
+       java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+       java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+  JUnit Jupiter:LrShieldBlockContractTest:listenerCanCancelWithoutDurabilityOrMeleeEffects()
+    MethodSource [className = 'me.xjqsh.lrtactical.mixin.common.LrShieldBlockContractTest', methodName = 'listenerCanCancelWithoutDurabilityOrMeleeEffects', methodParameterTypes = '']
+    => org.opentest4j.AssertionFailedError: expected: <0.0> but was: <5.0>
+       org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+       org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+       org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+       org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+       org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+       org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:744)
+       me.xjqsh.lrtactical.mixin.common.LrShieldBlockContractTest.listenerCanCancelWithoutDurabilityOrMeleeEffects(LrShieldBlockContractTest.java:55)
+       java.base/java.lang.reflect.Method.invoke(Method.java:565)
+       java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+       java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+  JUnit Jupiter:LrShieldBlockContractTest:nestedDamageUsesTheCurrentContainerInsteadOfTheOuterOne()
+    MethodSource [className = 'me.xjqsh.lrtactical.mixin.common.LrShieldBlockContractTest', methodName = 'nestedDamageUsesTheCurrentContainerInsteadOfTheOuterOne', methodParameterTypes = '']
+    => org.opentest4j.AssertionFailedError: expected: <1> but was: <0>
+       org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+       org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+       org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+       org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+       org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:145)
+       org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:531)
+       me.xjqsh.lrtactical.mixin.common.LrShieldBlockContractTest.nestedDamageUsesTheCurrentContainerInsteadOfTheOuterOne(LrShieldBlockContractTest.java:160)
+       java.base/java.lang.reflect.Method.invoke(Method.java:565)
+       java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+       java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+  JUnit Jupiter:LrShieldBlockContractTest:passiveBlockIsNotMisreportedAsAVanillaActiveShield()
+    MethodSource [className = 'me.xjqsh.lrtactical.mixin.common.LrShieldBlockContractTest', methodName = 'passiveBlockIsNotMisreportedAsAVanillaActiveShield', methodParameterTypes = '']
+    => java.lang.NullPointerException: Cannot read field "entity" because "<local3>" is null
+       me.xjqsh.lrtactical.mixin.common.LrShieldBlockContractTest.passiveBlockIsNotMisreportedAsAVanillaActiveShield(LrShieldBlockContractTest.java:41)
+       java.base/java.lang.reflect.Method.invoke(Method.java:565)
+       java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+       java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+  JUnit Jupiter:LrShieldBlockContractTest:listenerSwappingTheHandDoesNotChargeTheReplacementShield()
+    MethodSource [className = 'me.xjqsh.lrtactical.mixin.common.LrShieldBlockContractTest', methodName = 'listenerSwappingTheHandDoesNotChargeTheReplacementShield', methodParameterTypes = '']
+    => org.opentest4j.AssertionFailedError: expected: <me.xjqsh.lrtactical.mixin.common.ItemStack@1afd44cb> but was: <me.xjqsh.lrtactical.mixin.common.ItemStack@6973b51b>
+       org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+       org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+       org.junit.jupiter.api.AssertSame.failNotSame(AssertSame.java:50)
+       org.junit.jupiter.api.AssertSame.assertSame(AssertSame.java:35)
+       org.junit.jupiter.api.AssertSame.assertSame(AssertSame.java:30)
+       org.junit.jupiter.api.Assertions.assertSame(Assertions.java:2860)
+       me.xjqsh.lrtactical.mixin.common.LrShieldBlockContractTest.listenerSwappingTheHandDoesNotChargeTheReplacementShield(LrShieldBlockContractTest.java:132)
+       java.base/java.lang.reflect.Method.invoke(Method.java:565)
+       java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+       java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+  JUnit Jupiter:LrShieldBlockContractTest:listenerCanReduceBlockAndChooseIndependentDurability()
+    MethodSource [className = 'me.xjqsh.lrtactical.mixin.common.LrShieldBlockContractTest', methodName = 'listenerCanReduceBlockAndChooseIndependentDurability', methodParameterTypes = '']
+    => org.opentest4j.AssertionFailedError: expected: <2.0> but was: <5.0>
+       org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+       org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+       org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+       org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+       org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+       org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:744)
+       me.xjqsh.lrtactical.mixin.common.LrShieldBlockContractTest.listenerCanReduceBlockAndChooseIndependentDurability(LrShieldBlockContractTest.java:69)
+       java.base/java.lang.reflect.Method.invoke(Method.java:565)
+       java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+       java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+  JUnit Jupiter:LrShieldBlockContractTest:unspecifiedDurabilityDefaultsToTruncatedBlockedAmount()
+    MethodSource [className = 'me.xjqsh.lrtactical.mixin.common.LrShieldBlockContractTest', methodName = 'unspecifiedDurabilityDefaultsToTruncatedBlockedAmount', methodParameterTypes = '']
+    => org.opentest4j.AssertionFailedError: expected: <2> but was: <0>
+       org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+       org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+       org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+       org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+       org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:145)
+       org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:531)
+       me.xjqsh.lrtactical.mixin.common.LrShieldBlockContractTest.unspecifiedDurabilityDefaultsToTruncatedBlockedAmount(LrShieldBlockContractTest.java:86)
+       java.base/java.lang.reflect.Method.invoke(Method.java:565)
+       java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+       java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+Isolated test setup/run failed: JUnit: LR combo, server aim, buffering, switching and lifecycle contracts exited 1; see diagnostics above.
 
 == isolated-contracts step outcome: failure ==
