@@ -41,12 +41,15 @@ import com.tacz.guns.compat.immediatelyfast.ImmediatelyFastCompat;
 import com.tacz.guns.compat.playeranimator.PlayerAnimatorCompat;
 import com.tacz.guns.compat.shouldersurfing.ShoulderSurfingCompat;
 import com.tacz.guns.compat.zoomify.ZoomifyCompat;
+import com.tacz.guns.init.ModBlocks;
 import com.tacz.guns.init.ModItems;
 import com.tacz.guns.inventory.tooltip.AmmoStorageTooltip;
 import com.tacz.guns.inventory.tooltip.AmmoBoxTooltip;
 import com.tacz.guns.inventory.tooltip.AttachmentItemTooltip;
 import com.tacz.guns.inventory.tooltip.BlockItemTooltip;
 import com.tacz.guns.inventory.tooltip.GunTooltip;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -147,6 +150,8 @@ public class ClientSetupEvent {
     }
 
     public static void onClientSetup() {
+        // 展示柜模型含透明玻璃：必须明确走 translucent 层，否则不开光影时会以实体层绘制而整块不透明。
+        ItemBlockRenderTypes.setRenderLayer(ModBlocks.GUN_DISPLAY_CASE.get(), ChunkSectionLayer.TRANSLUCENT);
         ThirdPersonManager.registerDefault();
         FirstPersonAnimationCompat.init();
         ShoulderSurfingCompat.init();

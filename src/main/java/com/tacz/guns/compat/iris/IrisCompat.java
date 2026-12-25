@@ -89,12 +89,13 @@ public final class IrisCompat {
     }
 
     /**
-     * The post-final-composite overlay hook was bytecode-audited against Iris 1.10.7 only.
+     * The post-final-composite overlay hook was bytecode-audited against Iris 1.10.7 / 1.10.8.
      * Other Iris versions keep the R8/R9 HAND_TRANSLUCENT fallback.
      */
     public static boolean supportsFinalScopeOverlay() {
         return ModList.get().getModContainerById(CompatRegistry.IRIS)
-                .map(container -> container.getModInfo().getVersion().toString().startsWith("1.10.7"))
+                .map(container -> java.util.Set.of("1.10.7", "1.10.8").contains(
+                        container.getModInfo().getVersion().toString().split("\\+", 2)[0]))
                 .orElse(false);
     }
 
