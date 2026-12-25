@@ -215,3 +215,4 @@ descriptor 与来源。
   - `Button.extractContents` 改为 1 参（`TaczImageButton`、`TuningColorPicker.Swatch` 为 1 参覆盖）。
   - `Screen` 增加 1 参 `extractBackground(GuiGraphicsExtractor)`（`ViewTuningScreen` 覆盖）。
 - 未在本地编译（无 JDK），以 CI isolated-contracts 为准。
+- 第 8 轮残余（CI `ee92154`）：`GuiElementRenderState.pipeline()` 与 `GuiGraphicsExtractor.blit` 的管线类型仍是 26.3 的 `RenderPipeline`。26.4 中 GUI 管线为 `GuiPipeline`（`RingBand`、`GunCrosshair` 的 main 代码已按此书写）。已同步桩：`GuiPipeline` 常量为 `GuiPipeline` 实例，`pipeline()` 返回 `GuiPipeline`。

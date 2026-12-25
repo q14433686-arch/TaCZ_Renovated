@@ -5,7 +5,7 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 public interface GuiElementRenderState {
     void buildVertices(VertexConsumer vertices);
-    RenderPipeline pipeline();
+    net.minecraft.client.gui.GuiPipeline pipeline();
     TextureSetup textureSetup();
     ScreenRectangle bounds();
     ScreenRectangle scissorArea();

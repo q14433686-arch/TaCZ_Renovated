@@ -1,10 +1,8 @@
 package net.minecraft.client.gui;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-
-/** 26.4 GUI pipeline selector (net.minecraft.client.gui.GuiPipeline). Test-only constants; the real type is Mojang's. */
+/** 26.4 GUI pipeline selector (net.minecraft.client.gui.GuiPipeline). Test-only constants. */
 public final class GuiPipeline {
-    public static final RenderPipeline TEXTURED = null;
-    public static final RenderPipeline DEFAULT = null;
+    public static final GuiPipeline TEXTURED = new GuiPipeline();
+    public static final GuiPipeline DEFAULT = new GuiPipeline();
     private GuiPipeline() {}
 }
