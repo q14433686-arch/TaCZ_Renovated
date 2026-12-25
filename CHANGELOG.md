@@ -3,7 +3,9 @@
 版本号格式：`<mod-semver>+neoforge.<mc>.<标签>`。`+` 后是 SemVer build metadata，
 不参与排序；不要把它改成 `-neoforge...` pre-release。
 
-## 1.2.0+neoforge.26.4.1.R1（已发布，2026-12-25；tag `26.4.1的mod文件_1.2.0_R1`）
+## 1.2.0+neoforge.26.4.1.R1（已发布，2026-12-25 / 2026-12-26 重发；tag `26.4.1的mod文件_1.2.0_R1`）
+
+> **2026-12-26 R1 重发**：维护者下架同日旧 R1 Release 与 tag 后以同一版本号重发；修正 `lrtactical:advancement/recipes/smith_table.json` 的触发字段 `recipes` → `recipe`，其余代码/资源与 12-25 R1 相同。
 
 从 26.4 R1 升级到 Minecraft **26.4.1** 的小版本线首发（独立仓 [TaCZ_Renovated_26.4.1](https://github.com/q14433686-arch/TaCZ_Renovated_26.4.1)，正式分支 `26.4.1`）：
 - **依赖与元数据**：`minecraft_version=26.4.1`、`minecraft_version_range=[26.4.1]`、`neo_version=26.4.1.5-beta`、`neo_version_range=[26.4.1.5-beta,)`、`mod_version=1.2.0+neoforge.26.4.1.R1`。
