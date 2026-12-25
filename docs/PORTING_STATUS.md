@@ -1,7 +1,7 @@
 # 移植状态
 
 目标版本：Minecraft **26.4** + NeoForge **26.4.0.34-beta**（beta 钉选）。
-当前源码版本：**1.2.0+neoforge.26.4.R1**（未发布候选；**未编译、未实机**）。
+当前源码版本：**1.2.0+neoforge.26.4.R1**（未发布候选；**本地 clean build 通过、未实机**）。
 上一条线（26.3 候选 `1.2.0+neoforge.26.3.R1`）的记录保留在下文，仅供历史参考。
 
 **2026-12-22 26.4 移植候选**：完整计划、已完成项、MISSING 13 个文件的逐项结论及未验证清单见
@@ -11,9 +11,19 @@ API 证据见 [`records/NEOFORGE_264_API_EVIDENCE_20261222.md`](records/NEOFORGE
 - 客户端注册全部改为 26.4 方式（`DeferredClientRegister` / `RegisterEvent`），旧事件已移除。
 - Fabric 残留与 `renderpearl` 渲染管线包路径已迁移；三处合并残留（`ScopeBodyRenderTypes`、
   `ScopeThermalMaterial`、`ScopeTextRenderTypes`）已修复。
-- 静态检查（括号平衡、重复成员）通过，**不等于编译 PASS**。本地无 JDK，Gradle 无法运行。
-- CI 工作流未改（沙箱无 workflows 权限）。`consistency.yml` 的 26.3 守卫会静默跳过，需维护者处理。
-- 专服 L0–L3、GPU、多人联机、闪光盾箭矢格挡、屏幕关闭按键回放均**未验证**。
+- 静态检查（括号平衡、重复成员）通过；**2026-12-25 接续**：本地 JDK 25 + Gradle 9.2.1
+  `clean build` 通过，正式 JUnit **143/143**（0 跳过），隔离套件全部通过，归档 jar 审计通过。
+- 26.4 API 隔离夹具已补齐（`RenderPipeline` 迁至 blaze3d、`RenderPipelines`/`RenderPassLayouts`/
+  `TextureHandle`/`OIT` 新形状）；`GunPackInvalidPathTest` 的目录大小写用例改为在 Windows
+  不区分大小写文件系统上跳过大小写碰撞项；LR 资产账本路径改用 POSIX 形式，Windows 本地
+  审计也可通过。
+- Iris/瞄具保留本线 26.3 的 `IrisWorldPhase` 动态 phase 方案与 `hand || clipped` 共享管线键，
+  删除合并残留但未使用的 world 孪生管线字段；与姊妹 26.4 的 `PinnedPass` 固定分流是**有意
+  差异**，不能仅凭隔离测试称等价；真实 Iris 1.11/1.12 与 GPU 仍需实机验证。
+- CI 工作流已适配 26.4：`build.yml` / `compile-check.yml` 触发分支加入 `26.4` 且产物名改 26.4；
+  `consistency.yml` 的 26.3+ 静态守卫在 26.4 上照常运行；`release.yml` 接受 26.4 标签。
+- 本地无 GPU/实机验证：专服 L0–L3、GPU、多人联机、闪光盾箭矢格挡、屏幕关闭按键回放、
+  Cloth 配置保存、选择/条件物品模型时序均**未验证**；CI 以推送后的 GitHub Actions 为准。
 
 
 **2026-12-03 测试物品清理**：当前源码移除了 9 个内置 LR 测试物品的定义、配方和

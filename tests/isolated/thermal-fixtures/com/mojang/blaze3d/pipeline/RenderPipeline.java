@@ -1,12 +1,14 @@
-package com.mojang.renderpearl.api.pipeline;
+package com.mojang.blaze3d.pipeline;
 
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.resources.Identifier;
 
-/** Captures definitions only; no GPU, snippet merging, compilation or draw. */
+/** 26.4 RenderPipeline moved to blaze3d.pipeline; captures definitions only. */
 public final class RenderPipeline {
     public static final List<String> built = new ArrayList<>();
     public final Identifier location, vertex, fragment;
@@ -18,7 +20,7 @@ public final class RenderPipeline {
         defines = Set.copyOf(b.defines); depth = b.depth; cull = b.cull;
         built.add(location.toString());
     }
-    public static Builder builder(Object snippet) { return new Builder(); }
+    public static Builder builder(Object... snippets) { return new Builder(); }
     public static final class Builder {
         private Identifier location, vertex, fragment;
         private final Set<String> defines = new LinkedHashSet<>();

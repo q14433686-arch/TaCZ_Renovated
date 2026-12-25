@@ -1,12 +1,13 @@
-package com.mojang.renderpearl.api.pipeline;
+package com.mojang.blaze3d.pipeline;
 
 import net.minecraft.resources.Identifier;
+import com.mojang.renderpearl.api.pipeline.*;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
-/** In-memory pipeline identity/build stand-in, not a GPU implementation. */
+/** In-memory 26.4 pipeline identity/build stand-in, not a GPU implementation. */
 public class RenderPipeline {
     public static final Map<String, RenderPipeline> CREATED = new LinkedHashMap<>();
     public static final Set<String> REJECT_BUILDS = new HashSet<>();
@@ -15,13 +16,19 @@ public class RenderPipeline {
     private RenderPipeline(Identifier location, DepthStencilState depth) { this.location = location; this.depth = depth; }
     public Identifier getLocation() { return location; }
     public DepthStencilState getDepthStencilState() { return depth; }
-    public static Builder builder(Object... snippets) {
+    public static Builder builder(Snippet... snippets) {
         var builder = new Builder();
-        // Fixed 26.3's ENTITY_SNIPPET inherits DEFAULT (GREATER_OR_EQUAL, depth writes).
-        for (Object snippet : snippets) {
-            if (snippet == net.minecraft.client.renderer.RenderPipelines.ENTITY_SNIPPET) builder.depth = DepthStencilState.DEFAULT;
+        // 26.4: OitMaterials.ENTITY carries DEFAULT depth state; MATRICES_FOG_SNIPPET carries none.
+        for (Snippet snippet : snippets) {
+            if (snippet != null && snippet.depth != null) builder.depth = snippet.depth;
         }
         return builder;
+    }
+    public static final class Snippet {
+        final DepthStencilState depth;
+        private Snippet(DepthStencilState depth) { this.depth = depth; }
+        public static Snippet withDepth(DepthStencilState depth) { return new Snippet(depth); }
+        public static Snippet plain() { return new Snippet(null); }
     }
     public static final class Builder {
         private Identifier location;
@@ -45,5 +52,6 @@ public class RenderPipeline {
             CREATED.put(String.valueOf(location), pipeline);
             return pipeline;
         }
+        public Snippet buildSnippet() { return new Snippet(depth); }
     }
 }

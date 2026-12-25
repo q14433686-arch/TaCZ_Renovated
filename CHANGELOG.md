@@ -3,7 +3,7 @@
 版本号格式：`<mod-semver>+neoforge.<mc>.<标签>`。`+` 后是 SemVer build metadata，
 不参与排序；不要把它改成 `-neoforge...` pre-release。
 
-## 1.2.0+neoforge.26.4.R1 — 2026-12-22（未发布 · 26.4 移植候选 · 未编译、未实机）
+## 1.2.0+neoforge.26.4.R1 — 2026-12-22（未发布 · 26.4 移植候选 · 本地 clean build 通过、未实机）
 
 - 目标改为 Minecraft **26.4**，NeoForge **26.4.0.34-beta**（beta 通道）；`mod_version` 为
   `1.2.0+neoforge.26.4.R1`。26.4.1（NeoForge 26.4.1.5-beta）未纳入，另立候选。
@@ -21,11 +21,20 @@
 - `ClientRendererRegistration` 为姊妹线的 Fabric 包装，本仓库不带入。
 - 依赖 pin：`jei_neoforge_version` 改为 `31.8.0.48`（sister 26.4 线）。其余 REI、Architectury、
   Cloth、PAL、Shoulder Surfing 暂保留 26.3 pin，**NeoForge 26.4 构件是否可解析未验证**。
-- **未验证**：本地无 JDK，Gradle 无法运行，本条目无编译 PASS；CI、专服 L0–L3、GPU、
-  多人联机、闪光盾箭矢格挡、选择/条件物品模型时序、屏幕关闭按键回放等均未验证。
+- **本地验证（2026-12-25）**：JDK 25 + Gradle 9.2.1 `clean build` 通过，正式 JUnit
+  **143/143**（0 跳过）；隔离套件全部通过（含新增的 26.4 `RenderPipeline`/`RenderPassLayouts`/
+  `TextureHandle`/OIT 契约夹具）；生成 jar 元数据、mixin、默认枪包 4,176 文件、LR 资产与
+  嵌入依赖审计通过。Windows 本地 `GunPackInvalidPathTest` 的大小写敏感目录用例与
+  LR 资产账本路径已做跨平台修正。上述不等于游戏内、专服、GPU 或光影验收。
+- Iris/瞄具保留本线 26.3 的 `IrisWorldPhase` 动态 phase 适配及 `hand || clipped` 共享键，
+  删除合并残留的未使用 world 管线字段；未照搬姊妹 26.4 的 `PinnedPass`，两条线策略不同，
+  真实 Iris 1.11/1.12 渲染需实机核验。
+- **待实地验证**：专服 L0–L3、客户端 GPU、多人联机、闪光盾箭矢格挡、选择/条件物品模型时序、
+  屏幕关闭按键回放、Cloth `tacz-pre.toml` 保存及可选模组运行时均**未验证**。
   详见 [26.4 移植计划](docs/investigations/WP264_0_PORT_PLAN_20261222.md) §6。
-- CI 工作流未修改（沙箱 token 无 workflows 权限）：`consistency.yml` 的 26.3 守卫会静默跳过，
-  `release.yml` 仅接受 26.2 标签，需维护者在网页端调整。
+- CI 工作流已适配 26.4：`build.yml`/`compile-check.yml` 触发分支加入 `26.4`，构建产物名改为
+  `TaCZ-Renovated-26.4-<sha>`；`consistency.yml` 的 26.3+ 守卫对 26.4 生效；`release.yml`
+  接受 `26.4_R...` 与 `26.4的mod文件_...` 标签。
 
 ## 1.2.0+neoforge.26.3.R1 — 2026-12-03（未发布 · 姊妹线 1.2.0 同步）
 

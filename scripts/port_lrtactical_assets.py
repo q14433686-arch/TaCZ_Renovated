@@ -125,7 +125,7 @@ class Assets:
             self.rows = list(csv.DictReader(f, delimiter="\t"))
         seen = set()
         for row in self.rows:
-            path = str(safe_relative(row["path"]))
+            path = safe_relative(row["path"]).as_posix()
             safe_relative(row["source"])
             if path in seen:
                 raise AssetError(f"duplicate ledger path: {path}")

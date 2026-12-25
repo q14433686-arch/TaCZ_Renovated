@@ -3,7 +3,7 @@ package com.tacz.guns.compat.iris;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.tacz.guns.client.model.bedrock.IlluminatedMaterials;
 import com.tacz.guns.client.particle.bedrock.particle.data.ParticleDescription;
 import com.tacz.guns.client.particle.bedrock.particle.world.SnowstormMaterials;

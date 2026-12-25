@@ -4,3 +4,8 @@ build-reports/
 
 # Python validation caches are generated locally.
 __pycache__/
+
+# Local Gradle and Minecraft development outputs
+.gradle/
+build/
+run/

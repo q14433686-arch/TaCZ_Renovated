@@ -1,10 +1,12 @@
 package net.minecraft.client.renderer.rendertype;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.tacz.guns.mixin.client.ThermalRenderSetupAccessor;
 import net.minecraft.client.renderer.oit.OitPipelineSet;
 import net.minecraft.resources.Identifier;
 import java.util.Map;
 import java.util.HashMap;
+
 public class RenderSetup implements ThermalRenderSetupAccessor {
     public enum OutlineProperty { AFFECTS_OUTLINE }
     public final RenderPipeline pipeline;
@@ -12,6 +14,7 @@ public class RenderSetup implements ThermalRenderSetupAccessor {
     private RenderSetup(RenderPipeline pipeline) { this.pipeline = pipeline; }
     public Map<String,Object> tacz$thermalTextures() { return textures; }
     public static Builder builder(RenderPipeline pipeline) { return new Builder(pipeline); }
+    public static Builder nonOitBuilder(RenderPipeline pipeline) { return new Builder(pipeline); }
     public static class Builder {
         private final RenderSetup result;
         Builder(RenderPipeline pipeline) { result = new RenderSetup(pipeline); }

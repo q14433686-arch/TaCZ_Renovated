@@ -1068,6 +1068,7 @@ def main() -> int:
         scope_sources = [ROOT / name for name in (
             "src/main/java/com/tacz/guns/client/render/scope/ScopeMaskTarget.java",
             "src/main/java/com/tacz/guns/client/render/scope/ScopeMaskTextureHandle.java",
+            "src/main/java/com/tacz/guns/client/render/scope/BorrowedScopeTextures.java",
         )]
         scope_sources += sorted((ISOLATED / "scope-fixtures").rglob("*.java"))
         scope_sources += sorted((ISOLATED / "scope-tests").rglob("*.java"))

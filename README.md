@@ -12,7 +12,7 @@
 > **中文**：本项目是 TaCZ: Reborn 系列的**非官方社区移植/衍生作品**，**不是官方 TaCZ**，与 TaCZ 原团队（Xqyao / Shuairon / Yumeko）**无关**，也**未获得**其认可或支持。本项目**按“原样”提供**，不提供任何明示或暗示的担保，使用风险自负。
 
 本仓库是把 `26.2` 线 R3-hotfix2 基线社区移植到 **Minecraft 26.4（NeoForge）** 的工作线。
-当前源码版本 `1.2.0+neoforge.26.4.R1`（**未发布候选，未编译、未实机**；26.4 移植计划与状态见
+当前源码版本 `1.2.0+neoforge.26.4.R1`（**未发布候选；本地 clean build 通过、正式 JUnit 143/143，未实机**；26.4 移植计划与状态见
 [`docs/investigations/WP264_0_PORT_PLAN_20261222.md`](docs/investigations/WP264_0_PORT_PLAN_20261222.md)。
 上一版本 26.3 候选仍为 `1.2.0+neoforge.26.3.R1`；按 Fabric 姊妹线
 1.2.0 快照同步源码和默认枪包，并保留 NeoForge 加载器适配；功能等价尚未证明。
@@ -32,7 +32,7 @@
 
 | MC / Loader | 线 | 当前状态 |
 |---|---|---|
-| **26.4 / NeoForge（本仓库，当前工作分支）** | 当前 Arena 分支 | **1.2.0 R1 未发布候选**（`1.2.0+neoforge.26.4.R1`；未编译，CI 与游戏内验收均未完成，见 [PORTING_STATUS](docs/PORTING_STATUS.md)） |
+| **26.4 / NeoForge（本仓库，当前工作分支）** | 当前 Arena 分支 | **1.2.0 R1 未发布候选**（`1.2.0+neoforge.26.4.R1`；本地 clean build、143 项 JUnit 与 jar 审计通过，游戏内与专服验收未完成，见 [PORTING_STATUS](docs/PORTING_STATUS.md)） |
 | **26.3 / NeoForge（`26.3` 分支）** | [`26.3`](https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.3) | **1.2.0 R1 未发布候选**（`1.2.0+neoforge.26.3.R1`；历史候选 CI 已构建，当前提交须单独核验、待实机验收 —— 见 [CHANGELOG](CHANGELOG.md)）；NeoForge 26.3 目前仅 **beta 通道**（钉选 `26.3.0.51-beta`，2026-10-05 因上游 FML 破坏性变更重钉，见 CHANGELOG） |
 | 26.2 / NeoForge | [`26.2`](https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.2) | `R3-hotfix4` 等历史版本已发布；当前 `1.2.0+neoforge.26.2.R1` 是**未发布候选**，验证状态以该线为准 |
 | 26.1.2 / NeoForge | [`26.1.2`](https://github.com/q14433686-arch/TaCZ_Renovated/tree/26.1.2) | `R1` / `R1-hotfix` 已发布 |

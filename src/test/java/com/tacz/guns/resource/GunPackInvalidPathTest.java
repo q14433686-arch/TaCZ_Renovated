@@ -22,6 +22,7 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -46,6 +47,9 @@ class GunPackInvalidPathTest {
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
     void mixedValidAndInvalidPathsSurviveLegacyRecipeEnumeration(boolean archive) throws Exception {
+        // A case-only different overlay filename cannot be isolated from its lowercase sibling on
+        // case-insensitive filesystems (Windows directory packs); ZIP entries remain case-sensitive.
+        boolean caseSensitive = archive || isCaseSensitiveDirectory(temp);
         Map<String, String> files = new LinkedHashMap<>();
         files.put("gunpack.meta.json", META);
         files.put("data/ww/recipes/bayonet_m1930.json", LEGACY);
@@ -60,7 +64,9 @@ class GunPackInvalidPathTest {
         files.put("data/ww/recipe/collision.json", CURRENT);
         files.put("data/ww/recipe/Invalid.json", CURRENT);
         files.put("compat/data/ww/recipes/overlay.json", LEGACY);
-        files.put("compat/data/ww/recipes/Bayonet_m1930.json", LEGACY.replace("minecraft:stick", "minecraft:coal"));
+        if (caseSensitive) {
+            files.put("compat/data/ww/recipes/Bayonet_m1930.json", LEGACY.replace("minecraft:stick", "minecraft:coal"));
+        }
         files.put("compat/data/ww/recipe/Bad Name.json", CURRENT);
         files.put("data/Bad Namespace/recipes/other.json", LEGACY);
         files.put("data/stable_ns/recipe/other.json", CURRENT);
@@ -203,6 +209,16 @@ class GunPackInvalidPathTest {
             }
         }
         return pack;
+    }
+
+    private static boolean isCaseSensitiveDirectory(Path directory) throws Exception {
+        Path probe = Files.createTempFile(directory, "CaseProbe", ".tmp");
+        try {
+            Path lower = probe.resolveSibling(probe.getFileName().toString().toLowerCase(Locale.ROOT));
+            return !Files.exists(lower);
+        } finally {
+            Files.deleteIfExists(probe);
+        }
     }
 
     private static PackResources openPack(Path path, String name, List<String> overlays) {

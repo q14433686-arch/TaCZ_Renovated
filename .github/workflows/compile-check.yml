@@ -23,6 +23,7 @@ on:
       - 'arena/**'
       - '26.2'
       - '26.3'
+      - '26.4'
     # 防止“日志回推 commit”再次触发本流程造成死循环；文档改动由 consistency 流程守着
     paths-ignore:
       - 'build-reports/**'

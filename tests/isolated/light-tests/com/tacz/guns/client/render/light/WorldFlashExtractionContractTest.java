@@ -72,7 +72,7 @@ class WorldFlashExtractionContractTest {
     }
     private void blast() {
         SurfaceLights.explosion(new ClientboundExplodePacket(new Vec3(.5, .5, 2), 4, 0,
-                new ParticleTypes.Effect(ParticleTypes.EXPLOSION)));
+                java.util.Optional.of(new ParticleTypes.Effect(ParticleTypes.EXPLOSION))));
     }
     private void extract(LevelRenderState state) {
         WorldFlashFrame.extract(new ExtractLevelRenderStateEvent(world, state));

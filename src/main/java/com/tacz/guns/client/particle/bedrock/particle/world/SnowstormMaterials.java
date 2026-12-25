@@ -30,8 +30,7 @@ public final class SnowstormMaterials {
             case PARTICLES_ALPHA, PARTICLES_BLEND -> clipped ? ScopeBodyRenderTypes.flashTranslucent(texture) : RenderTypes.entityTranslucent(texture);
             case ENERGY_SWIRL -> FlashMaterials.swirl(texture, clipped, 1);
             case PARTICLES_ADD, PARTICLES_EMISSIVE -> TYPES.computeIfAbsent(
-                    // hand 保持真实值（不再 hand || clipped）：裁剪的世界空间粒子要一条独立管线，见 pipeline()。
-                    new Key(new Pass(desc.getMaterial() == ParticleDescription.Material.PARTICLES_EMISSIVE, clipped, hand), texture), key -> {
+                    new Key(new Pass(desc.getMaterial() == ParticleDescription.Material.PARTICLES_EMISSIVE, clipped, hand || clipped), texture), key -> {
                 var setup = OitMaterials.setup(PIPELINES.computeIfAbsent(key.pass, SnowstormMaterials::pipeline),
                     OIT.computeIfAbsent(key.pass, SnowstormMaterials::oit))
                         .withTexture("Sampler0", texture).useLightmap().useOverlay().sortOnUpload();

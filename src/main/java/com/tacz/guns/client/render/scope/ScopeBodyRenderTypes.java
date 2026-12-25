@@ -196,17 +196,6 @@ public final class ScopeBodyRenderTypes {
     private static final RenderPipeline FLASH_TRANSLUCENT_CLIPPED_PIPELINE =
             flashTranslucentClippedPipeline("pipeline/scope_flash_translucent_clipped");
 
-    /**
-     * {@link #FLASH_TRANSLUCENT_CLIPPED_PIPELINE} 的<b>世界提交</b>孪生管线：状态逐项相同，只换 location。
-     *
-     * <p>拆开的唯一原因是 Iris 程序归属（2026-12-12 开镜开枪崩溃，latest-4）：原管线被手臂/手部粒子
-     * 在 Iris 手部实心 pass 里用（必须是 OPAQUE 程序），又被开镜时第一人称射手的世界空间粒子
-     * 在主世界半透明 phase 里用（必须是 TRANSLUCENT 程序）。一条管线只能 assign 一个程序，
-     * Iris 1.12 跨 phase 即 {@code no attachment group for hand_cutout}。详见 {@code IrisCompat.PinnedPass}。</p>
-     */
-    private static final RenderPipeline FLASH_TRANSLUCENT_CLIPPED_WORLD_PIPELINE =
-            flashTranslucentClippedPipeline("pipeline/scope_flash_translucent_clipped_world");
-
     private static RenderPipeline flashTranslucentClippedPipeline(String path) {
         return RenderPipeline.builder(OitMaterials.ENTITY)
                     .withLocation(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, path))
