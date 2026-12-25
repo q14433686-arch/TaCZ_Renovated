@@ -1,7 +1,8 @@
-# 发布 workflow（26.2 线，R3 起自动化 RELEASE.md §2 第 3/4 步）：
+# 发布 workflow（26.2 线，R3 起自动化 RELEASE.md §2 第 3/4 步；2026-12-25 接入 1.2.0 tag 自动发布）：
 #   校验 tag 名 → checkout 指定 tag → gradle build → L0 静态自检（发布门）→ GitHub Release 挂 jar。
 # jar 只在 GitHub 侧构建与上传，本地/沙箱无需下载 CI 产物。
-# 用法：先 push tag，再 `gh workflow run release -f tag=<tag> -f title=<标题>`。
+# 用法：push 匹配的 `26.2的mod文件_1.2.0_R*` tag 会自动触发（DRAFT=false）并直接发布；
+#       也可手动 `gh workflow run release -f tag=<tag> -f title=<标题>` 指定草稿（兼容旧式 26.2_R*）。
 # 正文取 docs/publish/RELEASE_NOTES.md（每次发版更新）。
 #
 # 2026-09-07 R3 修复稿（与 26.1.2 线同规格；保留本线 Java 25 与 L0 检查）：
@@ -10,6 +11,9 @@
 #   3. 只接受本线 tag，禁止误传分支名 / SHA / 其他 Minecraft 版本；
 #   4. 禁止覆写已有 Release（含草稿）；
 #   5. 构建后复核 tag 未移动，Release 正文追加 commit + SHA-256 世代记录。
+# 2026-12-25 1.2.0 稿（对齐 26.3 / 26.4 / 1.21.11 线）：
+#   6. 新增 `26.2的mod文件_1.2.0_R*` 中文 tag 命名并支持 tag push 自动发布；
+#   7. 中文 tag 查询远端 commit 前用 jq @uri 编码，避免 curl 把非 ASCII 字符打坏。
 
 name: release
 
@@ -20,7 +24,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: '已存在的本线 tag，须匹配 mod_version（例如 26.2_R3）'
+        description: '已存在的本线 tag，须匹配 mod_version（例如 26.2的mod文件_1.2.0_R1，兼容旧式 26.2_R3）'
         required: true
         type: string
       title:
@@ -32,9 +36,13 @@ on:
         required: false
         default: true
         type: boolean
+  push:
+    tags:
+      - '26.2的mod文件_1.2.0_R*'
+      - '26.2_R*'
 
 concurrency:
-  group: release-${{ inputs.tag }}
+  group: release-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -45,19 +53,20 @@ jobs:
       run:
         shell: bash
     env:
-      TAG: ${{ inputs.tag }}
+      TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - name: Only accept 26.2 release tags
         run: |
           set -euo pipefail
-          [[ "$TAG" =~ ^26\.2_R[0-9]+([.-][A-Za-z0-9]+)*$ ]] || {
-            echo '::error::Expected a 26.2_R... tag, not a branch/SHA/other Minecraft version'
+          if [[ ! "$TAG" =~ ^26\.2_R[0-9]+([.-][A-Za-z0-9]+)*$ ]] \
+             && [[ ! "$TAG" =~ ^26\.2的mod文件_[0-9]+\.[0-9]+\.[0-9]+_R[0-9]+([._-][A-Za-z0-9]+)*$ ]]; then
+            echo '::error::Expected a 26.2_R... or 26.2的mod文件_... tag, not a branch/SHA/other Minecraft version'
             exit 1
-          }
+          fi
 
       - uses: actions/checkout@v4
         with:
-          ref: refs/tags/${{ inputs.tag }}
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
           persist-credentials: false
 
       - name: Release preflight
@@ -116,11 +125,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TITLE: ${{ inputs.title }}
-          DRAFT: ${{ inputs.draft }}
+          DRAFT: ${{ github.event_name == 'push' && 'false' || inputs.draft }}
         run: |
           set -euo pipefail
           COMMIT=$(git rev-parse HEAD)
-          REMOTE_COMMIT=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$TAG" --jq .sha)
+          TAG_API=$(jq -rn --arg v "$TAG" '$v|@uri')
+          REMOTE_COMMIT=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$TAG_API" --jq .sha)
           [[ "$COMMIT" == "$REMOTE_COMMIT" ]] || { echo '::error::Tag moved during the build'; exit 1; }
           JAR=$(ls build/libs/*.jar | grep -v '\-sources' | head -1)
           SHA256=$(sha256sum "$JAR" | cut -d' ' -f1)

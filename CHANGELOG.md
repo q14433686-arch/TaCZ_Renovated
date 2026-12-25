@@ -3,36 +3,31 @@
 版本号格式：`<mod>+neoforge.<mc>.<标签>`。`+` 后是 SemVer build metadata，不参与
 `>=1.1.8` 排序；禁止改用 `-neoforge...` pre-release。
 
-## 1.2.0+neoforge.26.2.R1-hotfix — 2026-12-21
-
-**修复 1.2.0 R1 的散弹可用性查询事务泄漏。** `AmmoSourceRegistry.hasAmmo` 在检查
-可提取的普通散弹时直接调用了 `Transaction.openRoot()` 却没有关闭；在 NeoForge
-事务式库存中会遗留根事务、暂存一发扣减并阻止后续事务。现改为 try-with-resources
-打开未提交的探测事务，提前返回或正常结束都会关闭并回滚暂存扣减；生产消费路径仍
-在单个根事务内提交。
-
-验证：新增加载目标依赖真实 NeoForge `Transaction` / `SnapshotJournal` 的探针，
-覆盖可提取、只读、异常回滚、嵌套外层事务、连续查询后扣弹；JDK 25 clean build
-（96 个任务）、全部 `check` 门禁、真实 jar 内容审计、独立专服启停、生存 M870
-散装弹探测/换弹与专服联机 AKM 换弹/开火实机复测通过。生产 jar SHA-256 见本仓库 Release 与
-[事务热修记录](docs/records/AMMO_QUERY_TRANSACTION_HOTFIX_262_20261221.md)。
-
-同日较早发布的 `1.2.0+neoforge.26.2.R1` 已标记为撤回，由本热修取代。
-
-## 1.2.0+neoforge.26.2.R1 — 2026-12-21（已撤回，由 R1-hotfix 取代）
+## 1.2.0+neoforge.26.2.R1 — 2026-12-25
 
 **全量移植姊妹 Fabric 26.2 线的 1.2.0 行为**（供体区间 `1b4af9f`→`67c05f32`，成品
-`1.2.0+fabric.26.2.R1`），并包含 2026-12-21 合入的持枪绑定、脚本重入与服务端循环
-任务修复。Mod 自身版本随供体从 `1.1.8` 升到 `1.2.0`；`+` build metadata 为
-`neoforge.26.2.R1`。
+`1.2.0+fabric.26.2.R1`），并包含 2026-12-21 合入的持枪绑定、脚本重入、服务端循环
+任务修复与散弹可用性查询事务修复。Mod 自身版本随供体从 `1.1.8` 升到 `1.2.0`；
+`+` build metadata 为 `neoforge.26.2.R1`。
 
-> **验证口径**：Temurin JDK 25 下 clean build 与全部 `check` JavaExec/JUnit 门禁通过，
-> 远程候选构建与真实 jar 内容审计通过。生产 jar 已在 Windows 11 + AMD RX 7800 XT
-> OpenGL 3.3 环境完成独立专服启停、单人 AKM 换弹/开火、Lua 脚本枪 M870 换弹，以及
-> 独立专服联机 `MPDev` 的 AKM 换弹/开火实机冒烟。Iris/Vulkan/光影、可选 Mod 全矩阵、
-> 完整 L0–L4、LR 内容包与旧存档迁移矩阵未在本轮重跑，不写成 PASS。修复来源、失败
-> 运行、构建哈希与截图证据见
-> [运行时回迁与实机验收记录](docs/records/RUNTIME_BINDING_BACKPORT_262_20261221.md)。
+> **验证口径**：Temurin JDK 25 下 clean build（96 个任务）与全部 `check`
+> JavaExec/JUnit 门禁通过，远程候选构建与真实 jar 内容审计通过。生产 jar 已在
+> Windows 11 + AMD RX 7800 XT OpenGL 3.3 环境完成独立专服启停、单人 AKM 换弹/开火、
+> Lua 脚本枪 M870 换弹（含 64 发散装弹探测 `000/0064 → 006/0058`），以及独立专服
+> 联机 `MPDev` 的 AKM 换弹/开火实机冒烟。Iris/Vulkan/光影、可选 Mod 全矩阵、完整
+> L0–L4、LR 内容包与旧存档迁移矩阵未在本轮重跑，不写成 PASS。修复来源、失败运行、
+> 构建哈希与截图证据见
+> [运行时回迁与实机验收记录](docs/records/RUNTIME_BINDING_BACKPORT_262_20261221.md)
+> 与 [事务热修记录](docs/records/AMMO_QUERY_TRANSACTION_HOTFIX_262_20261221.md)。
+
+### 散弹可用性查询事务修复
+
+`AmmoSourceRegistry.hasAmmo` 在检查可提取的普通散弹时直接调用了
+`Transaction.openRoot()` 却没有关闭；在 NeoForge 事务式库存中会遗留根事务、
+暂存一发扣减并阻止后续事务。现改为 try-with-resources 打开未提交的探测事务，
+提前返回或正常结束都会关闭并回滚暂存扣减；生产消费路径仍在单个根事务内提交。
+新增加载目标依赖真实 NeoForge `Transaction` / `SnapshotJournal` 的探针，覆盖可提取、
+只读、异常回滚、嵌套外层事务、连续查询后扣弹。
 
 ### 运行时绑定与重入修复（2026-12-21）
 

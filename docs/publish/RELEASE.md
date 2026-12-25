@@ -15,19 +15,23 @@
 
 ## §2 发布操作清单（发起人执行）
 
-> **R3 起第 3/5 步可自动化**：push tag 后
-> `gh workflow run release -f tag=<tag> -f title=<标题>`，workflow 会
-> checkout 该 tag → `gradlew build` → L0 静态自检（jarjar 内嵌库、
-> mods.toml 版本串、mixin json 磁盘清单一一对应、`--strict`）→
-> 创建 Release 并挂 jar。正文取 `docs/publish/RELEASE_NOTES.md`
-> （**每次发版重写**）。本地/沙箱无法下载 CI 产物时，这是标准路径。
+> **R3 起第 3/5 步可自动化（2026-12-25 起 tag push 也会自动发布）**：
+> push 匹配的 `26.2的mod文件_1.2.0_R*` tag 会自动触发
+> `release` workflow（`DRAFT=false`，直接发布）；也可手动
+> `gh workflow run release -f tag=<tag> -f title=<标题>` 指定草稿。
+> workflow 会 checkout 该 tag → `gradlew build` → L0 静态自检（jarjar 内嵌库、
+> mods.toml 版本串、mixin json 磁盘清单一一对应、`--strict`）→ 创建 Release 并挂 jar。
+> 正文取 `docs/publish/RELEASE_NOTES.md`（**每次发版重写**）。
+> 中文 tag 查询远端 commit 前要用 `jq -rn --arg v "$TAG" '$v|@uri'` 编码。
+> 本地/沙箱无法下载 CI 产物时，这是标准路径。
 
 1. 把本线工作分支（如 `arena/01a078b2-...`）合并到 `26.2` 分支（发版 commit
    已含版本 bump + CHANGELOG/README 同步 + 验证状态落档）；
 2. `bash scripts/check_release_consistency.sh --strict` 必须通过；
-3. 在 `26.2` 分支合并 commit 上打 tag（R3 → `26.2_R3`）并 push：
-   `git tag 26.2_R3 && git push origin 26.2_R3`；
-4. 触发自动化：`gh workflow run release -f tag=26.2_R3 -f title="TaCZ: Renovated"`
+3. 在 `26.2` 分支合并 commit 上打 tag（1.2.0 起 → `26.2的mod文件_1.2.0_R1`；
+   旧式仍兼容 `26.2_R3`）并 push：
+   `git tag 26.2的mod文件_1.2.0_R1 && git push origin 26.2的mod文件_1.2.0_R1`；
+4. push tag 即自动发布；或手动 `gh workflow run release -f tag=26.2的mod文件_1.2.0_R1 -f title="TaCZ: Renovated"`
    （需 release workflow 已上线。现成的 workflow 草稿在本仓库
    `docs/publish/release.yml`——沙箱/机器人凭据无 `workflows` 权限，无法直接 push
    `.github/workflows/` 新文件，须由发起人在 GitHub 网页把该文件内容
