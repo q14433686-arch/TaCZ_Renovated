@@ -40,7 +40,8 @@ import java.util.List;
 import java.util.Map;
 
 /** Bounded per-observer eye candy, not a light engine. Spawn only on successful shots or
- * existing client detonation notifications; rendering a gun (or replaying a PIP) never fires it. */
+ * existing client detonation notifications; rendering a gun (or replaying a PIP) never fires it.
+ * 26.3 adaptation: surface-model flash materials keep the 26.3 OitPipelineSet cull API. */
 public final class SurfaceLights {
     private static final int MAX_PULSES = 4, MAX_MUZZLES = 2, MAX_ANCHORS = 16;
     private static final double MUZZLE_DISTANCE_SQR = 24*24, BLAST_DISTANCE_SQR = 64*64;
