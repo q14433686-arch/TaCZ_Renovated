@@ -582,12 +582,26 @@ tasks.register("gunPackInputTest", JavaExec) {
         languageVersion = JavaLanguageVersion.of(21)
     }
 }
+// Exercise the shot scheduler without a running client.
+def clientActionTestClasses = layout.buildDirectory.dir("classes/clientActionTest")
+tasks.register("compileClientActionTest", JavaCompile) {
+    source files("src/main/java/com/tacz/guns/client/gameplay/ClientActionTasks.java",
+            "tests/client-action/ClientActionTasksTest.java")
+    classpath = files()
+    destinationDirectory = clientActionTestClasses
+}
+tasks.register("clientActionTest", JavaExec) {
+    dependsOn "compileClientActionTest"
+    classpath = files(clientActionTestClasses)
+    mainClass = "com.tacz.guns.client.gameplay.ClientActionTasksTest"
+}
+
 tasks.named("check") {
     dependsOn "meshRenderPassTest", "targetProfileTest", "targetBlockEntitiesTest",
             "workbenchRecipeValidationTest", "carryOnPickupTest", "carryOnTransformTest",
             "gunPackVersionsTest", "gunPackOverlayResolverTest", "gunPackOverlayOpenTest",
             "recipeFilterMergeTest", "gunPackSyncTest", "attachmentScriptManagerTest",
-            "lootSchemaConvertTest", "gunPackInputTest"
+            "lootSchemaConvertTest", "gunPackInputTest", "clientActionTest"
 }
 
 // IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.
