@@ -4,6 +4,7 @@ import com.tacz.guns.GunMod;
 import com.tacz.guns.api.client.event.BeforeRenderHandEvent;
 import com.tacz.guns.api.client.event.RenderItemInHandBobEvent;
 import com.tacz.guns.api.client.event.SwapItemWithOffHand;
+import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.tacz.guns.api.event.common.EntityKillByGunEvent;
 import com.tacz.guns.api.event.common.GunFireEvent;
@@ -83,6 +84,11 @@ public final class ClientGameEvents {
 
     @SubscribeEvent
     public static void onRenderFramePre(RenderFrameEvent.Pre event) {
+        // 定时器可能在本帧处理完主线程任务后才触发。
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && mc.gameMode != null) {
+            IClientPlayerGunOperator.fromLocalPlayer(mc.player).getDataHolder().pollPendingShot();
+        }
         RefitTransform.tickInterpolation(event);
         TickAnimationEvent.tickAnimation(event);
         RenderCrosshairEvent.onRenderTick(event);
