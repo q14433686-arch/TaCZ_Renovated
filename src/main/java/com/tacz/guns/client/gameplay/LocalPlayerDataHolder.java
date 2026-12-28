@@ -36,6 +36,8 @@ public class LocalPlayerDataHolder {
     /** Wall-clock sync point for the existing client/server shoot protocol. */
     public static long clientBaseTimestamp = -1L;
     final ClientActionTasks shots = new ClientActionTasks();
+    /** Last client-side shot effect time on the gameplay clock, for cross-group spacing. */
+    long lastClientShotEffectTime = -1L;
     final ClientActionTasks draws = new ClientActionTasks();
     private ItemStack cachedAmmoSnapshot = ItemStack.EMPTY;
     private ItemStack cachedAmmoLiveStack = ItemStack.EMPTY;
@@ -82,10 +84,8 @@ public class LocalPlayerDataHolder {
     }
 
     public void pollPendingShot() {
-        // 点射后续几发的动画仍由定时器触发。
-        if (!isShootRecorded) {
-            shots.pollSingleShot();
-        }
+        // 每组第一发后 isShootRecorded 即恢复 true，后续几发仍需每帧轮询推进。
+        shots.pollSingleShot();
     }
 
     /**

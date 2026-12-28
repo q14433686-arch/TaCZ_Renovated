@@ -167,6 +167,10 @@ public class LocalPlayerShoot {
             return ShootResult.IS_DRAWING;
         }
 
+        // Never overlap two BURST groups: the first beat resets isShootRecorded while later beats remain pending.
+        if (iGun.getFireMode(mainHandItem) == FireMode.BURST && data.hasPendingShoot()) {
+            return ShootResult.COOL_DOWN;
+        }
         // 如果射击冷却大于等于 1 tick (即 50 ms)，则不允许开火
         if (coolDown >= 50) {
             return ShootResult.COOL_DOWN;
@@ -300,8 +304,17 @@ public class LocalPlayerShoot {
         var displayId = iGun.getGunDisplayId(mainHandItem);
         int slot = player.getInventory().getSelectedSlot();
         long epoch = ClientGunTime.epoch();
-        long[] due = {ClientGunTime.nowMillis() + Math.max(0, delay)};
-        data.shots.start(data.scheduler, client, delay, poll, () -> {
+        long nowInit = ClientGunTime.nowMillis();
+        long initialDelay = Math.max(0L, delay);
+        if (fireMode == FireMode.BURST && data.lastClientShotEffectTime >= 0L) {
+            long minBoundary = Math.max(16L, period);
+            long sinceLastEffect = nowInit - data.lastClientShotEffectTime;
+            if (sinceLastEffect >= 0L && sinceLastEffect < minBoundary) {
+                initialDelay = Math.max(initialDelay, minBoundary - sinceLastEffect);
+            }
+        }
+        long[] due = {nowInit + initialDelay};
+        data.shots.start(data.scheduler, client, initialDelay, poll, () -> {
             ItemStack held = player.getMainHandItem();
             if (epoch != ClientGunTime.epoch() || client.player != player || client.level != level
                     || ClientGunTimeLifecycle.isWorldEnding(client)
@@ -326,10 +339,9 @@ public class LocalPlayerShoot {
                 }
                 throw failure;
             }
-            // Advance on fixed gameplay-time phase (no beat skipping), without replaying a stalled backlog.
-            do {
-                due[0] += period;
-            } while (due[0] <= now);
+            // Keep fixed phase for small jitter (<25% period); when late, never schedule the next beat
+            // closer than 0.75*period to the beat that just played. Prevents phase-skip drift and double-shots.
+            due[0] = Math.max(due[0] + period, now + Math.max(16L, (period * 3L) / 4L));
             return count.get() < maxCount;
         });
     }
@@ -367,6 +379,7 @@ public class LocalPlayerShoot {
 
         // The entire step, including events, network send, animation and sound, is on the client thread.
         applyClientFireEffects(display, mainHandItem, gunData);
+        data.lastClientShotEffectTime = ClientGunTime.nowMillis();
         count.incrementAndGet();
     }
 
