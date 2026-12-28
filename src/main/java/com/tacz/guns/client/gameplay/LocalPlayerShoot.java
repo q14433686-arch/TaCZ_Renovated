@@ -326,8 +326,10 @@ public class LocalPlayerShoot {
                 }
                 throw failure;
             }
-            // Do not replay an unbounded backlog after a stalled client frame.
-            due[0] = now + period;
+            // Advance on fixed gameplay-time phase (no beat skipping), without replaying a stalled backlog.
+            do {
+                due[0] += period;
+            } while (due[0] <= now);
             return count.get() < maxCount;
         });
     }
