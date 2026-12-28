@@ -87,6 +87,7 @@ public final class ClientGameEvents {
         // 定时器可能在本帧处理完主线程任务后才触发。
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null && mc.gameMode != null) {
+            ShootKey.pollBurstFrame(mc);
             IClientPlayerGunOperator.fromLocalPlayer(mc.player).getDataHolder().pollPendingShot();
         }
         RefitTransform.tickInterpolation(event);
