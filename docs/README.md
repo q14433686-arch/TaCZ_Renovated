@@ -1,20 +1,29 @@
 # docs/ 索引
 
+当前分支：**1.21.11 版本线**。当前版本：`1.2.0+neoforge.1.21.11.R1-hotfix`（已发布；tag [`1.21.11的mod文件_1.2.0_R1-hotfix`](https://github.com/q14433686-arch/TaCZ_Renovated/releases/tag/1.21.11%E7%9A%84mod%E6%96%87%E4%BB%B6_1.2.0_R1-hotfix)，2026-12-27 热修，2026-12-29 BURST 第二轮同版本重发）。
+维护状态：持续更新 · 最旧版本线。
+
+> 本目录只把“当前有效口径”放在顶层；带日期的工作包、调查、移植记录与发布记录属于冻结档案，不能当作当前版本的验证结果。当前状态以根 [`README.md`](../README.md)、[`CHANGELOG.md`](../CHANGELOG.md) 与 [GitHub Releases](https://github.com/q14433686-arch/TaCZ_Renovated/releases) 为准。
+
+## 用户与维护文档
+
 | 文档 | 读者 | 内容 |
 |---|---|---|
+| [`../README.md`](../README.md) | 玩家 / 整合包作者 | 支持环境、当前版本、安装、枪包、已知边界 |
+| [`../CHANGELOG.md`](../CHANGELOG.md) | 玩家 / 维护者 | 对外版本变更与同版本重发记录 |
 | [`COMPATIBILITY.md`](COMPATIBILITY.md) | 玩家 / 整合包作者 | 枪包兼容、可选 mod 矩阵、已知限制 |
-| [`MESH_LOADER.md`](MESH_LOADER.md) | 玩家 / 开发者 | 内置 TacZ Mesh Loader（poly_mesh + GPU 烘焙）：许可声明、配置键默认值、法线/绕序（A10）与家族分歧注记、待实机清单 |
-| [`TML_GPU_STEP2_HANDFLUSH_20260831.md`](TML_GPU_STEP2_HANDFLUSH_20260831.md) | 开发者 | 手部/世界 GPU 绘制点的 1.21.11 字节码审计（代码注释的证据锚点） |
-| [`TML_GPU_FEASIBILITY_1211_20260831.md`](TML_GPU_FEASIBILITY_1211_20260831.md) | 开发者 | GPU 烘焙成本模型与性能边界（如实声明） |
-| [`REVIEW_UPSTREAM_TML_GPU_262_20260831.md`](REVIEW_UPSTREAM_TML_GPU_262_20260831.md) | 开发者 | 上游 26.2 TML GPU 提交审查笔记（A2：降级不回写配置等） |
-| [`DEVELOPMENT.md`](DEVELOPMENT.md) | 开发者 | 环境、构建、项目规则、文档约定 |
-| [`DEDICATED_SERVER_TEST.md`](DEDICATED_SERVER_TEST.md) | 测试执行者 | 专用服务器三层测试预案（L0 静态自检 → L3 联机矩阵，含 JEI/REI 配方同步行） |
-| [`records/RECIPE_VIEWER_SYNC_12111_20260908.md`](records/RECIPE_VIEWER_SYNC_12111_20260908.md) | 开发者 | JEI / REI 默认弹药工作台配方与 Ammo Query 的 native recipe-sync 时序、REI null-entry 根因、修复与待验收矩阵（1.21.11 回传自 26.2 PR #52） |
-| [`PORT_262_BRIEF.md`](PORT_262_BRIEF.md) | 执行 26.2 移植的 AGENT | 二期移植工单：情报源、差异映射、工作包切分 |
-| [`WP_LR2_BRIEF.md`](WP_LR2_BRIEF.md) | 本分支后续轮次 | LR 内置层重启工单（R2 目标）：阶段切分、高危执行卡、放弃判据 |
-| [`publish/RELEASE.md`](publish/RELEASE.md) | 发起人 | 发布物料：Release 正文、操作清单、平台规则分析 |
-| [`records/`](records/) | 开发者（查证用） | 各工作包的 API 证据 / 冒烟日志 / 决策记录（含命名决策），**冻结快照，不再更新** |
+| [`MESH_LOADER.md`](MESH_LOADER.md) | 玩家 / 枪包作者 | 内置 TML：配置、枪包用法、验证清单 |
+| [`DEDICATED_SERVER_TEST.md`](DEDICATED_SERVER_TEST.md) | 测试执行者 | 专用服务器 L0–L4 测试预案与联机注意 |
+| [`DEVELOPMENT.md`](DEVELOPMENT.md) | 开发者 | 环境、构建、项目规则与验证纪律 |
+| [`../LICENSES.md`](../LICENSES.md) | 所有人 | 代码、默认枪包、TML 与 LRTactical 资源的许可清单与来源 |
 
-仓库根目录：[`README.md`](../README.md)（门面）、[`AGENTS.md`](../AGENTS.md)（AI 协作规则）、
-[`CHANGELOG.md`](../CHANGELOG.md)（版本历史）、[`CHARTER.md`](../CHARTER.md)（工作合同）、
-[`LICENSES.md`](../LICENSES.md)（许可清单）。
+仓库协作规则：[`../AGENTS.md`](../AGENTS.md)（AI/人类协作规则）、[`../CHARTER.md`](../CHARTER.md)（工作合同与洁净室红线）。
+
+## 档案（冻结，不再更新）
+
+- `docs/records/`：API 证据 / 冒烟日志 / 决策记录 / 移植坑与调查快照；**冻结档案，不再更新**。
+- `docs/publish/`：发布模板、Release 说明与发布流程记录；**冻结档案，不再更新**。
+
+顶层带日期的移植/同步文档（如 `PORT_*`、`SCOPE_*`、`SYNC_*`、`TML_*` 等）同样属于当时工作快照，**冻结档案，不再更新**。
+
+档案文件用于追溯当时的证据、决策与踩坑，不应当作当前版本的验收结论；若与根 README / 当前 Release 冲突，以当前文档为准。
