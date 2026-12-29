@@ -3,7 +3,15 @@
 版本号格式：`<mod-semver>+neoforge.<mc>.<标签>`。`+` 后是 SemVer build metadata，
 不参与排序；不要把它改成 `-neoforge...` pre-release。
 
-## 1.2.0+neoforge.26.4.R1-hotfix（2026-12-27）
+## 1.2.0+neoforge.26.4.R1-hotfix — 2026-12-27 热修；2026-12-29 BURST 第二轮同版本重发
+
+> **2026-12-29 同版本修复重发（BURST 第二轮）**：保持版本号与 tag 不变，撤回并重新发布 2026-12-29 凌晨的首轮同版本 `R1-hotfix`，补入完整的 BURST 连发/点射排程修复：
+> - **手动 BURST 改由渲染帧识别触发**（`ShootKey.pollBurstFrame`）：逐帧排空 `consumeClick()` 并配合鼠标/手柄上升沿双保险，跨 tick 的短促点射不再被 50ms tick 吞掉；蓄力（`chargeData`）BURST 与 AUTO/SEMI 保持原 tick 路径；打开 GUI 时只排空不触发，避免关界面幽灵枪。
+> - **单组在途守卫**：`LocalPlayerShoot.shoot()` 对 BURST 检查 `hasPendingShoot()`，上一组尚有排程拍未打完时直接返回冷却，杜绝两组任务重叠进 `data.shots` 导致 `pollSingleShot()` 因 `active.size() != 1` 罢工与时间戳互相覆盖。
+> - **每帧推进恢复 + 定时器间隔对齐**：`LocalPlayerDataHolder.pollPendingShot()` 去掉 `if (!isShootRecorded)` 门控，每渲染帧推进排程；BURST 定时器轮询间隔统一为 `min(period, 16ms)`，主线程忙导致 `wake` 被合并时也有每帧兜底。
+> - **有界相位回吸 + 组间边界下限**：拍推进改为 `due = max(due + period, now + max(16ms, 0.75 * period))`，大卡顿既不跳拍也不贴脸叠音；开新组时若距上一组最后一发不足 `max(16ms, period)`，只后延首拍不提前发射，保证组间留白不小于组内一拍。
+> - **验证范围**：本地构建/回归测试通过，真实 `ShootKey.java` 10 场景测试通过，维护者实机复测 BURST 连发/点射节奏未发现问题；本轮未新做游戏内完整回归、专服、GPU 或光影实机。详见 GitHub Release 与 [docs/README.md](docs/README.md)。
+
 
 - **配置界面**：修复未安装 Cloth Config 时打开配置页触发 `Can only blur once per frame` 崩溃（Issue #93：移除 `ClothConfigScreen#extractRenderState` 中多余的 `this.extractBackground(gui)` 调用，并补充防回归注释）。
 - **安全**：同步 PR #92 的 `ScriptManager` Lua 脚本沙箱修复（禁止 `require` 加载任意 Java 类，移除 `load`/`loadfile`/`dofile`/`package`，单个脚本出错不影响其余脚本加载，附 `ScriptManagerTest` 并更新 `ReloadContractTest`）。
