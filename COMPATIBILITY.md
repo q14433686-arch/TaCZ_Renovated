@@ -1,14 +1,9 @@
-# TaCZ: Renovated 26.2 兼容矩阵
+# TaCZ: Renovated 26.2 / NeoForge 兼容与边界
 
-适用构建：`1.2.0+neoforge.26.2.R1`（TML / PIP 的专项说明见根 README §2 与
-[`docs/MESH_LOADER.md`](docs/MESH_LOADER.md)）
+适用构建：`1.2.0+neoforge.26.2.R1-hotfix`（Minecraft 26.2 + NeoForge `26.2.0.64` + Java 25）。最后更新：2026-12-30。
 
-游戏 / 加载器：Minecraft 26.2 / NeoForge 26.2.0.64  
-核验日期：2026-08-22（2026-09-02 补：Iris 行实机反馈；2026-12-26 R1 重发更新 LR 全量范围）
-
-> **状态纪律**：下表的“API 已核”表示发布文件、坐标与源码签名已核对，**不等于游戏内
-> PASS**。旧 L0-L3 回执覆盖 LR 合入前的 26.2 核心候选；当前 1.2.0 R1 候选必须
-> 重跑构建、专服与多人。26.1.2 的 LR 单机/专服 PASS 也不自动继承到 26.2。
+> **状态纪律**：本线原 R1 于 2026-12-21 完成 JDK 25 核心路径实机（专服、M870 / AKM 换弹与开火、多人 MPDev）；后续合入的 LRTactical 全量、2026-12-25 渲染修复与 12-27/12-29 热修未重新做完整游戏内实机。下表与 `docs/records/` 中的历史“API 已核 / 替身测试”只代表当时范围，不等于当前 1.2.0 R1-hotfix 的运行期 PASS。
+> 当前真实状态见根 [`README.md`](README.md) §7、[`docs/PORTING_STATUS.md`](docs/PORTING_STATUS.md) 与对应 GitHub Release 的验证范围。本文件只保留当前有效口径；历史证据见 `docs/records/` 与 `docs/investigations/`（冻结档案）。
 
 ## 内置 LRTactical
 
